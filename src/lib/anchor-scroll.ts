@@ -92,10 +92,19 @@ export function scrollToAnchor(
   const animate = smooth && !reducedMotion();
   const release = releaseOnUserInput(id);
   let checks = 0;
+  // Where this jump left the page. If anything else scrolls afterwards (the
+  // visitor, the keyboard, another script), the correction steps aside.
+  let settledY = Number.NaN;
   const verify = () => {
     if (run !== id) return;
+    if (Number.isNaN(settledY)) settledY = window.scrollY;
+    if (Math.abs(window.scrollY - settledY) > 2) {
+      release();
+      return;
+    }
     try {
       if (misplaced(target)) place(target, false, () => {});
+      settledY = window.scrollY;
     } catch {
       release();
       return;
@@ -104,7 +113,12 @@ export function scrollToAnchor(
     if (++checks < 3) setTimeout(verify, 450);
     else release();
   };
-  place(target, animate, () => (settle ? whenStill(id, verify) : release()));
+  place(target, animate, () => {
+    if (!settle) return release();
+    // An instant jump has already arrived: any later movement is someone else's.
+    if (!animate) settledY = window.scrollY;
+    whenStill(id, verify);
+  });
 }
 
 /** The next router navigation keeps the viewport (e.g. booking mode switch). */
