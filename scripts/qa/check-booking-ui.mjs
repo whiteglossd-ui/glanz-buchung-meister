@@ -461,7 +461,8 @@ try {
       await captureBookingStep(page, `standalone-preise-${width}.png`, { includeSteps: true });
       // A mounted price calculator must not consume the destination's choice.
       await page.locator('input[name="paket"][value="premium"]').check();
-      await page.locator('#paket-keramik a[href*="paket=keramik"]').click();
+      // Horb link; the second package link books Loßburg (owner request 28.11.2026).
+      await page.locator('#paket-keramik a[href^="/?"][href*="paket=keramik"]').click();
       await page.waitForURL((url) =>
         url.pathname === "/" && url.hash === "#buchung" && url.searchParams.get("paket") === "keramik");
       await page.waitForFunction(() =>

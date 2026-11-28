@@ -136,6 +136,8 @@ export function keepScrollOnNextNavigation() {
  * so the next Tab continues inside the chosen section (Review PR #43).
  */
 function focusTarget(target: HTMLElement) {
+  // A dedicated handler (e.g. the booking heading) may already have placed focus there.
+  if (document.activeElement && target.contains(document.activeElement)) return;
   const focusable = target.matches("a[href], button, input, select, textarea, summary, [tabindex]");
   if (!focusable) target.setAttribute("tabindex", "-1");
   target.focus({ preventScroll: true });
@@ -187,6 +189,8 @@ export function bindAnchorNavigation(router: AnyRouter) {
     const target = hashTarget(url.hash.slice(1));
     if (!target) return;
     if (url.href === location.href) {
+      // A link's own handler (booking focus helper) already scrolled and focused.
+      if (event.defaultPrevented) return;
       // The router does not scroll for an unchanged address.
       event.preventDefault();
       focusTarget(target);
