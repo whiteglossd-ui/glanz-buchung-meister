@@ -49,7 +49,7 @@ describe("city landing SEO", () => {
     assert.deepEqual(service.areaServed, { "@type": "City", name: "Nagold" });
   });
 
-  it("renders both local entrances with pickup, package booking and the planned Loßburg workshop", async () => {
+  it("renders both local entrances with pickup, package booking and the Loßburg opening notice", async () => {
     for (const slug of ["lossburg", "freudenstadt"]) {
       const city = cities.find((entry) => entry.slug === slug)!;
       const path = `/abholservice/${slug}`;
@@ -67,7 +67,7 @@ describe("city landing SEO", () => {
       const html = renderToStaticMarkup(createElement(RouterProvider, { router }));
       assert.match(html, /Lars Hägele/);
       assert.match(html, /Loßburg/);
-      assert.match(html, /(?:Eröffnung|geplanten Werkstatt)/);
+      assert.match(html, /Mitte Januar 2027/);
       assert.ok(html.includes(`href="/?ort=${slug}#buchung"`));
       assert.ok(html.includes(`href="/?paket=keramik&amp;ort=${slug}#buchung"`));
       assert.ok(html.includes(`href="/abholservice/${slug === "lossburg" ? "freudenstadt" : "lossburg"}"`));
