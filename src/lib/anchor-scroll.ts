@@ -75,8 +75,15 @@ function releaseOnUserInput(id: number) {
   return stop;
 }
 
-/** Scroll to an in-page target below the fixed header; smooth unless reduced motion. */
-export function scrollToAnchor(target: HTMLElement, { smooth = true }: { smooth?: boolean } = {}) {
+/**
+ * Scroll to an in-page target below the fixed header; smooth unless reduced motion.
+ * `settle: false` skips the later re-measuring, e.g. for form steps whose layout
+ * above the heading cannot change; it then never moves the page after the motion.
+ */
+export function scrollToAnchor(
+  target: HTMLElement,
+  { smooth = true, settle = true }: { smooth?: boolean; settle?: boolean } = {},
+) {
   // One click can reach this twice (booking focus helper and the global listener).
   if (lastTarget === target && now() - lastStart < 150) return;
   lastTarget = target;
@@ -97,7 +104,7 @@ export function scrollToAnchor(target: HTMLElement, { smooth = true }: { smooth?
     if (++checks < 3) setTimeout(verify, 450);
     else release();
   };
-  place(target, animate, () => whenStill(id, verify));
+  place(target, animate, () => (settle ? whenStill(id, verify) : release()));
 }
 
 /** The next router navigation keeps the viewport (e.g. booking mode switch). */

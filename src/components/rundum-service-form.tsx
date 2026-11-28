@@ -1,11 +1,11 @@
 import { Link, useMatch } from "@tanstack/react-router";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { createPublicRundumInquiry } from "@/lib/bookings.functions";
 import { createBookingRequestIdStore } from "@/lib/booking-request-id";
 import { berlinCalendarDate } from "@/lib/calendar-date";
 import { rundumInquiryErrors, type PublicFormErrors } from "@/lib/public-form-validation";
 import { RUNDUM_SERVICES } from "@/lib/rundum-service";
-import { useBookingDraft, clearBookingDraft } from "./booking-draft";
+import { useBookingDraft, useWorkshopDraft, clearBookingDraft } from "./booking-draft";
 import { InquiryConfirmation, type InquiryReceipt } from "./inquiry-confirmation";
 import { usePublicFormErrors } from "./public-form-feedback";
 import { scrollToAnchor } from "@/lib/anchor-scroll";
@@ -44,8 +44,7 @@ export function RundumServiceForm() {
   // Second location (owner request 28.11.2026): the page decides the default.
   const formPath = useMatch({ strict: false, shouldThrow: false, select: (match) => match.pathname });
   const pageWorkshop = formPath === "/freudenstadt-lossburg" ? "lossburg" : "horb";
-  const [workshop, setWorkshop] = useState<"horb" | "lossburg">(pageWorkshop);
-  useEffect(() => setWorkshop(pageWorkshop), [pageWorkshop]);
+  const [workshop, setWorkshop] = useWorkshopDraft("rundum.workshop", pageWorkshop);
   const [privacy, setPrivacy] = useBookingDraft("rundum.privacy", false);
   const [step, setStep] = useBookingDraft<1 | 2>("rundum.step", 1);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -71,7 +70,7 @@ export function RundumServiceForm() {
     window.requestAnimationFrame(() => {
       heading.current?.focus({ preventScroll: true });
       // "Weiter"/"Zurück": glide to the step heading below the fixed header.
-      if (heading.current) scrollToAnchor(heading.current);
+      if (heading.current) scrollToAnchor(heading.current, { settle: false });
     });
   }
 

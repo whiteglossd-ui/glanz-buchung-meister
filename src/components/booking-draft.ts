@@ -24,3 +24,17 @@ export function clearBookingDraft(prefix?: string) {
     appliedBookingEntries.clear();
   }
 }
+
+export type Workshop = "horb" | "lossburg";
+
+/**
+ * Standortwahl im Entwurf (Review PR #43): bleibt erhalten, wenn der Kunde kurz
+ * die Seite wechselt (z. B. Datenschutz) und zurückkommt. Der Entwurf merkt sich,
+ * auf welcher Standortseite gewählt wurde; auf einer anderen Seite gilt deren Vorgabe.
+ */
+export function useWorkshopDraft(key: string, pageWorkshop: Workshop) {
+  const [draft, setDraft] = useBookingDraft<{ page: Workshop; value: Workshop } | null>(key, null);
+  const workshop = draft && draft.page === pageWorkshop ? draft.value : pageWorkshop;
+  const setWorkshop = (value: Workshop) => setDraft({ page: pageWorkshop, value });
+  return [workshop, setWorkshop] as const;
+}

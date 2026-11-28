@@ -26,7 +26,7 @@ import { usePublicFormErrors } from "./public-form-feedback";
 import { scrollToAnchor } from "@/lib/anchor-scroll";
 import type { InquiryReceipt } from "./inquiry-confirmation";
 import { Button, Field, inputLine } from "./ui";
-import { useBookingDraft, clearBookingDraft, appliedBookingEntries } from "./booking-draft";
+import { useBookingDraft, useWorkshopDraft, clearBookingDraft, appliedBookingEntries } from "./booking-draft";
 import { berlinWallToUtc, defaultWorkEnd, rangesOverlap } from "@/lib/booking-time";
 import "@/styles/booking-editorial.css";
 import "@/styles/dark-booking.css";
@@ -66,7 +66,7 @@ export function Configurator({
     window.requestAnimationFrame(() => {
       stepHeading.current?.focus({ preventScroll: true });
       // "Weiter"/"Zurück": glide to the step heading below the fixed header.
-      if (stepHeading.current) scrollToAnchor(stepHeading.current);
+      if (stepHeading.current) scrollToAnchor(stepHeading.current, { settle: false });
     });
   }
   const [classId, setClassId] = useBookingDraft<VehicleClass["id"]>("classId", "kompakt");
@@ -76,8 +76,7 @@ export function Configurator({
   const [citySlug, setCitySlug] = useBookingDraft("citySlug", initialCity ?? "horb-am-neckar");
   // Second location (owner request 28.11.2026): the page decides the default.
   const pageWorkshop = formPath === "/freudenstadt-lossburg" ? "lossburg" : "horb";
-  const [workshop, setWorkshop] = useState<"horb" | "lossburg">(pageWorkshop);
-  useEffect(() => setWorkshop(pageWorkshop), [pageWorkshop]);
+  const [workshop, setWorkshop] = useWorkshopDraft("workshop", pageWorkshop);
   const [name, setName] = useBookingDraft("name", "");
   const [phone, setPhone] = useBookingDraft("phone", "");
   const [email, setEmail] = useBookingDraft("email", "");
