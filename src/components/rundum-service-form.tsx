@@ -1,5 +1,5 @@
-import { Link } from "@tanstack/react-router";
-import { useRef, useState, type FormEvent } from "react";
+import { Link, useMatch } from "@tanstack/react-router";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { createPublicRundumInquiry } from "@/lib/bookings.functions";
 import { createBookingRequestIdStore } from "@/lib/booking-request-id";
 import { berlinCalendarDate } from "@/lib/calendar-date";
@@ -8,6 +8,7 @@ import { RUNDUM_SERVICES } from "@/lib/rundum-service";
 import { useBookingDraft, clearBookingDraft } from "./booking-draft";
 import { InquiryConfirmation, type InquiryReceipt } from "./inquiry-confirmation";
 import { usePublicFormErrors } from "./public-form-feedback";
+import { scrollToAnchor } from "@/lib/anchor-scroll";
 import { Button, Field, inputLine } from "./ui";
 
 const initial = {
@@ -40,6 +41,11 @@ export function RundumServiceForm() {
   const [values, setValues] = useBookingDraft("rundum.values", initial);
   const [services, setServices] = useBookingDraft<string[]>("rundum.services", []);
   const [pickupRequested, setPickupRequested] = useBookingDraft("rundum.pickup", false);
+  // Second location (owner request 28.11.2026): the page decides the default.
+  const formPath = useMatch({ strict: false, shouldThrow: false, select: (match) => match.pathname });
+  const pageWorkshop = formPath === "/freudenstadt-lossburg" ? "lossburg" : "horb";
+  const [workshop, setWorkshop] = useState<"horb" | "lossburg">(pageWorkshop);
+  useEffect(() => setWorkshop(pageWorkshop), [pageWorkshop]);
   const [privacy, setPrivacy] = useBookingDraft("rundum.privacy", false);
   const [step, setStep] = useBookingDraft<1 | 2>("rundum.step", 1);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -64,7 +70,8 @@ export function RundumServiceForm() {
     setError("");
     window.requestAnimationFrame(() => {
       heading.current?.focus({ preventScroll: true });
-      heading.current?.scrollIntoView({ block: "start", behavior: "instant" });
+      // "Weiter"/"Zurück": glide to the step heading below the fixed header.
+      if (heading.current) scrollToAnchor(heading.current);
     });
   }
 
@@ -103,6 +110,7 @@ export function RundumServiceForm() {
           ...values,
           services,
           pickupRequested,
+          ...(workshop === "lossburg" ? { workshop } : {}),
           privacy: true,
           website,
           idempotencyKey: requestIds.get(),
@@ -207,6 +215,19 @@ export function RundumServiceForm() {
             onChange={(event) => update("text", event.target.value)}
           />
           {fieldError("text")}
+        </Field>
+        <Field tone="public" id="rundum-workshop" label="Standort">
+          <select
+            id="rundum-workshop"
+            name="workshop"
+            className={inputLine}
+            disabled={pending}
+            value={workshop}
+            onChange={(event) => setWorkshop(event.target.value === "lossburg" ? "lossburg" : "horb")}
+          >
+            <option value="horb">Horb am Neckar · Werkstatt</option>
+            <option value="lossburg">Loßburg · Neueröffnung Mitte Januar 2027</option>
+          </select>
         </Field>
         <label className="flex min-h-11 items-center gap-3 text-sm">
           <input

@@ -16,7 +16,7 @@ import { pricePageJsonLd } from "@/lib/page-schema";
 import { serializeJsonLd } from "@/lib/json-ld";
 import { eur, money } from "@/lib/utils";
 import { BOOKING_JUMP } from "@/lib/booking-anchor-focus";
-import { ctaPrimary, PriceLine } from "@/components/ui";
+import { ctaGhost, ctaPrimary, PriceLine } from "@/components/ui";
 
 const packagePhotos = {
   basis: ["foam-sq", "Reinigungsschaum auf schwarzem Fahrzeuglack"],
@@ -50,15 +50,20 @@ function PreisePage() {
         alt="Spiegelnde Motorhaube eines Kundenfahrzeugs nach der Aufbereitung"
         kicker="Pakete & Preise"
         title="Preise für die Aufbereitung."
-        lead="Vergleiche unsere drei Pakete. Der Preisrechner berücksichtigt Fahrzeugklasse und Zusatzleistungen."
+        lead="Vergleiche unsere drei Pakete. Der Preisrechner berücksichtigt Fahrzeugklasse und Zusatzleistungen. Preise gelten in Horb am Neckar und in Loßburg (Neueröffnung Mitte Januar 2027)."
         crumbs={[
           { label: "Startseite", to: "/" },
           { label: "Preise & Pakete" },
         ]}
         actions={
-          <Link to="/" hash="buchung" hashScrollIntoView={BOOKING_JUMP} className={ctaPrimary}>
-            Termin anfragen
-          </Link>
+          <>
+            <Link to="/" hash="buchung" hashScrollIntoView={BOOKING_JUMP} className={ctaPrimary}>
+              Termin in Horb anfragen
+            </Link>
+            <Link to="/freudenstadt-lossburg" hash="buchung" hashScrollIntoView={BOOKING_JUMP} className={ctaGhost}>
+              Termin in Loßburg anfragen
+            </Link>
+          </>
         }
       />
       <div className="wrap section">
@@ -101,6 +106,16 @@ function PreisePage() {
                     className={ctaPrimary}
                   >
                     Termin anfragen
+                  </Link>
+                  <Link
+                    to="/freudenstadt-lossburg"
+                    search={{ paket: p.id }}
+                    hash="buchung"
+                    hashScrollIntoView={BOOKING_JUMP}
+                    aria-label={`Termin in Loßburg anfragen für ${p.name}`}
+                    className="tlink"
+                  >
+                    Oder in Loßburg · ab Mitte Januar 2027 <span aria-hidden="true">→</span>
                   </Link>
                   <details className="pack__det">
                     <summary className="min-h-11 items-center">

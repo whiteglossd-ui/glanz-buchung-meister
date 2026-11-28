@@ -37,7 +37,7 @@ export function CityRegionalService({
               params={{ city: inLossburg ? "freudenstadt" : "lossburg" }}
               className="atelier-text-link mt-6"
             >
-              {inLossburg ? "Abholung in Freudenstadt" : "Zur geplanten Werkstatt in Loßburg"}
+              {inLossburg ? "Abholung in Freudenstadt" : "Zur Werkstatt Loßburg · Neueröffnung Mitte Januar 2027"}
             </Link>
           </div>
           <Shot

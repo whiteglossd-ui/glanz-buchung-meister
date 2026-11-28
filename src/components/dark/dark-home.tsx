@@ -18,6 +18,8 @@ import { darkMobilePoster } from "@/data/scroll-film";
 import { LazyConfigurator } from "@/components/lazy-configurator";
 import { LazyRundumInquiry } from "@/components/lazy-rundum-inquiry";
 import { BOOKING_JUMP, focusBookingHeading } from "@/lib/booking-anchor-focus";
+import { keepScrollOnNextNavigation } from "@/lib/anchor-scroll";
+import { lossburgLocation } from "@/data/home-location";
 import { pickupDistanceLabel } from "@/lib/city-copy";
 import { isConsolidatedService } from "@/lib/seo-policy";
 import { LazyGoogleReviews } from "@/components/lazy-google-reviews";
@@ -84,7 +86,7 @@ function atmo(name: string) {
   );
 }
 
-function Packages() {
+function Packages({ homePath }: { homePath: "/" | "/freudenstadt-lossburg" }) {
   const [cls, setCls] = useState<VehicleClass>(vehicleClasses[0]);
   const listRef = useRef<HTMLDivElement>(null);
   const tabsRef = useRef<HTMLDivElement>(null);
@@ -161,7 +163,7 @@ function Packages() {
               </div>
               <div className="prow__act">
                 <Link
-                  to="/"
+                  to={homePath}
                   search={{ paket: p.id }}
                   hash="buchung" hashScrollIntoView={BOOKING_JUMP}
                   className={`btn ${p.featured ? "btn--solid" : "btn--line"} btn--sm`}
@@ -275,6 +277,7 @@ function DarkBooking({
     event.preventDefault();
     const hash = event.currentTarget.hash.slice(1);
     if (window.location.hash.slice(1) !== hash) {
+      keepScrollOnNextNavigation();
       void router.navigate({ to: ".", search: true, hash, resetScroll: false, hashScrollIntoView: false });
     }
   }
@@ -330,12 +333,13 @@ function DarkBooking({
         <div className="cfg wgt-booking" data-booking-form aria-labelledby="anfrage-heading">
           <h3 className="h3 h3--lg" id="anfrage-heading">Jetzt Termin anfragen</h3>
           <nav className="cfg__mode book__modes" aria-label="Art der Anfrage">
-            <a href="#buchung" onClick={selectMode} aria-current={!rundum ? "location" : undefined} aria-controls="paket-formular">
+            <a href="#buchung" data-keep-scroll onClick={selectMode} aria-current={!rundum ? "location" : undefined} aria-controls="paket-formular">
               <strong>Paket wählen</strong>
               <span>Preis sehen, Termin wünschen</span>
             </a>
             <a
               href="#rundum-anfrage"
+              data-keep-scroll
               onClick={selectMode}
               aria-current={rundum ? "location" : undefined}
               aria-controls="rundum-formular"
@@ -403,6 +407,7 @@ export function DarkHome({
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => (ref.current ? initDarkHome(ref.current) : undefined), []);
   const regional = location === "lossburg";
+  const homePath = regional ? "/freudenstadt-lossburg" : "/";
   const serviceArea = regional ? "Loßburg, Freudenstadt und Nordschwarzwald" : "Horb am Neckar und Umgebung";
   const heroTitle = title.includes("\n") ? title : title.replace(" – ", " –\n");
 
@@ -422,12 +427,17 @@ export function DarkHome({
             <div className="reel__shade" aria-hidden="true" />
 
             <div className="reel__ch reel__ch--0 is-on" data-ch="0">
-              <p className="kicker" data-hero>Hol- und Bringservice · {regional ? "Loßburg / Freudenstadt" : site.city}</p>
+              {regional && (
+                <p className="hero__badge" data-hero data-opening-badge>
+                  <span aria-hidden="true" />Neueröffnung {lossburgLocation.opening}
+                </p>
+              )}
+              <p className="kicker" data-hero>Hol- und Bringservice · {regional ? "Loßburg / Kreis Freudenstadt" : site.city}</p>
               <h1 className="hero__title chrome" data-hero><Lines text={heroTitle} /></h1>
               <p className="hero__lead" data-hero>{lead}</p>
               <div className="hero__actions" data-hero data-hero-actions>
-                <Link className="btn btn--solid" data-hero-cta="booking" to={regional ? "/freudenstadt-lossburg" : "/"} hash="buchung" hashScrollIntoView={BOOKING_JUMP} onClick={focusBookingHeading}>
-                  Jetzt Termin anfragen <span className="arr" aria-hidden="true">→</span>
+                <Link className="btn btn--solid" data-hero-cta="booking" to={homePath} hash="buchung" hashScrollIntoView={BOOKING_JUMP} onClick={focusBookingHeading}>
+                  {regional ? "Termin vorab sichern" : "Jetzt Termin anfragen"} <span className="arr" aria-hidden="true">→</span>
                 </Link>
                 <a className="btn btn--line" data-hero-cta="pickup" href="#ablauf">Hol- &amp; Bringservice entdecken</a>
               </div>
@@ -437,9 +447,11 @@ export function DarkHome({
               </div>
               <nav className="hero__loc" data-hero aria-label="Standort wählen">
                 <span className="hero__loc-l">Dein Standort</span>
-                <Link to="/" aria-current={!regional ? "page" : undefined}>{site.city}</Link>
+                <Link to="/" aria-current={!regional ? "page" : undefined}>
+                  {site.city} <small>Werkstatt</small>
+                </Link>
                 <Link to="/freudenstadt-lossburg" aria-current={regional ? "page" : undefined}>
-                  Loßburg / Freudenstadt <small>Werkstatt in Vorbereitung</small>
+                  Loßburg / Freudenstadt <small>Neueröffnung Mitte Januar 2027</small>
                 </Link>
               </nav>
             </div>
@@ -464,10 +476,8 @@ export function DarkHome({
 
         {studio}
 
-        <Packages />
+        <Packages homePath={homePath} />
 
-        {!regional && (
-          <>
         {/* Bildbühne mit Laufband */}
         <section className="pin" aria-hidden="true">
           <div className="pin__stick">
@@ -534,8 +544,6 @@ export function DarkHome({
             <div className="hg__bar" aria-hidden="true"><span className="hg__fill" /></div>
           </div>
         </section>
-          </>
-        )}
 
         <section className="sec sec--tight" id="bewertungen" aria-label="Google-Kundenbewertungen">
           <div className="wrap">
@@ -545,7 +553,7 @@ export function DarkHome({
           </div>
         </section>
 
-        {!regional && <section className="sec" id="ablauf" aria-labelledby="ablauf-h">
+        <section className="sec" id="ablauf" aria-labelledby="ablauf-h">
           <div className="wrap process">
             <div className="process__intro">
               <div className="process__stick">
@@ -574,7 +582,7 @@ export function DarkHome({
               ))}
             </ol>
           </div>
-        </section>}
+        </section>
 
         <section className="sec" id="leistungen" aria-labelledby="leistungen-h">
           {atmo("chrome-curves")}
@@ -669,6 +677,7 @@ export function DarkHome({
                   <img src="/media/atmosphere/exterior-1440.webp" alt="Fahrzeug vor der Werkstatt" loading="lazy" />
                 </figure>
                 <h2 className="h2 h2--md chrome"><Lines text={`Werkstatt in\n${site.city}`} /></h2>
+                <p className="loc__status">Geöffnet</p>
                 <p className="muted">
                   {site.street}, {site.postalCode} {site.city}
                   <br />
@@ -684,17 +693,26 @@ export function DarkHome({
               <article className="loc" data-reveal>
                 <figure className="loc__img clip">
                   <img src="/media/atmosphere/paint-1440.webp" alt="Lackoberfläche unter Prüflicht" loading="lazy" />
-                  <span className="pack__tag">Werkstatt in Vorbereitung</span>
+                  <span className="pack__tag">Neueröffnung Mitte Januar 2027</span>
                 </figure>
-                <h2 className="h2 h2--md chrome"><Lines text={"Neue Werkstatt in\nLoßburg bei Freudenstadt"} /></h2>
+                <h2 className="h2 h2--md chrome"><Lines text={"Werkstatt in\nLoßburg bei Freudenstadt"} /></h2>
+                <p className="loc__status">Neueröffnung Mitte Januar 2027</p>
                 <p className="muted">
-                  Die Werkstatt in Loßburg ist in Vorbereitung. Bis zur Eröffnung bereiten wir dein Auto
-                  in Horb am Neckar auf. Unser Hol- und Bringservice verbindet dich schon jetzt mit uns
-                  – in Loßburg, Freudenstadt und im Landkreis Freudenstadt / Nordschwarzwald. Abholort
-                  und Konditionen stimmen wir vor deinem Termin mit dir ab.
+                  Adresse folgt in Kürze · Kreis Freudenstadt
+                  <br />
+                  {site.hoursLabel}
+                </p>
+                <p className="muted">
+                  Gleiche Pakete, Preise und Zusatzleistungen wie in Horb. Termine für Loßburg kannst du
+                  schon jetzt vorab anfragen. Bis zur Eröffnung holen wir dein Auto in Loßburg,
+                  Freudenstadt und im Landkreis Freudenstadt ab und bereiten es in Horb am Neckar auf.
                 </p>
                 <div className="loc__links">
-                  {!regional && <Link className="tlink" to="/freudenstadt-lossburg">Standort Loßburg / Freudenstadt <span aria-hidden="true">→</span></Link>}
+                  {regional ? (
+                    <Link className="tlink" to="/freudenstadt-lossburg" hash="buchung" hashScrollIntoView={BOOKING_JUMP} onClick={focusBookingHeading}>Termin in Loßburg vorab sichern <span aria-hidden="true">→</span></Link>
+                  ) : (
+                    <Link className="tlink" to="/freudenstadt-lossburg">Standort Loßburg / Freudenstadt <span aria-hidden="true">→</span></Link>
+                  )}
                   <Link className="tlink" to="/abholservice/$city" params={{ city: "lossburg" }}>Loßburg <span aria-hidden="true">→</span></Link>
                   <Link className="tlink" to="/abholservice/$city" params={{ city: "freudenstadt" }}>Freudenstadt <span aria-hidden="true">→</span></Link>
                 </div>
@@ -703,7 +721,7 @@ export function DarkHome({
           </div>
         </section>
 
-        {!regional && <section className="sec" id="abholung" aria-labelledby="abholung-h">
+        <section className="sec" id="abholung" aria-labelledby="abholung-h">
           {atmo("wheel-wide")}
           <div className="wrap pickup">
             <div className="pickup__intro">
@@ -732,7 +750,7 @@ export function DarkHome({
               ))}
             </ul>
           </div>
-        </section>}
+        </section>
 
         <DarkBooking initialPackage={initialPackage} initialCity={initialCity} serviceArea={serviceArea} />
       </main>

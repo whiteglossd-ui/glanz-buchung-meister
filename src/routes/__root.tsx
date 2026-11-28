@@ -23,6 +23,8 @@ import "../styles/dark-edition.css";
 import "../styles/dark-template.css";
 import "../styles/dark-subpages.css";
 import "../styles/first-paint-fonts.css";
+// Owner request 28.11.2026: anchor offset, light-button contrast, Loßburg location. Loaded last.
+import "../styles/site-polish.css";
 import forgeDesktopCss from "../styles/forge-desktop.css?url";
 
 export const Route = createRootRoute({

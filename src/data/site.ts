@@ -415,7 +415,7 @@ export const cities: City[] = [
     km: null,
     minutes: null,
     blurb:
-      "In Loßburg entsteht meine neue Werkstatt. Schon jetzt kannst du deinen Wagen abholen lassen. Bis zur Eröffnung bereite ich ihn in Horb am Neckar auf.",
+      "Mitte Januar 2027 eröffnet meine zweite Werkstatt in Loßburg. Termine kannst du schon jetzt vorab anfragen. Bis zur Eröffnung hole ich deinen Wagen ab und bereite ihn in Horb am Neckar auf.",
   },
   {
     slug: "oberndorf-am-neckar",

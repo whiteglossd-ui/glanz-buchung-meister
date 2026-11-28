@@ -19,6 +19,9 @@ export function getRouter() {
     defaultNotFoundComponent: NotFoundComponent,
     defaultPreload: "intent",
     defaultPreloadStaleTime: 30_000,
+    // In-page anchors scroll through src/lib/anchor-scroll.ts (smooth, header
+    // offset from CSS, correction after lazy sections mount).
+    defaultHashScrollIntoView: false,
     // Start, React's stream renderer and client hydration share this nonce.
     ssr: { nonce: prepareRequestNonce() },
   });

@@ -23,6 +23,7 @@ import { queueBookingConversion } from "@/lib/googleTag";
 import { bookingRequestId } from "@/lib/booking-request-id";
 import { applyBookingSelection } from "@/lib/booking-selection";
 import { usePublicFormErrors } from "./public-form-feedback";
+import { scrollToAnchor } from "@/lib/anchor-scroll";
 import type { InquiryReceipt } from "./inquiry-confirmation";
 import { Button, Field, inputLine } from "./ui";
 import { useBookingDraft, clearBookingDraft, appliedBookingEntries } from "./booking-draft";
@@ -64,7 +65,8 @@ export function Configurator({
     }));
     window.requestAnimationFrame(() => {
       stepHeading.current?.focus({ preventScroll: true });
-      stepHeading.current?.scrollIntoView({ block: "start", behavior: "instant" });
+      // "Weiter"/"Zurück": glide to the step heading below the fixed header.
+      if (stepHeading.current) scrollToAnchor(stepHeading.current);
     });
   }
   const [classId, setClassId] = useBookingDraft<VehicleClass["id"]>("classId", "kompakt");
@@ -72,6 +74,10 @@ export function Configurator({
   // Opens for restored selections, then follows the customer's own toggling.
   const [extrasOpen, setExtrasOpen] = useState(() => extraIds.length > 0);
   const [citySlug, setCitySlug] = useBookingDraft("citySlug", initialCity ?? "horb-am-neckar");
+  // Second location (owner request 28.11.2026): the page decides the default.
+  const pageWorkshop = formPath === "/freudenstadt-lossburg" ? "lossburg" : "horb";
+  const [workshop, setWorkshop] = useState<"horb" | "lossburg">(pageWorkshop);
+  useEffect(() => setWorkshop(pageWorkshop), [pageWorkshop]);
   const [name, setName] = useBookingDraft("name", "");
   const [phone, setPhone] = useBookingDraft("phone", "");
   const [email, setEmail] = useBookingDraft("email", "");
@@ -285,6 +291,7 @@ export function Configurator({
             classId,
             extraIds: extraIds.filter((id) => !extraIncluded(packageId, id)),
             citySlug,
+            ...(workshop === "lossburg" ? { workshop } : {}),
             vehicleMake: vehicleMake.trim() || undefined,
             vehicleModel: vehicleModel.trim() || undefined,
             vehiclePlate: vehiclePlate.trim() || undefined,
@@ -481,6 +488,25 @@ export function Configurator({
               </fieldset>
             </details>
 
+            <Field tone="public" id="workshop" label="Standort">
+              <select
+                disabled={pending || savedReference !== null}
+                id="workshop"
+                className={inputLine}
+                value={workshop}
+                onChange={(e) => setWorkshop(e.target.value === "lossburg" ? "lossburg" : "horb")}
+              >
+                <option value="horb">Horb am Neckar · Werkstatt</option>
+                <option value="lossburg">Loßburg · Neueröffnung Mitte Januar 2027</option>
+              </select>
+            </Field>
+            {workshop === "lossburg" && (
+              <p className="text-sm text-muted" aria-live="polite">
+                Gleiche Pakete, Preise und Zusatzleistungen wie in Horb. Termine in Loßburg sind ab
+                der Eröffnung Mitte Januar 2027 möglich. Wir bestätigen deinen Wunschtermin persönlich.
+              </p>
+            )}
+
             <Field tone="public" id="city" label="Abholort">
               <select
                 disabled={pending || savedReference !== null}
@@ -508,7 +534,7 @@ export function Configurator({
               ab {eur(quote.total)}
             </p>
             <p className="text-sm text-muted">
-              {quote.klass.label} · {quote.pack.name}
+              {workshop === "lossburg" ? "Loßburg" : site.city} · {quote.klass.label} · {quote.pack.name}
               {quote.pickup === 0
                 ? " · Abholung kostenlos"
                 : quote.pickupOnRequest

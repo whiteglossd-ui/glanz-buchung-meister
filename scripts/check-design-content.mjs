@@ -233,6 +233,30 @@ const APPROVED_PARTNER_SERVICES_BLOBS = Object.freeze({
   "src/components/city-regional-service.tsx": "f3490447fd670158fd68e596985b386d25365166",
 });
 
+// November 28 owner request: Loßburg as second full location (opening mid-January
+// 2027, address follows), smooth anchor jumps below the fixed header and dark text on
+// light buttons. Facts confirmed by the owner; see docs/lossburg-standort-2026-11-28.md.
+const APPROVED_LOSSBURG_BLOBS = Object.freeze({
+  "src/components/city-regional-service.tsx": "6f8ab9607e3c49ba854eff2d89ae4b5c78749d90",
+  "src/data/site.ts": "0c1ef3d0b995a5d6da478cf10b9db21632078c67",
+  "src/lib/city-copy.ts": "72c4f3d0cf380403fffaec1d33d55cd94f324ef3",
+  "src/lib/seo-intents.ts": "964be1db92ce0f4872fbeb28efd40c55c8adf8fe",
+  "src/components/home-page.tsx": "da6660f8d875f443f4c5194e761508389e86c788",
+  "src/data/home-location.ts": "1a5c9213f197d2b08e4f786d947c5f8a581ff7a7",
+  "src/components/dark/dark-home.tsx": "9a5a8e8c76f6e5a04f7ea069df88a697b22550cf",
+  "src/components/regional-home-details.tsx": "71d15dfdf8dbb6aad21e9a7c7fa62e8123b0e547",
+  "src/components/configurator.tsx": "e9044649d2bb592b9252f296636a86a921f6d1c6",
+  "src/components/dark/dark-chrome.tsx": "4983775a27ac052645b99c4002291e667acc2928",
+  "src/components/full-service.tsx": "4055c88b9ef15615ae74e394aea0e8575895c61d",
+  "src/components/rundum-service-form.tsx": "cf6585d7f85f7f6def3c14d6efd259a0ad931f9a",
+  "src/data/editorial-guides.json": "0f7a73327fcdd0571fdb66a8d4cee5ae9f328cb7",
+  "src/lib/seo.ts": "3f87375f60311facfdc5399e7ceda7bf5db308f9",
+  "src/routes/__root.tsx": "df3d24593d9dac530ff6c8118e3e1d84d8a9a647",
+  "src/routes/leistungen.$slug.index.tsx": "34457f14c9de7f8b152c03d9ca4e24ee0adec099",
+  "src/routes/preise.tsx": "c11eb5fc30fc78b93dc7e45d405b7067aadab992",
+  "public/llms.txt": "39f889f87711ae0c6c28d834635fdd681e826d78",
+});
+
 function sourceBlobId(source) {
   const bytes = Buffer.from(source.replace(/\r\n/g, "\n"), "utf8");
   return createHash("sha1").update(`blob ${bytes.length}\0`).update(bytes).digest("hex");
@@ -543,7 +567,7 @@ export function inspectDesignContent({
       throw new Error(`Invalid approved protected Rundum source: ${name}`);
   }
   const homeBlobs = approvedHomeBlobs ?? (commit === DESIGN_BASE
-    ? { ...APPROVED_HOME_BLOBS, ...APPROVED_SITE_AUDIT_BLOBS, ...APPROVED_SUBPAGE_BLOBS, ...APPROVED_PARTNER_SERVICES_BLOBS }
+    ? { ...APPROVED_HOME_BLOBS, ...APPROVED_SITE_AUDIT_BLOBS, ...APPROVED_SUBPAGE_BLOBS, ...APPROVED_PARTNER_SERVICES_BLOBS, ...APPROVED_LOSSBURG_BLOBS }
     : {});
   const failures = [];
   for (const [name, blobId] of Object.entries(homeBlobs)) {

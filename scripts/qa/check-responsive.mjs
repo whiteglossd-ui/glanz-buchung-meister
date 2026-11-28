@@ -548,10 +548,10 @@ try {
         await consent.waitFor({ state: "hidden" });
       }
       const order = await page.evaluate((isRegional) => {
-        // The regional pickup details replace the repeated results/process
-        // sections and appear before the package list.
+        // Owner request 28.11.2026: Loßburg is a full landing page like Horb.
+        // Its opening section (#eroeffnung) leads into the same sequence.
         const selectors = isRegional
-          ? [".reel", "#ablauf", "#pakete", "#buchung"]
+          ? [".reel", "#eroeffnung", "#pakete", "#ergebnisse", "#ablauf", "#buchung"]
           : [".reel", "#pakete", "#ergebnisse", "#ablauf", "#buchung"];
         const sections = selectors.map((selector) => document.querySelector(selector));
         return {
@@ -562,7 +562,8 @@ try {
           ))),
           bookingCount: document.querySelectorAll("#buchung").length,
           processSteps: document.querySelectorAll("#ablauf ol.steps > li").length,
-          regionalPickupCards: document.querySelectorAll("#ablauf article.loc").length,
+          regionalPickupCards: document.querySelectorAll("#eroeffnung article.loc").length,
+          openingBadge: Boolean(document.querySelector(".reel [data-opening-badge]")),
           resultSectionPresent: Boolean(document.querySelector("#ergebnisse")),
           bookingAliases: ["termin", "service", "rundum-service", "rundum-anfrage"].map((id) => ({
             id,
@@ -575,9 +576,10 @@ try {
       assert.equal(order.locationChoiceInHero, true, "Offer both locations in the introduction.");
       assert.equal(order.editorialOrder, true, "Keep the regional or homepage editorial sequence before the request.");
       assert.equal(order.bookingCount, 1, "Keep one request flow and stable incoming anchor links.");
-      assert.equal(order.processSteps, regional ? 0 : 4, "Show the four common steps only on the main homepage.");
-      assert.equal(order.regionalPickupCards, regional ? 2 : 0, "Show both real regional pickup options only on the regional page.");
-      assert.equal(order.resultSectionPresent, !regional, "Keep the results gallery on the homepage without duplicating it regionally.");
+      assert.equal(order.processSteps, 4, "Both locations show the four common steps.");
+      assert.equal(order.regionalPickupCards, regional ? 3 : 0, "Show the pre-booking card and both regional pickup options only on the Loßburg page.");
+      assert.equal(order.openingBadge, regional, "Announce the Loßburg opening in the hero only on the Loßburg page.");
+      assert.equal(order.resultSectionPresent, true, "Both locations show the results gallery.");
       assert.ok(order.bookingAliases.every((alias) => alias.count === 1 && alias.insideBooking),
         "Every supported incoming request anchor resolves once inside the combined booking section.");
       const locationChoice = page.getByRole("navigation", { name: "Standort wählen", exact: true });
@@ -608,7 +610,7 @@ try {
       assert.equal(await picker.getByRole("link").count(), 2);
       await page.locator("#buchung").screenshot({ path: `.qa-output/review-request-${path === "/" ? "" : "lossburg-"}${width}.png` });
       if (regional) {
-        await page.locator("#ablauf").screenshot({ path: `.qa-output/review-regional-pickup-${width}.png` });
+        await page.locator("#eroeffnung").screenshot({ path: `.qa-output/review-regional-pickup-${width}.png` });
       } else {
         await page.locator("#ergebnisse").scrollIntoViewIfNeeded();
         // Customer videos play inline; the started player receives keyboard focus.

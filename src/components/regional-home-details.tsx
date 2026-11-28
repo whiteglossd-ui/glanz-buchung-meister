@@ -1,5 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { cities, cityPickupPriceText, pickupKeramikNote, site } from "@/data/site";
+import { lossburgLocation } from "@/data/home-location";
+import { BOOKING_JUMP, focusBookingHeading } from "@/lib/booking-anchor-focus";
 
 function regionalCity(slug: "freudenstadt" | "lossburg") {
   const city = cities.find((entry) => entry.slug === slug);
@@ -10,37 +12,56 @@ function regionalCity(slug: "freudenstadt" | "lossburg") {
 const freudenstadt = regionalCity("freudenstadt");
 const lossburg = regionalCity("lossburg");
 
-/** Regionaler Nutzwert statt der allgemeinen Startseiten-Ablaufstrecke. */
+/**
+ * Neueröffnung Loßburg (Inhaberauftrag 28.11.2026): Vorab-Termin, lokaler
+ * Bezug zum Landkreis Freudenstadt und die Abholung bis zur Eröffnung.
+ */
 export function RegionalHomeDetails() {
   return (
-    <section className="sec" id="ablauf" aria-labelledby="regional-ablauf-h">
-      <span id="abholung" className="anchor" aria-hidden="true" />
+    <section className="sec" id="eroeffnung" aria-labelledby="eroeffnung-h">
       <div className="wrap">
         <div className="sec__head">
           <div>
             <p className="label label--rule" data-reveal>
-              Fahrzeugpflege im Landkreis Freudenstadt
+              Neueröffnung · {lossburgLocation.district}
             </p>
-            <h2 className="h2 chrome" id="regional-ablauf-h" data-reveal>
-              Bei dir abgeholt.
+            <h2 className="h2 chrome" id="eroeffnung-h" data-reveal>
+              Loßburg öffnet
               <br />
-              In Horb aufbereitet.
+              {lossburgLocation.opening}.
             </h2>
           </div>
           <p className="muted lead-r" data-reveal>
-          Die Werkstatt in Loßburg ist noch in Vorbereitung. Bis zur Eröffnung arbeiten wir in Horb
-          am Neckar. Deinen Abholort, die Rückgabe und den Preis stimmen wir vor dem Termin mit dir
-          ab.
+            Unsere zweite Werkstatt entsteht in Loßburg im Landkreis Freudenstadt. Dich erwarten
+            dieselben Pakete, Festpreise und Zusatzleistungen wie in Horb am Neckar, von der
+            Innenraumreinigung bis zur Keramikversiegelung. Du kannst deinen Termin schon jetzt
+            vorab anfragen.
           </p>
         </div>
-        <div className="locs">
+        <div className="locs locs--3">
+          <article className="loc" data-reveal>
+            <h3 className="h3">Termin vorab sichern</h3>
+            <p className="muted">
+              Wähle Paket und Wunschtermin und gib als Standort Loßburg an. Wir melden uns persönlich
+              und bestätigen deinen Termin ab der Eröffnung {lossburgLocation.opening}.
+            </p>
+            <Link
+              className="btn btn--solid btn--sm"
+              to="/freudenstadt-lossburg"
+              hash="buchung"
+              hashScrollIntoView={BOOKING_JUMP}
+              onClick={focusBookingHeading}
+            >
+              Termin vorab sichern <span aria-hidden="true">→</span>
+            </Link>
+          </article>
           <article className="loc" data-reveal>
             <h3 className="h3">Abholung in Freudenstadt</h3>
             <p className="muted">
-              Du nennst uns deine Übergabeadresse und das gewünschte Paket. Wir holen den Wagen nach
-              Absprache ab, bereiten ihn in Horb auf und bringen ihn zurück. Für die Ortsmitte nennt
-              unsere aktuelle Abholtabelle {cityPickupPriceText(freudenstadt)}; bei einer anderen
-              Adresse prüfen wir den Betrag vor deiner Zusage.
+              Bis zur Eröffnung holen wir den Wagen nach Absprache ab, bereiten ihn in Horb auf und
+              bringen ihn zurück. Für die Ortsmitte nennt unsere aktuelle Abholtabelle{" "}
+              {cityPickupPriceText(freudenstadt)}; bei einer anderen Adresse prüfen wir den Betrag
+              vor deiner Zusage.
             </p>
             <Link className="tlink min-h-11" to="/abholservice/$city" params={{ city: "freudenstadt" }}>
               Abholung in Freudenstadt <span aria-hidden="true">→</span>
@@ -60,10 +81,9 @@ export function RegionalHomeDetails() {
           </article>
         </div>
         <p className="muted small" data-reveal>
-          {pickupKeramikNote()}. Alle Beträge {site.vatNote} Du kannst dein Fahrzeug auch direkt
-          nach Horb bringen. <Link className="underline underline-offset-4" to="/abholservice">Alle Abholorte und Konditionen</Link> findest
-          du in der Übersicht. <Link className="underline underline-offset-4" to="/galerie">Unsere Arbeiten</Link> zeigen freigegebene
-          Kundenfahrzeuge.
+          {pickupKeramikNote()}. Alle Beträge {site.vatNote} Öffnungszeiten, Telefon und E-Mail sind
+          dieselben wie in Horb: {site.hoursLabel}, {site.phoneDisplay}. Die genaue Adresse in
+          Loßburg veröffentlichen wir in Kürze.
         </p>
       </div>
     </section>

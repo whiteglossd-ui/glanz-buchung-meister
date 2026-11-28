@@ -150,11 +150,12 @@ const seo = evaluate("lib/seo.ts", {
   "@/data/site": siteData,
   "@/data/media-src": mediaData,
   "@/data/google-profile": googleData,
+  "@/data/home-location": homeLocation,
   "@/lib/seo-policy": seoPolicy,
   "@/lib/page-schema": pageSchema,
 });
 
-test("the planned Loßburg route has its own canonical and truthful local metadata", () => {
+test("the Loßburg route has its own canonical and truthful local metadata", () => {
   const { Route } = evaluate("routes/freudenstadt-lossburg.tsx", {
     "@tanstack/react-router": { createFileRoute: (path) => (options) => ({ path, ...options }) },
     "@/components/home-page": { HomePage: () => null },
@@ -169,10 +170,10 @@ test("the planned Loßburg route has its own canonical and truthful local metada
     "https://white-gloss.de/freudenstadt-lossburg");
   assert.match(head.meta.find((tag) => tag.title)?.title, /Loßburg.*Freudenstadt/);
   const description = head.meta.find((tag) => tag.name === "description")?.content;
-  assert.match(description, /Freudenstadt und Loßburg/);
-  assert.match(description, /Abholung nach Absprache/);
-  assert.match(description, /in Vorbereitung/);
-  assert.match(description, /derzeit in Horb am Neckar/);
+  assert.match(description, /Loßburg \(Kreis Freudenstadt\)/);
+  assert.match(description, /Neueröffnung Mitte Januar 2027/);
+  assert.match(description, /vorab/);
+  assert.match(description, /Hol- und Bringservice/);
   assert.equal(head.meta.some((tag) => ["geo.position", "ICBM"].includes(tag.name)), false);
   assert.deepEqual(Route.validateSearch({ ort: "lossburg" }), { ort: "lossburg" });
 });
@@ -196,6 +197,8 @@ function loadDarkHome({ hash = "", hydrated = false } = {}) {
     "@/lib/city-copy": cityCopy,
     "@/lib/seo-policy": seoPolicy,
     "@/lib/booking-anchor-focus": { focusBookingHeading: () => {} },
+    "@/lib/anchor-scroll": { keepScrollOnNextNavigation: () => {} },
+    "@/data/home-location": homeLocation,
     "@/lib/dark-motion": { darkFrameSrc: (s, i) => `/media/dark/seq/${s}/${i + 1}.webp`, initDarkHome: () => () => {}, tweenNumber: () => {} },
     "@/components/lazy-configurator": {
       LazyConfigurator: ({ initialPackage, initialCity, eager }) => React.createElement("form", {
@@ -238,10 +241,12 @@ test("both home variants render one conversion flow and an accessible location c
   const { DarkHome } = loadDarkHome();
   const { RegionalHomeDetails } = evaluate("components/regional-home-details.tsx", {
     "@tanstack/react-router": {
-      Link: ({ to, params: _params, children, ...props }) =>
+      Link: ({ to, params: _params, hash: _hash, hashScrollIntoView: _scroll, children, ...props }) =>
         React.createElement("a", { ...props, href: to }, children),
     },
     "@/data/site": siteData,
+    "@/data/home-location": homeLocation,
+    "@/lib/booking-anchor-focus": { BOOKING_JUMP: false, focusBookingHeading: () => {} },
   });
   const { FullService } = evaluate("components/full-service.tsx", {
     "@tanstack/react-router": {
@@ -266,30 +271,41 @@ test("both home variants render one conversion flow and an accessible location c
     assert.equal((html.match(/<h1(?:\s|>)/g) ?? []).length, 1);
     assert.equal((html.match(/id="buchung"/g) ?? []).length, 1);
     assert.equal((html.match(/id="ablauf"/g) ?? []).length, 1);
-    if (location === "horb") {
-      assert.match(html, /<\/section><section class="sec" id="full-service"/);
-      assert.ok(html.indexOf('id="top"') < html.indexOf('id="full-service"'));
-      assert.ok(html.indexOf('id="full-service"') < html.indexOf('id="preise"'));
-      assert.match(html, /href="\/#rundum-anfrage"/);
-    } else {
-      assert.doesNotMatch(html, /id="full-service"/);
-    }
+    assert.equal((html.match(/id="abholung"/g) ?? []).length, 1);
+    const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]);
+    assert.equal(ids.length, new Set(ids).size, "Anchors must be unique.");
+    // Both locations share the full homepage structure (owner request 28.11.2026).
+    for (const id of ["top", "full-service", "preise", "ergebnisse", "ablauf", "leistungen", "standorte", "abholung", "buchung"])
+      assert.ok(ids.includes(id), `${location}: missing section #${id}`);
+    assert.ok(html.indexOf('id="top"') < html.indexOf('id="full-service"'));
+    assert.ok(html.indexOf('id="full-service"') < html.indexOf('id="preise"'));
+    const home = location === "horb" ? "/" : "/freudenstadt-lossburg";
+    assert.ok(html.includes(`href="${home}#rundum-anfrage"`), `${location}: Rundum link stays on the location page`);
     const switcher = /<nav[^>]*aria-label="Standort wählen"[^>]*>([\s\S]*?)<\/nav>/.exec(html)?.[1];
     assert.ok(switcher);
     assert.match(switcher, /href="\/"/);
     assert.match(switcher, /href="\/freudenstadt-lossburg"/);
-    assert.match(switcher, /Werkstatt in Vorbereitung/);
+    assert.match(switcher, /Neueröffnung Mitte Januar 2027/);
     const current = /<a[^>]*aria-current="page"[^>]*>([\s\S]*?)<\/a>/.exec(switcher)?.[1];
     assert.match(text(current), location === "horb" ? /Horb am Neckar/ : /Loßburg \/ Freudenstadt/);
     if (location === "lossburg") {
       assert.match(html, /data-city="lossburg"/);
       assert.match(text(html), /Abholung in Freudenstadt/);
       assert.match(text(html), /Abholung in Loßburg/);
-      assert.match(text(html), /In Horb aufbereitet/);
+      assert.match(text(html), /Loßburg öffnet/);
+      assert.match(html, /data-opening-badge/);
+      assert.ok(html.indexOf('id="eroeffnung"') < html.indexOf('id="preise"'));
+    } else {
+      assert.doesNotMatch(html, /data-opening-badge|id="eroeffnung"/);
     }
     const business = JSON.parse(/<script type="application\/ld\+json">([^<]+)<\/script>/.exec(html)?.[1]);
     const locations = business["@graph"].filter((item) => item["@type"] === "AutomotiveBusiness");
-    assert.equal(locations.length, 1);
+    assert.equal(locations.length, 2);
     assert.equal(locations[0].address.addressLocality, "Horb am Neckar");
+    assert.equal(locations[1].address.addressLocality, "Loßburg");
+    // No invented street, postcode or coordinates until the owner sends the address.
+    assert.equal(locations[1].address.streetAddress, undefined);
+    assert.equal(locations[1].geo, undefined);
+    assert.equal(locations[1].parentOrganization["@id"], locations[0]["@id"]);
   }
 });

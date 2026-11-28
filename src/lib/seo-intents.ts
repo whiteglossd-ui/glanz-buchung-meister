@@ -40,7 +40,7 @@ export const seoIntents: Record<string, SearchIntent> = {
   "/freudenstadt-lossburg": {
     cluster: "werkstatt lossburg freudenstadt",
     intent: "local",
-    purpose: "Geplanten Standort Loßburg kennenlernen und Abholung im Raum Freudenstadt anfragen",
+    purpose: "Standort Loßburg (Neueröffnung Mitte Januar 2027) kennenlernen, Termin vorab sichern und Abholung im Raum Freudenstadt anfragen",
   },
   "/leistungen": {
     cluster: "autopflege leistungen übersicht",

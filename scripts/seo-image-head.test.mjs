@@ -5,6 +5,7 @@ import test from "node:test";
 import * as media from "../src/data/media-src.ts";
 import * as site from "../src/data/site.ts";
 import * as profile from "../src/data/google-profile.ts";
+import * as homeLocation from "../src/data/home-location.ts";
 import * as policy from "../src/lib/seo-policy.ts";
 import * as pageSchema from "../src/lib/page-schema.ts";
 
@@ -18,6 +19,7 @@ const dependencies = {
   "@/data/media-src": media,
   "@/data/site": site,
   "@/data/google-profile": profile,
+  "@/data/home-location": homeLocation,
   "@/lib/seo-policy": policy,
   "@/lib/page-schema": pageSchema,
 };

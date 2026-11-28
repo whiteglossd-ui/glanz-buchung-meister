@@ -4,7 +4,7 @@ import { ServiceQuestions, ServiceSteps } from "@/components/service-sections";
 import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-router";
 import { PageHero } from "@/components/page-hero";
 import { WhatsAppPhotoCta } from "@/components/whatsapp-photo-cta";
-import { ctaPrimary, PriceLine } from "@/components/ui";
+import { ctaGhost, ctaPrimary, PriceLine } from "@/components/ui";
 import {
   cities,
   defaultRequestDetails,
@@ -156,14 +156,26 @@ function ServicePage() {
               Rückfrage zur Zulässigkeit
             </Link>
           ) : (
-            <Link
-              to={request.leistung ? "/fahrzeug-zustand" : "/"}
-              hash="buchung" hashScrollIntoView={BOOKING_JUMP}
-              search={request}
-              className={ctaPrimary}
-            >
-              Termin anfragen
-            </Link>
+            <>
+              <Link
+                to={request.leistung ? "/fahrzeug-zustand" : "/"}
+                hash="buchung" hashScrollIntoView={BOOKING_JUMP}
+                search={request}
+                className={ctaPrimary}
+              >
+                {request.leistung ? "Termin anfragen" : "Termin in Horb anfragen"}
+              </Link>
+              {!request.leistung && (
+                <Link
+                  to="/freudenstadt-lossburg"
+                  hash="buchung" hashScrollIntoView={BOOKING_JUMP}
+                  search={request}
+                  className={ctaGhost}
+                >
+                  Termin in Loßburg anfragen
+                </Link>
+              )}
+            </>
           )
         }
       />
@@ -298,6 +310,10 @@ function ServicePage() {
                 </li>
               ))}
             </ul>
+            <p className="mt-4 text-sm text-muted" data-location-choice>
+              Wähle deinen Standort: Horb am Neckar oder Loßburg (Neueröffnung Mitte Januar 2027).
+              Leistungen, Pakete und Preise sind an beiden Standorten gleich.
+            </p>
             <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
               <Link
                 to={request.leistung ? "/fahrzeug-zustand" : "/"}
@@ -305,8 +321,18 @@ function ServicePage() {
                 search={request}
                 className={ctaPrimary}
               >
-                Termin anfragen
+                {request.leistung ? "Termin anfragen" : "Termin in Horb anfragen"}
               </Link>
+              {!request.leistung && (
+                <Link
+                  to="/freudenstadt-lossburg"
+                  hash="buchung" hashScrollIntoView={BOOKING_JUMP}
+                  search={request}
+                  className={ctaGhost}
+                >
+                  Termin in Loßburg anfragen
+                </Link>
+              )}
               <a
                 href={site.phoneHref}
                 className="inline-flex min-h-11 items-center text-sm text-fg underline-offset-4 hover:underline"
