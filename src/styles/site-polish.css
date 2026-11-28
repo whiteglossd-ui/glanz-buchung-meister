@@ -109,3 +109,6 @@ html:has(.wgt) { scroll-padding-top: 100px; }
 @media (max-width: 1000px) {
   .wgt .locs--3 { grid-template-columns: 1fr; }
 }
+
+/* Sprungziele erhalten den Fokus (Tastatur-Reihenfolge), ohne Rahmen nach einem Mausklick. */
+.wgt [tabindex="-1"]:focus:not(:focus-visible) { outline: none; }

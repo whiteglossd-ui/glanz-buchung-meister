@@ -130,6 +130,17 @@ export function keepScrollOnNextNavigation() {
   keepNext = true;
 }
 
+/**
+ * Native fragment links move the sequential focus point to their target. When
+ * this module takes such a link over, it does the same, without a second scroll,
+ * so the next Tab continues inside the chosen section (Review PR #43).
+ */
+function focusTarget(target: HTMLElement) {
+  const focusable = target.matches("a[href], button, input, select, textarea, summary, [tabindex]");
+  if (!focusable) target.setAttribute("tabindex", "-1");
+  target.focus({ preventScroll: true });
+}
+
 function hashTarget(hash: string) {
   if (!hash) return null;
   try {
@@ -178,12 +189,14 @@ export function bindAnchorNavigation(router: AnyRouter) {
     if (url.href === location.href) {
       // The router does not scroll for an unchanged address.
       event.preventDefault();
+      focusTarget(target);
       scrollToAnchor(target);
       return;
     }
     // A router Link already navigates; onRendered scrolls.
     if (event.defaultPrevented) return;
     event.preventDefault();
+    focusTarget(target);
     void router.navigate({
       to: ".",
       search: true,
