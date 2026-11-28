@@ -140,7 +140,8 @@ test("city context survives consolidated details and both booking destinations",
     assert.deepEqual(canonicalLinks(html), [`https://white-gloss.de/leistungen/${slug}`]);
     const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1] || "";
     const links = [...main.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)];
-    const cta = links.find(([, , text]) => text.includes("Termin anfragen"));
+    // Two workshops (owner request 28.11.2026): the first CTA books in Horb.
+    const cta = links.find(([, , text]) => /Termin (?:in Horb )?anfragen/.test(text));
     assert.ok(cta, slug);
     const target = new URL(cta[1].replaceAll("&amp;", "&"), base);
     assert.equal(target.pathname, destination);

@@ -9,7 +9,8 @@ import type Lenis from "lenis";
 export const SMOOTH_SCROLL_QUERY =
   "(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)";
 
-type LenisLike = Pick<Lenis, "start" | "stop" | "destroy" | "on" | "isStopped">;
+type LenisLike = Pick<Lenis, "start" | "stop" | "destroy" | "on" | "isStopped"> &
+  Partial<Pick<Lenis, "scrollTo">>;
 
 export type SmoothScrollEnv = {
   media: Pick<MediaQueryList, "matches" | "addEventListener" | "removeEventListener">;
@@ -33,6 +34,20 @@ export function syncSmoothScrollPosition() {
   if (!active || active.isStopped) return;
   active.stop();
   active.start();
+}
+
+/**
+ * Animated scroll through the running Lenis instance (desktop). Returns false
+ * when Lenis is off or locked, so callers fall back to native scrolling.
+ */
+export function lenisScrollTo(
+  target: number | HTMLElement,
+  { immediate = false, onComplete }: { immediate?: boolean; onComplete?: () => void } = {},
+) {
+  if (!active || active.isStopped || !active.scrollTo) return false;
+  // Lenis subtracts the target's scroll-margin and the root's scroll-padding itself.
+  active.scrollTo(target, { immediate, onComplete: onComplete ? () => onComplete() : undefined });
+  return true;
 }
 
 function bindScrollTrigger() {

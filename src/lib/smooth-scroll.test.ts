@@ -171,6 +171,8 @@ async function nativeAnchorHarness(t: TestContext, { enabled = true } = {}) {
       nativeCalls.push(options);
       viewport.scrollTo({ top: 12312 });
     },
+    // The booking section starts 12312 px down the page.
+    getBoundingClientRect: () => ({ top: 12312 - viewport.scrollY, left: 0 }),
   });
   const heading = {
     focus(options: unknown) {
@@ -199,6 +201,12 @@ async function nativeAnchorHarness(t: TestContext, { enabled = true } = {}) {
       return frameId;
     },
     cancelAnimationFrame: (id: number) => frames.delete(id),
+    // Lenis and anchor-scroll read scroll-margin and scroll-padding from CSS.
+    getComputedStyle: () => ({
+      ...viewport.getComputedStyle(),
+      scrollMarginTop: "0px",
+      scrollPaddingTop: "0px",
+    }),
   };
   const original = new Map(
     Object.keys(globals).map((key) => [key, Object.getOwnPropertyDescriptor(globalThis, key)]),
@@ -263,13 +271,16 @@ async function nativeAnchorHarness(t: TestContext, { enabled = true } = {}) {
   return { lenis, viewport, nativeCalls, focusCalls, wheel, animate, click };
 }
 
-it("keeps root wheel scrolling after a same-hash anchor consumes the final native Lenis scroll", async (t) => {
+it("glides back to the booking form through Lenis and keeps root wheel scrolling", async (t) => {
   const h = await nativeAnchorHarness(t);
   h.wheel();
   h.animate();
   assert.equal(h.viewport.scrollY, 0);
   assert.equal(h.lenis.targetScroll, 0);
   assert.equal(h.click(), true);
+  // Owner request 28.11.2026: the repeated booking jump is a smooth Lenis scroll.
+  assert.equal(h.lenis.isScrolling, "smooth");
+  h.animate();
   assert.equal(h.viewport.scrollY, 12312);
   const samples = [];
   for (let attempt = 0; attempt < 3; attempt++) {
@@ -283,11 +294,11 @@ it("keeps root wheel scrolling after a same-hash anchor consumes the final nativ
   }
   assert.equal(h.viewport.scrollY, 0, JSON.stringify(samples));
   assert.equal(h.lenis.isStopped, false);
-  assert.deepEqual(h.nativeCalls, [{ block: "start", behavior: "instant" }]);
+  assert.deepEqual(h.nativeCalls, [], "Lenis scrolls; no competing native jump");
   assert.deepEqual(h.focusCalls, [{ preventScroll: true }]);
 });
 
-it("cancels stale Lenis inertia when the native booking jump happens mid-animation", async (t) => {
+it("replaces stale Lenis inertia when the booking jump happens mid-animation", async (t) => {
   const h = await nativeAnchorHarness(t);
   h.wheel();
   assert.equal(h.lenis.isScrolling, "smooth");
@@ -323,5 +334,5 @@ it("keeps native booking focus and scroll available when smooth scrolling is ina
   assert.equal(h.click(), true);
   assert.equal(h.viewport.scrollY, 12312);
   assert.deepEqual(h.focusCalls, [{ preventScroll: true }]);
-  assert.deepEqual(h.nativeCalls, [{ block: "start", behavior: "instant" }]);
+  assert.deepEqual(h.nativeCalls, [{ block: "start", behavior: "smooth" }]);
 });

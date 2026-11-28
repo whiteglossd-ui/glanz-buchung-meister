@@ -10,6 +10,7 @@ import {
   site,
 } from "@/data/site";
 import { googleProfile } from "@/data/google-profile";
+import { lossburgHome, lossburgLocation } from "@/data/home-location";
 import { packagesOfferCatalog } from "@/lib/page-schema";
 import { seoRobots } from "@/lib/seo-policy";
 
@@ -205,6 +206,47 @@ export function localBusinessJsonLd() {
           name: c.name,
         })),
         sameAs: [site.instagram, googleProfile.url],
+        openingHoursSpecification: [
+          {
+            "@type": "OpeningHoursSpecification",
+            dayOfWeek: [...openingHours.dayOfWeek],
+            opens: openingHours.opens,
+            closes: openingHours.closes,
+          },
+        ],
+        hasOfferCatalog: packagesOfferCatalog(),
+      },
+      // Second location (owner request 28.11.2026): same hours, phone, e-mail
+      // and packages as Horb. Only the town is published until the owner
+      // provides the street address; no coordinates are invented.
+      {
+        "@type": "AutomotiveBusiness",
+        "@id": `${site.origin}${lossburgHome.path}#betrieb`,
+        name: `${site.legalName} Loßburg`,
+        alternateName: `${site.shortName} Loßburg`,
+        image: absUrl("/media/hero-1080.webp"),
+        url: `${site.origin}${lossburgHome.path}`,
+        telephone: "+4915233540284",
+        email: site.email,
+        priceRange: "€€€",
+        currenciesAccepted: "EUR",
+        paymentAccepted: "Cash, Bank Transfer",
+        description: `Fahrzeugaufbereitung in Loßburg im ${lossburgLocation.district}: Neueröffnung ${lossburgLocation.opening}. Innenraumreinigung, Lackkorrektur, Keramikversiegelung und Hol- und Bringservice.`,
+        address: {
+          "@type": "PostalAddress",
+          ...(lossburgLocation.street ? { streetAddress: lossburgLocation.street } : {}),
+          ...(lossburgLocation.postalCode ? { postalCode: lossburgLocation.postalCode } : {}),
+          addressLocality: lossburgLocation.name,
+          addressRegion: lossburgLocation.region,
+          addressCountry: "DE",
+        },
+        parentOrganization: { "@id": businessId },
+        founder: { "@type": "Person", name: site.owner },
+        knowsLanguage: "de-DE",
+        // Pickup towns in the Landkreis Freudenstadt from the existing city list.
+        areaServed: cities
+          .filter((c) => ["lossburg", "freudenstadt", "dornstetten", "schopfloch"].includes(c.slug))
+          .map((c) => ({ "@type": "City", name: c.name })),
         openingHoursSpecification: [
           {
             "@type": "OpeningHoursSpecification",

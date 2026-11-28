@@ -270,10 +270,13 @@ try {
   // Run 43675310763 hit 180.054s after 36/40 successful new CTA reactivations,
   // plus 111 crawl cases. Their added geometry/wheel settling alone needs >=13.5s.
   // Give only this expanded suite 240s; every 10s wheel/arrival deadline stays.
+  // 28.11.2026: Loßburg is now a full landing page (all homepage sections), so
+  // its two review passes take as long as the homepage's; run 46188841222 ended
+  // at 233s inside the last review. 300s; the per-step deadlines stay unchanged.
   // Its read-only browser closes on failure. Collect the failure without hiding
   // independent booking/performance evidence; the release gate still fails below.
   try {
-    await runCheck(server, "responsive", ["scripts/qa/check-responsive.mjs"], 240_000);
+    await runCheck(server, "responsive", ["scripts/qa/check-responsive.mjs"], 300_000);
   } catch (error) {
     diagnosticFailures.push(error.message);
     log(`QA: ${error.message}`);

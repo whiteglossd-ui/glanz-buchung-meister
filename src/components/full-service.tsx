@@ -20,7 +20,7 @@ const steps = [
   },
 ];
 
-export function FullService() {
+export function FullService({ homePath = "/" }: { homePath?: "/" | "/freudenstadt-lossburg" }) {
   return (
     <section className="sec" id="full-service" aria-labelledby="full-service-heading">
       <div className="wrap">
@@ -47,7 +47,7 @@ export function FullService() {
           ))}
         </ol>
         <div className="flex flex-wrap items-center gap-x-8 gap-y-4">
-          <Link to="/" hash="rundum-anfrage" hashScrollIntoView={BOOKING_JUMP} onClick={focusBookingHeading} className="btn btn--solid">
+          <Link to={homePath} hash="rundum-anfrage" hashScrollIntoView={BOOKING_JUMP} onClick={focusBookingHeading} className="btn btn--solid">
             Angebot anfragen <span aria-hidden="true">→</span>
           </Link>
           <Link to="/folierung-smart-repair" className="btn">

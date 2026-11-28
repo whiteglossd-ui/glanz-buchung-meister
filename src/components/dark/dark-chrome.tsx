@@ -224,6 +224,10 @@ export function DarkHeader() {
             <Link to="/preise" onClick={close}><span aria-hidden="true">03</span>Preise &amp; Pakete</Link>
             <Link to="/galerie" onClick={close}><span aria-hidden="true">04</span>Ergebnisse</Link>
             <Link to={homePath} hash="standorte" onClick={close}><span aria-hidden="true">05</span>Standorte</Link>
+            <div className="menu__sub" role="group" aria-label="Standorte">
+              <Link to="/" onClick={close}>Horb am Neckar</Link>
+              <Link to="/freudenstadt-lossburg" onClick={close}>Loßburg · Neueröffnung Mitte Januar</Link>
+            </div>
             <Link to="/abholservice" onClick={close}><span aria-hidden="true">06</span>Hol- und Bringservice</Link>
             <Link to={homePath} hash="buchung" hashScrollIntoView={BOOKING_JUMP} onClick={(e) => { close(); focusBookingHeading(e); }}>
               <span aria-hidden="true">07</span>Jetzt Termin anfragen
@@ -234,7 +238,7 @@ export function DarkHeader() {
             <p className="label">Dein Standort</p>
             <Link to="/" onClick={close}>Horb am Neckar</Link>
             <Link to="/freudenstadt-lossburg" onClick={close}>Loßburg / Freudenstadt</Link>
-            <p className="muted small">Werkstatt in Vorbereitung</p>
+            <p className="muted small">Loßburg: Neueröffnung Mitte Januar 2027</p>
             <p className="label menu__gap" id="wgt-menu-business">Business · Geschäftskunden</p>
             <nav className="menu__svc" aria-labelledby="wgt-menu-business">
               <Link to="/b2b" onClick={close}>B2B im Überblick</Link>
@@ -263,6 +267,8 @@ export function DarkHeader() {
             <a href={`mailto:${site.email}`}>{site.email}</a>
             <p className="muted">
               {site.street} · {site.postalCode} {site.city}
+              <br />
+              Loßburg · Neueröffnung Mitte Januar 2027
               <br />
               {site.hoursLabel}
             </p>
@@ -294,8 +300,9 @@ export function DarkFooter() {
               loading="lazy"
             />
             <p className="muted small">
-              Innenraumreinigung, Lackkorrektur und Keramikversiegelung in {site.city}. Auf Wunsch hole
-              ich dein Auto ab und bringe es dir frisch aufbereitet zurück.
+              Innenraumreinigung, Lackkorrektur und Keramikversiegelung in {site.city} und ab Mitte
+              Januar 2027 in Loßburg. Auf Wunsch hole ich dein Auto ab und bringe es dir frisch
+              aufbereitet zurück.
             </p>
           </div>
           <div className="foot__addr small">
@@ -309,7 +316,14 @@ export function DarkFooter() {
               {site.postalCode} {site.city}
             </address>
             <p>
-              <span className="label">Öffnungszeiten</span>
+              <span className="label">Standort Loßburg</span>
+              <br />
+              Neueröffnung Mitte Januar 2027
+              <br />
+              Adresse folgt in Kürze
+            </p>
+            <p>
+              <span className="label">Öffnungszeiten (beide Standorte)</span>
               <br />
               Montag bis Freitag 09:00–17:00 Uhr
             </p>
@@ -324,8 +338,8 @@ export function DarkFooter() {
           </div>
         </div>
         <div className="wrap foot__locs">
-          <Link to="/">Horb am Neckar · aktuelle Werkstatt</Link>
-          <Link to="/freudenstadt-lossburg">Loßburg / Freudenstadt · in Vorbereitung</Link>
+          <Link to="/">Horb am Neckar · Werkstatt</Link>
+          <Link to="/freudenstadt-lossburg">Loßburg / Freudenstadt · Neueröffnung Mitte Januar 2027</Link>
           <Link to={homePath} hash="buchung" hashScrollIntoView={BOOKING_JUMP} className="btn btn--solid btn--sm" onClick={focusBookingHeading}>
             Jetzt Termin anfragen
           </Link>

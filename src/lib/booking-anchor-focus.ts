@@ -1,5 +1,5 @@
 import type { MouseEvent } from "react";
-import { syncSmoothScrollPosition } from "./smooth-scroll.ts";
+import { scrollToAnchor } from "./anchor-scroll.ts";
 
 /** Add destination focus without taking over the router's existing anchor link. */
 export function focusBookingHeading(event: MouseEvent<HTMLAnchorElement>) {
@@ -20,20 +20,19 @@ export function focusBookingHeading(event: MouseEvent<HTMLAnchorElement>) {
   if (!heading) return;
   heading.focus({ preventScroll: true });
 
-  // The same URL needs one scroll command: navigating again would make
-  // the router issue a competing smooth scroll after its redundant reload.
-  // Keep the existing section, CSS scroll margins, URL and entered form state.
+  // The same URL needs one scroll command: navigating again would reload
+  // the route for nothing. Keep the section, URL and entered form state and
+  // glide back to the form (smooth, below the header, see anchor-scroll.ts).
   const section = document.getElementById("buchung");
   if (section && window.location.hash === "#buchung" && link.href === window.location.href) {
     event.preventDefault();
-    section.scrollIntoView({ block: "start", behavior: "instant" });
-    syncSmoothScrollPosition();
+    scrollToAnchor(section);
   }
 }
 
 /**
- * Router hash scroll for booking links: one instant jump. The global
- * `scroll-behavior: smooth` would otherwise animate across the whole page,
- * and lazily mounted sections on the way can cut that animation short.
+ * Booking links leave the hash scroll to src/lib/anchor-scroll.ts: smooth on
+ * the same page, a direct jump on arrival from another page, and a final
+ * correction once lazily mounted sections have changed the layout.
  */
-export const BOOKING_JUMP = { block: "start", behavior: "instant" } as const;
+export const BOOKING_JUMP = false;

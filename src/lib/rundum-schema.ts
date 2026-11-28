@@ -34,6 +34,8 @@ export const rundumInquirySchema = z.object({
     .max(RUNDUM_SERVICES.length)
     .refine((v) => new Set(v).size === v.length),
   pickupRequested: z.boolean().default(false),
+  /** Chosen workshop; absent means Horb am Neckar. */
+  workshop: z.enum(["horb", "lossburg"]).optional(),
   date: z
     .string()
     .max(10)

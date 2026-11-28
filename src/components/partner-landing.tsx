@@ -408,7 +408,7 @@ export function PartnerLanding({ config }: { config: PartnerLandingConfig }) {
           <div>
             <p className="muted pl-split__text">
               Unsere Werkstatt ist in {site.city}.
-              {lossburg ? " In Loßburg entsteht unser neuer Standort." : ""} Auf Wunsch holen wir
+              {lossburg ? " Ab Mitte Januar 2027 sind wir zusätzlich in Loßburg (Neueröffnung)." : ""} Auf Wunsch holen wir
               dein Auto ab, auch aus diesen Orten:
             </p>
             <ul className="pl-towns">

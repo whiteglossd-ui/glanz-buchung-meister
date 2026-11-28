@@ -51,6 +51,8 @@ const bookingFields = z.object({
       "Eine gewählte Zusatzleistung ist derzeit nicht buchbar. Bitte aktualisiere deine Auswahl.",
     ),
   citySlug: z.string().max(80),
+  /** Chosen workshop; absent means Horb am Neckar (existing requests unchanged). */
+  workshop: z.enum(["horb", "lossburg"]).optional(),
   kind: z.enum(["booking", "dent", "condition"]).default("booking"),
   privacy: z.literal(true),
   reviewEmailConsent: z.boolean().optional(),

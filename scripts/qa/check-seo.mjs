@@ -167,8 +167,16 @@ await Promise.all(
           check(schemas.length > 0, `${path}: missing JSON-LD`);
         const walk = (node) => {
           if (!node || typeof node !== "object") return;
+          // Second workshop Loßburg (owner request 28.11.2026): only its own
+          // business node may name Loßburg.
+          const lossburgNode = node["@id"] === `${site.origin}/freudenstadt-lossburg#betrieb`;
           if (node.address?.addressLocality)
-            check(node.address.addressLocality === site.city, `${path}: non-Horb business address`);
+            check(
+              lossburgNode
+                ? node.address.addressLocality === "Loßburg"
+                : node.address.addressLocality === site.city,
+              `${path}: non-Horb business address`,
+            );
           check(!node.aggregateRating, `${path}: unverified aggregate rating`);
           for (const child of Object.values(node))
             if (child && typeof child === "object") walk(child);

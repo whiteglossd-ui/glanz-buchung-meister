@@ -49,10 +49,9 @@ export function HomePage({
       jsonLd={<script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />}
       studio={
         <>
-          {!regional && <FullService />}
-          {regional ? (
-            <RegionalHomeDetails />
-          ) : studio ? (
+          {regional && <RegionalHomeDetails />}
+          <FullService homePath={regional ? "/freudenstadt-lossburg" : "/"} />
+          {regional ? null : studio ? (
             <section className="sec wgt-studio" aria-label="Aus unserer Werkstatt">
               <div className="wrap">
                 <WebsiteStudioContent
