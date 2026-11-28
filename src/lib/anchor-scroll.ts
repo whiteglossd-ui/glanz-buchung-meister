@@ -40,10 +40,11 @@ function misplaced(target: Element) {
   return Math.abs(rect.top - gap) > 3;
 }
 
-function place(target: HTMLElement, smooth: boolean, done: () => void) {
-  if (lenisScrollTo(target, { immediate: !smooth, onComplete: done })) return;
+function place(target: HTMLElement, smooth: boolean, done: () => void, native = false) {
+  if (!native && lenisScrollTo(target, { immediate: !smooth, onComplete: done })) return;
   target.scrollIntoView({ block: "start", behavior: smooth ? "smooth" : "instant" });
-  syncSmoothScrollPosition();
+  // Lenis follows native scrolling by itself; a restart would cut a smooth scroll short.
+  if (!smooth) syncSmoothScrollPosition();
   done();
 }
 
@@ -79,6 +80,9 @@ function releaseOnUserInput(id: number) {
  * Scroll to an in-page target below the fixed header; smooth unless reduced motion.
  * `settle: false` skips the later re-measuring, e.g. for form steps whose layout
  * above the heading cannot change; it then never moves the page after the motion.
+ * Such short in-form jumps also scroll natively instead of through Lenis: a Lenis
+ * animation ignores every other scroll until it ends, a native smooth scroll
+ * yields to the visitor (and to Lenis, which follows native scrolling).
  */
 export function scrollToAnchor(
   target: HTMLElement,
@@ -118,7 +122,7 @@ export function scrollToAnchor(
     // An instant jump has already arrived: any later movement is someone else's.
     if (!animate) settledY = window.scrollY;
     whenStill(id, verify);
-  });
+  }, !settle);
 }
 
 /** The next router navigation keeps the viewport (e.g. booking mode switch). */
