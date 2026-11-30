@@ -174,14 +174,36 @@ export async function verifyRundumUi(page, { label, screenshot }) {
   await request.scrollIntoViewIfNeeded();
   await request.focus();
   const modeTop = (await request.boundingBox()).y;
+  const before = await page.evaluate(() => ({
+    scrollY: window.scrollY,
+    documentHeight: document.documentElement.scrollHeight,
+    pickerDocTop: document.querySelector('[aria-label="Art der Anfrage"] a[href="#rundum-anfrage"]')?.getBoundingClientRect().top + window.scrollY ?? null,
+    headingDocTop: document.getElementById("buchung-heading")?.getBoundingClientRect().top + window.scrollY ?? null,
+    formDocTop: document.getElementById("rundum-formular")?.getBoundingClientRect().top + window.scrollY ?? null,
+    paketDocTop: document.getElementById("paket-formular")?.getBoundingClientRect().top + window.scrollY ?? null,
+  }));
   await request.click();
   await page.waitForFunction(() => location.hash === "#rundum-anfrage");
   const form = page.getByRole("form", { name: "Rundum-Service anfragen", exact: true });
   await form.waitFor({ state: "visible", timeout: 5000 });
   await reads.complete(`${label}: in-place switch`);
   assert.equal(await request.getAttribute("aria-current"), "location");
-  assert.ok(Math.abs((await request.boundingBox()).y - modeTop) <= 3,
-    `${label}: switching the already-visible picker must not return to the section heading`);
+  const switchedTop = (await request.boundingBox()).y;
+  assert.ok(Math.abs(switchedTop - modeTop) <= 3,
+    `${label}: switching the already-visible picker must not return to the section heading: ${JSON.stringify({
+      modeTop,
+      switchedTop,
+      before,
+      after: await page.evaluate(() => ({
+        scrollY: window.scrollY,
+        documentHeight: document.documentElement.scrollHeight,
+        pickerDocTop: document.querySelector('[aria-label="Art der Anfrage"] a[href="#rundum-anfrage"]')?.getBoundingClientRect().top + window.scrollY ?? null,
+        headingDocTop: document.getElementById("buchung-heading")?.getBoundingClientRect().top + window.scrollY ?? null,
+        formDocTop: document.getElementById("rundum-formular")?.getBoundingClientRect().top + window.scrollY ?? null,
+        paketDocTop: document.getElementById("paket-formular")?.getBoundingClientRect().top + window.scrollY ?? null,
+      })),
+    })}`);
+  await screenshot(`${label}-rundum-form.png`, form);
   assert.equal(await request.evaluate((link) => link === document.activeElement), true);
   assert.deepEqual(await form.locator('input[name="services"]').evaluateAll((inputs) => inputs.map((input) => input.value)), [...RUNDUM_SERVICES]);
   const checkFields = async (fields) => {
