@@ -177,19 +177,6 @@ export async function verifyRundumUi(page, { label, screenshot }) {
   const layoutState = () => page.evaluate(() => ({ scrollY, scrollHeight: document.documentElement.scrollHeight, innerHeight,
     section: document.querySelector("#buchung")?.getBoundingClientRect().toJSON(), active: document.activeElement?.id || document.activeElement?.tagName, hash: location.hash }));
   const beforeSwitch = await layoutState();
-  await page.evaluate(() => {
-    const log = (window.__wgScrollLog = []);
-    const wrap = (owner, name) => {
-      const original = owner[name];
-      owner[name] = function (...args) {
-        log.push({ call: name, y: window.scrollY, args: JSON.stringify(args).slice(0, 120), stack: new Error().stack?.split("\n").slice(2, 7).join(" | ") });
-        return original.apply(this, args);
-      };
-    };
-    wrap(window, "scrollTo"); wrap(window, "scrollBy"); wrap(window, "scroll");
-    wrap(Element.prototype, "scrollIntoView"); wrap(HTMLElement.prototype, "focus");
-    addEventListener("scroll", () => log.push({ event: "scroll", y: window.scrollY, t: Math.round(performance.now()) }), { passive: true });
-  });
   await request.click();
   await page.waitForFunction(() => location.hash === "#rundum-anfrage");
   const form = page.getByRole("form", { name: "Rundum-Service anfragen", exact: true });
@@ -198,7 +185,7 @@ export async function verifyRundumUi(page, { label, screenshot }) {
   assert.equal(await request.getAttribute("aria-current"), "location");
   const modeAfter = (await request.boundingBox()).y;
   assert.ok(Math.abs(modeAfter - modeTop) <= 3,
-    `${label}: switching the already-visible picker must not return to the section heading: ${JSON.stringify({ modeTop, modeAfter, before: beforeSwitch, after: await layoutState(), log: await page.evaluate(() => window.__wgScrollLog) })}`);
+    `${label}: switching the already-visible picker must not return to the section heading: ${JSON.stringify({ modeTop, modeAfter, before: beforeSwitch, after: await layoutState() })}`);
   assert.equal(await request.evaluate((link) => link === document.activeElement), true);
   assert.deepEqual(await form.locator('input[name="services"]').evaluateAll((inputs) => inputs.map((input) => input.value)), [...RUNDUM_SERVICES]);
   const checkFields = async (fields) => {
