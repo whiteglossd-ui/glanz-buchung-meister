@@ -660,8 +660,8 @@ export const services: ServicePage[] = [
     intro: `Autoaufbereitung bei White-Gloss heißt: Handwäsche, Innenraumreinigung und Lackpflege in unserer Werkstatt in Horb, abgestimmt auf den Zustand deines Fahrzeugs. Die Pakete beginnen bei ${eur(packageById("basis").price)} (${packageById("basis").duration}) und reichen bis zur Keramikversiegelung ab ${eur(packageById("keramik").price)}. Den verbindlichen Preis nennen wir nach der Prüfung, vor Beginn der Arbeiten.`,
     group: "atelier",
     fromPrice: 149,
-    image: "/media/hero.webp",
-    imageAlt: "Weißes Fahrzeug von White-Gloss Detailing in Horb am Neckar, Kennzeichen entfernt",
+    image: "/media/dark/customer-selection/own-11-full.webp",
+    imageAlt: "Schwarze Mercedes S-Klasse nach der Autoaufbereitung: spiegelnder Lack und gereinigte Felgen",
     bullets: [
       "Handwäsche und Innenraumreinigung aus einer Hand",
       "Prüfung von Lack, Materialien und Verschmutzung vor Beginn",

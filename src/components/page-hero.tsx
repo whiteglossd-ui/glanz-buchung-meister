@@ -67,12 +67,14 @@ const pageShots: Record<ShotName, { width: number; height: number; alt: string }
   },
 };
 
-// Intrinsic dimensions of the four workshop photos used by the editorial guides.
+// Intrinsic dimensions of the workshop photos used by guides and service heroes.
 const editorialDimensions: Record<string, [number, number]> = {
   "own-02": [960, 600],
   "own-04": [1148, 718],
   "own-07": [1148, 1531],
   "own-08": [1082, 676],
+  // Customer S-Class after detailing, cropped to the 4:3.5 hero frame (30.11.2026).
+  "own-11": [1064, 931],
 };
 
 export function PagePhoto({

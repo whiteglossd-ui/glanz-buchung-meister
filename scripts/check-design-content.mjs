@@ -68,7 +68,9 @@ export const APPROVED_SEO_BLOBS = Object.freeze({
   "src/data/review-links.json": "07399789ba5aac7f36e52ae45293fb83f7bfe2e7",
   "src/data/ratgeber.ts": "8980c307cc8d0792cc72732c815a53f66b9a4739",
   "src/data/site.ts": "41d7b3adb10ed87d80af37bd9d9456707df3c6f5",
-  "src/lib/article-navigation.ts": "fdce84a10deab3ca061662ae973905cf7b76d802",
+  // 30.11.2026 OnPage follow-up (Lars: "Titel wie es am besten ist"): guide title no
+  // longer competes with /leistungen/fahrzeugaufbereitung for "Autoaufbereitung".
+  "src/lib/article-navigation.ts": "595c99d546f725d07905ece9328e913672f37efd",
   "src/lib/city-copy.ts": "7ab598c838722794401309656ea80bcc62898aae",
   "src/lib/city-logistics.ts": "aedcbd32e741f8a835cc4870e731826ff50f6809",
   "src/lib/seo-intents.ts": "f401b26afa1c3a21728429a8a3091ec69201febd",
@@ -299,7 +301,9 @@ const APPROVED_LUXURY_PHOTOS_BLOBS = Object.freeze({
 // Title, description, H1, intro, package overview, three service FAQs, internal
 // links and Service offers in JSON-LD; docs/onpage-fahrzeugaufbereitung-2026-11-30.md.
 const APPROVED_ONPAGE_FAHRZEUGAUFBEREITUNG_BLOBS = Object.freeze({
-  "src/data/site.ts": "5d9c8f749bf88a3ce131633885fc9ec0e5c8d11a",
+  // Follow-up the same day: owner-supplied customer photo as hero, new alt text.
+  "src/data/site.ts": "c854f1973460d644ca0230ff0e5d7d55ef22f3f0",
+  "src/components/page-hero.tsx": "86b3854d6541596da54b4faa5afbe582bfe1c1d2",
   "src/routes/leistungen.$slug.index.tsx": "edf80027dffa7617c3038242c839a005cd4fc08d",
   // Same PR, no copy change: the booking mode switch pins its picker in the
   // viewport while the swapped panel mounts (booking-ui at 1440 px since #46).
