@@ -116,3 +116,63 @@ dauerhaftem Nachrichtenversand und dem Timer auf Hostinger steht in
 Die vorhandene Meta Cloud API wird anhand von
 [`docs/whatsapp-setup.md`](docs/whatsapp-setup.md) verbunden; `.env.example`
 enthält ausschließlich leere Konfigurationsfelder.
+
+## SEO
+
+Dokumentation des SEO-Standards (Stand 30.11.2026, Branch `vibe/seo-sandbox-e75b81`).
+
+### Stammdaten (NAP) — überall identisch
+
+Zentrale Quelle ist `src/data/site.ts` (`site`): White-Gloss Detailing, Inhaber Lars
+Hägele, Arnistal 27, 72160 Horb am Neckar, Tel. 0152 33540284 (`tel:+4915233540284`),
+Mo–Fr 09:00–17:00, Geo 48.4155662 / 8.6249998. Neuer Standort Loßburg ab Mitte Januar
+2027 (`src/data/home-location.ts`, Adresse folgt). Pakete: Classic ab 149 € (ca. 3 Std.),
+Signature ab 349 € (ca. 6 Std.), Ceramic ab 899 € (ca. 2 Tage, Abholung bis 60 km inkl.).
+
+### URL-Schema und Weiterleitungen
+
+- Leistungsseiten liegen auf Top-Level-URLs, alte `/leistungen/[slug]` antworten mit 301:
+  `/fahrzeugaufbereitung-horb-am-neckar`, `/keramikversiegelung`, `/lackpolitur-lackkorrektur`,
+  `/innenraumreinigung`, `/leasingrueckgabe-aufbereitung`, `/lederpflege`, `/ozon-behandlung`,
+  `/scheinwerferaufbereitung` (Mapping: `src/lib/service-seo.ts` → `servicePath()`).
+  `/polsterreinigung` ist Themenseite; `/autofolierung` → 301 `/folierung`;
+  `/smart-repair`, `/dellen-druecken`, `/folierung`, `/lackierarbeiten` bleiben eigene Seiten.
+- Ortsseiten: `/fahrzeugaufbereitung-[ort]` für alle 20 Abholorte
+  (`/abholservice/[ort]` → 301, Mapping: `src/lib/local-paths.ts` → `cityPath()`).
+  Freudenstadt/Loßburg mit „Neueröffnung Mitte Januar 2027" + Early-Interest-CTA.
+- Standortseite: `/standort-horb-am-neckar` (NAP-Block, Öffnungszeiten, Anfahrt, Karte).
+- Sitemap: `src/data/sitemap-static.xml` (Inventar), Auslieferung gefiltert über
+  `filterIndexableSitemap` in `src/lib/seo-policy.ts`; `public/robots.txt` verweist auf die
+  Sitemap und sperrt `/admin`, `/login`, `/danke`, `/api/`.
+
+### Title- und Meta-Konventionen
+
+- Leistungen: `[Leistung] in Horb am Neckar & Freudenstadt | White-Gloss`
+  (`serviceCanonicalTitle`/`serviceCanonicalDescriptions` in `src/lib/service-seo.ts`),
+  Description ≤ 155 Zeichen mit CTA.
+- Orte: `Fahrzeugaufbereitung [Ort] mit Abholung | White Gloss` (`cityPageSeoCopy` in
+  `src/lib/city-page-seo.ts`), regionale Seiten mit „Neueröffnung 2027“.
+- Ratgeber: `[Thema] – Ratgeber | White-Gloss Detailing` (in `src/routes/ratgeber.$slug.tsx`),
+  Description aus dem Excerpt, auf ≤ 155 Zeichen gekürzt.
+- Jede Seite: genau ein Title, eine H1, selbstreferenzierendes Canonical, OG- und
+  Twitter-Tags über `pageHead()` (`src/lib/seo.ts`).
+
+### Strukturierte Daten (JSON-LD im `<head>`)
+
+Über `withJsonLd(pageHead(...), jsonLd)` (`src/lib/seo-head.ts`) landet JSON-LD per
+TanStack-Head als `<script type="application/ld+json">` im `<head>` des SSR-HTML.
+- `localBusinessJsonLd()` (`src/lib/seo.ts`): AutomotiveBusiness (Horb) + Loßburg-Zweig,
+  priceRange `€€`, Geo, Öffnungszeiten, areaServed, OfferCatalog.
+- Pro Leistungsseite Service + BreadcrumbList (`servicePageJsonLd`), pro Ortsseite
+  Service + BreadcrumbList (`cityPageJsonLd`), FAQPage auf `/faq` (`faqPageJsonLd`),
+  BlogPosting + BreadcrumbList auf Ratgeber-Seiten, OfferCatalog auf `/preise`.
+- Keine AggregateRating/Review-Schemas: es werden nur echte Google-Bewertungen
+  angezeigt, keine erfundenen Sterne.
+
+### Messungen
+
+Baseline vor der SEO-Menge: `reports/lighthouse-baseline-2026-11-30.md` (LHCI mobil+desktop
+gegen die Produktion, alle Kategorien 100) und `reports/seo-baseline-2026-11-30.md`
+(Crawl aller Sitemap-URLs). Nach dem Merge: gleicher LHCI-Lauf + Crawl als
+`reports/*-after-*.md` mit Delta; zusätzlich wöchentliches CI-Lighthouse
+(`.github/workflows/lighthouse-audit.yml`).
