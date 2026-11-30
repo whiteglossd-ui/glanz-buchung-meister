@@ -40,12 +40,15 @@ export const Route = createFileRoute("/leistungen/$slug/")({
     }
     const [document, guides] = await Promise.all([
       loadPublicStudioDocument(`service:${service.slug}`),
-      service.pendingApproval ? [] : import("@/data/ratgeber").then(({ articles }) =>
-        articles
+      service.pendingApproval ? [] : import("@/data/ratgeber").then(({ articles }) => {
+        const mapped = articles
           .filter((article) => articleNavigation[article.slug]?.service === service.slug)
-          .slice(0, 3)
-          .map(({ slug, title }) => ({ slug, title })),
-      ),
+          .slice(0, 3);
+        const listed = (service.guideSlugs ?? []).flatMap((slug) =>
+          articles.filter((article) => article.slug === slug && !mapped.includes(article)),
+        );
+        return [...listed, ...mapped].map(({ slug, title }) => ({ slug, title }));
+      }),
     ]);
     return { service, document, guides };
   },
@@ -70,6 +73,9 @@ function ServicePage() {
   const { ort } = Route.useSearch();
   const request = serviceBookingSelection(s.slug, ort);
   const pack = packages.find((p) => packageServiceSlug[p.id] === s.slug);
+  const relatedServices = (s.relatedServices ?? []).flatMap((slug) =>
+    services.filter((item) => item.slug === slug && !item.pendingApproval),
+  );
   const resultService =
     s.slug === "keramikversiegelung"
       ? "White-Gloss Ceramic"
@@ -95,12 +101,28 @@ function ServicePage() {
                 description: document?.content.metaDescription.trim() || s.description,
                 ...(!s.pendingApproval
                   ? {
+                      serviceType: s.seoNav,
                       provider: {
                         "@type": "AutoRepair",
                         "@id": `${site.origin}/#betrieb`,
                         name: site.legalName,
                       },
                       areaServed: cities.map((city) => ({ "@type": "City", name: city.name })),
+                      ...(s.fromPrice
+                        ? {
+                            offers: {
+                              "@type": "Offer",
+                              url: `${site.origin}/leistungen/${s.slug}`,
+                              priceCurrency: "EUR",
+                              priceSpecification: {
+                                "@type": "PriceSpecification",
+                                minPrice: s.fromPrice,
+                                priceCurrency: "EUR",
+                                valueAddedTaxIncluded: true,
+                              },
+                            },
+                          }
+                        : {}),
                     }
                   : {}),
               },
@@ -234,6 +256,27 @@ function ServicePage() {
                 </div>
               ))}
             </dl>
+          </section>
+        ) : null}
+        {relatedServices.length ? (
+          <section className="mt-12" aria-labelledby="service-related-heading">
+            <h2 id="service-related-heading" className="font-display text-2xl tracking-tight">
+              Einzelleistungen im Detail
+            </h2>
+            <ul className="mt-4 space-y-3 text-sm text-muted">
+              {relatedServices.map((related) => (
+                <li key={related.slug} className="border-l border-line pl-4">
+                  <Link
+                    to="/leistungen/$slug"
+                    params={{ slug: related.slug }}
+                    className="inline-flex min-h-11 items-center text-fg underline underline-offset-4 hover:text-fg"
+                  >
+                    {related.seoNav}
+                  </Link>
+                  <span className="block leading-relaxed">{related.teaser}</span>
+                </li>
+              ))}
+            </ul>
           </section>
         ) : null}
         {s.suitedFor ? (

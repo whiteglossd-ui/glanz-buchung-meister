@@ -156,3 +156,13 @@ Begriffe werden vollständige aktuelle Rankingdaten benötigt.
 | 5. Kontaktaufnahme vereinfachen            | erledigt; Anfragekasten auf jeder buchbaren Leistungsseite          |
 | 6. Suchergebnisse erneut auswerten         | offen; nächster Abruf frühestens Mitte November 2026 (Abschnitt 6)  |
 | 7. Ortsseiten mit echten Angaben ausbauen  | vorbereitet 03.11.2026; Katalog leer, Ausfüllhilfe: [`ortsseiten-ausbau-2026-11-03.md`](ortsseiten-ausbau-2026-11-03.md) |
+
+## 8 – Änderungen vom 30. November 2026
+
+OnPage-Audit von `/leistungen/fahrzeugaufbereitung` mit dem Skill
+`onpage-optimierung`. Anlass: 171 Impressionen auf Ø Position 3,0 ohne Klick
+(Search Console, 01.09.–30.11.2026). Title, Description, H1, Einleitung,
+Paket- und Preisübersicht, drei Fragen zur Leistung, interne Links und
+Preisangaben im Schema. Vollständiger Bericht:
+[`onpage-fahrzeugaufbereitung-2026-11-30.md`](onpage-fahrzeugaufbereitung-2026-11-30.md).
+Nächste Auswertung frühestens 28 Tage nach dem Release.

@@ -1,0 +1,52 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import editorial from "../data/editorial-guides.json" with { type: "json" };
+import { faqs, packages, services } from "../data/site.ts";
+import { seoIntents } from "./seo-intents.ts";
+
+// OnPage audit of /leistungen/fahrzeugaufbereitung (30.11.2026): docs/onpage-fahrzeugaufbereitung-2026-11-30.md
+const page = services.find((s) => s.slug === "fahrzeugaufbereitung")!;
+const classic = packages.find((p) => p.id === "basis")!;
+
+test("snippet leads with the search term, the town and the entry price", () => {
+  assert.match(page.metaTitle, /^Autoaufbereitung Horb ab \d+\u00a0€ \| White-Gloss Detailing$/);
+  assert.ok(page.metaTitle.length <= 60, `title has ${page.metaTitle.length} characters`);
+  assert.ok(page.description.startsWith("Autoaufbereitung in Horb am Neckar"));
+  assert.ok(page.description.length <= 155, `description has ${page.description.length} characters`);
+  for (const text of [page.metaTitle, page.description, page.intro ?? ""]) {
+    assert.ok(text.includes(`${classic.price}\u00a0€`), `price missing in: ${text}`);
+  }
+});
+
+test("H1 carries the search term and the intro answers scope and price first", () => {
+  assert.match(page.title, /^Autoaufbereitung in Horb/);
+  const intro = page.intro ?? "";
+  assert.ok(intro.startsWith("Autoaufbereitung"));
+  assert.ok(intro.split(/\s+/).length <= 100, "intro must stay within the first 100 words");
+});
+
+test("package overview matches the package catalog", () => {
+  const names = page.comparison?.items.map((item) => item.name) ?? [];
+  for (const pack of packages) {
+    assert.ok(names.some((name) => name.startsWith(pack.name) && name.includes(`${pack.price}\u00a0€`)), pack.name);
+  }
+  for (const item of page.comparison?.items ?? []) assert.match(item.text, /[.!?]$/, item.name);
+});
+
+test("internal links point at indexable service pages and published guides", () => {
+  for (const slug of page.relatedServices ?? []) {
+    const target = services.find((s) => s.slug === slug);
+    assert.ok(target && !target.pendingApproval, slug);
+    assert.ok(seoIntents[`/leistungen/${slug}`], `${slug} is not indexable`);
+  }
+  for (const slug of page.guideSlugs ?? []) {
+    assert.ok(editorial.blog.articles.some((article) => article.slug === slug), `guide ${slug} missing`);
+    assert.ok(seoIntents[`/ratgeber/${slug}`], `guide ${slug} is not indexable`);
+  }
+});
+
+test("service FAQs answer cost, difference and sale value", () => {
+  const questions = faqs.filter((faq) => faq.group === page.seoNav);
+  assert.equal(questions.length, 3);
+  assert.ok(questions[0].a.includes(`${classic.price}\u00a0€`));
+});
