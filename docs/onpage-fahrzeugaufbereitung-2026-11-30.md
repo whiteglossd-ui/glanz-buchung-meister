@@ -159,8 +159,8 @@ deshalb nur auf `/faq`, dort erscheinen die drei neuen Fragen automatisch mit.
 | 4 | Pakete und Preise + 3 FAQs | 45 Min. | erledigt |
 | 5 | Interne Links zu Leistungen und Ratgebern | 20 Min. | erledigt |
 | 6 | Schema `offers` | 15 Min. | erledigt |
-| 7 | Ratgeber-Title entschärfen | 10 Min. | offen, Freigabe nötig |
-| 8 | Echtes Werkstattfoto + Alt-Text | 30 Min. | offen, Foto nötig |
+| 7 | Ratgeber-Title entschärfen | 10 Min. | erledigt (Nachtrag) |
+| 8 | Echtes Werkstattfoto + Alt-Text | 30 Min. | erledigt (Nachtrag) |
 | 9 | Ergebnisse (Vorher/Nachher) auf dieser Seite | 30 Min. | offen |
 
 Messung: In 28 Tagen Search Console für diese URL und für „autoaufbereitung horb“
@@ -174,3 +174,17 @@ Meta-Tags und Alt-Texten ohne Keyword-Stuffing. Aus der SERP-Intent-Analyse:
 Annahmen ohne echte Google-Seite als Hypothese markiert.
 
 Erstellt mit den Collective Brain SEO-Agenten, https://collectivebrain.de
+
+## 6 – Nachtrag 30.11.2026
+
+Lars hat ein Kundenfoto geliefert und den Ratgeber-Title freigegeben („Titel wie es am besten ist“).
+
+- **Titelbild** der Seite, der Leistungsübersicht und der 20 Ortsseiten: schwarze
+  Mercedes S-Klasse, auf das Hero-Format 4:3,5 zugeschnitten, ohne fremde Kennzeichen
+  (`public/media/dark/customer-selection/own-11-{480,800,full}.webp`).
+- **Alt-Text:** „Schwarze Mercedes S-Klasse nach der Autoaufbereitung: spiegelnder Lack
+  und gereinigte Felgen“. Beschreibt das Bild und nennt den Hauptbegriff einmal.
+- **Ratgeber** `/ratgeber/fahrzeugaufbereitung-horb-am-neckar`: Title
+  „Werkstatt statt Waschstraße: Ablauf in Horb | White-Gloss“ statt
+  „Autoaufbereitung: Pakete und Ablauf …“. Informativer Winkel, keine Konkurrenz mehr
+  zur Leistungsseite um „Autoaufbereitung“.
