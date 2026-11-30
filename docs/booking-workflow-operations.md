@@ -1,8 +1,9 @@
-# Aktueller Betrieb mit RO App
+# Aktueller Betrieb: White-Gloss-Panel
 
-Bei `BOOKING_OPERATIONS=roapp` gilt die [Arbeitsanleitung für RO](roapp-booking-flow.md).
-Die folgenden Beschreibungen dokumentieren den früheren Admin-/Qonto-Ablauf und
-sind keine Bedienungsanleitung für den aktuellen RO-Betrieb.
+Anfragen, Angebote, Termine und Kundenkommunikation laufen ausschließlich über
+das White-Gloss-Panel ([Panel-Betrieb](panel-only.md)). Die RO App wurde am
+29.11.2026 vollständig aus dem Code entfernt. Die folgenden Beschreibungen
+dokumentieren den früheren Admin-/Qonto-Ablauf und sind keine Bedienungsanleitung.
 
 ---
 

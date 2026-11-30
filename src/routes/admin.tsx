@@ -7,9 +7,6 @@ import { useCurrentUserState } from "@/lib/auth/use-current-user";
 import { getOperatorAccess } from "@/lib/admin.functions";
 import { adminNav } from "@/lib/admin-nav";
 import { site } from "@/data/site";
-import { OpenInquiriesPanel } from "@/components/open-inquiries-panel";
-import { RoappInvoicesPanel } from "@/components/roapp-invoices-panel";
-import { RoappTransferPanel } from "@/components/roapp-transfer-panel";
 
 import "../styles/operations.css";
 
@@ -44,7 +41,7 @@ export const Route = createFileRoute("/admin")({
 function AdminShell() {
   const { user, isPending } = useCurrentUserState();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const [backend, setBackend] = useState<"panel" | "bitrix" | "roapp" | null>(null);
+  const [backend, setBackend] = useState<"panel" | "bitrix" | null>(null);
   const [access, setAccess] = useState<"pending" | "ok" | "denied">("pending");
 
   useEffect(() => {
@@ -124,16 +121,6 @@ function AdminShell() {
               White-Gloss-Panel öffnen
             </a>
           )}
-          {backend === "roapp" && (
-            <a
-              className="inline-flex min-h-11 items-center px-3 text-sm underline"
-              href="https://web.roapp.io"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              RO App öffnen
-            </a>
-          )}
           {adminNav
             .filter((item) => backend === "bitrix" || item.label !== "Bitrix24")
             .map((item) => {
@@ -167,24 +154,6 @@ function AdminShell() {
           <a className="mt-6 inline-block underline" href="https://panel.white-gloss.de/">
             White-Gloss-Panel öffnen
           </a>
-        </main>
-      ) : backend === "roapp" && pathname.startsWith("/admin/bitrix") ? (
-        <main className="mx-auto max-w-4xl px-6 py-10">
-          <h1 className="font-display text-3xl">Aufträge in RO App</h1>
-          <p className="mt-4 text-muted">
-            Anfragen, Fotos, Preise und Termine werden in RO App bearbeitet.
-          </p>
-          <OpenInquiriesPanel />
-          <a
-            className="mt-6 inline-block underline"
-            href="https://web.roapp.io"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            RO App öffnen
-          </a>
-          <RoappTransferPanel />
-          <RoappInvoicesPanel />
         </main>
       ) : (
         <Outlet />

@@ -259,8 +259,10 @@ export async function readCustomerPhotos(
 
 /** Open = still a request: not accepted, cancelled, rejected, done or billed anywhere. */
 export async function readOpenInquiries(sql: Sql, afterId?: number): Promise<HubInquiry[]> {
-  // RO tables and the address columns are partly created at runtime by other
-  // paths. This route only reads, so it adapts instead of running DDL.
+  // RO App was removed on 29.11.2026, but its historical tables keep old orders.
+  // Requests already accepted, finished or billed there must not reappear as open.
+  // The address columns are partly created at runtime by other paths. This route
+  // only reads, so it adapts instead of running DDL.
   const [optional] = await sql<{ ro_state: boolean; ro_invoices: boolean }>`
     select to_regclass('public.roapp_order_state') is not null as ro_state,
       to_regclass('public.roapp_invoices') is not null as ro_invoices

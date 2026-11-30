@@ -295,8 +295,15 @@ for (const name of [
   "sendQontoInvoice",
 ])
   assert.equal(ids[name], undefined, name + " must not be published");
-for (const route of ["/api/ro-callback", "/api/zoho-webhook", "/api/operator"])
+for (const route of ["/api/zoho-webhook", "/api/operator"])
   assert.equal((await fetch(base + route, { method: "POST", body: "{}" })).status, 410, route);
+// RO App was removed on 29.11.2026: its callback route no longer exists.
+assert.ok(
+  [404, 405].includes(
+    (await fetch(base + "/api/ro-callback", { method: "POST", body: "{}" })).status,
+  ),
+  "/api/ro-callback",
+);
 assert.equal(
   (await fetch(base + "/api/bitrix-workshop", { method: "POST", body: "{}" })).status,
   410,

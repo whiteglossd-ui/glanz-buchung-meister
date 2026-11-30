@@ -54,7 +54,7 @@ test("readiness reports missing prerequisites without calling Bitrix", async () 
   try {
     let calls = 0;
     const checks = await bitrixCutoverReadiness(sql, {
-      env: { BOOKING_OPERATIONS: "roapp", OWNER_EMAIL: "owner@example.invalid" },
+      env: { BOOKING_OPERATIONS: "panel", OWNER_EMAIL: "owner@example.invalid" },
       apiKey: "",
       probe: async () => {
         calls++;

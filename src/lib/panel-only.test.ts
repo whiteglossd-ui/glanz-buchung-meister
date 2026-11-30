@@ -8,17 +8,8 @@ import {
 } from "./booking-backend.ts";
 import { queueCrmBooking, queueCrmPhotos, runCrmSync, crmBusyWindows } from "./booking-crm.ts";
 import { queueBitrixBooking, queueBitrixPhotos, runBitrixSync } from "./bitrix-sync.ts";
-import { queueRoappBooking, runRoappSync } from "./roapp-sync.ts";
 import { readBitrixWebhook } from "./bitrix-credentials.server.ts";
 import { bitrixBusyWindows } from "./bitrix-calendar.ts";
-import { roappBusyWindows } from "./roapp-calendar.ts";
-import { roappDiagnostics } from "./roapp-diagnostics.ts";
-import { validateRoLifecycle } from "./roapp-lifecycle.ts";
-import {
-  validateRoInvoiceMessage,
-  retryRoInvoice,
-  recordRoInvoicePayment,
-} from "./roapp-invoice.ts";
 import { rejectOrCancelBooking, completeServiceWithPayment } from "./booking-operations.ts";
 import { saveManualBookingRequest, changeBookingStatus, editBooking } from "./booking-workflow.ts";
 
@@ -34,7 +25,6 @@ test("panel mode blocks both provider queues, credentials, forced calendars and 
     queueCrmPhotos,
     queueBitrixBooking,
     queueBitrixPhotos,
-    queueRoappBooking,
   ])
     await queue(sql, { id: 1, version: 1 });
   const idleSql = Object.assign(async () => [], {
@@ -43,7 +33,6 @@ test("panel mode blocks both provider queues, credentials, forced calendars and 
   }) as unknown as Sql;
   assert.deepEqual(await runCrmSync(idleSql), { backend: "panel", saved: 0, checked: 0 });
   assert.equal((await runBitrixSync(sql, { request })).skipped, 1);
-  assert.deepEqual(await runRoappSync(sql, { request }), { synced: 0, failed: 0, review: 0 });
   assert.equal(await readBitrixWebhook(sql), "");
   assert.deepEqual(await crmBusyWindows(sql, "2026-10-06", "2026-10-07", true), []);
   assert.deepEqual(
@@ -53,24 +42,8 @@ test("panel mode blocks both provider queues, credentials, forced calendars and 
     }),
     [],
   );
-  assert.deepEqual(await roappBusyWindows("2026-10-06", "2026-10-07"), []);
-  assert.deepEqual(await roappDiagnostics(sql, { probe: true, request }), {
-    ok: true,
-    backend: "panel",
-    disabled: true,
-  });
   assert.throws(assertBitrixActive, /White-Gloss-Panel/);
   assert.throws(assertWebsiteApprovalEnabled, /White-Gloss-Panel/);
-  const message = {
-    booking_id: 1,
-    event_key: "synthetic",
-    event_type: "wg.ro.invoice",
-    to_addr: "test@example.invalid",
-  };
-  assert.equal(await validateRoLifecycle(sql, message, request), false);
-  assert.equal(await validateRoInvoiceMessage(sql, message), false);
-  assert.equal(await retryRoInvoice(sql, 1), false);
-  await assert.rejects(recordRoInvoicePayment(sql, {} as never), /ausgeschaltet/);
   await assert.rejects(rejectOrCancelBooking(sql, 1, 1, "owner", "storniert"), /White-Gloss-Panel/);
   await assert.rejects(
     completeServiceWithPayment(sql, 1, 1, "owner", {} as never),
