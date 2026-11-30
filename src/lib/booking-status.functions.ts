@@ -1,5 +1,4 @@
-import { panelOnlyEnabled, roappOnlyEnabled } from "./booking-backend";
-import { roappCustomerStatus } from "./roapp-customer-status";
+import { panelOnlyEnabled } from "./booking-backend";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { getSql } from "./db";
@@ -10,6 +9,11 @@ import { setResponseHeader } from "@tanstack/react-start/server";
 import { readBitrixWebhook } from "./bitrix-credentials.server";
 import { createBitrixClient } from "./bitrix";
 import { nativeCustomerStatus } from "./bitrix-customer-status";
+/** Customer-facing next step; reserved for provider-specific status pages. */
+type CustomerStep = { text: string; linkLabel: string | null };
+function noCustomerStep(): CustomerStep | null {
+  return null;
+}
 export const getBookingStatus = createServerFn({ method: "GET" })
   .validator((input: unknown) =>
     z
@@ -46,14 +50,8 @@ export const getBookingStatus = createServerFn({ method: "GET" })
         fixed: false,
         scheduledFor: null,
         publicUrl: null,
-        customerStep: null,
+        customerStep: noCustomerStep(),
         updatedAt: null,
-        statusUrl: bookingStatusUrl(data.id),
-      };
-    if (roappOnlyEnabled())
-      return {
-        id: booking.id,
-        ...(await roappCustomerStatus(sql, data.id, booking.total_cents)),
         statusUrl: bookingStatusUrl(data.id),
       };
     const [state] = await sql<{ bitrix_deal_id: number | null }>`select bitrix_deal_id from bookings
@@ -83,7 +81,7 @@ export const getBookingStatus = createServerFn({ method: "GET" })
       id: booking.id,
       ...current,
       publicUrl: null,
-      customerStep: null,
+      customerStep: noCustomerStep(),
       updatedAt: null,
       statusUrl: bookingStatusUrl(data.id),
     };

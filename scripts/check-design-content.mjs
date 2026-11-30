@@ -257,6 +257,14 @@ const APPROVED_LOSSBURG_BLOBS = Object.freeze({
   "public/llms.txt": "39f889f87711ae0c6c28d834635fdd681e826d78",
 });
 
+// November 29 owner-requested site check, approved 30.11.2026: mobile CSS hides
+// <br> in headings, so a space now precedes each break ("inLoßburg" -> "in Loßburg").
+// Wording is unchanged.
+const APPROVED_HEADING_SPACE_BLOBS = Object.freeze({
+  "src/components/dark/dark-home.tsx": "8fee74fd10143a5d4467bccadda8b303da9736ec",
+  "src/components/regional-home-details.tsx": "a2377e1628c06789755592991047c802190a0c9c",
+});
+
 // November 30 owner request (Lars approved in the project thread): /luxusfahrzeuge
 // shows the professional customer photos from the homepage gallery
 // (public/media/dark/customer-selection) instead of the older S-Class coupé edits.
@@ -575,7 +583,7 @@ export function inspectDesignContent({
       throw new Error(`Invalid approved protected Rundum source: ${name}`);
   }
   const homeBlobs = approvedHomeBlobs ?? (commit === DESIGN_BASE
-    ? { ...APPROVED_HOME_BLOBS, ...APPROVED_SITE_AUDIT_BLOBS, ...APPROVED_SUBPAGE_BLOBS, ...APPROVED_PARTNER_SERVICES_BLOBS, ...APPROVED_LOSSBURG_BLOBS, ...APPROVED_LUXURY_PHOTOS_BLOBS }
+    ? { ...APPROVED_HOME_BLOBS, ...APPROVED_SITE_AUDIT_BLOBS, ...APPROVED_SUBPAGE_BLOBS, ...APPROVED_PARTNER_SERVICES_BLOBS, ...APPROVED_LOSSBURG_BLOBS, ...APPROVED_HEADING_SPACE_BLOBS, ...APPROVED_LUXURY_PHOTOS_BLOBS }
     : {});
   const failures = [];
   for (const [name, blobId] of Object.entries(homeBlobs)) {

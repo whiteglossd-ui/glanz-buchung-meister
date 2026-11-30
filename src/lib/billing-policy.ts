@@ -1,5 +1,3 @@
-import { approvedRoLifecycleMessage } from "./roapp-lifecycle.ts";
-import { approvedRoInvoiceMessage } from "./roapp-invoice.ts";
 /** The selected CRM owns accounting documents; only approved messages leave the queue. */
 export const CUSTOMER_MAIL_RESTRICTED = true;
 
@@ -12,8 +10,7 @@ export function isApprovedCustomerNotification(
   event: string | null | undefined,
 ) {
   if (!key || !event) return false;
-  if (approvedRoLifecycleMessage(key, event) || approvedRoInvoiceMessage(key, event)) return true;
-  // The website acknowledges receipt; native Bitrix owns later business decisions.
+  // The website acknowledges receipt; the White-Gloss panel owns later customer mail.
   // Old app/CRM confirmations and invoices must not leave a stale local queue.
   return key.includes(":customer-v2:email:") && event === "booking.created";
 }

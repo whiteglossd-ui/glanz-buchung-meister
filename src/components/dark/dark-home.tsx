@@ -57,7 +57,8 @@ function Lines({ text }: { text: string }) {
     <>
       {text.split("\n").map((line, i) => (
         <Fragment key={i}>
-          {i > 0 && <br />}
+          {/* The space keeps words apart where mobile CSS hides the break. */}
+          {i > 0 && <>{" "}<br /></>}
           {line}
         </Fragment>
       ))}

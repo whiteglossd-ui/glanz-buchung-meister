@@ -1,6 +1,6 @@
 {
   "commit": "333487b4f12a01727ace6ec2f36d22c849551b00",
-  "authorization": "Rundum-Service und Kundenzugang, Betreiberauftrag 15.11.2026; anschließend öffentliche Du-Ansprache, Hero, Paketdarstellung und Markenname White-Gloss Detailing. Hostinger-Datenschutz, Foto-Nachreichung und Meister-Partner für Dellen und Lackierarbeiten, Betreiberaufträge 26.11.2026. Keine pauschale Dateiausnahme.",
+  "authorization": "Rundum-Service und Kundenzugang, Betreiberauftrag 15.11.2026; anschließend öffentliche Du-Ansprache, Hero, Paketdarstellung und Markenname White-Gloss Detailing. Hostinger-Datenschutz, Foto-Nachreichung und Meister-Partner für Dellen und Lackierarbeiten, Betreiberaufträge 26.11.2026. Keine pauschale Dateiausnahme. RO App vollständig entfernt (Admin-Panels für RO-Transfer und RO-Rechnungen), Betreiberauftrag 29.11.2026, Freigabe 30.11.2026.",
   "files": {
     "src/components/booking-media-picker.tsx": {
       "beforeBlob": "c1e5f0f4705a5b7bfaef48f34725dda6f21859fa",
@@ -1364,6 +1364,424 @@
           }
         ]
       }
+    },
+    "src/components/roapp-invoices-panel.tsx": {
+      "beforeBlob": "7f574a5070d32e61ae99a1cca21a4e8f2158991f",
+      "deleted": true,
+      "removed": {
+        "text": [
+          {
+            "value": "Erhaltener Betrag (€)",
+            "count": 1
+          },
+          {
+            "value": "Zahlungsart",
+            "count": 1
+          },
+          {
+            "value": "Überweisung",
+            "count": 1
+          },
+          {
+            "value": "Bar (Quittung wird erstellt)",
+            "count": 1
+          },
+          {
+            "value": "Eingangsdatum",
+            "count": 1
+          },
+          {
+            "value": "Wird erfasst …",
+            "count": 1
+          },
+          {
+            "value": "Zahlungseingang erfassen",
+            "count": 1
+          },
+          {
+            "value": "Rechnungen werden geladen …",
+            "count": 1
+          },
+          {
+            "value": "Rechnungen und Zahlungen",
+            "count": 1
+          },
+          {
+            "value": "Die automatische Rechnungserstellung ist ausgeschaltet: keine neuen Rechnungen und kein Rechnungsversand. Bereits ausgestellte Rechnungen bleiben hier sichtbar; Zahlungseingänge können weiter erfasst werden.",
+            "count": 1
+          },
+          {
+            "value": "Nach „Erledigt“ in RO erstellt die Website die Rechnung aus den RO-Positionen und sendet sie per E-Mail. Als bezahlt gilt eine Rechnung erst, wenn hier ein tatsächlicher Zahlungseingang erfasst wurde.",
+            "count": 1
+          },
+          {
+            "value": "ausgestellt",
+            "count": 1
+          },
+          {
+            "value": "versendet",
+            "count": 1
+          },
+          {
+            "value": "Noch keine Nummer",
+            "count": 1
+          },
+          {
+            "value": "· WG-",
+            "count": 1
+          },
+          {
+            "value": "·",
+            "count": 2
+          },
+          {
+            "value": "· Datum",
+            "count": 1
+          },
+          {
+            "value": "· fällig",
+            "count": 1
+          },
+          {
+            "value": "email",
+            "count": 1
+          },
+          {
+            "value": "E-Mail an Kunden",
+            "count": 1
+          },
+          {
+            "value": "Übergabe durch Inhaber",
+            "count": 1
+          },
+          {
+            "value": "· offen",
+            "count": 1
+          },
+          {
+            "value": "· Grund:",
+            "count": 1
+          },
+          {
+            "value": "· Achtung:",
+            "count": 1
+          },
+          {
+            "value": "pruefung",
+            "count": 2
+          },
+          {
+            "value": "· RO-Hinweis fehlt: in RO keine zweite Rechnung anlegen",
+            "count": 1
+          },
+          {
+            "value": "PDF",
+            "count": 1
+          },
+          {
+            "value": "Zahlung erfassen",
+            "count": 1
+          },
+          {
+            "value": "wartet",
+            "count": 1
+          },
+          {
+            "value": "Erneut prüfen",
+            "count": 1
+          },
+          {
+            "value": "Noch keine Rechnungen.",
+            "count": 1
+          }
+        ],
+        "headings": [
+          {
+            "value": "h2: Rechnungen und Zahlungen",
+            "count": 1
+          }
+        ],
+        "links": [
+          {
+            "value": "id={`${id}-amount`}",
+            "count": 2
+          },
+          {
+            "value": "id={`${id}-method`}",
+            "count": 2
+          },
+          {
+            "value": "id={`${id}-date`}",
+            "count": 2
+          },
+          {
+            "value": "id=\"ro-invoices\"",
+            "count": 1
+          }
+        ],
+        "components": [
+          {
+            "value": "Field",
+            "count": 3
+          },
+          {
+            "value": "Button",
+            "count": 4
+          },
+          {
+            "value": "PaymentForm",
+            "count": 1
+          }
+        ],
+        "copy": [
+          {
+            "value": "Wird erstellt",
+            "count": 1
+          },
+          {
+            "value": "Wartet auf Kundendaten",
+            "count": 1
+          },
+          {
+            "value": "Prüfung erforderlich",
+            "count": 1
+          },
+          {
+            "value": "Nicht erstellt",
+            "count": 1
+          }
+        ],
+        "expressions": [
+          {
+            "value": "pending ? \"Wird erfasst …\" : \"Zahlungseingang erfassen\"",
+            "count": 1
+          },
+          {
+            "value": "message || \"Rechnungen werden geladen …\"",
+            "count": 1
+          },
+          {
+            "value": "problem",
+            "count": 1
+          },
+          {
+            "value": "message",
+            "count": 1
+          },
+          {
+            "value": "invoice.invoice_number || \"Noch keine Nummer\"",
+            "count": 1
+          },
+          {
+            "value": "invoice.booking_id",
+            "count": 1
+          },
+          {
+            "value": "issued ? `${euro(invoice.gross_cents)} · ${paymentText[invoice.payment_status]}` : \"\"",
+            "count": 1
+          },
+          {
+            "value": "statusText[invoice.status] || invoice.status",
+            "count": 1
+          },
+          {
+            "value": "issued && ` · Datum ${date(invoice.issued_on)} · fällig ${date(invoice.payment_due_on)} · ${invoice.delivery === \"email\" ? \"E-Mail an Kunden\" : \"Übergabe durch Inhaber\"}`",
+            "count": 1
+          },
+          {
+            "value": "issued && invoice.paid_cents > 0 && open > 0 && ` · offen ${euro(open)}`",
+            "count": 1
+          },
+          {
+            "value": "invoice.reason && ` · Grund: ${invoice.reason.replace(/_/g, \" \")}`",
+            "count": 1
+          },
+          {
+            "value": "invoice.attention && ` · Achtung: ${invoice.attention.replace(/_/g, \" \")}`",
+            "count": 1
+          },
+          {
+            "value": "invoice.ro_comment_state === \"pruefung\" && \" · RO-Hinweis fehlt: in RO keine zweite Rechnung anlegen\"",
+            "count": 1
+          }
+        ]
+      },
+      "added": {}
+    },
+    "src/components/roapp-transfer-panel.tsx": {
+      "beforeBlob": "183fa69c75b91a3aabf6315b2a4c8a13a395e6ed",
+      "deleted": true,
+      "removed": {
+        "text": [
+          {
+            "value": "Übertragungsstatus wird geladen …",
+            "count": 1
+          },
+          {
+            "value": "Übertragung nach RO",
+            "count": 1
+          },
+          {
+            "value": "Anfragen der letzten sieben Tage:",
+            "count": 1
+          },
+          {
+            "value": ". Umschaltung:",
+            "count": 1
+          },
+          {
+            "value": ".",
+            "count": 1
+          },
+          {
+            "value": "Übertragung anhalten",
+            "count": 1
+          },
+          {
+            "value": "Übertragung nach RO einschalten",
+            "count": 1
+          },
+          {
+            "value": "WG-",
+            "count": 1
+          },
+          {
+            "value": "· RO-Auftrag",
+            "count": 1
+          },
+          {
+            "value": "Eingang",
+            "count": 1
+          },
+          {
+            "value": "· Versuche",
+            "count": 1
+          },
+          {
+            "value": "· Grund:",
+            "count": 1
+          },
+          {
+            "value": "(",
+            "count": 1
+          },
+          {
+            "value": ")",
+            "count": 1
+          },
+          {
+            "value": "review",
+            "count": 1
+          },
+          {
+            "value": "failed",
+            "count": 1
+          },
+          {
+            "value": "In RO geprüft – neu übertragen",
+            "count": 1
+          },
+          {
+            "value": "Erneut übertragen",
+            "count": 1
+          },
+          {
+            "value": "Seit der Umschaltung keine Anfragen vorgemerkt.",
+            "count": 1
+          }
+        ],
+        "headings": [
+          {
+            "value": "h2: Übertragung nach RO",
+            "count": 1
+          }
+        ],
+        "links": [
+          {
+            "value": "id=\"ro-transfers\"",
+            "count": 1
+          }
+        ],
+        "components": [
+          {
+            "value": "Button",
+            "count": 4
+          }
+        ],
+        "copy": [
+          {
+            "value": "Die Übertragung nach RO ist ausgeschaltet. Anfragen warten, bis sie eingeschaltet wird.",
+            "count": 1
+          },
+          {
+            "value": "Die RO-Zugangsdaten im Server-Environment sind ungültig (z. B. ROAPP_ENTITY_MAP).",
+            "count": 1
+          },
+          {
+            "value": "Die RO-Zugangsdaten fehlen im Server-Environment.",
+            "count": 1
+          },
+          {
+            "value": "Wird übertragen",
+            "count": 1
+          },
+          {
+            "value": "In RO angelegt",
+            "count": 1
+          },
+          {
+            "value": "Prüfung erforderlich",
+            "count": 1
+          }
+        ],
+        "expressions": [
+          {
+            "value": "message || \"Übertragungsstatus wird geladen …\"",
+            "count": 1
+          },
+          {
+            "value": "overview.bookings7d",
+            "count": 1
+          },
+          {
+            "value": "when(overview.cutover)",
+            "count": 1
+          },
+          {
+            "value": "problem",
+            "count": 1
+          },
+          {
+            "value": "message",
+            "count": 1
+          },
+          {
+            "value": "row.booking_id",
+            "count": 1
+          },
+          {
+            "value": "statusText[row.status] || row.status",
+            "count": 1
+          },
+          {
+            "value": "row.ro_order_id ? ` · RO-Auftrag ${row.ro_order_id}` : \"\"",
+            "count": 1
+          },
+          {
+            "value": "when(row.created_at)",
+            "count": 1
+          },
+          {
+            "value": "row.attempts",
+            "count": 1
+          },
+          {
+            "value": "row.last_error && ` · Grund: ${row.reason || row.last_error} (${row.last_error})`",
+            "count": 1
+          }
+        ]
+      },
+      "added": {}
     }
   },
   "baselineNote": "Hauptbranch-Änderung PR #346 (Ab-Preise und entfernte Keramikschichten) integriert; Aufgabenfreigabe enthält ausschließlich den Rundum-/Fotoablauf-Delta gegenüber diesem bestehenden Stand.",

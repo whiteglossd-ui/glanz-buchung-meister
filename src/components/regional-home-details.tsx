@@ -26,7 +26,7 @@ export function RegionalHomeDetails() {
               Neueröffnung · {lossburgLocation.district}
             </p>
             <h2 className="h2 chrome" id="eroeffnung-h" data-reveal>
-              Loßburg öffnet
+              Loßburg öffnet{" "}
               <br />
               {lossburgLocation.opening}.
             </h2>

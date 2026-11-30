@@ -68,9 +68,6 @@ import { Route as ApiHubRouteImport } from './routes/api/hub'
 import { Route as ApiOperatorRouteImport } from './routes/api.operator'
 import { Route as ApiPanelCatalogRouteImport } from './routes/api/panel-catalog'
 import { Route as ApiQontoWebhookRouteImport } from './routes/api/qonto-webhook'
-import { Route as ApiRoCallbackRouteImport } from './routes/api.ro-callback'
-import { Route as ApiRoDiagnosticsRouteImport } from './routes/api.ro-diagnostics'
-import { Route as ApiRoPhotoRouteImport } from './routes/api.ro-photo'
 import { Route as ApiStudioMediaUploadRouteImport } from './routes/api.studio-media-upload'
 import { Route as ApiWhatsappWebhookRouteImport } from './routes/api/whatsapp-webhook'
 import { Route as ApiZohoWebhookRouteImport } from './routes/api.zoho-webhook'
@@ -378,21 +375,6 @@ const ApiQontoWebhookRoute = ApiQontoWebhookRouteImport.update({
   path: '/api/qonto-webhook',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiRoCallbackRoute = ApiRoCallbackRouteImport.update({
-  id: '/api/ro-callback',
-  path: '/api/ro-callback',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiRoDiagnosticsRoute = ApiRoDiagnosticsRouteImport.update({
-  id: '/api/ro-diagnostics',
-  path: '/api/ro-diagnostics',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiRoPhotoRoute = ApiRoPhotoRouteImport.update({
-  id: '/api/ro-photo',
-  path: '/api/ro-photo',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ApiStudioMediaUploadRoute = ApiStudioMediaUploadRouteImport.update({
   id: '/api/studio-media-upload',
   path: '/api/studio-media-upload',
@@ -507,9 +489,6 @@ export interface FileRoutesByFullPath {
   '/api/operator': typeof ApiOperatorRoute
   '/api/panel-catalog': typeof ApiPanelCatalogRoute
   '/api/qonto-webhook': typeof ApiQontoWebhookRoute
-  '/api/ro-callback': typeof ApiRoCallbackRoute
-  '/api/ro-diagnostics': typeof ApiRoDiagnosticsRoute
-  '/api/ro-photo': typeof ApiRoPhotoRoute
   '/api/studio-media-upload': typeof ApiStudioMediaUploadRoute
   '/api/whatsapp-webhook': typeof ApiWhatsappWebhookRoute
   '/api/zoho-webhook': typeof ApiZohoWebhookRoute
@@ -578,9 +557,6 @@ export interface FileRoutesByTo {
   '/api/operator': typeof ApiOperatorRoute
   '/api/panel-catalog': typeof ApiPanelCatalogRoute
   '/api/qonto-webhook': typeof ApiQontoWebhookRoute
-  '/api/ro-callback': typeof ApiRoCallbackRoute
-  '/api/ro-diagnostics': typeof ApiRoDiagnosticsRoute
-  '/api/ro-photo': typeof ApiRoPhotoRoute
   '/api/studio-media-upload': typeof ApiStudioMediaUploadRoute
   '/api/whatsapp-webhook': typeof ApiWhatsappWebhookRoute
   '/api/zoho-webhook': typeof ApiZohoWebhookRoute
@@ -653,9 +629,6 @@ export interface FileRoutesById {
   '/api/operator': typeof ApiOperatorRoute
   '/api/panel-catalog': typeof ApiPanelCatalogRoute
   '/api/qonto-webhook': typeof ApiQontoWebhookRoute
-  '/api/ro-callback': typeof ApiRoCallbackRoute
-  '/api/ro-diagnostics': typeof ApiRoDiagnosticsRoute
-  '/api/ro-photo': typeof ApiRoPhotoRoute
   '/api/studio-media-upload': typeof ApiStudioMediaUploadRoute
   '/api/whatsapp-webhook': typeof ApiWhatsappWebhookRoute
   '/api/zoho-webhook': typeof ApiZohoWebhookRoute
@@ -730,9 +703,6 @@ export interface FileRouteTypes {
     | '/api/operator'
     | '/api/panel-catalog'
     | '/api/qonto-webhook'
-    | '/api/ro-callback'
-    | '/api/ro-diagnostics'
-    | '/api/ro-photo'
     | '/api/studio-media-upload'
     | '/api/whatsapp-webhook'
     | '/api/zoho-webhook'
@@ -801,9 +771,6 @@ export interface FileRouteTypes {
     | '/api/operator'
     | '/api/panel-catalog'
     | '/api/qonto-webhook'
-    | '/api/ro-callback'
-    | '/api/ro-diagnostics'
-    | '/api/ro-photo'
     | '/api/studio-media-upload'
     | '/api/whatsapp-webhook'
     | '/api/zoho-webhook'
@@ -875,9 +842,6 @@ export interface FileRouteTypes {
     | '/api/operator'
     | '/api/panel-catalog'
     | '/api/qonto-webhook'
-    | '/api/ro-callback'
-    | '/api/ro-diagnostics'
-    | '/api/ro-photo'
     | '/api/studio-media-upload'
     | '/api/whatsapp-webhook'
     | '/api/zoho-webhook'
@@ -933,9 +897,6 @@ export interface RootRouteChildren {
   ApiOperatorRoute: typeof ApiOperatorRoute
   ApiPanelCatalogRoute: typeof ApiPanelCatalogRoute
   ApiQontoWebhookRoute: typeof ApiQontoWebhookRoute
-  ApiRoCallbackRoute: typeof ApiRoCallbackRoute
-  ApiRoDiagnosticsRoute: typeof ApiRoDiagnosticsRoute
-  ApiRoPhotoRoute: typeof ApiRoPhotoRoute
   ApiStudioMediaUploadRoute: typeof ApiStudioMediaUploadRoute
   ApiWhatsappWebhookRoute: typeof ApiWhatsappWebhookRoute
   ApiZohoWebhookRoute: typeof ApiZohoWebhookRoute
@@ -1358,27 +1319,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiQontoWebhookRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/ro-callback': {
-      id: '/api/ro-callback'
-      path: '/api/ro-callback'
-      fullPath: '/api/ro-callback'
-      preLoaderRoute: typeof ApiRoCallbackRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/ro-diagnostics': {
-      id: '/api/ro-diagnostics'
-      path: '/api/ro-diagnostics'
-      fullPath: '/api/ro-diagnostics'
-      preLoaderRoute: typeof ApiRoDiagnosticsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/ro-photo': {
-      id: '/api/ro-photo'
-      path: '/api/ro-photo'
-      fullPath: '/api/ro-photo'
-      preLoaderRoute: typeof ApiRoPhotoRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/api/studio-media-upload': {
       id: '/api/studio-media-upload'
       path: '/api/studio-media-upload'
@@ -1599,9 +1539,6 @@ const rootRouteChildren: RootRouteChildren = {
   ApiOperatorRoute: ApiOperatorRoute,
   ApiPanelCatalogRoute: ApiPanelCatalogRoute,
   ApiQontoWebhookRoute: ApiQontoWebhookRoute,
-  ApiRoCallbackRoute: ApiRoCallbackRoute,
-  ApiRoDiagnosticsRoute: ApiRoDiagnosticsRoute,
-  ApiRoPhotoRoute: ApiRoPhotoRoute,
   ApiStudioMediaUploadRoute: ApiStudioMediaUploadRoute,
   ApiWhatsappWebhookRoute: ApiWhatsappWebhookRoute,
   ApiZohoWebhookRoute: ApiZohoWebhookRoute,
