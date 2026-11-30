@@ -105,7 +105,7 @@ export const APPROVED_SEO_BLOBS = Object.freeze({
 // shared booking change; updated for the explicit November 23 owner request
 // (docs/homepage-ux-2026-11-23.md). Exact bytes protect new files that were absent
 // at the original redesign baseline. No additional Git history is needed.
-const APPROVED_HOME_BLOBS = Object.freeze({
+const });APPROVED_HOME_BLOBS = Object.freeze({
   "src/components/deferred-package-photo.tsx": "d82763c73e2a8a4eaaa46687cb631cfcfbf0a571",
   "src/components/city-landing.tsx": "c18b3632e2f7979b78865a208766ae2094aee87f",
   "src/components/city-regional-service.tsx": "d944527eeb322fa0ad9181960876d1007cf98c34",
