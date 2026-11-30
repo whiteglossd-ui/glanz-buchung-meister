@@ -105,7 +105,7 @@ export const APPROVED_SEO_BLOBS = Object.freeze({
 // shared booking change; updated for the explicit November 23 owner request
 // (docs/homepage-ux-2026-11-23.md). Exact bytes protect new files that were absent
 // at the original redesign baseline. No additional Git history is needed.
-const });APPROVED_HOME_BLOBS = Object.freeze({
+const APPROVED_HOME_BLOBS = Object.freeze({
   "src/components/deferred-package-photo.tsx": "d82763c73e2a8a4eaaa46687cb631cfcfbf0a571",
   "src/components/city-landing.tsx": "c18b3632e2f7979b78865a208766ae2094aee87f",
   "src/components/city-regional-service.tsx": "d944527eeb322fa0ad9181960876d1007cf98c34",
@@ -284,12 +284,26 @@ const APPROVED_GESAMTPRUEFUNG_BLOBS = Object.freeze({
   "src/routes/leistungen.index.tsx": "dea3b4242431384d825245c10737886bc3906ffb",
   "src/routes/preise.tsx": "b18f66db736cb2d29ec69e06bcec86e083d24d5c",
   "src/components/whatsapp-photo-cta.tsx": "3704cf1c778940e396cbf4fb5da6de766c724b1e",
+});
+
 // November 30 owner request (Lars approved in the project thread): /luxusfahrzeuge
 // shows the professional customer photos from the homepage gallery
 // (public/media/dark/customer-selection) instead of the older S-Class coupé edits.
 // Copy only adjusted to plural ("Kundenfahrzeuge").
 const APPROVED_LUXURY_PHOTOS_BLOBS = Object.freeze({
   "src/routes/luxusfahrzeuge.tsx": "ba09497c1e75e1debf0834e575b9f99c1832ef55",
+});
+
+// November 30 owner request: OnPage audit of /leistungen/fahrzeugaufbereitung
+// (Lars chose "implement and publish" and the SEO version of H1 and intro).
+// Title, description, H1, intro, package overview, three service FAQs, internal
+// links and Service offers in JSON-LD; docs/onpage-fahrzeugaufbereitung-2026-11-30.md.
+const APPROVED_ONPAGE_FAHRZEUGAUFBEREITUNG_BLOBS = Object.freeze({
+  "src/data/site.ts": "5d9c8f749bf88a3ce131633885fc9ec0e5c8d11a",
+  "src/routes/leistungen.$slug.index.tsx": "edf80027dffa7617c3038242c839a005cd4fc08d",
+  // Same PR, no copy change: the booking mode switch pins its picker in the
+  // viewport while the swapped panel mounts (booking-ui at 1440 px since #46).
+  "src/components/dark/dark-home.tsx": "2d1a86938fc7f82a52ea4a74d1e756c27321a624",
 });
 
 function sourceBlobId(source) {
@@ -602,8 +616,7 @@ export function inspectDesignContent({
       throw new Error(`Invalid approved protected Rundum source: ${name}`);
   }
   const homeBlobs = approvedHomeBlobs ?? (commit === DESIGN_BASE
-    ? { ...APPROVED_HOME_BLOBS, ...APPROVED_SITE_AUDIT_BLOBS, ...APPROVED_SUBPAGE_BLOBS, ...APPROVED_PARTNER_SERVICES_BLOBS, ...APPROVED_LOSSBURG_BLOBS, ...APPROVED_HEADING_SPACE_BLOBS, ...APPROVED_GESAMTPRUEFUNG_BLOBS }
-    ? { ...APPROVED_HOME_BLOBS, ...APPROVED_SITE_AUDIT_BLOBS, ...APPROVED_SUBPAGE_BLOBS, ...APPROVED_PARTNER_SERVICES_BLOBS, ...APPROVED_LOSSBURG_BLOBS, ...APPROVED_HEADING_SPACE_BLOBS, ...APPROVED_LUXURY_PHOTOS_BLOBS }
+    ? { ...APPROVED_HOME_BLOBS, ...APPROVED_SITE_AUDIT_BLOBS, ...APPROVED_SUBPAGE_BLOBS, ...APPROVED_PARTNER_SERVICES_BLOBS, ...APPROVED_LOSSBURG_BLOBS, ...APPROVED_HEADING_SPACE_BLOBS, ...APPROVED_GESAMTPRUEFUNG_BLOBS, ...APPROVED_LUXURY_PHOTOS_BLOBS, ...APPROVED_ONPAGE_FAHRZEUGAUFBEREITUNG_BLOBS }
     : {});
   const failures = [];
   for (const [name, blobId] of Object.entries(homeBlobs)) {

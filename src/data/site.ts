@@ -1,4 +1,4 @@
-import { eur } from "../lib/utils.ts";
+import { eur, money } from "../lib/utils.ts";
 import { lossburgLocation } from "./home-location.ts";
 
 // OpenStreetMap building way 425076932 resolves Arnistal 27, Dettingen,
@@ -631,6 +631,10 @@ export type ServicePage = {
   beforeBooking?: string[];
   /** Details that help with a first estimate; falls back to `defaultRequestDetails`. */
   requestDetails?: string[];
+  /** Service pages linked from this page with descriptive anchors (slugs from `services`). */
+  relatedServices?: string[];
+  /** Guide slugs (`/ratgeber/$slug`) listed before the guides mapped in article navigation. */
+  guideSlugs?: string[];
 };
 
 /** Asked on every bookable service page so a first estimate needs no follow-up questions. */
@@ -648,14 +652,12 @@ export const services: ServicePage[] = [
   {
     slug: "fahrzeugaufbereitung",
     seoNav: "Fahrzeugaufbereitung",
-    title: "Professionelle Fahrzeugaufbereitung",
+    title: "Autoaufbereitung in Horb: innen, außen und Lack",
     nav: "Fahrzeugaufbereitung",
-    metaTitle: "Autoaufbereitung: Leistungen in Horb | White-Gloss Detailing",
-    description:
-      "Autoaufbereitung in Horb am Neckar: Handwäsche, Innenraum und Lackpflege. Individuell nach Fahrzeugzustand, kein Standardprogramm.",
+    metaTitle: `Autoaufbereitung Horb ab ${eur(packageById("basis").price)} | White-Gloss Detailing`,
+    description: `Autoaufbereitung in Horb am Neckar ab ${eur(packageById("basis").price)}: Handwäsche, Innenraum und Lackpflege. Verbindlicher Preis nach Prüfung, keine Anzahlung. Termin anfragen.`,
     teaser: "Handwäsche, Innenraumreinigung und Lackpflege passend zu deinem Fahrzeug.",
-    intro:
-      "Bei einer guten Fahrzeugaufbereitung geht es nicht nur darum, ein Auto sauber zu machen. Wir kümmern uns gezielt um Innenraum, Lack und Oberflächen und stimmen den Umfang auf den tatsächlichen Zustand deines Fahrzeugs ab.",
+    intro: `Autoaufbereitung bei White-Gloss heißt: Handwäsche, Innenraumreinigung und Lackpflege in unserer Werkstatt in Horb, abgestimmt auf den Zustand deines Fahrzeugs. Die Pakete beginnen bei ${eur(packageById("basis").price)} (${packageById("basis").duration}) und reichen bis zur Keramikversiegelung ab ${eur(packageById("keramik").price)}. Den verbindlichen Preis nennen wir nach der Prüfung, vor Beginn der Arbeiten.`,
     group: "atelier",
     fromPrice: 149,
     image: "/media/hero.webp",
@@ -679,6 +681,32 @@ export const services: ServicePage[] = [
     ],
     outcome:
       "Ziel ist ein sauberer Innenraum und ein gleichmäßig gepflegter Lack. Wie weit sich Flecken, Gebrauchsspuren oder Kratzer reduzieren lassen, hängt vom Zustand des Fahrzeugs ab. Was erreichbar ist, sagen wir dir nach der Prüfung und vor Beginn der Arbeiten.",
+    comparison: {
+      heading: "Pakete und Preise im Überblick",
+      items: [
+        {
+          name: packageFrom("basis"),
+          text: `Handwäsche, Felgen, Reifen und Scheiben, Innenraum saugen und materialgerecht reinigen, Sprühversiegelung. Ohne Politur. Dauer ${packageById("basis").duration.replace(/\.$/, "")}.`,
+        },
+        {
+          name: packageFrom("premium"),
+          text: `Alles aus ${packageById("basis").name}, dazu Lackreinigung mit Knete und Eisenentferner, einstufige Politur, Tiefenreinigung der Textilien und Wachs. Dauer ${packageById("premium").duration.replace(/\.$/, "")}.`,
+        },
+        {
+          name: packageFrom("keramik"),
+          text: `Mehrstufige Lackkorrektur, Keramikversiegelung, Glas- und Felgenversiegelung, Lederpflege und Hol- und Bringservice bis ${pickupPricing.freeUpToKm} km. Dauer ${packageById("keramik").duration.replace(/\.$/, "")}.`,
+        },
+        {
+          name: "Fahrzeugklasse",
+          text: `Die Preise gelten für die ${vehicleClasses[0].label} inkl. MwSt. ${vehicleClasses
+            .slice(1)
+            .map((klass) => `${klass.label}: Faktor ${money(klass.factor)}`)
+            .join(", ")}.`,
+        },
+      ],
+    },
+    relatedServices: ["innenraumreinigung", "lackkorrektur", "keramikversiegelung", "leasingrueckgabe"],
+    guideSlugs: ["fahrzeugaufbereitung-kosten", "auto-vor-dem-verkauf-aufbereiten"],
     beforeBooking: [
       `Plane je nach Paket ${packageById("basis").duration} bis ${packageById("keramik").duration} ein; bei starker Verschmutzung kann mehr Zeit nötig sein.`,
       "Die Terminanfrage ist unverbindlich. Den verbindlichen Preis nennen wir, nachdem wir das Fahrzeug gesehen haben.",
@@ -1139,6 +1167,24 @@ export const faqs = [
     group: "Dauer",
     q: "Wie lange dauert eine komplette Fahrzeugaufbereitung?",
     a: "White-Gloss Classic: ca. 3 Std.; White-Gloss Signature: ca. 6 Std.; White-Gloss Ceramic: ca. 2 Tage. Bei starker Verschmutzung oder Gerüchen kann mehr Zeit nötig sein.",
+  },
+  {
+    group: "Fahrzeugaufbereitung",
+    q: "Was kostet eine Autoaufbereitung?",
+    a: `Für die ${vehicleClasses[0].label} beginnt die Aufbereitung mit ${packageFrom("basis")}. ${packageFrom("premium")} enthält zusätzlich Politur und Tiefenreinigung, ${packageFrom("keramik")} Lackkorrektur und Keramikversiegelung. Alle Preise inkl. MwSt.; für ${vehicleClasses
+      .slice(1)
+      .map((klass) => klass.label)
+      .join(" und ")} gilt ein Faktor auf Paket und Zusatzleistungen. Den verbindlichen Preis nennen wir nach der Prüfung des Fahrzeugs.`,
+  },
+  {
+    group: "Fahrzeugaufbereitung",
+    q: "Was unterscheidet die Aufbereitung von der Waschanlage?",
+    a: "Die Waschanlage reinigt das Auto nur von außen. Bei der Aufbereitung waschen wir von Hand, reinigen Innenraum, Felgen und Scheiben materialgerecht und pflegen den Lack, je nach Paket bis zur Politur und Versiegelung. Vor Beginn prüfen wir Lack und Materialien.",
+  },
+  {
+    group: "Fahrzeugaufbereitung",
+    q: "Lohnt sich eine Aufbereitung vor Verkauf oder Leasingrückgabe?",
+    a: "Ein sauberer Innenraum und gepflegter Lack zeigen den tatsächlichen Zustand des Fahrzeugs, für Käufer ebenso wie bei der Begutachtung zur Leasingrückgabe. Ob sich der Aufwand rechnet, hängt vom Fahrzeugwert und den vorhandenen Schäden ab. Nach der Prüfung sagen wir dir, welche Arbeiten sinnvoll sind.",
   },
   {
     group: "Keramikversiegelung",
