@@ -65,9 +65,9 @@ function whenStill(id: number, callback: () => void) {
   requestAnimationFrame(tick);
 }
 
-/** A wheel, touch or key press by the visitor ends all pending corrections. */
+/** A wheel, touch, key press or click by the visitor ends all pending corrections. */
 function releaseOnUserInput(id: number) {
-  const events = ["wheel", "touchstart", "keydown"] as const;
+  const events = ["wheel", "touchstart", "keydown", "pointerdown"] as const;
   const stop = () => {
     if (run === id) run++;
     for (const name of events) window.removeEventListener(name, stop);
