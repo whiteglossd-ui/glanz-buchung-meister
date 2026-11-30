@@ -130,6 +130,31 @@ test("retired CRM mail is preserved and blocked even with an owner notification 
   }
 });
 
+test("old RO App messages stay blocked outside panel mode after the RO App removal", async () => {
+  const { pg, sql } = await database();
+  const previousMode = process.env.BOOKING_OPERATIONS;
+  process.env.BOOKING_OPERATIONS = "bitrix";
+  try {
+    for (const event of ["wg.ro.reminder", "wg.ro.review", "wg.ro.invoice"])
+      await enqueue(sql, event, "email", event);
+    let sent = 0;
+    const result = await runNotificationWorker(sql, {
+      sendEmail: async () => {
+        sent++;
+        return { id: "unexpected" };
+      },
+    });
+    assert.equal(sent, 0);
+    assert.equal(result.skipped, 3);
+    const rows = await sql`select status,last_error_code from outbound_queue`;
+    assert.ok(rows.every((row) => row.status === "blocked" && row.last_error_code === "retired_crm"));
+  } finally {
+    if (previousMode === undefined) delete process.env.BOOKING_OPERATIONS;
+    else process.env.BOOKING_OPERATIONS = previousMode;
+    await pg.close();
+  }
+});
+
 test("cron authorization requires an exact strong bearer secret", () => {
   const secret = "a".repeat(32);
   assert.equal(cronAuthorized(`Bearer ${secret}`, secret), true);
