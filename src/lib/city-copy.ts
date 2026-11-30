@@ -1,4 +1,5 @@
 import { cityPickupPriceText, pickupFee, pickupKeramikNote, site, type City } from "../data/site.ts";
+import { lossburgLocation } from "../data/home-location.ts";
 
 export function cityJourneyText(city: City) {
   return city.km !== null && city.minutes !== null
@@ -27,7 +28,7 @@ export function citySeoCopy(city: City) {
     nagold: `Fahrzeugaufbereitung in der Werkstatt in Horb mit Abholung aus Nagold über die B28. Hol- und Bringservice: ${pickup}.`,
     "rottenburg-am-neckar": `Innenraumreinigung, Politur und Keramik in der Werkstatt in Horb. Hol- und Bringservice für Rottenburg am Neckar: ${pickup}.`,
     freudenstadt: `Fahrzeugaufbereitung für Freudenstadt. Lars holt dein Auto ab und bringt es gepflegt zurück. Abholung mit Classic oder Signature: ${pickup}. Werkstatt in Horb.`,
-    lossburg: `Fahrzeugaufbereitung für Loßburg mit Abholung ${pickup}. Neueröffnung in Loßburg Mitte Januar 2027, bis dahin pflegt Lars dein Auto in seiner Werkstatt in Horb.`,
+    lossburg: `Fahrzeugaufbereitung für Loßburg mit Abholung ${pickup}. Neueröffnung in Loßburg ${lossburgLocation.opening}, bis dahin pflegt Lars dein Auto in seiner Werkstatt in Horb.`,
     "oberndorf-am-neckar": `Hol- und Bringservice für Oberndorf am Neckar: ${pickup}. Abholung und Rückgabe an der vereinbarten Adresse, Endkontrolle in der Werkstatt in Horb.`,
     herrenberg: `Hol- und Bringservice für Herrenberg: ${pickup}. Fahrzeugaufbereitung in der Werkstatt in Horb, Übergabe und Rückgabe nach Terminabsprache.`,
     tuebingen: `Autoaufbereitung für Tübingen mit Abholung und Rückgabe für ${pickup}. Innenraumreinigung, Lackkorrektur und Keramikversiegelung in der Werkstatt in Horb.`,
@@ -62,6 +63,25 @@ export function pickupDistanceLabel(city: Pick<City, "km">) {
   if (city.km === null) return "Nach Adresse";
   if (city.km === 0) return "Standort";
   return `ca. ${city.km} km`;
+}
+
+type PickupCardCity = Pick<City, "name" | "km" | "pickupFlat">;
+
+/** Distance line of the homepage pickup cards: the workshop town and address-priced towns show none. */
+export function pickupCardDistance(city: Pick<City, "km">) {
+  if (city.km === null || city.km === 0) return "";
+  return pickupDistanceLabel(city);
+}
+
+/** Price line of the homepage pickup cards; same price logic as the city pages. */
+export function pickupCardPrice(city: PickupCardCity) {
+  if (city.km === null) return "Preis nach Adresse";
+  return cityPickupPriceText(city);
+}
+
+/** Accessible name of a pickup card, e.g. "Horb am Neckar · kostenlos". */
+export function pickupCardLabel(city: PickupCardCity) {
+  return [city.name, pickupCardDistance(city), pickupCardPrice(city)].filter(Boolean).join(" · ");
 }
 
 export type PickupStatus = "free" | "fixed" | "request";

@@ -7,6 +7,7 @@ import { PartnerCityLinks } from "@/components/partner-city-links";
 import { isConsolidatedService, serviceAreaLink } from "@/lib/seo-policy";
 import type { CityLocalProof } from "@/data/local-proof";
 import { eur } from "@/lib/utils";
+import { lossburgLocation } from "@/data/home-location";
 
 export function CityRegionalService({
   city,
@@ -37,7 +38,7 @@ export function CityRegionalService({
               params={{ city: inLossburg ? "freudenstadt" : "lossburg" }}
               className="atelier-text-link mt-6"
             >
-              {inLossburg ? "Abholung in Freudenstadt" : "Zur Werkstatt Loßburg · Neueröffnung Mitte Januar 2027"}
+              {inLossburg ? "Abholung in Freudenstadt" : `Zur Werkstatt Loßburg · Neueröffnung ${lossburgLocation.opening}`}
             </Link>
           </div>
           <Shot
@@ -67,7 +68,7 @@ export function CityRegionalService({
               >
                 <h3 className="font-display text-xl group-hover:underline">{item.name}</h3>
                 <p className="text-sm text-muted">{item.kicker}</p>
-                <span className="font-display text-lg">ab {eur(item.price)}</span>
+                <span className="font-display text-lg">ab {eur(item.price)}</span>{" "}
                 <span className="sr-only">Paket mit Abholung in {city.name} anfragen</span>
               </Link>
             </li>

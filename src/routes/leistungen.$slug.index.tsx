@@ -24,6 +24,7 @@ import { articleNavigation } from "@/lib/article-navigation";
 import { WebsiteStudioContent } from "@/components/website-studio-content";
 import { loadPublicStudioDocument } from "@/lib/studio-public.functions";
 import { studioHero, studioMetadata } from "@/lib/studio-public";
+import { lossburgLocation } from "@/data/home-location";
 
 export const Route = createFileRoute("/leistungen/$slug/")({
   component: ServicePage,
@@ -65,7 +66,7 @@ function ServicePage() {
   const { service: s, document, guides } = Route.useLoaderData();
   const hero = studioHero(document);
   const title = document?.content.title.trim() || s.title;
-  const lead = document?.content.lead.trim() || s.teaser;
+  const lead = document?.content.lead.trim() || s.intro || s.teaser;
   const { ort } = Route.useSearch();
   const request = serviceBookingSelection(s.slug, ort);
   const pack = packages.find((p) => packageServiceSlug[p.id] === s.slug);
@@ -191,8 +192,8 @@ function ServicePage() {
         <h2 id="umfang" className="mb-5 font-display text-2xl">Leistungsumfang</h2>
         {s.fromPrice ? (
           <p className="font-display text-4xl tracking-tight tabular-nums">
-            ab {money(s.fromPrice)}&nbsp;€
-            <span className="ml-3 text-sm font-sans text-subtle">{site.vatNote}</span>
+            ab {money(s.fromPrice)}&nbsp;€{" "}
+            <span className="ml-2 text-sm font-sans text-subtle">{site.vatNote}</span>
           </p>
         ) : (
           <p className="text-sm uppercase tracking-[0.16em] text-subtle">
@@ -311,7 +312,7 @@ function ServicePage() {
               ))}
             </ul>
             <p className="mt-4 text-sm text-muted" data-location-choice>
-              Wähle deinen Standort: Horb am Neckar oder Loßburg (Neueröffnung Mitte Januar 2027).
+              Wähle deinen Standort: Horb am Neckar oder Loßburg (Neueröffnung {lossburgLocation.opening}).
               Leistungen, Pakete und Preise sind an beiden Standorten gleich.
             </p>
             <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">

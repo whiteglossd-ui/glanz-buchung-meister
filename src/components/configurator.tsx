@@ -30,6 +30,7 @@ import { useBookingDraft, useWorkshopDraft, clearBookingDraft, appliedBookingEnt
 import { berlinWallToUtc, defaultWorkEnd, rangesOverlap } from "@/lib/booking-time";
 import "@/styles/booking-editorial.css";
 import "@/styles/dark-booking.css";
+import { lossburgLocation } from "@/data/home-location";
 
 const stepLabels = ["Fahrzeug & Paket", "Extras & Abholung", "Kontakt & Anfrage"] as const;
 
@@ -345,7 +346,7 @@ export function Configurator({
         <span>
           Voraussichtlicher Gesamtpreis
           {quote.pickupOnRequest ? " zzgl. Abholung nach Absprache" : ""}
-          <small> inkl. MwSt.</small>
+          <small> {site.vatNote}</small>
         </span>
         <strong>ab {eur(quote.total)}</strong>
       </div>
@@ -496,13 +497,13 @@ export function Configurator({
                 onChange={(e) => setWorkshop(e.target.value === "lossburg" ? "lossburg" : "horb")}
               >
                 <option value="horb">Horb am Neckar · Werkstatt</option>
-                <option value="lossburg">Loßburg · Neueröffnung Mitte Januar 2027</option>
+                <option value="lossburg">Loßburg · Neueröffnung {lossburgLocation.opening}</option>
               </select>
             </Field>
             {workshop === "lossburg" && (
               <p className="text-sm text-muted" aria-live="polite">
                 Gleiche Pakete, Preise und Zusatzleistungen wie in Horb. Termine in Loßburg sind ab
-                der Eröffnung Mitte Januar 2027 möglich. Wir bestätigen deinen Wunschtermin persönlich.
+                der Eröffnung {lossburgLocation.opening} möglich. Wir bestätigen deinen Wunschtermin persönlich.
               </p>
             )}
 
@@ -543,8 +544,10 @@ export function Configurator({
                     : ""}
             </p>
             <p className="text-xs text-subtle">
-              Dies ist der voraussichtliche Preis inkl. MwSt. Falls der Fahrzeugzustand zusätzlichen
-              Aufwand erfordert, stimmen wir den Endpreis nach der Begutachtung mit dir ab.{" "}
+              Voraussichtlicher Preis {site.vatNote} Der angezeigte Preis basiert auf deiner aktuellen
+              Auswahl. Zusätzliche Arbeiten oder ein außergewöhnlicher Fahrzeugzustand können den
+              endgültigen Preis beeinflussen. Sollte sich nach Prüfung deiner Angaben etwas ändern,
+              stimmen wir das vor Beginn der Arbeiten mit dir ab.{" "}
               {paymentNote}
             </p>
             <div className="booking-contact-fields">
@@ -742,12 +745,18 @@ export function Configurator({
                     : "Die Auswahl berücksichtigt die vorläufige Paketdauer. Die endgültige Arbeitszeit und Terminbestätigung folgen nach unserer Prüfung."}
               </p>
             </Field>
-            <Field tone="public" id="note" label="Deine Nachricht (optional)">
+            <Field tone="public" id="note" label="Wie ist der Zustand deines Fahrzeugs? (optional)">
+              <p id="note-hint" className="text-xs text-muted">
+                Beschreibe kurz, worauf wir besonders achten sollen. Du kannst uns beispielsweise auf
+                starke Verschmutzungen, Flecken, Kratzer, Gerüche oder andere Auffälligkeiten hinweisen.
+                Fotos helfen uns dabei, den Zustand vorab besser einzuschätzen.
+              </p>
               <textarea
                 disabled={pending || savedReference !== null}
                 id="note"
                 maxLength={2000}
                 {...fieldProps("note")}
+                aria-describedby={[fieldProps("note")["aria-describedby"], "note-hint"].filter(Boolean).join(" ")}
                 className={`${inputLine} min-h-24 py-2`}
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
@@ -835,13 +844,14 @@ export function Configurator({
                 <Link to="/datenschutz" className="underline hover:text-fg">
                   Datenschutzerklärung
                 </Link>{" "}
-                zur Kenntnis genommen (Pflichtfeld). Die Anfrage ist unverbindlich.{" "}
+                zur Kenntnis genommen (Pflichtfeld). Meine Anfrage ist unverbindlich. Weitere
+                Informationen:{" "}
                 <Link to="/agb" className="underline hover:text-fg">
                   AGB
                 </Link>{" "}
                 und{" "}
                 <Link to="/widerruf" className="underline hover:text-fg">
-                  Widerruf
+                  Widerrufsbelehrung
                 </Link>
                 .
               </span>

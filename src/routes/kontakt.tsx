@@ -34,7 +34,7 @@ function KontaktPage() {
         alt={`Werkstatt von White-Gloss Detailing in ${site.city}`}
         kicker={`Werkstatt ${site.city}`}
         title="Kontakt & Anfahrt nach Horb am Neckar"
-        lead="Du erreichst uns telefonisch, per E-Mail oder WhatsApp und in unserer Werkstatt in Horb am Neckar."
+        lead="Du erreichst uns telefonisch, per E-Mail, über WhatsApp oder nach Terminvereinbarung direkt an unserem Standort."
         crumbs={[{ label: "Startseite", to: "/" }, { label: "Kontakt" }]}
         actions={
           <>
