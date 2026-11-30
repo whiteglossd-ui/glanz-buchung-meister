@@ -2,6 +2,15 @@
 
 Betreiberauftrag vom 5. Oktober 2026: RO App und Bitrix ausschalten; das vorhandene Panel ist das einzige operative System. Bestehende Daten und historische Belege bleiben erhalten.
 
+## Nachtrag 29.11.2026: RO App entfernt
+
+Betreiberauftrag: RO App komplett entfernen, alles läuft über das Panel.
+
+- Code, Admin-Ansicht, API-Routen (`/api/ro-callback`, `/api/ro-photo`, `/api/ro-diagnostics`) und Konfiguration der RO App sind gelöscht. `BOOKING_OPERATIONS=roapp` ist ungültig; der Server startet damit nicht mehr, und die Release-Prüfung lehnt den Wert ab.
+- Alte RO-Nachrichten in der Warteschlange (`wg.ro.*`) bleiben gespeichert und werden in jedem Modus als `retired_crm` gesperrt.
+- Datenbanktabellen und Migrationen der RO App bleiben unverändert als historischer Bestand (keine Datenlöschung).
+- Die RO-App-Zugangsdaten (`ROAPP_*`) in der Serverkonfiguration auf Hostinger werden nicht mehr gelesen und können dort entfernt werden.
+
 ## Verhalten des vorbereiteten Releases
 
 - `BOOKING_OPERATIONS=panel` unterbindet beide CRM-Queues, Transfers, API-Proben, Rückmeldungen und externe Kalenderabfragen. Vorhandene Zugangsdaten aktivieren keinen Provider im Panel-Modus.

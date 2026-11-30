@@ -28,6 +28,11 @@ White-Gloss-Panel verwenden. `docs/panel-only.md` beschreibt die geprüften
 Sperren und den erforderlichen Konfigurationswechsel auf Hostinger. Keine neuen
 CRM-Verbindungen, keine Datenlöschung oder automatische Bestandsmigration.
 
+Nachtrag 29.11.2026: RO App ist vollständig aus dem Code entfernt
+(`BOOKING_OPERATIONS=roapp` ist ungültig). Historische RO-Tabellen und
+Migrationen bleiben als Datenbestand erhalten; Kundenkommunikation läuft
+über das Panel.
+
 ## Cursor Cloud specific instructions
 
 - Node.js 24 steht über nvm bereit (`nvm install 24`, Alias `default`). `node`, `npm` und `npx` sind zusätzlich unter `/usr/local/cargo/bin` verlinkt, damit sie vor dem mitgelieferten Node 22 liegen.

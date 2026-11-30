@@ -257,6 +257,14 @@ const APPROVED_LOSSBURG_BLOBS = Object.freeze({
   "public/llms.txt": "39f889f87711ae0c6c28d834635fdd681e826d78",
 });
 
+// November 29 owner-requested site check, approved 30.11.2026: mobile CSS hides
+// <br> in headings, so a space now precedes each break ("inLoßburg" -> "in Loßburg").
+// Wording is unchanged.
+const APPROVED_HEADING_SPACE_BLOBS = Object.freeze({
+  "src/components/dark/dark-home.tsx": "8fee74fd10143a5d4467bccadda8b303da9736ec",
+  "src/components/regional-home-details.tsx": "a2377e1628c06789755592991047c802190a0c9c",
+});
+
 // November 30 owner request: full website review and correction (30-point order).
 // Copy, price formatting and Loßburg status from one central value; decisions and the
 // change log are in docs/gesamtpruefung-2026-11-30.md.
@@ -267,7 +275,7 @@ const APPROVED_GESAMTPRUEFUNG_BLOBS = Object.freeze({
   "src/data/site.ts": "fc172c8f316338303e831c9aebe9832080141b4b",
   "src/lib/city-copy.ts": "d66c8ccb3ade386458eff31a1a72831ee630af7c",
   "src/lib/city-logistics.ts": "cc8c8062b074b9979b99a39a00efe6c9a9534a9b",
-  "src/components/dark/dark-home.tsx": "696a03fbb79b65a86539aa7cc18f2e2bf5f42f3d",
+  "src/components/dark/dark-home.tsx": "4139ff1b8f5ccda9f3e6c2fe1debf570d239abc8",
   "src/components/configurator.tsx": "0ae4ab51bc485846db76b6287c5727f6411616ff",
   "src/components/dark/dark-chrome.tsx": "550f83ddbe3724587ca91584299d89e068ecca9f",
   "src/components/rundum-service-form.tsx": "818bbe4c808c435455a439ce20ad75f62239a618",
@@ -588,7 +596,7 @@ export function inspectDesignContent({
       throw new Error(`Invalid approved protected Rundum source: ${name}`);
   }
   const homeBlobs = approvedHomeBlobs ?? (commit === DESIGN_BASE
-    ? { ...APPROVED_HOME_BLOBS, ...APPROVED_SITE_AUDIT_BLOBS, ...APPROVED_SUBPAGE_BLOBS, ...APPROVED_PARTNER_SERVICES_BLOBS, ...APPROVED_LOSSBURG_BLOBS, ...APPROVED_GESAMTPRUEFUNG_BLOBS }
+    ? { ...APPROVED_HOME_BLOBS, ...APPROVED_SITE_AUDIT_BLOBS, ...APPROVED_SUBPAGE_BLOBS, ...APPROVED_PARTNER_SERVICES_BLOBS, ...APPROVED_LOSSBURG_BLOBS, ...APPROVED_HEADING_SPACE_BLOBS, ...APPROVED_GESAMTPRUEFUNG_BLOBS }
     : {});
   const failures = [];
   for (const [name, blobId] of Object.entries(homeBlobs)) {
