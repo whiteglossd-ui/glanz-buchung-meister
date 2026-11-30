@@ -265,6 +265,14 @@ const APPROVED_HEADING_SPACE_BLOBS = Object.freeze({
   "src/components/regional-home-details.tsx": "a2377e1628c06789755592991047c802190a0c9c",
 });
 
+// November 30 owner request (Lars approved in the project thread): /luxusfahrzeuge
+// shows the professional customer photos from the homepage gallery
+// (public/media/dark/customer-selection) instead of the older S-Class coupé edits.
+// Copy only adjusted to plural ("Kundenfahrzeuge").
+const APPROVED_LUXURY_PHOTOS_BLOBS = Object.freeze({
+  "src/routes/luxusfahrzeuge.tsx": "ba09497c1e75e1debf0834e575b9f99c1832ef55",
+});
+
 function sourceBlobId(source) {
   const bytes = Buffer.from(source.replace(/\r\n/g, "\n"), "utf8");
   return createHash("sha1").update(`blob ${bytes.length}\0`).update(bytes).digest("hex");
@@ -575,7 +583,7 @@ export function inspectDesignContent({
       throw new Error(`Invalid approved protected Rundum source: ${name}`);
   }
   const homeBlobs = approvedHomeBlobs ?? (commit === DESIGN_BASE
-    ? { ...APPROVED_HOME_BLOBS, ...APPROVED_SITE_AUDIT_BLOBS, ...APPROVED_SUBPAGE_BLOBS, ...APPROVED_PARTNER_SERVICES_BLOBS, ...APPROVED_LOSSBURG_BLOBS, ...APPROVED_HEADING_SPACE_BLOBS }
+    ? { ...APPROVED_HOME_BLOBS, ...APPROVED_SITE_AUDIT_BLOBS, ...APPROVED_SUBPAGE_BLOBS, ...APPROVED_PARTNER_SERVICES_BLOBS, ...APPROVED_LOSSBURG_BLOBS, ...APPROVED_HEADING_SPACE_BLOBS, ...APPROVED_LUXURY_PHOTOS_BLOBS }
     : {});
   const failures = [];
   for (const [name, blobId] of Object.entries(homeBlobs)) {
