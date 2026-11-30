@@ -6,6 +6,7 @@ import { createMemoryHistory, createRootRoute, createRoute, createRouter, Router
 import { CityLanding } from "@/components/city-landing";
 import { cities, site } from "@/data/site";
 import { cityJsonLd, serviceCityHeading, serviceCityTitle, whatsappForCity } from "./city-seo.ts";
+import { cityPath } from "./local-paths.ts";
 
 describe("city landing SEO", () => {
   it("offers personal advice over WhatsApp without asking for public photos", () => {
@@ -43,7 +44,7 @@ describe("city landing SEO", () => {
     const service = schema["@graph"][0];
 
     assert.equal(service["@type"], "Service");
-    assert.equal(service["@id"], `${site.origin}/abholservice/nagold#service`);
+    assert.equal(service["@id"], `${site.origin}${cityPath(nagold)}#service`);
     assert.equal(service.provider["@id"], `${site.origin}/#betrieb`);
     assert.equal(service.provider.address.addressLocality, site.city);
     assert.deepEqual(service.areaServed, { "@type": "City", name: "Nagold" });
@@ -70,7 +71,7 @@ describe("city landing SEO", () => {
       assert.match(html, /Mitte Januar 2027/);
       assert.ok(html.includes(`href="/?ort=${slug}#buchung"`));
       assert.ok(html.includes(`href="/?paket=keramik&amp;ort=${slug}#buchung"`));
-      assert.ok(html.includes(`href="/abholservice/${slug === "lossburg" ? "freudenstadt" : "lossburg"}"`));
+      assert.ok(html.includes(`href="/fahrzeugaufbereitung/${slug === "lossburg" ? "freudenstadt" : "lossburg"}"`));
       assert.equal((html.match(/<h1[ >]/g) ?? []).length, 1);
     }
   });
@@ -79,7 +80,7 @@ describe("city landing SEO", () => {
     assert.ok(cities.some((city) => city.slug === "lossburg"));
     for (const city of cities) {
       const schema = cityJsonLd(city)["@graph"][0];
-      assert.equal(schema.url, `${site.origin}/abholservice/${city.slug}`, city.slug);
+      assert.equal(schema.url, `${site.origin}${cityPath(city)}`, city.slug);
       assert.equal(schema.provider["@id"], `${site.origin}/#betrieb`, city.slug);
       assert.equal(schema.provider.address.addressLocality, site.city, city.slug);
       assert.deepEqual(schema.areaServed, { "@type": "City", name: city.name }, city.slug);

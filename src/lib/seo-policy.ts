@@ -1,4 +1,6 @@
 import { cities, services, site } from "../data/site.ts";
+import { cityPath } from "./local-paths.ts";
+import { serviceCanonicalPaths, servicePath } from "./service-seo.ts";
 
 export type LocalSeoEvidence = {
   reviewedOn: string;
@@ -43,6 +45,8 @@ export const helperPaths = new Set([
  */
 export const consolidatedPaths: Readonly<Record<string, string>> = {
   "/dellen-hagelschaden": "/dellen-druecken",
+  // /autofolierung ist die keyword-nahe Alias-Adresse der bestehenden Seite /folierung.
+  "/autofolierung": "/folierung",
 };
 /** Catalog services whose public page moved; booking keeps the slug. */
 export const consolidatedServices: Readonly<Record<string, string>> = {
@@ -96,7 +100,7 @@ export function serviceCitySeo(
   if (service.pendingApproval)
     return {
       status: "redirect",
-      target: `/leistungen/${service.slug}`,
+      target: servicePath(service.slug),
       reason: "unavailable-service-consolidated-into-explanation",
     };
   return hasLocalSeoEvidence(evidence[`${service.slug}/${city.slug}`])
@@ -114,6 +118,17 @@ export function publicSeo(path: string): SeoDecision {
   }
   const matrix = /^\/leistungen\/([^/]+)\/([^/]+)$/.exec(path);
   if (matrix) return serviceCitySeo(matrix[1], matrix[2]);
+  const pickupCity = /^\/abholservice\/([^/]+)$/.exec(path);
+  if (pickupCity) {
+    const city = cities.find((item) => item.slug === pickupCity[1]);
+    if (city) {
+      return {
+        status: "redirect",
+        target: cityPath(city),
+        reason: "city-page-moved-to-top-level",
+      };
+    }
+  }
   const service = services.find((item) => path === `/leistungen/${item.slug}`);
   if (service && isConsolidatedService(service.slug)) {
     return {
@@ -122,7 +137,20 @@ export function publicSeo(path: string): SeoDecision {
       reason: "service-consolidated-into-dedicated-page",
     };
   }
+  if (service && Object.hasOwn(serviceCanonicalPaths, service.slug)) {
+    return {
+      status: "redirect",
+      target: servicePath(service.slug),
+      reason: "service-page-moved-to-top-level",
+    };
+  }
   if (service?.pendingApproval) return { status: "noindex", reason: "unavailable-service" };
+  const canonicalService = services.find(
+    (item) => servicePath(item.slug) === path,
+  );
+  if (canonicalService?.pendingApproval) {
+    return { status: "noindex", reason: "unavailable-service-explanation" };
+  }
   return { status: "index", reason: "public-hub-or-editorial-page" };
 }
 
@@ -153,22 +181,20 @@ export function filterIndexableSitemap(xml: string): string {
   });
 }
 
-export function serviceAreaLink(serviceSlug: string, citySlug: string) {
+export function serviceAreaLink(serviceSlug: string, citySlug: string): any {
   return serviceCitySeo(serviceSlug, citySlug).status === "index"
     ? { to: "/leistungen/$slug/$city" as const, params: { slug: serviceSlug, city: citySlug } }
     : {
-        to: "/leistungen/$slug" as const,
-        params: { slug: serviceSlug },
+        to: servicePath(serviceSlug) as never,
         search: { ort: citySlug },
       };
 }
 
-export function pickupAreaLink(serviceSlug: string, citySlug: string) {
+export function pickupAreaLink(serviceSlug: string, citySlug: string): any {
   return serviceCitySeo(serviceSlug, citySlug).status === "index"
     ? { to: "/leistungen/$slug/$city" as const, params: { slug: serviceSlug, city: citySlug } }
     : {
-        to: "/abholservice/$city" as const,
-        params: { city: citySlug },
+        to: cityPath({ slug: citySlug }) as never,
         search: { leistung: serviceSlug },
       };
 }

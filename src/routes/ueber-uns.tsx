@@ -5,8 +5,8 @@ import { WebsiteStudioContent } from "@/components/website-studio-content";
 import { ctaGhost, ctaPrimary } from "@/components/ui";
 import { googleProfile } from "@/data/google-profile";
 import { site } from "@/data/site";
-import { serializeJsonLd } from "@/lib/json-ld";
 import { pageHead } from "@/lib/seo";
+import { withJsonLd } from "@/lib/seo-head";
 import { loadPublicStudioDocument } from "@/lib/studio-public.functions";
 import { studioHero, studioMetadata } from "@/lib/studio-public";
 
@@ -18,7 +18,7 @@ export const Route = createFileRoute("/ueber-uns")({
   },
   head: ({ loaderData }) => {
     const hero = studioHero(loaderData);
-    return pageHead({
+    return withJsonLd(pageHead({
       ...studioMetadata(loaderData, {
         title: `${loaderData?.content.title || "Über uns"} | ${site.name}`,
         description:
@@ -27,7 +27,14 @@ export const Route = createFileRoute("/ueber-uns")({
       path: "/ueber-uns",
       ...(!loaderData ? { robots: "noindex,nofollow" } : {}),
       ...(hero ? { preloadImage: hero.src, image: hero.src } : { preloadShot: "atelier" as const }),
-    });
+    }), ({
+    "@context": "https://schema.org",
+    "@type": "AboutPage",
+    "@id": `${site.origin}/ueber-uns#webpage`,
+    url: `${site.origin}/ueber-uns`,
+    name: loaderData?.content.title ?? "Über uns",
+    about: { "@id": `${site.origin}/#betrieb` },
+  }));
   },
   component: AboutPage,
 });
@@ -37,20 +44,7 @@ function AboutPage() {
   const hero = studioHero(document);
   return (
     <main id="main-content" tabIndex={-1}>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: serializeJsonLd({
-            "@context": "https://schema.org",
-            "@type": "AboutPage",
-            "@id": `${site.origin}/ueber-uns#webpage`,
-            url: `${site.origin}/ueber-uns`,
-            name: document.content.title,
-            about: { "@id": `${site.origin}/#betrieb` },
-          }),
-        }}
-      />
-      <PageHero
+<PageHero
         title={document.content.title}
         lead={document.content.lead}
         kicker="White-Gloss Detailing"

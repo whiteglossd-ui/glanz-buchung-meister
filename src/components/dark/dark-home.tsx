@@ -1,3 +1,4 @@
+import { servicePath } from "@/lib/service-seo";
 import { Link, useRouter } from "@tanstack/react-router";
 import { Fragment, useCallback, useEffect, useRef, useState, useSyncExternalStore, type MouseEvent, type ReactNode } from "react";
 import {
@@ -171,7 +172,7 @@ function Packages({ homePath }: { homePath: "/" | "/freudenstadt-lossburg" }) {
                 >
                   Paket wählen
                 </Link>
-                <Link className="tlink" to="/leistungen/$slug" params={{ slug: packageServiceSlug[p.id] }}>
+                <Link className="tlink" to={servicePath(packageServiceSlug[p.id]) as never}>
                   Paket ansehen <span aria-hidden="true">→</span>
                 </Link>
               </div>
@@ -395,7 +396,6 @@ export function DarkHome({
   lead = homeCopy.lead,
   initialPackage,
   initialCity,
-  jsonLd,
   studio,
   aboutPublished = false,
 }: {
@@ -405,7 +405,6 @@ export function DarkHome({
   lead?: string;
   initialPackage?: PackageId;
   initialCity?: string;
-  jsonLd?: ReactNode;
   studio?: ReactNode;
 }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -418,7 +417,6 @@ export function DarkHome({
   return (
     <div className="wgt wgt-root" ref={ref}>
       <main id="main-content" tabIndex={-1} data-home="dark">
-        {jsonLd}
         {/* Hero: Cockpit-Bildfolge, drei Kapitel */}
         <section className="reel" id="top" data-ch="0" aria-label={site.name}>
           <div className="reel__stick">
@@ -606,7 +604,7 @@ export function DarkHome({
             </div>
             <ul className="svc svc--wide" data-reveal>
               {services.filter((s) => !isConsolidatedService(s.slug)).map((s) => (
-                <li key={s.slug}><Link to="/leistungen/$slug" params={{ slug: s.slug }}>{s.nav}</Link></li>
+                <li key={s.slug}><Link to={servicePath(s.slug) as never}>{s.nav}</Link></li>
               ))}
               <li><Link to="/folierung">Autofolierung und Farbwechsel</Link></li>
               <li><Link to="/lackierarbeiten">Lackierarbeiten</Link></li>

@@ -100,7 +100,7 @@ test("all service-city combinations have one decision; unavailable services redi
   const redirected = (s: (typeof services)[number]) => s.pendingApproval || isConsolidatedService(s.slug);
   assert.equal(decisions.filter((d) => d.status === "noindex").length, services.filter((s) => !redirected(s)).length * cities.length);
   assert.equal(decisions.filter((d) => d.status === "redirect").length, services.filter(redirected).length * cities.length);
-  const targets = new Set(["/leistungen/scheinwerferaufbereitung", ...Object.values(consolidatedServices)]);
+  const targets = new Set(["/scheinwerferaufbereitung", ...Object.values(consolidatedServices)]);
   for (const decision of decisions)
     if (decision.status === "redirect") {
       assert.notEqual(publicSeo(decision.target).status, "redirect");
@@ -134,7 +134,7 @@ test("index requires demand AND two distinct facts AND public proof AND availabi
 
 test("sitemap, robots and links agree and cannot override noindex", () => {
   const filtered = filterIndexableSitemap(inventory);
-  const pickupHubs = [...filtered.matchAll(/<loc>https:\/\/white-gloss\.de\/abholservice\/([^<]+)<\/loc>/g)]
+  const pickupHubs = [...filtered.matchAll(/<loc>https:\/\/white-gloss\.de\/fahrzeugaufbereitung-([a-z-]+)<\/loc>/g)]
     .map((match) => match[1]);
   assert.deepEqual(pickupHubs.sort(), cities.map((city) => city.slug).sort());
   assert.doesNotMatch(
@@ -149,11 +149,11 @@ test("sitemap, robots and links agree and cannot override noindex", () => {
   );
   assert.equal(seoRobots("/", "noindex,nofollow"), "noindex,nofollow");
   assert.match(seoRobots("/preise"), /^index,follow/);
-  assert.equal(serviceAreaLink("keramikversiegelung", "nagold").to, "/leistungen/$slug");
+  assert.equal(serviceAreaLink("keramikversiegelung", "nagold").to, "/keramikversiegelung");
   const details = serviceAreaLink("keramikversiegelung", "nagold");
   assert.equal(details.search?.ort, "nagold");
   assert.equal(serviceBookingSelection("keramikversiegelung", details.search?.ort).ort, "nagold");
-  assert.equal(pickupAreaLink("keramikversiegelung", "nagold").to, "/abholservice/$city");
+  assert.equal(pickupAreaLink("keramikversiegelung", "nagold").to, "/fahrzeugaufbereitung-nagold");
   assert.equal(
     pickupAreaLink("keramikversiegelung", "nagold").search?.leistung,
     "keramikversiegelung",

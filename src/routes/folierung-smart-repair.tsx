@@ -6,13 +6,13 @@ import { PhotoInquiry } from "@/components/photo-inquiry";
 import { WhatsAppPhotoCta } from "@/components/whatsapp-photo-cta";
 import { ctaGhost, ctaPrimary } from "@/components/ui";
 import { site } from "@/data/site";
-import { serializeJsonLd } from "@/lib/json-ld";
 import { absUrl, pageHead } from "@/lib/seo";
+import { withJsonLd } from "@/lib/seo-head";
 import "@/styles/partner-services.css";
 
 const PATH = "/folierung-smart-repair";
 const DESCRIPTION =
-  "Folierung und Farbwechsel bis zur Luxuskarosserie, Dellen drücken ohne Lackieren, Lackierarbeiten und Smart Repair mit erfahrenen Partnerbetrieben. Preis nach Begutachtung.";
+  "Folierung, Dellen dr\u00fccken, Lackierarbeiten & Smart Repair in Horb mit erfahrenen Partnerbetrieben. Preis nach Begutachtung \u2013 jetzt anfragen!";
 
 /**
  * Photo slots for the four partner services. Leave `photo` empty until the
@@ -115,15 +115,38 @@ const steps = [
   ],
 ] as const;
 
+const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    name: "Folierung, Dellen drücken, Lackierarbeiten und Smart Repair",
+    description: DESCRIPTION,
+    url: absUrl(PATH),
+    areaServed: "Baden-Württemberg",
+    provider: {
+      "@type": "AutomotiveBusiness",
+      name: site.legalName,
+      telephone: site.phoneHref.replace("tel:", ""),
+      url: site.origin,
+    },
+    hasOfferCatalog: {
+      "@type": "OfferCatalog",
+      name: "Partnerleistungen",
+      itemListElement: partnerServices.map((service) => ({
+        "@type": "Offer",
+        itemOffered: { "@type": "Service", name: service.title },
+      })),
+    },
+  };
+
 export const Route = createFileRoute("/folierung-smart-repair")({
   component: PartnerServicesPage,
   head: () =>
-    pageHead({
+    withJsonLd(pageHead({
       title: `Folierung, Dellen, Lack & Smart Repair | ${site.name}`,
       description: DESCRIPTION,
       path: PATH,
       preloadShot: "keramik",
-    }),
+    }), jsonLd),
 });
 
 function SlotFigure({ service }: { service: PartnerService }) {
@@ -151,36 +174,11 @@ function SlotFigure({ service }: { service: PartnerService }) {
 }
 
 function PartnerServicesPage() {
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Service",
-    name: "Folierung, Dellen drücken, Lackierarbeiten und Smart Repair",
-    description: DESCRIPTION,
-    url: absUrl(PATH),
-    areaServed: "Baden-Württemberg",
-    provider: {
-      "@type": "AutomotiveBusiness",
-      name: site.legalName,
-      telephone: site.phoneHref.replace("tel:", ""),
-      url: site.origin,
-    },
-    hasOfferCatalog: {
-      "@type": "OfferCatalog",
-      name: "Partnerleistungen",
-      itemListElement: partnerServices.map((service) => ({
-        "@type": "Offer",
-        itemOffered: { "@type": "Service", name: service.title },
-      })),
-    },
-  };
+  
 
   return (
     <main id="main-content" tabIndex={-1}>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
-      />
-      <PageHero
+<PageHero
         shot="keramik"
         alt="Spiegelung auf dunklem Fahrzeuglack"
         kicker="Partnerleistungen"

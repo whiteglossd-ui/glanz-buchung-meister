@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { cities, cityPickupPriceText, packages, quoteTotal, services, site } from "../data/site.ts";
 import { cityJourneyText, citySeoCopy } from "./city-copy.ts";
+import { cityPath } from "./local-paths.ts";
+import { cityPageSeoCopy } from "./city-page-seo.ts";
 import { cityPlanningText, cityLogisticsFaq } from "./city-logistics.ts";
 import { isConsolidatedService, publicSeo, serviceCitySeo } from "./seo-policy.ts";
 import { studioMetadata } from "./studio-public.ts";
@@ -47,7 +49,15 @@ test("all pickup hubs retain distinct metadata, index policy and their confirmed
     );
     if (city.minutes !== null) assert.ok(cityJourneyText(city).includes(String(city.minutes)), city.slug);
     else assert.equal(cityJourneyText(city), "Entfernung und Fahrzeit nach Abholadresse");
-    assert.equal(publicSeo(`/abholservice/${city.slug}`).status, "index", city.slug);
+    assert.deepEqual(publicSeo(`/abholservice/${city.slug}`), {
+      status: "redirect",
+      target: cityPath(city),
+      reason: "city-page-moved-to-top-level",
+    }, city.slug);
+    assert.equal(publicSeo(cityPath(city)).status, "index", city.slug);
+    const pageCopy = cityPageSeoCopy(city);
+    assert.ok(pageCopy.title.includes(city.name.replace(" am Neckar", "")) || pageCopy.heading.includes(city.name), city.slug);
+    assert.ok(pageCopy.description.includes(cityPickupPriceText(city)), city.slug);
     for (const service of services) {
       assert.equal(
         serviceCitySeo(service.slug, city.slug).status,

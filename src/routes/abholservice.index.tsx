@@ -5,29 +5,26 @@ import { PageHero } from "@/components/page-hero";
 import { ctaPrimary } from "@/components/ui";
 import { cities, cityPickupPriceText, pickupTierSummary, pickupKeramikNote, site } from "@/data/site";
 import { pageHead } from "@/lib/seo";
+import { cityPath } from "@/lib/local-paths";
+import { withJsonLd } from "@/lib/seo-head";
 import { pickupServiceJsonLd } from "@/lib/page-schema";
-import { serializeJsonLd } from "@/lib/json-ld";
 import { cityDistanceLine, citySeoCopy } from "@/lib/city-copy";
 
 export const Route = createFileRoute("/abholservice/")({
   component: AbholIndex,
   head: () =>
-    pageHead({
+    withJsonLd(pageHead({
       title: `Autoaufbereitung mit Hol- und Bringservice | ${site.name}`,
       description: `Wir holen dein Fahrzeug in ${cities.length} Orten ab und bringen es nach der Aufbereitung in Horb zurück. Abholorte, Kosten und Terminablauf im Überblick.`,
       path: "/abholservice",
       preloadShot: "atelier",
-    }),
+    }), pickupServiceJsonLd()),
 });
 
 function AbholIndex() {
   return (
     <main id="main-content" tabIndex={-1}>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: serializeJsonLd(pickupServiceJsonLd()) }}
-      />
-      <PageHero
+<PageHero
         shot="atelier"
         alt={`Werkstatt von White-Gloss Detailing in ${site.city}`}
         kicker={`${cities.length} Abholorte`}
@@ -51,8 +48,7 @@ function AbholIndex() {
           {cities.map((c) => (
             <li key={c.slug} className="border-t border-line">
               <Link
-                to="/abholservice/$city"
-                params={{ city: c.slug }}
+                to={cityPath(c) as never}
                 aria-label={`${citySeoCopy(c).linkLabel}, ${cityDistanceLine(c)}, Abholung ${cityPickupPriceText(c)}`}
                 className="group flex h-full min-h-20 flex-wrap items-center justify-between gap-x-4 gap-y-2 py-5"
               >

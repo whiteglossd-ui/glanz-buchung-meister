@@ -320,10 +320,13 @@ export function FluidImg({
       />
     );
   }
+  const fallbackStem = src.match(/^\/media\/([a-z]+)-\d+\.webp$/)?.[1] as ShotName | undefined;
+  const fallbackSize = fallbackStem && Object.hasOwn(SHOT_SIZE, fallbackStem) ? SHOT_SIZE[fallbackStem] : undefined;
   return (
     <img
       src={src}
       alt={alt}
+      {...(fallbackSize ? { width: fallbackSize.w, height: fallbackSize.h } : {})}
       className={className}
       loading={priority ? "eager" : "lazy"}
       decoding="async"

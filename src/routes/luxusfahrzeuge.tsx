@@ -1,11 +1,11 @@
 import { EditorialLayout } from "@/components/editorial-layout";
-import { serializeJsonLd } from "@/lib/json-ld";
 import { createFileRoute } from "@tanstack/react-router";
 import { PhotoNote } from "@/components/media";
 import { PageHero } from "@/components/page-hero";
 import { ctaGhost, ctaPrimary } from "@/components/ui";
 import { site } from "@/data/site";
 import { absUrl, pageHead, pageHeroSizes } from "@/lib/seo";
+import { withJsonLd } from "@/lib/seo-head";
 
 /**
  * Dieselben professionellen Kundenfotos wie in der Startseiten-Galerie
@@ -46,19 +46,7 @@ const luxuryPhotos = [
 const DESCRIPTION =
   "Aufbereitung für Luxus-, Sport- und Sammlerfahrzeuge ab ca. 80.000 € in Horb am Neckar. Erst anrufen, dann anschauen – nicht über den Online-Konfigurator.";
 
-export const Route = createFileRoute("/luxusfahrzeuge")({
-  component: LuxuryPage,
-  head: () =>
-    pageHead({
-      title: `Aufbereitung für Luxus- und Sammlerfahrzeuge | ${site.name}`,
-      description: DESCRIPTION,
-      path: "/luxusfahrzeuge",
-      preloadHero: true, preloadSizes: pageHeroSizes,
-    }),
-});
-
-function LuxuryPage() {
-  const jsonLd = {
+const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Service",
     name: "Individuelle Aufbereitung für Luxusfahrzeuge",
@@ -75,13 +63,23 @@ function LuxuryPage() {
     },
   };
 
+export const Route = createFileRoute("/luxusfahrzeuge")({
+  component: LuxuryPage,
+  head: () =>
+    withJsonLd(pageHead({
+      title: `Aufbereitung für Luxus- und Sammlerfahrzeuge | ${site.name}`,
+      description: DESCRIPTION,
+      path: "/luxusfahrzeuge",
+      preloadHero: true, preloadSizes: pageHeroSizes,
+    }), jsonLd),
+});
+
+function LuxuryPage() {
+  
+
   return (
     <main id="main-content" tabIndex={-1}>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
-      />
-      <PageHero
+<PageHero
         shot="hero"
         alt="Schwarzer Klassiker im White-Gloss Detailing Atelier in Horb am Neckar"
         kicker="Luxusfahrzeuge"

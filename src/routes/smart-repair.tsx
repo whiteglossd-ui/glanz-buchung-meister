@@ -1,9 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Armchair, CircleDot, PaintRoller, Search } from "lucide-react";
-import { PartnerLanding, type PartnerLandingConfig } from "@/components/partner-landing";
+import { PartnerLanding, partnerPageJsonLd, type PartnerLandingConfig } from "@/components/partner-landing";
 import { atmosphere } from "@/data/partner-photos";
 import { site } from "@/data/site";
 import { pageHead } from "@/lib/seo";
+import { withJsonLd } from "@/lib/seo-head";
 import { lossburgLocation } from "@/data/home-location";
 
 /** Option images are illustrative atmosphere (caption "Symbolbilder"); swap in released partner photos via `photo`. */
@@ -13,7 +14,7 @@ const config: PartnerLandingConfig = {
   serviceName: "Smart Repair",
   alternateNames: ["Spot Repair", "Kleinschadenreparatur", "Felgenreparatur", "Innenraumreparatur"],
   description:
-    "Smart Repair in Horb am Neckar, Dornhan und Loßburg: kleine Lackschäden, Felgen mit Bordsteinschäden, Leder, Kunststoff und Brandlöcher gezielt reparieren. Mit erfahrenen Partnerbetrieben.",
+    "Smart Repair in Horb am Neckar, Dornhan und Loßburg: kleine Lackschäden, Felgen, Leder und Brandlöcher gezielt reparieren. Jetzt anfragen!",
   crumb: "Smart Repair",
   heroImage: "taillight",
   kicker: "Smart Repair · Kleine Schäden",
@@ -167,9 +168,9 @@ const config: PartnerLandingConfig = {
 export const Route = createFileRoute("/smart-repair")({
   component: () => <PartnerLanding config={config} />,
   head: () =>
-    pageHead({
+    withJsonLd(pageHead({
       title: `Smart Repair Horb, Dornhan & Loßburg: Lack, Felgen | ${site.name}`,
       description: config.description,
       path: config.path,
-    }),
+    }), partnerPageJsonLd(config)),
 });

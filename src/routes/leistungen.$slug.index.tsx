@@ -1,33 +1,17 @@
-import { BOOKING_JUMP } from "@/lib/booking-anchor-focus";
-import { EditorialLayout } from "@/components/editorial-layout";
-import { ServiceQuestions, ServiceSteps } from "@/components/service-sections";
-import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-router";
-import { PageHero } from "@/components/page-hero";
-import { WhatsAppPhotoCta } from "@/components/whatsapp-photo-cta";
-import { ctaGhost, ctaPrimary, PriceLine } from "@/components/ui";
-import {
-  cities,
-  defaultRequestDetails,
-  packageServiceSlug,
-  packages,
-  services,
-  site,
-} from "@/data/site";
-import { parseBookingSelection, serviceBookingSelection } from "@/lib/booking-selection";
+import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
+import { services, site } from "@/data/site";
+import { parseBookingSelection } from "@/lib/booking-selection";
 import { pageHead } from "@/lib/seo";
-import { eur, money } from "@/lib/utils";
-import { ResultsTeaser } from "@/components/results-teaser";
-import { serializeJsonLd } from "@/lib/json-ld";
-import { ServicePriceNote } from "@/components/service-price-note";
-import { consolidatedServices, pickupAreaLink } from "@/lib/seo-policy";
+import { withJsonLd } from "@/lib/seo-head";
+import { consolidatedServices } from "@/lib/seo-policy";
+import { serviceCanonicalPaths, servicePageJsonLd, servicePath } from "@/lib/service-seo";
+import { ServicePage } from "@/components/service-page";
 import { articleNavigation } from "@/lib/article-navigation";
-import { WebsiteStudioContent } from "@/components/website-studio-content";
 import { loadPublicStudioDocument } from "@/lib/studio-public.functions";
 import { studioHero, studioMetadata } from "@/lib/studio-public";
-import { lossburgLocation } from "@/data/home-location";
 
 export const Route = createFileRoute("/leistungen/$slug/")({
-  component: ServicePage,
+  component: ServiceRoutePage,
   validateSearch: (search: Record<string, unknown>): { ort?: string } => {
     const { ort } = parseBookingSelection(search);
     return ort ? { ort } : {};
@@ -37,6 +21,10 @@ export const Route = createFileRoute("/leistungen/$slug/")({
     if (!service) throw notFound();
     if (Object.hasOwn(consolidatedServices, service.slug)) {
       throw redirect({ href: consolidatedServices[service.slug], statusCode: 301 });
+    }
+    if (Object.hasOwn(serviceCanonicalPaths, service.slug)) {
+      // Kanonische Adresse ist die Top-Level-Seite, z. B. /keramikversiegelung.
+      throw redirect({ href: servicePath(service.slug), statusCode: 301 });
     }
     const [document, guides] = await Promise.all([
       loadPublicStudioDocument(`service:${service.slug}`),
@@ -49,338 +37,38 @@ export const Route = createFileRoute("/leistungen/$slug/")({
     ]);
     return { service, document, guides };
   },
-  head: ({ loaderData }) =>
-    pageHead({
-      ...studioMetadata(loaderData?.document, {
-        title: loaderData?.service.metaTitle ?? site.name,
-        description: loaderData?.service.description ?? "",
+  head: ({ loaderData }) => {
+    const service = loaderData?.service;
+    const path = `/leistungen/${service?.slug ?? ""}`;
+    const meta = studioMetadata(loaderData?.document, {
+      title: service?.metaTitle ?? site.name,
+      description: service?.description ?? "",
+    });
+    return withJsonLd(
+      pageHead({
+        ...meta,
+        path,
+        ...(studioHero(loaderData?.document)
+          ? { preloadImage: studioHero(loaderData?.document)?.src }
+          : {}),
       }),
-      path: `/leistungen/${loaderData?.service.slug ?? ""}`,
-      ...(studioHero(loaderData?.document)
-        ? { preloadImage: studioHero(loaderData?.document)?.src }
-        : {}),
-    }),
+      service
+        ? servicePageJsonLd(service, path, meta.description)
+        : undefined,
+    );
+  },
 });
 
-function ServicePage() {
-  const { service: s, document, guides } = Route.useLoaderData();
-  const hero = studioHero(document);
-  const title = document?.content.title.trim() || s.title;
-  const lead = document?.content.lead.trim() || s.intro || s.teaser;
+function ServiceRoutePage() {
+  const { service, document, guides } = Route.useLoaderData();
   const { ort } = Route.useSearch();
-  const request = serviceBookingSelection(s.slug, ort);
-  const pack = packages.find((p) => packageServiceSlug[p.id] === s.slug);
-  const resultService =
-    s.slug === "keramikversiegelung"
-      ? "White-Gloss Ceramic"
-      : s.slug === "innenraumreinigung" || s.slug === "lederpflege"
-        ? "Innenraum"
-        : s.slug === "lackkorrektur"
-          ? "Lackkorrektur"
-          : null;
-
   return (
-    <main id="main-content" tabIndex={-1}>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: serializeJsonLd({
-            "@context": "https://schema.org",
-            "@graph": [
-              {
-                "@type": s.pendingApproval ? "WebPage" : "Service",
-                "@id": `${site.origin}/leistungen/${s.slug}#service`,
-                name: title,
-                url: `${site.origin}/leistungen/${s.slug}`,
-                description: document?.content.metaDescription.trim() || s.description,
-                ...(!s.pendingApproval
-                  ? {
-                      provider: {
-                        "@type": "AutoRepair",
-                        "@id": `${site.origin}/#betrieb`,
-                        name: site.legalName,
-                      },
-                      areaServed: cities.map((city) => ({ "@type": "City", name: city.name })),
-                    }
-                  : {}),
-              },
-              {
-                "@type": "BreadcrumbList",
-                itemListElement: [
-                  { "@type": "ListItem", position: 1, name: "Startseite", item: site.origin },
-                  {
-                    "@type": "ListItem",
-                    position: 2,
-                    name: "Leistungen",
-                    item: `${site.origin}/leistungen`,
-                  },
-                  {
-                    "@type": "ListItem",
-                    position: 3,
-                    name: s.nav,
-                    item: `${site.origin}/leistungen/${s.slug}`,
-                  },
-                ],
-              },
-            ],
-          }),
-        }}
-      />
-      <PageHero
-        src={s.image}
-        alt={hero?.alt ?? s.imageAlt}
-        media={
-          hero ? (
-            <img
-              src={hero.src}
-              alt={hero.alt}
-              width={hero.width}
-              height={hero.height}
-              loading="eager"
-              fetchPriority="high"
-              decoding="async"
-              className="size-full object-cover"
-            />
-          ) : undefined
-        }
-        kicker="Leistung"
-        title={title}
-        lead={lead}
-        crumbs={[
-          { label: "Startseite", to: "/" },
-          { label: "Leistungen", to: "/leistungen" },
-          { label: s.nav },
-        ]}
-        actions={
-          s.pendingApproval ? (
-            <Link to="/kontakt" className={ctaPrimary}>
-              Rückfrage zur Zulässigkeit
-            </Link>
-          ) : (
-            <>
-              <Link
-                to={request.leistung ? "/fahrzeug-zustand" : "/"}
-                hash="buchung" hashScrollIntoView={BOOKING_JUMP}
-                search={request}
-                className={ctaPrimary}
-              >
-                {request.leistung ? "Termin anfragen" : "Termin in Horb anfragen"}
-              </Link>
-              {!request.leistung && (
-                <Link
-                  to="/freudenstadt-lossburg"
-                  hash="buchung" hashScrollIntoView={BOOKING_JUMP}
-                  search={request}
-                  className={ctaGhost}
-                >
-                  Termin in Loßburg anfragen
-                </Link>
-              )}
-            </>
-          )
-        }
-      />
-      <EditorialLayout links={[
-        { id: "umfang", label: "Leistungsumfang" },
-        ...(!s.pendingApproval ? [
-          { id: "ablauf", label: "Ablauf" },
-          { id: "fragen", label: "Häufige Fragen" },
-          { id: "service-request-heading", label: "Termin anfragen" },
-        ] : []),
-        { id: "abholorte", label: "Abholorte" },
-      ]}>
-        <h2 id="umfang" className="mb-5 font-display text-2xl">Leistungsumfang</h2>
-        {s.fromPrice ? (
-          <p className="font-display text-4xl tracking-tight tabular-nums">
-            ab {money(s.fromPrice)}&nbsp;€{" "}
-            <span className="ml-2 text-sm font-sans text-subtle">{site.vatNote}</span>
-          </p>
-        ) : (
-          <p className="text-sm uppercase tracking-[0.16em] text-subtle">
-            {s.pendingApproval ? "Derzeit nicht buchbar" : "Preis nach Prüfung"}
-          </p>
-        )}
-        <ServicePriceNote service={s} />
-        <ul className="mt-10 space-y-3">
-          {s.bullets.map((b) => (
-            <li key={b} className="border-l border-line pl-4 text-sm text-fg">
-              {b}
-            </li>
-          ))}
-        </ul>
-        <div className="mt-8 space-y-4 text-muted leading-relaxed">
-          {document ? (
-            <WebsiteStudioContent
-              content={document.content}
-              assets={document.assets}
-              headingLevel={1}
-              showIntro={false}
-              showHero={false}
-            />
-          ) : (
-            s.body.map((p) => <p key={p}>{p}</p>)
-          )}
-        </div>
-        {s.comparison ? (
-          <section className="mt-12" aria-labelledby="service-comparison-heading">
-            <h2 id="service-comparison-heading" className="font-display text-2xl tracking-tight">
-              {s.comparison.heading}
-            </h2>
-            <dl className="mt-6 divide-y divide-line border-y border-line">
-              {s.comparison.items.map((item) => (
-                <div key={item.name} className="py-4">
-                  <dt className="text-sm text-fg">{item.name}</dt>
-                  <dd className="mt-1 text-sm leading-relaxed text-muted">{item.text}</dd>
-                </div>
-              ))}
-            </dl>
-          </section>
-        ) : null}
-        {s.suitedFor ? (
-          <section className="mt-12" aria-labelledby="service-suited-heading">
-            <h2 id="service-suited-heading" className="font-display text-2xl tracking-tight">
-              Geeignet für
-            </h2>
-            <ul className="mt-4 space-y-3">
-              {s.suitedFor.map((item) => (
-                <li key={item} className="border-l border-line pl-4 text-sm text-fg">
-                  {item}
-                </li>
-              ))}
-            </ul>
-          </section>
-        ) : null}
-        {s.outcome ? (
-          <section className="mt-12" aria-labelledby="service-outcome-heading">
-            <h2 id="service-outcome-heading" className="font-display text-2xl tracking-tight">
-              Was realistisch erreichbar ist
-            </h2>
-            <p className="mt-4 leading-relaxed text-muted">{s.outcome}</p>
-          </section>
-        ) : null}
-        {s.honestNote ? (
-          <p className="mt-8 border border-line bg-surface p-5 text-sm leading-relaxed text-fg">
-            {s.honestNote}
-          </p>
-        ) : null}
-        {s.priceRows ? (
-          <ul className="mt-8 divide-y divide-line border-y border-line">
-            {s.priceRows.map((row) => (
-              <PriceLine key={row.name} name={row.name} price={row.price} note={row.note} />
-            ))}
-          </ul>
-        ) : null}
-        <ServiceSteps service={s} />
-        {s.beforeBooking ? (
-          <section className="mt-12" aria-labelledby="service-before-heading">
-            <h2 id="service-before-heading" className="font-display text-2xl tracking-tight">
-              Gut zu wissen vor dem Termin
-            </h2>
-            <ul className="mt-4 space-y-3 text-sm leading-relaxed text-muted">
-              {s.beforeBooking.map((item) => (
-                <li key={item} className="border-l border-line pl-4">
-                  {item}
-                </li>
-              ))}
-            </ul>
-          </section>
-        ) : null}
-        <ServiceQuestions service={s} />
-        {pack ? (
-          <p className="mt-10 border border-line bg-surface p-5 text-sm leading-relaxed">
-            Paket {pack.name} ab {eur(pack.price)} {site.vatNote} ·{" "}
-            {pack.duration.replace(/\.$/, "")}.
-          </p>
-        ) : null}
-        {!s.pendingApproval ? (
-          <section
-            className="mt-12 border border-line bg-surface p-5 sm:p-6"
-            aria-labelledby="service-request-heading"
-          >
-            <h2 id="service-request-heading" className="font-display text-2xl tracking-tight">
-              So fragst du an
-            </h2>
-            <p className="mt-3 text-sm leading-relaxed text-muted">
-              Für eine erste Einschätzung helfen uns diese Angaben. Fotos kannst du nach der
-              Anfrage im geschützten Kundenbereich ergänzen.
-            </p>
-            <ul className="mt-4 space-y-2">
-              {(s.requestDetails ?? defaultRequestDetails).map((item) => (
-                <li key={item} className="border-l border-line pl-4 text-sm text-fg">
-                  {item}
-                </li>
-              ))}
-            </ul>
-            <p className="mt-4 text-sm text-muted" data-location-choice>
-              Wähle deinen Standort: Horb am Neckar oder Loßburg (Neueröffnung {lossburgLocation.opening}).
-              Leistungen, Pakete und Preise sind an beiden Standorten gleich.
-            </p>
-            <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
-              <Link
-                to={request.leistung ? "/fahrzeug-zustand" : "/"}
-                hash="buchung" hashScrollIntoView={BOOKING_JUMP}
-                search={request}
-                className={ctaPrimary}
-              >
-                {request.leistung ? "Termin anfragen" : "Termin in Horb anfragen"}
-              </Link>
-              {!request.leistung && (
-                <Link
-                  to="/freudenstadt-lossburg"
-                  hash="buchung" hashScrollIntoView={BOOKING_JUMP}
-                  search={request}
-                  className={ctaGhost}
-                >
-                  Termin in Loßburg anfragen
-                </Link>
-              )}
-              <a
-                href={site.phoneHref}
-                className="inline-flex min-h-11 items-center text-sm text-fg underline-offset-4 hover:underline"
-              >
-                Anrufen: {site.phoneDisplay}
-              </a>
-            </div>
-          </section>
-        ) : null}
-        {resultService ? <ResultsTeaser service={resultService} /> : null}
-        <WhatsAppPhotoCta className="mt-12" />
-        {guides.length ? (
-          <section className="mt-12" aria-labelledby="service-guides-heading">
-            <h2 id="service-guides-heading" className="font-display text-2xl tracking-tight">
-              Passende Ratgeber zur {s.seoNav}
-            </h2>
-            <ul className="mt-4 space-y-3 text-sm text-muted">
-              {guides.map((article) => (
-                <li key={article.slug}>
-                  <Link
-                    to="/ratgeber/$slug"
-                    params={{ slug: article.slug }}
-                    className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-fg"
-                  >
-                    {article.title}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ) : null}
-        <h2 id="abholorte" className="mt-16 font-display text-3xl tracking-tight">
-          Hol- und Bringservice nach Stadt
-        </h2>
-        <ul className="mt-6 grid grid-cols-1 gap-x-8 text-sm text-muted sm:grid-cols-2">
-          {cities.map((c) => (
-            <li key={c.slug}>
-              <Link
-                {...pickupAreaLink(s.slug, c.slug)}
-                className="inline-flex min-h-11 max-w-full items-center hover:text-fg"
-              >
-                {s.seoNav} für {c.name}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </EditorialLayout>
-    </main>
+    <ServicePage
+      service={service}
+      document={document}
+      guides={guides}
+      path={`/leistungen/${service.slug}`}
+      ort={ort}
+    />
   );
 }

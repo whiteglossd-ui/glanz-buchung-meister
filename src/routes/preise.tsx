@@ -12,8 +12,8 @@ import {
   site,
 } from "@/data/site";
 import { pageHead } from "@/lib/seo";
+import { withJsonLd } from "@/lib/seo-head";
 import { pricePageJsonLd } from "@/lib/page-schema";
-import { serializeJsonLd } from "@/lib/json-ld";
 import { eur, money } from "@/lib/utils";
 import { BOOKING_JUMP } from "@/lib/booking-anchor-focus";
 import { ctaGhost, ctaPrimary, PriceLine } from "@/components/ui";
@@ -30,23 +30,19 @@ const packageImageSizes = "auto, (max-width: 820px) 90vw, (max-width: 1100px) 42
 export const Route = createFileRoute("/preise")({
   component: PreisePage,
   head: () =>
-    pageHead({
+    withJsonLd(pageHead({
       title: `Preise für Fahrzeugaufbereitung in Horb | ${site.name}`,
       description:
         `Fahrzeugaufbereitung in Horb: ${packages.map((p) => `${p.name} ab ${money(p.price)}\u00a0€`).join(", ")} inkl. MwSt. für die Kompaktklasse.`,
       path: "/preise",
       preloadShot: "keramik",
-    }),
+    }), pricePageJsonLd()),
 });
 
 function PreisePage() {
   return (
     <main id="main-content" tabIndex={-1}>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: serializeJsonLd(pricePageJsonLd()) }}
-      />
-      <PageHero
+<PageHero
         shot="keramik"
         alt="Spiegelnde Motorhaube eines Kundenfahrzeugs nach der Aufbereitung"
         kicker="Preisübersicht"

@@ -1,5 +1,4 @@
 import { BOOKING_JUMP } from "@/lib/booking-anchor-focus";
-import { serializeJsonLd } from "@/lib/json-ld";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageHero } from "@/components/page-hero";
 import { ctaGhost, ctaPrimary } from "@/components/ui";
@@ -8,6 +7,7 @@ import editorial from "@/data/editorial-guides.json";
 import editorialHead from "@/data/editorial-head.json";
 import { listPublishedCms } from "@/lib/cms.functions";
 import { pageHead } from "@/lib/seo";
+import { withJsonLd } from "@/lib/seo-head";
 
 export const Route = createFileRoute("/faq")({
   loader: async () => {
@@ -18,18 +18,22 @@ export const Route = createFileRoute("/faq")({
     }
   },
   component: FaqPage,
-  head: () =>
-    pageHead({
-      title: editorialHead.faq.title,
-      description: editorialHead.faq.description,
-      path: "/faq",
-      preloadShot: "atelier",
-    }),
+  head: ({ loaderData }) =>
+    withJsonLd(
+      pageHead({
+        title: editorialHead.faq.title,
+        description: editorialHead.faq.description,
+        path: "/faq",
+        preloadShot: "atelier",
+      }),
+      faqPageJsonLd(loaderData?.extra ?? []),
+    ),
 });
 
-function FaqPage() {
-  const { extra } = Route.useLoaderData();
-  const extraFaqs = extra.map((row) => {
+type FaqExtraRow = { title: string; body: string; extra: string };
+
+function buildFaqGroups(extraRows: FaqExtraRow[]) {
+  const extraFaqs = extraRows.map((row) => {
     let group = "Aktuell";
     try {
       group = (JSON.parse(row.extra) as { note?: string }).note || group;
@@ -53,7 +57,7 @@ function FaqPage() {
       return true;
     });
   const base = [...faqs, ...extraFaqs];
-  const groups = [
+  return [
     ...editorial.faq.groups.map((group) => ({ ...group, items: dedupe(group.items) })),
     ...[...new Set(base.map((f) => f.group))].map((title, i) => ({
       id: title === "Dauer" ? "faq-dauer" : `faq-basis-${i}`,
@@ -61,10 +65,13 @@ function FaqPage() {
       items: dedupe(base.filter((f) => f.group === title)),
     })),
   ].filter((group) => group.items.length > 0);
-  const jsonLd = {
+}
+
+function faqPageJsonLd(extraRows: FaqExtraRow[]) {
+  return {
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    mainEntity: groups
+    mainEntity: buildFaqGroups(extraRows)
       .flatMap((group) => group.items)
       .map((f) => ({
         "@type": "Question",
@@ -72,13 +79,13 @@ function FaqPage() {
         acceptedAnswer: { "@type": "Answer", text: f.a },
       })),
   };
+}
 
+function FaqPage() {
+  const { extra } = Route.useLoaderData();
+  const groups = buildFaqGroups(extra);
   return (
     <main id="main-content" className="long-title-page" tabIndex={-1}>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
-      />
       <PageHero
         shot="atelier"
         alt="Werkstatt von White-Gloss Detailing in Horb am Neckar"

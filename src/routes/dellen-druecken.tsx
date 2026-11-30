@@ -1,9 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { CloudHail, DoorOpen, ScanSearch, Search } from "lucide-react";
-import { PartnerLanding, type PartnerLandingConfig } from "@/components/partner-landing";
+import { PartnerLanding, partnerPageJsonLd, type PartnerLandingConfig } from "@/components/partner-landing";
 import { atmosphere, dentPhoto } from "@/data/partner-photos";
 import { site } from "@/data/site";
 import { pageHead } from "@/lib/seo";
+import { withJsonLd } from "@/lib/seo-head";
 import { lossburgLocation } from "@/data/home-location";
 
 /** Option images are illustrative atmosphere (caption "Symbolbilder"); swap in released partner photos via `photo`. */
@@ -19,7 +20,7 @@ const config: PartnerLandingConfig = {
     "Dellen entfernen",
   ],
   description:
-    "Dellen drücken und Hagelschaden in Horb am Neckar, Dornhan und Loßburg: Parkdellen und Hagel ohne Lackieren entfernen, mit erfahrenem Partnerbetrieb. Erste Einschätzung per Foto.",
+    "Dellen dr\u00fccken & Hagelschaden in Horb, Dornhan und Lo\u00dfburg: Parkdellen lackschonend entfernen. Erste Einsch\u00e4tzung per Foto \u2013 jetzt anfragen!",
   crumb: "Dellen drücken",
   heroImage: "inspection",
   kicker: "Dellen drücken · Hagelschaden · Ausbeulen ohne Lackieren",
@@ -184,9 +185,9 @@ const config: PartnerLandingConfig = {
 export const Route = createFileRoute("/dellen-druecken")({
   component: () => <PartnerLanding config={config} />,
   head: () =>
-    pageHead({
+    withJsonLd(pageHead({
       title: `Dellen drücken Horb, Dornhan & Loßburg: Hagelschaden | ${site.name}`,
       description: config.description,
       path: config.path,
-    }),
+    }), partnerPageJsonLd(config)),
 });

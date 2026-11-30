@@ -1,9 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Paintbrush, ShieldCheck, Sparkles, SprayCan } from "lucide-react";
-import { PartnerLanding, type PartnerLandingConfig } from "@/components/partner-landing";
+import { PartnerLanding, partnerPageJsonLd, type PartnerLandingConfig } from "@/components/partner-landing";
 import { atmosphere } from "@/data/partner-photos";
 import { site } from "@/data/site";
 import { pageHead } from "@/lib/seo";
+import { withJsonLd } from "@/lib/seo-head";
 import { lossburgLocation } from "@/data/home-location";
 
 /** Option images are illustrative atmosphere (caption "Symbolbilder"); swap in released partner photos via `photo`. */
@@ -13,7 +14,7 @@ const config: PartnerLandingConfig = {
   serviceName: "Lackierarbeiten",
   alternateNames: ["Autolackierung", "Auto lackieren", "Teillackierung", "Lackschaden reparieren"],
   description:
-    "Lackierarbeiten in Horb am Neckar, Dornhan und Loßburg: Kratzer, Steinschläge, Teil- und Bauteillackierung mit erfahrenem Lackierbetrieb. Preis nach Begutachtung.",
+    "Lackierarbeiten in Horb, Dornhan und Lo\u00dfburg: Kratzer, Steinschl\u00e4ge und Teillackierung vom Profi. Preis nach Begutachtung!",
   crumb: "Lackierarbeiten",
   heroImage: "hood-wide",
   kicker: "Lackierarbeiten · Partner-Lackierbetrieb",
@@ -174,9 +175,9 @@ const config: PartnerLandingConfig = {
 export const Route = createFileRoute("/lackierarbeiten")({
   component: () => <PartnerLanding config={config} />,
   head: () =>
-    pageHead({
+    withJsonLd(pageHead({
       title: `Lackierarbeiten Horb, Dornhan & Loßburg: Kratzer | ${site.name}`,
       description: config.description,
       path: config.path,
-    }),
+    }), partnerPageJsonLd(config)),
 });

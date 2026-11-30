@@ -134,7 +134,15 @@ export function PagePhoto({
       />
     );
   }
-  return <img src={source} {...imageProps} />;
+  const knownStem = source.match(/^\/media\/([a-z]+)\.webp$/)?.[1] as ShotName | undefined;
+  const known = knownStem && Object.hasOwn(pageShots, knownStem) ? pageShots[knownStem] : undefined;
+  return (
+    <img
+      src={source}
+      {...(known ? { width: known.width, height: known.height } : {})}
+      {...imageProps}
+    />
+  );
 }
 
 /**

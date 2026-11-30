@@ -17,7 +17,7 @@ export const lossburgHome = {
   path: "/freudenstadt-lossburg",
   title: "Fahrzeugaufbereitung Loßburg & Freudenstadt | Neueröffnung | White-Gloss",
   description:
-    "Fahrzeugaufbereitung in Loßburg (Kreis Freudenstadt): Neueröffnung Mitte Januar 2027. Termin jetzt vorab sichern. Gleiche Pakete und Preise wie in Horb, Hol- und Bringservice.",
+    "Fahrzeugaufbereitung Lo\u00dfburg (Kreis Freudenstadt): Neuer\u00f6ffnung Mitte Januar 2027 \u2013 Termin jetzt vorab sichern, inkl. Hol- und Bringservice wie in Horb.",
   locationLabel: "Loßburg · Freudenstadt · Nordschwarzwald",
   heading: "Fahrzeugaufbereitung in\nLoßburg & Freudenstadt",
   lead: "Neueröffnung Mitte Januar 2027: unsere zweite Werkstatt im Landkreis Freudenstadt. Sichere dir schon jetzt deinen Wunschtermin. Bis zur Eröffnung holen wir dein Auto ab, bereiten es in Horb am Neckar auf und bringen es zurück.",

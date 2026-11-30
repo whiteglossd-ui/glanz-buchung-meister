@@ -197,4 +197,73 @@ export const seoIntents: Record<string, SearchIntent> = {
       },
     ]),
   ),
+  // Kanonische Leistungsseiten (Top-Level-URLs, SEO 30.11.2026).
+  "/fahrzeugaufbereitung-horb-am-neckar": {
+    cluster: "fahrzeugaufbereitung horb am neckar",
+    intent: "local",
+    purpose: "Werkstatt in Horb finden und Termin anfragen",
+  },
+  "/keramikversiegelung": {
+    cluster: "keramikversiegelung horb freudenstadt",
+    intent: "commercial",
+    purpose: "Keramikpaket ab 899 € inkl. Abholung vergleichen und anfragen",
+  },
+  "/lackpolitur-lackkorrektur": {
+    cluster: "lackpolitur lackkorrektur horb",
+    intent: "commercial",
+    purpose: "Politur-Umfang und Preis in Horb anfragen",
+  },
+  "/innenraumreinigung": {
+    cluster: "innenraumreinigung auto horb",
+    intent: "commercial",
+    purpose: "Innenraumpaket ab 149 € in Horb anfragen",
+  },
+  "/polsterreinigung": {
+    cluster: "polsterreinigung auto horb",
+    intent: "commercial",
+    purpose: "Textile Tiefenreinigung mit Preis anfragen",
+  },
+  "/leasingrueckgabe-aufbereitung": {
+    cluster: "leasingrueckgabe auto aufbereiten horb freudenstadt",
+    intent: "commercial",
+    purpose: "Aufbereitung vor der Leasingrückgabe anfragen",
+  },
+  "/lederpflege": {
+    cluster: "lederpflege auto horb",
+    intent: "commercial",
+    purpose: "Lederpflege ab 149 € in Horb anfragen",
+  },
+  "/ozon-behandlung": {
+    cluster: "ozon behandlung auto geruch entfernen",
+    intent: "commercial",
+    purpose: "Geruchsbehandlung ab 99 € als Zusatz anfragen",
+  },
+  "/scheinwerferaufbereitung": {
+    cluster: "scheinwerfer aufbereiten polieren horb",
+    intent: "informational",
+    purpose: "Zulässigkeitsstatus der Scheinwerferaufbereitung erfahren",
+  },
+  "/standort-horb-am-neckar": {
+    cluster: "werkstatt standort horb am neckar anfahrt",
+    intent: "local",
+    purpose: "Adresse, Öffnungszeiten und Anfahrt in Horb nachschlagen",
+  },
+  ...Object.fromEntries(
+    cities
+      .filter((city) => city.slug !== "horb-am-neckar")
+      .map((city) => [
+        `/fahrzeugaufbereitung-${city.slug}`,
+        city.slug === "freudenstadt" || city.slug === "lossburg"
+          ? {
+              cluster: `fahrzeugaufbereitung ${city.name.toLowerCase()} neueröffnung`,
+              intent: "local" as const,
+              purpose: `Neueröffnung Loßburg (Mitte Januar 2027) und Aufbereitung in ${city.name} mit Abholung`,
+            }
+          : {
+              cluster: `fahrzeugaufbereitung ${city.name.toLowerCase()} abholung`,
+              intent: "local" as const,
+              purpose: `Abholkonditionen und Termin für ${city.name} anfragen`,
+            },
+      ]),
+  ),
 };

@@ -23,5 +23,5 @@ export const watchedSearchTerms: WatchedSearchTerm[] = [
   { term: "innenraumreinigung auto", path: "/leistungen/innenraumreinigung", role: "primary" },
   { term: "auto innenreinigung", path: "/leistungen/innenraumreinigung", role: "related" },
   { term: "leasing rückläufer reinigen", path: "/leistungen/leasingrueckgabe", role: "primary" },
-  { term: "fahrzeugaufbereitung reutlingen", path: "/abholservice/reutlingen", role: "primary" },
+  { term: "fahrzeugaufbereitung reutlingen", path: "/fahrzeugaufbereitung-reutlingen", role: "primary" },
 ];

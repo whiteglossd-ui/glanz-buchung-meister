@@ -5,7 +5,6 @@ import { PageCrumbs } from "@/components/page-hero";
 import { PhotoInquiry } from "@/components/photo-inquiry";
 import { WhatsAppPhotoCta } from "@/components/whatsapp-photo-cta";
 import { cities, site } from "@/data/site";
-import { serializeJsonLd } from "@/lib/json-ld";
 import { absUrl } from "@/lib/seo";
 import "@/components/dark/home-partner.css";
 import "@/styles/partner-services.css";
@@ -221,7 +220,7 @@ function OptionFigure({ option }: { option: LandingOption }) {
   );
 }
 
-export function PartnerLanding({ config }: { config: PartnerLandingConfig }) {
+export function partnerPageJsonLd(config: PartnerLandingConfig) {
   const url = absUrl(config.path);
   const serviceLd = {
     "@context": "https://schema.org",
@@ -265,6 +264,11 @@ export function PartnerLanding({ config }: { config: PartnerLandingConfig }) {
       { "@type": "ListItem", position: 3, name: config.crumb, item: url },
     ],
   };
+  return [serviceLd, faqLd, breadcrumbLd];
+}
+
+export function PartnerLanding({ config }: { config: PartnerLandingConfig }) {
+  const url = absUrl(config.path);
   const others = partnerPages.filter((page) => page.id !== config.id);
   const visibleFaqs = config.faqs.slice(0, FAQ_VISIBLE);
   const moreFaqs = config.faqs.slice(FAQ_VISIBLE);
@@ -273,14 +277,6 @@ export function PartnerLanding({ config }: { config: PartnerLandingConfig }) {
 
   return (
     <main id="main-content" tabIndex={-1} className="pl">
-      {[serviceLd, faqLd, breadcrumbLd].map((ld) => (
-        <script
-          key={ld["@type"]}
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: serializeJsonLd(ld) }}
-        />
-      ))}
-
       <section className="pl-hero" aria-labelledby="pl-title">
         <div className="pl-hero__bg" aria-hidden="true">
           <img

@@ -142,8 +142,13 @@ function evaluate(relativePath, dependencies, globals = {}) {
   return module.exports;
 }
 
+const serviceSeo = evaluate("lib/service-seo.ts", {
+  "../data/site.ts": siteData,
+});
+
 const pageSchema = evaluate("lib/page-schema.ts", {
   "../data/site.ts": siteData,
+  "./service-seo.ts": serviceSeo,
 });
 
 const seo = evaluate("lib/seo.ts", {
@@ -196,6 +201,7 @@ function loadDarkHome({ hash = "", hydrated = false } = {}) {
     "@/data/scroll-film": scrollFilm,
     "@/lib/city-copy": cityCopy,
     "@/lib/seo-policy": seoPolicy,
+    "@/lib/service-seo": serviceSeo,
     "@/lib/booking-anchor-focus": { focusBookingHeading: () => {} },
     "@/lib/anchor-scroll": { keepScrollOnNextNavigation: () => {} },
     "@/data/home-location": homeLocation,
@@ -298,7 +304,9 @@ test("both home variants render one conversion flow and an accessible location c
     } else {
       assert.doesNotMatch(html, /data-opening-badge|id="eroeffnung"/);
     }
-    const business = JSON.parse(/<script type="application\/ld\+json">([^<]+)<\/script>/.exec(html)?.[1]);
+    // JSON-LD liegt seit dem SEO-Update im <head> der Route (withJsonLd), nicht mehr im Body.
+    const business = seo.localBusinessJsonLd();
+    assert.ok(Array.isArray(business["@graph"]));
     const locations = business["@graph"].filter((item) => item["@type"] === "AutomotiveBusiness");
     assert.equal(locations.length, 2);
     assert.equal(locations[0].address.addressLocality, "Horb am Neckar");

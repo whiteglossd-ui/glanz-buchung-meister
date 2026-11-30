@@ -8,7 +8,9 @@ import { cities, services, site } from "@/data/site";
 import { lossburgLocation } from "@/data/home-location";
 import { listPublishedCms } from "@/lib/cms.functions";
 import { pageHead } from "@/lib/seo";
-import { serializeJsonLd } from "@/lib/json-ld";
+import { cityPath } from "@/lib/local-paths";
+import { servicePath } from "@/lib/service-seo";
+import { withJsonLd } from "@/lib/seo-head";
 import { money } from "@/lib/utils";
 import { isConsolidatedService } from "@/lib/seo-policy";
 
@@ -22,13 +24,20 @@ export const Route = createFileRoute("/leistungen/")({
   },
   component: LeistungenIndex,
   head: () =>
-    pageHead({
+    withJsonLd(pageHead({
       title: `Leistungen der Fahrzeugaufbereitung | ${site.name}`,
       description:
         "Innenraumreinigung, Lackkorrektur, Keramikversiegelung und Leasingaufbereitung in Horb am Neckar. Leistungen mit Hol- und Bringservice im Überblick.",
       path: "/leistungen",
       preloadShot: "lack",
-    }),
+    }), ({
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Startseite", item: site.origin },
+      { "@type": "ListItem", position: 2, name: "Leistungen", item: `${site.origin}/leistungen` },
+    ],
+  })),
 });
 
 function LeistungenIndex() {
@@ -38,25 +47,7 @@ function LeistungenIndex() {
 
   return (
     <main id="main-content" className="long-title-page" tabIndex={-1}>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: serializeJsonLd({
-            "@context": "https://schema.org",
-            "@type": "BreadcrumbList",
-            itemListElement: [
-              { "@type": "ListItem", position: 1, name: "Startseite", item: site.origin },
-              {
-                "@type": "ListItem",
-                position: 2,
-                name: "Leistungen",
-                item: `${site.origin}/leistungen`,
-              },
-            ],
-          }),
-        }}
-      />
-      <PageHero
+<PageHero
         shot="lack"
         alt="Poliermaschine auf dem Lack in der Werkstatt Horb"
         kicker="Leistungsspektrum"
@@ -98,8 +89,7 @@ function LeistungenIndex() {
               <MediaTile src={s.image} alt={s.imageAlt}>
                 <h3 className="heading-2 max-w-md">
                   <Link
-                    to="/leistungen/$slug"
-                    params={{ slug: s.slug }}
+                    to={servicePath(s.slug) as never}
                     className="after:absolute after:inset-0 hover:underline"
                   >
                     {s.nav}
@@ -180,8 +170,7 @@ function LeistungenIndex() {
                 <span className="ga-pack-copy">
                   <span className="font-display text-3xl tracking-tight sm:text-4xl">
                     <Link
-                      to="/leistungen/$slug"
-                      params={{ slug: s.slug }}
+                      to={servicePath(s.slug) as never}
                       className="after:absolute after:inset-0 hover:underline"
                     >
                       {s.nav}
@@ -231,8 +220,7 @@ function LeistungenIndex() {
           {cities.map((c) => (
             <li key={c.slug}>
               <Link
-                to="/abholservice/$city"
-                params={{ city: c.slug }}
+                to={cityPath(c) as never}
                 className="inline-flex min-h-11 items-center border border-line px-4 text-sm text-muted hover:text-fg"
               >
                 {c.name}

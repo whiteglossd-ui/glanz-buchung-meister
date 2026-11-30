@@ -168,7 +168,7 @@ export function localBusinessJsonLd() {
         url: site.origin,
         telephone: "+4915233540284",
         email: site.email,
-        priceRange: "€€€",
+        priceRange: "€€",
         currenciesAccepted: "EUR",
         paymentAccepted: "Cash, Bank Transfer",
         description:
@@ -228,7 +228,7 @@ export function localBusinessJsonLd() {
         url: `${site.origin}${lossburgHome.path}`,
         telephone: "+4915233540284",
         email: site.email,
-        priceRange: "€€€",
+        priceRange: "€€",
         currenciesAccepted: "EUR",
         paymentAccepted: "Cash, Bank Transfer",
         description: `Fahrzeugaufbereitung in Loßburg im ${lossburgLocation.district}: Neueröffnung ${lossburgLocation.opening}. Innenraumreinigung, Lackkorrektur, Keramikversiegelung und Hol- und Bringservice.`,

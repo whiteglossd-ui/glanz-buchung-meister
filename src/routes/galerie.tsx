@@ -7,8 +7,8 @@ import { Shot } from "@/components/media";
 import { ctaPrimary } from "@/components/ui";
 import { customerPhotos } from "@/data/customer-photos";
 import { site } from "@/data/site";
-import { serializeJsonLd } from "@/lib/json-ld";
 import { pageHead } from "@/lib/seo";
+import { withJsonLd } from "@/lib/seo-head";
 import { CustomerVideoGallery } from "@/components/customer-video-gallery";
 import { customerVideos } from "@/data/customer-videos";
 import { WebsiteStudioContent } from "@/components/website-studio-content";
@@ -26,11 +26,11 @@ export const Route = createFileRoute("/galerie")({
   loader: () => loadPublicStudioDocument("gallery"),
   head: ({ loaderData }) => {
     const hero = studioHero(loaderData);
-    return pageHead({
+    return withJsonLd(pageHead({
       ...studioMetadata(loaderData, {
         title: `Fahrzeugaufbereitung in Horb: Ergebnisse | ${site.name}`,
         description:
-          "Echte Fotos und Videos aus der Werkstatt in Horb am Neckar: Fahrzeugwäsche, Innenraumreinigung, Lackfinish und Versiegelung an freigegebenen Kundenfahrzeugen.",
+          "Echte Fotos & Videos aus der Werkstatt in Horb: Fahrzeugw\u00e4sche, Innenraum, Lackfinish und Versiegelung an freigegebenen Kundenfahrzeugen.",
       }),
       path: "/galerie",
       image: hero?.src ?? "/media/atelier-1200.webp",
@@ -38,7 +38,14 @@ export const Route = createFileRoute("/galerie")({
         ? { preloadImage: hero.src, preloadSrcSet: coverSources(hero.id) }
         : { preloadShot: "atelier" }),
       preloadSizes: coverSizes,
-    });
+    }), ({
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Startseite", item: site.origin },
+      { "@type": "ListItem", position: 2, name: "Ergebnisse", item: `${site.origin}/galerie` },
+    ],
+  }));
   },
 });
 
@@ -48,20 +55,7 @@ function GaleriePage() {
   const photos = studioGalleryPhotos(document);
   return (
     <main id="main-content" tabIndex={-1} data-gallery="curated">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: serializeJsonLd({
-            "@context": "https://schema.org",
-            "@type": "BreadcrumbList",
-            itemListElement: [
-              { "@type": "ListItem", position: 1, name: "Startseite", item: site.origin },
-              { "@type": "ListItem", position: 2, name: "Ergebnisse", item: `${site.origin}/galerie` },
-            ],
-          }),
-        }}
-      />
-      <section className="gallery-intro mx-auto max-w-7xl px-4 sm:px-6">
+<section className="gallery-intro mx-auto max-w-7xl px-4 sm:px-6">
         <nav aria-label="Brotkrumen" className="gallery-crumbs"><Link to="/">Startseite</Link><span aria-hidden>/</span><span aria-current="page">Ergebnisse</span></nav>
         <div className="gallery-intro-heading">
           <div><p className="kicker">White-Gloss Detailing · Kundenauftrag</p><h1 className="heading-page">{document?.content.title.trim() || "Echte Ergebnisse aus unserer Werkstatt."}</h1></div>

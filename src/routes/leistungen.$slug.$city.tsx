@@ -1,7 +1,6 @@
 import { BOOKING_JUMP } from "@/lib/booking-anchor-focus";
 import { EditorialLayout } from "@/components/editorial-layout";
 import { ServiceQuestions, ServiceSteps } from "@/components/service-sections";
-import { serializeJsonLd } from "@/lib/json-ld";
 import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-router";
 import { PageHero } from "@/components/page-hero";
 import { ctaPrimary } from "@/components/ui";
@@ -9,46 +8,22 @@ import { cities, packages, cityPickupFee, cityPickupPriceText, pickupKeramikNote
 import { serviceBookingSelection } from "@/lib/booking-selection";
 import { serviceCityHeading, serviceCityTitle } from "@/lib/city-seo";
 import { pageHead } from "@/lib/seo";
+import { withJsonLd } from "@/lib/seo-head";
+import { servicePath } from "@/lib/service-seo";
 import { eur } from "@/lib/utils";
 import { ServicePriceNote } from "@/components/service-price-note";
 import { isConsolidatedService, localSeoEvidence, serviceCitySeo } from "@/lib/seo-policy";
 
-export const Route = createFileRoute("/leistungen/$slug/$city")({
-  loader: ({ params }) => {
-    const service = services.find((s) => s.slug === params.slug);
-    const city = cities.find((c) => c.slug === params.city);
-    if (!service || !city) throw notFound();
-    const seo = serviceCitySeo(service.slug, city.slug);
-    if (seo.status === "redirect") throw redirect({ href: seo.target, statusCode: 301 });
-    return { service, city };
-  },
-  head: ({ loaderData }) => {
-    const service = loaderData?.service;
-    const city = loaderData?.city;
-    if (!service || !city) return {};
-    return pageHead({
-      title: serviceCityTitle(service.seoNav, city),
-      description: service.pendingApproval ? service.description : `${service.seoNav} mit Hol- und Bringservice aus ${city.name}. Ausführung in der Werkstatt in Horb am Neckar. ${cityPickupPriceText(city)}.`,
-      path: `/leistungen/${service.slug}/${city.slug}`,
-    });
-  },
-  component: ServiceCityPage,
-});
-
-function ServiceCityPage() {
-  const { service, city } = Route.useLoaderData();
-  const request = serviceBookingSelection(service.slug, city.slug);
-  const otherServices = services.filter((s) => s.slug !== service.slug && !s.pendingApproval && !isConsolidatedService(s.slug));
-  const evidence = localSeoEvidence[`${service.slug}/${city.slug}`];
-  const pickup = cityPickupPriceText(city);
-  const jsonLd = {
+function serviceCityJsonLd(service: (typeof services)[number], city: (typeof cities)[number]) {
+  const path = `/leistungen/${service.slug}/${city.slug}`;
+  return {
     "@context": "https://schema.org",
     "@graph": [
       {
         "@type": service.pendingApproval ? "WebPage" : "Service",
-        "@id": `${site.origin}/leistungen/${service.slug}/${city.slug}#service`,
+        "@id": `${site.origin}${path}#service`,
         name: `${service.seoNav} ${city.name}`,
-        url: `${site.origin}/leistungen/${service.slug}/${city.slug}`,
+        url: `${site.origin}${path}`,
         ...(!service.pendingApproval ? { provider: {
           "@type": "AutoRepair",
           "@id": `${site.origin}/#betrieb`,
@@ -68,35 +43,48 @@ function ServiceCityPage() {
         "@type": "BreadcrumbList",
         itemListElement: [
           { "@type": "ListItem", position: 1, name: "Startseite", item: site.origin },
-          {
-            "@type": "ListItem",
-            position: 2,
-            name: "Leistungen",
-            item: `${site.origin}/leistungen`,
-          },
-          {
-            "@type": "ListItem",
-            position: 3,
-            name: service.seoNav,
-            item: `${site.origin}/leistungen/${service.slug}`,
-          },
-          {
-            "@type": "ListItem",
-            position: 4,
-            name: city.name,
-            item: `${site.origin}/leistungen/${service.slug}/${city.slug}`,
-          },
+          { "@type": "ListItem", position: 2, name: "Leistungen", item: `${site.origin}/leistungen` },
+          { "@type": "ListItem", position: 3, name: service.seoNav, item: `${site.origin}${servicePath(service.slug)}` },
+          { "@type": "ListItem", position: 4, name: city.name, item: `${site.origin}${path}` },
         ],
       },
     ],
   };
+}
 
+export const Route = createFileRoute("/leistungen/$slug/$city")({
+  loader: ({ params }) => {
+    const service = services.find((s) => s.slug === params.slug);
+    const city = cities.find((c) => c.slug === params.city);
+    if (!service || !city) throw notFound();
+    const seo = serviceCitySeo(service.slug, city.slug);
+    if (seo.status === "redirect") throw redirect({ href: seo.target, statusCode: 301 });
+    return { service, city };
+  },
+  head: ({ loaderData }) => {
+    const service = loaderData?.service;
+    const city = loaderData?.city;
+    if (!service || !city) return {};
+    return withJsonLd(
+      pageHead({
+        title: serviceCityTitle(service.seoNav, city),
+        description: service.pendingApproval ? service.description : `${service.seoNav} mit Hol- und Bringservice aus ${city.name}. Ausführung in der Werkstatt in Horb am Neckar. ${cityPickupPriceText(city)}.`,
+        path: `/leistungen/${service.slug}/${city.slug}`,
+      }),
+      serviceCityJsonLd(service, city),
+    );
+  },
+  component: ServiceCityPage,
+});
+
+function ServiceCityPage() {
+  const { service, city } = Route.useLoaderData();
+  const request = serviceBookingSelection(service.slug, city.slug);
+  const otherServices = services.filter((s) => s.slug !== service.slug && !s.pendingApproval && !isConsolidatedService(s.slug));
+  const evidence = localSeoEvidence[`${service.slug}/${city.slug}`];
+  const pickup = cityPickupPriceText(city);
   return (
     <main id="main-content" tabIndex={-1}>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
-      />
       <PageHero
         src={service.image}
         alt={service.imageAlt}
@@ -106,7 +94,7 @@ function ServiceCityPage() {
         crumbs={[
           { label: "Startseite", to: "/" },
           { label: "Leistungen", to: "/leistungen" },
-          { label: service.nav, to: `/leistungen/${service.slug}` },
+          { label: service.nav, to: servicePath(service.slug) as never },
           { label: city.name },
         ]}
         actions={service.pendingApproval ? <Link to="/kontakt" className={ctaPrimary}>Rückfrage zur Zulässigkeit</Link> :

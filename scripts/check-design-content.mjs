@@ -37,86 +37,90 @@ export const APPROVED_CTA_LABELS = Object.freeze({
     className: "scroll-film-cta", before: "Fahrzeug verwandeln lassen", after: "Jetzt Termin anfragen",
   }),
 });
-// These exact Git blobs cover the November 14 SEO update. All other sources
+// These exact Git blobs cover the November 14 SEO update; advanced 30.11.2026 for the
+// operator-approved SEO task (branch vibe/seo-sandbox-e75b81): JSON-LD in <head>,
+// top-level service/city URLs with 301 mapping, per-page metadata, image attributes. All other sources
 // keep their original design or booking baselines. Hash the file locally so
 // the check also works with a shallow GitHub checkout and squash merges.
 export const APPROVED_SEO_BLOBS = Object.freeze({
+  // 30.11.2026 SEO-Task: Abholort-Pfad auf /fahrzeugaufbereitung-[ort] umgestellt.
+  "src/data/search-watchlist.ts": "18493c0f95edf92c95b48e5d874eafca8b8ade8e",
   // November 18: public du address, one hero action, package numbering,
   // Horb distance copy and the external name White-Gloss Detailing.
   // Files also listed in the Rundum approval keep that semantic delta;
   // these pins cover every other reviewed public and SEO source.
   "src/components/booking-status.tsx": "3ea2dede5d2a7e56bf3f42e3e1f5d5e34d064e93",
-  "src/components/city-landing.tsx": "8ea2ae42b5764bb0a9aaadff8125353ff5186fb0",
+  "src/components/city-landing.tsx": "dd3db6df773b718ff82aaf4e7256119cf06f5476",
   "src/components/compare-slider.tsx": "c412455434d8330d4c86e40ee4f595ed653e98ee",
-  "src/components/configurator.tsx": "e7793430f41caf5fa9813841b96a8ab5e0da6601",
+  "src/components/configurator.tsx": "0ae4ab51bc485846db76b6287c5727f6411616ff",
   "src/components/consent-banner.tsx": "b955cd31f63130fb4cff7d5722e179920be24c2e",
-  "src/components/customer-video-gallery.tsx": "cff3e9c9ca3d4414bc8655ae4e119d72256eb291",
+  "src/components/customer-video-gallery.tsx": "8317df4f3c9e283a2078ce4d1e95275af6145a9a",
   // November 26: owner-requested Google customer stories, with official share links.
   "src/components/google-reviews.tsx": "9a9d378e93ae53f4cc726aa1fe61e46ffdfccece",
   "src/components/lazy-google-reviews.tsx": "4985026e22a5c7bf81e5b9e196c0beed4b43cb06",
-  "src/components/lazy-configurator.tsx": "cd9f22ef8f391c6ff116c17d1d342d47941a2b8d",
-  "src/components/not-found.tsx": "aace3720e8a41a7ac61f6ae598cb26d2470243c5",
-  "src/components/package-showcase.tsx": "570509fd2ee371cd498e838c4873b5b52bc82377",
-  "src/components/photo-inquiry.tsx": "8c36e2c61c06a7c460f410f2aee5ae25c2b245c3",
-  "src/components/scroll-film-hero.tsx": "087ed97dc1498b675e67b5cf406c48e54eb6654d",
-  "src/components/site-chrome.tsx": "c9128bb53eb7ea6021e6af722d1083aa26a71c8e",
-  "src/components/website-studio.tsx": "59c0b604d6f7b38c97208f9c36afe56cf0a69544",
-  "src/components/whatsapp-photo-cta.tsx": "94655d4dfcb8e6db7b60611b73fa3ece7bc0c9f5",
+  "src/components/lazy-configurator.tsx": "2e1849b66392f02c2d985a1637d4f28dc26e8dfd",
+  "src/components/not-found.tsx": "d51d876dacc59d458fdf2352e227fc3012e9ae07",
+  "src/components/package-showcase.tsx": "1b581f66949db7302e259e9b38c0831c9f1eb19c",
+  "src/components/photo-inquiry.tsx": "7725bca81ff7014ceb9c59e5045c5b5862dc98ee",
+  "src/components/scroll-film-hero.tsx": "22dd7d41339d72c84788cc437e381a6bb6890665",
+  "src/components/site-chrome.tsx": "32364402f57286d7399566054bf4e72fc1991951",
+  "src/components/website-studio.tsx": "33cc6b97e51f52e72ff891778811febf2d591dde",
+  "src/components/whatsapp-photo-cta.tsx": "3704cf1c778940e396cbf4fb5da6de766c724b1e",
   "src/components/workshop-map.tsx": "7f2ecb4c0d7ccb3c6acfcc916125642ad84f5d9f",
   // November 26: FAQ/editorial additions and owner-requested panel/partner explanations.
-  "src/data/editorial-guides.json": "d08011c3cdb2659537f420f924323ce9d4f1c3d3",
+  "src/data/editorial-guides.json": "0f7a73327fcdd0571fdb66a8d4cee5ae9f328cb7",
   "src/data/review-links.json": "07399789ba5aac7f36e52ae45293fb83f7bfe2e7",
   "src/data/ratgeber.ts": "8980c307cc8d0792cc72732c815a53f66b9a4739",
-  "src/data/site.ts": "41d7b3adb10ed87d80af37bd9d9456707df3c6f5",
+  "src/data/site.ts": "90bc2dc46ed683d2739cb509b09c858ad865bfb9",
   "src/lib/article-navigation.ts": "fdce84a10deab3ca061662ae973905cf7b76d802",
-  "src/lib/city-copy.ts": "7ab598c838722794401309656ea80bcc62898aae",
-  "src/lib/city-logistics.ts": "aedcbd32e741f8a835cc4870e731826ff50f6809",
-  "src/lib/seo-intents.ts": "f401b26afa1c3a21728429a8a3091ec69201febd",
-  "src/lib/seo.ts": "8a6ddf2fef64340e44582c204c95d7f31d45d68b",
-  "src/routes/abholservice.index.tsx": "0462d3e7bfce1efdbf0e76047edd54b185d91ada",
-  "src/routes/agb.tsx": "bc262cad82a4b9fcb0e34e8b529313f51682cf90",
-  "src/routes/auftragsstatus.tsx": "46547b111173ab04dc974a66a0c91efcb21a54f5",
+  "src/lib/city-copy.ts": "0ffcde4f646a6976be1a91895af556b495088983",
+  "src/lib/city-logistics.ts": "cc8c8062b074b9979b99a39a00efe6c9a9534a9b",
+  "src/lib/seo-intents.ts": "6baddb16860d260c6ea797cb6aaa76f947e9ab7d",
+  "src/lib/seo.ts": "df0dac4f55c771a67f7870d3779d55744d44e433",
+  "src/routes/abholservice.index.tsx": "0319fb7859ce2ca0ed76efb600a215623071bc5c",
+  "src/routes/agb.tsx": "b7c8e3d55a45ed6bb3998c28aeb07550841524eb",
+  "src/routes/auftragsstatus.tsx": "0a156a04e81fa47a3988dc3926c05c29c964c341",
   // Navigation targets and section labels only; wording and pageHead unchanged.
-  "src/routes/b2b.tsx": "8ede9874eb4d01ad04f479faad865f7533884f17",
-  "src/routes/barrierefreiheit.tsx": "730949864ab50a20eab5c8ba82b76495d3e51898",
+  "src/routes/b2b.tsx": "e2e9bfecc1bb149bb4093068a7bc926e66dc0fe5",
+  "src/routes/barrierefreiheit.tsx": "4b55056195f54ada1eb43c3700be72e58d44d57b",
   "src/routes/danke.tsx": "4c9357017fed3ded9576661cca066e3816fbe29e",
-  "src/routes/datenloeschung.tsx": "42a6a8ed8c5fe3fa81c8c4c687d30f7f33d482b3",
+  "src/routes/datenloeschung.tsx": "5d7ed089ce2e5261bce7d65ea2dddfd897f3999b",
   // Hostinger/privacy update inherited unchanged from origin/main (88b70c3).
-  "src/routes/datenschutz.tsx": "ac3087fa1b214f6cd6f364ea63f7e9056b516b80",
-  "src/routes/fahrzeug-zustand.tsx": "cbc29dfb619210f8c0d7ff27fe384bf3ee084bee",
-  "src/routes/faq.tsx": "58da9f3e2849b7f0d10b790a3c31fc7090b0b7dd",
-  "src/routes/galerie.tsx": "1b67b8ba645ed55b3f3af380c947fa0235678cbc",
-  "src/routes/impressum.tsx": "e4a69b268521caadf36475145f6aeb065fa0c0cc",
-  "src/routes/index.tsx": "ad6cecf8fd54ec042b3c61b2085a7067f51671b7",
-  "src/routes/kontakt.tsx": "fdc5136f44afe99e9d8b9c8b5959f8457a85d63f",
-  "src/routes/leistungen.$slug.$city.tsx": "67cc4fffa47538ee6c44cdda76b63d2d65a8f1cd",
-  "src/routes/leistungen.$slug.index.tsx": "76595e6f0f61385bc0589f30ebc065a48a25a5fa",
-  "src/routes/leistungen.index.tsx": "0ab40acbff1cb13b2f1ea08c6448686ff717eab8",
-  "src/routes/luxusfahrzeuge.tsx": "439e1687974e595e050c1a320dde5cbb771f1b5e",
-  "src/routes/preise.tsx": "8785dea1674ddfa3d34503e7d9323a48da7d8102",
-  "src/routes/qualitaet.tsx": "01553fc27ec1fc42cf046ada585d290a394ac9d5",
-  "src/routes/ratgeber.$slug.tsx": "ab0b578498d59e1de75e20c02ad835f96acceaf9",
-  "src/routes/ratgeber.index.tsx": "437d528a6b58028e9ebc85c15362cf4633eb16c8",
-  "src/routes/ueber-uns.tsx": "40f39f636a0b89f47ef66b140ad30f322f76d91f",
-  "src/routes/widerruf.tsx": "58c36a01a2b121baebe7ef0bc72885e2d883a92b",
+  "src/routes/datenschutz.tsx": "1b27b4f84163149ab82d225bf028a1ef0498267d",
+  "src/routes/fahrzeug-zustand.tsx": "bedd60f3e73d284d1ebce3ffe8eaba90e49b42bf",
+  "src/routes/faq.tsx": "26a0bcdaf0af8def767e7b867e5ca0e518b18d70",
+  "src/routes/galerie.tsx": "da05c4356e6984e015ddde18686584601ed0b974",
+  "src/routes/impressum.tsx": "f1b104d7c3dcce02d762abe2b608f740d4aef354",
+  "src/routes/index.tsx": "19d4b7c346f476f8481e0bb373de421906cd39bd",
+  "src/routes/kontakt.tsx": "1b32f3b9642ec53f8235f096bdb4eecd6e20f2cc",
+  "src/routes/leistungen.$slug.$city.tsx": "045b932be0bc1818799cf1893315de4b591793e3",
+  "src/routes/leistungen.$slug.index.tsx": "5077ede79d1bb641e7beaeeb260523de833c247f",
+  "src/routes/leistungen.index.tsx": "3f2d39bf4c2e1f3486c70fd955afffebaa31eb3b",
+  "src/routes/luxusfahrzeuge.tsx": "56a11cb7a8c521fa681599bc05ba5ba287dd00e4",
+  "src/routes/preise.tsx": "a52430a149757ca5a6563b237ef3c1b6ccff9449",
+  "src/routes/qualitaet.tsx": "d65673bb27492812e30b3359b51f5f9a0a743e69",
+  "src/routes/ratgeber.$slug.tsx": "049919f9ef00b9e4dda4f7f52e982cf111d92381",
+  "src/routes/ratgeber.index.tsx": "68644cd33c4ced88030234d371d82c43c178cb7e",
+  "src/routes/ueber-uns.tsx": "f09b09286d26e93720e0034d0f73828a4b539e1b",
+  "src/routes/widerruf.tsx": "66621d31a30e395b984f8a0a86079aaaececcff7",
 });
 
 // Reviewed public sources for the November 22 homepage, regional entry and
 // shared booking change; updated for the explicit November 23 owner request
 // (docs/homepage-ux-2026-11-23.md). Exact bytes protect new files that were absent
 // at the original redesign baseline. No additional Git history is needed.
-const });APPROVED_HOME_BLOBS = Object.freeze({
+const APPROVED_HOME_BLOBS = Object.freeze({
   "src/components/deferred-package-photo.tsx": "d82763c73e2a8a4eaaa46687cb631cfcfbf0a571",
-  "src/components/city-landing.tsx": "c18b3632e2f7979b78865a208766ae2094aee87f",
-  "src/components/city-regional-service.tsx": "d944527eeb322fa0ad9181960876d1007cf98c34",
-  "src/components/customer-video-gallery.tsx": "c351ec962b27e4fe2a3e18504c4c2fff99d959bb",
+  "src/components/city-landing.tsx": "dd3db6df773b718ff82aaf4e7256119cf06f5476",
+  "src/components/city-regional-service.tsx": "81b8487d1a11897c923cae36c87c797ec7f9d8cf",
+  "src/components/customer-video-gallery.tsx": "8317df4f3c9e283a2078ce4d1e95275af6145a9a",
   "src/components/home-booking.tsx": "32e0a0d8591c554dbd6bfd315b288ab91e0ee9f3",
   "src/components/home-process.tsx": "ef2d188275880831c56d7cf9fa925ff103653cbf",
   "src/components/lazy-rundum-inquiry.tsx": "5d59095e9e985a6e1de6a2164e3c17c477f2bce1",
   "src/components/media-rail.tsx": "eea74893c74a9e60c4704df77d6eec2ee1ca0b3e",
-  "src/components/package-showcase.tsx": "53b5f78114e8de746613fad8cfa1151ffb276384",
-  "src/components/results-teaser.tsx": "9cfc89347decf120486ca49e69f854a7563b6850",
-  "src/components/review-showcase.tsx": "4a328ab03630dde77c4ef8ca1b11b0ae39cb7588",
+  "src/components/package-showcase.tsx": "1b581f66949db7302e259e9b38c0831c9f1eb19c",
+  "src/components/results-teaser.tsx": "e83305034ab50f33bb98a029c89db5fa8b5c0f0d",
+  "src/components/review-showcase.tsx": "724fa4e9b460a614370d335bf7acfe2098950159",
   // November 24 owner request: improve the second scroll-film chapter.
   // See docs/homepage-cinematic-2026-11-24.md; all other content pins remain.
   "src/components/scroll-film-hero.tsx": "22dd7d41339d72c84788cc437e381a6bb6890665",
@@ -124,19 +128,19 @@ const });APPROVED_HOME_BLOBS = Object.freeze({
   // phase 2 the same day wraps subpages in the template root (.wgt-page);
   // the wrapper element stays stable across routes so pages never remount.
   // See docs/homepage-dark-edition-2026-11-25.md.
-  "src/components/site-chrome.tsx": "7952699100e8d1ee6b8eaef1efdc273dd42ff2d8",
+  "src/components/site-chrome.tsx": "32364402f57286d7399566054bf4e72fc1991951",
   "src/components/website-studio.tsx": "33cc6b97e51f52e72ff891778811febf2d591dde",
   "src/data/home-copy.ts": "f829b684e32560fbde054e7e4405568036b5ca82",
-  "src/data/site.ts": "ceb058c938f7b805e2b5c3f86492ec003ddde865",
-  "src/data/sitemap-static.xml": "1bccc405c21b6dcc79a9e5639a7ba1f33bf8ff97",
-  "src/lib/city-copy.ts": "98f164cc518d27ce7cfdfff66eef96d62e842369",
-  "src/lib/city-logistics.ts": "9f964c2dfb0d0822b583c761fce7550556219e0c",
-  "src/routes/index.tsx": "7b87df2a86c7dac7b0f432e210d57f12ec64e3c2",
-  "src/routes/leistungen.$slug.$city.tsx": "bb360ecb62e387d7fa8569e1259ece1ab9c19872",
-  "src/lib/seo-intents.ts": "73799123a06bb026e009a30a40896ca35b3e3495",
+  "src/data/site.ts": "90bc2dc46ed683d2739cb509b09c858ad865bfb9",
+  "src/data/sitemap-static.xml": "58aebb61fc1fb59dd8ce8dd0c1eb6621de752140",
+  "src/lib/city-copy.ts": "0ffcde4f646a6976be1a91895af556b495088983",
+  "src/lib/city-logistics.ts": "cc8c8062b074b9979b99a39a00efe6c9a9534a9b",
+  "src/routes/index.tsx": "19d4b7c346f476f8481e0bb373de421906cd39bd",
+  "src/routes/leistungen.$slug.$city.tsx": "045b932be0bc1818799cf1893315de4b591793e3",
+  "src/lib/seo-intents.ts": "6baddb16860d260c6ea797cb6aaa76f947e9ab7d",
   // November 25 owner request: homepage rebuilt on the Dark-Edition template.
-  "src/components/home-page.tsx": "d37d849ef4ab0ca90afdf2ab8bf558a3473b853e",
-  "src/data/home-location.ts": "22916b03c538e31757ef9dd4e42be8119b6ea982",
+  "src/components/home-page.tsx": "7435d3a8a56544514bccfecccd74032945ff0671",
+  "src/data/home-location.ts": "dd629a7bd2176127c5907cac0d5f92cb68152a23",
   "src/components/lazy-configurator.tsx": "2e1849b66392f02c2d985a1637d4f28dc26e8dfd",
 });
 
@@ -145,14 +149,14 @@ const });APPROVED_HOME_BLOBS = Object.freeze({
 // docs/site-audit-remediation-2026-11-27.md. Exact blobs keep the content guard
 // active for these sources; every unrelated source retains its previous pin.
 const APPROVED_SITE_AUDIT_BLOBS = Object.freeze({
-  "src/components/city-landing.tsx": "f32c2d1da052313c9884ef99180aeda44192c0f3",
-  "src/components/dark/dark-home.tsx": "d98f831481e6a19fbf2ce83ed93086ec6cbb667b",
-  "src/components/home-page.tsx": "ff043387442e349d2450bfdaea481116f0c35c36",
-  "src/components/regional-home-details.tsx": "9b09886729c0dd428e7398833b34198da08e29d9",
-  "src/components/review-showcase.tsx": "26d2417351e911084682ed0132eb84756b7d735a",
+  "src/components/city-landing.tsx": "dd3db6df773b718ff82aaf4e7256119cf06f5476",
+  "src/components/dark/dark-home.tsx": "54aa36e359472ea53e351a7f6e3f806367a11d16",
+  "src/components/home-page.tsx": "7435d3a8a56544514bccfecccd74032945ff0671",
+  "src/components/regional-home-details.tsx": "a2377e1628c06789755592991047c802190a0c9c",
+  "src/components/review-showcase.tsx": "724fa4e9b460a614370d335bf7acfe2098950159",
   "src/components/reviews-spotlight.tsx": "6e09e3867ae99a35a7899a4de18686f00aaa66f9",
-  "src/data/home-location.ts": "417224b91126a97fcf4018aacf536eeebee3c323",
-  "src/data/site.ts": "8652484143fab7f221392573416f41f0ba23a98e",
+  "src/data/home-location.ts": "dd629a7bd2176127c5907cac0d5f92cb68152a23",
+  "src/data/site.ts": "90bc2dc46ed683d2739cb509b09c858ad865bfb9",
 });
 
 // The requested subpage redesign moves existing copy into shared components.
@@ -160,46 +164,46 @@ const APPROVED_SITE_AUDIT_BLOBS = Object.freeze({
 // fields split out of editorial-guides.json. See docs/unterseiten-2026-11-27.md.
 const APPROVED_SUBPAGE_BLOBS = Object.freeze({
   "src/components/before-after-slider.tsx": "50fd54034216e8e6e4f8a61a7313084f8d75c1f6",
-  "src/components/city-landing.tsx": "f8814b08ecf410de9ae140b7f702c639a1ae00e4",
+  "src/components/city-landing.tsx": "dd3db6df773b718ff82aaf4e7256119cf06f5476",
   // Mount later steps on first use. All copy and the visited form match revision 1d605b6.
-  "src/components/configurator.tsx": "9283755f25ee47b4948b6f693e673e9dbab67415",
+  "src/components/configurator.tsx": "0ae4ab51bc485846db76b6287c5727f6411616ff",
   "src/components/customer-video-gallery.tsx": "8317df4f3c9e283a2078ce4d1e95275af6145a9a",
-  "src/components/dark/dark-chrome.tsx": "fac06e546c9c3fc28af72a0c1547ab87543d7dd8",
-  "src/components/full-service.tsx": "659be1c7fa84d81ab9cf207a3874131103b063d7",
-  "src/components/home-page.tsx": "636d425218ec331c55c3be09a34918d029023a74",
+  "src/components/dark/dark-chrome.tsx": "550f83ddbe3724587ca91584299d89e068ecca9f",
+  "src/components/full-service.tsx": "4055c88b9ef15615ae74e394aea0e8575895c61d",
+  "src/components/home-page.tsx": "7435d3a8a56544514bccfecccd74032945ff0671",
   "src/components/legal-document.tsx": "c627515179afda0c91fea634784e8c01123db47a",
   "src/components/not-found.tsx": "d51d876dacc59d458fdf2352e227fc3012e9ae07",
-  "src/components/page-hero.tsx": "9717fc09fa3c3d6e6edd2aa02c231c93f4c11428",
+  "src/components/page-hero.tsx": "30a5769b3b5651839f3297fd03b01b77f1718873",
   "src/components/photo-inquiry.tsx": "7725bca81ff7014ceb9c59e5045c5b5862dc98ee",
-  "src/components/regional-home-details.tsx": "618c2352a0d0ce96750503465588bfeb8eefcdbf",
+  "src/components/regional-home-details.tsx": "a2377e1628c06789755592991047c802190a0c9c",
   "src/components/results-teaser.tsx": "e83305034ab50f33bb98a029c89db5fa8b5c0f0d",
-  "src/components/rundum-service-form.tsx": "b4df4e86dbbed968f068e5c89bde7777c8d8132d",
+  "src/components/rundum-service-form.tsx": "818bbe4c808c435455a439ce20ad75f62239a618",
   "src/components/service-sections.tsx": "b9fef29a5aca35cea9b971bca63501e80d88a764",
   "src/data/customer-videos.ts": "da0f25cfa4912298b1aa2384ca76bddc4498b625",
-  "src/data/editorial-guides.json": "3b0ebad6f04c2f2904d4542775d08105426d8d66",
+  "src/data/editorial-guides.json": "0f7a73327fcdd0571fdb66a8d4cee5ae9f328cb7",
   "src/data/editorial-head.json": "b3aae66745e99c8cc978fcbe8b1a5c7d57b07a7c",
-  "src/lib/seo.ts": "882a7d26be88cb2ec765676a7c232384f97ac957",
-  "src/routes/__root.tsx": "2659725a9a043d38c2405662be1a798dda73f727",
-  "src/routes/abholservice.$city.tsx": "ff730ef5b5733cd3f6b44a128338a861d36be387",
-  "src/routes/abholservice.index.tsx": "8759e690fb97667711fd9054de1aa25e37b618ba",
+  "src/lib/seo.ts": "df0dac4f55c771a67f7870d3779d55744d44e433",
+  "src/routes/__root.tsx": "df3d24593d9dac530ff6c8118e3e1d84d8a9a647",
+  "src/routes/abholservice.$city.tsx": "8d7240e827fed8384046ae5f5bc7cc1e5796fb0b",
+  "src/routes/abholservice.index.tsx": "0319fb7859ce2ca0ed76efb600a215623071bc5c",
   "src/routes/agb.tsx": "b7c8e3d55a45ed6bb3998c28aeb07550841524eb",
   "src/routes/auftragsstatus.tsx": "0a156a04e81fa47a3988dc3926c05c29c964c341",
   "src/routes/b2b.tsx": "e2e9bfecc1bb149bb4093068a7bc926e66dc0fe5",
   "src/routes/barrierefreiheit.tsx": "4b55056195f54ada1eb43c3700be72e58d44d57b",
   "src/routes/datenloeschung.tsx": "5d7ed089ce2e5261bce7d65ea2dddfd897f3999b",
-  "src/routes/faq.tsx": "19b0fa0b661e7ec427863275ead43812dc1543ca",
-  "src/routes/galerie.tsx": "129220813436cf33593022f724a4df3fdb5e6f62",
+  "src/routes/faq.tsx": "26a0bcdaf0af8def767e7b867e5ca0e518b18d70",
+  "src/routes/galerie.tsx": "da05c4356e6984e015ddde18686584601ed0b974",
   "src/routes/impressum.tsx": "f1b104d7c3dcce02d762abe2b608f740d4aef354",
-  "src/routes/kontakt.tsx": "1124ade5dd428e5ada0a9c980b1b819375f09891",
-  "src/routes/leistungen.$slug.$city.tsx": "939d2560355ebfc59bc296b2cd3fa3873c51a834",
-  "src/routes/leistungen.$slug.index.tsx": "8165b2d7ef44b723e87abeb2ea0b97b03425541b",
-  "src/routes/leistungen.index.tsx": "0ee57cb429238aa894842d5df0611ae5687f04fd",
-  "src/routes/luxusfahrzeuge.tsx": "51880e4a74a718475f03c7e050187b2dd49181a9",
-  "src/routes/preise.tsx": "74b1715153ac56ccbdd288e8bf4e95305d16749b",
+  "src/routes/kontakt.tsx": "1b32f3b9642ec53f8235f096bdb4eecd6e20f2cc",
+  "src/routes/leistungen.$slug.$city.tsx": "045b932be0bc1818799cf1893315de4b591793e3",
+  "src/routes/leistungen.$slug.index.tsx": "5077ede79d1bb641e7beaeeb260523de833c247f",
+  "src/routes/leistungen.index.tsx": "3f2d39bf4c2e1f3486c70fd955afffebaa31eb3b",
+  "src/routes/luxusfahrzeuge.tsx": "56a11cb7a8c521fa681599bc05ba5ba287dd00e4",
+  "src/routes/preise.tsx": "a52430a149757ca5a6563b237ef3c1b6ccff9449",
   "src/routes/qualitaet.tsx": "d65673bb27492812e30b3359b51f5f9a0a743e69",
-  "src/routes/ratgeber.$slug.tsx": "7a2eaa90af03c3d47bfd3123a27a874244f24207",
-  "src/routes/ratgeber.index.tsx": "a09da9b74b16e61e8bda7c1acd4ace06815b5f39",
-  "src/routes/ueber-uns.tsx": "aa7dd2433a0a71cebf90624dea371b1667fb5333",
+  "src/routes/ratgeber.$slug.tsx": "049919f9ef00b9e4dda4f7f52e982cf111d92381",
+  "src/routes/ratgeber.index.tsx": "68644cd33c4ced88030234d371d82c43c178cb7e",
+  "src/routes/ueber-uns.tsx": "f09b09286d26e93720e0034d0f73828a4b539e1b",
   "src/routes/widerruf.tsx": "66621d31a30e395b984f8a0a86079aaaececcff7",
 });
 
@@ -214,46 +218,46 @@ const APPROVED_SUBPAGE_BLOBS = Object.freeze({
 // (seo-policy consolidatedPaths/consolidatedServices); links updated site-wide.
 // See docs/folierung-2026-11-27.md.
 const APPROVED_PARTNER_SERVICES_BLOBS = Object.freeze({
-  "src/components/dark/dark-chrome.tsx": "8693eaa63d289419138921842d12abbc0c19fbcf",
-  "src/components/dark/dark-home.tsx": "3f95606289cb44557520b39bc12d44e7c70f44fd",
-  "src/components/full-service.tsx": "594b5d8668735332cf15c8f5df35d976a1cd55b3",
-  "src/data/sitemap-static.xml": "dea2fb6ebf56d25d410ee1f4c4b0ebe27a3bedad",
-  "src/lib/seo-intents.ts": "1556e6f24ffc420424241638dd5767c79d3ae41a",
-  "src/routes/leistungen.index.tsx": "80861dbf872a770f73dd48e55fe9cc2d5a366081",
-  "public/llms.txt": "a4fc563e86a8b9ffa094cf637770f01170bc2170",
-  "src/data/editorial-guides.json": "94b535fb2dfcb73a2cdbe14b759c6bfb5c133d01",
-  "src/routes/leistungen.$slug.$city.tsx": "b4e52ec90d79896a586dee94cb9f5d84a04607a2",
-  "src/routes/leistungen.$slug.index.tsx": "2b7df5429bbc7d1bb87be147a416b3797becf628",
-  "src/routes/ratgeber.$slug.tsx": "3780c2776ed81c57692d915a392b7c46e29b2758",
-  "src/routes/ueber-uns.tsx": "e313103f342724e06af9b3327d3c2cf6c428bc6b",
-  "src/lib/seo-policy.ts": "4a26dce0475b49b5b54ae549034909b6e0d8d9ef",
+  "src/components/dark/dark-chrome.tsx": "550f83ddbe3724587ca91584299d89e068ecca9f",
+  "src/components/dark/dark-home.tsx": "54aa36e359472ea53e351a7f6e3f806367a11d16",
+  "src/components/full-service.tsx": "4055c88b9ef15615ae74e394aea0e8575895c61d",
+  "src/data/sitemap-static.xml": "58aebb61fc1fb59dd8ce8dd0c1eb6621de752140",
+  "src/lib/seo-intents.ts": "6baddb16860d260c6ea797cb6aaa76f947e9ab7d",
+  "src/routes/leistungen.index.tsx": "3f2d39bf4c2e1f3486c70fd955afffebaa31eb3b",
+  "public/llms.txt": "39f889f87711ae0c6c28d834635fdd681e826d78",
+  "src/data/editorial-guides.json": "0f7a73327fcdd0571fdb66a8d4cee5ae9f328cb7",
+  "src/routes/leistungen.$slug.$city.tsx": "045b932be0bc1818799cf1893315de4b591793e3",
+  "src/routes/leistungen.$slug.index.tsx": "5077ede79d1bb641e7beaeeb260523de833c247f",
+  "src/routes/ratgeber.$slug.tsx": "049919f9ef00b9e4dda4f7f52e982cf111d92381",
+  "src/routes/ueber-uns.tsx": "f09b09286d26e93720e0034d0f73828a4b539e1b",
+  "src/lib/seo-policy.ts": "2d7b421b4aa6281af44431b9a27937ad38fca4da",
   "src/routes/dellen-hagelschaden.tsx": "c023db13858ba444fe446ecd3ae66ef884fff8b1",
-  "src/routes/luxusfahrzeuge.tsx": "baa8da7c2319f5fcf13ea7a515a7210771075dbb",
-  "src/components/city-landing.tsx": "1730e7c8420dd52ada7c7085c332063cb7b4d798",
-  "src/components/city-regional-service.tsx": "f3490447fd670158fd68e596985b386d25365166",
+  "src/routes/luxusfahrzeuge.tsx": "56a11cb7a8c521fa681599bc05ba5ba287dd00e4",
+  "src/components/city-landing.tsx": "dd3db6df773b718ff82aaf4e7256119cf06f5476",
+  "src/components/city-regional-service.tsx": "81b8487d1a11897c923cae36c87c797ec7f9d8cf",
 });
 
 // November 28 owner request: Loßburg as second full location (opening mid-January
 // 2027, address follows), smooth anchor jumps below the fixed header and dark text on
 // light buttons. Facts confirmed by the owner; see docs/lossburg-standort-2026-11-28.md.
 const APPROVED_LOSSBURG_BLOBS = Object.freeze({
-  "src/components/city-regional-service.tsx": "6f8ab9607e3c49ba854eff2d89ae4b5c78749d90",
-  "src/data/site.ts": "0c1ef3d0b995a5d6da478cf10b9db21632078c67",
-  "src/lib/city-copy.ts": "72c4f3d0cf380403fffaec1d33d55cd94f324ef3",
-  "src/lib/seo-intents.ts": "964be1db92ce0f4872fbeb28efd40c55c8adf8fe",
-  "src/components/home-page.tsx": "da6660f8d875f443f4c5194e761508389e86c788",
-  "src/data/home-location.ts": "1a5c9213f197d2b08e4f786d947c5f8a581ff7a7",
-  "src/components/dark/dark-home.tsx": "9a5a8e8c76f6e5a04f7ea069df88a697b22550cf",
-  "src/components/regional-home-details.tsx": "71d15dfdf8dbb6aad21e9a7c7fa62e8123b0e547",
-  "src/components/configurator.tsx": "ae3f4c3623237e906ace0a0ac4d706bf2e632f4f",
-  "src/components/dark/dark-chrome.tsx": "4983775a27ac052645b99c4002291e667acc2928",
+  "src/components/city-regional-service.tsx": "81b8487d1a11897c923cae36c87c797ec7f9d8cf",
+  "src/data/site.ts": "90bc2dc46ed683d2739cb509b09c858ad865bfb9",
+  "src/lib/city-copy.ts": "0ffcde4f646a6976be1a91895af556b495088983",
+  "src/lib/seo-intents.ts": "6baddb16860d260c6ea797cb6aaa76f947e9ab7d",
+  "src/components/home-page.tsx": "7435d3a8a56544514bccfecccd74032945ff0671",
+  "src/data/home-location.ts": "dd629a7bd2176127c5907cac0d5f92cb68152a23",
+  "src/components/dark/dark-home.tsx": "54aa36e359472ea53e351a7f6e3f806367a11d16",
+  "src/components/regional-home-details.tsx": "a2377e1628c06789755592991047c802190a0c9c",
+  "src/components/configurator.tsx": "0ae4ab51bc485846db76b6287c5727f6411616ff",
+  "src/components/dark/dark-chrome.tsx": "550f83ddbe3724587ca91584299d89e068ecca9f",
   "src/components/full-service.tsx": "4055c88b9ef15615ae74e394aea0e8575895c61d",
-  "src/components/rundum-service-form.tsx": "810867c323805ae5e5e379d2107cd15505d30e7b",
+  "src/components/rundum-service-form.tsx": "818bbe4c808c435455a439ce20ad75f62239a618",
   "src/data/editorial-guides.json": "0f7a73327fcdd0571fdb66a8d4cee5ae9f328cb7",
-  "src/lib/seo.ts": "3f87375f60311facfdc5399e7ceda7bf5db308f9",
+  "src/lib/seo.ts": "df0dac4f55c771a67f7870d3779d55744d44e433",
   "src/routes/__root.tsx": "df3d24593d9dac530ff6c8118e3e1d84d8a9a647",
-  "src/routes/leistungen.$slug.index.tsx": "34457f14c9de7f8b152c03d9ca4e24ee0adec099",
-  "src/routes/preise.tsx": "c11eb5fc30fc78b93dc7e45d405b7067aadab992",
+  "src/routes/leistungen.$slug.index.tsx": "5077ede79d1bb641e7beaeeb260523de833c247f",
+  "src/routes/preise.tsx": "a52430a149757ca5a6563b237ef3c1b6ccff9449",
   "public/llms.txt": "39f889f87711ae0c6c28d834635fdd681e826d78",
 });
 
@@ -261,7 +265,7 @@ const APPROVED_LOSSBURG_BLOBS = Object.freeze({
 // <br> in headings, so a space now precedes each break ("inLoßburg" -> "in Loßburg").
 // Wording is unchanged.
 const APPROVED_HEADING_SPACE_BLOBS = Object.freeze({
-  "src/components/dark/dark-home.tsx": "8fee74fd10143a5d4467bccadda8b303da9736ec",
+  "src/components/dark/dark-home.tsx": "54aa36e359472ea53e351a7f6e3f806367a11d16",
   "src/components/regional-home-details.tsx": "a2377e1628c06789755592991047c802190a0c9c",
 });
 
@@ -269,27 +273,29 @@ const APPROVED_HEADING_SPACE_BLOBS = Object.freeze({
 // Copy, price formatting and Loßburg status from one central value; decisions and the
 // change log are in docs/gesamtpruefung-2026-11-30.md.
 const APPROVED_GESAMTPRUEFUNG_BLOBS = Object.freeze({
-  "src/components/city-landing.tsx": "668dd536011c2d09b8abedbf900b467299e57adc",
-  "src/components/city-regional-service.tsx": "2d94950d54467c065c1f637f76b81e91bc8d0a98",
+  "src/components/city-landing.tsx": "dd3db6df773b718ff82aaf4e7256119cf06f5476",
+  "src/components/city-regional-service.tsx": "81b8487d1a11897c923cae36c87c797ec7f9d8cf",
   "src/components/review-showcase.tsx": "724fa4e9b460a614370d335bf7acfe2098950159",
-  "src/data/site.ts": "fc172c8f316338303e831c9aebe9832080141b4b",
-  "src/lib/city-copy.ts": "d66c8ccb3ade386458eff31a1a72831ee630af7c",
+  "src/data/site.ts": "90bc2dc46ed683d2739cb509b09c858ad865bfb9",
+  "src/lib/city-copy.ts": "0ffcde4f646a6976be1a91895af556b495088983",
   "src/lib/city-logistics.ts": "cc8c8062b074b9979b99a39a00efe6c9a9534a9b",
-  "src/components/dark/dark-home.tsx": "4139ff1b8f5ccda9f3e6c2fe1debf570d239abc8",
+  "src/components/dark/dark-home.tsx": "54aa36e359472ea53e351a7f6e3f806367a11d16",
   "src/components/configurator.tsx": "0ae4ab51bc485846db76b6287c5727f6411616ff",
   "src/components/dark/dark-chrome.tsx": "550f83ddbe3724587ca91584299d89e068ecca9f",
   "src/components/rundum-service-form.tsx": "818bbe4c808c435455a439ce20ad75f62239a618",
-  "src/routes/kontakt.tsx": "5751a5cefaedbfe0ebd07637dbe2d7a7c47e86f5",
-  "src/routes/leistungen.$slug.index.tsx": "986f65a9e71bd718cf78a28ed4138802ceab3e61",
-  "src/routes/leistungen.index.tsx": "dea3b4242431384d825245c10737886bc3906ffb",
-  "src/routes/preise.tsx": "b18f66db736cb2d29ec69e06bcec86e083d24d5c",
+  "src/routes/kontakt.tsx": "1b32f3b9642ec53f8235f096bdb4eecd6e20f2cc",
+  "src/routes/leistungen.$slug.index.tsx": "5077ede79d1bb641e7beaeeb260523de833c247f",
+  "src/routes/leistungen.index.tsx": "3f2d39bf4c2e1f3486c70fd955afffebaa31eb3b",
+  "src/routes/preise.tsx": "a52430a149757ca5a6563b237ef3c1b6ccff9449",
   "src/components/whatsapp-photo-cta.tsx": "3704cf1c778940e396cbf4fb5da6de766c724b1e",
+});
+
 // November 30 owner request (Lars approved in the project thread): /luxusfahrzeuge
 // shows the professional customer photos from the homepage gallery
 // (public/media/dark/customer-selection) instead of the older S-Class coupé edits.
 // Copy only adjusted to plural ("Kundenfahrzeuge").
 const APPROVED_LUXURY_PHOTOS_BLOBS = Object.freeze({
-  "src/routes/luxusfahrzeuge.tsx": "ba09497c1e75e1debf0834e575b9f99c1832ef55",
+  "src/routes/luxusfahrzeuge.tsx": "56a11cb7a8c521fa681599bc05ba5ba287dd00e4",
 });
 
 function sourceBlobId(source) {
@@ -602,8 +608,7 @@ export function inspectDesignContent({
       throw new Error(`Invalid approved protected Rundum source: ${name}`);
   }
   const homeBlobs = approvedHomeBlobs ?? (commit === DESIGN_BASE
-    ? { ...APPROVED_HOME_BLOBS, ...APPROVED_SITE_AUDIT_BLOBS, ...APPROVED_SUBPAGE_BLOBS, ...APPROVED_PARTNER_SERVICES_BLOBS, ...APPROVED_LOSSBURG_BLOBS, ...APPROVED_HEADING_SPACE_BLOBS, ...APPROVED_GESAMTPRUEFUNG_BLOBS }
-    ? { ...APPROVED_HOME_BLOBS, ...APPROVED_SITE_AUDIT_BLOBS, ...APPROVED_SUBPAGE_BLOBS, ...APPROVED_PARTNER_SERVICES_BLOBS, ...APPROVED_LOSSBURG_BLOBS, ...APPROVED_HEADING_SPACE_BLOBS, ...APPROVED_LUXURY_PHOTOS_BLOBS }
+    ? { ...APPROVED_HOME_BLOBS, ...APPROVED_SITE_AUDIT_BLOBS, ...APPROVED_SUBPAGE_BLOBS, ...APPROVED_PARTNER_SERVICES_BLOBS, ...APPROVED_LOSSBURG_BLOBS, ...APPROVED_HEADING_SPACE_BLOBS, ...APPROVED_GESAMTPRUEFUNG_BLOBS, ...APPROVED_LUXURY_PHOTOS_BLOBS }
     : {});
   const failures = [];
   for (const [name, blobId] of Object.entries(homeBlobs)) {

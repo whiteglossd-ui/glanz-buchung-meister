@@ -8,27 +8,26 @@ import { WorkshopMap } from "@/components/workshop-map";
 import { ctaGhost, ctaPrimary } from "@/components/ui";
 import { openingHours, site } from "@/data/site";
 import { pageHead } from "@/lib/seo";
+import { withJsonLd } from "@/lib/seo-head";
 import { contactPageJsonLd } from "@/lib/page-schema";
-import { serializeJsonLd } from "@/lib/json-ld";
 
 export const Route = createFileRoute("/kontakt")({
   component: KontaktPage,
   head: () =>
-    pageHead({
-      title: `Kontakt & Anfahrt in Horb am Neckar | ${site.name}`,
-      description: `White-Gloss Detailing in ${site.city}: Telefon, WhatsApp, E-Mail und Anschrift. Werkstatt ${site.street}.`,
-      path: "/kontakt",
-      preloadShot: "atelier",
-    }),
+    withJsonLd(
+      pageHead({
+        title: `Kontakt & Anfahrt in Horb am Neckar | ${site.name}`,
+        description: `White-Gloss Detailing in ${site.city}: Telefon, WhatsApp, E-Mail und Anschrift. Werkstatt ${site.street}.`,
+        path: "/kontakt",
+        preloadShot: "atelier",
+      }),
+      contactPageJsonLd(),
+    ),
 });
 
 function KontaktPage() {
   return (
     <main id="main-content" tabIndex={-1}>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: serializeJsonLd(contactPageJsonLd()) }}
-      />
       <PageHero
         shot="atelier"
         alt={`Werkstatt von White-Gloss Detailing in ${site.city}`}

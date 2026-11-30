@@ -4,6 +4,9 @@ import { test } from "node:test";
 import { cities, defaultRequestDetails, services, type ServicePage } from "../data/site.ts";
 import { watchedSearchTerms } from "../data/search-watchlist.ts";
 import { citySeoCopy } from "./city-copy.ts";
+import { cityPageSeoCopy } from "./city-page-seo.ts";
+import { cityPath } from "./local-paths.ts";
+import { cityParagraphs } from "../data/city-body.ts";
 import { localProofFor, localProofText } from "./local-proof.ts";
 import { seoIntents } from "./seo-intents.ts";
 
@@ -48,15 +51,16 @@ function pageCopy(path: string): { snippet: string; full: string; fromData: bool
       fromData: true,
     };
   }
-  const city = cities.find((c) => `/abholservice/${c.slug}` === path);
+  const city = cities.find((c) => cityPath(c) === path);
   if (city) {
-    const copy = citySeoCopy(city);
+    const copy = cityPageSeoCopy(city);
     return {
       snippet: `${copy.title} ${copy.description}`,
       full: [
         copy.title,
         copy.heading,
         copy.description,
+        ...cityParagraphs(city),
         city.blurb,
         city.pickupNote ?? "",
         localProofText(localProofFor(city.slug)),

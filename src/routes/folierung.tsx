@@ -1,9 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Car, Crown, Layers, Palette } from "lucide-react";
-import { PartnerLanding, type PartnerLandingConfig } from "@/components/partner-landing";
+import { PartnerLanding, partnerPageJsonLd, type PartnerLandingConfig } from "@/components/partner-landing";
 import { atmosphere } from "@/data/partner-photos";
 import { site } from "@/data/site";
 import { pageHead } from "@/lib/seo";
+import { withJsonLd } from "@/lib/seo-head";
 import { lossburgLocation } from "@/data/home-location";
 
 /** Option images are illustrative atmosphere (caption "Symbolbilder"); swap in released partner photos via `photo`. */
@@ -13,7 +14,7 @@ const config: PartnerLandingConfig = {
   serviceName: "Autofolierung und Farbwechsel",
   alternateNames: ["Car Wrapping", "Fahrzeugfolierung", "Auto folieren"],
   description:
-    "Autofolierung und Car Wrapping in Horb am Neckar, Dornhan und Loßburg: Farbwechsel, Voll- und Teilfolierung bis zur Luxuskarosserie mit erfahrenem Partner-Folierer.",
+    "Autofolierung & Car Wrapping in Horb, Dornhan und Lo\u00dfburg: Farbwechsel, Voll- und Teilfolierung vom Profi. Jetzt anfragen!",
   crumb: "Autofolierung",
   heroImage: "profile-wide",
   kicker: "Autofolierung · Car Wrapping",
@@ -284,9 +285,9 @@ const config: PartnerLandingConfig = {
 export const Route = createFileRoute("/folierung")({
   component: () => <PartnerLanding config={config} />,
   head: () =>
-    pageHead({
+    withJsonLd(pageHead({
       title: `Autofolierung Horb, Dornhan & Loßburg: Car Wrapping | ${site.name}`,
       description: config.description,
       path: config.path,
-    }),
+    }), partnerPageJsonLd(config)),
 });

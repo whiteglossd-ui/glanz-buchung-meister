@@ -6,6 +6,7 @@ import {
   services,
   site,
 } from "../data/site.ts";
+import { servicePath } from "./service-seo.ts";
 
 /** Relative imports only: this module runs under node:test in CI. */
 export const businessId = `${site.origin}/#betrieb`;
@@ -82,9 +83,9 @@ export function packagesOfferCatalog() {
             itemOffered: {
               "@type": "Service",
               name: svc?.nav ?? slug,
-              url: `${site.origin}/leistungen/${slug}`,
+              url: `${site.origin}${servicePath(slug)}`,
             },
-            url: `${site.origin}/leistungen/${slug}`,
+            url: `${site.origin}${servicePath(slug)}`,
           };
         }),
     ],

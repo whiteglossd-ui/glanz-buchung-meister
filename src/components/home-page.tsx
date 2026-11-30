@@ -1,5 +1,3 @@
-import { serializeJsonLd } from "@/lib/json-ld";
-import { localBusinessJsonLd } from "@/lib/seo";
 import { homeCopy, homeText } from "@/data/home-copy";
 import { DarkHome } from "@/components/dark/dark-home";
 import { WebsiteStudioContent } from "@/components/website-studio-content";
@@ -28,7 +26,6 @@ export function HomePage({
   initialCity?: string;
 }) {
   const regional = location === "lossburg";
-  const jsonLd = localBusinessJsonLd();
   const studio =
     document &&
     (Boolean(
@@ -46,7 +43,6 @@ export function HomePage({
       lead={regional ? lossburgHome.lead : homeText("lead", document?.content.lead.trim() || undefined)}
       initialPackage={initialPackage}
       initialCity={initialCity ?? (regional ? "lossburg" : undefined)}
-      jsonLd={<script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />}
       studio={
         <>
           {regional && <RegionalHomeDetails />}

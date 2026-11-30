@@ -1,5 +1,4 @@
 import { BOOKING_JUMP } from "@/lib/booking-anchor-focus";
-import { serializeJsonLd } from "@/lib/json-ld";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { IconArrowRight } from "@/components/icons";
 import { MediaTile, PageHero } from "@/components/page-hero";
@@ -10,34 +9,16 @@ import editorialHead from "@/data/editorial-head.json";
 import { listPublishedCms } from "@/lib/cms.functions";
 import { site } from "@/data/site";
 import { pageHead } from "@/lib/seo";
+import { withJsonLd } from "@/lib/seo-head";
 
-export const Route = createFileRoute("/ratgeber/")({
-  loader: async () => {
-    try {
-      return { extra: await listPublishedCms({ data: { kind: "blog" } }) };
-    } catch {
-      return { extra: [] as Awaited<ReturnType<typeof listPublishedCms>> };
-    }
-  },
-  component: RatgeberIndex,
-  head: () =>
-    pageHead({
-      title: editorialHead.blog.title,
-      description: editorialHead.blog.description,
-      path: "/ratgeber",
-      preloadShot: "keramik",
-    }),
-});
-
-function RatgeberIndex() {
-  const { extra } = Route.useLoaderData();
+function blogJsonLd(extra: Awaited<ReturnType<typeof listPublishedCms>>) {
   const slugs = new Set(articles.map((article) => article.slug));
   const cmsOnly = extra.filter((row) => {
     if (!row.slug || slugs.has(row.slug)) return false;
     slugs.add(row.slug);
     return true;
   });
-  const jsonLd = {
+  return {
     "@context": "https://schema.org",
     "@graph": [
       {
@@ -46,8 +27,7 @@ function RatgeberIndex() {
         url: `${site.origin}/ratgeber`,
         blogPost: [
           ...articles.map((article) => ({ "@id": `${site.origin}/ratgeber/${article.slug}#article` })),
-          ...cmsOnly
-            .map((row) => ({ "@id": `${site.origin}/ratgeber/${row.slug}#article` })),
+          ...cmsOnly.map((row) => ({ "@id": `${site.origin}/ratgeber/${row.slug}#article` })),
         ],
       },
       {
@@ -59,14 +39,42 @@ function RatgeberIndex() {
       },
     ],
   };
+}
+
+export const Route = createFileRoute("/ratgeber/")({
+  loader: async () => {
+    try {
+      return { extra: await listPublishedCms({ data: { kind: "blog" } }) };
+    } catch {
+      return { extra: [] as Awaited<ReturnType<typeof listPublishedCms>> };
+    }
+  },
+  component: RatgeberIndex,
+  head: ({ loaderData }) =>
+    withJsonLd(
+      pageHead({
+        title: editorialHead.blog.title,
+        description: editorialHead.blog.description,
+        path: "/ratgeber",
+        preloadShot: "keramik",
+      }),
+      blogJsonLd(loaderData?.extra ?? []),
+    ),
+});
+
+function RatgeberIndex() {
+  const { extra } = Route.useLoaderData();
+  const slugs = new Set(articles.map((article) => article.slug));
+  const cmsOnly = extra.filter((row) => {
+    if (!row.slug || slugs.has(row.slug)) return false;
+    slugs.add(row.slug);
+    return true;
+  });
+  
 
   return (
     <main id="main-content" tabIndex={-1}>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
-      />
-      <PageHero
+<PageHero
         shot="keramik"
         alt="Keramikversiegelung von Hand auf dem Lack"
         kicker="Wissen aus der Werkstatt"

@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { HomePage } from "@/components/home-page";
 import { cities, site } from "@/data/site";
-import { pageHead } from "@/lib/seo";
+import { localBusinessJsonLd, pageHead } from "@/lib/seo";
+import { withJsonLd } from "@/lib/seo-head";
 import { parseBookingSelection } from "@/lib/booking-selection";
 import { scrollFilmPreloads } from "@/data/scroll-film";
 import { loadPublicStudioDocument } from "@/lib/studio-public.functions";
@@ -27,7 +28,7 @@ export const Route = createFileRoute("/")({
       path: "/",
       ...(hero ? { preloadImage: hero.src, image: hero.src } : {}),
     });
-    return { ...head, links: [...head.links, ...(hero ? [] : scrollFilmPreloads)] };
+    return { ...withJsonLd(head, localBusinessJsonLd()), links: [...head.links, ...(hero ? [] : scrollFilmPreloads)] };
   },
 });
 
