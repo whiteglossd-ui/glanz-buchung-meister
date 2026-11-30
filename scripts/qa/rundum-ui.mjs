@@ -180,8 +180,18 @@ export async function verifyRundumUi(page, { label, screenshot }) {
   await form.waitFor({ state: "visible", timeout: 5000 });
   await reads.complete(`${label}: in-place switch`);
   assert.equal(await request.getAttribute("aria-current"), "location");
-  assert.ok(Math.abs((await request.boundingBox()).y - modeTop) <= 3,
-    `${label}: switching the already-visible picker must not return to the section heading`);
+  const switchedTop = (await request.boundingBox()).y;
+  assert.ok(Math.abs(switchedTop - modeTop) <= 3,
+    `${label}: switching the already-visible picker must not return to the section heading: ${JSON.stringify({
+      modeTop,
+      switchedTop,
+      scrollY: await page.evaluate(() => window.scrollY),
+      viewportHeight: await page.evaluate(() => window.innerHeight),
+      documentHeight: await page.evaluate(() => document.documentElement.scrollHeight),
+      sectionTop: await page.evaluate(() => document.getElementById("buchung")?.getBoundingClientRect().top ?? null),
+      headingTop: await page.evaluate(() => document.getElementById("buchung-heading")?.getBoundingClientRect().top ?? null),
+    })}`);
+  await screenshot(`${label}-rundum-form.png`, form);
   assert.equal(await request.evaluate((link) => link === document.activeElement), true);
   assert.deepEqual(await form.locator('input[name="services"]').evaluateAll((inputs) => inputs.map((input) => input.value)), [...RUNDUM_SERVICES]);
   const checkFields = async (fields) => {
