@@ -2,16 +2,46 @@ import { EditorialLayout } from "@/components/editorial-layout";
 import { serializeJsonLd } from "@/lib/json-ld";
 import { createFileRoute } from "@tanstack/react-router";
 import { PhotoNote } from "@/components/media";
-import { customerPhotos } from "@/data/customer-photos";
 import { PageHero } from "@/components/page-hero";
 import { ctaGhost, ctaPrimary } from "@/components/ui";
 import { site } from "@/data/site";
 import { absUrl, pageHead, pageHeroSizes } from "@/lib/seo";
 
-/** Mercedes S-Klasse Coupé (Inhaberfotos 24.11.2026, freigegeben). */
-const luxuryPhotos = ["sclass-01", "sclass-02", "sclass-04"].map(
-  (id) => customerPhotos.find((photo) => photo.id === id)!,
-);
+/**
+ * Dieselben professionellen Kundenfotos wie in der Startseiten-Galerie
+ * (public/media/dark/customer-selection, kennzeichenfrei, freigegeben).
+ */
+const luxuryPhotos = [
+  {
+    id: "own-01",
+    width: 999,
+    title: "Mercedes S-Klasse: Lackfinish nach der Außenaufbereitung",
+    alt: "Schwarze Mercedes S-Klasse schräg von vorn mit spiegelndem Lack in der Werkstatt",
+    position: "50% 45%",
+  },
+  {
+    id: "own-03",
+    width: 1148,
+    title: "Mercedes S-Klasse: Innenraum und Ledersitz",
+    alt: "Heller Fahrersitz, Lenkrad und Fußraum einer Mercedes S-Klasse bei geöffneter Tür",
+    position: "50% 50%",
+  },
+  {
+    id: "own-07",
+    width: 1148,
+    title: "Mercedes S-Klasse Coupé: Lederpflege",
+    alt: "Heller gesteppter Ledersitz und Türverkleidung im Mercedes S-Klasse Coupé",
+    position: "50% 50%",
+  },
+].map((photo) => {
+  const base = `/media/dark/customer-selection/${photo.id}`;
+  return {
+    ...photo,
+    height: Math.round((photo.width * 4) / 3),
+    src: `${base}-800.webp`,
+    srcSet: `${base}-480.webp 480w, ${base}-800.webp 800w, ${base}-full.webp ${photo.width}w`,
+  };
+});
 
 const DESCRIPTION =
   "Aufbereitung für Luxus-, Sport- und Sammlerfahrzeuge ab ca. 80.000 € in Horb am Neckar. Erst anrufen, dann anschauen – nicht über den Online-Konfigurator.";
@@ -130,7 +160,7 @@ function LuxuryPage() {
             So sieht die Arbeit aus.
           </h2>
           <p className="mt-5 max-w-xl text-muted">
-            Das gezeigte Kundenfahrzeug veröffentlichen wir mit ausdrücklicher Freigabe.
+            Die gezeigten Kundenfahrzeuge veröffentlichen wir mit ausdrücklicher Freigabe.
             Das Kennzeichen ist in den verwendeten Motiven nicht sichtbar.
           </p>
           <div className="mt-12 grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -139,7 +169,7 @@ function LuxuryPage() {
                 <img
                   src={photo.src}
                   srcSet={photo.srcSet}
-                  sizes="(min-width: 640px) 33vw, 50vw"
+                  sizes={index === 0 ? "(min-width: 640px) 33vw, 100vw" : "(min-width: 640px) 33vw, 50vw"}
                   alt={photo.alt}
                   width={photo.width}
                   height={photo.height}
