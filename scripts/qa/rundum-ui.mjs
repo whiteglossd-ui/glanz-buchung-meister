@@ -174,6 +174,14 @@ export async function verifyRundumUi(page, { label, screenshot }) {
   await request.scrollIntoViewIfNeeded();
   await request.focus();
   const modeTop = (await request.boundingBox()).y;
+  const before = await page.evaluate(() => ({
+    scrollY: window.scrollY,
+    documentHeight: document.documentElement.scrollHeight,
+    pickerDocTop: document.querySelector('[aria-label="Art der Anfrage"] a[href="#rundum-anfrage"]')?.getBoundingClientRect().top + window.scrollY ?? null,
+    headingDocTop: document.getElementById("buchung-heading")?.getBoundingClientRect().top + window.scrollY ?? null,
+    formDocTop: document.getElementById("rundum-formular")?.getBoundingClientRect().top + window.scrollY ?? null,
+    paketDocTop: document.getElementById("paket-formular")?.getBoundingClientRect().top + window.scrollY ?? null,
+  }));
   await request.click();
   await page.waitForFunction(() => location.hash === "#rundum-anfrage");
   const form = page.getByRole("form", { name: "Rundum-Service anfragen", exact: true });
@@ -185,11 +193,15 @@ export async function verifyRundumUi(page, { label, screenshot }) {
     `${label}: switching the already-visible picker must not return to the section heading: ${JSON.stringify({
       modeTop,
       switchedTop,
-      scrollY: await page.evaluate(() => window.scrollY),
-      viewportHeight: await page.evaluate(() => window.innerHeight),
-      documentHeight: await page.evaluate(() => document.documentElement.scrollHeight),
-      sectionTop: await page.evaluate(() => document.getElementById("buchung")?.getBoundingClientRect().top ?? null),
-      headingTop: await page.evaluate(() => document.getElementById("buchung-heading")?.getBoundingClientRect().top ?? null),
+      before,
+      after: await page.evaluate(() => ({
+        scrollY: window.scrollY,
+        documentHeight: document.documentElement.scrollHeight,
+        pickerDocTop: document.querySelector('[aria-label="Art der Anfrage"] a[href="#rundum-anfrage"]')?.getBoundingClientRect().top + window.scrollY ?? null,
+        headingDocTop: document.getElementById("buchung-heading")?.getBoundingClientRect().top + window.scrollY ?? null,
+        formDocTop: document.getElementById("rundum-formular")?.getBoundingClientRect().top + window.scrollY ?? null,
+        paketDocTop: document.getElementById("paket-formular")?.getBoundingClientRect().top + window.scrollY ?? null,
+      })),
     })}`);
   await screenshot(`${label}-rundum-form.png`, form);
   assert.equal(await request.evaluate((link) => link === document.activeElement), true);
