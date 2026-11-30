@@ -125,9 +125,30 @@ export function scrollToAnchor(
   }, !settle);
 }
 
-/** The next router navigation keeps the viewport (e.g. booking mode switch). */
-export function keepScrollOnNextNavigation() {
+/**
+ * The next router navigation keeps the viewport (e.g. booking mode switch).
+ * With `pin`, that element also stays at its viewport position while the
+ * swapped panel mounts and changes the page height; a wheel, touch or key
+ * press by the visitor ends the hold at once.
+ */
+export function keepScrollOnNextNavigation(pin?: HTMLElement, holdMs = 1500) {
   keepNext = true;
+  if (!pin || typeof requestAnimationFrame !== "function") return;
+  const id = ++run;
+  const release = releaseOnUserInput(id);
+  const top = pin.getBoundingClientRect().top;
+  const started = now();
+  const tick = () => {
+    if (run !== id) return;
+    const drift = pin.getBoundingClientRect().top - top;
+    if (Math.abs(drift) > 0.5) {
+      window.scrollBy({ top: drift, behavior: "instant" });
+      syncSmoothScrollPosition();
+    }
+    if (now() - started < holdMs) requestAnimationFrame(tick);
+    else release();
+  };
+  requestAnimationFrame(tick);
 }
 
 /**

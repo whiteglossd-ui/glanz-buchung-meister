@@ -869,8 +869,6 @@ html.lenis,html.lenis body{height:auto}
 .wgt #rundum-formular .rundum-services legend{margin-bottom:14px;color:var(--ink-2);font:400 11px/1.6 var(--ui);letter-spacing:.2em;text-transform:uppercase}
 .wgt #rundum-formular .rundum-services > div{display:grid;gap:8px}
 .wgt :is(.wgt-booking,#paket-formular,#rundum-formular,#rundum-formular form,#rundum-formular .grid){min-inline-size:0}
-/* Moduswechsel Paket/Rundum: der Browser darf die Scrollposition nicht an einem Element der getauschten Formularflächen ausrichten, sonst springt die Auswahl. */
-.wgt :is(#paket-formular,#rundum-formular){overflow-anchor:none}
 .wgt #rundum-formular .grid > *, .wgt #rundum-formular :is(.input-line,textarea){min-inline-size:0;max-inline-size:100%}
 .wgt #rundum-formular .rundum-services label{padding:12px 14px;border:1px solid var(--line);border-radius:var(--field-r);font:400 14px/1.35 var(--ui);cursor:pointer;transition:border-color .4s,background-color .4s}
 .wgt #rundum-formular .rundum-services label:has(input:checked){border-color:var(--ink);background:rgba(243,240,232,.03)}

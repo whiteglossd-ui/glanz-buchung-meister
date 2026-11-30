@@ -277,7 +277,7 @@ function DarkBooking({
     event.preventDefault();
     const hash = event.currentTarget.hash.slice(1);
     if (window.location.hash.slice(1) !== hash) {
-      keepScrollOnNextNavigation();
+      keepScrollOnNextNavigation(event.currentTarget);
       void router.navigate({ to: ".", search: true, hash, resetScroll: false, hashScrollIntoView: false });
     }
   }

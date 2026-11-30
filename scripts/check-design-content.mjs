@@ -301,6 +301,9 @@ const APPROVED_LUXURY_PHOTOS_BLOBS = Object.freeze({
 const APPROVED_ONPAGE_FAHRZEUGAUFBEREITUNG_BLOBS = Object.freeze({
   "src/data/site.ts": "5d9c8f749bf88a3ce131633885fc9ec0e5c8d11a",
   "src/routes/leistungen.$slug.index.tsx": "edf80027dffa7617c3038242c839a005cd4fc08d",
+  // Same PR, no copy change: the booking mode switch pins its picker in the
+  // viewport while the swapped panel mounts (booking-ui at 1440 px since #46).
+  "src/components/dark/dark-home.tsx": "2d1a86938fc7f82a52ea4a74d1e756c27321a624",
 });
 
 function sourceBlobId(source) {
