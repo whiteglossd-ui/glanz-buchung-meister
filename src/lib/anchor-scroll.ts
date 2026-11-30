@@ -128,11 +128,6 @@ export function scrollToAnchor(
 /** The next router navigation keeps the viewport (e.g. booking mode switch). */
 export function keepScrollOnNextNavigation() {
   keepNext = true;
-  // Stop a running correction and adopt the current position: stale smooth-scroll
-  // inertia would otherwise pull the page back once the taller panel changes
-  // the page height (booking mode switch, booking-ui at 1440 px).
-  run++;
-  syncSmoothScrollPosition();
 }
 
 /**
