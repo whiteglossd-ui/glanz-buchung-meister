@@ -76,7 +76,7 @@ test("service index and city routes render distinct content with one canonical",
   for (const [path, heading] of [
     [
       "/leistungen/keramikversiegelung",
-      "Keramikversiegelung &amp; Langzeitschutz in Horb",
+      "Keramikversiegelung für langanhaltenden Lackschutz",
     ],
     ["/leistungen/keramikversiegelung/nagold", "Keramikversiegelung für Fahrzeuge aus Nagold"],
     [
