@@ -112,3 +112,8 @@ html:has(.wgt) { scroll-padding-top: 100px; }
 
 /* Sprungziele erhalten den Fokus (Tastatur-Reihenfolge), ohne Rahmen nach einem Mausklick. */
 .wgt [tabindex="-1"]:focus:not(:focus-visible) { outline: none; }
+
+/* Gesamtprüfung 30.11.2026: Hinweise zu Loßburg und Sindelfingen unter der Abholtabelle. */
+.wgt .pickup__notes { display: grid; gap: 10px; margin-top: 18px; }
+.wgt .pickup__notes p { margin: 0; }
+.wgt .pickup__notes strong { color: var(--ink); font-weight: 600; }

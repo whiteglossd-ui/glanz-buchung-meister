@@ -4,6 +4,7 @@ import { PartnerLanding, type PartnerLandingConfig } from "@/components/partner-
 import { atmosphere } from "@/data/partner-photos";
 import { site } from "@/data/site";
 import { pageHead } from "@/lib/seo";
+import { lossburgLocation } from "@/data/home-location";
 
 /** Option images are illustrative atmosphere (caption "Symbolbilder"); swap in released partner photos via `photo`. */
 const config: PartnerLandingConfig = {
@@ -16,9 +17,9 @@ const config: PartnerLandingConfig = {
   crumb: "Smart Repair",
   heroImage: "taillight",
   kicker: "Smart Repair · Kleine Schäden",
-  title: "Smart Repair für kleine Schäden.",
+  title: "Smart Repair für kleinere Fahrzeugschäden.",
   lead:
-    "Kleine Schäden gezielt an der betroffenen Stelle reparieren, statt ganze Teile zu tauschen. Außen am Lack und an den Felgen genauso wie im Innenraum. Für Horb am Neckar, Dornhan, Loßburg und die Region. Dein Ansprechpartner bleibt White-Gloss.",
+    "Nicht jeder Schaden erfordert eine umfangreiche Reparatur. Kleinere Beschädigungen lassen sich je nach Art, Größe und Position gezielt instand setzen. Sende uns Fotos des Schadens oder zeige uns dein Fahrzeug vor Ort. Wir prüfen anschließend, welche Lösung infrage kommt.",
   primaryCta: "Schaden anfragen",
   introLabel: "Smart Repair",
   introTitle: "Klein reparieren statt groß tauschen.",
@@ -154,7 +155,7 @@ const config: PartnerLandingConfig = {
     },
     {
       q: "Gibt es Smart Repair auch in Dornhan, Loßburg und Freudenstadt?",
-      a: `Ja. Unsere Werkstatt ist in ${site.city}. Aus Dornhan sind es rund 20 Kilometer, in Loßburg eröffnet Mitte Januar 2027 unser zweiter Standort. Auf Wunsch holen wir dein Auto in Dornhan, Loßburg, Freudenstadt, Sulz, Nagold und weiteren Orten ab und bringen es zurück. Den Abholpreis bestätigen wir vorher anhand deiner Adresse.`,
+      a: `Ja. Unsere Werkstatt ist in ${site.city}. Aus Dornhan sind es rund 20 Kilometer, in Loßburg eröffnet ${lossburgLocation.opening} unser zweiter Standort. Auf Wunsch holen wir dein Auto in Dornhan, Loßburg, Freudenstadt, Sulz, Nagold und weiteren Orten ab und bringen es zurück. Den Abholpreis bestätigen wir vorher anhand deiner Adresse.`,
     },
   ],
   inquiryTitle: "Smart Repair anfragen",

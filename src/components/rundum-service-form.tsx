@@ -10,6 +10,7 @@ import { InquiryConfirmation, type InquiryReceipt } from "./inquiry-confirmation
 import { usePublicFormErrors } from "./public-form-feedback";
 import { scrollToAnchor } from "@/lib/anchor-scroll";
 import { Button, Field, inputLine } from "./ui";
+import { lossburgLocation } from "@/data/home-location";
 
 const initial = {
   name: "",
@@ -225,7 +226,7 @@ export function RundumServiceForm() {
             onChange={(event) => setWorkshop(event.target.value === "lossburg" ? "lossburg" : "horb")}
           >
             <option value="horb">Horb am Neckar · Werkstatt</option>
-            <option value="lossburg">Loßburg · Neueröffnung Mitte Januar 2027</option>
+            <option value="lossburg">Loßburg · Neueröffnung {lossburgLocation.opening}</option>
           </select>
         </Field>
         <label className="flex min-h-11 items-center gap-3 text-sm">
@@ -292,7 +293,7 @@ export function RundumServiceForm() {
             <Link to="/datenschutz" className="underline hover:text-fg">
               Datenschutzerklärung
             </Link>{" "}
-            zur Kenntnis genommen. Die Anfrage ist unverbindlich.
+            zur Kenntnis genommen. Meine Anfrage ist unverbindlich.
           </span>
         </label>
         {fieldError("privacy")}

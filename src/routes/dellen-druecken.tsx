@@ -4,6 +4,7 @@ import { PartnerLanding, type PartnerLandingConfig } from "@/components/partner-
 import { atmosphere, dentPhoto } from "@/data/partner-photos";
 import { site } from "@/data/site";
 import { pageHead } from "@/lib/seo";
+import { lossburgLocation } from "@/data/home-location";
 
 /** Option images are illustrative atmosphere (caption "Symbolbilder"); swap in released partner photos via `photo`. */
 const config: PartnerLandingConfig = {
@@ -22,9 +23,9 @@ const config: PartnerLandingConfig = {
   crumb: "Dellen drücken",
   heroImage: "inspection",
   kicker: "Dellen drücken · Hagelschaden · Ausbeulen ohne Lackieren",
-  title: "Dellen und Hagelschäden ohne Lackieren.",
+  title: "Dellen und Hagelschäden.",
   lead:
-    "Parkdellen, Türkantendellen oder Hagel: Der Partner drückt die Delle von innen heraus, ohne neu zu lackieren, wenn Lack und Blech es zulassen. Eine erste Einschätzung bekommst du oft schon per Foto. Für Horb am Neckar, Dornhan, Loßburg und die Region. Dein Ansprechpartner bleibt White-Gloss.",
+    "Dellen, Parkschäden oder Hagelschäden beurteilen wir individuell anhand von Größe, Position und Zustand des betroffenen Bauteils. Sende uns aussagekräftige Fotos oder vereinbare eine Besichtigung. Anschließend prüfen wir die geeignete Reparaturmöglichkeit.",
   primaryCta: "Foto-Begutachtung anfragen",
   introLabel: "Ausbeulen ohne Lackieren",
   introTitle: "Blech zurück in Form. Lack bleibt original.",
@@ -168,7 +169,7 @@ const config: PartnerLandingConfig = {
     },
     {
       q: "Gibt es Dellen drücken auch in Dornhan, Loßburg und Freudenstadt?",
-      a: `Ja. Unsere Werkstatt ist in ${site.city}. Aus Dornhan sind es rund 20 Kilometer, in Loßburg eröffnet Mitte Januar 2027 unser zweiter Standort. Auf Wunsch holen wir dein Auto in Dornhan, Loßburg, Freudenstadt, Sulz, Nagold und weiteren Orten ab und bringen es zurück. Den Abholpreis bestätigen wir vorher anhand deiner Adresse.`,
+      a: `Ja. Unsere Werkstatt ist in ${site.city}. Aus Dornhan sind es rund 20 Kilometer, in Loßburg eröffnet ${lossburgLocation.opening} unser zweiter Standort. Auf Wunsch holen wir dein Auto in Dornhan, Loßburg, Freudenstadt, Sulz, Nagold und weiteren Orten ab und bringen es zurück. Den Abholpreis bestätigen wir vorher anhand deiner Adresse.`,
     },
   ],
   inquiryTitle: "Delle oder Hagelschaden prüfen lassen",

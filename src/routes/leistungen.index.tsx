@@ -5,6 +5,7 @@ import { MediaTile, PageHero } from "@/components/page-hero";
 import { WhatsAppPhotoCta } from "@/components/whatsapp-photo-cta";
 import { ctaPrimary } from "@/components/ui";
 import { cities, services, site } from "@/data/site";
+import { lossburgLocation } from "@/data/home-location";
 import { listPublishedCms } from "@/lib/cms.functions";
 import { pageHead } from "@/lib/seo";
 import { serializeJsonLd } from "@/lib/json-ld";
@@ -76,14 +77,14 @@ function LeistungenIndex() {
       <section className="border-t border-line">
         <div className="section mx-auto max-w-7xl px-4 sm:px-6 pt-16 pb-4">
           <p className="kicker">Fahrzeugpflege</p>
-          <h2 className="heading-2 mt-4 max-w-xl">Reinigung, Politur und Schutz</h2>
+          <h2 className="heading-2 mt-4 max-w-xl">Fahrzeugpflege, Politur und Schutz</h2>
           <p className="mt-4 max-w-2xl text-muted leading-relaxed">
-            Von der regelmäßigen Autopflege bis zur Keramikversiegelung: Jede Leistungsseite
-            beschreibt, was wir am Fahrzeug machen, für welche Ausgangslage sie passt und welche
-            Angaben wir für eine erste Einschätzung brauchen. Für Kfz-Pflege bei Firmenfahrzeugen
-            und Flotten erstellen wir ein{" "}
+            Von der regelmäßigen Autopflege bis zur Keramikversiegelung: Auf jeder Leistungsseite
+            erfährst du, was wir am Fahrzeug machen, für welche Ausgangslage die Leistung geeignet ist
+            und welche Angaben wir für eine erste Einschätzung benötigen. Für die Kfz-Pflege von
+            Firmenfahrzeugen und Flotten erstellen wir ein{" "}
             <Link to="/b2b" className="underline underline-offset-4 hover:text-fg">
-              eigenes Angebot für Geschäftskunden
+              individuelles Angebot
             </Link>
             .
           </p>
@@ -109,7 +110,7 @@ function LeistungenIndex() {
                 </p>
                 {s.fromPrice ? (
                   <p className="mt-4 font-display text-2xl tracking-tight tabular-nums">
-                    ab {money(s.fromPrice)}&nbsp;€<span className="mt-1 block font-sans text-xs text-muted">{site.vatNote}</span>
+                    ab {money(s.fromPrice)}&nbsp;€{" "}<span className="mt-1 block font-sans text-xs text-muted">{site.vatNote}</span>
                   </p>
                 ) : null}
                 <span className="mt-5 inline-flex min-h-11 items-center gap-2 text-sm text-fg" aria-hidden="true">
@@ -218,8 +219,9 @@ function LeistungenIndex() {
         <p className="kicker">{cities.length} Abholorte</p>
         <h2 className="heading-2 mt-4">Leistungen nach Stadt</h2>
         <p className="mt-4 max-w-2xl text-muted">
-          Wähle deinen Ort und informiere dich über unsere Leistungen
-          und die Abholung. Die Aufbereitung erfolgt in Horb am Neckar.{" "}
+          Wähle deinen Ort und informiere dich über unsere Leistungen sowie die verfügbaren
+          Möglichkeiten für die Fahrzeugabholung. Bis zur Neueröffnung in Loßburg ({lossburgLocation.opening})
+          bereiten wir alle Fahrzeuge in unserer Werkstatt in {site.city} auf.{" "}
           <Link to="/abholservice" className="underline underline-offset-4 hover:text-fg">
             Alle Abholorte und Preise
           </Link>

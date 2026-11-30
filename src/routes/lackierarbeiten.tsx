@@ -4,6 +4,7 @@ import { PartnerLanding, type PartnerLandingConfig } from "@/components/partner-
 import { atmosphere } from "@/data/partner-photos";
 import { site } from "@/data/site";
 import { pageHead } from "@/lib/seo";
+import { lossburgLocation } from "@/data/home-location";
 
 /** Option images are illustrative atmosphere (caption "Symbolbilder"); swap in released partner photos via `photo`. */
 const config: PartnerLandingConfig = {
@@ -16,9 +17,9 @@ const config: PartnerLandingConfig = {
   crumb: "Lackierarbeiten",
   heroImage: "hood-wide",
   kicker: "Lackierarbeiten · Partner-Lackierbetrieb",
-  title: "Lackierarbeiten vom Fachbetrieb.",
+  title: "Lackierarbeiten.",
   lead:
-    "Kratzer bis auf die Grundierung, Steinschläge oder ein beschädigtes Bauteil: Wir koordinieren die Reparatur mit einem erfahrenen Lackierbetrieb. Für Horb am Neckar, Dornhan, Loßburg und die Region. Dein Ansprechpartner bleibt White-Gloss.",
+    "Bei Lackschäden kommt es auf Zustand, Schadengröße und betroffenes Bauteil an. Wir sehen uns den Schaden zunächst an und stimmen die erforderlichen Arbeiten mit dir ab. Wenn ein spezialisierter Partnerbetrieb die Arbeiten ausführt, koordinieren wir den vereinbarten Ablauf. Begonnen wird erst nach deiner Freigabe.",
   primaryCta: "Lackschaden anfragen",
   introLabel: "Auto lackieren lassen",
   introTitle: "Erst prüfen. Dann lackieren.",
@@ -158,7 +159,7 @@ const config: PartnerLandingConfig = {
     },
     {
       q: "Gibt es Lackierarbeiten auch in Dornhan, Loßburg und Freudenstadt?",
-      a: `Ja. Unsere Werkstatt ist in ${site.city}. Aus Dornhan sind es rund 20 Kilometer, in Loßburg eröffnet Mitte Januar 2027 unser zweiter Standort. Auf Wunsch holen wir dein Auto in Dornhan, Loßburg, Freudenstadt, Sulz, Nagold und weiteren Orten ab und bringen es zurück. Den Abholpreis bestätigen wir vorher anhand deiner Adresse.`,
+      a: `Ja. Unsere Werkstatt ist in ${site.city}. Aus Dornhan sind es rund 20 Kilometer, in Loßburg eröffnet ${lossburgLocation.opening} unser zweiter Standort. Auf Wunsch holen wir dein Auto in Dornhan, Loßburg, Freudenstadt, Sulz, Nagold und weiteren Orten ab und bringen es zurück. Den Abholpreis bestätigen wir vorher anhand deiner Adresse.`,
     },
   ],
   inquiryTitle: "Lackierarbeiten anfragen",

@@ -5,6 +5,7 @@ import { logoAvifSrcSet } from "@/data/media-src";
 import { CookieSettingsButton } from "@/components/consent-banner";
 import { BOOKING_JUMP, focusBookingHeading } from "@/lib/booking-anchor-focus";
 import { isConsolidatedService } from "@/lib/seo-policy";
+import { lossburgLocation } from "@/data/home-location";
 
 /** Startseite des aktuellen Standorts (Horb oder Loßburg). */
 function useHomePath() {
@@ -238,7 +239,7 @@ export function DarkHeader() {
             <p className="label">Dein Standort</p>
             <Link to="/" onClick={close}>Horb am Neckar</Link>
             <Link to="/freudenstadt-lossburg" onClick={close}>Loßburg / Freudenstadt</Link>
-            <p className="muted small">Loßburg: Neueröffnung Mitte Januar 2027</p>
+            <p className="muted small">Loßburg: Neueröffnung {lossburgLocation.opening}</p>
             <p className="label menu__gap" id="wgt-menu-business">Business · Geschäftskunden</p>
             <nav className="menu__svc" aria-labelledby="wgt-menu-business">
               <Link to="/b2b" onClick={close}>B2B im Überblick</Link>
@@ -268,7 +269,7 @@ export function DarkHeader() {
             <p className="muted">
               {site.street} · {site.postalCode} {site.city}
               <br />
-              Loßburg · Neueröffnung Mitte Januar 2027
+              Loßburg · Neueröffnung {lossburgLocation.opening}
               <br />
               {site.hoursLabel}
             </p>
@@ -318,7 +319,7 @@ export function DarkFooter() {
             <p>
               <span className="label">Standort Loßburg</span>
               <br />
-              Neueröffnung Mitte Januar 2027
+              Neueröffnung {lossburgLocation.opening}
               <br />
               Adresse folgt in Kürze
             </p>
@@ -339,7 +340,7 @@ export function DarkFooter() {
         </div>
         <div className="wrap foot__locs">
           <Link to="/">Horb am Neckar · Werkstatt</Link>
-          <Link to="/freudenstadt-lossburg">Loßburg / Freudenstadt · Neueröffnung Mitte Januar 2027</Link>
+          <Link to="/freudenstadt-lossburg">Loßburg / Freudenstadt · Neueröffnung {lossburgLocation.opening}</Link>
           <Link to={homePath} hash="buchung" hashScrollIntoView={BOOKING_JUMP} className="btn btn--solid btn--sm" onClick={focusBookingHeading}>
             Jetzt Termin anfragen
           </Link>

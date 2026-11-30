@@ -2,7 +2,6 @@ import { Link, useRouter } from "@tanstack/react-router";
 import { Fragment, useCallback, useEffect, useRef, useState, useSyncExternalStore, type MouseEvent, type ReactNode } from "react";
 import {
   cities,
-  cityPickupPriceText,
   packageServiceSlug,
   packages,
   pickupKeramikNote,
@@ -20,7 +19,7 @@ import { LazyRundumInquiry } from "@/components/lazy-rundum-inquiry";
 import { BOOKING_JUMP, focusBookingHeading } from "@/lib/booking-anchor-focus";
 import { keepScrollOnNextNavigation } from "@/lib/anchor-scroll";
 import { lossburgLocation } from "@/data/home-location";
-import { pickupDistanceLabel } from "@/lib/city-copy";
+import { pickupCardDistance, pickupCardLabel, pickupCardPrice } from "@/lib/city-copy";
 import { isConsolidatedService } from "@/lib/seo-policy";
 import { LazyGoogleReviews } from "@/components/lazy-google-reviews";
 import "./dark-hero.css";
@@ -295,11 +294,15 @@ function DarkBooking({
             Was braucht<br /> dein Auto?
           </h2>
           <p className="book__lead">
-            Schon ein Paket im Blick? Dann wähle deinen Wunschtermin.
-            Noch unsicher oder mehrere Wünsche? Lars berät dich persönlich.
+            Du weißt bereits, welches Paket zu deinem Fahrzeug passt? Dann wähle dein gewünschtes Paket
+            und sende uns deinen Terminwunsch.
+          </p>
+          <p className="book__lead">
+            Du bist noch unsicher oder möchtest mehrere Leistungen kombinieren? Kein Problem. Wir schauen
+            uns dein Anliegen persönlich an und beraten dich passend zu deinem Fahrzeug.
           </p>
           <p className="small book__note">
-            Deine Anfrage ist unverbindlich. Deinen Termin bestätigen wir persönlich.
+            Deine Anfrage bleibt unverbindlich. Den endgültigen Termin bestätigen wir dir persönlich.
           </p>
           <details className="book__details">
             <summary>So laufen Angebot und Abholung ab</summary>
@@ -452,7 +455,7 @@ export function DarkHome({
                   {site.city} <small>Werkstatt</small>
                 </Link>
                 <Link to="/freudenstadt-lossburg" aria-current={regional ? "page" : undefined}>
-                  Loßburg / Freudenstadt <small>Neueröffnung Mitte Januar 2027</small>
+                  Loßburg / Freudenstadt <small>Neueröffnung {lossburgLocation.opening}</small>
                 </Link>
               </nav>
             </div>
@@ -694,10 +697,10 @@ export function DarkHome({
               <article className="loc" data-reveal>
                 <figure className="loc__img clip">
                   <img src="/media/atmosphere/paint-1440.webp" alt="Lackoberfläche unter Prüflicht" loading="lazy" />
-                  <span className="pack__tag">Neueröffnung Mitte Januar 2027</span>
+                  <span className="pack__tag">Neueröffnung {lossburgLocation.opening}</span>
                 </figure>
                 <h2 className="h2 h2--md chrome"><Lines text={"Werkstatt in\nLoßburg bei Freudenstadt"} /></h2>
-                <p className="loc__status">Neueröffnung Mitte Januar 2027</p>
+                <p className="loc__status">Neueröffnung {lossburgLocation.opening}</p>
                 <p className="muted">
                   Adresse folgt in Kürze · Kreis Freudenstadt
                   <br />
@@ -727,12 +730,18 @@ export function DarkHome({
           <div className="wrap pickup">
             <div className="pickup__intro">
               <p className="label label--rule" data-reveal>07 / Abholung</p>
-              <h2 className="h2 chrome" id="abholung-h" data-reveal><Words text={"Was kostet die\nAbholung bei dir?"} /></h2>
+              <h2 className="h2 chrome" id="abholung-h" data-reveal><Words text={"Hol- & Bringservice\nfür dein Fahrzeug"} /></h2>
               <p className="muted" data-reveal>
-                {pickupTierSummary()}. {pickupKeramikNote()}. Alle Beträge {site.vatNote}.
+                Keine Zeit, dein Fahrzeug selbst vorbeizubringen? Auf Wunsch holen wir es bei dir ab und
+                bringen es nach der Aufbereitung wieder zurück. Die Kosten richten sich nach deinem Standort.
+                Für Orte, die nicht in der Übersicht aufgeführt sind, prüfen wir die Abholung individuell.
+              </p>
+              <p className="muted small" data-reveal>
+                {pickupTierSummary()}. {pickupKeramikNote()}. Alle Beträge {site.vatNote}
               </p>
               <Link className="tlink" to="/abholservice" data-reveal>Abholorte &amp; Konditionen <span aria-hidden="true">→</span></Link>
             </div>
+            <div className="pickup__list">
             <ul className="cities" aria-label="Abholorte und Preise">
               {cities.map((c) => (
                 <li key={c.slug}>
@@ -740,16 +749,28 @@ export function DarkHome({
                     className={`city${c.km === 0 ? " city--home" : ""}`}
                     to="/abholservice/$city"
                     params={{ city: c.slug }}
+                    aria-label={pickupCardLabel(c)}
                   >
                     <span className="city__name">{c.name}</span>
                     <span className="city__row">
-                      <span>{pickupDistanceLabel(c)}</span>
-                      <span className="city__p">{cityPickupPriceText(c)}</span>
+                      {pickupCardDistance(c) && <span>{pickupCardDistance(c)}</span>}
+                      <span className="city__p">{pickupCardPrice(c)}</span>
                     </span>
                   </Link>
                 </li>
               ))}
             </ul>
+            <div className="pickup__notes">
+              <p className="muted small">
+                <strong>Loßburg · Preis nach Adresse.</strong> Die Abholkosten innerhalb und rund um Loßburg
+                richten sich nach der genauen Adresse. Teile uns deinen Standort mit und wir nennen dir den Preis vorab.
+              </p>
+              <p className="muted small">
+                <strong>Sindelfingen · auf Anfrage.</strong> Für die Abholung in Sindelfingen erstellen wir abhängig
+                von der genauen Adresse ein individuelles Angebot.
+              </p>
+            </div>
+            </div>
           </div>
         </section>
 

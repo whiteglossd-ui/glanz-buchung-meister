@@ -17,6 +17,7 @@ import { serializeJsonLd } from "@/lib/json-ld";
 import { eur, money } from "@/lib/utils";
 import { BOOKING_JUMP } from "@/lib/booking-anchor-focus";
 import { ctaGhost, ctaPrimary, PriceLine } from "@/components/ui";
+import { lossburgLocation } from "@/data/home-location";
 
 const packagePhotos = {
   basis: ["foam-sq", "Reinigungsschaum auf schwarzem Fahrzeuglack"],
@@ -48,9 +49,9 @@ function PreisePage() {
       <PageHero
         shot="keramik"
         alt="Spiegelnde Motorhaube eines Kundenfahrzeugs nach der Aufbereitung"
-        kicker="Pakete & Preise"
-        title="Preise für die Aufbereitung."
-        lead="Vergleiche unsere drei Pakete. Der Preisrechner berücksichtigt Fahrzeugklasse und Zusatzleistungen. Preise gelten in Horb am Neckar und in Loßburg (Neueröffnung Mitte Januar 2027)."
+        kicker="Preisübersicht"
+        title="Pakete & Preise."
+        lead={`Vergleiche unsere drei Aufbereitungspakete. Der Preisrechner berücksichtigt die gewählte Fahrzeugklasse und zusätzliche Leistungen. Die Preise gelten in Horb am Neckar und in Loßburg (Neueröffnung ${lossburgLocation.opening}).`}
         crumbs={[
           { label: "Startseite", to: "/" },
           { label: "Preise & Pakete" },
@@ -115,7 +116,7 @@ function PreisePage() {
                     aria-label={`Termin in Loßburg anfragen für ${p.name}`}
                     className="tlink"
                   >
-                    Oder in Loßburg · ab Mitte Januar 2027 <span aria-hidden="true">→</span>
+                    Oder in Loßburg · ab {lossburgLocation.opening} <span aria-hidden="true">→</span>
                   </Link>
                   <details className="pack__det">
                     <summary className="min-h-11 items-center">
@@ -132,12 +133,12 @@ function PreisePage() {
           })}
         </ol>
         <aside className="my-8 max-w-3xl border-l border-line-strong pl-5">
-          <p className="font-display text-xl">Preise nach Absprache – nach Besichtigung und Abstimmung.</p>
+          <p className="font-display text-xl">Hinweis zu den Preisen</p>
           <p className="mt-2 text-sm leading-relaxed text-muted">
-            Die angegebenen Einstiegspreise gelten für die Kompaktklasse und enthalten
-            die Mehrwertsteuer. Fahrzeugklasse und Zusatzleistungen bestimmen den
-            berechneten Preis. Entsteht durch Verschmutzung oder Lackzustand
-            zusätzlicher Aufwand, stimmen wir diesen vor Beginn mit dir ab.
+            Die angegebenen Einstiegspreise gelten für die Kompaktklasse und enthalten 19&nbsp;%
+            Mehrwertsteuer. Fahrzeugklasse, Fahrzeugzustand und gewählte Zusatzleistungen können
+            den endgültigen Preis beeinflussen. Sollte zusätzlicher Aufwand entstehen, stimmen wir
+            diesen vor Beginn der Arbeiten mit dir ab.
           </p>
         </aside>
         <h2 className="heading-2 mt-20">Fahrzeuggröße</h2>

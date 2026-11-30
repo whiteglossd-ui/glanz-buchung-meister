@@ -25,6 +25,7 @@ import { PartnerCityLinks } from "@/components/partner-city-links";
 import { CityLocalProofSection } from "@/components/city-local-proof";
 import { WebsiteStudioContent } from "@/components/website-studio-content";
 import { studioHero, type PublishedStudioDocument } from "@/lib/studio-public";
+import { lossburgLocation } from "@/data/home-location";
 
 export function CityLanding({ city, serviceSlug, editorial }: { city: City; serviceSlug?: string; editorial?: PublishedStudioDocument | null }) {
   const regional = city.slug === "lossburg" || city.slug === "freudenstadt";
@@ -63,7 +64,7 @@ export function CityLanding({ city, serviceSlug, editorial }: { city: City; serv
         ]}
         kicker="Mit Hol- und Bringservice"
         title={editorial?.content.title.trim() || copy.heading}
-        lead={`${editorial?.content.lead.trim() || city.blurb}${regional ? "" : ` Innenraumreinigung, Lackpflege oder Keramikversiegelung machen wir in unserer Werkstatt in ${site.city}. Hol- und Bringservice: ${pickup}.`}`}
+        lead={`${editorial?.content.lead.trim() || city.blurb}${regional || city.km === 0 ? "" : ` Innenraumreinigung, Lackpflege oder Keramikversiegelung machen wir in unserer Werkstatt in ${site.city}. Hol- und Bringservice: ${pickup}.`}`}
         actions={<>
           <Link to={request.leistung ? "/fahrzeug-zustand" : "/"} hash="buchung" search={request} className={ctaPrimary}>
             Termin anfragen
@@ -101,7 +102,7 @@ export function CityLanding({ city, serviceSlug, editorial }: { city: City; serv
           <p className="mt-4 max-w-xl text-muted">
             {city.slug === "horb-am-neckar"
               ? "Unsere drei Aufbereitungspakete am Standort Horb."
-              : "Dieselben drei Pakete wie in Horb."}{" "}
+              : `White-Gloss Classic, Signature und Ceramic für Fahrzeuge aus ${city.name}.`}{" "}
             Abholung {pickup}. {pickupKeramikNote()}
           </p>
           <ol className="mt-12 divide-y divide-line border-y border-line">
@@ -135,13 +136,14 @@ export function CityLanding({ city, serviceSlug, editorial }: { city: City; serv
       <section className="cv-auto border-t border-line">
         <div className="section mx-auto max-w-7xl px-4 sm:px-6">
           <h2 className="heading-2">
-            {city.km === 0 ? "Direkt am Standort Horb" : `Abholung in ${city.name}: Strecke und Übergabe`}
+            {city.km === 0 ? `Direkte Fahrzeugabgabe in ${site.city}` : `Abholung in ${city.name}: Strecke und Übergabe`}
           </h2>
           <p className="mt-5 max-w-2xl text-muted leading-relaxed">
             {editorial?.content.body.trim() || cityPlanningText(city)}
           </p>
           <p className="mt-4 max-w-2xl text-muted">
-            Unser einziger Werkstattstandort ist {site.street}, {site.postalCode} {site.city}.{" "}
+            Unsere Werkstatt: {site.street}, {site.postalCode} {site.city}. Bis zur Neueröffnung in
+            Loßburg ({lossburgLocation.opening}) bereiten wir alle Fahrzeuge dort auf.{" "}
             {city.slug === "horb-am-neckar"
               ? "Die direkte Fahrzeugabgabe ist nach Terminvereinbarung möglich."
               : `${city.name} ist ein Abholgebiet, keine weitere Niederlassung.`}

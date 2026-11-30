@@ -1,4 +1,5 @@
 import { eur } from "../lib/utils.ts";
+import { lossburgLocation } from "./home-location.ts";
 
 // OpenStreetMap building way 425076932 resolves Arnistal 27, Dettingen,
 // 72160 Horb am Neckar to this exact building (Nominatim, 27.11.2026).
@@ -333,7 +334,7 @@ export const cities: City[] = [
     km: 0,
     minutes: 10,
     blurb:
-      "Horb am Neckar ist unser Standort. Die Werkstatt befindet sich an der Adresse Arnistal 27. Viele Kunden bringen das Fahrzeug selbst vorbei.",
+      "Du suchst eine professionelle Fahrzeugaufbereitung direkt in Horb am Neckar? An unserem Standort kümmern wir uns persönlich um dein Fahrzeug und stimmen den gewünschten Umfang vor Beginn mit dir ab. Von der gründlichen Innenraumreinigung über die Lackkorrektur bis zur Keramikversiegelung kannst du verschiedene Leistungen passend zum Zustand deines Fahrzeugs kombinieren.",
   },
   {
     slug: "sulz-am-neckar",
@@ -407,7 +408,7 @@ export const cities: City[] = [
     km: 30,
     minutes: 35,
     blurb:
-      "Du brauchst dein Auto für den Arbeitsweg oder gibst es bald ins Leasing zurück? Ich hole es in Freudenstadt ab, bereite es in Horb auf und bringe es dir persönlich zurück.",
+      `Du kommst aus Freudenstadt und möchtest dein Fahrzeug professionell aufbereiten lassen? White-Gloss Detailing bietet Innenraumreinigung, Lackkorrektur, Keramikversiegelung und weitere Leistungen rund um die Fahrzeugpflege. Bis zur Neueröffnung in Loßburg (${lossburgLocation.opening}) holen wir dein Fahrzeug in Freudenstadt ab, bereiten es in Horb am Neckar auf und bringen es dir zurück.`,
   },
   {
     slug: "lossburg",
@@ -415,7 +416,7 @@ export const cities: City[] = [
     km: null,
     minutes: null,
     blurb:
-      "Mitte Januar 2027 eröffnet meine zweite Werkstatt in Loßburg. Termine kannst du schon jetzt vorab anfragen. Bis zur Eröffnung hole ich deinen Wagen ab und bereite ihn in Horb am Neckar auf.",
+      `White-Gloss Detailing eröffnet ${lossburgLocation.opening} einen weiteren Standort in Loßburg. Termine kannst du schon jetzt vorab anfragen. Bis zur Eröffnung kannst du dein Fahrzeug weiterhin in unserer Werkstatt in Horb am Neckar aufbereiten lassen und je nach Adresse den Hol- und Bringservice anfragen.`,
   },
   {
     slug: "oberndorf-am-neckar",
@@ -608,6 +609,8 @@ export type ServicePage = {
   metaTitle: string;
   description: string;
   teaser: string;
+  /** Lead paragraph below the H1 of the service page; the shorter teaser stays on overview cards. */
+  intro?: string;
   group: "atelier" | "finish";
   fromPrice?: number;
   image: string;
@@ -645,12 +648,14 @@ export const services: ServicePage[] = [
   {
     slug: "fahrzeugaufbereitung",
     seoNav: "Fahrzeugaufbereitung",
-    title: "Fahrzeugaufbereitung in Horb am Neckar",
+    title: "Professionelle Fahrzeugaufbereitung",
     nav: "Fahrzeugaufbereitung",
     metaTitle: "Autoaufbereitung: Leistungen in Horb | White-Gloss Detailing",
     description:
       "Autoaufbereitung in Horb am Neckar: Handwäsche, Innenraum und Lackpflege. Individuell nach Fahrzeugzustand, kein Standardprogramm.",
     teaser: "Handwäsche, Innenraumreinigung und Lackpflege passend zu deinem Fahrzeug.",
+    intro:
+      "Bei einer guten Fahrzeugaufbereitung geht es nicht nur darum, ein Auto sauber zu machen. Wir kümmern uns gezielt um Innenraum, Lack und Oberflächen und stimmen den Umfang auf den tatsächlichen Zustand deines Fahrzeugs ab.",
     group: "atelier",
     fromPrice: 149,
     image: "/media/hero.webp",
@@ -662,7 +667,7 @@ export const services: ServicePage[] = [
       "Abschließende Kontrolle vor der Fahrzeugübergabe",
     ],
     body: [
-      "Bei der Autoaufbereitung prüfen wir Lack und Innenraum und besprechen deine Wünsche. So legen wir gemeinsam fest, welche Reinigung und Pflege dein Fahrzeug benötigt.",
+      "Ob regelmäßige Pflege, Fahrzeugverkauf, Leasingrückgabe oder umfangreiche Aufbereitung: Gemeinsam wählen wir die Leistungen, die für dein Fahrzeug sinnvoll sind.",
       "Fahrzeugaufbereitung, oft auch Detailing genannt, umfasst bei uns drei Bereiche: außen die Handwäsche mit Felgen, Reifen und Scheiben, innen die Reinigung von Fußräumen, Sitzen und Verkleidungen und am Lack die Politur mit anschließendem Schutz durch Sprühversiegelung, Wachs oder Keramik. Motorraumreinigung, Ozonbehandlung und Lederpflege sind als Zusatzleistungen möglich.",
       "Die Arbeit bleibt in Horb. In den aufgeführten Abholgebieten holen wir das Auto nach Vereinbarung ab und bringen es wieder.",
     ],
@@ -709,12 +714,14 @@ export const services: ServicePage[] = [
   {
     slug: "innenraumreinigung",
     seoNav: "Innenraumreinigung",
-    title: "Innenraumreinigung & Fahrzeuginnenpflege in Horb",
+    title: "Professionelle Innenraumreinigung",
     nav: "Innenraumreinigung",
     metaTitle: "Innenraumreinigung Auto Horb | White-Gloss Detailing",
     description:
       "Innenraumreinigung in Horb: Sitze, Teppiche, Kunststoffe. Gegen Gerüche optional Ozon. Materialgerechte Reinigung und Pflege.",
-    teaser: "Basisreinigung des Innenraums; textile Tiefenreinigung im Paket White-Gloss Signature.",
+    teaser: "Innenraumreinigung im Paket White-Gloss Classic; textile Tiefenreinigung im Paket White-Gloss Signature.",
+    intro:
+      "Ein gepflegter Innenraum macht bei jeder Fahrt einen Unterschied. Wir reinigen Sitze, Teppiche, Kunststoffflächen und schwer erreichbare Bereiche gründlich und materialgerecht. Je nach Fahrzeugzustand können zusätzliche Arbeiten individuell ergänzt werden.",
     group: "atelier",
     fromPrice: 149,
     image: "/media/leder.webp",
@@ -773,12 +780,14 @@ export const services: ServicePage[] = [
   {
     slug: "lackkorrektur",
     seoNav: "Lackkorrektur",
-    title: "Lackkorrektur & Politur in Horb am Neckar",
+    title: "Lackkorrektur für sichtbar mehr Glanz",
     nav: "Lackkorrektur",
     metaTitle: "Lackkorrektur & Auto polieren in Horb | White-Gloss Detailing",
     description:
       "Lackaufbereitung in Horb: Auto polieren lassen mit Lackdickenmessung, materialschonender Politur und klarer Beratung zu Waschkratzern.",
     teaser: "Lackpolitur zur Reduzierung feiner Kratzer und für gleichmäßigen Glanz.",
+    intro:
+      "Waschanlagen, ungeeignete Wäsche und der Alltag hinterlassen mit der Zeit sichtbare Spuren im Lack. Mit einer professionellen Lackkorrektur bearbeiten wir geeignete Lackdefekte gezielt und verbessern Glanz und Gesamtbild. Vor Beginn beurteilen wir den Lackzustand und stimmen den sinnvollen Umfang mit dir ab.",
     group: "atelier",
     fromPrice: 349,
     image: "/media/lack.webp",
@@ -834,12 +843,14 @@ export const services: ServicePage[] = [
   {
     slug: "keramikversiegelung",
     seoNav: "Keramikversiegelung",
-    title: "Keramikversiegelung & Langzeitschutz in Horb",
+    title: "Keramikversiegelung für langanhaltenden Lackschutz",
     nav: "Keramikversiegelung",
     metaTitle: "Keramikversiegelung Auto Horb | White-Gloss Detailing",
     description:
       "Keramikversiegelung in Horb am Neckar ab 899 €: inkl. MwSt. für die Kompaktklasse, mit Lackkorrektur und Pflegeberatung.",
     teaser: "Lackkorrektur und anschließende Keramikversiegelung.",
+    intro:
+      "Eine Keramikversiegelung bildet eine widerstandsfähige Schutzschicht auf dem vorbereiteten Fahrzeuglack. Sie unterstützt den Lackschutz und sorgt für eine glatte, glänzende Oberfläche. Vor der Versiegelung wird der Lack sorgfältig vorbereitet. Je nach Zustand kann eine Lackkorrektur sinnvoll oder notwendig sein.",
     group: "atelier",
     fromPrice: 899,
     image: "/media/keramik.webp",
@@ -913,12 +924,14 @@ export const services: ServicePage[] = [
   {
     slug: "lederpflege",
     seoNav: "Lederpflege",
-    title: "Lederpflege & Lederreinigung im Auto in Horb",
+    title: "Lederpflege",
     nav: "Lederpflege",
     metaTitle: "Auto-Lederpflege Horb am Neckar | White-Gloss Detailing",
     description:
       "Lederreinigung und Lederpflege fürs Auto in Horb: Verschmutzungen lösen, Glanzstellen reduzieren, Flächen schützen.",
     teaser: "Gründliche Reinigung und materialgerechte Pflege für Autoleder.",
+    intro:
+      "Wir reinigen Autoleder materialgerecht und tragen eine passende Pflege auf. Der genaue Umfang richtet sich nach Material und Zustand.",
     group: "atelier",
     fromPrice: 149,
     image: "/media/leder.webp",
@@ -1005,12 +1018,14 @@ export const services: ServicePage[] = [
   {
     slug: "lederreparatur",
     seoNav: "Lederreparatur",
-    title: "Lederreparatur im Auto",
+    title: "Lederreparatur",
     nav: "Lederreparatur",
     metaTitle: "Lederreparatur Horb: Brandloch & Riss | White-Gloss Detailing",
     description:
       "Lederreparatur in Horb am Neckar: Brandlöcher, Risse, kleine Löcher. Nach Materialprüfung, mit individueller Einschätzung und Angebot.",
     teaser: "Reparatur von Brandlöchern und Rissen nach Materialprüfung.",
+    intro:
+      "Abnutzung, kleinere Beschädigungen oder Gebrauchsspuren können das Erscheinungsbild des Innenraums beeinträchtigen. Wir prüfen zunächst das Material und beurteilen, welche Aufbereitung oder Reparatur sinnvoll möglich ist. Anschließend erhältst du eine individuelle Einschätzung.",
     group: "finish",
     fromPrice: 139,
     image: "/media/leder.webp",
@@ -1060,6 +1075,8 @@ export const services: ServicePage[] = [
     description:
       "Ozonbehandlung gegen Nikotin, Tier- und Feuchtigkeitsgeruch in Horb am Neckar ab 99 €. Erst Ursache, dann Ozon – kein Duftspray.",
     teaser: "Geruchsursache behandeln und bei Bedarf mit Ozon nacharbeiten.",
+    intro:
+      "Hartnäckige Gerüche können sich tief im Fahrzeuginnenraum festsetzen. Je nach Ursache und Zustand des Innenraums kann eine Ozonbehandlung als ergänzende Maßnahme eingesetzt werden.",
     group: "finish",
     fromPrice: 99,
     image: "/media/atelier.webp",
@@ -1073,6 +1090,13 @@ export const services: ServicePage[] = [
     body: [
       "Ozon baut geruchsbildende Moleküle ab. Die Behandlung setzt einen sauberen, trockenen Innenraum voraus. Bleibt die Ursache bestehen, kann der Geruch zurückkehren.",
       "Bei starkem Nikotin- oder Schimmelgeruch können eine Innenraumreinigung und mehrere Ozonbehandlungen nötig sein. Den voraussichtlichen Aufwand besprechen wir vor Beginn mit dir.",
+      "Vor der Behandlung sehen wir uns den Zustand des Fahrzeugs an und besprechen mit dir, welche Maßnahmen sinnvoll sind.",
+    ],
+    suitedFor: [
+      "hartnäckige Gerüche im Innenraum",
+      "Nikotingeruch",
+      "Tiergerüche",
+      "andere schwer zu beseitigende Geruchsbelastungen",
     ],
   },
   {

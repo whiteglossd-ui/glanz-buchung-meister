@@ -4,6 +4,7 @@ import { PartnerLanding, type PartnerLandingConfig } from "@/components/partner-
 import { atmosphere } from "@/data/partner-photos";
 import { site } from "@/data/site";
 import { pageHead } from "@/lib/seo";
+import { lossburgLocation } from "@/data/home-location";
 
 /** Option images are illustrative atmosphere (caption "Symbolbilder"); swap in released partner photos via `photo`. */
 const config: PartnerLandingConfig = {
@@ -16,9 +17,9 @@ const config: PartnerLandingConfig = {
   crumb: "Autofolierung",
   heroImage: "profile-wide",
   kicker: "Autofolierung · Car Wrapping",
-  title: "Autofolierung und Farbwechsel.",
+  title: "Autofolierung.",
   lead:
-    "Neue Farbe ohne Neulackierung: Dein Auto wird ganz oder in Teilen foliert, vom Alltagsauto bis zur Luxuskarosserie. Für Horb am Neckar, Dornhan, Loßburg und die Region. Die Folierung übernimmt ein erfahrener Partner-Folierer, dein Ansprechpartner bleibt White-Gloss.",
+    "Ob optische Veränderung oder individuelle Akzente: Wir besprechen zunächst, welches Ergebnis du dir für dein Fahrzeug vorstellst. Nach Abstimmung der gewünschten Ausführung erhältst du ein individuelles Angebot. Arbeiten über spezialisierte Partnerbetriebe koordinieren wir für dich.",
   primaryCta: "Folierung anfragen",
   introLabel: "Auto folieren lassen",
   introTitle: "Neue Farbe. Originallack bleibt.",
@@ -267,7 +268,7 @@ const config: PartnerLandingConfig = {
     },
     {
       q: "Gibt es die Folierung auch in Dornhan, Loßburg und Freudenstadt?",
-      a: `Ja. Unsere Werkstatt ist in ${site.city}. Aus Dornhan sind es rund 20 Kilometer, in Loßburg eröffnet Mitte Januar 2027 unser zweiter Standort. Auf Wunsch holen wir dein Auto in Dornhan, Loßburg, Freudenstadt, Sulz, Nagold und weiteren Orten ab und bringen es zurück. Den Abholpreis bestätigen wir vorher anhand deiner Adresse.`,
+      a: `Ja. Unsere Werkstatt ist in ${site.city}. Aus Dornhan sind es rund 20 Kilometer, in Loßburg eröffnet ${lossburgLocation.opening} unser zweiter Standort. Auf Wunsch holen wir dein Auto in Dornhan, Loßburg, Freudenstadt, Sulz, Nagold und weiteren Orten ab und bringen es zurück. Den Abholpreis bestätigen wir vorher anhand deiner Adresse.`,
     },
   ],
   inquiryTitle: "Autofolierung anfragen",

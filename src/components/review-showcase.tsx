@@ -122,8 +122,9 @@ export function ReviewShowcase({ data }: { data?: GoogleReviewsData | null }) {
         </>
       )}
       <p className="wg-reviews__caption">
-        {featured ? "Auswahl aus den zuletzt aktualisierten schriftlichen Rezensionen." : "Die Kartentitel beschreiben verlinkte Rezensionen. Sterne und Texte siehst du direkt bei Google Maps."}
-        {" "}Wir prüfen nicht eigenständig, ob jede bewertende Person einen Auftrag bei uns hatte.
+        {featured
+          ? "Auswahl aus den zuletzt aktualisierten schriftlichen Rezensionen. Wir können nicht unabhängig überprüfen, ob jede bewertende Person tatsächlich einen Auftrag bei White-Gloss Detailing hatte."
+          : "Die Kartentitel beschreiben verlinkte Google-Rezensionen. Die vollständigen Originaltexte, Sternebewertungen und die aktuelle Gesamtbewertung findest du direkt bei Google Maps. Wir können nicht unabhängig überprüfen, ob jede bewertende Person tatsächlich einen Auftrag bei White-Gloss Detailing hatte."}
       </p>
       <ReviewSource href={googleProfile.url} label="Alle Bewertungen auf Google ansehen" />
     </div>

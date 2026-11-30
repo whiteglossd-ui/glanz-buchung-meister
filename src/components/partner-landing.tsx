@@ -10,6 +10,7 @@ import { absUrl } from "@/lib/seo";
 import "@/components/dark/home-partner.css";
 import "@/styles/partner-services.css";
 import "@/styles/partner-landing.css";
+import { lossburgLocation } from "@/data/home-location";
 
 /**
  * Premium landing page for the partner services (Folierung, Lackierarbeiten,
@@ -408,7 +409,7 @@ export function PartnerLanding({ config }: { config: PartnerLandingConfig }) {
           <div>
             <p className="muted pl-split__text">
               Unsere Werkstatt ist in {site.city}.
-              {lossburg ? " Ab Mitte Januar 2027 sind wir zusätzlich in Loßburg (Neueröffnung)." : ""} Auf Wunsch holen wir
+              {lossburg ? ` Ab ${lossburgLocation.opening} sind wir zusätzlich in Loßburg (Neueröffnung).` : ""} Auf Wunsch holen wir
               dein Auto ab, auch aus diesen Orten:
             </p>
             <ul className="pl-towns">
