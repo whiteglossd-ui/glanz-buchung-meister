@@ -5,6 +5,7 @@ import { packages, pickupKeramikNote, services, site, type City } from "@/data/s
 import { cityPlanningText } from "@/lib/city-logistics";
 import { PartnerCityLinks } from "@/components/partner-city-links";
 import { isConsolidatedService, serviceAreaLink } from "@/lib/seo-policy";
+import { cityPath } from "@/lib/local-paths";
 import type { CityLocalProof } from "@/data/local-proof";
 import { eur } from "@/lib/utils";
 import { lossburgLocation } from "@/data/home-location";
@@ -34,8 +35,7 @@ export function CityRegionalService({
               {body || cityPlanningText(city)}
             </p>
             <Link
-              to="/abholservice/$city"
-              params={{ city: inLossburg ? "freudenstadt" : "lossburg" }}
+              to={cityPath({ slug: inLossburg ? "freudenstadt" : "lossburg" }) as never}
               className="atelier-text-link mt-6"
             >
               {inLossburg ? "Abholung in Freudenstadt" : `Zur Werkstatt Loßburg · Neueröffnung ${lossburgLocation.opening}`}

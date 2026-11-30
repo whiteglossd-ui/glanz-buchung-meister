@@ -1,3 +1,4 @@
+import { servicePath } from "@/lib/service-seo";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { packageServiceSlug, packages, site, vehicleClasses } from "@/data/site";
@@ -77,8 +78,7 @@ export function PackageShowcase() {
                       {site.vatNote} · {pack.duration}
                     </p>
                     <Link
-                      to="/leistungen/$slug"
-                      params={{ slug: packageServiceSlug[pack.id] }}
+                      to={servicePath(packageServiceSlug[pack.id]) as never}
                       className="atelier-text-link"
                       aria-label={`Paket ${pack.name} ansehen`}
                     >

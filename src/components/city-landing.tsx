@@ -1,9 +1,10 @@
-import { serializeJsonLd } from "@/lib/json-ld";
 import { Link } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { PageHero } from "@/components/page-hero";
 import { ctaGhost, ctaPrimary } from "@/components/ui";
-import { cityJsonLd, whatsappForCity } from "@/lib/city-seo";
+import { whatsappForCity } from "@/lib/city-seo";
+import { cityPageSeoCopy } from "@/lib/city-page-seo";
+import { cityParagraphs } from "@/data/city-body";
 import {
   packages,
   packageServiceSlug,
@@ -16,7 +17,7 @@ import {
 import { money } from "@/lib/utils";
 import { IconMessage } from "@/components/icons";
 import { isConsolidatedService, serviceAreaLink } from "@/lib/seo-policy";
-import { cityJourneyText, citySeoCopy } from "@/lib/city-copy";
+import { cityJourneyText } from "@/lib/city-copy";
 import { cityPlanningText, cityLogisticsFaq } from "@/lib/city-logistics";
 import { serviceBookingSelection } from "@/lib/booking-selection";
 import { localProofFor } from "@/lib/local-proof";
@@ -29,10 +30,10 @@ import { lossburgLocation } from "@/data/home-location";
 
 export function CityLanding({ city, serviceSlug, editorial }: { city: City; serviceSlug?: string; editorial?: PublishedStudioDocument | null }) {
   const regional = city.slug === "lossburg" || city.slug === "freudenstadt";
-  const jsonLd = cityJsonLd(city);
   const wa = whatsappForCity(city.name);
   const pickup = cityPickupPriceText(city);
-  const copy = citySeoCopy(city);
+  const pageCopy = cityPageSeoCopy(city);
+  const bodyParagraphs = cityParagraphs(city);
   const logisticsFaq = cityLogisticsFaq(city);
   const request = serviceBookingSelection(serviceSlug || "fahrzeugaufbereitung", city.slug);
   const selectedService = services.find((s) => s.slug === serviceSlug && !s.pendingApproval);
@@ -48,11 +49,6 @@ export function CityLanding({ city, serviceSlug, editorial }: { city: City; serv
 
   return (
     <main id="main-content" className="pb-28 lg:pb-0" tabIndex={-1}>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
-      />
-
       <PageHero
         shot="hero"
         alt={hero?.alt ?? `Werkstattfahrzeug von White-Gloss Detailing – Fahrzeugaufbereitung für Kunden aus ${city.name}`}
@@ -63,7 +59,7 @@ export function CityLanding({ city, serviceSlug, editorial }: { city: City; serv
           { label: city.name },
         ]}
         kicker="Mit Hol- und Bringservice"
-        title={editorial?.content.title.trim() || copy.heading}
+        title={editorial?.content.title.trim() || pageCopy.heading}
         lead={`${editorial?.content.lead.trim() || city.blurb}${regional || city.km === 0 ? "" : ` Innenraumreinigung, Lackpflege oder Keramikversiegelung machen wir in unserer Werkstatt in ${site.city}. Hol- und Bringservice: ${pickup}.`}`}
         actions={<>
           <Link to={request.leistung ? "/fahrzeug-zustand" : "/"} hash="buchung" search={request} className={ctaPrimary}>
@@ -94,6 +90,36 @@ export function CityLanding({ city, serviceSlug, editorial }: { city: City; serv
       )}
 
       {proof ? <CityLocalProofSection city={city} proof={proof} /> : null}
+
+      <section className="cv-auto border-t border-line" aria-labelledby="ort-text-heading">
+        <div className="section mx-auto max-w-7xl px-4 sm:px-6">
+          <h2 id="ort-text-heading" className="heading-2">
+            {regional
+              ? `Fahrzeugaufbereitung in ${city.name} – so funktioniert es bis zur Neueröffnung`
+              : `Fahrzeugaufbereitung für ${city.name} mit Abholung`}
+          </h2>
+          <div className="mt-5 max-w-3xl space-y-4 text-muted leading-relaxed">
+            {bodyParagraphs.map((p, i) => (
+              <p key={i}>{p}</p>
+            ))}
+          </div>
+          {regional ? (
+            <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+              <Link
+                to="/"
+                hash="buchung"
+                search={serviceBookingSelection("fahrzeugaufbereitung", city.slug)}
+                className={ctaPrimary}
+              >
+                Early Interest: Termin ab Januar 2027 vormerken
+              </Link>
+              <Link to="/freudenstadt-lossburg" className={ctaGhost}>
+                Alle Infos zur Neueröffnung
+              </Link>
+            </div>
+          ) : null}
+        </div>
+      </section>
 
       {regional ? <CityRegionalService city={city} body={editorial?.content.body.trim()} faqs={proof?.faqs} /> : <>
       <section className="cv-auto border-t border-line bg-surface">

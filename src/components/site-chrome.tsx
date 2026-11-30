@@ -1,7 +1,7 @@
 import { Link, Outlet, useRouterState } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState, type MouseEvent, type RefObject } from "react";
 import { createPortal } from "react-dom";
-import { nav, footerExplore, openingHours, site } from "@/data/site";
+import { nav, footerExplore, footerServices, openingHours, site } from "@/data/site";
 import { ConsentBanner, CookieSettingsButton } from "./consent-banner";
 import { IconArrowRight, IconMessage } from "./icons";
 import { BrandMark, Shot, type ShotName } from "./media";
@@ -460,7 +460,7 @@ export function SiteFooter() {
             </a>
           </div>
           <nav className="footer-locations" aria-label="Standorte und Anfrage">
-            <Link to="/">Horb am Neckar · aktuelle Werkstatt</Link>
+            <Link to="/standort-horb-am-neckar">Horb am Neckar \u00b7 Standort &amp; Anfahrt</Link>
             <Link to="/freudenstadt-lossburg">Loßburg / Freudenstadt · in Vorbereitung</Link>
             <Link to={homePath} hash="buchung" onClick={focusBookingHeading}>Jetzt Termin anfragen</Link>
           </nav>
@@ -469,61 +469,26 @@ export function SiteFooter() {
         <nav aria-label="Leistungen" className="ga-leistungen">
           <p className="kicker">Leistungen</p>
           <ul className="mt-3 space-y-2 text-sm text-muted">
+            {footerServices.map((item) => (
+              <li key={item.to}>
+                <Link to={item.to} className="link-draw inline-flex min-h-11 items-center hover:text-fg">
+                  {item.label}
+                </Link>
+              </li>
+            ))}
             <li>
-              <Link
-                to="/leistungen/$slug"
-                params={{ slug: "keramikversiegelung" }}
-                className="link-draw inline-flex min-h-11 items-center hover:text-fg"
-              >
-                Keramikversiegelung
-              </Link>
-            </li>
-            <li>
-              <Link
-                to="/leistungen/$slug"
-                params={{ slug: "lackkorrektur" }}
-                className="link-draw inline-flex min-h-11 items-center hover:text-fg"
-              >
-                Lackkorrektur
-              </Link>
-            </li>
-            <li>
-              <Link
-                to="/leistungen/$slug"
-                params={{ slug: "innenraumreinigung" }}
-                className="link-draw inline-flex min-h-11 items-center hover:text-fg"
-              >
-                Innenraumreinigung
-              </Link>
-            </li>
-            <li>
-              <Link
-                to="/leistungen/$slug"
-                params={{ slug: "lederreparatur" }}
-                className="link-draw inline-flex min-h-11 items-center hover:text-fg"
-              >
-                Lederreparatur
-              </Link>
-            </li>
-            <li>
-              <Link
-                to="/preise"
-                className="link-draw inline-flex min-h-11 items-center hover:text-fg"
-              >
+              <Link to="/preise" className="link-draw inline-flex min-h-11 items-center hover:text-fg">
                 Preise
               </Link>
             </li>
             <li>
-              <Link
-                to="/luxusfahrzeuge"
-                className="link-draw inline-flex min-h-11 items-center hover:text-fg"
-              >
+              <Link to="/luxusfahrzeuge" className="link-draw inline-flex min-h-11 items-center hover:text-fg">
                 Luxusfahrzeuge
               </Link>
             </li>
             <li>
               <Link to="/b2b" className="link-draw inline-flex min-h-11 items-center hover:text-fg">
-                Geschäftskunden
+                Gesch\u00e4ftskunden
               </Link>
             </li>
           </ul>
@@ -535,7 +500,7 @@ export function SiteFooter() {
               <li key={item.label}>
                 <Link
                   to={item.to}
-                  params={"params" in item ? item.params : undefined}
+                  params={"params" in item ? (item.params as never) : undefined}
                   className="link-draw inline-flex min-h-11 items-center hover:text-fg"
                 >
                   {item.label}

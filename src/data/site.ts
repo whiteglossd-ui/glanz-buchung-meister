@@ -1261,11 +1261,28 @@ export const sheetSecondary = [
 export const footerExplore = [
   { to: "/abholservice", label: "Hol- und Bringservice" },
   { to: "/freudenstadt-lossburg", label: "Fahrzeugaufbereitung Loßburg" },
-  { to: "/abholservice/$city", params: { city: "freudenstadt" }, label: "Abholservice Freudenstadt" },
+  { to: "/fahrzeugaufbereitung-freudenstadt", label: "Fahrzeugaufbereitung Freudenstadt" },
+  { to: "/standort-horb-am-neckar", label: "Standort Horb am Neckar" },
   { to: "/ratgeber", label: "Ratgeber" },
   { to: "/galerie", label: "Ergebnisse" },
   { to: "/kontakt", label: "Kontakt" },
   { to: "/faq", label: "Häufige Fragen" },
+] as const;
+
+/** Kanonische Leistungsseiten (Top-Level-URLs) fuer Footer und Hauptnavigation. */
+export const footerServices = [
+  { to: "/fahrzeugaufbereitung-horb-am-neckar", label: "Fahrzeugaufbereitung Horb" },
+  { to: "/keramikversiegelung", label: "Keramikversiegelung" },
+  { to: "/lackpolitur-lackkorrektur", label: "Lackpolitur & Lackkorrektur" },
+  { to: "/innenraumreinigung", label: "Innenraumreinigung" },
+  { to: "/polsterreinigung", label: "Polsterreinigung" },
+  { to: "/leasingrueckgabe-aufbereitung", label: "Leasingrueckgabe" },
+  { to: "/lederpflege", label: "Lederpflege" },
+  { to: "/ozon-behandlung", label: "Ozon-Behandlung" },
+  { to: "/scheinwerferaufbereitung", label: "Scheinwerferaufbereitung" },
+  { to: "/smart-repair", label: "Smart Repair" },
+  { to: "/dellen-druecken", label: "Dellen druecken" },
+  { to: "/autofolierung", label: "Autofolierung" },
 ] as const;
 
 export const bookingStatuses = [
