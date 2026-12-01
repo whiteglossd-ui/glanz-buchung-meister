@@ -310,6 +310,13 @@ const APPROVED_ONPAGE_FAHRZEUGAUFBEREITUNG_BLOBS = Object.freeze({
   "src/components/dark/dark-home.tsx": "2d1a86938fc7f82a52ea4a74d1e756c27321a624",
 });
 
+// December 1 owner request (Lars approved via decision card in the SEO thread):
+// shorter Loßburg title (57 chars) and description (150 chars) so Google no longer
+// truncates them. "Neueröffnung Mitte Januar 2027" stays in the description.
+const APPROVED_LOSSBURG_SNIPPET_BLOBS = Object.freeze({
+  "src/data/home-location.ts": "3e91f41b764a2fce257ef87e5a3f1cd0fc08a374",
+});
+
 function sourceBlobId(source) {
   const bytes = Buffer.from(source.replace(/\r\n/g, "\n"), "utf8");
   return createHash("sha1").update(`blob ${bytes.length}\0`).update(bytes).digest("hex");
@@ -620,7 +627,7 @@ export function inspectDesignContent({
       throw new Error(`Invalid approved protected Rundum source: ${name}`);
   }
   const homeBlobs = approvedHomeBlobs ?? (commit === DESIGN_BASE
-    ? { ...APPROVED_HOME_BLOBS, ...APPROVED_SITE_AUDIT_BLOBS, ...APPROVED_SUBPAGE_BLOBS, ...APPROVED_PARTNER_SERVICES_BLOBS, ...APPROVED_LOSSBURG_BLOBS, ...APPROVED_HEADING_SPACE_BLOBS, ...APPROVED_GESAMTPRUEFUNG_BLOBS, ...APPROVED_LUXURY_PHOTOS_BLOBS, ...APPROVED_ONPAGE_FAHRZEUGAUFBEREITUNG_BLOBS }
+    ? { ...APPROVED_HOME_BLOBS, ...APPROVED_SITE_AUDIT_BLOBS, ...APPROVED_SUBPAGE_BLOBS, ...APPROVED_PARTNER_SERVICES_BLOBS, ...APPROVED_LOSSBURG_BLOBS, ...APPROVED_HEADING_SPACE_BLOBS, ...APPROVED_GESAMTPRUEFUNG_BLOBS, ...APPROVED_LUXURY_PHOTOS_BLOBS, ...APPROVED_ONPAGE_FAHRZEUGAUFBEREITUNG_BLOBS, ...APPROVED_LOSSBURG_SNIPPET_BLOBS }
     : {});
   const failures = [];
   for (const [name, blobId] of Object.entries(homeBlobs)) {
