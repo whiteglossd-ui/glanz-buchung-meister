@@ -302,8 +302,20 @@ test("both home variants render one conversion flow and an accessible location c
     const locations = business["@graph"].filter((item) => item["@type"] === "AutomotiveBusiness");
     assert.equal(locations.length, 1, "Only Horb is open");
     assert.equal(locations[0].address.addressLocality, "Horb am Neckar");
-    const planned = business["@graph"].find((item) => item["@type"] === "WebPage");
-    assert.match(planned.description, /Neueröffnung Mitte Januar 2027/);
-    assert.equal(planned.publisher["@id"], locations[0]["@id"]);
+    const pages = business["@graph"].filter((item) => item["@type"] === "WebPage");
+    assert.equal(pages.length, 1, `${location}: one WebPage for the rendered location`);
+    const [page] = pages;
+    const canonical = `${siteData.site.origin}${home}`;
+    assert.equal(page["@id"], `${canonical}#webpage`);
+    assert.equal(page.url, canonical);
+    if (location === "lossburg") {
+      assert.match(page.name, /Loßburg/);
+      assert.match(page.description, /Neueröffnung Mitte Januar 2027/);
+    } else {
+      assert.match(page.name, /Horb am Neckar/);
+      assert.match(page.description, /Fahrzeugaufbereitung in Horb am Neckar/);
+      assert.doesNotMatch(page.description, /Neueröffnung|Loßburg/);
+    }
+    assert.equal(page.publisher["@id"], locations[0]["@id"]);
   }
 });

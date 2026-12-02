@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { HomePage } from "@/components/home-page";
-import { horbHomeMetadata, pageHead } from "@/lib/seo";
+import { cities, site } from "@/data/site";
+import { pageHead } from "@/lib/seo";
 import { parseBookingSelection } from "@/lib/booking-selection";
 import { scrollFilmPreloads } from "@/data/scroll-film";
 import { loadPublicStudioDocument } from "@/lib/studio-public.functions";
@@ -19,8 +20,11 @@ export const Route = createFileRoute("/")({
   head: ({ loaderData }) => {
     const hero = studioHero(loaderData?.document);
     const head = pageHead({
-      ...studioMetadata(loaderData?.document, horbHomeMetadata),
-      path: horbHomeMetadata.path,
+      ...studioMetadata(loaderData?.document, {
+        title: `Fahrzeugaufbereitung in ${site.city} | ${site.legalName}`,
+        description: `Fahrzeugaufbereitung in Horb am Neckar: Innenraumreinigung, Lackkorrektur und Keramikversiegelung. Hol- und Bringservice für ${cities.length} Abholorte.`,
+      }),
+      path: "/",
       ...(hero ? { preloadImage: hero.src, image: hero.src } : {}),
     });
     return { ...head, links: [...head.links, ...(hero ? [] : scrollFilmPreloads)] };

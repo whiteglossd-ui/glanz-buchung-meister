@@ -139,7 +139,7 @@ export function pageHead(opts: {
   };
 }
 
-export const horbHomeMetadata = {
+const horbHomeMetadata = {
   path: "/",
   title: `Fahrzeugaufbereitung in ${site.city} | ${site.legalName}`,
   description: `Fahrzeugaufbereitung in Horb am Neckar: Innenraumreinigung, Lackkorrektur und Keramikversiegelung. Hol- und Bringservice für ${cities.length} Abholorte.`,
