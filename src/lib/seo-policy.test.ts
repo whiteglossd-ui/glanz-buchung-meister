@@ -137,9 +137,10 @@ test("sitemap, robots and links agree and cannot override noindex", () => {
   const pickupHubs = [...filtered.matchAll(/<loc>https:\/\/white-gloss\.de\/abholservice\/([^<]+)<\/loc>/g)]
     .map((match) => match[1]);
   assert.deepEqual(pickupHubs.sort(), cities.map((city) => city.slug).sort());
+  assert.ok(filtered.includes("/leistungen/scheinwerferaufbereitung</loc>"));
   assert.doesNotMatch(
     filtered,
-    /scheinwerferaufbereitung|\/impressum|\/datenschutz|\/agb|\/widerruf|\/barrierefreiheit|\/datenloeschung/,
+    /scheinwerferaufbereitung\/|\/impressum|\/datenschutz|\/agb|\/widerruf|\/barrierefreiheit|\/datenloeschung/,
   );
   for (const [, loc] of filtered.matchAll(/<loc>([^<]+)<\/loc>/g))
     assert.equal(publicSeo(new URL(loc).pathname).status, "index");

@@ -310,6 +310,28 @@ const APPROVED_ONPAGE_FAHRZEUGAUFBEREITUNG_BLOBS = Object.freeze({
   "src/components/dark/dark-home.tsx": "2d1a86938fc7f82a52ea4a74d1e756c27321a624",
 });
 
+// December 2 owner request: targeted partner inquiries, location roles and crawl policy.
+// Pin only the changed, previously guarded sources from PR #54; all checks still run.
+const LOCAL_INQUIRY_CONTENT_BLOBS = Object.freeze({
+  "public/robots.txt": "92c32fbd686c58d58eefff8110eedc4a8a6309fb",
+  "src/components/city-regional-service.tsx": "9c3c4dd3cf29efe78f0e92ddd760bf7ebd57e41d",
+  "src/components/configurator.tsx": "6ba039b72e68dfdf182476da7050a13950da085d",
+  "src/components/dark/dark-chrome.tsx": "6686a93f9d685af93f28b49d875f39cfebbf87e7",
+  "src/components/dark/dark-home.tsx": "9b3e2116edeef3b4d975542958d16beb22ad75ab",
+  "src/components/lazy-rundum-inquiry.tsx": "d726dcdba25dd2b84a9b64e86318e36f70327b5f",
+  "src/components/photo-inquiry.tsx": "eaa12762d26a7038d462c3875c26a1b75aedae8f",
+  "src/components/regional-home-details.tsx": "724a63f9edeb46235ca2586847c57873521fb57b",
+  "src/components/rundum-service-form.tsx": "b3a22df62a596c669cb5e1b2cd51a15484e899dc",
+  "src/data/editorial-guides.json": "76edc310c0ae670ab3b1c9d4da691811ade01397",
+  "src/data/home-location.ts": "24936843c79cde4ae85122bf8286cbef12b342bd",
+  "src/data/site.ts": "695ceabb0994635b8e7c9cd94d3c5e8d363c6386",
+  "src/lib/city-copy.ts": "cd773a91d82eb15579690ff9614f3b50fe59bd3e",
+  "src/lib/seo-intents.ts": "1b48ea7de2a255a55d87c50b2af4dabae262781e",
+  "src/lib/seo-policy.ts": "96db7019964705a7614532afc31453da3a3e5e3c",
+  "src/lib/seo.ts": "96ba33f5f641f9a0f0f8c74fccbb31628a9e42e2",
+  "src/routes/leistungen.$slug.index.tsx": "854a2aeee4e0e317f046234201f5860ec40320ef",
+});
+
 function sourceBlobId(source) {
   const bytes = Buffer.from(source.replace(/\r\n/g, "\n"), "utf8");
   return createHash("sha1").update(`blob ${bytes.length}\0`).update(bytes).digest("hex");
@@ -620,7 +642,7 @@ export function inspectDesignContent({
       throw new Error(`Invalid approved protected Rundum source: ${name}`);
   }
   const homeBlobs = approvedHomeBlobs ?? (commit === DESIGN_BASE
-    ? { ...APPROVED_HOME_BLOBS, ...APPROVED_SITE_AUDIT_BLOBS, ...APPROVED_SUBPAGE_BLOBS, ...APPROVED_PARTNER_SERVICES_BLOBS, ...APPROVED_LOSSBURG_BLOBS, ...APPROVED_HEADING_SPACE_BLOBS, ...APPROVED_GESAMTPRUEFUNG_BLOBS, ...APPROVED_LUXURY_PHOTOS_BLOBS, ...APPROVED_ONPAGE_FAHRZEUGAUFBEREITUNG_BLOBS }
+    ? { ...APPROVED_HOME_BLOBS, ...APPROVED_SITE_AUDIT_BLOBS, ...APPROVED_SUBPAGE_BLOBS, ...APPROVED_PARTNER_SERVICES_BLOBS, ...APPROVED_LOSSBURG_BLOBS, ...APPROVED_HEADING_SPACE_BLOBS, ...APPROVED_GESAMTPRUEFUNG_BLOBS, ...APPROVED_LUXURY_PHOTOS_BLOBS, ...APPROVED_ONPAGE_FAHRZEUGAUFBEREITUNG_BLOBS, ...LOCAL_INQUIRY_CONTENT_BLOBS }
     : {});
   const failures = [];
   for (const [name, blobId] of Object.entries(homeBlobs)) {

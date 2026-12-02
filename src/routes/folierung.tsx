@@ -13,13 +13,13 @@ const config: PartnerLandingConfig = {
   serviceName: "Autofolierung und Farbwechsel",
   alternateNames: ["Car Wrapping", "Fahrzeugfolierung", "Auto folieren"],
   description:
-    "Autofolierung und Car Wrapping in Horb am Neckar, Dornhan und Loßburg: Farbwechsel, Voll- und Teilfolierung bis zur Luxuskarosserie mit erfahrenem Partner-Folierer.",
+    "Autofolierung über White-Gloss in Horb anfragen. Vom Dach bis zum kompletten Farbwechsel koordinieren wir die Folierung mit dem Partnerbetrieb.",
   crumb: "Autofolierung",
   heroImage: "profile-wide",
   kicker: "Autofolierung · Car Wrapping",
-  title: "Autofolierung.",
+  title: "Autofolierung in Horb anfragen.",
   lead:
-    "Ob optische Veränderung oder individuelle Akzente: Wir besprechen zunächst, welches Ergebnis du dir für dein Fahrzeug vorstellst. Nach Abstimmung der gewünschten Ausführung erhältst du ein individuelles Angebot. Arbeiten über spezialisierte Partnerbetriebe koordinieren wir für dich.",
+    "Du möchtest ein schwarzes Dach oder einen kompletten Farbwechsel? Nenne uns Fahrzeug, Bauteile und Wunschfarbe. White-Gloss in Horb koordiniert die Prüfung mit dem Folierer und meldet sich mit Angebot und möglichem Termin.",
   primaryCta: "Folierung anfragen",
   introLabel: "Auto folieren lassen",
   introTitle: "Neue Farbe. Originallack bleibt.",
@@ -285,7 +285,7 @@ export const Route = createFileRoute("/folierung")({
   component: () => <PartnerLanding config={config} />,
   head: () =>
     pageHead({
-      title: `Autofolierung Horb, Dornhan & Loßburg: Car Wrapping | ${site.name}`,
+      title: `Autofolierung in Horb – Voll- und Teilfolierung | ${site.name}`,
       description: config.description,
       path: config.path,
     }),

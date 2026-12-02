@@ -6,7 +6,7 @@ import { PGlite } from "@electric-sql/pglite";
 import type { Sql } from "./db.ts";
 import { saveRundumInquiry, saveTextInquiry } from "./rundum-workflow.ts";
 import { deliverPanelIntake, runPanelIntake } from "./panel-intake.ts";
-import { handleHubInquiries } from "./hub-inquiries.ts";
+import { handleHubInquiries, panelIntakeV1 } from "./hub-inquiries.ts";
 
 function wrap(pg: Pick<PGlite, "query">, transaction?: Sql["transaction"]): Sql {
   const sql = (async (strings: TemplateStringsArray, ...args: unknown[]) =>
@@ -75,9 +75,32 @@ test("no-photo Rundum persists complete data and one outbox through parallel/rel
   assert.equal(generic.booking.package_id, "service-inquiry");
 });
 
+test("each partner wish has a complete, unpriced panel v1 intake", async (t) => {
+  const sql = await fixture(t);
+  for (const [service, native] of [
+    ["Dellenentfernung", true],
+    ["Lackierarbeiten", true],
+    ["Folierung", false],
+    ["Scheinwerferprüfung durch Meisterpartner", false],
+  ] as const) {
+    const data = { ...input(), services: [service], pickupRequested: false, date: "" };
+    const { booking } = await saveRundumInquiry(sql, data);
+    const [job] = await sql<{ payload: string }>`select payload from panel_intake_queue where booking_id=${booking.id}`;
+    const inquiry = JSON.parse(job.payload);
+    assert.deepEqual(inquiry.requested_services, native ? [service] : []);
+    assert.equal(inquiry.request_kind, native ? "rundum-service" : "service-inquiry");
+    assert.equal(inquiry.note, native ? data.text : `Gewünschte Leistungen: ${service}\n${data.text}`);
+    assert.equal(inquiry.pickup_requested, false);
+    assert.equal(inquiry.preferred_date, "");
+    assert.equal(inquiry.total_cents, 0);
+    const [persisted] = await sql<{ status: string }>`select status from bookings where id=${booking.id}`;
+    assert.equal(persisted.status, "neu");
+  }
+});
+
 test("handoff failure keeps saved request and replay sends one immutable payload without exposing credentials", async (t) => {
   const sql = await fixture(t);
-  const data = input(),
+  const data = { ...input(), services: ["Dellenentfernung", "Lackierarbeiten", "Folierung", "Scheinwerferprüfung durch Meisterpartner"] },
     { booking } = await saveRundumInquiry(sql, data),
     id = Number(booking.id);
   const previous = process.env.HUB_SYNC_TOKEN;
@@ -94,6 +117,16 @@ test("handoff failure keeps saved request and replay sends one immutable payload
       new Headers(options.headers).get("authorization"),
       `Bearer ${process.env.HUB_SYNC_TOKEN}`,
     );
+    const { inquiry } = JSON.parse(String(options.body));
+    assert.equal(inquiry.request_kind, "service-inquiry");
+    assert.equal(inquiry.package_id, "service-inquiry");
+    assert.deepEqual(inquiry.requested_services, []);
+    assert.equal(inquiry.note, `Gewünschte Leistungen: ${data.services.join(", ")}\nHol- und Bringservice gewünscht.\n${data.text}`);
+    assert.ok(inquiry.note.length <= 2600);
+    assert.deepEqual(panelIntakeV1(inquiry), inquiry);
+    assert.equal(inquiry.vehicle_make, data.vehicleMake);
+    assert.equal(inquiry.preferred_date, data.date);
+    assert.equal(inquiry.total_cents, 0);
     bodies.push(String(options.body));
     if (fail) throw Error("network");
     return Response.json({ saved: true, reference: "WG-000123", emailStatus: "accepted" });

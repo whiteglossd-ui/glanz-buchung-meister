@@ -13,13 +13,13 @@ const config: PartnerLandingConfig = {
   serviceName: "Lackierarbeiten",
   alternateNames: ["Autolackierung", "Auto lackieren", "Teillackierung", "Lackschaden reparieren"],
   description:
-    "Lackierarbeiten in Horb am Neckar, Dornhan und Loßburg: Kratzer, Steinschläge, Teil- und Bauteillackierung mit erfahrenem Lackierbetrieb. Preis nach Begutachtung.",
+    "Kratzer, Steinschläge und beschädigte Bauteile in Horb prüfen lassen. White-Gloss koordiniert die Lackierarbeiten mit dem Partnerbetrieb. Angebot nach Begutachtung.",
   crumb: "Lackierarbeiten",
   heroImage: "hood-wide",
   kicker: "Lackierarbeiten · Partner-Lackierbetrieb",
-  title: "Lackierarbeiten.",
+  title: "Lackierarbeiten in Horb anfragen.",
   lead:
-    "Bei Lackschäden kommt es auf Zustand, Schadengröße und betroffenes Bauteil an. Wir sehen uns den Schaden zunächst an und stimmen die erforderlichen Arbeiten mit dir ab. Wenn ein spezialisierter Partnerbetrieb die Arbeiten ausführt, koordinieren wir den vereinbarten Ablauf. Begonnen wird erst nach deiner Freigabe.",
+    "Ein tiefer Kratzer in der Tür oder abgeplatzter Lack am Stoßfänger? Beschreibe uns das Bauteil und die Größe der Stelle. White-Gloss in Horb klärt den Umfang mit dem Partner-Lackierbetrieb. Du erhältst nach der Prüfung ein Angebot und einen Terminvorschlag.",
   primaryCta: "Lackschaden anfragen",
   introLabel: "Auto lackieren lassen",
   introTitle: "Erst prüfen. Dann lackieren.",
@@ -175,7 +175,7 @@ export const Route = createFileRoute("/lackierarbeiten")({
   component: () => <PartnerLanding config={config} />,
   head: () =>
     pageHead({
-      title: `Lackierarbeiten Horb, Dornhan & Loßburg: Kratzer | ${site.name}`,
+      title: `Lackierarbeiten in Horb – Lackschäden prüfen lassen | ${site.name}`,
       description: config.description,
       path: config.path,
     }),

@@ -238,7 +238,7 @@ export function DarkHeader() {
           <div className="menu__aside">
             <p className="label">Dein Standort</p>
             <Link to="/" onClick={close}>Horb am Neckar</Link>
-            <Link to="/freudenstadt-lossburg" onClick={close}>Loßburg / Freudenstadt</Link>
+            <Link to="/freudenstadt-lossburg" onClick={close}>Loßburg (Kreis Freudenstadt)</Link>
             <p className="muted small">Loßburg: Neueröffnung {lossburgLocation.opening}</p>
             <p className="label menu__gap" id="wgt-menu-business">Business · Geschäftskunden</p>
             <nav className="menu__svc" aria-labelledby="wgt-menu-business">
@@ -340,7 +340,7 @@ export function DarkFooter() {
         </div>
         <div className="wrap foot__locs">
           <Link to="/">Horb am Neckar · Werkstatt</Link>
-          <Link to="/freudenstadt-lossburg">Loßburg / Freudenstadt · Neueröffnung {lossburgLocation.opening}</Link>
+          <Link to="/freudenstadt-lossburg">Loßburg (Kreis Freudenstadt) · Neueröffnung {lossburgLocation.opening}</Link>
           <Link to={homePath} hash="buchung" hashScrollIntoView={BOOKING_JUMP} className="btn btn--solid btn--sm" onClick={focusBookingHeading}>
             Jetzt Termin anfragen
           </Link>

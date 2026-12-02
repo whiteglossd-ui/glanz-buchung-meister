@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { Sql } from "./db.ts";
-import { toHubInquiry, type HubInquiry, type Row } from "./hub-inquiries.ts";
+import { panelIntakeV1, toHubInquiry, type HubInquiry, type Row } from "./hub-inquiries.ts";
 
 const ENDPOINT = "https://panel.white-gloss.de/api/website/intake";
 const EMAIL_STATES = new Set(["queued", "accepted", "unknown", "failed", "not_configured"]);
@@ -38,7 +38,7 @@ export async function deliverPanelIntake(sql: Sql, id: number): Promise<PanelHan
       redirect: "error",
       signal: AbortSignal.timeout(15_000),
       headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
-      body: JSON.stringify({ inquiry: JSON.parse(job.payload) as HubInquiry }),
+      body: JSON.stringify({ inquiry: panelIntakeV1(JSON.parse(job.payload) as HubInquiry) }),
     });
     if (!response.ok) throw new Error(`http_${response.status}`);
     const result = (await response.json()) as {

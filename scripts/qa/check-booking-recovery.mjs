@@ -89,6 +89,7 @@ async function scenario({ name, loseResponse }) {
     if (await reject.isVisible().catch(() => false)) await reject.click();
     await page.locator("form.booking-flow").waitFor();
     assert.equal(await page.locator('form.booking-flow input[type="file"]').count(), 0);
+    await page.locator('input[name="paket"][value="premium"]').check();
     await page.locator(".booking-steps button").nth(2).click();
     for (const [id, value] of Object.entries({ name: "Synthetic recovery customer", phone: "+490000000099", email,
       street: "Musterweg 1", postalCode: "72160", town: "Horb am Neckar" })) await page.locator("#" + id).fill(value);

@@ -40,7 +40,7 @@ export function RegionalHomeDetails() {
         </div>
         <div className="locs locs--3">
           <article className="loc" data-reveal>
-            <h3 className="h3">Termin vorab sichern</h3>
+            <h3 className="h3">Termin vorab anfragen</h3>
             <p className="muted">
               Wähle Paket und Wunschtermin und gib als Standort Loßburg an. Wir melden uns persönlich
               und bestätigen deinen Termin ab der Eröffnung {lossburgLocation.opening}.
@@ -52,7 +52,7 @@ export function RegionalHomeDetails() {
               hashScrollIntoView={BOOKING_JUMP}
               onClick={focusBookingHeading}
             >
-              Termin vorab sichern <span aria-hidden="true">→</span>
+              Termin vorab anfragen <span aria-hidden="true">→</span>
             </Link>
           </article>
           <article className="loc" data-reveal>

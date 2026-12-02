@@ -1,10 +1,11 @@
-import { Link, useMatch } from "@tanstack/react-router";
+import { Link, useMatch, useRouter } from "@tanstack/react-router";
 import { useRef, useState, type FormEvent } from "react";
 import { createPublicRundumInquiry } from "@/lib/bookings.functions";
+import { queueBookingConversion } from "@/lib/googleTag";
 import { createBookingRequestIdStore } from "@/lib/booking-request-id";
 import { berlinCalendarDate } from "@/lib/calendar-date";
 import { rundumInquiryErrors, type PublicFormErrors } from "@/lib/public-form-validation";
-import { RUNDUM_SERVICES } from "@/lib/rundum-service";
+import { RUNDUM_SERVICES, partnerInquiries, type PartnerInquiry } from "@/lib/rundum-service";
 import { useBookingDraft, useWorkshopDraft, clearBookingDraft } from "./booking-draft";
 import { InquiryConfirmation, type InquiryReceipt } from "./inquiry-confirmation";
 import { usePublicFormErrors } from "./public-form-feedback";
@@ -38,16 +39,20 @@ const vehicleFields = [
   { key: "vehicleModel", label: "Modell", maxLength: 80 },
 ] as const;
 
-export function RundumServiceForm() {
-  const [values, setValues] = useBookingDraft("rundum.values", initial);
-  const [services, setServices] = useBookingDraft<string[]>("rundum.services", []);
-  const [pickupRequested, setPickupRequested] = useBookingDraft("rundum.pickup", false);
+export function RundumServiceForm({ inquiry }: { inquiry?: PartnerInquiry }) {
+  const router = useRouter();
+  const [scope] = useState(() => inquiry
+    ? `rundum-partner.${inquiry}.${router.state.location.state.__TSR_key ?? "direct"}.`
+    : "rundum.");
+  const [values, setValues] = useBookingDraft(scope + "values", initial);
+  const [services, setServices] = useBookingDraft<string[]>(scope + "services", inquiry ? [partnerInquiries[inquiry]] : []);
+  const [pickupRequested, setPickupRequested] = useBookingDraft(scope + "pickup", false);
   // Second location (owner request 28.11.2026): the page decides the default.
   const formPath = useMatch({ strict: false, shouldThrow: false, select: (match) => match.pathname });
   const pageWorkshop = formPath === "/freudenstadt-lossburg" ? "lossburg" : "horb";
-  const [workshop, setWorkshop] = useWorkshopDraft("rundum.workshop", pageWorkshop);
-  const [privacy, setPrivacy] = useBookingDraft("rundum.privacy", false);
-  const [step, setStep] = useBookingDraft<1 | 2>("rundum.step", 1);
+  const [workshop, setWorkshop] = useWorkshopDraft(scope + "workshop", pageWorkshop);
+  const [privacy, setPrivacy] = useBookingDraft(scope + "privacy", false);
+  const [step, setStep] = useBookingDraft<1 | 2>(scope + "step", 1);
   const heading = useRef<HTMLHeadingElement>(null);
   const [website, setWebsite] = useState("");
   const [pending, setPending] = useState(false);
@@ -58,7 +63,7 @@ export function RundumServiceForm() {
     createBookingRequestIdStore(
       () => (typeof window === "undefined" ? null : window.sessionStorage),
       () => crypto.randomUUID(),
-      "white-gloss.rundum-request.v1",
+      inquiry ? `white-gloss.${scope}request.v1` : "white-gloss.rundum-request.v1",
     ),
   );
   const { fieldProps, fieldError, showErrors } = usePublicFormErrors();
@@ -117,7 +122,8 @@ export function RundumServiceForm() {
         },
       });
       setResult(saved);
-      clearBookingDraft("rundum.");
+      queueBookingConversion(saved.reference);
+      clearBookingDraft(scope);
       requestIds.clear();
     } catch {
       setError(
