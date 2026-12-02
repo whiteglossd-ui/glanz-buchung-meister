@@ -12,6 +12,8 @@
  * Kopfzeilenhöhe + kleiner Luftabstand. Native Sprünge, scrollIntoView und Lenis
  * (src/lib/anchor-scroll.ts) lesen denselben Wert. */
 html:has(.wgt) { scroll-padding-top: 100px; }
+/* Native arrival from a search result is immediate. Clicked links request smooth motion explicitly. */
+html:has(.wgt :target) { scroll-behavior: auto; }
 @media (max-width: 820px) {
   html:has(.wgt) { scroll-padding-top: 80px; }
 }

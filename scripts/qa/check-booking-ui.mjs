@@ -346,6 +346,22 @@ try {
     await context.close();
     results.push("Four partner links open the shared form by keyboard with exactly the requested service");
   }
+  // External Maps link on a fresh desktop load: check the real landing position
+  // after the horizontal gallery has measured itself, before any click or test scroll.
+  {
+    const { context, page } = await openContext({ viewport: { width: 1440, height: 900 } });
+    await page.goto(qaBase + "/?utm_source=google&utm_medium=organic&utm_campaign=gbp-horb&utm_content=booking#buchung", { waitUntil: "networkidle" });
+    await page.locator("#paket-formular input[name=paket]").first().waitFor();
+    await page.waitForFunction(() => {
+      const gallery = document.querySelector(".hg");
+      const section = document.getElementById("buchung");
+      const gap = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop);
+      return gallery?.style.getPropertyValue("--hgh") && Math.abs(section.getBoundingClientRect().top - gap) <= 3;
+    }, undefined, { timeout: 5000 });
+    assert.equal(await page.locator('#paket-formular input[name="paket"]:checked').count(), 0);
+    await context.close();
+    results.push("Direct desktop Maps arrival remains aligned below the header after gallery hydration");
+  }
   /* ---- Desktop: existing three-step form, prices, package/vehicle changes, pickup ---- */
   {
     const { context, page, assets } = await openContext({ viewport: { width: 1280, height: 900 } });
