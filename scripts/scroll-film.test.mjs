@@ -258,12 +258,13 @@ test("home copy follows the new defaults and keeps each custom Studio field", ()
   assert.equal(homeText("title", "Ihr Auto.\r\nNicht nur sauber.\r\nWieder besonders."), homeCopy.title);
   assert.equal(homeText("body", "Mein eigener Werkstatttext."), "Mein eigener Werkstatttext.");
   assert.equal(homeText("body", ""), "", "The Studio keeps an intentionally empty draft field.");
+  assert.equal(homeText("lead", "Ob Daily Driver, Liebhaberwagen oder Leasingrückgabe: Wir prüfen dein Fahrzeug persönlich und stimmen Detailing, Lackpflege, Preis und Termin direkt mit dir ab."), homeCopy.lead);
+  assert.equal(homeText("lead", "Mein eigener Einstieg."), "Mein eigener Einstieg.");
   const hero = renderHero();
   assert.match(hero, /Hol- und Bringservice/);
-  assert.match(hero, /Liebhaberwagen oder Leasingrückgabe/);
   const heading = /<h1[^>]*>([\s\S]*?)<\/h1>/.exec(hero)?.[1].replace(/<[^>]+>/g, "");
   assert.equal(heading, "Gib uns den Schlüssel – wir kümmern uns um den Rest.");
-  assert.match(hero, /Ob Daily Driver, Liebhaberwagen oder Leasingrückgabe: Wir prüfen dein Fahrzeug persönlich und stimmen Detailing, Lackpflege, Preis und Termin direkt mit dir ab\./);
+  assert.match(hero, /<\/h1>\s*<p[^>]*>Fahrzeugaufbereitung in Horb am Neckar – mit Hol- und Bringservice\./);
   const actions = /<nav[^>]*class="film-actions"[^>]*>([\s\S]*?)<\/nav>/.exec(hero)?.[1];
   assert.ok(actions, "The hero exposes one named action group.");
   assert.equal((actions.match(/<a\s/g) ?? []).length, 2);
