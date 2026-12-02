@@ -26,9 +26,9 @@ html:has(.wgt) { scroll-padding-top: 100px; }
 /* ---------- 2. Kontrast auf hellen Flächen ---------- */
 .wgt { --on-cream: #0a0a0a; --on-light: #0a0a0a; }
 
-.wgt .btn--solid,
+.wgt .btn.btn--solid,
 .wgt .btn--solid:is(:hover, :focus-visible, :active),
-.wgt .btn--line:is(:hover, :active),
+.wgt .btn--line:hover,
 .wgt.wgt-page .btn-primary,
 .wgt.wgt-page .btn-primary:is(:hover, :focus-visible, :active),
 .wgt.wgt-page .btn-secondary:hover,
@@ -55,6 +55,24 @@ html:has(.wgt) { scroll-padding-top: 100px; }
   background-size: 220% 100%;
   background-position: 100% 0;
   border-color: transparent;
+}
+
+/* The template's generic .btn clears the component-layer background. Pair
+   both colours explicitly for the shared request form in both locations. */
+.wgt .wgt-booking .btn.btn-primary,
+.wgt .wgt-booking .btn.btn-primary:is(:hover, :focus-visible, :active) {
+  background: var(--steel);
+  color: var(--on-light);
+  -webkit-text-fill-color: currentColor;
+  border-color: transparent;
+}
+.wgt .wgt-booking .btn.btn-secondary {
+  background: transparent;
+  color: var(--cream);
+}
+.wgt .wgt-booking .btn.btn-secondary:hover {
+  background: var(--cream);
+  color: var(--on-light);
 }
 
 /* Icons, Pfeile und Zusatztexte übernehmen die dunkle Schrift. */

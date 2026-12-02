@@ -80,9 +80,9 @@ export function pickupCardPrice(city: PickupCardCity) {
   return cityPickupPriceText(city);
 }
 
-/** Accessible name of a pickup card, e.g. "Horb am Neckar · kostenlos". */
+/** Accessible name of a pickup card, e.g. "Horb am Neckar kostenlos". */
 export function pickupCardLabel(city: PickupCardCity) {
-  return [city.name, pickupCardDistance(city), pickupCardPrice(city)].filter(Boolean).join(" · ");
+  return [city.name, pickupCardDistance(city), pickupCardPrice(city)].filter(Boolean).join(" ");
 }
 
 export type PickupStatus = "free" | "fixed" | "request";

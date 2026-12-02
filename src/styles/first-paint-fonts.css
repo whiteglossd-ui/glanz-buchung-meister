@@ -10,17 +10,28 @@
 @font-face{font-family:"WG Public Display";font-weight:600;font-display:swap;src:url("/fonts/de-v1/bsc-500.woff2") format("woff2")}
 
 [data-shell="public"] {
-  --font-sans: "WG Public Text", system-ui, sans-serif;
+  --font-sans: "WG Public Text", "WG Subpage Text Fallback", sans-serif;
   --font-display: var(--font-sans);
   font-family: var(--font-sans);
 }
 [data-shell="public"] .wgt {
-  --serif: "WG Public Display", system-ui, sans-serif;
-  --sans: "WG Public Text", system-ui, sans-serif;
+  --serif: "WG Public Display", "WG Subpage Display Fallback", sans-serif;
+  --sans: "WG Public Text", "WG Subpage Text Fallback", sans-serif;
   --ui: var(--sans);
 }
 /* Dialogs are portaled outside the public shell. */
 :is(.film-menu, .wg-video-dialog, .customer-photo-dialog) {
-  --font-sans: "WG Public Text", system-ui, sans-serif;
+  --font-sans: "WG Public Text", "WG Subpage Text Fallback", sans-serif;
   --font-display: "WG Public Display", system-ui, sans-serif;
+}
+
+/* Keep the fixed dialog's line breaks stable from first paint to consent.
+   Its position must not depend on a downloaded font. */
+[data-shell="public"] .consent-banner,
+[data-shell="public"] .consent-banner .btn {
+  font-family: Arial, sans-serif;
+}
+[data-shell="public"] .consent-banner #consent-text {
+  font-size: .875rem;
+  line-height: 1.45;
 }
