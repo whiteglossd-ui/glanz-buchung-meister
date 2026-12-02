@@ -33,9 +33,14 @@ export function CityRegionalService({
             <p className="mt-5 max-w-xl whitespace-pre-line leading-relaxed text-muted">
               {body || cityPlanningText(city)}
             </p>
-            <Link to="/freudenstadt-lossburg" className="atelier-text-link mt-6">
-              Zur Werkstatt Loßburg · Neueröffnung {lossburgLocation.opening}
-            </Link>
+            <div className="mt-6 flex flex-wrap gap-x-6 gap-y-3">
+              <Link to="/freudenstadt-lossburg" className="atelier-text-link">
+                Zur Werkstatt Loßburg · Neueröffnung {lossburgLocation.opening}
+              </Link>
+              <Link to="/abholservice/$city" params={{ city: inLossburg ? "freudenstadt" : "lossburg" }} className="atelier-text-link">
+                Hol- und Bringservice in {inLossburg ? "Freudenstadt" : "Loßburg"}
+              </Link>
+            </div>
           </div>
           <figure>
             <img

@@ -314,7 +314,7 @@ const APPROVED_ONPAGE_FAHRZEUGAUFBEREITUNG_BLOBS = Object.freeze({
 // Pin only the changed, previously guarded sources from PR #54; all checks still run.
 const LOCAL_INQUIRY_CONTENT_BLOBS = Object.freeze({
   "public/robots.txt": "92c32fbd686c58d58eefff8110eedc4a8a6309fb",
-  "src/components/city-regional-service.tsx": "f447db975d95562b83fa4aca68de23500af24288",
+  "src/components/city-regional-service.tsx": "9c3c4dd3cf29efe78f0e92ddd760bf7ebd57e41d",
   "src/components/configurator.tsx": "6ba039b72e68dfdf182476da7050a13950da085d",
   "src/components/dark/dark-chrome.tsx": "6686a93f9d685af93f28b49d875f39cfebbf87e7",
   "src/components/dark/dark-home.tsx": "9b3e2116edeef3b4d975542958d16beb22ad75ab",
