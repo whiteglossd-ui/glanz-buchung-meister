@@ -73,11 +73,27 @@
   border-block: 1px solid var(--line);
 }
 .wgt .home-disclosure > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
   padding: 14px 4px;
   min-height: 48px;
   cursor: pointer;
   color: var(--ink);
   font: 500 16px/1.5 var(--ui);
+}
+.wgt .home-disclosure > summary::after {
+  content: "";
+  flex: 0 0 9px;
+  height: 9px;
+  margin-right: 4px;
+  border: solid currentColor;
+  border-width: 0 1px 1px 0;
+  transform: rotate(45deg);
+}
+.wgt .home-disclosure[open] > summary::after {
+  transform: rotate(225deg);
 }
 .wgt .home-disclosure > summary:focus-visible {
   outline: 2px solid var(--cream);
