@@ -620,8 +620,10 @@ export function DarkHome({
                 </h2>
               </div>
               <p className="muted lead-r" data-reveal>
-                Autopflege passend zu deinem Fahrzeug: von der <Link to="/leistungen/$slug" params={{ slug: "innenraumreinigung" }}>Innenraumreinigung</Link> über <Link to="/leistungen/$slug" params={{ slug: "lackkorrektur" }}>Lackaufbereitung</Link>
-                und <Link to="/leistungen/$slug" params={{ slug: "keramikversiegelung" }}>Keramikversiegelung</Link>. Dellenziehen und Lackierarbeiten koordinieren wir mit
+                Autopflege passend zu deinem Fahrzeug: von der{" "}
+                <Link to="/leistungen/$slug" params={{ slug: "innenraumreinigung" }}>Innenraumreinigung</Link> über{" "}
+                <Link to="/leistungen/$slug" params={{ slug: "lackkorrektur" }}>Lackaufbereitung</Link> und{" "}
+                <Link to="/leistungen/$slug" params={{ slug: "keramikversiegelung" }}>Keramikversiegelung</Link>. Dellenziehen und Lackierarbeiten koordinieren wir mit
                 Meister-Partnern. Vor jeder Politur prüfen wir den Lack mit einer Lackdickenmessung.
               </p>
             </div>

@@ -333,8 +333,9 @@ const LOCAL_INQUIRY_CONTENT_BLOBS = Object.freeze({
 });
 
 // December 2: the owner moved the process and booking sections below the homepage gallery.
+// The same homepage now contains native disclosures for pickup areas, guides and service links.
 const GALLERY_BOOKING_BLOBS = Object.freeze({
-  "src/components/dark/dark-home.tsx": "c5c35c06dcb645aaa9ddfc8acf1650d41696b0cd",
+  "src/components/dark/dark-home.tsx": "b9b099cd730ccb1e28dbbc558d77c79d4eb13620",
   "src/components/review-showcase.tsx": "83e30edb8525b8a6a2be66a577aa99395f160b78",
 });
 
