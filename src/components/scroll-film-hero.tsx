@@ -370,7 +370,7 @@ export function ScrollFilmHero({
               Hol- und Bringservice · <span className="scroll-film-place">{locationLabel}</span>
             </p>
             <HeroHeadline title={title} />
-            <p className="scroll-film-service">{lead ?? homeCopy.lead}</p>
+            <p className="scroll-film-service">{lead ?? (locationLabel === "Horb am Neckar" ? homeCopy.lead : "Fahrzeugaufbereitung mit Hol- und Bringservice.")}</p>
             <nav className="film-actions" aria-label="Aufbereitung planen">
               <a
                 ref={ctaRef}
