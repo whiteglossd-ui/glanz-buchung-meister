@@ -31,3 +31,7 @@
 [data-shell="public"] .consent-banner .btn {
   font-family: Arial, sans-serif;
 }
+[data-shell="public"] .consent-banner #consent-text {
+  font-size: .875rem;
+  line-height: 1.45;
+}
