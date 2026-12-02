@@ -749,7 +749,7 @@ export const services: ServicePage[] = [
       "Innenraumreinigung in Horb: Sitze, Teppiche, Kunststoffe. Gegen Gerüche optional Ozon. Materialgerechte Reinigung und Pflege.",
     teaser: "Innenraumreinigung im Paket White-Gloss Classic; textile Tiefenreinigung im Paket White-Gloss Signature.",
     intro:
-      "Wir reinigen den Innenraum deines Autos in unserer Werkstatt in Horb am Neckar: Sitze, Teppiche, Kunststoffflächen und schwer erreichbare Stellen. Auf Wunsch holen wir dein Auto ab und bringen es nach der Reinigung zurück. Welche Zusatzarbeiten sinnvoll sind, stimmen wir mit dir ab.",
+      "Wir reinigen den Innenraum deines Autos in unserer Werkstatt in Horb am Neckar: Sitze, Teppiche, Kunststoffflächen und schwer erreichbare Stellen. Mit unserem Hol- und Bringservice holen wir dein Auto auf Wunsch ab und bringen es nach der Reinigung zurück.",
     group: "atelier",
     fromPrice: 149,
     image: "/media/leder.webp",
@@ -878,7 +878,7 @@ export const services: ServicePage[] = [
       "Keramikversiegelung in Horb am Neckar ab 899 €: inkl. MwSt. für die Kompaktklasse, mit Lackkorrektur und Pflegeberatung.",
     teaser: "Lackkorrektur und anschließende Keramikversiegelung.",
     intro:
-      "In unserer Werkstatt in Horb am Neckar bereiten wir den Lack vor und tragen die Keramikversiegelung auf. Sie schützt den Lack und erleichtert die Pflege. Ob vorher eine Lackkorrektur nötig ist, klären wir am Fahrzeug. Auf Wunsch holen wir dein Auto ab und bringen es zurück. Im Paket White-Gloss Ceramic ist die Abholung bis 60 km enthalten.",
+      "In unserer Werkstatt in Horb am Neckar bereiten wir den Lack vor und tragen die Keramikversiegelung auf. Sie schützt den Lack und erleichtert die Pflege. Ob vorher eine Lackkorrektur nötig ist, klären wir am Fahrzeug. Der Hol- und Bringservice ist beim Paket White-Gloss Ceramic bis 60 km enthalten.",
     group: "atelier",
     fromPrice: 899,
     image: "/media/keramik.webp",
