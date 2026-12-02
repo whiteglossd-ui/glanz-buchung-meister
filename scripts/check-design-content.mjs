@@ -334,7 +334,7 @@ const LOCAL_INQUIRY_CONTENT_BLOBS = Object.freeze({
 
 // December 2: the owner moved the process and booking sections below the homepage gallery.
 const GALLERY_BOOKING_BLOBS = Object.freeze({
-  "src/components/dark/dark-home.tsx": "79bf3b020d31965a65e3dc71704afaf4d4ddd745",
+  "src/components/dark/dark-home.tsx": "c5c35c06dcb645aaa9ddfc8acf1650d41696b0cd",
   "src/components/review-showcase.tsx": "83e30edb8525b8a6a2be66a577aa99395f160b78",
 });
 

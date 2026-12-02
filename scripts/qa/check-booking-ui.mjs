@@ -454,6 +454,19 @@ try {
 
     await page.goto(`${qaBase}/`, { waitUntil: "networkidle" });
 
+    for (const selector of [".svc--wide", ".hpart__grid"]) {
+      const list = page.locator("#leistungen " + selector);
+      const toggle = list.locator("..").locator("summary");
+      assert.equal(await list.isVisible(), false);
+      await toggle.focus();
+      await toggle.press("Enter");
+      assert.ok(await list.isVisible());
+      await page.keyboard.press("Tab");
+      assert.ok(await list.locator("a").first().evaluate((a) => a === document.activeElement));
+      await toggle.press("Space");
+      assert.equal(await list.isVisible(), false);
+    }
+
     const pickupToggle = page.locator("#abholung summary");
     const directory = page.locator("#abholung .cities");
     assert.equal(await directory.isVisible(), false, "The pickup directory starts collapsed");

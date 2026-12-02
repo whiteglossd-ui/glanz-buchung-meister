@@ -106,6 +106,17 @@
   margin-top: clamp(20px, 3vw, 36px);
 }
 
+.wgt .services + .home-disclosure {
+  margin-top: clamp(24px, 4vw, 48px);
+}
+.wgt .home-disclosure > :is(.svc--wide, .hpart__grid) {
+  margin-top: 12px;
+}
+.wgt .services .lead-r a {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
 .wgt .hpart__more {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
