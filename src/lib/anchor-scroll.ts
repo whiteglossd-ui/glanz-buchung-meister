@@ -177,15 +177,47 @@ function hashTarget(hash: string) {
 }
 
 /**
+ * A fragment from an external link is already in the URL when the router
+ * mounts. The browser may have aligned it before hydration gives the desktop
+ * gallery its scroll height. Follow those initial resizes until the visitor
+ * takes control. Leave history restoration and subsequent router jumps alone.
+ */
+function alignInitialFragment() {
+  const { href, hash } = location;
+  const navigation = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
+  if (!hash || (navigation && navigation.type !== "navigate")) return () => {};
+
+  const controller = new AbortController();
+  const resize = new ResizeObserver(() => {
+    if (location.href !== href) return stop();
+    const target = hashTarget(hash.slice(1));
+    if (target && misplaced(target)) place(target, false, () => {}, true);
+  });
+  const timeout = window.setTimeout(stop, 8000);
+  function stop() {
+    resize.disconnect();
+    clearTimeout(timeout);
+    controller.abort();
+  }
+  for (const event of ["pointerdown", "touchstart", "wheel", "keydown", "hashchange", "popstate", "pagehide"]) {
+    window.addEventListener(event, stop, { capture: true, passive: true, signal: controller.signal });
+  }
+  resize.observe(document.body);
+  return stop;
+}
+
+/**
  * Router Links (hashScrollIntoView: false, see src/router.tsx) and plain
  * `href="#…"` anchors both end here, so every jump uses the same offset and motion.
  */
 export function bindAnchorNavigation(router: AnyRouter) {
   let frame = 0;
+  const stopInitial = alignInitialFragment();
   const unsubscribe = router.subscribe("onRendered", (event) => {
     const keep = keepNext;
     keepNext = false;
     const hash = event.toLocation.hash;
+    if (event.fromLocation && event.hrefChanged) stopInitial();
     cancelAnimationFrame(frame);
     if (!hash || keep) return;
     // Same address again: the click listener below scrolls.
@@ -239,6 +271,7 @@ export function bindAnchorNavigation(router: AnyRouter) {
   document.addEventListener("click", onClick);
   return () => {
     unsubscribe();
+    stopInitial();
     cancelAnimationFrame(frame);
     document.removeEventListener("click", onClick);
   };
