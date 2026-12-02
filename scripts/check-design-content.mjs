@@ -119,16 +119,15 @@ const APPROVED_HOME_BLOBS = Object.freeze({
   "src/components/package-showcase.tsx": "53b5f78114e8de746613fad8cfa1151ffb276384",
   "src/components/results-teaser.tsx": "9cfc89347decf120486ca49e69f854a7563b6850",
   "src/components/review-showcase.tsx": "4a328ab03630dde77c4ef8ca1b11b0ae39cb7588",
-  // November 24 owner request: improve the second scroll-film chapter.
-  // See docs/homepage-cinematic-2026-11-24.md; all other content pins remain.
-  "src/components/scroll-film-hero.tsx": "22dd7d41339d72c84788cc437e381a6bb6890665",
+  // December 2 owner request: keep the Horb intro explicit and the regional fallback neutral.
+  "src/components/scroll-film-hero.tsx": "14d90f5e72ef402733b896b1e3d882faf1072b84",
   // November 25 owner request: Dark-Edition template header, menu and footer;
   // phase 2 the same day wraps subpages in the template root (.wgt-page);
   // the wrapper element stays stable across routes so pages never remount.
   // See docs/homepage-dark-edition-2026-11-25.md.
   "src/components/site-chrome.tsx": "7952699100e8d1ee6b8eaef1efdc273dd42ff2d8",
   "src/components/website-studio.tsx": "33cc6b97e51f52e72ff891778811febf2d591dde",
-  "src/data/home-copy.ts": "f829b684e32560fbde054e7e4405568036b5ca82",
+  "src/data/home-copy.ts": "14597f54f23c6a812c5963b73a07e4f3aa5fcab7",
   "src/data/site.ts": "ceb058c938f7b805e2b5c3f86492ec003ddde865",
   "src/data/sitemap-static.xml": "1bccc405c21b6dcc79a9e5639a7ba1f33bf8ff97",
   "src/lib/city-copy.ts": "98f164cc518d27ce7cfdfff66eef96d62e842369",
