@@ -2,10 +2,10 @@ import { Link } from "@tanstack/react-router";
 import { useEffect, useState, type KeyboardEvent } from "react";
 import type { LucideIcon } from "lucide-react";
 import { PageCrumbs } from "@/components/page-hero";
-import { PhotoInquiry } from "@/components/photo-inquiry";
 import { WhatsAppPhotoCta } from "@/components/whatsapp-photo-cta";
 import { cities, site } from "@/data/site";
 import { serializeJsonLd } from "@/lib/json-ld";
+import type { PartnerInquiry } from "@/lib/rundum-service";
 import { absUrl } from "@/lib/seo";
 import "@/components/dark/home-partner.css";
 import "@/styles/partner-services.css";
@@ -31,7 +31,7 @@ export type LandingOption = {
   photo?: SlotPhoto;
 };
 
-export type PartnerPageId = "folierung" | "lackierarbeiten" | "dellen-druecken" | "smart-repair";
+export type PartnerPageId = Exclude<PartnerInquiry, "scheinwerferpruefung">;
 
 export type PartnerLandingConfig = {
   id: PartnerPageId;
@@ -222,7 +222,7 @@ function OptionFigure({ option }: { option: LandingOption }) {
 }
 
 export function PartnerLanding({ config }: { config: PartnerLandingConfig }) {
-  const inquiry = config.id === "smart-repair" ? undefined : config.id;
+  const inquiry = config.id;
   const url = absUrl(config.path);
   const serviceLd = {
     "@context": "https://schema.org",
@@ -307,13 +307,9 @@ export function PartnerLanding({ config }: { config: PartnerLandingConfig }) {
           </h1>
           <p className="pl-hero__lead">{config.lead}</p>
           <div className="pl-hero__actions">
-            {inquiry ? (
-              <Link to="/" search={{ anliegen: inquiry }} hash="rundum-anfrage" hashScrollIntoView={false} className="btn btn--solid">
-                {config.primaryCta} <span className="arr" aria-hidden="true">→</span>
-              </Link>
-            ) : <a href="#anfrage" className="btn btn--solid">
+            <Link to="/" search={{ anliegen: inquiry }} hash="rundum-anfrage" hashScrollIntoView={false} className="btn btn--solid">
               {config.primaryCta} <span className="arr" aria-hidden="true">→</span>
-            </a>}
+            </Link>
             <a href={site.whatsapp} className="btn btn--line" target="_blank" rel="noopener noreferrer">
               Fotos per WhatsApp
             </a>
@@ -503,14 +499,10 @@ export function PartnerLanding({ config }: { config: PartnerLandingConfig }) {
             <WhatsAppPhotoCta />
           </div>
           <div id="anfrage" className="pl-inquiry__form">
-            {inquiry ? (
-              <>
-                <p className="muted">{config.inquiryHint}</p>
-                <Link to="/" search={{ anliegen: inquiry }} hash="rundum-anfrage" hashScrollIntoView={false} className="btn btn--solid">
-                  {config.inquiryTitle}
-                </Link>
-              </>
-            ) : <PhotoInquiry title={config.inquiryTitle} hint={config.inquiryHint} />}
+            <p className="muted">{config.inquiryHint}</p>
+            <Link to="/" search={{ anliegen: inquiry }} hash="rundum-anfrage" hashScrollIntoView={false} className="btn btn--solid">
+              {config.inquiryTitle}
+            </Link>
           </div>
           <p className="muted pl-inquiry__phone">
             Lieber direkt sprechen? <a href={site.phoneHref}>{site.phoneDisplay}</a>

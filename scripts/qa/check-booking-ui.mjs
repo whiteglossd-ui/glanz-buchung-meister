@@ -319,6 +319,7 @@ try {
     const { context, page } = await openContext({ viewport: { width: 390, height: 844 } });
     for (const [path, service] of [
       ["/dellen-druecken", "Dellenentfernung"],
+      ["/smart-repair", "Smart Repair"],
       ["/folierung", "Folierung"],
       ["/lackierarbeiten", "Lackierarbeiten"],
       ["/leistungen/scheinwerferaufbereitung", "Scheinwerferprüfung durch Meisterpartner"],
@@ -352,7 +353,7 @@ try {
       assert.ok(await overflow(page) <= 2, path);
     }
     await context.close();
-    results.push("Four partner links open the shared form by keyboard with exactly the requested service");
+    results.push("Five partner links open the shared form by keyboard with exactly the requested service");
   }
   // External Maps link on a fresh desktop load: check the real landing position
   // after the horizontal gallery has measured itself, before any click or test scroll.

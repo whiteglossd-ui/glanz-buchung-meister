@@ -92,6 +92,9 @@ function GaleriePage() {
           <p className="kicker">Lackkorrektur</p>
           <h2 id="lackvergleich-heading" className="heading-2">Vor und nach der Politur.</h2>
           <p>Im Werkstattlicht werden feine Waschkratzer sichtbar. Nach der Politur spiegelt sich die Holzfassade im Lack.</p>
+          <Link to="/leistungen/$slug" params={{ slug: "lackkorrektur" }} className="underline underline-offset-4">
+            So läuft die Lackkorrektur ab
+          </Link>
         </div>
         <BeforeAfterSlider
           afterAlt="Polierter dunkler Lack mit Spiegelung der Holzfassade im Tageslicht"
@@ -125,7 +128,14 @@ function GaleriePage() {
           <h2 className="heading-2 mt-4 max-w-2xl">Details, die auf Fotos kaum sichtbar werden.</h2>
           <p className="mt-5 max-w-xl leading-relaxed text-muted">
             Wasser auf versiegeltem Glas, geschützter Lack und ein Blick in den Innenraum.
-            Vier kurze Filme zeigen das Ergebnis in Bewegung.
+            Vier kurze Filme zeigen das Ergebnis in Bewegung. Mehr dazu findest du bei der{" "}
+            <Link to="/leistungen/$slug" params={{ slug: "keramikversiegelung" }} className="underline underline-offset-4">
+              Keramikversiegelung
+            </Link>{" "}
+            und der{" "}
+            <Link to="/leistungen/$slug" params={{ slug: "innenraumreinigung" }} className="underline underline-offset-4">
+              Innenraumreinigung
+            </Link>.
           </p>
           <div className="mt-12"><CustomerVideoGallery videos={customerVideos} /></div>
           <p className="gallery-permission-note">Freigegebene Originalvideos. Ohne Ton und ohne sichtbare Kennzeichen.</p>
