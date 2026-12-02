@@ -301,6 +301,28 @@ try {
   const independent = await fetch(availability, { headers: qaClientHeaders("rate-limit-proof", "independent") });
   assert.equal(independent.status, 200, "An independent client retains its own quota");
   results.push("Real availability limiter: eight allowed, ninth blocked, independent client unaffected");
+  {
+    const { context, page } = await openContext({ viewport: { width: 390, height: 844 } });
+    for (const [path, service] of [
+      ["/dellen-druecken", "Dellenentfernung"],
+      ["/folierung", "Folierung"],
+      ["/lackierarbeiten", "Lackierarbeiten"],
+      ["/leistungen/scheinwerferaufbereitung", "Scheinwerferprüfung durch Meisterpartner"],
+    ]) {
+      await page.goto(qaBase + path, { waitUntil: "networkidle" });
+      await dismissConsent(page);
+      const link = page.locator('main a[href*="anliegen="][href$="#rundum-anfrage"]').first();
+      await link.focus();
+      await link.press("Enter");
+      const form = page.getByRole("form", { name: "Rundum-Service anfragen" });
+      await form.getByRole("checkbox", { name: service, exact: true }).waitFor();
+      assert.deepEqual(await form.locator('input[name="services"]:checked').evaluateAll(
+        (inputs) => inputs.map((input) => input.value)), [service], path);
+      assert.ok(await overflow(page) <= 2, path);
+    }
+    await context.close();
+    results.push("Four partner links open the shared form by keyboard with exactly the requested service");
+  }
   /* ---- Desktop: existing three-step form, prices, package/vehicle changes, pickup ---- */
   {
     const { context, page, assets } = await openContext({ viewport: { width: 1280, height: 900 } });
@@ -418,9 +440,14 @@ try {
       isMobile: true,
       hasTouch: true,
     });
-    await openBooking(page);
+    await openBooking(page, "/?utm_source=google&utm_medium=organic&utm_campaign=gbp-horb&utm_content=booking");
+    assert.equal(new URL(page.url()).hash, "#buchung");
+    assert.equal(new URL(page.url()).searchParams.get("utm_campaign"), "gbp-horb");
+    assert.equal(await page.locator('input[name="paket"]:checked').count(), 0);
+    assert.ok(await page.locator(".booking-steps button").nth(2).isDisabled());
     await bookingLayout(page, { desktop: false, embedded: true });
     await captureBookingStep(page, "mobile-390-auswahl.png", { includeSteps: true });
+    await page.locator('input[name="paket"][value="premium"]').check();
     await page.locator(".booking-steps button").nth(1).click();
     const extrasBox = page.locator("details.booking-extras");
     if (!(await extrasBox.evaluate((details) => details.open)))

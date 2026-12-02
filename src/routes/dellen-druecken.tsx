@@ -19,14 +19,14 @@ const config: PartnerLandingConfig = {
     "Dellen entfernen",
   ],
   description:
-    "Dellen drücken und Hagelschaden in Horb am Neckar, Dornhan und Loßburg: Parkdellen und Hagel ohne Lackieren entfernen, mit erfahrenem Partnerbetrieb. Erste Einschätzung per Foto.",
+    "Parkdelle oder Hagelschaden in Horb beurteilen lassen. White-Gloss koordiniert das Ausbeulen mit dem Meisterpartner. Preis und Dauer nach Begutachtung.",
   crumb: "Dellen drücken",
   heroImage: "inspection",
   kicker: "Dellen drücken · Hagelschaden · Ausbeulen ohne Lackieren",
-  title: "Dellen und Hagelschäden.",
+  title: "Dellenentfernung bei Parkdellen und Hagel.",
   lead:
-    "Dellen, Parkschäden oder Hagelschäden beurteilen wir individuell anhand von Größe, Position und Zustand des betroffenen Bauteils. Sende uns aussagekräftige Fotos oder vereinbare eine Besichtigung. Anschließend prüfen wir die geeignete Reparaturmöglichkeit.",
-  primaryCta: "Foto-Begutachtung anfragen",
+    "Eine Parkdelle in der Tür oder mehrere Hageldellen im Dach? Beschreibe uns die betroffenen Stellen. White-Gloss in Horb klärt mit dem Meisterpartner, ob sich die Dellen ohne Lackieren entfernen lassen. Preis und Termin stimmen wir nach der Prüfung mit dir ab.",
+  primaryCta: "Dellenentfernung anfragen",
   introLabel: "Ausbeulen ohne Lackieren",
   introTitle: "Blech zurück in Form. Lack bleibt original.",
   intro:
@@ -140,6 +140,10 @@ const config: PartnerLandingConfig = {
       a: "Das hängt von Anzahl, Größe und Lage der Dellen ab. Deshalb gibt es keinen Pauschalpreis. Den Preis erfährst du nach der Begutachtung, bevor du zusagst.",
     },
     {
+      q: "Wie lange dauert die Dellenentfernung?",
+      a: "Eine einzelne Parkdelle und mehrere Hageldellen erfordern unterschiedlich viel Arbeit. Anzahl, Lage und Zugang zum Blech bestimmen den Aufwand. Nach der Begutachtung stimmen wir die Dauer mit dem Partner ab.",
+    },
+    {
       q: "Geht das bei jeder Delle?",
       a: "Nein. Die Stelle muss von innen erreichbar sein und der Lack darf nicht gerissen sein. Bei scharfen Knicken, an Kanten oder bei beschädigtem Lack ist oft eine andere Reparatur nötig. Das sagen wir dir vorher.",
     },
@@ -185,7 +189,7 @@ export const Route = createFileRoute("/dellen-druecken")({
   component: () => <PartnerLanding config={config} />,
   head: () =>
     pageHead({
-      title: `Dellen drücken Horb, Dornhan & Loßburg: Hagelschaden | ${site.name}`,
+      title: `Dellenentfernung in Horb – Parkdellen und Hagelschäden | ${site.name}`,
       description: config.description,
       path: config.path,
     }),

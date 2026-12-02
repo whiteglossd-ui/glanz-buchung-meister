@@ -175,8 +175,8 @@ function ServicePage() {
         ]}
         actions={
           s.pendingApproval ? (
-            <Link to="/kontakt" className={ctaPrimary}>
-              Rückfrage zur Zulässigkeit
+            <Link to="/" search={{ anliegen: "scheinwerferpruefung" }} hash="rundum-anfrage" hashScrollIntoView={BOOKING_JUMP} className={ctaPrimary}>
+              Scheinwerferprüfung anfragen
             </Link>
           ) : (
             <>
@@ -219,7 +219,7 @@ function ServicePage() {
           </p>
         ) : (
           <p className="text-sm uppercase tracking-[0.16em] text-subtle">
-            {s.pendingApproval ? "Derzeit nicht buchbar" : "Preis nach Prüfung"}
+            {s.pendingApproval ? "Aufbereitung derzeit nicht buchbar" : "Preis nach Prüfung"}
           </p>
         )}
         <ServicePriceNote service={s} />

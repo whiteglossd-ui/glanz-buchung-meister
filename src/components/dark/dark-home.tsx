@@ -354,7 +354,7 @@ function DarkBooking({
           </nav>
           <div id="paket-formular" hidden={rundum}>
             <p className="muted small cfg__intro">
-              Wähle zuerst deine Fahrzeugklasse. Du siehst direkt, was dein Paket kostet.
+              Wähle dein Paket und deine Fahrzeugklasse. Dann siehst du den voraussichtlichen Preis.
             </p>
             <LazyConfigurator
               eager={Boolean(initialPackage || initialCity)}
@@ -441,7 +441,7 @@ export function DarkHome({
               <p className="hero__lead" data-hero>{lead}</p>
               <div className="hero__actions" data-hero data-hero-actions>
                 <Link className="btn btn--solid" data-hero-cta="booking" to={homePath} hash="buchung" hashScrollIntoView={BOOKING_JUMP} onClick={focusBookingHeading}>
-                  {regional ? "Termin vorab sichern" : "Jetzt Termin anfragen"} <span className="arr" aria-hidden="true">→</span>
+                  {regional ? "Termin vorab anfragen" : "Jetzt Termin anfragen"} <span className="arr" aria-hidden="true">→</span>
                 </Link>
                 <a className="btn btn--line" data-hero-cta="pickup" href="#ablauf">Hol- &amp; Bringservice entdecken</a>
               </div>
@@ -455,7 +455,7 @@ export function DarkHome({
                   {site.city} <small>Werkstatt</small>
                 </Link>
                 <Link to="/freudenstadt-lossburg" aria-current={regional ? "page" : undefined}>
-                  Loßburg / Freudenstadt <small>Neueröffnung {lossburgLocation.opening}</small>
+                  Loßburg (Kreis Freudenstadt) <small>Neueröffnung {lossburgLocation.opening}</small>
                 </Link>
               </nav>
             </div>
@@ -713,9 +713,9 @@ export function DarkHome({
                 </p>
                 <div className="loc__links">
                   {regional ? (
-                    <Link className="tlink" to="/freudenstadt-lossburg" hash="buchung" hashScrollIntoView={BOOKING_JUMP} onClick={focusBookingHeading}>Termin in Loßburg vorab sichern <span aria-hidden="true">→</span></Link>
+                    <Link className="tlink" to="/freudenstadt-lossburg" hash="buchung" hashScrollIntoView={BOOKING_JUMP} onClick={focusBookingHeading}>Termin in Loßburg vorab anfragen <span aria-hidden="true">→</span></Link>
                   ) : (
-                    <Link className="tlink" to="/freudenstadt-lossburg">Standort Loßburg / Freudenstadt <span aria-hidden="true">→</span></Link>
+                    <Link className="tlink" to="/freudenstadt-lossburg">Standort Loßburg (Kreis Freudenstadt) <span aria-hidden="true">→</span></Link>
                   )}
                   <Link className="tlink" to="/abholservice/$city" params={{ city: "lossburg" }}>Loßburg <span aria-hidden="true">→</span></Link>
                   <Link className="tlink" to="/abholservice/$city" params={{ city: "freudenstadt" }}>Freudenstadt <span aria-hidden="true">→</span></Link>

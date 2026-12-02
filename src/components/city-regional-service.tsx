@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Shot } from "@/components/media";
+
 import { ctaGhost, ctaPrimary } from "@/components/ui";
 import { packages, pickupKeramikNote, services, site, type City } from "@/data/site";
 import { cityPlanningText } from "@/lib/city-logistics";
@@ -33,20 +33,23 @@ export function CityRegionalService({
             <p className="mt-5 max-w-xl whitespace-pre-line leading-relaxed text-muted">
               {body || cityPlanningText(city)}
             </p>
-            <Link
-              to="/abholservice/$city"
-              params={{ city: inLossburg ? "freudenstadt" : "lossburg" }}
-              className="atelier-text-link mt-6"
-            >
-              {inLossburg ? "Abholung in Freudenstadt" : `Zur Werkstatt Loßburg · Neueröffnung ${lossburgLocation.opening}`}
+            <Link to="/freudenstadt-lossburg" className="atelier-text-link mt-6">
+              Zur Werkstatt Loßburg · Neueröffnung {lossburgLocation.opening}
             </Link>
           </div>
-          <Shot
-            name="lack"
-            alt="Glanz im schwarzen Lack und saubere Felge nach der Aufbereitung"
-            className="aspect-[3/2]"
-            sizes="(min-width: 1024px) 45vw, 100vw"
-          />
+          <figure>
+            <img
+              src="/media/dark/customer-selection/own-11-800.webp"
+              srcSet="/media/dark/customer-selection/own-11-480.webp 480w, /media/dark/customer-selection/own-11-800.webp 800w, /media/dark/customer-selection/own-11-full.webp 1064w"
+              sizes="(min-width: 1024px) 45vw, 100vw"
+              width={1064} height={931} loading="lazy"
+              alt="Schwarze Mercedes S-Klasse mit spiegelndem Lack und gereinigten Felgen"
+              className="aspect-[3/2] w-full object-cover"
+            />
+            <figcaption className="mt-2 text-sm text-muted">
+              Kundenfahrzeug nach der <Link to="/leistungen/$slug" params={{ slug: "fahrzeugaufbereitung" }}>Aufbereitung in Horb</Link>.
+            </figcaption>
+          </figure>
         </div>
       </section>
 

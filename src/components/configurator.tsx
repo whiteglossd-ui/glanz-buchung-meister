@@ -47,9 +47,9 @@ export function Configurator({
     select: ({ location }) =>
       location.pathname === formPath ? (location.state.__TSR_key ?? location.href) : null,
   });
-  const [packageId, setPackageId] = useBookingDraft<PackageId>(
-    "packageId",
-    initialPackage ?? "premium",
+  const [packageId, setPackageId] = useBookingDraft<PackageId | undefined>(
+    formPath === "/preise" ? "calculator.packageId" : "packageId",
+    initialPackage ?? (formPath === "/preise" ? "premium" : undefined),
   );
   const [{ step, extrasVisited, contactVisited }, setProgress] = useState({
     step: 1,
@@ -59,6 +59,7 @@ export function Configurator({
   const flowId = useId();
   const stepHeading = useRef<HTMLHeadingElement>(null);
   function changeStep(next: number) {
+    if (next > 1 && !packageId) return;
     setProgress((current) => ({
       step: next,
       extrasVisited: current.extrasVisited || next === 2,
@@ -191,7 +192,7 @@ export function Configurator({
     };
   }, [contactVisited, date]);
   const blockedSlots = useMemo(() => {
-    if (!isCalendarDate(date)) return [];
+    if (!packageId || !isCalendarDate(date)) return [];
     return timeSlots.filter((time) => {
       const start = berlinWallToUtc(date, time),
         end = defaultWorkEnd(packageId, start);
@@ -201,8 +202,9 @@ export function Configurator({
     });
   }, [date, packageId, busyWindows]);
 
+  const vehicleClass = vehicleClasses.find((klass) => klass.id === classId)!;
   const quote = useMemo(
-    () => quoteTotal({ packageId, classId, extraIds, citySlug }),
+    () => packageId ? quoteTotal({ packageId, classId, extraIds, citySlug }) : undefined,
     [packageId, classId, extraIds, citySlug],
   );
 
@@ -243,7 +245,7 @@ export function Configurator({
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (submitting.current) return;
+    if (submitting.current || !packageId) return;
     if (step < 3) {
       changeStep(step + 1);
       return;
@@ -335,7 +337,7 @@ export function Configurator({
             type="button"
             aria-current={step === index + 1 ? "step" : undefined}
             aria-controls={`${flowId}-step-${index + 1}`}
-            disabled={pending || savedReference !== null}
+            disabled={pending || savedReference !== null || (!packageId && index > 0)}
             onClick={() => changeStep(index + 1)}
           >
             <span aria-hidden="true">{index + 1}.</span> {label}
@@ -345,10 +347,10 @@ export function Configurator({
       <div className="booking-price" aria-live="polite" aria-atomic="true">
         <span>
           Voraussichtlicher Gesamtpreis
-          {quote.pickupOnRequest ? " zzgl. Abholung nach Absprache" : ""}
+          {quote?.pickupOnRequest ? " zzgl. Abholung nach Absprache" : ""}
           <small> {site.vatNote}</small>
         </span>
-        <strong>ab {eur(quote.total)}</strong>
+        <strong>{quote ? `ab ${eur(quote.total)}` : "Bitte Paket wählen"}</strong>
       </div>
       <h3
         ref={stepHeading}
@@ -385,7 +387,7 @@ export function Configurator({
                     {p.searchLabel}
                   </span>
                   <span className="block text-sm text-muted">
-                    ab {eur(p.price * quote.klass.factor)} · {p.duration}
+                    ab {eur(p.price * vehicleClass.factor)} · {p.duration}
                   </span>
                   <span className="mt-1 block text-xs leading-relaxed text-subtle">{p.kicker}</span>
                 </span>
@@ -425,7 +427,7 @@ export function Configurator({
         </fieldset>
       </div>
       <div id={`${flowId}-step-2`} hidden={step !== 2} className="booking-step-panel space-y-6">
-        {extrasVisited && (
+        {extrasVisited && quote && (
           <>
             <details
               className="booking-extras"
@@ -527,7 +529,7 @@ export function Configurator({
       </div>
 
       <div id={`${flowId}-step-3`} hidden={step !== 3} className="booking-step-panel booking-contact space-y-4">
-        {contactVisited && (
+        {contactVisited && quote && (
           <>
             <p className="text-xs uppercase tracking-[0.16em] text-subtle">Unverbindliche Anfrage</p>
             <p className="font-display text-3xl text-fg" aria-live="polite">
@@ -945,7 +947,7 @@ export function Configurator({
           <span />
         )}
         {step < 3 ? (
-          <Button tone="public" type="button" onClick={() => changeStep(step + 1)}>
+          <Button tone="public" type="button" disabled={!packageId} onClick={() => changeStep(step + 1)}>
             Weiter zu {step === 1 ? "Extras & Abholung" : "Kontakt & Anfrage"}
           </Button>
         ) : null}

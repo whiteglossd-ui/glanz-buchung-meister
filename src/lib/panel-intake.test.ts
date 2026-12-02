@@ -77,7 +77,7 @@ test("no-photo Rundum persists complete data and one outbox through parallel/rel
 
 test("handoff failure keeps saved request and replay sends one immutable payload without exposing credentials", async (t) => {
   const sql = await fixture(t);
-  const data = input(),
+  const data = { ...input(), services: ["Dellenentfernung", "Lackierarbeiten", "Folierung", "Scheinwerferprüfung durch Meisterpartner"] },
     { booking } = await saveRundumInquiry(sql, data),
     id = Number(booking.id);
   const previous = process.env.HUB_SYNC_TOKEN;
@@ -94,6 +94,9 @@ test("handoff failure keeps saved request and replay sends one immutable payload
       new Headers(options.headers).get("authorization"),
       `Bearer ${process.env.HUB_SYNC_TOKEN}`,
     );
+    const { inquiry } = JSON.parse(String(options.body));
+    assert.deepEqual(inquiry.requested_services, data.services);
+    assert.equal(inquiry.total_cents, 0);
     bodies.push(String(options.body));
     if (fail) throw Error("network");
     return Response.json({ saved: true, reference: "WG-000123", emailStatus: "accepted" });

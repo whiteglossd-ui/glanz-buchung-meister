@@ -167,7 +167,7 @@ assert.equal(repairInquiry.note, "Begutachtung Dellen\nDelle links");
 results.push("Existing repair inquiry persists without photos or a mandatory phone number");
 const rundumInput = {
   idempotencyKey: randomUUID(), name: "QA Rundum", email: "rundum@example.invalid", phone: "",
-  vehicleMake: "Testmarke", vehicleModel: "Testmodell", services: ["Fahrzeugaufbereitung", "Felgenreparatur"],
+  vehicleMake: "Testmarke", vehicleModel: "Testmodell", services: ["Dellenentfernung", "Lackierarbeiten", "Folierung", "Scheinwerferprüfung durch Meisterpartner"],
   text: "Individuelle Begutachtung gewünscht.", pickupRequested: true, date: "", privacy: true, website: "",
 };
 const rundum = await rpc("createPublicRundumInquiry", rundumInput);

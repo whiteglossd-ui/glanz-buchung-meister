@@ -408,7 +408,7 @@ export const cities: City[] = [
     km: 30,
     minutes: 35,
     blurb:
-      `Du kommst aus Freudenstadt und möchtest dein Fahrzeug professionell aufbereiten lassen? White-Gloss Detailing bietet Innenraumreinigung, Lackkorrektur, Keramikversiegelung und weitere Leistungen rund um die Fahrzeugpflege. Bis zur Neueröffnung in Loßburg (${lossburgLocation.opening}) holen wir dein Fahrzeug in Freudenstadt ab, bereiten es in Horb am Neckar auf und bringen es dir zurück.`,
+      `Wir holen dein Auto nach Absprache in Freudenstadt ab und bringen es nach der Aufbereitung zurück. Bis zur angekündigten Neueröffnung in Loßburg (${lossburgLocation.opening}) arbeiten wir in unserer Werkstatt in Horb am Neckar. Die Abholkosten für deine Adresse bestätigen wir vor deiner Zusage.`,
   },
   {
     slug: "lossburg",
@@ -569,7 +569,7 @@ export function pickupKeramikNote(): string {
   return `Im Paket White-Gloss Ceramic ist die Abholung bis ${pickupPricing.freeUpToKm} km enthalten`;
 }
 
-export function extraIncluded(packageId: PackageId, extraId: string) {
+export function extraIncluded(packageId: PackageId | undefined, extraId: string) {
   return packageId === "keramik" && (extraId === "glas" || extraId === "leder");
 }
 
@@ -1129,12 +1129,12 @@ export const services: ServicePage[] = [
   },
   {
     slug: "scheinwerferaufbereitung",
-    seoNav: "Scheinwerferaufbereitung",
-    title: "Scheinwerferaufbereitung: Hinweise zur Zulässigkeit",
-    nav: "Scheinwerferaufbereitung",
-    metaTitle: "Scheinwerferaufbereitung: Zulässigkeit | White-Gloss Detailing",
-    description: "Hinweise zu matten Scheinwerfern: Schleifen, Polieren und Versiegeln können die Bauartgenehmigung betreffen. Derzeit keine Buchung dieser Leistung.",
-    teaser: "Die Scheinwerferaufbereitung ist bis zur Klärung des Verfahrens und seiner Zulässigkeit nicht buchbar.",
+    seoNav: "Scheinwerferprüfung",
+    title: "Matte Scheinwerfer prüfen lassen",
+    nav: "Scheinwerferprüfung",
+    metaTitle: "Scheinwerfer prüfen lassen in Horb | White-Gloss Detailing",
+    description: "Matte oder beschädigte Scheinwerfer in Horb prüfen lassen. White-Gloss koordiniert die Prüfung durch den Meisterpartner. Hinweise zur Zulässigkeit der Aufbereitung.",
+    teaser: "Beschreibe uns, welcher Scheinwerfer matt oder beschädigt ist. Wir koordinieren die Prüfung durch unseren Meisterpartner. Umfang, Dauer und Preis klären wir am Fahrzeug.",
     group: "finish",
     pendingApproval: true,
     image: "/media/finish.webp",
@@ -1144,7 +1144,7 @@ export const services: ServicePage[] = [
       "Schleifen, Polieren und Versiegeln können die Genehmigung und Betriebserlaubnis betreffen",
       "Keine Zusage einer zulässigen Instandsetzung ohne fahrzeug- und verfahrensbezogenen Nachweis",
     ],
-    honestNote: "Bei matten oder beschädigten Scheinwerfern beziehen wir auf Wunsch einen Meister-Partner ein. Er prüft die zulässigen Möglichkeiten am Fahrzeug, zum Beispiel den Austausch eines beschädigten Bauteils. Schleifen, Polieren oder Versiegeln der bauartgenehmigten Abdeckscheibe bieten wir nicht als buchbare Aufbereitung an.",
+    honestNote: "Bei matten oder beschädigten Scheinwerfern beziehen wir auf Wunsch einen Meister-Partner ein. Er prüft die zulässigen Möglichkeiten am Fahrzeug. Schleifen, Polieren oder Versiegeln der bauartgenehmigten Abdeckscheibe bieten wir nicht als buchbare Aufbereitung an.",
     body: [
       "Eine optische Verbesserung allein belegt weder eine zulässige Reparatur noch die vorgeschriebene Lichtverteilung. Auch eine Materialprüfung ersetzt keinen Genehmigungsnachweis.",
       "Bis Verfahren und gegebenenfalls erforderliche Genehmigung fachlich geklärt sind, ist die Scheinwerferaufbereitung aus der Preisauswahl und dem Anfragerechner ausgesetzt. Diese Informationsseite bleibt erreichbar.",

@@ -287,7 +287,7 @@ test("both home variants render one conversion flow and an accessible location c
     assert.match(switcher, /href="\/freudenstadt-lossburg"/);
     assert.match(switcher, /Neueröffnung Mitte Januar 2027/);
     const current = /<a[^>]*aria-current="page"[^>]*>([\s\S]*?)<\/a>/.exec(switcher)?.[1];
-    assert.match(text(current), location === "horb" ? /Horb am Neckar/ : /Loßburg \/ Freudenstadt/);
+    assert.match(text(current), location === "horb" ? /Horb am Neckar/ : /Loßburg \(Kreis Freudenstadt\)/);
     if (location === "lossburg") {
       assert.match(html, /data-city="lossburg"/);
       assert.match(text(html), /Abholung in Freudenstadt/);
@@ -300,12 +300,10 @@ test("both home variants render one conversion flow and an accessible location c
     }
     const business = JSON.parse(/<script type="application\/ld\+json">([^<]+)<\/script>/.exec(html)?.[1]);
     const locations = business["@graph"].filter((item) => item["@type"] === "AutomotiveBusiness");
-    assert.equal(locations.length, 2);
+    assert.equal(locations.length, 1, "Only Horb is open");
     assert.equal(locations[0].address.addressLocality, "Horb am Neckar");
-    assert.equal(locations[1].address.addressLocality, "Loßburg");
-    // No invented street, postcode or coordinates until the owner sends the address.
-    assert.equal(locations[1].address.streetAddress, undefined);
-    assert.equal(locations[1].geo, undefined);
-    assert.equal(locations[1].parentOrganization["@id"], locations[0]["@id"]);
+    const planned = business["@graph"].find((item) => item["@type"] === "WebPage");
+    assert.match(planned.description, /Neueröffnung Mitte Januar 2027/);
+    assert.equal(planned.publisher["@id"], locations[0]["@id"]);
   }
 });
