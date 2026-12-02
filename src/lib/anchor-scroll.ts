@@ -188,14 +188,22 @@ function alignInitialFragment() {
   if (!hash || (navigation && navigation.type !== "navigate")) return () => {};
 
   const controller = new AbortController();
+  let frame = 0;
   const resize = new ResizeObserver(() => {
-    if (location.href !== href) return stop();
-    const target = hashTarget(hash.slice(1));
-    if (target && misplaced(target)) place(target, false, () => {}, true);
+    // Scrolling can resize lazy content. Place the target after this observer
+    // delivery so WebKit can complete layout before seeing the next resize.
+    if (frame) return;
+    frame = requestAnimationFrame(() => {
+      frame = 0;
+      if (location.href !== href) return stop();
+      const target = hashTarget(hash.slice(1));
+      if (target && misplaced(target)) place(target, false, () => {}, true);
+    });
   });
   const timeout = window.setTimeout(stop, 8000);
   function stop() {
     resize.disconnect();
+    cancelAnimationFrame(frame);
     clearTimeout(timeout);
     controller.abort();
   }
