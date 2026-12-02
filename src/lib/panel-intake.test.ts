@@ -93,7 +93,8 @@ test("each partner wish has a complete, unpriced panel v1 intake", async (t) => 
     assert.equal(inquiry.pickup_requested, false);
     assert.equal(inquiry.preferred_date, "");
     assert.equal(inquiry.total_cents, 0);
-    assert.equal(booking.status, "neu");
+    const [persisted] = await sql<{ status: string }>`select status from bookings where id=${booking.id}`;
+    assert.equal(persisted.status, "neu");
   }
 });
 
