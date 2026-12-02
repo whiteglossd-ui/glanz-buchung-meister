@@ -339,7 +339,15 @@ try {
         const top = heading.getBoundingClientRect().top;
         return heading === document.activeElement && top >= header.getBoundingClientRect().bottom - 1 &&
           top < innerHeight / 2;
-      }, undefined, { timeout: 5000 });
+      }, undefined, { timeout: 5000 }).catch(async (error) => {
+        const position = await page.evaluate(() => ({
+          focus: document.activeElement?.id,
+          headingTop: document.getElementById("anfrage-heading")?.getBoundingClientRect().top,
+          headerBottom: document.querySelector("[data-site-header]")?.getBoundingClientRect().bottom,
+          scrollY,
+        }));
+        throw new Error(`${path}: partner inquiry landing ${JSON.stringify(position)}`, { cause: error });
+      });
       await assertPrimaryContrast(form.getByRole("button", { name: "Weiter zu Kontakt & Anfrage" }));
       assert.ok(await overflow(page) <= 2, path);
     }
@@ -351,6 +359,8 @@ try {
   {
     const { context, page } = await openContext({ viewport: { width: 1440, height: 900 } });
     await page.goto(qaBase + "/?utm_source=google&utm_medium=organic&utm_campaign=gbp-horb&utm_content=booking#buchung", { waitUntil: "networkidle" });
+    assert.equal(await page.locator("main > .hg + #ablauf + #buchung").count(), 1,
+      "The homepage gallery leads directly into the process and booking sections");
     await page.locator("#paket-formular input[name=paket]").first().waitFor();
     await page.waitForFunction(() => {
       const gallery = document.querySelector(".hg");

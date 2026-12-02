@@ -122,7 +122,7 @@ export function scrollToAnchor(
     // An instant jump has already arrived: any later movement is someone else's.
     if (!animate) settledY = window.scrollY;
     whenStill(id, verify);
-  }, !settle);
+  }, !animate || !settle);
 }
 
 /**
@@ -177,32 +177,48 @@ function hashTarget(hash: string) {
 }
 
 /**
- * A fragment from an external link is already in the URL when the router
- * mounts. The browser may have aligned it before hydration gives the desktop
- * gallery its scroll height. Follow those initial resizes until the visitor
- * takes control. Leave history restoration and subsequent router jumps alone.
+ * On arrival, the browser can align a fragment before the gallery and lazy
+ * sections have their final height. Keep the requested position through those
+ * initial resizes until the visitor takes control.
  */
-function alignInitialFragment() {
+function alignArrivalFragment() {
   const { href, hash } = location;
-  const navigation = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
-  if (!hash || (navigation && navigation.type !== "navigate")) return () => {};
+  if (!hash) return () => {};
 
   const controller = new AbortController();
-  const resize = new ResizeObserver(() => {
+  let frame = 0;
+  let timer = 0;
+  let delay = 100;
+  const align = () => {
+    frame = 0;
     if (location.href !== href) return stop();
     const target = hashTarget(hash.slice(1));
     if (target && misplaced(target)) place(target, false, () => {}, true);
-  });
+  };
+  const schedule = () => {
+    if (!frame) frame = requestAnimationFrame(align);
+  };
+  // Resource loads and viewport resizes cover the gallery. A few spaced
+  // checks also catch lazy React sections without observing the whole body,
+  // whose layout can change as a consequence of the scroll itself.
+  const check = () => {
+    schedule();
+    timer = window.setTimeout(check, delay);
+    delay = Math.min(delay * 2, 2000);
+  };
   const timeout = window.setTimeout(stop, 8000);
   function stop() {
-    resize.disconnect();
+    cancelAnimationFrame(frame);
+    clearTimeout(timer);
     clearTimeout(timeout);
     controller.abort();
   }
   for (const event of ["pointerdown", "touchstart", "wheel", "keydown", "hashchange", "popstate", "pagehide"]) {
     window.addEventListener(event, stop, { capture: true, passive: true, signal: controller.signal });
   }
-  resize.observe(document.body);
+  window.addEventListener("load", schedule, { capture: true, signal: controller.signal });
+  window.addEventListener("resize", schedule, { signal: controller.signal });
+  check();
   return stop;
 }
 
@@ -212,12 +228,13 @@ function alignInitialFragment() {
  */
 export function bindAnchorNavigation(router: AnyRouter) {
   let frame = 0;
-  const stopInitial = alignInitialFragment();
+  const navigation = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
+  let stopArrival = navigation && navigation.type !== "navigate" ? () => {} : alignArrivalFragment();
   const unsubscribe = router.subscribe("onRendered", (event) => {
     const keep = keepNext;
     keepNext = false;
     const hash = event.toLocation.hash;
-    if (event.fromLocation && event.hrefChanged) stopInitial();
+    if (event.fromLocation && event.hrefChanged) stopArrival();
     cancelAnimationFrame(frame);
     if (!hash || keep) return;
     // Same address again: the click listener below scrolls.
@@ -234,6 +251,7 @@ export function bindAnchorNavigation(router: AnyRouter) {
           !document.querySelector(".consent-banner")) focusTarget(target);
       // A new page jumps directly to its section; on the same page it glides.
       scrollToAnchor(target, { smooth: !arrival });
+      if (event.fromLocation && event.pathChanged) stopArrival = alignArrivalFragment();
     });
   });
 
@@ -271,7 +289,7 @@ export function bindAnchorNavigation(router: AnyRouter) {
   document.addEventListener("click", onClick);
   return () => {
     unsubscribe();
-    stopInitial();
+    stopArrival();
     cancelAnimationFrame(frame);
     document.removeEventListener("click", onClick);
   };
