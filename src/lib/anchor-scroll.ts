@@ -122,7 +122,7 @@ export function scrollToAnchor(
     // An instant jump has already arrived: any later movement is someone else's.
     if (!animate) settledY = window.scrollY;
     whenStill(id, verify);
-  }, !settle);
+  }, !animate || !settle);
 }
 
 /**
@@ -177,15 +177,13 @@ function hashTarget(hash: string) {
 }
 
 /**
- * A fragment from an external link is already in the URL when the router
- * mounts. The browser may have aligned it before hydration gives the desktop
- * gallery its scroll height. Follow those initial resizes until the visitor
- * takes control. Leave history restoration and subsequent router jumps alone.
+ * On arrival, the browser can align a fragment before the gallery and lazy
+ * sections have their final height. Keep the requested position through those
+ * initial resizes until the visitor takes control.
  */
-function alignInitialFragment() {
+function alignArrivalFragment() {
   const { href, hash } = location;
-  const navigation = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
-  if (!hash || (navigation && navigation.type !== "navigate")) return () => {};
+  if (!hash) return () => {};
 
   const controller = new AbortController();
   let frame = 0;
@@ -220,12 +218,13 @@ function alignInitialFragment() {
  */
 export function bindAnchorNavigation(router: AnyRouter) {
   let frame = 0;
-  const stopInitial = alignInitialFragment();
+  const navigation = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
+  let stopArrival = navigation && navigation.type !== "navigate" ? () => {} : alignArrivalFragment();
   const unsubscribe = router.subscribe("onRendered", (event) => {
     const keep = keepNext;
     keepNext = false;
     const hash = event.toLocation.hash;
-    if (event.fromLocation && event.hrefChanged) stopInitial();
+    if (event.fromLocation && event.hrefChanged) stopArrival();
     cancelAnimationFrame(frame);
     if (!hash || keep) return;
     // Same address again: the click listener below scrolls.
@@ -242,6 +241,7 @@ export function bindAnchorNavigation(router: AnyRouter) {
           !document.querySelector(".consent-banner")) focusTarget(target);
       // A new page jumps directly to its section; on the same page it glides.
       scrollToAnchor(target, { smooth: !arrival });
+      if (event.fromLocation && event.pathChanged) stopArrival = alignArrivalFragment();
     });
   });
 
@@ -279,7 +279,7 @@ export function bindAnchorNavigation(router: AnyRouter) {
   document.addEventListener("click", onClick);
   return () => {
     unsubscribe();
-    stopInitial();
+    stopArrival();
     cancelAnimationFrame(frame);
     document.removeEventListener("click", onClick);
   };
