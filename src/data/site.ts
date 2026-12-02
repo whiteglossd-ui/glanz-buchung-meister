@@ -869,6 +869,52 @@ export const services: ServicePage[] = [
     ],
   },
   {
+    slug: "lackdickenmessung",
+    seoNav: "Lackdickenmessung",
+    title: "Lackdickenmessung in Horb: Lack prüfen vor Politur und Folierung",
+    nav: "Lackdickenmessung",
+    metaTitle: "Lackdickenmessung Auto Horb | White-Gloss Detailing",
+    description:
+      "Lackdickenmessung in Horb am Neckar: Wir messen die Lackschicht vor Politur, Keramikversiegelung oder Folierung und sagen dir ehrlich, wie viel Spielraum der Lack hat.",
+    teaser: "Messung der Lackschicht, bevor poliert, versiegelt oder foliert wird.",
+    intro:
+      "Wie viel Klarlack ist noch da, und wurde schon einmal nachlackiert? Die Lackdickenmessung beantwortet beides, bevor wir polieren, versiegeln oder folieren. So entscheiden wir mit Zahlen statt nach Gefühl, wie weit eine Politur gehen darf.",
+    group: "atelier",
+    image: "/media/lack.webp",
+    imageAlt: "Lackoberfläche eines Fahrzeugs bei der Prüfung in der Werkstatt in Horb",
+    bullets: [
+      "Schichtstärke an mehreren Bauteilen, nicht nur an einer Stelle",
+      "Hinweise auf Nachlackierungen und frühere Politur",
+      "Grundlage für den sinnvollen Umfang einer Lackkorrektur",
+      "Prüfung des Lacks vor einer Folierung",
+    ],
+    body: [
+      "Beim Polieren tragen wir eine dünne Schicht Klarlack ab. Wie viel davon vorhanden ist, sieht man dem Lack nicht an. Die Messung zeigt, an welchen Bauteilen noch Spielraum besteht und wo wir vorsichtig bleiben müssen.",
+      "Deutlich abweichende Werte an einzelnen Bauteilen können auf eine Nachlackierung oder frühere Bearbeitung hinweisen. Das ist kein Mangel an sich, beeinflusst aber, wie stark wir dort polieren können.",
+      "Bei uns gehört die Messung zur Lackprüfung vor einer Lackkorrektur. Auch vor einer Folierung schauen wir uns den Lack an, damit beim späteren Ablösen der Folie keine Überraschung entsteht.",
+    ],
+    suitedFor: [
+      "Fahrzeuge, die poliert werden sollen und schon mehrere Politurgänge hinter sich haben",
+      "Gebrauchtwagen mit unbekannter Lackhistorie",
+      "Fahrzeuge vor einer Keramikversiegelung oder Folierung",
+      "Fahrzeuge mit sichtbaren Kratzern, bei denen offen ist, ob eine Politur ausreicht",
+    ],
+    outcome:
+      "Du erfährst, wie viel Spielraum der Lack für eine Politur lässt und an welchen Stellen wir zurückhaltend arbeiten. Die Messung zeigt die Schichtstärke, sie ersetzt aber kein Gutachten über die Unfallfreiheit eines Fahrzeugs.",
+    beforeBooking: [
+      "Preis und Ablauf einer Einzelmessung nennen wir dir auf Anfrage.",
+      "Das Fahrzeug sollte sauber und trocken sein, damit die Werte nicht verfälscht werden.",
+      "Wurden Bauteile nachlackiert oder schon poliert, sag es uns bitte vorab.",
+    ],
+    requestDetails: [
+      "Fahrzeugmarke, Modell und Lackfarbe",
+      "Anlass: Politur, Keramikversiegelung, Folierung oder Gebrauchtwagenkauf",
+      "Ob Bauteile nachlackiert oder bereits poliert wurden",
+      "Wenn möglich 2–3 Fotos der betroffenen Stellen bei Tageslicht",
+    ],
+    relatedServices: ["lackkorrektur", "keramikversiegelung"],
+  },
+  {
     slug: "keramikversiegelung",
     seoNav: "Keramikversiegelung",
     title: "Keramikversiegelung für langanhaltenden Lackschutz",
