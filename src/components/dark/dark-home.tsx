@@ -283,9 +283,7 @@ function DarkBooking({
   }
   return (
     <section className="sec" id="buchung" aria-labelledby="buchung-heading">
-      {["termin", "service", "rundum-service", "rundum-anfrage"].map((id) => (
-        <span key={id} id={id} className="anchor" aria-hidden="true" />
-      ))}
+      <span id="termin" className="anchor" aria-hidden="true" />
       {atmo("leather-wide")}
       <div className="wrap book">
         <div className="book__intro" data-booking-promise>
@@ -335,7 +333,12 @@ function DarkBooking({
         </div>
 
         <div className="cfg wgt-booking" data-booking-form aria-labelledby="anfrage-heading">
-          <h3 className="h3 h3--lg" id="anfrage-heading">Jetzt Termin anfragen</h3>
+          <h3 className="h3 h3--lg relative" id="anfrage-heading" tabIndex={-1}>
+            {["service", "rundum-service", "rundum-anfrage"].map((id) => (
+              <span key={id} id={id} className="anchor" aria-hidden="true" />
+            ))}
+            Jetzt Termin anfragen
+          </h3>
           <nav className="cfg__mode book__modes" aria-label="Art der Anfrage">
             <a href="#buchung" data-keep-scroll onClick={selectMode} aria-current={!rundum ? "location" : undefined} aria-controls="paket-formular">
               <strong>Paket wählen</strong>

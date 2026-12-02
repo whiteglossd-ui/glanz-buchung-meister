@@ -71,7 +71,7 @@ export function ConsentBanner() {
     const active = document.activeElement;
     previousFocusRef.current =
       active instanceof HTMLElement && active !== document.body ? active : null;
-    rejectRef.current?.focus();
+    rejectRef.current?.focus({ preventScroll: true });
     return () => {
       resizeObserver.disconnect();
       document.documentElement.style.removeProperty("--consent-banner-height");

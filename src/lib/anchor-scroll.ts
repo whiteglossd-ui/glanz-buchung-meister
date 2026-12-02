@@ -166,11 +166,14 @@ function focusTarget(target: HTMLElement) {
 
 function hashTarget(hash: string) {
   if (!hash) return null;
+  let id = hash;
   try {
-    return document.getElementById(decodeURIComponent(hash));
+    id = decodeURIComponent(hash);
   } catch {
-    return document.getElementById(hash);
+    // A literal % can itself be part of an element ID.
   }
+  const target = document.getElementById(id);
+  return target?.closest<HTMLElement>("#anfrage-heading") ?? target;
 }
 
 /**
@@ -183,17 +186,20 @@ export function bindAnchorNavigation(router: AnyRouter) {
     const keep = keepNext;
     keepNext = false;
     const hash = event.toLocation.hash;
+    cancelAnimationFrame(frame);
     if (!hash || keep) return;
     // Same address again: the click listener below scrolls.
     if (event.fromLocation && !event.hrefChanged) return;
     const arrival = !event.fromLocation || event.pathChanged;
-    cancelAnimationFrame(frame);
     frame = requestAnimationFrame(() => {
       const target = hashTarget(hash);
       if (!target) {
         if (event.pathChanged) window.scrollTo({ top: 0, behavior: "instant" });
         return;
       }
+      // Follow navigated links with keyboard focus too. A first visit keeps the consent controls.
+      if (event.fromLocation && target.id !== "buchung" && !target.hasAttribute("aria-hidden") &&
+          !document.querySelector(".consent-banner")) focusTarget(target);
       // A new page jumps directly to its section; on the same page it glides.
       scrollToAnchor(target, { smooth: !arrival });
     });
@@ -210,8 +216,8 @@ export function bindAnchorNavigation(router: AnyRouter) {
     const target = hashTarget(url.hash.slice(1));
     if (!target) return;
     if (url.href === location.href) {
-      // A link's own handler (booking focus helper) already scrolled and focused.
-      if (event.defaultPrevented) return;
+      // Router links can already have handled this click without changing the address.
+      // scrollToAnchor deduplicates a jump also issued by the booking focus helper.
       // The router does not scroll for an unchanged address.
       event.preventDefault();
       focusTarget(target);
@@ -219,7 +225,7 @@ export function bindAnchorNavigation(router: AnyRouter) {
       return;
     }
     // A router Link already navigates; onRendered scrolls.
-    if (event.defaultPrevented) return;
+    if (event.defaultPrevented || url.search !== location.search) return;
     event.preventDefault();
     focusTarget(target);
     void router.navigate({

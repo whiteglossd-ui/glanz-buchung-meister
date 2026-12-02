@@ -26,7 +26,7 @@ async function assertStableRundumArrival(page, label, reads) {
     }
     return now - probe.since >= 150;
   }, undefined, { timeout: 5000 });
-  const state = await page.locator("#buchung-heading").evaluate((element) => {
+  const state = await page.locator("#anfrage-heading").evaluate((element) => {
     const heading = element.getBoundingClientRect(), header = document.querySelector("[data-site-header]")?.getBoundingClientRect();
     const hit = document.elementFromPoint(heading.left + heading.width / 2, heading.top + heading.height / 2);
     return { path: location.pathname + location.hash, scrollY, documentHeight: document.documentElement.scrollHeight,

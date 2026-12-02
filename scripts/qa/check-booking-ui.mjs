@@ -6,6 +6,7 @@ assertIsolatedGithubCi();
 import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
 import { chromium } from "playwright";
+import { contrastRatio } from "../../src/lib/contrast.ts";
 import { extras } from "../../src/data/site.ts";
 import { qaBase } from "./ports.mjs";
 import { qaClientHeaders } from "./client-identity.mjs";
@@ -42,6 +43,19 @@ async function openContext(options) {
   const page = await context.newPage();
   diagnostic.attach(page);
   return { context, page, assets };
+}
+
+// These primary actions use a steel gradient. Check the actual painted text
+// against every stop, so either a transparent button or pale text is caught.
+async function assertPrimaryContrast(button) {
+  const { ink, fill } = await button.evaluate((element) => {
+    const style = getComputedStyle(element);
+    return { ink: style.webkitTextFillColor || style.color, fill: style.backgroundImage };
+  });
+  const colors = fill.match(/rgb\([^)]+\)/g) ?? [];
+  const hex = (rgb) => rgb.match(/\d+/g).map((value) => Number(value).toString(16).padStart(2, "0")).join("");
+  assert.ok(colors.length > 0, "Primary action has a visible gradient");
+  for (const stop of colors) assert.ok(contrastRatio(hex(ink), hex(stop)) >= 4.5, ink + " on " + stop);
 }
 
 async function dismissConsent(page) {
@@ -312,12 +326,21 @@ try {
       await page.goto(qaBase + path, { waitUntil: "networkidle" });
       await dismissConsent(page);
       const link = page.locator('main a[href*="anliegen="][href$="#rundum-anfrage"]').first();
+      if (path === "/folierung") await assertPrimaryContrast(link);
       await link.focus();
       await link.press("Enter");
       const form = page.getByRole("form", { name: "Rundum-Service anfragen" });
       await form.getByRole("checkbox", { name: service, exact: true }).waitFor();
       assert.deepEqual(await form.locator('input[name="services"]:checked').evaluateAll(
         (inputs) => inputs.map((input) => input.value)), [service], path);
+      await page.waitForFunction(() => {
+        const heading = document.getElementById("anfrage-heading");
+        const header = document.querySelector("[data-site-header]");
+        const top = heading.getBoundingClientRect().top;
+        return heading === document.activeElement && top >= header.getBoundingClientRect().bottom - 1 &&
+          top < innerHeight / 2;
+      }, undefined, { timeout: 5000 });
+      await assertPrimaryContrast(form.getByRole("button", { name: "Weiter zu Kontakt & Anfrage" }));
       assert.ok(await overflow(page) <= 2, path);
     }
     await context.close();
