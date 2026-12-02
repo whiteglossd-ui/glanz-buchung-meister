@@ -671,24 +671,27 @@ export function DarkHome({
                   </Link>
                 </li>
               </ul>
-              <div className="hpart__more">
-                <p className="hpart__more-t">Ratgeber</p>
-                <ul className="hpart__links">
-                  {partnerArticles.map(([slug, label]) => (
-                    <li key={slug}>
-                      <Link to="/ratgeber/$slug" params={{ slug }}>{label}</Link>
-                    </li>
-                  ))}
-                </ul>
-                <p className="hpart__more-t">Häufige Fragen</p>
-                <ul className="hpart__links">
-                  {partnerFaqs.map(([to, label]) => (
-                    <li key={to}>
-                      <Link to={to} hash="fragen">{label}</Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+              <details className="home-disclosure">
+                <summary>Ratgeber und häufige Fragen</summary>
+                <div className="hpart__more">
+                  <p className="hpart__more-t">Ratgeber</p>
+                  <ul className="hpart__links">
+                    {partnerArticles.map(([slug, label]) => (
+                      <li key={slug}>
+                        <Link to="/ratgeber/$slug" params={{ slug }}>{label}</Link>
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="hpart__more-t">Häufige Fragen</p>
+                  <ul className="hpart__links">
+                    {partnerFaqs.map(([to, label]) => (
+                      <li key={to}>
+                        <Link to={to} hash="fragen">{label}</Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </details>
             </div>
           </div>
         </section>
@@ -762,36 +765,37 @@ export function DarkHome({
               </p>
               <Link className="tlink" to="/abholservice" data-reveal>Abholorte &amp; Konditionen <span aria-hidden="true">→</span></Link>
             </div>
-            <div className="pickup__list">
-            <ul className="cities" aria-label="Abholorte und Preise">
-              {cities.map((c) => (
-                <li key={c.slug}>
-                  <Link
-                    className={`city${c.km === 0 ? " city--home" : ""}`}
-                    to="/abholservice/$city"
-                    params={{ city: c.slug }}
-                    aria-label={pickupCardLabel(c)}
-                  >
-                    <span className="city__name">{c.name}</span>
-                    <span className="city__row">
-                      {pickupCardDistance(c) && <span>{pickupCardDistance(c)}</span>}
-                      <span className="city__p">{pickupCardPrice(c)}</span>
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-            <div className="pickup__notes">
-              <p className="muted small">
-                <strong>Loßburg · Preis nach Adresse.</strong> Die Abholkosten innerhalb und rund um Loßburg
-                richten sich nach der genauen Adresse. Teile uns deinen Standort mit und wir nennen dir den Preis vorab.
-              </p>
-              <p className="muted small">
-                <strong>Sindelfingen · auf Anfrage.</strong> Für die Abholung in Sindelfingen erstellen wir abhängig
-                von der genauen Adresse ein individuelles Angebot.
-              </p>
-            </div>
-            </div>
+            <details className="home-disclosure">
+              <summary>Abholorte und Preise ({cities.length} Orte)</summary>
+              <ul className="cities" aria-label="Abholorte und Preise">
+                {cities.map((c) => (
+                  <li key={c.slug}>
+                    <Link
+                      className={`city${c.km === 0 ? " city--home" : ""}`}
+                      to="/abholservice/$city"
+                      params={{ city: c.slug }}
+                      aria-label={pickupCardLabel(c)}
+                    >
+                      <span className="city__name">{c.name}</span>
+                      <span className="city__row">
+                        {pickupCardDistance(c) && <span>{pickupCardDistance(c)}</span>}
+                        <span className="city__p">{pickupCardPrice(c)}</span>
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              <div className="pickup__notes">
+                <p className="muted small">
+                  <strong>Loßburg · Preis nach Adresse.</strong> Die Abholkosten innerhalb und rund um Loßburg
+                  richten sich nach der genauen Adresse. Teile uns deinen Standort mit und wir nennen dir den Preis vorab.
+                </p>
+                <p className="muted small">
+                  <strong>Sindelfingen · auf Anfrage.</strong> Für die Abholung in Sindelfingen erstellen wir abhängig
+                  von der genauen Adresse ein individuelles Angebot.
+                </p>
+              </div>
+            </details>
           </div>
         </section>
 
