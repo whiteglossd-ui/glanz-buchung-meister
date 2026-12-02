@@ -13,6 +13,7 @@ export const RUNDUM_SERVICES = [
 
 export const partnerInquiries = {
   "dellen-druecken": "Dellenentfernung",
+  "smart-repair": "Smart Repair",
   folierung: "Folierung",
   lackierarbeiten: "Lackierarbeiten",
   scheinwerferpruefung: "Scheinwerferprüfung durch Meisterpartner",

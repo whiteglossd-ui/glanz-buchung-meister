@@ -50,8 +50,8 @@ function PreisePage() {
         shot="keramik"
         alt="Spiegelnde Motorhaube eines Kundenfahrzeugs nach der Aufbereitung"
         kicker="Preisübersicht"
-        title="Pakete & Preise."
-        lead={`Vergleiche unsere drei Aufbereitungspakete. Der Preisrechner berücksichtigt die gewählte Fahrzeugklasse und zusätzliche Leistungen. Die Preise gelten in Horb am Neckar und in Loßburg (Neueröffnung ${lossburgLocation.opening}).`}
+        title="Was kostet eine Fahrzeugaufbereitung in Horb?"
+        lead={`Die Einstiegspreise gelten für die Kompaktklasse inkl. MwSt. Im Preisrechner siehst du, wie sich Fahrzeugklasse und Zusatzleistungen auf den Preis auswirken. Die Preise gelten in Horb am Neckar und in Loßburg (Neueröffnung ${lossburgLocation.opening}).`}
         crumbs={[
           { label: "Startseite", to: "/" },
           { label: "Preise & Pakete" },
