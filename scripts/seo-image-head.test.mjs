@@ -64,3 +64,22 @@ test("pageHead preserves ordinary JPEG, WebP and default image metadata", () => 
     });
   }
 });
+
+test("Horb and Loßburg homepages have distinct WebPage schema but keep the same existing business", () => {
+  for (const [location, path, title] of [
+    ["horb", "/", "Fahrzeugaufbereitung in Horb am Neckar | White-Gloss Detailing"],
+    ["lossburg", "/freudenstadt-lossburg", homeLocation.lossburgHome.title],
+  ]) {
+    const graph = exports.localBusinessJsonLd(location)["@graph"];
+    const pages = graph.filter((item) => item["@type"] === "WebPage");
+    assert.equal(pages.length, 1);
+    const url = `${site.site.origin}${path}`;
+    assert.equal(pages[0]["@id"], `${url}#webpage`);
+    assert.equal(pages[0].url, url);
+    assert.equal(pages[0].name, title);
+    assert.equal(pages[0].publisher["@id"], `${site.site.origin}/#betrieb`);
+    const business = graph.find((item) => item["@type"] === "AutomotiveBusiness");
+    assert.equal(business.address.addressLocality, "Horb am Neckar");
+    assert.equal(pages[0].description.includes("Neueröffnung"), location === "lossburg");
+  }
+});

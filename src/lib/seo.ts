@@ -139,7 +139,15 @@ export function pageHead(opts: {
   };
 }
 
-export function localBusinessJsonLd() {
+const horbHomeMetadata = {
+  path: "/",
+  title: `Fahrzeugaufbereitung in ${site.city} | ${site.legalName}`,
+  description: `Fahrzeugaufbereitung in Horb am Neckar: Innenraumreinigung, Lackkorrektur und Keramikversiegelung. Hol- und Bringservice für ${cities.length} Abholorte.`,
+};
+
+export function localBusinessJsonLd(location: "horb" | "lossburg" = "horb") {
+  const page = location === "lossburg" ? lossburgHome : horbHomeMetadata;
+  const pageUrl = absUrl(page.path);
   const businessId = `${site.origin}/#betrieb`;
   const websiteId = `${site.origin}/#website`;
   return {
@@ -218,10 +226,10 @@ export function localBusinessJsonLd() {
       },
       {
         "@type": "WebPage",
-        "@id": `${site.origin}${lossburgHome.path}#webpage`,
-        url: `${site.origin}${lossburgHome.path}`,
-        name: lossburgHome.title,
-        description: lossburgHome.description,
+        "@id": `${pageUrl}#webpage`,
+        url: pageUrl,
+        name: page.title,
+        description: page.description,
         publisher: { "@id": businessId },
       },
     ],
