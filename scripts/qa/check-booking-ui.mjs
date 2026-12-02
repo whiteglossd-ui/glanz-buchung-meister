@@ -454,6 +454,11 @@ try {
 
     await page.goto(`${qaBase}/`, { waitUntil: "networkidle" });
 
+    const pickupToggle = page.locator("#abholung summary");
+    const directory = page.locator("#abholung .cities");
+    assert.equal(await directory.isVisible(), false, "The pickup directory starts collapsed");
+    await pickupToggle.focus();
+    await pickupToggle.press("Enter");
     const pickupLinks = page.getByRole("list", { name: "Abholorte und Preise", exact: true });
     for (const [slug, name, expected] of [
       ["sulz-am-neckar", "Sulz am Neckar", "30 €"],
@@ -476,6 +481,9 @@ try {
       assert.ok(await price.isVisible(), `${name}: pickup price is visible`);
       assert.equal(flat(await price.innerText()), expected, `${name}: visible pickup price`);
     }
+    await pickupToggle.focus();
+    await pickupToggle.press("Space");
+    assert.equal(await directory.isVisible(), false, "The pickup directory closes by keyboard");
     results.push("Homepage pickup prices: city overrides, free pickup, tier and on-request agree visually and accessibly");
     // Dark Edition: eigene leichte Bewegung (dark-motion), kein GSAP-Chunk nötig.
     await checkMediaCollections(page, 1280);
