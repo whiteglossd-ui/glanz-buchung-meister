@@ -181,12 +181,35 @@ function note(row: Row) {
   return joined.length > MAX_NOTE ? `${joined.slice(0, MAX_NOTE - 1)}…` : joined;
 }
 
+/**
+ * Panel intake v1 accepts seven fixed Rundum labels. Individual service
+ * inquiries use the same endpoint and carry their exact wishes in the note.
+ * Apply the same projection to the pull feed and the durable push outbox.
+ */
+export function panelIntakeV1(inquiry: HubInquiry): HubInquiry {
+  if (inquiry.request_kind !== "rundum-service") return inquiry;
+  const individual = inquiry.requested_services.some(
+    (service) => service === "Folierung" || service === "Scheinwerferprüfung durch Meisterpartner",
+  );
+  if (!individual) return inquiry;
+
+  const wishes = inquiry.requested_services.join(", ");
+  const pickup = inquiry.pickup_requested ? "Hol- und Bringservice gewünscht." : "";
+  return {
+    ...inquiry,
+    request_kind: "service-inquiry",
+    package_id: "service-inquiry",
+    requested_services: [],
+    note: [`Gewünschte Leistungen: ${wishes}`, pickup, inquiry.note].filter(Boolean).join("\n"),
+  };
+}
+
 export function toHubInquiry(row: Row): HubInquiry | null {
   const id = Number(row.id);
   const name = text(row.customer_name);
   if (!Number.isSafeInteger(id) || id < 1 || name.length < 2) return null;
   const place = [text(row.customer_postal_code), text(row.customer_city)].filter(Boolean).join(" ");
-  return {
+  return panelIntakeV1({
     id,
     customer_name: name,
     phone: text(row.phone),
@@ -212,7 +235,7 @@ export function toHubInquiry(row: Row): HubInquiry | null {
     ...(row.intake_version === 1 ? { intake_version: 1 } : {}),
     vehicle_make: text(row.vehicle_make),
     vehicle_model: text(row.vehicle_model),
-  };
+  });
 }
 
 export async function readCustomerPhotos(
