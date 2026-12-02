@@ -341,7 +341,7 @@ const GALLERY_BOOKING_BLOBS = Object.freeze({
 // December 2 owner request: targeted inquiry and local copy on existing pages.
 const LOCAL_SERVICE_CLARITY_BLOBS = Object.freeze({
   "src/components/partner-landing.tsx": "ad0073be6a492076c9b8d376952089967f46ebdf",
-  "src/data/site.ts": "1a719056e17da5c9168ddfbd8633645785d77935",
+  "src/data/site.ts": "93198264553d99036bffec4bfb5d299bb8dec37f",
   "src/routes/galerie.tsx": "c80a7a1ef78f9f46d3aef4e45e73a651bacbab4b",
   "src/routes/preise.tsx": "badd830fa15015963e940d23e53d2a40c3f35b22",
 });
