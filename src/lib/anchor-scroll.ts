@@ -187,28 +187,38 @@ function alignArrivalFragment() {
 
   const controller = new AbortController();
   let frame = 0;
-  const resize = new ResizeObserver(() => {
-    // Scrolling can resize lazy content. Place the target after this observer
-    // delivery so WebKit can complete layout before seeing the next resize.
-    if (frame) return;
-    frame = requestAnimationFrame(() => {
-      frame = 0;
-      if (location.href !== href) return stop();
-      const target = hashTarget(hash.slice(1));
-      if (target && misplaced(target)) place(target, false, () => {}, true);
-    });
-  });
+  let timer = 0;
+  let delay = 100;
+  const align = () => {
+    frame = 0;
+    if (location.href !== href) return stop();
+    const target = hashTarget(hash.slice(1));
+    if (target && misplaced(target)) place(target, false, () => {}, true);
+  };
+  const schedule = () => {
+    if (!frame) frame = requestAnimationFrame(align);
+  };
+  // Resource loads and viewport resizes cover the gallery. A few spaced
+  // checks also catch lazy React sections without observing the whole body,
+  // whose layout can change as a consequence of the scroll itself.
+  const check = () => {
+    schedule();
+    timer = window.setTimeout(check, delay);
+    delay = Math.min(delay * 2, 2000);
+  };
   const timeout = window.setTimeout(stop, 8000);
   function stop() {
-    resize.disconnect();
     cancelAnimationFrame(frame);
+    clearTimeout(timer);
     clearTimeout(timeout);
     controller.abort();
   }
   for (const event of ["pointerdown", "touchstart", "wheel", "keydown", "hashchange", "popstate", "pagehide"]) {
     window.addEventListener(event, stop, { capture: true, passive: true, signal: controller.signal });
   }
-  resize.observe(document.body);
+  window.addEventListener("load", schedule, { capture: true, signal: controller.signal });
+  window.addEventListener("resize", schedule, { signal: controller.signal });
+  check();
   return stop;
 }
 
