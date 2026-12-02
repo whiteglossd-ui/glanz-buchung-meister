@@ -620,57 +620,65 @@ export function DarkHome({
                 </h2>
               </div>
               <p className="muted lead-r" data-reveal>
-                Autopflege passend zu deinem Fahrzeug: von der Innenraumreinigung über Lackaufbereitung
-                und Keramikversiegelung. Dellenziehen und Lackierarbeiten koordinieren wir mit
+                Autopflege passend zu deinem Fahrzeug: von der{" "}
+                <Link to="/leistungen/$slug" params={{ slug: "innenraumreinigung" }}>Innenraumreinigung</Link> über{" "}
+                <Link to="/leistungen/$slug" params={{ slug: "lackkorrektur" }}>Lackaufbereitung</Link> und{" "}
+                <Link to="/leistungen/$slug" params={{ slug: "keramikversiegelung" }}>Keramikversiegelung</Link>. Dellenziehen und Lackierarbeiten koordinieren wir mit
                 Meister-Partnern. Vor jeder Politur prüfen wir den Lack mit einer Lackdickenmessung.
               </p>
             </div>
-            <ul className="svc svc--wide" data-reveal>
-              {services.filter((s) => !isConsolidatedService(s.slug)).map((s) => (
-                <li key={s.slug}><Link to="/leistungen/$slug" params={{ slug: s.slug }}>{s.nav}</Link></li>
-              ))}
-              <li><Link to="/folierung">Autofolierung und Farbwechsel</Link></li>
-              <li><Link to="/lackierarbeiten">Lackierarbeiten</Link></li>
-              <li><Link to="/dellen-druecken">Dellen drücken und Hagelschäden</Link></li>
-              <li><Link to="/smart-repair">Smart Repair</Link></li>
-              <li><Link to="/folierung-smart-repair">Folierung, Lack und Smart Repair</Link></li>
-              <li><Link to="/luxusfahrzeuge">Luxusfahrzeuge</Link></li>
-              <li><Link to="/b2b">Firmen, Flotten und Autohäuser</Link></li>
-              <li><Link to="/ratgeber">Ratgeber</Link></li>
-            </ul>
+            <details className="home-disclosure">
+              <summary>Dienstleistungen im Überblick</summary>
+              <ul className="svc svc--wide">
+                {services.filter((s) => !isConsolidatedService(s.slug)).map((s) => (
+                  <li key={s.slug}><Link to="/leistungen/$slug" params={{ slug: s.slug }}>{s.nav}</Link></li>
+                ))}
+                <li><Link to="/folierung">Autofolierung und Farbwechsel</Link></li>
+                <li><Link to="/lackierarbeiten">Lackierarbeiten</Link></li>
+                <li><Link to="/dellen-druecken">Dellen drücken und Hagelschäden</Link></li>
+                <li><Link to="/smart-repair">Smart Repair</Link></li>
+                <li><Link to="/folierung-smart-repair">Folierung, Lack und Smart Repair</Link></li>
+                <li><Link to="/luxusfahrzeuge">Luxusfahrzeuge</Link></li>
+                <li><Link to="/b2b">Firmen, Flotten und Autohäuser</Link></li>
+                <li><Link to="/ratgeber">Ratgeber</Link></li>
+              </ul>
+            </details>
             <div className="hpart" data-reveal>
               <p className="label label--rule">Mit Partnerbetrieben</p>
               <h3 className="h3 hpart__title">Folieren, Lackieren, Dellen drücken, Smart Repair.</h3>
-              <ul className="hpart__grid">
-                <li>
-                  <Link to="/folierung" className="hpart__card">
-                    <span className="hpart__num" aria-hidden="true">01</span>
-                    <span className="hpart__name">Autofolierung</span>
-                    <span className="muted">Farbwechsel und Teilfolierung, vom Alltagsauto bis zur Luxuskarosserie.</span>
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/lackierarbeiten" className="hpart__card">
-                    <span className="hpart__num" aria-hidden="true">02</span>
-                    <span className="hpart__name">Lackierarbeiten</span>
-                    <span className="muted">Kratzer, Steinschläge und Bauteile, ausgeführt vom Lackierbetrieb.</span>
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/dellen-druecken" className="hpart__card">
-                    <span className="hpart__num" aria-hidden="true">03</span>
-                    <span className="hpart__name">Dellen drücken</span>
-                    <span className="muted">Parkdellen und Hagelschäden ohne Lackieren, wenn Lack und Blech es zulassen.</span>
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/smart-repair" className="hpart__card">
-                    <span className="hpart__num" aria-hidden="true">04</span>
-                    <span className="hpart__name">Smart Repair</span>
-                    <span className="muted">Kleine Schäden an Lack, Felgen und Innenraum gezielt reparieren.</span>
-                  </Link>
-                </li>
-              </ul>
+              <details className="home-disclosure">
+                <summary>Leistungen der Partnerbetriebe</summary>
+                <ul className="hpart__grid">
+                  <li>
+                    <Link to="/folierung" className="hpart__card">
+                      <span className="hpart__num" aria-hidden="true">01</span>
+                      <span className="hpart__name">Autofolierung</span>
+                      <span className="muted">Farbwechsel und Teilfolierung, vom Alltagsauto bis zur Luxuskarosserie.</span>
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/lackierarbeiten" className="hpart__card">
+                      <span className="hpart__num" aria-hidden="true">02</span>
+                      <span className="hpart__name">Lackierarbeiten</span>
+                      <span className="muted">Kratzer, Steinschläge und Bauteile, ausgeführt vom Lackierbetrieb.</span>
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/dellen-druecken" className="hpart__card">
+                      <span className="hpart__num" aria-hidden="true">03</span>
+                      <span className="hpart__name">Dellen drücken</span>
+                      <span className="muted">Parkdellen und Hagelschäden ohne Lackieren, wenn Lack und Blech es zulassen.</span>
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/smart-repair" className="hpart__card">
+                      <span className="hpart__num" aria-hidden="true">04</span>
+                      <span className="hpart__name">Smart Repair</span>
+                      <span className="muted">Kleine Schäden an Lack, Felgen und Innenraum gezielt reparieren.</span>
+                    </Link>
+                  </li>
+                </ul>
+              </details>
               <details className="home-disclosure">
                 <summary>Ratgeber und häufige Fragen</summary>
                 <div className="hpart__more">
