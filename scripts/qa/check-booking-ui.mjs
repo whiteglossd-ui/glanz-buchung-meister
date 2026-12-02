@@ -351,6 +351,8 @@ try {
   {
     const { context, page } = await openContext({ viewport: { width: 1440, height: 900 } });
     await page.goto(qaBase + "/?utm_source=google&utm_medium=organic&utm_campaign=gbp-horb&utm_content=booking#buchung", { waitUntil: "networkidle" });
+    assert.equal(await page.locator("main > .hg + #ablauf + #buchung").count(), 1,
+      "The homepage gallery leads directly into the process and booking sections");
     await page.locator("#paket-formular input[name=paket]").first().waitFor();
     await page.waitForFunction(() => {
       const gallery = document.querySelector(".hg");

@@ -249,6 +249,7 @@ const isRundumRequest = () =>
 
 /** Terminanfrage im Vorlagen-Look – mit dem echten Buchungsformular. */
 function DarkBooking({
+  chapter,
   initialPackage,
   initialCity,
   serviceArea,
@@ -256,6 +257,7 @@ function DarkBooking({
   initialPackage?: PackageId;
   initialCity?: string;
   serviceArea: string;
+  chapter: "04" | "08";
 }) {
   const router = useRouter();
   const subscribe = useCallback(
@@ -287,7 +289,7 @@ function DarkBooking({
       {atmo("leather-wide")}
       <div className="wrap book">
         <div className="book__intro" data-booking-promise>
-          <p className="label label--rule">08 / Termin &amp; Rundum-Service</p>
+          <p className="label label--rule">{chapter} / Termin &amp; Rundum-Service</p>
           <h2 className="h2 h2--xl book__title" id="buchung-heading" tabIndex={-1}>
             Was braucht<br /> dein Auto?
           </h2>
@@ -417,6 +419,25 @@ export function DarkHome({
   const homePath = regional ? "/freudenstadt-lossburg" : "/";
   const serviceArea = regional ? "Loßburg, Freudenstadt und Nordschwarzwald" : "Horb am Neckar und Umgebung";
   const heroTitle = title.includes("\n") ? title : title.replace(" – ", " –\n");
+
+  const reviews = (
+    <section className="sec sec--tight" id="bewertungen" aria-label="Google-Kundenbewertungen">
+      <div className="wrap">
+        <div className="review__live">
+          <p className="label label--rule">{regional ? "03" : "05"} / Google</p>
+          <LazyGoogleReviews compact />
+        </div>
+      </div>
+    </section>
+  );
+  const booking = (
+    <DarkBooking
+      chapter={regional ? "08" : "04"}
+      initialPackage={initialPackage}
+      initialCity={initialCity}
+      serviceArea={serviceArea}
+    />
+  );
 
   return (
     <div className="wgt wgt-root" ref={ref}>
@@ -552,19 +573,13 @@ export function DarkHome({
           </div>
         </section>
 
-        <section className="sec sec--tight" id="bewertungen" aria-label="Google-Kundenbewertungen">
-          <div className="wrap">
-            <div className="review__live">
-              <LazyGoogleReviews compact />
-            </div>
-          </div>
-        </section>
+        {regional && reviews}
 
         <section className="sec" id="ablauf" aria-labelledby="ablauf-h">
           <div className="wrap process">
             <div className="process__intro">
               <div className="process__stick">
-                <p className="label label--rule" data-reveal>04 / Dein Hol- und Bringservice</p>
+                <p className="label label--rule" data-reveal>{regional ? "04" : "03"} / Dein Hol- und Bringservice</p>
                 <h2 className="h2 chrome" id="ablauf-h" data-reveal><Words text={"Ein Ansprechpartner.\nAlles für dein Auto."} /></h2>
                 <p className="muted" data-reveal>
                   Du behältst deinen Alltag. Wir kümmern uns um Abholung, Aufbereitung und Rückgabe –
@@ -591,12 +606,15 @@ export function DarkHome({
           </div>
         </section>
 
+        {!regional && booking}
+        {!regional && reviews}
+
         <section className="sec" id="leistungen" aria-labelledby="leistungen-h">
           {atmo("chrome-curves")}
           <div className="wrap">
             <div className="services">
               <div>
-                <p className="label label--rule" data-reveal>05 / Detailing</p>
+                <p className="label label--rule" data-reveal>{regional ? "05" : "06"} / Detailing</p>
                 <h2 className="h2 chrome" id="leistungen-h" data-reveal>
                   <Words text={regional ? "Fahrzeugaufbereitung für\nLoßburg und Freudenstadt" : `Fahrzeugaufbereitung\nin ${site.city}`} />
                 </h2>
@@ -677,7 +695,7 @@ export function DarkHome({
 
         <section className="sec" id="standorte" aria-labelledby="standorte-h">
           <div className="wrap">
-            <p className="label label--rule" id="standorte-h" data-reveal>06 / Standorte</p>
+            <p className="label label--rule" id="standorte-h" data-reveal>{regional ? "06" : "07"} / Standorte</p>
             <div className="locs">
               <article className="loc" data-reveal>
                 <figure className="loc__img clip">
@@ -732,7 +750,7 @@ export function DarkHome({
           {atmo("wheel-wide")}
           <div className="wrap pickup">
             <div className="pickup__intro">
-              <p className="label label--rule" data-reveal>07 / Abholung</p>
+              <p className="label label--rule" data-reveal>{regional ? "07" : "08"} / Abholung</p>
               <h2 className="h2 chrome" id="abholung-h" data-reveal><Words text={"Hol- & Bringservice\nfür dein Fahrzeug"} /></h2>
               <p className="muted" data-reveal>
                 Keine Zeit, dein Fahrzeug selbst vorbeizubringen? Auf Wunsch holen wir es bei dir ab und
@@ -777,7 +795,7 @@ export function DarkHome({
           </div>
         </section>
 
-        <DarkBooking initialPackage={initialPackage} initialCity={initialCity} serviceArea={serviceArea} />
+        {regional && booking}
       </main>
     </div>
   );
