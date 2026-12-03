@@ -18,6 +18,7 @@ export const watchedSearchTerms: WatchedSearchTerm[] = [
   { term: "kfz pflege", path: "/leistungen", role: "related" },
   { term: "auto polieren", path: "/leistungen/lackkorrektur", role: "primary" },
   { term: "lackaufbereitung", path: "/leistungen/lackkorrektur", role: "related" },
+  { term: "lackdickenmessung", path: "/leistungen/lackdickenmessung", role: "primary" },
   { term: "keramikversiegelung auto", path: "/leistungen/keramikversiegelung", role: "primary" },
   { term: "lackversiegelung auto", path: "/leistungen/keramikversiegelung", role: "related" },
   { term: "innenraumreinigung auto", path: "/leistungen/innenraumreinigung", role: "primary" },

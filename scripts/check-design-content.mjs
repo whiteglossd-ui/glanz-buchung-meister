@@ -354,6 +354,17 @@ const HORB_HOMEPAGE_SCHEMA_BLOBS = Object.freeze({
   "src/lib/seo.ts": "3432348a1afd9f7abc3479711ccdfcc04c5bc162",
 });
 
+// December 3 owner publication approval for PR #53 (reviewed copy at 6f39a54).
+// Paint thickness measurement is included with every polishing service, without
+// a separate price or booking. Pin only the five changed public sources.
+const APPROVED_LACKDICKENMESSUNG_BLOBS = Object.freeze({
+  "src/data/site.ts": "e5cccefbc527758430c9f47ddf9c97fd1e760f6b",
+  "src/data/sitemap-static.xml": "71b566f8c143ab3febdcbdad257fb4aa7ac3e11e",
+  "src/data/search-watchlist.ts": "6d87b7e7f88a30ec2ace8aa3bb153664e370da42",
+  "src/routes/leistungen.$slug.index.tsx": "4a0adfab1096905a22ec40f74554fd420bc7cd63",
+  "src/lib/seo-policy.ts": "7c3d4de138aa9f9ea0dee8530bd4fe223bcf743d",
+});
+
 function sourceBlobId(source) {
   const bytes = Buffer.from(source.replace(/\r\n/g, "\n"), "utf8");
   return createHash("sha1").update(`blob ${bytes.length}\0`).update(bytes).digest("hex");
@@ -664,7 +675,7 @@ export function inspectDesignContent({
       throw new Error(`Invalid approved protected Rundum source: ${name}`);
   }
   const homeBlobs = approvedHomeBlobs ?? (commit === DESIGN_BASE
-    ? { ...APPROVED_HOME_BLOBS, ...APPROVED_SITE_AUDIT_BLOBS, ...APPROVED_SUBPAGE_BLOBS, ...APPROVED_PARTNER_SERVICES_BLOBS, ...APPROVED_LOSSBURG_BLOBS, ...APPROVED_HEADING_SPACE_BLOBS, ...APPROVED_GESAMTPRUEFUNG_BLOBS, ...APPROVED_LUXURY_PHOTOS_BLOBS, ...APPROVED_ONPAGE_FAHRZEUGAUFBEREITUNG_BLOBS, ...LOCAL_INQUIRY_CONTENT_BLOBS, ...GALLERY_BOOKING_BLOBS, ...LOCAL_SERVICE_CLARITY_BLOBS, ...HORB_HOMEPAGE_SCHEMA_BLOBS }
+    ? { ...APPROVED_HOME_BLOBS, ...APPROVED_SITE_AUDIT_BLOBS, ...APPROVED_SUBPAGE_BLOBS, ...APPROVED_PARTNER_SERVICES_BLOBS, ...APPROVED_LOSSBURG_BLOBS, ...APPROVED_HEADING_SPACE_BLOBS, ...APPROVED_GESAMTPRUEFUNG_BLOBS, ...APPROVED_LUXURY_PHOTOS_BLOBS, ...APPROVED_ONPAGE_FAHRZEUGAUFBEREITUNG_BLOBS, ...LOCAL_INQUIRY_CONTENT_BLOBS, ...GALLERY_BOOKING_BLOBS, ...LOCAL_SERVICE_CLARITY_BLOBS, ...HORB_HOMEPAGE_SCHEMA_BLOBS, ...APPROVED_LACKDICKENMESSUNG_BLOBS }
     : {});
   const failures = [];
   for (const [name, blobId] of Object.entries(homeBlobs)) {

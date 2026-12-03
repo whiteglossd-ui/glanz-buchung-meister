@@ -621,6 +621,8 @@ export type ServicePage = {
   priceRows?: { name: string; price: number; note?: string }[];
   honestNote?: string;
   pendingApproval?: boolean;
+  /** Explains a step in other services without offering a separate booking. */
+  advisoryOnly?: boolean;
   /** Typical vehicles and starting situations for this service. */
   suitedFor?: string[];
   /** Realistic outcome without guarantees. */
@@ -867,6 +869,53 @@ export const services: ServicePage[] = [
         text: "Das Paket White-Gloss Signature enthält Wachs. Eine Keramikversiegelung ist besonders für Fahrzeuge sinnvoll, die du länger nutzen möchtest.",
       },
     ],
+  },
+  {
+    slug: "lackdickenmessung",
+    seoNav: "Lackdickenmessung",
+    title: "Lackdickenmessung in Horb vor jeder Politur",
+    nav: "Lackdickenmessung",
+    metaTitle: "Lackdickenmessung Auto Horb | White-Gloss Detailing",
+    description:
+      "Lackdickenmessung in Horb am Neckar: Bei allen Polierarbeiten im Service enthalten. Erfahre, was wir messen und wie wir die Werte einordnen.",
+    teaser: "Bei allen Polierarbeiten im Service enthalten.",
+    intro:
+      "Bei allen Polierarbeiten gehört die Lackdickenmessung bei uns zum Service. Bevor wir polieren, messen wir die Schichtdicke an mehreren geeigneten Stellen. Das hilft uns, Bereiche zu erkennen, an denen wir vorsichtiger arbeiten sollten.",
+    group: "atelier",
+    advisoryOnly: true,
+    image: "/media/lack.webp",
+    imageAlt: "Spiegelungen im Lack an der Frontpartie eines schwarzen BMW",
+    bullets: [
+      "Schichtdicke in Mikrometern an mehreren geeigneten Stellen vergleichen",
+      "Auffällige Messwerte zusammen mit dem sichtbaren Lackzustand beurteilen",
+      "Politur passend zu Zustand und Befund planen",
+    ],
+    body: [
+      "Übliche Messgeräte für Stahl und Aluminium erfassen die Gesamtschichtdicke über dem Metall. Der Messwert zeigt nicht, wie viel Klarlack noch vorhanden ist. Für lackierte Kunststoffteile braucht es eine andere Messtechnik, etwa Ultraschall.",
+      "Deutlich höhere Werte können ein Hinweis sein, sind aber kein Beweis für eine Nachlackierung. Auch Werkslack kann unterschiedlich dick sein. Aus niedrigen Werten allein lässt sich keine frühere Politur ableiten.",
+      "Ob Glanzpolitur oder mehrstufige Lackkorrektur, wir beurteilen die Messwerte zusammen mit dem sichtbaren Lackzustand. Danach stimmen wir das Vorgehen auf dein Fahrzeug ab.",
+    ],
+    suitedFor: [
+      "Fahrzeuge vor einer Glanzpolitur oder mehrstufigen Lackkorrektur",
+      "Bereits polierte oder nachlackierte Fahrzeuge und Fahrzeuge mit unbekannter Lackhistorie",
+    ],
+    outcome:
+      "Wir erklären dir, welche Stellen auffallen und wo wir bei einer Politur zurückhaltend arbeiten würden. Eine Messung liefert keinen pauschal sicheren Abtrag und ersetzt kein Unfallgutachten.",
+    beforeBooking: [
+      "Für vergleichbare Messwerte muss die Oberfläche an den Messstellen sauber und trocken sein.",
+      "Wenn du von einer früheren Politur oder Nachlackierung weißt, sag uns bitte Bescheid.",
+    ],
+    requestDetails: [
+      "Fahrzeugmarke, Modell und Lackfarbe",
+      "Was dir am Lack auffällt, zum Beispiel Waschkratzer oder matte Stellen",
+      "Ob Bauteile nachlackiert oder bereits poliert wurden",
+    ],
+    steps: [
+      { title: "Lack ansehen", text: "Wir schauen uns auffällige Stellen und betroffene Bauteile an." },
+      { title: "Messwerte vergleichen", text: "Wir vergleichen mehrere Messpunkte an geeigneten Stellen und ordnen Unterschiede ein." },
+      { title: "Vorgehen abstimmen", text: "Wir erklären dir, was der Befund für die geplanten Arbeiten bedeutet." },
+    ],
+    relatedServices: ["lackkorrektur", "keramikversiegelung"],
   },
   {
     slug: "keramikversiegelung",

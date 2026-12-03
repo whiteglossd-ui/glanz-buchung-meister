@@ -94,6 +94,32 @@ test("service index and city routes render distinct content with one canonical",
   }
 });
 
+test("paint thickness measurement renders as advice, not a standalone booking", async () => {
+  const path = "/leistungen/lackdickenmessung";
+  const { response, html } = await get(`${path}?ort=nagold`);
+  assert.equal(response.status, 200);
+  assert.deepEqual(canonicalLinks(html), [`https://white-gloss.de${path}`]);
+  assert.match(html, /name="robots" content="index,follow/);
+  const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1];
+  assert.ok(main);
+  assert.match(main, /<h1[^>]*>Lackdickenmessung in Horb vor jeder Politur/);
+  assert.match(main, /Bei allen Polierarbeiten gehört die Lackdickenmessung bei uns zum Service/);
+  assert.match(main, /nicht einzeln buchbar/);
+  assert.equal([...main.matchAll(/href="\/kontakt#nachricht"/g)].length, 2);
+  assert.doesNotMatch(main, /href="[^"]*(?:#buchung|leistung=lackdickenmessung)|Preis nach Prüfung|Termin(?: in \w+)? anfragen/);
+  const jsonLd = [...main.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>(.*?)<\/script>/gs)]
+    .map(([, source]) => JSON.parse(source));
+  const page = jsonLd.flatMap((item) => item["@graph"] ?? [])
+    .find((item) => item["@id"] === `https://white-gloss.de${path}#service`);
+  assert.equal(page?.["@type"], "WebPage");
+  assert.ok(!Object.hasOwn(page, "offers"));
+  const { response: alias } = await get(`${path}/nagold`);
+  assert.equal(alias.status, 301);
+  assert.equal(new URL(alias.headers.get("location"), base).pathname, path);
+  const { html: form } = await get("/kontakt");
+  assert.match(form, /id="nachricht"/);
+});
+
 test("all published service/city combinations render their own route", async () => {
   assert.ok(services.length > 0 && cities.length > 0);
   for (const service of services) {

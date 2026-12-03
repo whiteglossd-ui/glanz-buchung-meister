@@ -73,7 +73,7 @@ function pageCopy(path: string): { snippet: string; full: string; fromData: bool
 test("each watched term belongs to exactly one indexable page", () => {
   const terms = watchedSearchTerms.map((entry) => entry.term);
   assert.equal(new Set(terms).size, terms.length, "a term must not be assigned twice");
-  assert.equal(terms.length, 14);
+  assert.equal(terms.length, 15);
   for (const entry of watchedSearchTerms) {
     assert.ok(seoIntents[entry.path], `${entry.term}: ${entry.path} is not an indexable page`);
   }
