@@ -4,8 +4,8 @@ import reviewLinks from "@/data/review-links.json";
 import { originalReviewText, selectReviewHighlights } from "@/lib/review-highlights";
 import "@/styles/review-showcase.css";
 
-function ReviewSource({ href, label, subject }: { href: string; label: string; subject?: string }) {
-  return <a className="wg-reviews__source" href={href} aria-label={subject ? `${label}: ${subject}` : undefined} target="_blank" rel="noopener noreferrer">{label}<span aria-hidden="true">↗</span></a>;
+function ReviewSource({ href, label }: { href: string; label: string }) {
+  return <a className="wg-reviews__source" href={href} target="_blank" rel="noopener noreferrer">{label}<span aria-hidden="true">↗</span></a>;
 }
 
 function Quote({ review }: { review: GoogleReview }) {
@@ -111,8 +111,7 @@ export function ReviewShowcase({ data }: { data?: GoogleReviewsData | null }) {
             {moreLinks ? moreLinks.map((item) => (
               <li className="wg-reviews__item" key={item.url}>
                 <p className="wg-reviews__eyebrow">Rezension auf Google Maps</p>
-                <h4>{item.title}</h4>
-                <ReviewSource href={item.url} label="Bei Google lesen" subject={item.title} />
+                <ReviewSource href={item.url} label={item.title} />
               </li>
             )) : more.map((review) => (
               <li className="wg-reviews__item" key={review.id}><Quote review={review} /></li>
