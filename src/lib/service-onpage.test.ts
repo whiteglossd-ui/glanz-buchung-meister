@@ -55,17 +55,21 @@ test("service FAQs answer cost, difference and sale value", () => {
 test("paint measurement copy distinguishes measurement, interpretation and advice", () => {
   const page = services.find((item) => item.slug === "lackdickenmessung");
   assert.ok(page);
-  assert.match(page.title, /^Lackdickenmessung in Horb/);
+  assert.match(page.title, /^Lackdickenmessung in Horb vor jeder Politur$/);
   assert.match(page.metaTitle, /^Lackdickenmessung Auto Horb/);
   assert.ok(page.metaTitle.length <= 60);
   assert.match(page.description, /Horb am Neckar/);
   assert.ok(page.description.length <= 155);
+  assert.match(page.description, /Bei allen Polierarbeiten im Service enthalten/);
+  assert.match(page.teaser, /Bei allen Polierarbeiten im Service enthalten/);
+  assert.match(page.intro ?? "", /Bei allen Polierarbeiten gehört die Lackdickenmessung bei uns zum Service/);
+  assert.match(page.body.join(" "), /Glanzpolitur oder mehrstufige Lackkorrektur/);
   assert.match(page.body.join(" "), /Gesamtschichtdicke/);
   assert.match(page.body.join(" "), /nicht, wie viel Klarlack/);
   assert.match(page.body.join(" "), /kein Beweis für eine Nachlackierung/);
   assert.match(page.body.join(" "), /Kunststoff.*andere Messtechnik/);
   assert.match(page.outcome ?? "", /kein Unfallgutachten/);
-  assert.doesNotMatch(JSON.stringify(page), /(?:\d\s*€|Einzelmessung|Gebrauchtwagenkauf)/);
+  assert.doesNotMatch(JSON.stringify(page), /(?:\d\s*€|Einzelmessung|Gebrauchtwagenkauf|Folierung)/);
   assert.ok(existsSync(new URL(`../../public${page.image}`, import.meta.url)));
   assert.match(page.imageAlt, /schwarzen BMW/);
   assert.equal(seoIntents["/leistungen/lackdickenmessung"].cluster, "lackdickenmessung horb");

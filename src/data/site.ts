@@ -873,14 +873,14 @@ export const services: ServicePage[] = [
   {
     slug: "lackdickenmessung",
     seoNav: "Lackdickenmessung",
-    title: "Lackdickenmessung in Horb vor Politur und Folierung",
+    title: "Lackdickenmessung in Horb vor jeder Politur",
     nav: "Lackdickenmessung",
     metaTitle: "Lackdickenmessung Auto Horb | White-Gloss Detailing",
     description:
-      "Lackdickenmessung in Horb am Neckar: Was Messwerte vor der Politur oder Folierung verraten und wo die Lackprüfung an ihre Grenzen kommt.",
-    teaser: "Teil der Lackprüfung vor einer Lackkorrektur oder Folierung.",
+      "Lackdickenmessung in Horb am Neckar: Bei allen Polierarbeiten im Service enthalten. Erfahre, was wir messen und wie wir die Werte einordnen.",
+    teaser: "Bei allen Polierarbeiten im Service enthalten.",
     intro:
-      "Bevor wir polieren, schauen wir uns den Lack genau an. Dazu vergleichen wir die Schichtdicke an mehreren geeigneten Stellen. Die Messwerte helfen uns einzuschätzen, wo wir vorsichtiger arbeiten sollten.",
+      "Bei allen Polierarbeiten gehört die Lackdickenmessung bei uns zum Service. Bevor wir polieren, messen wir die Schichtdicke an mehreren geeigneten Stellen. Das hilft uns, Bereiche zu erkennen, an denen wir vorsichtiger arbeiten sollten.",
     group: "atelier",
     advisoryOnly: true,
     image: "/media/lack.webp",
@@ -888,17 +888,16 @@ export const services: ServicePage[] = [
     bullets: [
       "Schichtdicke in Mikrometern an mehreren geeigneten Stellen vergleichen",
       "Auffällige Messwerte zusammen mit dem sichtbaren Lackzustand beurteilen",
-      "Lackkorrektur passend zu Zustand und Befund planen",
+      "Politur passend zu Zustand und Befund planen",
     ],
     body: [
       "Übliche Messgeräte für Stahl und Aluminium erfassen die Gesamtschichtdicke über dem Metall. Der Messwert zeigt nicht, wie viel Klarlack noch vorhanden ist. Für lackierte Kunststoffteile braucht es eine andere Messtechnik, etwa Ultraschall.",
       "Deutlich höhere Werte können ein Hinweis sein, sind aber kein Beweis für eine Nachlackierung. Auch Werkslack kann unterschiedlich dick sein. Aus niedrigen Werten allein lässt sich keine frühere Politur ableiten.",
-      "Vor einer Lackkorrektur verbinden wir die Messung mit der Sichtprüfung. Vor einer Folierung hilft der Lackcheck, auffällige Stellen zu erkennen. Die Messung allein sagt nicht voraus, ob sich eine Folie später ohne Lackschäden entfernen lässt.",
+      "Ob Glanzpolitur oder mehrstufige Lackkorrektur, wir beurteilen die Messwerte zusammen mit dem sichtbaren Lackzustand. Danach stimmen wir das Vorgehen auf dein Fahrzeug ab.",
     ],
     suitedFor: [
-      "Fahrzeuge vor einer Lackkorrektur, besonders bei unbekannter Lackhistorie",
-      "Bereits polierte oder nachlackierte Fahrzeuge",
-      "Fahrzeuge vor einer Folierung mit auffälligen Stellen im Lack",
+      "Fahrzeuge vor einer Glanzpolitur oder mehrstufigen Lackkorrektur",
+      "Bereits polierte oder nachlackierte Fahrzeuge und Fahrzeuge mit unbekannter Lackhistorie",
     ],
     outcome:
       "Wir erklären dir, welche Stellen auffallen und wo wir bei einer Politur zurückhaltend arbeiten würden. Eine Messung liefert keinen pauschal sicheren Abtrag und ersetzt kein Unfallgutachten.",
@@ -908,7 +907,7 @@ export const services: ServicePage[] = [
     ],
     requestDetails: [
       "Fahrzeugmarke, Modell und Lackfarbe",
-      "Was du vorhast, etwa eine Lackkorrektur oder Folierung",
+      "Was dir am Lack auffällt, zum Beispiel Waschkratzer oder matte Stellen",
       "Ob Bauteile nachlackiert oder bereits poliert wurden",
     ],
     steps: [

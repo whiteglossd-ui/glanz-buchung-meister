@@ -354,7 +354,7 @@ function ServicePage() {
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-muted">
               {s.advisoryOnly
-                ? "Wenn du eine Lackkorrektur oder Folierung planst, beschreib uns dein Vorhaben. Diese Angaben helfen uns bei der ersten Einschätzung."
+                ? "Wenn du eine Politur planst, beschreib uns kurz, was dir am Lack auffällt. Diese Angaben helfen uns bei der ersten Einschätzung."
                 : "Für eine erste Einschätzung helfen uns diese Angaben. Fotos kannst du nach der Anfrage im geschützten Kundenbereich ergänzen."}
             </p>
             <ul className="mt-4 space-y-2">

@@ -102,7 +102,8 @@ test("paint thickness measurement renders as advice, not a standalone booking", 
   assert.match(html, /name="robots" content="index,follow/);
   const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1];
   assert.ok(main);
-  assert.match(main, /<h1[^>]*>Lackdickenmessung in Horb/);
+  assert.match(main, /<h1[^>]*>Lackdickenmessung in Horb vor jeder Politur/);
+  assert.match(main, /Bei allen Polierarbeiten gehört die Lackdickenmessung bei uns zum Service/);
   assert.match(main, /nicht einzeln buchbar/);
   assert.equal([...main.matchAll(/href="\/kontakt#nachricht"/g)].length, 2);
   assert.doesNotMatch(main, /href="[^"]*(?:#buchung|leistung=lackdickenmessung)|Preis nach Prüfung|Termin(?: in \w+)? anfragen/);
