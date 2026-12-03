@@ -71,6 +71,12 @@ const packImage: Record<PackageId, [string, string]> = {
   keramik: ["beads-sq", "Abperleffekt auf keramikversiegeltem Lack"],
 };
 
+const packageDetailLabel: Record<PackageId, string> = {
+  basis: "Zur Innenraumreinigung",
+  premium: "Zur Lackkorrektur",
+  keramik: "Zur Keramikversiegelung",
+};
+
 function atmo(name: string) {
   return (
     <div className="atmo" aria-hidden="true">
@@ -165,14 +171,15 @@ function Packages({ homePath }: { homePath: "/" | "/freudenstadt-lossburg" }) {
                 <Link
                   to={homePath}
                   search={{ paket: p.id }}
+                  rel="nofollow"
                   hash="buchung" hashScrollIntoView={BOOKING_JUMP}
                   className={`btn ${p.featured ? "btn--solid" : "btn--line"} btn--sm`}
                   onClick={focusBookingHeading}
                 >
-                  Paket wählen
+                  {p.name.replace(/^White-Gloss /, "")} wählen
                 </Link>
                 <Link className="tlink" to="/leistungen/$slug" params={{ slug: packageServiceSlug[p.id] }}>
-                  Paket ansehen <span aria-hidden="true">→</span>
+                  {packageDetailLabel[p.id]} <span aria-hidden="true">→</span>
                 </Link>
               </div>
             </article>
@@ -204,7 +211,7 @@ function VideoCard({ v }: { v: (typeof videos)[number] }) {
         <video ref={player} className="vid__el" src={v.src} poster={v.poster} controls autoPlay playsInline />
       ) : (
         <button className="vid" type="button" aria-label={`${v.tag} ${v.len}: ${v.title} abspielen`} onClick={() => setPlaying(true)}>
-          <img src={v.poster} alt="" loading="lazy" />
+          <img src={v.poster} alt={v.alt} loading="lazy" />
           <span className="vid__meta"><span>{v.tag}</span><span>{v.len}</span></span>
           <span className="vid__play" aria-hidden="true" />
         </button>
@@ -328,7 +335,7 @@ function DarkBooking({
           <figure className="book__print">
             <picture>
               <source media="(min-width:1080px)" srcSet="/media/dark/customer-selection/own-04-480.webp" />
-              <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='300'/%3E" alt="" width="480" height="300" loading="lazy" decoding="async" />
+              <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='300'/%3E" alt="Lichtreflexe auf dem schwarzen Lack entlang der Beifahrerseite" width="480" height="300" loading="lazy" decoding="async" />
             </picture>
             <figcaption>Lackfinish an einem Kundenfahrzeug</figcaption>
           </figure>
@@ -582,8 +589,8 @@ export function DarkHome({
                 <p className="label label--rule" data-reveal>{regional ? "04" : "03"} / Dein Hol- und Bringservice</p>
                 <h2 className="h2 chrome" id="ablauf-h" data-reveal><Words text={"Ein Ansprechpartner.\nAlles für dein Auto."} /></h2>
                 <p className="muted" data-reveal>
-                  Du behältst deinen Alltag. Wir kümmern uns um Abholung, Aufbereitung und Rückgabe –
-                  persönlich, abgestimmt und ohne Umwege.
+                  Gib uns den Schlüssel zu Hause oder am Arbeitsplatz. Um den Rest kümmern wir uns.
+                  Nach der Aufbereitung bringen wir dir dein Auto zum vereinbarten Ort zurück.
                 </p>
                 <p className="small" data-reveal>Dein Servicegebiet: {serviceArea}.</p>
                 <figure className="process__img clip" data-reveal>
