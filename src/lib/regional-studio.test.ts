@@ -49,11 +49,17 @@ test("all pickup hubs retain distinct metadata, index policy and their confirmed
     else assert.equal(cityJourneyText(city), "Entfernung und Fahrzeit nach Abholadresse");
     assert.equal(publicSeo(`/abholservice/${city.slug}`).status, "index", city.slug);
     for (const service of services) {
+      const decision = serviceCitySeo(service.slug, city.slug);
       assert.equal(
-        serviceCitySeo(service.slug, city.slug).status,
-        service.pendingApproval || isConsolidatedService(service.slug) ? "redirect" : "noindex",
+        decision.status,
+        service.pendingApproval || service.advisoryOnly || isConsolidatedService(service.slug)
+          ? "redirect"
+          : "noindex",
         `${service.slug}/${city.slug}`,
       );
+      if (service.advisoryOnly && decision.status === "redirect") {
+        assert.equal(decision.target, `/leistungen/${service.slug}`);
+      }
     }
   }
   assert.equal(titles.size, cities.length);
