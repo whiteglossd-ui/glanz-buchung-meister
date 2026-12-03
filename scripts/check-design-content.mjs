@@ -119,16 +119,15 @@ const APPROVED_HOME_BLOBS = Object.freeze({
   "src/components/package-showcase.tsx": "53b5f78114e8de746613fad8cfa1151ffb276384",
   "src/components/results-teaser.tsx": "9cfc89347decf120486ca49e69f854a7563b6850",
   "src/components/review-showcase.tsx": "4a328ab03630dde77c4ef8ca1b11b0ae39cb7588",
-  // November 24 owner request: improve the second scroll-film chapter.
-  // See docs/homepage-cinematic-2026-11-24.md; all other content pins remain.
-  "src/components/scroll-film-hero.tsx": "22dd7d41339d72c84788cc437e381a6bb6890665",
+  // December 2 owner request: keep the Horb intro explicit and the regional fallback neutral.
+  "src/components/scroll-film-hero.tsx": "14d90f5e72ef402733b896b1e3d882faf1072b84",
   // November 25 owner request: Dark-Edition template header, menu and footer;
   // phase 2 the same day wraps subpages in the template root (.wgt-page);
   // the wrapper element stays stable across routes so pages never remount.
   // See docs/homepage-dark-edition-2026-11-25.md.
   "src/components/site-chrome.tsx": "7952699100e8d1ee6b8eaef1efdc273dd42ff2d8",
   "src/components/website-studio.tsx": "33cc6b97e51f52e72ff891778811febf2d591dde",
-  "src/data/home-copy.ts": "f829b684e32560fbde054e7e4405568036b5ca82",
+  "src/data/home-copy.ts": "14597f54f23c6a812c5963b73a07e4f3aa5fcab7",
   "src/data/site.ts": "ceb058c938f7b805e2b5c3f86492ec003ddde865",
   "src/data/sitemap-static.xml": "1bccc405c21b6dcc79a9e5639a7ba1f33bf8ff97",
   "src/lib/city-copy.ts": "98f164cc518d27ce7cfdfff66eef96d62e842369",
@@ -308,6 +307,62 @@ const APPROVED_ONPAGE_FAHRZEUGAUFBEREITUNG_BLOBS = Object.freeze({
   // Same PR, no copy change: the booking mode switch pins its picker in the
   // viewport while the swapped panel mounts (booking-ui at 1440 px since #46).
   "src/components/dark/dark-home.tsx": "2d1a86938fc7f82a52ea4a74d1e756c27321a624",
+});
+
+// December 2 owner request: targeted partner inquiries, location roles and crawl policy.
+// Pin only the changed, previously guarded sources from PR #54; all checks still run.
+const LOCAL_INQUIRY_CONTENT_BLOBS = Object.freeze({
+  "public/robots.txt": "92c32fbd686c58d58eefff8110eedc4a8a6309fb",
+  "src/components/consent-banner.tsx": "f2d70e6cd8033dab8fc27ebe42b0bdb82b4dc950",
+  "src/components/city-regional-service.tsx": "9c3c4dd3cf29efe78f0e92ddd760bf7ebd57e41d",
+  "src/components/configurator.tsx": "6ba039b72e68dfdf182476da7050a13950da085d",
+  "src/components/dark/dark-chrome.tsx": "6686a93f9d685af93f28b49d875f39cfebbf87e7",
+  "src/components/dark/dark-home.tsx": "42db717ea6cc4bd91d2c2f218694ed88271d30bc",
+  "src/components/lazy-rundum-inquiry.tsx": "d726dcdba25dd2b84a9b64e86318e36f70327b5f",
+  "src/components/photo-inquiry.tsx": "eaa12762d26a7038d462c3875c26a1b75aedae8f",
+  "src/components/regional-home-details.tsx": "724a63f9edeb46235ca2586847c57873521fb57b",
+  "src/components/rundum-service-form.tsx": "b3a22df62a596c669cb5e1b2cd51a15484e899dc",
+  "src/data/editorial-guides.json": "76edc310c0ae670ab3b1c9d4da691811ade01397",
+  "src/data/home-location.ts": "24936843c79cde4ae85122bf8286cbef12b342bd",
+  "src/data/site.ts": "695ceabb0994635b8e7c9cd94d3c5e8d363c6386",
+  "src/lib/city-copy.ts": "ebed83f2fc5b3df920204a9dd6a7ab5de0f10cb0",
+  "src/lib/seo-intents.ts": "1b48ea7de2a255a55d87c50b2af4dabae262781e",
+  "src/lib/seo-policy.ts": "96db7019964705a7614532afc31453da3a3e5e3c",
+  "src/lib/seo.ts": "96ba33f5f641f9a0f0f8c74fccbb31628a9e42e2",
+  "src/routes/leistungen.$slug.index.tsx": "854a2aeee4e0e317f046234201f5860ec40320ef",
+});
+
+// December 2: the owner moved the process and booking sections below the homepage gallery.
+// The same homepage now contains native disclosures for pickup areas, guides and service links.
+const GALLERY_BOOKING_BLOBS = Object.freeze({
+  "src/components/dark/dark-home.tsx": "b9b099cd730ccb1e28dbbc558d77c79d4eb13620",
+  "src/components/review-showcase.tsx": "83e30edb8525b8a6a2be66a577aa99395f160b78",
+});
+
+// December 2 owner request: targeted inquiry and local copy on existing pages.
+const LOCAL_SERVICE_CLARITY_BLOBS = Object.freeze({
+  "src/components/partner-landing.tsx": "ad0073be6a492076c9b8d376952089967f46ebdf",
+  "src/data/site.ts": "93198264553d99036bffec4bfb5d299bb8dec37f",
+  "src/routes/galerie.tsx": "c80a7a1ef78f9f46d3aef4e45e73a651bacbab4b",
+  "src/routes/preise.tsx": "badd830fa15015963e940d23e53d2a40c3f35b22",
+});
+
+// December 2 owner request: correct the page-specific Horb JSON-LD only.
+// Keep the two reviewed sources pinned; other protection baselines are unchanged.
+const HORB_HOMEPAGE_SCHEMA_BLOBS = Object.freeze({
+  "src/components/home-page.tsx": "8830caca061095abab19bd0d44cd9ba94ed39c50",
+  "src/lib/seo.ts": "3432348a1afd9f7abc3479711ccdfcc04c5bc162",
+});
+
+// December 3 owner publication approval for PR #53 (reviewed copy at 6f39a54).
+// Paint thickness measurement is included with every polishing service, without
+// a separate price or booking. Pin only the five changed public sources.
+const APPROVED_LACKDICKENMESSUNG_BLOBS = Object.freeze({
+  "src/data/site.ts": "e5cccefbc527758430c9f47ddf9c97fd1e760f6b",
+  "src/data/sitemap-static.xml": "71b566f8c143ab3febdcbdad257fb4aa7ac3e11e",
+  "src/data/search-watchlist.ts": "6d87b7e7f88a30ec2ace8aa3bb153664e370da42",
+  "src/routes/leistungen.$slug.index.tsx": "4a0adfab1096905a22ec40f74554fd420bc7cd63",
+  "src/lib/seo-policy.ts": "7c3d4de138aa9f9ea0dee8530bd4fe223bcf743d",
 });
 
 function sourceBlobId(source) {
@@ -620,7 +675,7 @@ export function inspectDesignContent({
       throw new Error(`Invalid approved protected Rundum source: ${name}`);
   }
   const homeBlobs = approvedHomeBlobs ?? (commit === DESIGN_BASE
-    ? { ...APPROVED_HOME_BLOBS, ...APPROVED_SITE_AUDIT_BLOBS, ...APPROVED_SUBPAGE_BLOBS, ...APPROVED_PARTNER_SERVICES_BLOBS, ...APPROVED_LOSSBURG_BLOBS, ...APPROVED_HEADING_SPACE_BLOBS, ...APPROVED_GESAMTPRUEFUNG_BLOBS, ...APPROVED_LUXURY_PHOTOS_BLOBS, ...APPROVED_ONPAGE_FAHRZEUGAUFBEREITUNG_BLOBS }
+    ? { ...APPROVED_HOME_BLOBS, ...APPROVED_SITE_AUDIT_BLOBS, ...APPROVED_SUBPAGE_BLOBS, ...APPROVED_PARTNER_SERVICES_BLOBS, ...APPROVED_LOSSBURG_BLOBS, ...APPROVED_HEADING_SPACE_BLOBS, ...APPROVED_GESAMTPRUEFUNG_BLOBS, ...APPROVED_LUXURY_PHOTOS_BLOBS, ...APPROVED_ONPAGE_FAHRZEUGAUFBEREITUNG_BLOBS, ...LOCAL_INQUIRY_CONTENT_BLOBS, ...GALLERY_BOOKING_BLOBS, ...LOCAL_SERVICE_CLARITY_BLOBS, ...HORB_HOMEPAGE_SCHEMA_BLOBS, ...APPROVED_LACKDICKENMESSUNG_BLOBS }
     : {});
   const failures = [];
   for (const [name, blobId] of Object.entries(homeBlobs)) {

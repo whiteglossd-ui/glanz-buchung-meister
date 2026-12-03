@@ -74,7 +74,6 @@ export function ReviewShowcase({ data }: { data?: GoogleReviewsData | null }) {
     : [reviewLinks.featured, ...reviewLinks.more];
   return (
     <div className="wg-reviews">
-      <p className="label label--rule">03 / Google</p>
       <h2 id={headingId} className="h2 chrome wg-reviews__heading">Erfahrungen unserer Kunden.</h2>
       <div className="wg-reviews__deck">
         <div className="wg-reviews__focus">

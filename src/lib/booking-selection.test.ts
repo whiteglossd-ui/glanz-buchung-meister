@@ -15,6 +15,9 @@ test("interior, polish and ceramic links select the advertised package", () => {
     ort: "nagold",
   });
 });
+test("Smart Repair links open an individual inquiry without a package", () => {
+  assert.deepEqual(parseBookingSelection({ anliegen: "smart-repair" }), { anliegen: "smart-repair" });
+});
 test("individual services do not silently add a priced package", () => {
   assert.deepEqual(serviceBookingSelection("lederpflege", "nagold"), {
     leistung: "lederpflege",

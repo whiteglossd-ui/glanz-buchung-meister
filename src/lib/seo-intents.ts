@@ -37,6 +37,11 @@ export const seoIntents: Record<string, SearchIntent> = {
     intent: "local",
     purpose: "Betrieb in Horb finden und Termin anfragen",
   },
+  "/leistungen/scheinwerferaufbereitung": {
+    cluster: "matte scheinwerfer prüfen horb",
+    intent: "local",
+    purpose: "Hinweis zur Zulässigkeit lesen und eine Prüfung durch den Meisterpartner anfragen",
+  },
   "/freudenstadt-lossburg": {
     cluster: "werkstatt lossburg freudenstadt",
     intent: "local",

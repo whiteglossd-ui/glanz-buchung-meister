@@ -20,7 +20,7 @@ const config: PartnerLandingConfig = {
   title: "Smart Repair für kleinere Fahrzeugschäden.",
   lead:
     "Nicht jeder Schaden erfordert eine umfangreiche Reparatur. Kleinere Beschädigungen lassen sich je nach Art, Größe und Position gezielt instand setzen. Sende uns Fotos des Schadens oder zeige uns dein Fahrzeug vor Ort. Wir prüfen anschließend, welche Lösung infrage kommt.",
-  primaryCta: "Schaden anfragen",
+  primaryCta: "Smart Repair anfragen",
   introLabel: "Smart Repair",
   introTitle: "Klein reparieren statt groß tauschen.",
   intro:

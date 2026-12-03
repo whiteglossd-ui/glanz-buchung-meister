@@ -5,8 +5,9 @@ import {
   services,
   type PackageId,
 } from "../data/site.ts";
+import { isPartnerInquiry, type PartnerInquiry } from "./rundum-service.ts";
 
-export type BookingSelection = { paket?: PackageId; ort?: string; leistung?: string };
+export type BookingSelection = { paket?: PackageId; ort?: string; leistung?: string; anliegen?: PartnerInquiry };
 
 export function parseBookingSelection(raw: Record<string, unknown>): BookingSelection {
   const paket = typeof raw.paket === "string" ? parsePackageSearch(raw.paket) : undefined;
@@ -18,6 +19,7 @@ export function parseBookingSelection(raw: Record<string, unknown>): BookingSele
       ? raw.leistung
       : undefined;
   return {
+    ...(isPartnerInquiry(raw.anliegen) ? { anliegen: raw.anliegen } : {}),
     ...(paket ? { paket } : {}),
     ...(ort ? { ort } : {}),
     ...(leistung ? { leistung } : {}),
@@ -39,7 +41,7 @@ export function serviceBookingSelection(slug: string, city?: string): BookingSel
   });
 }
 
-export function applyBookingSelection<T extends { packageId: PackageId; citySlug: string }>(
+export function applyBookingSelection<T extends { packageId: PackageId | undefined; citySlug: string }>(
   current: T,
   selection: BookingSelection,
 ): T {

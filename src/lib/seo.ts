@@ -10,7 +10,7 @@ import {
   site,
 } from "@/data/site";
 import { googleProfile } from "@/data/google-profile";
-import { lossburgHome, lossburgLocation } from "@/data/home-location";
+import { lossburgHome } from "@/data/home-location";
 import { packagesOfferCatalog } from "@/lib/page-schema";
 import { seoRobots } from "@/lib/seo-policy";
 
@@ -139,7 +139,15 @@ export function pageHead(opts: {
   };
 }
 
-export function localBusinessJsonLd() {
+const horbHomeMetadata = {
+  path: "/",
+  title: `Fahrzeugaufbereitung in ${site.city} | ${site.legalName}`,
+  description: `Fahrzeugaufbereitung in Horb am Neckar: Innenraumreinigung, Lackkorrektur und Keramikversiegelung. Hol- und Bringservice für ${cities.length} Abholorte.`,
+};
+
+export function localBusinessJsonLd(location: "horb" | "lossburg" = "horb") {
+  const page = location === "lossburg" ? lossburgHome : horbHomeMetadata;
+  const pageUrl = absUrl(page.path);
   const businessId = `${site.origin}/#betrieb`;
   const websiteId = `${site.origin}/#website`;
   return {
@@ -166,7 +174,7 @@ export function localBusinessJsonLd() {
           height: 437,
         },
         url: site.origin,
-        telephone: "+4915233540284",
+        telephone: site.phoneHref.replace("tel:", ""),
         email: site.email,
         priceRange: "€€€",
         currenciesAccepted: "EUR",
@@ -196,7 +204,7 @@ export function localBusinessJsonLd() {
         contactPoint: {
           "@type": "ContactPoint",
           contactType: "customer service",
-          telephone: "+4915233540284",
+          telephone: site.phoneHref.replace("tel:", ""),
           email: site.email,
           areaServed: "DE",
           availableLanguage: "German",
@@ -216,46 +224,13 @@ export function localBusinessJsonLd() {
         ],
         hasOfferCatalog: packagesOfferCatalog(),
       },
-      // Second location (owner request 28.11.2026): same hours, phone, e-mail
-      // and packages as Horb. Only the town is published until the owner
-      // provides the street address; no coordinates are invented.
       {
-        "@type": "AutomotiveBusiness",
-        "@id": `${site.origin}${lossburgHome.path}#betrieb`,
-        name: `${site.legalName} Loßburg`,
-        alternateName: `${site.shortName} Loßburg`,
-        image: absUrl("/media/hero-1080.webp"),
-        url: `${site.origin}${lossburgHome.path}`,
-        telephone: "+4915233540284",
-        email: site.email,
-        priceRange: "€€€",
-        currenciesAccepted: "EUR",
-        paymentAccepted: "Cash, Bank Transfer",
-        description: `Fahrzeugaufbereitung in Loßburg im ${lossburgLocation.district}: Neueröffnung ${lossburgLocation.opening}. Innenraumreinigung, Lackkorrektur, Keramikversiegelung und Hol- und Bringservice.`,
-        address: {
-          "@type": "PostalAddress",
-          ...(lossburgLocation.street ? { streetAddress: lossburgLocation.street } : {}),
-          ...(lossburgLocation.postalCode ? { postalCode: lossburgLocation.postalCode } : {}),
-          addressLocality: lossburgLocation.name,
-          addressRegion: lossburgLocation.region,
-          addressCountry: "DE",
-        },
-        parentOrganization: { "@id": businessId },
-        founder: { "@type": "Person", name: site.owner },
-        knowsLanguage: "de-DE",
-        // Pickup towns in the Landkreis Freudenstadt from the existing city list.
-        areaServed: cities
-          .filter((c) => ["lossburg", "freudenstadt", "dornstetten", "schopfloch"].includes(c.slug))
-          .map((c) => ({ "@type": "City", name: c.name })),
-        openingHoursSpecification: [
-          {
-            "@type": "OpeningHoursSpecification",
-            dayOfWeek: [...openingHours.dayOfWeek],
-            opens: openingHours.opens,
-            closes: openingHours.closes,
-          },
-        ],
-        hasOfferCatalog: packagesOfferCatalog(),
+        "@type": "WebPage",
+        "@id": `${pageUrl}#webpage`,
+        url: pageUrl,
+        name: page.title,
+        description: page.description,
+        publisher: { "@id": businessId },
       },
     ],
   };

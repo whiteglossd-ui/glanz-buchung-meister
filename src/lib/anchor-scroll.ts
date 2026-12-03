@@ -122,7 +122,7 @@ export function scrollToAnchor(
     // An instant jump has already arrived: any later movement is someone else's.
     if (!animate) settledY = window.scrollY;
     whenStill(id, verify);
-  }, !settle);
+  }, !animate || !settle);
 }
 
 /**
@@ -166,11 +166,60 @@ function focusTarget(target: HTMLElement) {
 
 function hashTarget(hash: string) {
   if (!hash) return null;
+  let id = hash;
   try {
-    return document.getElementById(decodeURIComponent(hash));
+    id = decodeURIComponent(hash);
   } catch {
-    return document.getElementById(hash);
+    // A literal % can itself be part of an element ID.
   }
+  const target = document.getElementById(id);
+  return target?.closest<HTMLElement>("#anfrage-heading") ?? target;
+}
+
+/**
+ * On arrival, the browser can align a fragment before the gallery and lazy
+ * sections have their final height. Keep the requested position through those
+ * initial resizes until the visitor takes control.
+ */
+function alignArrivalFragment() {
+  const { href, hash } = location;
+  if (!hash) return () => {};
+
+  const controller = new AbortController();
+  let frame = 0;
+  let timer = 0;
+  let delay = 100;
+  const align = () => {
+    frame = 0;
+    if (location.href !== href) return stop();
+    const target = hashTarget(hash.slice(1));
+    if (target && misplaced(target)) place(target, false, () => {}, true);
+  };
+  const schedule = () => {
+    if (!frame) frame = requestAnimationFrame(align);
+  };
+  // Resource loads and viewport resizes cover the gallery. A few spaced
+  // checks also catch lazy React sections without observing the whole body,
+  // whose layout can change as a consequence of the scroll itself.
+  const check = () => {
+    schedule();
+    timer = window.setTimeout(check, delay);
+    delay = Math.min(delay * 2, 2000);
+  };
+  const timeout = window.setTimeout(stop, 8000);
+  function stop() {
+    cancelAnimationFrame(frame);
+    clearTimeout(timer);
+    clearTimeout(timeout);
+    controller.abort();
+  }
+  for (const event of ["pointerdown", "touchstart", "wheel", "keydown", "hashchange", "popstate", "pagehide"]) {
+    window.addEventListener(event, stop, { capture: true, passive: true, signal: controller.signal });
+  }
+  window.addEventListener("load", schedule, { capture: true, signal: controller.signal });
+  window.addEventListener("resize", schedule, { signal: controller.signal });
+  check();
+  return stop;
 }
 
 /**
@@ -179,23 +228,30 @@ function hashTarget(hash: string) {
  */
 export function bindAnchorNavigation(router: AnyRouter) {
   let frame = 0;
+  const navigation = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
+  let stopArrival = navigation && navigation.type !== "navigate" ? () => {} : alignArrivalFragment();
   const unsubscribe = router.subscribe("onRendered", (event) => {
     const keep = keepNext;
     keepNext = false;
     const hash = event.toLocation.hash;
+    if (event.fromLocation && event.hrefChanged) stopArrival();
+    cancelAnimationFrame(frame);
     if (!hash || keep) return;
     // Same address again: the click listener below scrolls.
     if (event.fromLocation && !event.hrefChanged) return;
     const arrival = !event.fromLocation || event.pathChanged;
-    cancelAnimationFrame(frame);
     frame = requestAnimationFrame(() => {
       const target = hashTarget(hash);
       if (!target) {
         if (event.pathChanged) window.scrollTo({ top: 0, behavior: "instant" });
         return;
       }
+      // Follow navigated links with keyboard focus too. A first visit keeps the consent controls.
+      if (event.fromLocation && target.id !== "buchung" && !target.hasAttribute("aria-hidden") &&
+          !document.querySelector(".consent-banner")) focusTarget(target);
       // A new page jumps directly to its section; on the same page it glides.
       scrollToAnchor(target, { smooth: !arrival });
+      if (event.fromLocation && event.pathChanged) stopArrival = alignArrivalFragment();
     });
   });
 
@@ -210,8 +266,8 @@ export function bindAnchorNavigation(router: AnyRouter) {
     const target = hashTarget(url.hash.slice(1));
     if (!target) return;
     if (url.href === location.href) {
-      // A link's own handler (booking focus helper) already scrolled and focused.
-      if (event.defaultPrevented) return;
+      // Router links can already have handled this click without changing the address.
+      // scrollToAnchor deduplicates a jump also issued by the booking focus helper.
       // The router does not scroll for an unchanged address.
       event.preventDefault();
       focusTarget(target);
@@ -219,7 +275,7 @@ export function bindAnchorNavigation(router: AnyRouter) {
       return;
     }
     // A router Link already navigates; onRendered scrolls.
-    if (event.defaultPrevented) return;
+    if (event.defaultPrevented || url.search !== location.search) return;
     event.preventDefault();
     focusTarget(target);
     void router.navigate({
@@ -233,6 +289,7 @@ export function bindAnchorNavigation(router: AnyRouter) {
   document.addEventListener("click", onClick);
   return () => {
     unsubscribe();
+    stopArrival();
     cancelAnimationFrame(frame);
     document.removeEventListener("click", onClick);
   };

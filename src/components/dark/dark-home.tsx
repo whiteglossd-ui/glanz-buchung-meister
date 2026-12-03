@@ -249,6 +249,7 @@ const isRundumRequest = () =>
 
 /** Terminanfrage im Vorlagen-Look – mit dem echten Buchungsformular. */
 function DarkBooking({
+  chapter,
   initialPackage,
   initialCity,
   serviceArea,
@@ -256,6 +257,7 @@ function DarkBooking({
   initialPackage?: PackageId;
   initialCity?: string;
   serviceArea: string;
+  chapter: "04" | "08";
 }) {
   const router = useRouter();
   const subscribe = useCallback(
@@ -283,13 +285,11 @@ function DarkBooking({
   }
   return (
     <section className="sec" id="buchung" aria-labelledby="buchung-heading">
-      {["termin", "service", "rundum-service", "rundum-anfrage"].map((id) => (
-        <span key={id} id={id} className="anchor" aria-hidden="true" />
-      ))}
+      <span id="termin" className="anchor" aria-hidden="true" />
       {atmo("leather-wide")}
       <div className="wrap book">
         <div className="book__intro" data-booking-promise>
-          <p className="label label--rule">08 / Termin &amp; Rundum-Service</p>
+          <p className="label label--rule">{chapter} / Termin &amp; Rundum-Service</p>
           <h2 className="h2 h2--xl book__title" id="buchung-heading" tabIndex={-1}>
             Was braucht<br /> dein Auto?
           </h2>
@@ -335,7 +335,12 @@ function DarkBooking({
         </div>
 
         <div className="cfg wgt-booking" data-booking-form aria-labelledby="anfrage-heading">
-          <h3 className="h3 h3--lg" id="anfrage-heading">Jetzt Termin anfragen</h3>
+          <h3 className="h3 h3--lg relative" id="anfrage-heading" tabIndex={-1}>
+            {["service", "rundum-service", "rundum-anfrage"].map((id) => (
+              <span key={id} id={id} className="anchor" aria-hidden="true" />
+            ))}
+            Jetzt Termin anfragen
+          </h3>
           <nav className="cfg__mode book__modes" aria-label="Art der Anfrage">
             <a href="#buchung" data-keep-scroll onClick={selectMode} aria-current={!rundum ? "location" : undefined} aria-controls="paket-formular">
               <strong>Paket wählen</strong>
@@ -354,7 +359,7 @@ function DarkBooking({
           </nav>
           <div id="paket-formular" hidden={rundum}>
             <p className="muted small cfg__intro">
-              Wähle zuerst deine Fahrzeugklasse. Du siehst direkt, was dein Paket kostet.
+              Wähle dein Paket und deine Fahrzeugklasse. Dann siehst du den voraussichtlichen Preis.
             </p>
             <LazyConfigurator
               eager={Boolean(initialPackage || initialCity)}
@@ -415,6 +420,25 @@ export function DarkHome({
   const serviceArea = regional ? "Loßburg, Freudenstadt und Nordschwarzwald" : "Horb am Neckar und Umgebung";
   const heroTitle = title.includes("\n") ? title : title.replace(" – ", " –\n");
 
+  const reviews = (
+    <section className="sec sec--tight" id="bewertungen" aria-label="Google-Kundenbewertungen">
+      <div className="wrap">
+        <div className="review__live">
+          <p className="label label--rule">{regional ? "03" : "05"} / Google</p>
+          <LazyGoogleReviews compact />
+        </div>
+      </div>
+    </section>
+  );
+  const booking = (
+    <DarkBooking
+      chapter={regional ? "08" : "04"}
+      initialPackage={initialPackage}
+      initialCity={initialCity}
+      serviceArea={serviceArea}
+    />
+  );
+
   return (
     <div className="wgt wgt-root" ref={ref}>
       <main id="main-content" tabIndex={-1} data-home="dark">
@@ -441,7 +465,7 @@ export function DarkHome({
               <p className="hero__lead" data-hero>{lead}</p>
               <div className="hero__actions" data-hero data-hero-actions>
                 <Link className="btn btn--solid" data-hero-cta="booking" to={homePath} hash="buchung" hashScrollIntoView={BOOKING_JUMP} onClick={focusBookingHeading}>
-                  {regional ? "Termin vorab sichern" : "Jetzt Termin anfragen"} <span className="arr" aria-hidden="true">→</span>
+                  {regional ? "Termin vorab anfragen" : "Jetzt Termin anfragen"} <span className="arr" aria-hidden="true">→</span>
                 </Link>
                 <a className="btn btn--line" data-hero-cta="pickup" href="#ablauf">Hol- &amp; Bringservice entdecken</a>
               </div>
@@ -455,7 +479,7 @@ export function DarkHome({
                   {site.city} <small>Werkstatt</small>
                 </Link>
                 <Link to="/freudenstadt-lossburg" aria-current={regional ? "page" : undefined}>
-                  Loßburg / Freudenstadt <small>Neueröffnung {lossburgLocation.opening}</small>
+                  Loßburg (Kreis Freudenstadt) <small>Neueröffnung {lossburgLocation.opening}</small>
                 </Link>
               </nav>
             </div>
@@ -549,19 +573,13 @@ export function DarkHome({
           </div>
         </section>
 
-        <section className="sec sec--tight" id="bewertungen" aria-label="Google-Kundenbewertungen">
-          <div className="wrap">
-            <div className="review__live">
-              <LazyGoogleReviews compact />
-            </div>
-          </div>
-        </section>
+        {regional && reviews}
 
         <section className="sec" id="ablauf" aria-labelledby="ablauf-h">
           <div className="wrap process">
             <div className="process__intro">
               <div className="process__stick">
-                <p className="label label--rule" data-reveal>04 / Dein Hol- und Bringservice</p>
+                <p className="label label--rule" data-reveal>{regional ? "04" : "03"} / Dein Hol- und Bringservice</p>
                 <h2 className="h2 chrome" id="ablauf-h" data-reveal><Words text={"Ein Ansprechpartner.\nAlles für dein Auto."} /></h2>
                 <p className="muted" data-reveal>
                   Du behältst deinen Alltag. Wir kümmern uns um Abholung, Aufbereitung und Rückgabe –
@@ -588,93 +606,107 @@ export function DarkHome({
           </div>
         </section>
 
+        {!regional && booking}
+        {!regional && reviews}
+
         <section className="sec" id="leistungen" aria-labelledby="leistungen-h">
           {atmo("chrome-curves")}
           <div className="wrap">
             <div className="services">
               <div>
-                <p className="label label--rule" data-reveal>05 / Detailing</p>
+                <p className="label label--rule" data-reveal>{regional ? "05" : "06"} / Detailing</p>
                 <h2 className="h2 chrome" id="leistungen-h" data-reveal>
                   <Words text={regional ? "Fahrzeugaufbereitung für\nLoßburg und Freudenstadt" : `Fahrzeugaufbereitung\nin ${site.city}`} />
                 </h2>
               </div>
               <p className="muted lead-r" data-reveal>
-                Autopflege passend zu deinem Fahrzeug: von der Innenraumreinigung über Lackaufbereitung
-                und Keramikversiegelung. Dellenziehen und Lackierarbeiten koordinieren wir mit
+                Autopflege passend zu deinem Fahrzeug: von der{" "}
+                <Link to="/leistungen/$slug" params={{ slug: "innenraumreinigung" }}>Innenraumreinigung</Link> über{" "}
+                <Link to="/leistungen/$slug" params={{ slug: "lackkorrektur" }}>Lackaufbereitung</Link> und{" "}
+                <Link to="/leistungen/$slug" params={{ slug: "keramikversiegelung" }}>Keramikversiegelung</Link>. Dellenziehen und Lackierarbeiten koordinieren wir mit
                 Meister-Partnern. Vor jeder Politur prüfen wir den Lack mit einer Lackdickenmessung.
               </p>
             </div>
-            <ul className="svc svc--wide" data-reveal>
-              {services.filter((s) => !isConsolidatedService(s.slug)).map((s) => (
-                <li key={s.slug}><Link to="/leistungen/$slug" params={{ slug: s.slug }}>{s.nav}</Link></li>
-              ))}
-              <li><Link to="/folierung">Autofolierung und Farbwechsel</Link></li>
-              <li><Link to="/lackierarbeiten">Lackierarbeiten</Link></li>
-              <li><Link to="/dellen-druecken">Dellen drücken und Hagelschäden</Link></li>
-              <li><Link to="/smart-repair">Smart Repair</Link></li>
-              <li><Link to="/folierung-smart-repair">Folierung, Lack und Smart Repair</Link></li>
-              <li><Link to="/luxusfahrzeuge">Luxusfahrzeuge</Link></li>
-              <li><Link to="/b2b">Firmen, Flotten und Autohäuser</Link></li>
-              <li><Link to="/ratgeber">Ratgeber</Link></li>
-            </ul>
+            <details className="home-disclosure">
+              <summary>Dienstleistungen im Überblick</summary>
+              <ul className="svc svc--wide">
+                {services.filter((s) => !isConsolidatedService(s.slug)).map((s) => (
+                  <li key={s.slug}><Link to="/leistungen/$slug" params={{ slug: s.slug }}>{s.nav}</Link></li>
+                ))}
+                <li><Link to="/folierung">Autofolierung und Farbwechsel</Link></li>
+                <li><Link to="/lackierarbeiten">Lackierarbeiten</Link></li>
+                <li><Link to="/dellen-druecken">Dellen drücken und Hagelschäden</Link></li>
+                <li><Link to="/smart-repair">Smart Repair</Link></li>
+                <li><Link to="/folierung-smart-repair">Folierung, Lack und Smart Repair</Link></li>
+                <li><Link to="/luxusfahrzeuge">Luxusfahrzeuge</Link></li>
+                <li><Link to="/b2b">Firmen, Flotten und Autohäuser</Link></li>
+                <li><Link to="/ratgeber">Ratgeber</Link></li>
+              </ul>
+            </details>
             <div className="hpart" data-reveal>
               <p className="label label--rule">Mit Partnerbetrieben</p>
               <h3 className="h3 hpart__title">Folieren, Lackieren, Dellen drücken, Smart Repair.</h3>
-              <ul className="hpart__grid">
-                <li>
-                  <Link to="/folierung" className="hpart__card">
-                    <span className="hpart__num" aria-hidden="true">01</span>
-                    <span className="hpart__name">Autofolierung</span>
-                    <span className="muted">Farbwechsel und Teilfolierung, vom Alltagsauto bis zur Luxuskarosserie.</span>
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/lackierarbeiten" className="hpart__card">
-                    <span className="hpart__num" aria-hidden="true">02</span>
-                    <span className="hpart__name">Lackierarbeiten</span>
-                    <span className="muted">Kratzer, Steinschläge und Bauteile, ausgeführt vom Lackierbetrieb.</span>
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/dellen-druecken" className="hpart__card">
-                    <span className="hpart__num" aria-hidden="true">03</span>
-                    <span className="hpart__name">Dellen drücken</span>
-                    <span className="muted">Parkdellen und Hagelschäden ohne Lackieren, wenn Lack und Blech es zulassen.</span>
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/smart-repair" className="hpart__card">
-                    <span className="hpart__num" aria-hidden="true">04</span>
-                    <span className="hpart__name">Smart Repair</span>
-                    <span className="muted">Kleine Schäden an Lack, Felgen und Innenraum gezielt reparieren.</span>
-                  </Link>
-                </li>
-              </ul>
-              <div className="hpart__more">
-                <p className="hpart__more-t">Ratgeber</p>
-                <ul className="hpart__links">
-                  {partnerArticles.map(([slug, label]) => (
-                    <li key={slug}>
-                      <Link to="/ratgeber/$slug" params={{ slug }}>{label}</Link>
-                    </li>
-                  ))}
+              <details className="home-disclosure">
+                <summary>Leistungen der Partnerbetriebe</summary>
+                <ul className="hpart__grid">
+                  <li>
+                    <Link to="/folierung" className="hpart__card">
+                      <span className="hpart__num" aria-hidden="true">01</span>
+                      <span className="hpart__name">Autofolierung</span>
+                      <span className="muted">Farbwechsel und Teilfolierung, vom Alltagsauto bis zur Luxuskarosserie.</span>
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/lackierarbeiten" className="hpart__card">
+                      <span className="hpart__num" aria-hidden="true">02</span>
+                      <span className="hpart__name">Lackierarbeiten</span>
+                      <span className="muted">Kratzer, Steinschläge und Bauteile, ausgeführt vom Lackierbetrieb.</span>
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/dellen-druecken" className="hpart__card">
+                      <span className="hpart__num" aria-hidden="true">03</span>
+                      <span className="hpart__name">Dellen drücken</span>
+                      <span className="muted">Parkdellen und Hagelschäden ohne Lackieren, wenn Lack und Blech es zulassen.</span>
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/smart-repair" className="hpart__card">
+                      <span className="hpart__num" aria-hidden="true">04</span>
+                      <span className="hpart__name">Smart Repair</span>
+                      <span className="muted">Kleine Schäden an Lack, Felgen und Innenraum gezielt reparieren.</span>
+                    </Link>
+                  </li>
                 </ul>
-                <p className="hpart__more-t">Häufige Fragen</p>
-                <ul className="hpart__links">
-                  {partnerFaqs.map(([to, label]) => (
-                    <li key={to}>
-                      <Link to={to} hash="fragen">{label}</Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+              </details>
+              <details className="home-disclosure">
+                <summary>Ratgeber und häufige Fragen</summary>
+                <div className="hpart__more">
+                  <p className="hpart__more-t">Ratgeber</p>
+                  <ul className="hpart__links">
+                    {partnerArticles.map(([slug, label]) => (
+                      <li key={slug}>
+                        <Link to="/ratgeber/$slug" params={{ slug }}>{label}</Link>
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="hpart__more-t">Häufige Fragen</p>
+                  <ul className="hpart__links">
+                    {partnerFaqs.map(([to, label]) => (
+                      <li key={to}>
+                        <Link to={to} hash="fragen">{label}</Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </details>
             </div>
           </div>
         </section>
 
         <section className="sec" id="standorte" aria-labelledby="standorte-h">
           <div className="wrap">
-            <p className="label label--rule" id="standorte-h" data-reveal>06 / Standorte</p>
+            <p className="label label--rule" id="standorte-h" data-reveal>{regional ? "06" : "07"} / Standorte</p>
             <div className="locs">
               <article className="loc" data-reveal>
                 <figure className="loc__img clip">
@@ -713,9 +745,9 @@ export function DarkHome({
                 </p>
                 <div className="loc__links">
                   {regional ? (
-                    <Link className="tlink" to="/freudenstadt-lossburg" hash="buchung" hashScrollIntoView={BOOKING_JUMP} onClick={focusBookingHeading}>Termin in Loßburg vorab sichern <span aria-hidden="true">→</span></Link>
+                    <Link className="tlink" to="/freudenstadt-lossburg" hash="buchung" hashScrollIntoView={BOOKING_JUMP} onClick={focusBookingHeading}>Termin in Loßburg vorab anfragen <span aria-hidden="true">→</span></Link>
                   ) : (
-                    <Link className="tlink" to="/freudenstadt-lossburg">Standort Loßburg / Freudenstadt <span aria-hidden="true">→</span></Link>
+                    <Link className="tlink" to="/freudenstadt-lossburg">Standort Loßburg (Kreis Freudenstadt) <span aria-hidden="true">→</span></Link>
                   )}
                   <Link className="tlink" to="/abholservice/$city" params={{ city: "lossburg" }}>Loßburg <span aria-hidden="true">→</span></Link>
                   <Link className="tlink" to="/abholservice/$city" params={{ city: "freudenstadt" }}>Freudenstadt <span aria-hidden="true">→</span></Link>
@@ -729,7 +761,7 @@ export function DarkHome({
           {atmo("wheel-wide")}
           <div className="wrap pickup">
             <div className="pickup__intro">
-              <p className="label label--rule" data-reveal>07 / Abholung</p>
+              <p className="label label--rule" data-reveal>{regional ? "07" : "08"} / Abholung</p>
               <h2 className="h2 chrome" id="abholung-h" data-reveal><Words text={"Hol- & Bringservice\nfür dein Fahrzeug"} /></h2>
               <p className="muted" data-reveal>
                 Keine Zeit, dein Fahrzeug selbst vorbeizubringen? Auf Wunsch holen wir es bei dir ab und
@@ -741,40 +773,41 @@ export function DarkHome({
               </p>
               <Link className="tlink" to="/abholservice" data-reveal>Abholorte &amp; Konditionen <span aria-hidden="true">→</span></Link>
             </div>
-            <div className="pickup__list">
-            <ul className="cities" aria-label="Abholorte und Preise">
-              {cities.map((c) => (
-                <li key={c.slug}>
-                  <Link
-                    className={`city${c.km === 0 ? " city--home" : ""}`}
-                    to="/abholservice/$city"
-                    params={{ city: c.slug }}
-                    aria-label={pickupCardLabel(c)}
-                  >
-                    <span className="city__name">{c.name}</span>
-                    <span className="city__row">
-                      {pickupCardDistance(c) && <span>{pickupCardDistance(c)}</span>}
-                      <span className="city__p">{pickupCardPrice(c)}</span>
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-            <div className="pickup__notes">
-              <p className="muted small">
-                <strong>Loßburg · Preis nach Adresse.</strong> Die Abholkosten innerhalb und rund um Loßburg
-                richten sich nach der genauen Adresse. Teile uns deinen Standort mit und wir nennen dir den Preis vorab.
-              </p>
-              <p className="muted small">
-                <strong>Sindelfingen · auf Anfrage.</strong> Für die Abholung in Sindelfingen erstellen wir abhängig
-                von der genauen Adresse ein individuelles Angebot.
-              </p>
-            </div>
-            </div>
+            <details className="home-disclosure">
+              <summary>Abholorte und Preise ({cities.length} Orte)</summary>
+              <ul className="cities" aria-label="Abholorte und Preise">
+                {cities.map((c) => (
+                  <li key={c.slug}>
+                    <Link
+                      className={`city${c.km === 0 ? " city--home" : ""}`}
+                      to="/abholservice/$city"
+                      params={{ city: c.slug }}
+                      aria-label={pickupCardLabel(c)}
+                    >
+                      <span className="city__name">{c.name}</span>
+                      <span className="city__row">
+                        {pickupCardDistance(c) && <span>{pickupCardDistance(c)}</span>}
+                        <span className="city__p">{pickupCardPrice(c)}</span>
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              <div className="pickup__notes">
+                <p className="muted small">
+                  <strong>Loßburg · Preis nach Adresse.</strong> Die Abholkosten innerhalb und rund um Loßburg
+                  richten sich nach der genauen Adresse. Teile uns deinen Standort mit und wir nennen dir den Preis vorab.
+                </p>
+                <p className="muted small">
+                  <strong>Sindelfingen · auf Anfrage.</strong> Für die Abholung in Sindelfingen erstellen wir abhängig
+                  von der genauen Adresse ein individuelles Angebot.
+                </p>
+              </div>
+            </details>
           </div>
         </section>
 
-        <DarkBooking initialPackage={initialPackage} initialCity={initialCity} serviceArea={serviceArea} />
+        {regional && booking}
       </main>
     </div>
   );

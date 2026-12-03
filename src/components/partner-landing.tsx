@@ -2,10 +2,10 @@ import { Link } from "@tanstack/react-router";
 import { useEffect, useState, type KeyboardEvent } from "react";
 import type { LucideIcon } from "lucide-react";
 import { PageCrumbs } from "@/components/page-hero";
-import { PhotoInquiry } from "@/components/photo-inquiry";
 import { WhatsAppPhotoCta } from "@/components/whatsapp-photo-cta";
 import { cities, site } from "@/data/site";
 import { serializeJsonLd } from "@/lib/json-ld";
+import type { PartnerInquiry } from "@/lib/rundum-service";
 import { absUrl } from "@/lib/seo";
 import "@/components/dark/home-partner.css";
 import "@/styles/partner-services.css";
@@ -31,7 +31,7 @@ export type LandingOption = {
   photo?: SlotPhoto;
 };
 
-export type PartnerPageId = "folierung" | "lackierarbeiten" | "dellen-druecken" | "smart-repair";
+export type PartnerPageId = Exclude<PartnerInquiry, "scheinwerferpruefung">;
 
 export type PartnerLandingConfig = {
   id: PartnerPageId;
@@ -106,7 +106,7 @@ const facts = [
   ["Hol- und Bringservice", "Auf Wunsch holen wir dein Auto ab und bringen es zurück."],
 ] as const;
 
-const lossburg = cities.find((city) => city.slug === "lossburg");
+
 
 /** Questions shown open; the rest sit behind one "more" toggle so the page stays calm. */
 const FAQ_VISIBLE = 6;
@@ -222,6 +222,7 @@ function OptionFigure({ option }: { option: LandingOption }) {
 }
 
 export function PartnerLanding({ config }: { config: PartnerLandingConfig }) {
+  const inquiry = config.id;
   const url = absUrl(config.path);
   const serviceLd = {
     "@context": "https://schema.org",
@@ -232,7 +233,7 @@ export function PartnerLanding({ config }: { config: PartnerLandingConfig }) {
     description: config.description,
     url,
     areaServed: cities.map((city) => ({ "@type": "City", name: city.name })),
-    provider: {
+    broker: {
       "@type": "AutomotiveBusiness",
       name: site.legalName,
       telephone: site.phoneHref.replace("tel:", ""),
@@ -306,9 +307,9 @@ export function PartnerLanding({ config }: { config: PartnerLandingConfig }) {
           </h1>
           <p className="pl-hero__lead">{config.lead}</p>
           <div className="pl-hero__actions">
-            <a href="#anfrage" className="btn btn--solid">
+            <Link to="/" search={{ anliegen: inquiry }} hash="rundum-anfrage" hashScrollIntoView={false} className="btn btn--solid">
               {config.primaryCta} <span className="arr" aria-hidden="true">→</span>
-            </a>
+            </Link>
             <a href={site.whatsapp} className="btn btn--line" target="_blank" rel="noopener noreferrer">
               Fotos per WhatsApp
             </a>
@@ -403,14 +404,15 @@ export function PartnerLanding({ config }: { config: PartnerLandingConfig }) {
           <div>
             <p className="label label--rule">Region</p>
             <h2 className="h2 chrome" id="region">
-              Horb, Dornhan, Loßburg und Freudenstadt.
+              Werkstatt in Horb, Abholung in der Region.
             </h2>
           </div>
           <div>
             <p className="muted pl-split__text">
-              Unsere Werkstatt ist in {site.city}.
-              {lossburg ? ` Ab ${lossburgLocation.opening} sind wir zusätzlich in Loßburg (Neueröffnung).` : ""} Auf Wunsch holen wir
-              dein Auto ab, auch aus diesen Orten:
+              Du erreichst uns in der <Link to="/kontakt">Werkstatt in {site.city}</Link>.
+              Die <Link to="/freudenstadt-lossburg">Werkstatt in Loßburg</Link> ist für {lossburgLocation.opening}
+              angekündigt. Für <Link to="/abholservice/$city" params={{ city: "freudenstadt" }}>Freudenstadt</Link>
+              {" "}und die weiteren Abholorte findest du hier die Konditionen.
             </p>
             <ul className="pl-towns">
               {cities.map((city) => (
@@ -497,7 +499,10 @@ export function PartnerLanding({ config }: { config: PartnerLandingConfig }) {
             <WhatsAppPhotoCta />
           </div>
           <div id="anfrage" className="pl-inquiry__form">
-            <PhotoInquiry title={config.inquiryTitle} hint={config.inquiryHint} />
+            <p className="muted">{config.inquiryHint}</p>
+            <Link to="/" search={{ anliegen: inquiry }} hash="rundum-anfrage" hashScrollIntoView={false} className="btn btn--solid">
+              {config.inquiryTitle}
+            </Link>
           </div>
           <p className="muted pl-inquiry__phone">
             Lieber direkt sprechen? <a href={site.phoneHref}>{site.phoneDisplay}</a>

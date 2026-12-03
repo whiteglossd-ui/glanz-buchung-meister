@@ -44,7 +44,7 @@ export function initDarkHome(root: HTMLElement): () => void {
   /* ---------- Hero: Bildfolge auf Canvas ---------- */
   const reelEl = $(".reel");
   const canvas = $<HTMLCanvasElement>(".reel__canvas");
-  const ctx = canvas?.getContext("2d") ?? null;
+  let ctx: CanvasRenderingContext2D | null = null;
   const poster = $<HTMLImageElement>(".reel__poster");
   const fill = $(".reel__fill");
   const nEl = $(".reel__n");
@@ -60,8 +60,18 @@ export function initDarkHome(root: HTMLElement): () => void {
   let rafOn = false;
   let chIdx = 0;
 
+  // The responsive poster covers the canvas until the first decoded film frame.
+  // Reserve its full-resolution backing store only when there is something to draw.
+  const sizeCanvas = () => {
+    if (!canvas) return;
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    const width = Math.round(canvas.clientWidth * dpr);
+    const height = Math.round(canvas.clientHeight * dpr);
+    if (canvas.width !== width) canvas.width = width;
+    if (canvas.height !== height) canvas.height = height;
+  };
   const draw = (force: boolean) => {
-    if (!canvas || !ctx) return;
+    if (!canvas || want <= 0) return;
     let i = -1;
     const target = Math.round(smooth);
     for (let d = 0; d < FRAMES; d++) {
@@ -69,6 +79,11 @@ export function initDarkHome(root: HTMLElement): () => void {
       if (images[target + d]) { i = target + d; break; }
     }
     if (i < 0 || (i === cur && !force)) return;
+    if (!ctx) {
+      sizeCanvas();
+      ctx = canvas.getContext("2d");
+      if (!ctx) return;
+    }
     cur = i;
     const img = images[i]!;
     const cw = canvas.width;
@@ -109,7 +124,6 @@ export function initDarkHome(root: HTMLElement): () => void {
         images[i] = img;
         if (want > 0 && !reduceMq.matches && !short.matches) {
           draw(true);
-          reelEl.classList.add("is-live");
           requestFrames();
         }
       };
@@ -121,13 +135,6 @@ export function initDarkHome(root: HTMLElement): () => void {
       };
       img.src = darkFrameSrc(s, i);
     }
-  };
-  const size = () => {
-    if (!canvas) return;
-    const dpr = Math.min(devicePixelRatio || 1, 2);
-    canvas.width = Math.round(canvas.clientWidth * dpr);
-    canvas.height = Math.round(canvas.clientHeight * dpr);
-    draw(true);
   };
   const tick = () => {
     smooth += (want - smooth) * 0.18;
@@ -164,7 +171,7 @@ export function initDarkHome(root: HTMLElement): () => void {
     want = p * (FRAMES - 1);
     if (p === 0) { reelEl.classList.remove("is-live"); cur = -1; }
     else if (r.bottom > 0) requestFrames();
-    if (!rafOn) { rafOn = true; raf(tick); }
+    if (!rafOn && smooth !== want) { rafOn = true; raf(tick); }
     if (fill) fill.style.transform = `scaleX(${p})`;
     const idx = p < 0.24 ? 0 : p < 0.6 ? 1 : 2;
     if (idx !== chIdx) {
@@ -182,8 +189,14 @@ export function initDarkHome(root: HTMLElement): () => void {
   };
   if (reelEl) {
     loadSet();
-    size();
-    addEventListener("resize", () => { loadSet(); size(); reel(); }, on);
+    addEventListener("resize", () => {
+      loadSet();
+      if (ctx) {
+        sizeCanvas();
+        draw(true);
+      }
+      reel();
+    }, on);
     reduceMq.addEventListener("change", reel, { signal: ac.signal });
     short.addEventListener("change", reel, { signal: ac.signal });
   }

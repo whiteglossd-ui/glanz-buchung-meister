@@ -16,6 +16,7 @@ export function cityDistanceLine(city: City) {
 /** City hubs own the local vehicle-detailing intent; Horb's main intent stays on /. */
 export function citySeoCopy(city: City) {
   const isHorb = city.slug === "horb-am-neckar";
+  const pickupHeading = city.slug === "freudenstadt" ? "Fahrzeugaufbereitung mit Abholung in Freudenstadt" : `Fahrzeugaufbereitung für ${city.name}`;
   const pickup = cityPickupPriceText(city);
   const localDescriptions: Partial<Record<string, string>> = {
     "horb-am-neckar": `Fahrzeugpflege in unserer Werkstatt in ${site.city}, ${site.street}. Fahrzeug nach Termin selbst bringen oder kostenlose Abholung vereinbaren.`,
@@ -45,7 +46,7 @@ export function citySeoCopy(city: City) {
       : `Fahrzeugaufbereitung ${city.name} mit Abholung | ${site.name}`,
     heading: isHorb
       ? `Fahrzeugaufbereitung mit Abholung in ${city.name}`
-      : `Fahrzeugaufbereitung für ${city.name}`,
+      : pickupHeading,
     description:
       localDescriptions[city.slug] ??
       `Innenraumreinigung, Lackpolitur und Keramikversiegelung in der Werkstatt in Horb. Hol- und Bringservice für ${city.name}: ${pickup}.`,
@@ -79,9 +80,9 @@ export function pickupCardPrice(city: PickupCardCity) {
   return cityPickupPriceText(city);
 }
 
-/** Accessible name of a pickup card, e.g. "Horb am Neckar · kostenlos". */
+/** Accessible name of a pickup card, e.g. "Horb am Neckar kostenlos". */
 export function pickupCardLabel(city: PickupCardCity) {
-  return [city.name, pickupCardDistance(city), pickupCardPrice(city)].filter(Boolean).join(" · ");
+  return [city.name, pickupCardDistance(city), pickupCardPrice(city)].filter(Boolean).join(" ");
 }
 
 export type PickupStatus = "free" | "fixed" | "request";

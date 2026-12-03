@@ -28,7 +28,7 @@ export function HomePage({
   initialCity?: string;
 }) {
   const regional = location === "lossburg";
-  const jsonLd = localBusinessJsonLd();
+  const jsonLd = localBusinessJsonLd(location);
   const studio =
     document &&
     (Boolean(

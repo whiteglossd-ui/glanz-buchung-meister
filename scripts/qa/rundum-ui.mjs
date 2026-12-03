@@ -26,7 +26,7 @@ async function assertStableRundumArrival(page, label, reads) {
     }
     return now - probe.since >= 150;
   }, undefined, { timeout: 5000 });
-  const state = await page.locator("#buchung-heading").evaluate((element) => {
+  const state = await page.locator("#anfrage-heading").evaluate((element) => {
     const heading = element.getBoundingClientRect(), header = document.querySelector("[data-site-header]")?.getBoundingClientRect();
     const hit = document.elementFromPoint(heading.left + heading.width / 2, heading.top + heading.height / 2);
     return { path: location.pathname + location.hash, scrollY, documentHeight: document.documentElement.scrollHeight,
@@ -324,7 +324,7 @@ export async function verifyRundumIntentLoading(page, { label, base }) {
   await page.getByRole("contentinfo").getByRole("link", { name: "Preise", exact: true }).click();
   await page.waitForURL((url) => url.pathname === "/preise");
   // The below-fold price calculator loads its package selection on approach.
-  await page.getByRole("heading", { name: "Pakete & Preise.", exact: true }).waitFor({ state: "visible" });
+  await page.getByRole("heading", { name: "Was kostet eine Fahrzeugaufbereitung in Horb?", exact: true }).waitFor({ state: "visible" });
   await page.locator('[data-inquiry-start="booking"]').scrollIntoViewIfNeeded();
   await page.locator('form.booking-flow input[name="paket"]:checked').waitFor({ state: "visible" });
   await reads.complete(`${label}: leave prices after loading the calculator`);

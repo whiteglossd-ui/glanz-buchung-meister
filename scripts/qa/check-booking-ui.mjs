@@ -6,6 +6,7 @@ assertIsolatedGithubCi();
 import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
 import { chromium } from "playwright";
+import { contrastRatio } from "../../src/lib/contrast.ts";
 import { extras } from "../../src/data/site.ts";
 import { qaBase } from "./ports.mjs";
 import { qaClientHeaders } from "./client-identity.mjs";
@@ -42,6 +43,19 @@ async function openContext(options) {
   const page = await context.newPage();
   diagnostic.attach(page);
   return { context, page, assets };
+}
+
+// These primary actions use a steel gradient. Check the actual painted text
+// against every stop, so either a transparent button or pale text is caught.
+async function assertPrimaryContrast(button) {
+  const { ink, fill } = await button.evaluate((element) => {
+    const style = getComputedStyle(element);
+    return { ink: style.webkitTextFillColor || style.color, fill: style.backgroundImage };
+  });
+  const colors = fill.match(/rgb\([^)]+\)/g) ?? [];
+  const hex = (rgb) => rgb.match(/\d+/g).map((value) => Number(value).toString(16).padStart(2, "0")).join("");
+  assert.ok(colors.length > 0, "Primary action has a visible gradient");
+  for (const stop of colors) assert.ok(contrastRatio(hex(ink), hex(stop)) >= 4.5, ink + " on " + stop);
 }
 
 async function dismissConsent(page) {
@@ -301,6 +315,64 @@ try {
   const independent = await fetch(availability, { headers: qaClientHeaders("rate-limit-proof", "independent") });
   assert.equal(independent.status, 200, "An independent client retains its own quota");
   results.push("Real availability limiter: eight allowed, ninth blocked, independent client unaffected");
+  {
+    const { context, page } = await openContext({ viewport: { width: 390, height: 844 } });
+    for (const [path, service] of [
+      ["/dellen-druecken", "Dellenentfernung"],
+      ["/smart-repair", "Smart Repair"],
+      ["/folierung", "Folierung"],
+      ["/lackierarbeiten", "Lackierarbeiten"],
+      ["/leistungen/scheinwerferaufbereitung", "Scheinwerferprüfung durch Meisterpartner"],
+    ]) {
+      await page.goto(qaBase + path, { waitUntil: "networkidle" });
+      await dismissConsent(page);
+      const link = page.locator('main a[href*="anliegen="][href$="#rundum-anfrage"]').first();
+      if (path === "/folierung") await assertPrimaryContrast(link);
+      await link.focus();
+      await link.press("Enter");
+      const form = page.getByRole("form", { name: "Rundum-Service anfragen" });
+      await form.getByRole("checkbox", { name: service, exact: true }).waitFor();
+      assert.deepEqual(await form.locator('input[name="services"]:checked').evaluateAll(
+        (inputs) => inputs.map((input) => input.value)), [service], path);
+      await page.waitForFunction(() => {
+        const heading = document.getElementById("anfrage-heading");
+        const header = document.querySelector("[data-site-header]");
+        const top = heading.getBoundingClientRect().top;
+        return heading === document.activeElement && top >= header.getBoundingClientRect().bottom - 1 &&
+          top < innerHeight / 2;
+      }, undefined, { timeout: 5000 }).catch(async (error) => {
+        const position = await page.evaluate(() => ({
+          focus: document.activeElement?.id,
+          headingTop: document.getElementById("anfrage-heading")?.getBoundingClientRect().top,
+          headerBottom: document.querySelector("[data-site-header]")?.getBoundingClientRect().bottom,
+          scrollY,
+        }));
+        throw new Error(`${path}: partner inquiry landing ${JSON.stringify(position)}`, { cause: error });
+      });
+      await assertPrimaryContrast(form.getByRole("button", { name: "Weiter zu Kontakt & Anfrage" }));
+      assert.ok(await overflow(page) <= 2, path);
+    }
+    await context.close();
+    results.push("Five partner links open the shared form by keyboard with exactly the requested service");
+  }
+  // External Maps link on a fresh desktop load: check the real landing position
+  // after the horizontal gallery has measured itself, before any click or test scroll.
+  {
+    const { context, page } = await openContext({ viewport: { width: 1440, height: 900 } });
+    await page.goto(qaBase + "/?utm_source=google&utm_medium=organic&utm_campaign=gbp-horb&utm_content=booking#buchung", { waitUntil: "networkidle" });
+    assert.equal(await page.locator("main > .hg + #ablauf + #buchung").count(), 1,
+      "The homepage gallery leads directly into the process and booking sections");
+    await page.locator("#paket-formular input[name=paket]").first().waitFor();
+    await page.waitForFunction(() => {
+      const gallery = document.querySelector(".hg");
+      const section = document.getElementById("buchung");
+      const gap = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop);
+      return gallery?.style.getPropertyValue("--hgh") && Math.abs(section.getBoundingClientRect().top - gap) <= 3;
+    }, undefined, { timeout: 5000 });
+    assert.equal(await page.locator('#paket-formular input[name="paket"]:checked').count(), 0);
+    await context.close();
+    results.push("Direct desktop Maps arrival remains aligned below the header after gallery hydration");
+  }
   /* ---- Desktop: existing three-step form, prices, package/vehicle changes, pickup ---- */
   {
     const { context, page, assets } = await openContext({ viewport: { width: 1280, height: 900 } });
@@ -383,6 +455,24 @@ try {
 
     await page.goto(`${qaBase}/`, { waitUntil: "networkidle" });
 
+    for (const selector of [".svc--wide", ".hpart__grid"]) {
+      const list = page.locator("#leistungen " + selector);
+      const toggle = list.locator("..").locator("summary");
+      assert.equal(await list.isVisible(), false);
+      await toggle.focus();
+      await toggle.press("Enter");
+      assert.ok(await list.isVisible());
+      await page.keyboard.press("Tab");
+      assert.ok(await list.locator("a").first().evaluate((a) => a === document.activeElement));
+      await toggle.press("Space");
+      assert.equal(await list.isVisible(), false);
+    }
+
+    const pickupToggle = page.locator("#abholung summary");
+    const directory = page.locator("#abholung .cities");
+    assert.equal(await directory.isVisible(), false, "The pickup directory starts collapsed");
+    await pickupToggle.focus();
+    await pickupToggle.press("Enter");
     const pickupLinks = page.getByRole("list", { name: "Abholorte und Preise", exact: true });
     for (const [slug, name, expected] of [
       ["sulz-am-neckar", "Sulz am Neckar", "30 €"],
@@ -405,6 +495,9 @@ try {
       assert.ok(await price.isVisible(), `${name}: pickup price is visible`);
       assert.equal(flat(await price.innerText()), expected, `${name}: visible pickup price`);
     }
+    await pickupToggle.focus();
+    await pickupToggle.press("Space");
+    assert.equal(await directory.isVisible(), false, "The pickup directory closes by keyboard");
     results.push("Homepage pickup prices: city overrides, free pickup, tier and on-request agree visually and accessibly");
     // Dark Edition: eigene leichte Bewegung (dark-motion), kein GSAP-Chunk nötig.
     await checkMediaCollections(page, 1280);
@@ -418,9 +511,14 @@ try {
       isMobile: true,
       hasTouch: true,
     });
-    await openBooking(page);
+    await openBooking(page, "/?utm_source=google&utm_medium=organic&utm_campaign=gbp-horb&utm_content=booking");
+    assert.equal(new URL(page.url()).hash, "#buchung");
+    assert.equal(new URL(page.url()).searchParams.get("utm_campaign"), "gbp-horb");
+    assert.equal(await page.locator('input[name="paket"]:checked').count(), 0);
+    assert.ok(await page.locator(".booking-steps button").nth(2).isDisabled());
     await bookingLayout(page, { desktop: false, embedded: true });
     await captureBookingStep(page, "mobile-390-auswahl.png", { includeSteps: true });
+    await page.locator('input[name="paket"][value="premium"]').check();
     await page.locator(".booking-steps button").nth(1).click();
     const extrasBox = page.locator("details.booking-extras");
     if (!(await extrasBox.evaluate((details) => details.open)))

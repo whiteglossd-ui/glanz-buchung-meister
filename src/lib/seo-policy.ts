@@ -128,6 +128,8 @@ export function publicSeo(path: string): SeoDecision {
       reason: "service-consolidated-into-dedicated-page",
     };
   }
+  if (path === "/leistungen/scheinwerferaufbereitung")
+    return { status: "index", reason: "headlight-inspection-and-approval-guidance" };
   if (service?.pendingApproval) return { status: "noindex", reason: "unavailable-service" };
   return { status: "index", reason: "public-hub-or-editorial-page" };
 }

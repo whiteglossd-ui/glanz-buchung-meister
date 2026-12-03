@@ -1,4 +1,5 @@
-import { useRouterState } from "@tanstack/react-router";
+import { isPartnerInquiry } from "@/lib/rundum-service";
+import { useSearch, useRouterState } from "@tanstack/react-router";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 
 const RundumServiceForm = lazy(() =>
@@ -19,6 +20,9 @@ function Skeleton() {
 
 /** Keep below-fold form code out of initial hydration; its request anchor is always rendered. */
 export function LazyRundumInquiry() {
+  const search = useSearch({ strict: false });
+  const anliegen = isPartnerInquiry(search.anliegen) ? search.anliegen : undefined;
+
   const hash = useRouterState({ select: (state) => state.location.hash });
   const startRef = useRef<HTMLDivElement>(null);
   // Fragments are unavailable during SSR; the first client render must match it.
@@ -51,7 +55,7 @@ export function LazyRundumInquiry() {
       <div ref={startRef} data-inquiry-start="rundum" className="h-px" aria-hidden="true" />
       {ready ? (
         <Suspense fallback={<Skeleton />}>
-          <RundumServiceForm />
+          <RundumServiceForm key={anliegen ?? "general"} inquiry={anliegen} />
         </Suspense>
       ) : (
         <Skeleton />
