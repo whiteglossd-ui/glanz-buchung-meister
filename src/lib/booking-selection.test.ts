@@ -5,7 +5,7 @@ import {
   parseBookingSelection,
   serviceBookingSelection,
 } from "./booking-selection.ts";
-import { quoteTotal } from "../data/site.ts";
+import { extras, packageServiceSlug, quoteTotal, services } from "../data/site.ts";
 
 test("interior, polish and ceramic links select the advertised package", () => {
   assert.deepEqual(serviceBookingSelection("innenraumreinigung"), { paket: "basis" });
@@ -19,6 +19,21 @@ test("individual services do not silently add a priced package", () => {
   assert.deepEqual(serviceBookingSelection("lederpflege", "nagold"), {
     leistung: "lederpflege",
     ort: "nagold",
+  });
+});
+test("paint thickness measurement is not a standalone service, package or priced extra", () => {
+  const slug = "lackdickenmessung";
+  const service = services.find((item) => item.slug === slug);
+  assert.ok(service);
+  assert.equal(service.fromPrice, undefined);
+  assert.equal(service.priceRows, undefined);
+  assert.ok(!Object.values(packageServiceSlug).includes(slug));
+  assert.ok(!extras.some((item) => item.id === slug || /lackdickenmessung/i.test(item.name)));
+  assert.deepEqual(serviceBookingSelection(slug), {});
+  assert.deepEqual(serviceBookingSelection(slug, "nagold"), { ort: "nagold" });
+  assert.deepEqual(parseBookingSelection({ leistung: slug, ort: "nagold", paket: "keramik" }), {
+    ort: "nagold",
+    paket: "keramik",
   });
 });
 test("direct and malformed inputs do not override the customer's selection", () => {

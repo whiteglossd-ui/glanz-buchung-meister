@@ -621,6 +621,8 @@ export type ServicePage = {
   priceRows?: { name: string; price: number; note?: string }[];
   honestNote?: string;
   pendingApproval?: boolean;
+  /** Explains a step in other services without offering a separate booking. */
+  advisoryOnly?: boolean;
   /** Typical vehicles and starting situations for this service. */
   suitedFor?: string[];
   /** Realistic outcome without guarantees. */
@@ -871,46 +873,48 @@ export const services: ServicePage[] = [
   {
     slug: "lackdickenmessung",
     seoNav: "Lackdickenmessung",
-    title: "Lackdickenmessung in Horb: Lack prüfen vor Politur und Folierung",
+    title: "Lackdickenmessung in Horb vor Politur und Folierung",
     nav: "Lackdickenmessung",
     metaTitle: "Lackdickenmessung Auto Horb | White-Gloss Detailing",
     description:
-      "Lackdickenmessung in Horb am Neckar: Wir messen die Lackschicht vor Politur, Keramikversiegelung oder Folierung und sagen dir ehrlich, wie viel Spielraum der Lack hat.",
-    teaser: "Messung der Lackschicht, bevor poliert, versiegelt oder foliert wird.",
+      "Lackdickenmessung in Horb am Neckar: Was Messwerte vor der Politur oder Folierung verraten und wo die Lackprüfung an ihre Grenzen kommt.",
+    teaser: "Teil der Lackprüfung vor einer Lackkorrektur oder Folierung.",
     intro:
-      "Wie viel Klarlack ist noch da, und wurde schon einmal nachlackiert? Die Lackdickenmessung beantwortet beides, bevor wir polieren, versiegeln oder folieren. So entscheiden wir mit Zahlen statt nach Gefühl, wie weit eine Politur gehen darf.",
+      "Bevor wir polieren, schauen wir uns den Lack genau an. Dazu vergleichen wir die Schichtdicke an mehreren geeigneten Stellen. Die Messwerte helfen uns einzuschätzen, wo wir vorsichtiger arbeiten sollten.",
     group: "atelier",
+    advisoryOnly: true,
     image: "/media/lack.webp",
-    imageAlt: "Lackoberfläche eines Fahrzeugs bei der Prüfung in der Werkstatt in Horb",
+    imageAlt: "Spiegelungen im Lack an der Frontpartie eines schwarzen BMW",
     bullets: [
-      "Schichtstärke an mehreren Bauteilen, nicht nur an einer Stelle",
-      "Hinweise auf Nachlackierungen und frühere Politur",
-      "Grundlage für den sinnvollen Umfang einer Lackkorrektur",
-      "Prüfung des Lacks vor einer Folierung",
+      "Schichtdicke in Mikrometern an mehreren geeigneten Stellen vergleichen",
+      "Auffällige Messwerte zusammen mit dem sichtbaren Lackzustand beurteilen",
+      "Lackkorrektur passend zu Zustand und Befund planen",
     ],
     body: [
-      "Beim Polieren tragen wir eine dünne Schicht Klarlack ab. Wie viel davon vorhanden ist, sieht man dem Lack nicht an. Die Messung zeigt, an welchen Bauteilen noch Spielraum besteht und wo wir vorsichtig bleiben müssen.",
-      "Deutlich abweichende Werte an einzelnen Bauteilen können auf eine Nachlackierung oder frühere Bearbeitung hinweisen. Das ist kein Mangel an sich, beeinflusst aber, wie stark wir dort polieren können.",
-      "Bei uns gehört die Messung zur Lackprüfung vor einer Lackkorrektur. Auch vor einer Folierung schauen wir uns den Lack an, damit beim späteren Ablösen der Folie keine Überraschung entsteht.",
+      "Übliche Messgeräte für Stahl und Aluminium erfassen die Gesamtschichtdicke über dem Metall. Der Messwert zeigt nicht, wie viel Klarlack noch vorhanden ist. Für lackierte Kunststoffteile braucht es eine andere Messtechnik, etwa Ultraschall.",
+      "Deutlich höhere Werte können ein Hinweis sein, sind aber kein Beweis für eine Nachlackierung. Auch Werkslack kann unterschiedlich dick sein. Aus niedrigen Werten allein lässt sich keine frühere Politur ableiten.",
+      "Vor einer Lackkorrektur verbinden wir die Messung mit der Sichtprüfung. Vor einer Folierung hilft der Lackcheck, auffällige Stellen zu erkennen. Die Messung allein sagt nicht voraus, ob sich eine Folie später ohne Lackschäden entfernen lässt.",
     ],
     suitedFor: [
-      "Fahrzeuge, die poliert werden sollen und schon mehrere Politurgänge hinter sich haben",
-      "Gebrauchtwagen mit unbekannter Lackhistorie",
-      "Fahrzeuge vor einer Keramikversiegelung oder Folierung",
-      "Fahrzeuge mit sichtbaren Kratzern, bei denen offen ist, ob eine Politur ausreicht",
+      "Fahrzeuge vor einer Lackkorrektur, besonders bei unbekannter Lackhistorie",
+      "Bereits polierte oder nachlackierte Fahrzeuge",
+      "Fahrzeuge vor einer Folierung mit auffälligen Stellen im Lack",
     ],
     outcome:
-      "Du erfährst, wie viel Spielraum der Lack für eine Politur lässt und an welchen Stellen wir zurückhaltend arbeiten. Die Messung zeigt die Schichtstärke, sie ersetzt aber kein Gutachten über die Unfallfreiheit eines Fahrzeugs.",
+      "Wir erklären dir, welche Stellen auffallen und wo wir bei einer Politur zurückhaltend arbeiten würden. Eine Messung liefert keinen pauschal sicheren Abtrag und ersetzt kein Unfallgutachten.",
     beforeBooking: [
-      "Preis und Ablauf einer Einzelmessung nennen wir dir auf Anfrage.",
-      "Das Fahrzeug sollte sauber und trocken sein, damit die Werte nicht verfälscht werden.",
-      "Wurden Bauteile nachlackiert oder schon poliert, sag es uns bitte vorab.",
+      "Für vergleichbare Messwerte muss die Oberfläche an den Messstellen sauber und trocken sein.",
+      "Wenn du von einer früheren Politur oder Nachlackierung weißt, sag uns bitte Bescheid.",
     ],
     requestDetails: [
       "Fahrzeugmarke, Modell und Lackfarbe",
-      "Anlass: Politur, Keramikversiegelung, Folierung oder Gebrauchtwagenkauf",
+      "Was du vorhast, etwa eine Lackkorrektur oder Folierung",
       "Ob Bauteile nachlackiert oder bereits poliert wurden",
-      "Wenn möglich 2–3 Fotos der betroffenen Stellen bei Tageslicht",
+    ],
+    steps: [
+      { title: "Lack ansehen", text: "Wir schauen uns auffällige Stellen und betroffene Bauteile an." },
+      { title: "Messwerte vergleichen", text: "Wir vergleichen mehrere Messpunkte an geeigneten Stellen und ordnen Unterschiede ein." },
+      { title: "Vorgehen abstimmen", text: "Wir erklären dir, was der Befund für die geplanten Arbeiten bedeutet." },
     ],
     relatedServices: ["lackkorrektur", "keramikversiegelung"],
   },

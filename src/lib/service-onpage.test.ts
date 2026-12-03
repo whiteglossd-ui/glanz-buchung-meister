@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import editorial from "../data/editorial-guides.json" with { type: "json" };
+import { existsSync } from "node:fs";
 import { faqs, packages, services } from "../data/site.ts";
 import { seoIntents } from "./seo-intents.ts";
 
@@ -49,4 +50,24 @@ test("service FAQs answer cost, difference and sale value", () => {
   const questions = faqs.filter((faq) => faq.group === page.seoNav);
   assert.equal(questions.length, 3);
   assert.ok(questions[0].a.includes(`${classic.price}\u00a0€`));
+});
+
+test("paint measurement copy distinguishes measurement, interpretation and advice", () => {
+  const page = services.find((item) => item.slug === "lackdickenmessung");
+  assert.ok(page);
+  assert.match(page.title, /^Lackdickenmessung in Horb/);
+  assert.match(page.metaTitle, /^Lackdickenmessung Auto Horb/);
+  assert.ok(page.metaTitle.length <= 60);
+  assert.match(page.description, /Horb am Neckar/);
+  assert.ok(page.description.length <= 155);
+  assert.match(page.body.join(" "), /Gesamtschichtdicke/);
+  assert.match(page.body.join(" "), /nicht, wie viel Klarlack/);
+  assert.match(page.body.join(" "), /kein Beweis für eine Nachlackierung/);
+  assert.match(page.body.join(" "), /Kunststoff.*andere Messtechnik/);
+  assert.match(page.outcome ?? "", /kein Unfallgutachten/);
+  assert.doesNotMatch(JSON.stringify(page), /(?:\d\s*€|Einzelmessung|Gebrauchtwagenkauf)/);
+  assert.ok(existsSync(new URL(`../../public${page.image}`, import.meta.url)));
+  assert.match(page.imageAlt, /schwarzen BMW/);
+  assert.equal(seoIntents["/leistungen/lackdickenmessung"].cluster, "lackdickenmessung horb");
+  assert.ok(page.relatedServices?.every((slug) => seoIntents[`/leistungen/${slug}`]));
 });

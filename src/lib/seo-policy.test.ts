@@ -97,10 +97,15 @@ test("all service-city combinations have one decision; unavailable services redi
     cities.map((city) => serviceCitySeo(service.slug, city.slug)),
   );
   assert.equal(decisions.length, services.length * cities.length);
-  const redirected = (s: (typeof services)[number]) => s.pendingApproval || isConsolidatedService(s.slug);
+  const redirected = (s: (typeof services)[number]) =>
+    s.pendingApproval || s.advisoryOnly || isConsolidatedService(s.slug);
   assert.equal(decisions.filter((d) => d.status === "noindex").length, services.filter((s) => !redirected(s)).length * cities.length);
   assert.equal(decisions.filter((d) => d.status === "redirect").length, services.filter(redirected).length * cities.length);
-  const targets = new Set(["/leistungen/scheinwerferaufbereitung", ...Object.values(consolidatedServices)]);
+  const targets = new Set([
+    "/leistungen/scheinwerferaufbereitung",
+    "/leistungen/lackdickenmessung",
+    ...Object.values(consolidatedServices),
+  ]);
   for (const decision of decisions)
     if (decision.status === "redirect") {
       assert.notEqual(publicSeo(decision.target).status, "redirect");
@@ -130,6 +135,25 @@ test("index requires demand AND two distinct facts AND public proof AND availabi
   assert.equal(serviceCitySeo("keramikversiegelung", "nagold", approved).status, "index");
   assert.equal(serviceCitySeo("scheinwerferaufbereitung", "nagold", approved).status, "redirect");
   assert.equal(serviceCitySeo("unknown", "nagold", approved).status, "noindex");
+});
+
+test("paint thickness measurement has one indexable URL and no city-specific offer", () => {
+  const slug = "lackdickenmessung";
+  const path = `/leistungen/${slug}`;
+  const filtered = filterIndexableSitemap(inventory);
+  assert.equal(publicSeo(path).status, "index");
+  assert.match(seoRobots(path), /^index,follow/);
+  assert.equal(filtered.split(`https://white-gloss.de${path}</loc>`).length - 1, 1);
+  assert.ok(!filtered.includes(`${path}/`));
+  const variant = `${path}/nagold`;
+  assert.deepEqual(serviceCitySeo(slug, "nagold", { [`${slug}/nagold`]: evidence }), {
+    status: "redirect",
+    target: path,
+    reason: "advisory-service-consolidated",
+  });
+  assert.equal(seoRobots(variant), "noindex,follow");
+  assert.equal(pickupAreaLink(slug, "nagold").to, "/abholservice/$city");
+  assert.equal(pickupAreaLink(slug, "nagold").search?.leistung, undefined);
 });
 
 test("sitemap, robots and links agree and cannot override noindex", () => {

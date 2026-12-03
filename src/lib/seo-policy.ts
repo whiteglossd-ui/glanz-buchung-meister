@@ -99,6 +99,12 @@ export function serviceCitySeo(
       target: `/leistungen/${service.slug}`,
       reason: "unavailable-service-consolidated-into-explanation",
     };
+  if (service.advisoryOnly)
+    return {
+      status: "redirect",
+      target: `/leistungen/${service.slug}`,
+      reason: "advisory-service-consolidated",
+    };
   return hasLocalSeoEvidence(evidence[`${service.slug}/${city.slug}`])
     ? { status: "index", reason: "verified-local-demand-and-proof" }
     : { status: "noindex", reason: "local-demand-or-proof-not-yet-verified" };
@@ -164,11 +170,12 @@ export function serviceAreaLink(serviceSlug: string, citySlug: string) {
 }
 
 export function pickupAreaLink(serviceSlug: string, citySlug: string) {
+  const advisoryOnly = services.some((service) => service.slug === serviceSlug && service.advisoryOnly);
   return serviceCitySeo(serviceSlug, citySlug).status === "index"
     ? { to: "/leistungen/$slug/$city" as const, params: { slug: serviceSlug, city: citySlug } }
     : {
         to: "/abholservice/$city" as const,
         params: { city: citySlug },
-        search: { leistung: serviceSlug },
+        search: advisoryOnly ? {} : { leistung: serviceSlug },
       };
 }

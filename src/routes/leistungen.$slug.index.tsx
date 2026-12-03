@@ -72,6 +72,11 @@ function ServicePage() {
   const lead = document?.content.lead.trim() || s.intro || s.teaser;
   const { ort } = Route.useSearch();
   const request = serviceBookingSelection(s.slug, ort);
+  const advisoryCta = s.advisoryOnly ? (
+    <Link to="/kontakt" hash="nachricht" hashScrollIntoView={BOOKING_JUMP} className={ctaPrimary}>
+      Frage zur Lackprüfung stellen
+    </Link>
+  ) : null;
   const pack = packages.find((p) => packageServiceSlug[p.id] === s.slug);
   const relatedServices = (s.relatedServices ?? []).flatMap((slug) =>
     services.filter((item) => item.slug === slug && !item.pendingApproval),
@@ -94,12 +99,12 @@ function ServicePage() {
             "@context": "https://schema.org",
             "@graph": [
               {
-                "@type": s.pendingApproval ? "WebPage" : "Service",
+                "@type": s.pendingApproval || s.advisoryOnly ? "WebPage" : "Service",
                 "@id": `${site.origin}/leistungen/${s.slug}#service`,
                 name: title,
                 url: `${site.origin}/leistungen/${s.slug}`,
                 description: document?.content.metaDescription.trim() || s.description,
-                ...(!s.pendingApproval
+                ...(!s.pendingApproval && !s.advisoryOnly
                   ? {
                       serviceType: s.seoNav,
                       provider: {
@@ -178,7 +183,7 @@ function ServicePage() {
             <Link to="/kontakt" className={ctaPrimary}>
               Rückfrage zur Zulässigkeit
             </Link>
-          ) : (
+          ) : advisoryCta ?? (
             <>
               <Link
                 to={request.leistung ? "/fahrzeug-zustand" : "/"}
@@ -206,13 +211,17 @@ function ServicePage() {
         { id: "umfang", label: "Leistungsumfang" },
         ...(!s.pendingApproval ? [
           { id: "ablauf", label: "Ablauf" },
-          { id: "fragen", label: "Häufige Fragen" },
-          { id: "service-request-heading", label: "Termin anfragen" },
+          ...(!s.advisoryOnly ? [{ id: "fragen", label: "Häufige Fragen" }] : []),
+          { id: "service-request-heading", label: s.advisoryOnly ? "Fragen zur Lackprüfung" : "Termin anfragen" },
         ] : []),
         { id: "abholorte", label: "Abholorte" },
       ]}>
         <h2 id="umfang" className="mb-5 font-display text-2xl">Leistungsumfang</h2>
-        {s.fromPrice ? (
+        {s.advisoryOnly ? (
+          <p className="text-sm uppercase tracking-[0.16em] text-subtle">
+            Teil der Lackprüfung · nicht einzeln buchbar
+          </p>
+        ) : s.fromPrice ? (
           <p className="font-display text-4xl tracking-tight tabular-nums">
             ab {money(s.fromPrice)}&nbsp;€{" "}
             <span className="ml-2 text-sm font-sans text-subtle">{site.vatNote}</span>
@@ -222,7 +231,7 @@ function ServicePage() {
             {s.pendingApproval ? "Derzeit nicht buchbar" : "Preis nach Prüfung"}
           </p>
         )}
-        <ServicePriceNote service={s} />
+        {!s.advisoryOnly && <ServicePriceNote service={s} />}
         <ul className="mt-10 space-y-3">
           {s.bullets.map((b) => (
             <li key={b} className="border-l border-line pl-4 text-sm text-fg">
@@ -261,7 +270,7 @@ function ServicePage() {
         {relatedServices.length ? (
           <section className="mt-12" aria-labelledby="service-related-heading">
             <h2 id="service-related-heading" className="font-display text-2xl tracking-tight">
-              Einzelleistungen im Detail
+              {s.advisoryOnly ? "Passende Leistungen" : "Einzelleistungen im Detail"}
             </h2>
             <ul className="mt-4 space-y-3 text-sm text-muted">
               {relatedServices.map((related) => (
@@ -306,7 +315,7 @@ function ServicePage() {
             {s.honestNote}
           </p>
         ) : null}
-        {s.priceRows ? (
+        {!s.advisoryOnly && s.priceRows ? (
           <ul className="mt-8 divide-y divide-line border-y border-line">
             {s.priceRows.map((row) => (
               <PriceLine key={row.name} name={row.name} price={row.price} note={row.note} />
@@ -328,8 +337,8 @@ function ServicePage() {
             </ul>
           </section>
         ) : null}
-        <ServiceQuestions service={s} />
-        {pack ? (
+        {!s.advisoryOnly && <ServiceQuestions service={s} />}
+        {!s.advisoryOnly && pack ? (
           <p className="mt-10 border border-line bg-surface p-5 text-sm leading-relaxed">
             Paket {pack.name} ab {eur(pack.price)} {site.vatNote} ·{" "}
             {pack.duration.replace(/\.$/, "")}.
@@ -341,11 +350,12 @@ function ServicePage() {
             aria-labelledby="service-request-heading"
           >
             <h2 id="service-request-heading" className="font-display text-2xl tracking-tight">
-              So fragst du an
+              {s.advisoryOnly ? "Fragen zur Lackprüfung" : "So fragst du an"}
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-muted">
-              Für eine erste Einschätzung helfen uns diese Angaben. Fotos kannst du nach der
-              Anfrage im geschützten Kundenbereich ergänzen.
+              {s.advisoryOnly
+                ? "Wenn du eine Lackkorrektur oder Folierung planst, beschreib uns dein Vorhaben. Diese Angaben helfen uns bei der ersten Einschätzung."
+                : "Für eine erste Einschätzung helfen uns diese Angaben. Fotos kannst du nach der Anfrage im geschützten Kundenbereich ergänzen."}
             </p>
             <ul className="mt-4 space-y-2">
               {(s.requestDetails ?? defaultRequestDetails).map((item) => (
@@ -354,28 +364,34 @@ function ServicePage() {
                 </li>
               ))}
             </ul>
-            <p className="mt-4 text-sm text-muted" data-location-choice>
-              Wähle deinen Standort: Horb am Neckar oder Loßburg (Neueröffnung {lossburgLocation.opening}).
-              Leistungen, Pakete und Preise sind an beiden Standorten gleich.
-            </p>
+            {!s.advisoryOnly && (
+              <p className="mt-4 text-sm text-muted" data-location-choice>
+                Wähle deinen Standort: Horb am Neckar oder Loßburg (Neueröffnung {lossburgLocation.opening}).
+                Leistungen, Pakete und Preise sind an beiden Standorten gleich.
+              </p>
+            )}
             <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
-              <Link
-                to={request.leistung ? "/fahrzeug-zustand" : "/"}
-                hash="buchung" hashScrollIntoView={BOOKING_JUMP}
-                search={request}
-                className={ctaPrimary}
-              >
-                {request.leistung ? "Termin anfragen" : "Termin in Horb anfragen"}
-              </Link>
-              {!request.leistung && (
-                <Link
-                  to="/freudenstadt-lossburg"
-                  hash="buchung" hashScrollIntoView={BOOKING_JUMP}
-                  search={request}
-                  className={ctaGhost}
-                >
-                  Termin in Loßburg anfragen
-                </Link>
+              {advisoryCta ?? (
+                <>
+                  <Link
+                    to={request.leistung ? "/fahrzeug-zustand" : "/"}
+                    hash="buchung" hashScrollIntoView={BOOKING_JUMP}
+                    search={request}
+                    className={ctaPrimary}
+                  >
+                    {request.leistung ? "Termin anfragen" : "Termin in Horb anfragen"}
+                  </Link>
+                  {!request.leistung && (
+                    <Link
+                      to="/freudenstadt-lossburg"
+                      hash="buchung" hashScrollIntoView={BOOKING_JUMP}
+                      search={request}
+                      className={ctaGhost}
+                    >
+                      Termin in Loßburg anfragen
+                    </Link>
+                  )}
+                </>
               )}
               <a
                 href={site.phoneHref}
@@ -418,7 +434,7 @@ function ServicePage() {
                 {...pickupAreaLink(s.slug, c.slug)}
                 className="inline-flex min-h-11 max-w-full items-center hover:text-fg"
               >
-                {s.seoNav} für {c.name}
+                {s.advisoryOnly ? `Abholung aus ${c.name}` : `${s.seoNav} für ${c.name}`}
               </Link>
             </li>
           ))}
