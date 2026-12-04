@@ -40,7 +40,7 @@ export function RegionalHomeDetails() {
         </div>
         <div className="locs locs--3">
           <article className="loc" data-reveal>
-            <h3 className="h3">Termin vorab anfragen</h3>
+            <p className="h3">Termin vorab anfragen</p>
             <p className="muted">
               Wähle Paket und Wunschtermin und gib als Standort Loßburg an. Wir melden uns persönlich
               und bestätigen deinen Termin ab der Eröffnung {lossburgLocation.opening}.
@@ -56,7 +56,7 @@ export function RegionalHomeDetails() {
             </Link>
           </article>
           <article className="loc" data-reveal>
-            <h3 className="h3">Abholung in Freudenstadt</h3>
+            <p className="h3">Abholung in Freudenstadt</p>
             <p className="muted">
               Bis zur Eröffnung holen wir den Wagen nach Absprache ab, bereiten ihn in Horb auf und
               bringen ihn zurück. Für die Ortsmitte nennt unsere aktuelle Abholtabelle{" "}
@@ -68,7 +68,7 @@ export function RegionalHomeDetails() {
             </Link>
           </article>
           <article className="loc" data-reveal>
-            <h3 className="h3">Abholung in Loßburg</h3>
+            <p className="h3">Abholung in Loßburg</p>
             <p className="muted">
               In Loßburg bieten wir die Abholung ebenfalls nach Vereinbarung an. Für diesen Ort
               nennt unsere Abholtabelle {cityPickupPriceText(lossburg)} statt eines pauschalen

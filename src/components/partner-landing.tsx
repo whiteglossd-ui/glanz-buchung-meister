@@ -3,6 +3,7 @@ import { useEffect, useState, type KeyboardEvent } from "react";
 import type { LucideIcon } from "lucide-react";
 import { PageCrumbs } from "@/components/page-hero";
 import { WhatsAppPhotoCta } from "@/components/whatsapp-photo-cta";
+import { atmosphereSubjects } from "@/data/partner-photos";
 import { cities, site } from "@/data/site";
 import { serializeJsonLd } from "@/lib/json-ld";
 import type { PartnerInquiry } from "@/lib/rundum-service";
@@ -41,7 +42,7 @@ export type PartnerLandingConfig = {
   description: string;
   crumb: string;
   /** Atmosphere image under /media/dark/gen/ (needs -800 and -1600 webp). */
-  heroImage: string;
+  heroImage: keyof typeof atmosphereSubjects;
   kicker: string;
   title: string;
   lead: string;
@@ -69,6 +70,13 @@ export type LandingGuide = {
   items: { title: string; text: string }[];
   /** Plain-text note under the cards, e.g. where a figure comes from. */
   note?: string;
+};
+
+const photoHints: Record<PartnerPageId, string> = {
+  "folierung": "Zeig uns das Fahrzeug von der Seite und die Teile, die du folieren lassen möchtest. Sind im Lack schon Steinschläge oder nachlackierte Stellen bekannt, sag uns das gleich dazu.",
+  "lackierarbeiten": "Bei einem Lackschaden helfen zwei Bilder: das ganze Bauteil und eine Nahaufnahme der Kante oder Schramme. So kann der Lackierbetrieb die Lage der Stelle einordnen.",
+  "dellen-druecken": "Fotografiere die Delle leicht von der Seite. Eine Spiegelung im Blech macht die Verformung oft deutlicher als ein Bild direkt von vorn.",
+  "smart-repair": "Ist die Felge, der Sitz oder ein lackiertes Teil betroffen? Zeig uns den Schaden und etwas von der Umgebung. So sehen wir, ob er auf einer Fläche oder an einer Kante sitzt.",
 };
 
 /** Cross-links between the four partner pages. */
@@ -288,7 +296,7 @@ export function PartnerLanding({ config }: { config: PartnerLandingConfig }) {
             src={`${img}-1600.webp`}
             srcSet={`${img}-800.webp 800w, ${img}-1600.webp 1600w`}
             sizes="100vw"
-            alt=""
+            alt={atmosphereSubjects[config.heroImage]}
             fetchPriority="high"
             decoding="async"
           />
@@ -496,7 +504,7 @@ export function PartnerLanding({ config }: { config: PartnerLandingConfig }) {
             Schreib uns. Wir melden uns.
           </h2>
           <div className="pl-inquiry__wa">
-            <WhatsAppPhotoCta />
+            <WhatsAppPhotoCta>{photoHints[config.id]}</WhatsAppPhotoCta>
           </div>
           <div id="anfrage" className="pl-inquiry__form">
             <p className="muted">{config.inquiryHint}</p>

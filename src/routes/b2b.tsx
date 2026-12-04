@@ -68,8 +68,7 @@ function B2bPage() {
         ]}
       >
         <p className="text-lg text-muted">
-          Wie viele Fahrzeuge, in welchem Zustand, in welchem Rhythmus und mit welcher Logistik –
-          das bestimmt den Preis. Am schnellsten klären wir das am Telefon oder per WhatsApp.
+          Welche Fahrzeuge müssen zuerst wieder auf die Straße? Bei einem Poolwagen interessiert uns, wann der nächste Fahrer ihn braucht. Bei einem Leasingrückläufer planen wir vom Rückgabetermin aus. Für ein Verkaufsfahrzeug ist oft der Fototermin entscheidend. Nenn uns diesen Termin und sag dazu, ob wir das Auto abholen sollen. So können wir die Arbeit sinnvoll einplanen.
         </p>
         <div className="mt-8 grid gap-x-6 gap-y-4 sm:grid-cols-2">
           {segments.map(([t, d, id]) => (
@@ -99,7 +98,7 @@ function B2bPage() {
           <p className="mt-3 text-sm text-muted leading-relaxed">
             Sende uns deine Fahrzeugliste, den gewünschten Leistungsumfang und deine Terminvorgaben
             per E-Mail. Wir kalkulieren nach Anzahl und Zustand der Fahrzeuge und stimmen Abholung
-            und Rückgabe mit dir ab.
+            und Rückgabe mit dir ab. Eine kurze Liste reicht für den Anfang. Schreib je Fahrzeug das Modell, den Standort und die auffälligen Stellen dazu. Wenn ein Wagen nur an einem bestimmten Tag verfügbar ist, vermerk das direkt. Du brauchst den Zustand vorher nicht selbst zu bewerten.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <a

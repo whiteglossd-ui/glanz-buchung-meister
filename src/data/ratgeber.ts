@@ -146,7 +146,7 @@ export const articles: Article[] = [
       {
         heading: "Geruch hat immer eine Quelle",
         paragraphs: [
-          "Nikotin, Feuchtigkeit, verschüttete Getränke oder ein nasser Teppich setzen sich in Schaumstoff und Klimakanälen fest. Ein Duftbaum überdeckt das, entfernt aber nichts.",
+          "Um Gerüche im Auto zu entfernen, suchen wir zuerst die Quelle. Ist im Kofferraum eine Einkaufstasche ausgelaufen, schau auch unter den Ladeboden. Fühlt sich nach Regen der Fußraum feucht an, sag uns, auf welcher Seite. Solche Beobachtungen helfen mehr als der Name eines Duftsprays.",
           `Wir reinigen zuerst Sitze, Teppiche, Fußräume und Verkleidungen materialgerecht. Bleibt ein Geruch, folgt eine Ozonbehandlung ab ${extraEuro("ozon")} zusätzlich.`,
         ],
       },
@@ -211,7 +211,7 @@ export const articles: Article[] = [
         paragraphs: [
           "Zum Vorbereiten kannst du einmal um das saubere Auto gehen und die Stellen fotografieren, bei denen du unsicher bist. Denk an die Ladekante, die Türgriffe und die äußere Wange am Fahrersitz. Mit diesen Bildern und dem Rückgabetermin können wir schon vor der Besichtigung besprechen, wo sich ein genauer Blick lohnt.",
           "Zwei Wochen vor der Rückgabe ist ein sinnvolles Fenster: genug Zeit für Nacharbeit, mit ausreichend Abstand zur erneuten Nutzung im Alltag.",
-          "Für Autohäuser und Flotten erstellen wir individuelle Angebote nach Leistungsumfang und Fahrzeuganzahl.",
+          "Nimm zur Besichtigung den Rückgabekatalog mit, falls du ihn schon hast. Dann können wir gemeinsam am Auto durchgehen, ob du vor allem die Flecken auf den Sitzen, die Ladekante oder den Zustand der Felgen ansprechen willst.",
         ],
       },
     ],
@@ -240,7 +240,7 @@ export const articles: Article[] = [
         paragraphs: [
           "Wenn nach dem Waschen ein Fleck bleibt, reib ihn nicht trocken mit einem Tuch weg. Zeig uns lieber die Stelle und sag dazu, wann sie dir aufgefallen ist. Das hilft uns, anhand der verwendeten Beschichtung ein geeignetes Vorgehen zu empfehlen. Die Hinweise, die du bei der Übergabe bekommst, gelten auch für die nächste Wäsche zu Hause.",
           "Handwäsche mit pH-neutralem Shampoo erhält den Abperleffekt. Bürstenanlagen erzeugen neue feine Waschkratzer in der Keramik genauso wie im Klarlack.",
-          "Eine jährliche Kontrolle in der Werkstatt zeigt, ob eine Auffrischung reicht oder ob Stellen nachbeschichtet werden sollten.",
+          "Perlt Wasser auf der Motorhaube anders ab als auf dem Dach? Merk dir, auf welchen Flächen es auffällt und wann du das Auto zuletzt gewaschen hast. Bei der Kontrolle in der Werkstatt schauen wir, ob sich dort Rückstände abgesetzt haben und ob die Beschichtung Pflege braucht.",
         ],
       },
     ],

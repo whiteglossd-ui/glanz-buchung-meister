@@ -1,0 +1,72 @@
+import type { ServicePage } from "./site";
+
+type ServiceCopy = Pick<Partial<ServicePage>, "steps"> & {
+  questions?: { q: string; a: string }[];
+};
+
+/** Editorial text for the public service pages. Prices and package contents come from the catalog. */
+export const servicePageCopy: Partial<Record<string, ServiceCopy>> = {
+  fahrzeugaufbereitung: {
+    questions: [
+      { q: "Mein Auto ist täglich im Einsatz. Welches Paket passt?", a: "Schau zuerst auf die Stellen, die dich jeden Tag stören. Für Innen- und Außenreinigung kommt Classic infrage. Sollen auch feine Waschspuren im Lack behandelt werden, sehen wir uns den Lack gemeinsam an." },
+      { q: "Muss ich alle Zusatzleistungen selbst auswählen?", a: "Nein. Beschreib uns den Zustand, etwa Hundehaare im Kofferraum oder Flecken auf dem Beifahrersitz. Wir besprechen den sinnvollen Umfang mit dir, bevor du den Auftrag bestätigst." },
+    ],
+  },
+  innenraumreinigung: {
+    questions: [
+      { q: "Was muss ich vor der Innenreinigung ausräumen?", a: "Nimm persönliche Sachen aus Türfächern, Mittelkonsole und Kofferraum. Zeig uns bei der Übergabe, wenn etwas im Auto bleiben soll oder du eine Stelle bereits selbst behandelt hast." },
+      { q: "Muss ich wissen, wodurch der Fleck entstanden ist?", a: "Nein. Wenn du es weißt, sag uns Bescheid. Ein ausgelaufener Kaffee am Sitz und Feuchtigkeit unter der Fußmatte brauchen unterschiedliche Aufmerksamkeit." },
+    ],
+  },
+  lackkorrektur: {
+    questions: [
+      { q: "Kann ich dir einen Kratzer vorab zeigen?", a: "Fotografiere erst das ganze Bauteil und dann die Spur aus der Nähe. Eine Spiegelung im Lack kann auf dem Foto wie ein Kratzer aussehen. Ob und wie weit wir polieren können, prüfen wir am Auto." },
+      { q: "Was ist wichtig, wenn ein Teil nachlackiert wurde?", a: "Sag uns bei der Übergabe, welches Teil betroffen ist. Vor der Politur vergleichen wir Messwerte und Lackbild und stimmen das Vorgehen auf die jeweilige Fläche ab." },
+    ],
+  },
+  keramikversiegelung: {
+    questions: [
+      { q: "Verschwinden Kratzer durch die Keramik?", a: "Vor dem Beschichten bereiten wir den Lack auf. Die Korrektur von Waschspuren passiert bei der Politur. Eine tiefe Schramme wird durch die Versiegelung nicht aufgefüllt." },
+      { q: "Wann kann ich mein Auto wieder waschen?", a: "Bei der Übergabe bekommst du die Pflegehinweise für die verwendete Beschichtung. Darin ist auch geklärt, wann die erste Wäsche ansteht. Halte dich für die Aushärtung an diese Angaben." },
+    ],
+  },
+  lederpflege: {
+    steps: [
+      { title: "Leder ansehen", text: "Wir prüfen Nähte, Sitzwangen und die Oberfläche. So lässt sich Verschmutzung von einem echten Abrieb unterscheiden." },
+      { title: "Sitze reinigen", text: "Die Reinigung richtet sich nach dem Material. Häufig genutzte Kontaktflächen nehmen wir besonders genau in den Blick." },
+      { title: "Pflege abstimmen", text: "Zum Schluss pflegen wir die gereinigte Oberfläche und zeigen dir, welche Stellen du im Alltag im Blick behalten kannst." },
+    ],
+    questions: [
+      { q: "Was ist mit der glänzenden Stelle am Fahrersitz?", a: "An der äußeren Wange reibt die Kleidung bei jedem Einsteigen. Wir prüfen, ob der Glanz durch Schmutz entsteht oder die Lederoberfläche schon abgenutzt ist. Danach lässt sich sagen, was eine Reinigung bringt." },
+      { q: "Hilft Lederpflege auch bei fehlender Farbe?", a: "Pflege ersetzt die abgeriebene Farbschicht nicht. Zeig uns die Stelle am Sitz. Falls eine Reparatur sinnvoll erscheint, besprechen wir diesen Arbeitsschritt getrennt mit dir." },
+    ],
+  },
+  leasingrueckgabe: {
+    steps: [
+      { title: "Termin und Vorgaben klären", text: "Wir besprechen den Rückgabetermin und schauen uns die Stellen an, die dir Sorgen machen." },
+      { title: "Arbeiten auswählen", text: "Wir trennen Verschmutzungen von Gebrauchsspuren und besprechen, wo Reinigung oder Politur etwas bewirken können." },
+      { title: "Ergebnis durchgehen", text: "Bei der Abholung zeigen wir dir am Auto, welche Stellen bearbeitet wurden und welche Spuren weiterhin sichtbar sind." },
+    ],
+    questions: [
+      { q: "Was soll ich zur Besichtigung mitbringen?", a: "Am hilfreichsten sind der Rückgabetermin und der Rückgabekatalog deines Leasinggebers. Zeig uns die Stellen, bei denen du unsicher bist. Dann können wir die Arbeiten nach dem tatsächlichen Bedarf einordnen." },
+      { q: "Bewertet White-Gloss die Schäden für den Leasinggeber?", a: "Wir schätzen die Möglichkeiten der Aufbereitung ein. Die Bewertung bei der Rückgabe erfolgt anhand des Vertrags und durch den Leasinggeber oder dessen Gutachter." },
+    ],
+  },
+  lederreparatur: {
+    questions: [
+      { q: "Welche Fotos helfen bei einem Schaden im Leder?", a: "Schick ein Bild vom ganzen Sitz und eine Nahaufnahme ohne Filter. So sehen wir, ob sich die Stelle an der Sitzwange, auf der Fläche oder direkt an einer Naht befindet." },
+      { q: "Kann man den Farbton auf einem Foto festlegen?", a: "Ein Handyfoto hängt stark vom Licht ab. Für die endgültige Einschätzung schauen wir uns die Farbe und den Zustand des umliegenden Leders direkt im Auto an." },
+    ],
+  },
+  geruchsneutralisation: {
+    steps: [
+      { title: "Ursache eingrenzen", text: "Wir schauen zuerst an die Stelle, an der der Geruch am deutlichsten auffällt. Deine Beobachtungen aus dem Alltag helfen dabei." },
+      { title: "Material reinigen", text: "Je nach Befund reinigen wir die betroffenen Sitze, Teppiche oder Verkleidungen." },
+      { title: "Ergebnis beurteilen", text: "Erst nach der Reinigung entscheiden wir gemeinsam, ob eine ergänzende Geruchsbehandlung nötig ist." },
+    ],
+    questions: [
+      { q: "Was sollte ich zum Geruch dazusagen?", a: "Sag uns, wann er auffällt. Riecht es direkt beim Öffnen, nur bei eingeschalteter Lüftung oder nach Regen? Ist etwas ausgelaufen, zeig uns den Sitz, die Fußmatte oder die Stelle im Kofferraum." },
+      { q: "Kann ich einfach eine Ozonbehandlung machen lassen?", a: "Zuerst suchen wir die Ursache und reinigen die betroffenen Materialien. Bleibt ein Geruch zurück, klären wir mit dir, ob eine ergänzende Behandlung sinnvoll ist." },
+    ],
+  },
+};

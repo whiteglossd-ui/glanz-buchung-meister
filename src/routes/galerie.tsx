@@ -91,7 +91,7 @@ function GaleriePage() {
         <div className="gallery-comparison-copy">
           <p className="kicker">Lackkorrektur</p>
           <h2 id="lackvergleich-heading" className="heading-2">Vor und nach der Politur.</h2>
-          <p>Im Werkstattlicht werden feine Waschkratzer sichtbar. Nach der Politur spiegelt sich die Holzfassade im Lack.</p>
+          <p>Die Bilder aus unserer Fahrzeugpflege in Horb zeigen denselben Lack vor und nach der Politur. Links und rechts vom Schieber siehst du die feinen Waschkratzer im Prüflicht und die Spiegelung der Holzfassade im Tageslicht.</p>
           <Link to="/leistungen/$slug" params={{ slug: "lackkorrektur" }} className="underline underline-offset-4">
             So läuft die Lackkorrektur ab
           </Link>

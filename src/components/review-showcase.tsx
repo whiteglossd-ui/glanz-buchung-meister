@@ -95,7 +95,7 @@ export function ReviewShowcase({ data }: { data?: GoogleReviewsData | null }) {
           )}
         </div>
         <div className="wg-reviews__art" aria-hidden="true">
-          <img src="/media/dark/customer-selection/own-04-800.webp" alt="" width="800" height="500" loading="lazy" decoding="async" />
+          <img src="/media/dark/customer-selection/own-04-800.webp" alt="Spiegelungen an der Seite eines dunklen Wagens vor der Werkstatt" width="800" height="500" loading="lazy" decoding="async" />
         </div>
       </div>
       {(moreLinks || more.length > 0) && (

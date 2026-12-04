@@ -12,6 +12,7 @@ import {
   type PackageId,
   type VehicleClass,
 } from "@/data/site";
+import { atmosphereSubjects } from "@/data/partner-photos";
 import { homeCopy } from "@/data/home-copy";
 import { darkMobilePoster } from "@/data/scroll-film";
 import { LazyConfigurator } from "@/components/lazy-configurator";
@@ -77,14 +78,14 @@ const packageDetailLabel: Record<PackageId, string> = {
   keramik: "Zur Keramikversiegelung",
 };
 
-function atmo(name: string) {
+function atmo(name: keyof typeof atmosphereSubjects) {
   return (
     <div className="atmo" aria-hidden="true">
       <img
         src={`${IMG}/${name}-1600.webp`}
         srcSet={`${IMG}/${name}-800.webp 800w, ${IMG}/${name}-1600.webp 1600w`}
         sizes="100vw"
-        alt=""
+        alt={atmosphereSubjects[name]}
         loading="lazy"
         data-par="0.18"
       />
@@ -251,12 +252,20 @@ const steps = [
   ["Rückgabe und Pflegetipps", "Bei der Rückgabe schauen wir uns die bearbeiteten Stellen zusammen an. Ich zeige dir, worauf du bei der nächsten Wäsche oder bei der Pflege der Sitze achten kannst."],
 ];
 
+const regionalSteps = [
+  ["Wunsch und Termin klären", "Brauchst du das Auto vor einem bestimmten Tag zurück? Nenn mir den Termin gleich bei der Anfrage. Ich schaue mit dir, welche Arbeiten in dieser Zeit sinnvoll sind."],
+  ["Treffpunkt vereinbaren", "Schreib mir die Adresse in Loßburg oder Freudenstadt, an der dein Fahrzeug steht. Wir vereinbaren die Übergabe und du erfährst vorab, was die Abholung kostet."],
+  ["Ein Ansprechpartner für dein Auto", "Ob Flecken im Sitz oder eine Schramme am Lack: Du besprichst alles mit mir. Falls ein Partnerbetrieb gebraucht wird, übernehme ich die Abstimmung."],
+  ["Gemeinsam ums Auto gehen", "Bei der Rückgabe zeige ich dir, was wir gemacht haben. Wenn du wissen willst, wie du den Sitz oder die frisch polierte Fläche pflegst, schauen wir es uns direkt am Auto an."],
+];
+
 const isRundumRequest = () =>
   ["#rundum-anfrage", "#rundum-service", "#service"].includes(window.location.hash);
 
 /** Terminanfrage im Vorlagen-Look – mit dem echten Buchungsformular. */
 function DarkBooking({
   chapter,
+  regional,
   initialPackage,
   initialCity,
   serviceArea,
@@ -265,6 +274,7 @@ function DarkBooking({
   initialCity?: string;
   serviceArea: string;
   chapter: "04" | "08";
+  regional: boolean;
 }) {
   const router = useRouter();
   const subscribe = useCallback(
@@ -301,12 +311,14 @@ function DarkBooking({
             Was braucht<br /> dein Auto?
           </h2>
           <p className="book__lead">
-            Du weißt bereits, welches Paket zu deinem Fahrzeug passt? Dann wähle dein gewünschtes Paket
-            und sende uns deinen Terminwunsch.
+            {regional
+              ? "Möchtest du einen Termin in der neuen Werkstatt in Loßburg? Wähle dein Paket und gib an, wann du kommen möchtest."
+              : "Du weißt bereits, welches Paket zu deinem Fahrzeug passt? Dann wähle dein gewünschtes Paket und sende uns deinen Terminwunsch."}
           </p>
           <p className="book__lead">
-            Du bist noch unsicher oder möchtest mehrere Leistungen kombinieren? Kein Problem. Wir schauen
-            uns dein Anliegen persönlich an und beraten dich passend zu deinem Fahrzeug.
+            {regional
+              ? "Wenn du dein Fahrzeug vorher aufbereiten lassen willst, sag uns, wo es steht. Wir besprechen die Abholung und den Weg in unsere Werkstatt in Horb."
+              : "Du bist noch unsicher oder möchtest mehrere Leistungen kombinieren? Wir schauen uns dein Anliegen an und besprechen, was zu deinem Fahrzeug passt."}
           </p>
           <p className="small book__note">
             Deine Anfrage bleibt unverbindlich. Den endgültigen Termin bestätigen wir dir persönlich.
@@ -439,6 +451,7 @@ export function DarkHome({
   );
   const booking = (
     <DarkBooking
+      regional={regional}
       chapter={regional ? "08" : "04"}
       initialPackage={initialPackage}
       initialCity={initialCity}
@@ -457,7 +470,7 @@ export function DarkHome({
             <picture aria-hidden="true">
               <source media="(max-width: 767px)" type="image/avif" srcSet={darkMobilePoster} />
               <source media="(max-width: 767px)" srcSet={darkFrameSrc("m", 0)} />
-              <img className="reel__poster" src={darkFrameSrc("d", 0)} alt="" fetchPriority="high" />
+              <img className="reel__poster" src={darkFrameSrc("d", 0)} alt="Dunkle Rückenlehne und Kopfstütze im Fahrzeuginnenraum" fetchPriority="high" />
             </picture>
             <div className="reel__shade" aria-hidden="true" />
 
@@ -521,7 +534,7 @@ export function DarkHome({
                 src={`${IMG}/headlight-wide-1600.webp`}
                 srcSet={`${IMG}/headlight-wide-800.webp 800w, ${IMG}/headlight-wide-1600.webp 1600w`}
                 sizes="100vw"
-                alt=""
+                alt={atmosphereSubjects["headlight-wide"]}
                 loading="lazy"
               />
             </figure>
@@ -591,7 +604,7 @@ export function DarkHome({
                 <p className="muted" data-reveal>
                   {regional
                     ? "Du bist in Loßburg oder Freudenstadt? Sag mir, wo ich dein Auto übernehmen kann. Bis zur Eröffnung der Werkstatt in Loßburg mache ich die Aufbereitung in Horb und bringe dir das Auto danach zurück."
-                    : "Gib mir den Schlüssel zu Hause oder am Arbeitsplatz. Ich hole dein Auto ab, kümmere mich in Horb um die vereinbarten Arbeiten und bringe es dir zurück."}
+                    : "Du gibst mir den Schlüssel zu Hause oder am Arbeitsplatz. Um den Rest kümmere ich mich persönlich: Ich hole dein Auto ab, bereite es in Horb auf und bringe es dir zurück."}
                 </p>
                 <p className="small" data-reveal>Dein Servicegebiet: {serviceArea}.</p>
                 <figure className="process__img clip" data-reveal>
@@ -601,7 +614,7 @@ export function DarkHome({
               </div>
             </div>
             <ol className="steps">
-              {steps.map(([t, d], i) => (
+              {(regional ? regionalSteps : steps).map(([t, d], i) => (
                 <li key={t} className="step" data-reveal>
                   <span className="step__n">0{i + 1}</span>
                   <div>
@@ -747,9 +760,9 @@ export function DarkHome({
                   {site.hoursLabel}
                 </p>
                 <p className="muted">
-                  Gleiche Pakete, Preise und Zusatzleistungen wie in Horb. Termine für Loßburg kannst du
-                  schon jetzt vorab anfragen. Bis zur Eröffnung holen wir dein Auto in Loßburg,
-                  Freudenstadt und im Landkreis Freudenstadt ab und bereiten es in Horb am Neckar auf.
+                  {regional
+                    ? "Du kannst deinen Wunschtermin für Loßburg schon jetzt nennen. Für die Auswahl gelten dieselben Pakete und Preise wie in Horb. Wo und wann wir uns zur Übergabe treffen, klären wir mit dir persönlich."
+                    : "Gleiche Pakete, Preise und Zusatzleistungen wie in Horb. Termine für Loßburg kannst du schon jetzt vorab anfragen. Bis zur Eröffnung holen wir dein Auto in Loßburg, Freudenstadt und im Landkreis Freudenstadt ab und bereiten es in Horb am Neckar auf."}
                 </p>
                 <div className="loc__links">
                   {regional ? (
@@ -772,9 +785,9 @@ export function DarkHome({
               <p className="label label--rule" data-reveal>{regional ? "07" : "08"} / Abholung</p>
               <h2 className="h2 chrome" id="abholung-h" data-reveal><Words text={"Hol- & Bringservice\nfür dein Fahrzeug"} /></h2>
               <p className="muted" data-reveal>
-                Keine Zeit, dein Fahrzeug selbst vorbeizubringen? Auf Wunsch holen wir es bei dir ab und
-                bringen es nach der Aufbereitung wieder zurück. Die Kosten richten sich nach deinem Standort.
-                Für Orte, die nicht in der Übersicht aufgeführt sind, prüfen wir die Abholung individuell.
+                {regional
+                  ? "Steht dein Auto tagsüber am Arbeitsplatz in Freudenstadt oder zu Hause in Loßburg? Für die Abholung zählt der tatsächliche Stellplatz. Nenn uns die Adresse, dann sprechen wir Kosten und Rückgabe mit dir ab."
+                  : "Keine Zeit, dein Fahrzeug selbst vorbeizubringen? Auf Wunsch holen wir es bei dir ab und bringen es nach der Aufbereitung wieder zurück. Die Kosten richten sich nach deinem Standort. Für Orte außerhalb der Übersicht prüfen wir die Abholung individuell."}
               </p>
               <p className="muted small" data-reveal>
                 {pickupTierSummary()}. {pickupKeramikNote()}. Alle Beträge {site.vatNote}

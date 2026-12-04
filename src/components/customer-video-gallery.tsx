@@ -61,7 +61,7 @@ export function CustomerVideoGallery({
             sizes={video.featured ? "(min-width: 1280px) 1232px, 95vw" : "(min-width: 1280px) 604px, (min-width: 640px) 46vw, 92vw"}
             width={video.posterWidth}
             height={video.posterHeight}
-            alt=""
+            alt={video.posterAlt}
             className="wg-video-poster"
             loading="lazy"
             decoding="async"

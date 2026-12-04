@@ -54,7 +54,7 @@ function ZustandPage() {
               Fotos für die Begutachtung
             </h2>
             <p className="mt-4 text-muted">
-              Für spätere Fotos im Kundenbereich sind diese Ansichten hilfreich:
+              Fotografiere die Stelle einmal so, dass wir sehen, an welcher Tür, am Sitz oder an welcher Felge sie liegt. Geh dann für ein zweites Bild näher heran. Bei dunklem Lack hilft oft ein Schritt zur Seite, damit die Spiegelung den Kratzer nicht verdeckt. Für deine Fotos im Kundenbereich sind diese Ansichten hilfreich:
             </p>
             <ul className="mt-4 list-disc space-y-2 pl-5 text-muted">
               <li>Das ganze Fahrzeug von schräg vorn und schräg hinten</li>
@@ -62,6 +62,9 @@ function ZustandPage() {
               <li>Innenraum: Sitze, Fußräume, Armaturenbrett</li>
               <li>Am besten bei Tageslicht</li>
             </ul>
+            <p className="mt-4 text-muted">
+              Schreib uns auch, was du erreichen möchtest. Ein Fleck auf dem Beifahrersitz vor dem Verkauf ist eine andere Aufgabe als eine gründliche Reinigung des ganzen Innenraums. Hast du die Stelle schon behandelt, sag uns womit. Wenn sich anhand der Bilder nicht erkennen lässt, wie tief ein Kratzer ist, schauen wir ihn uns am Fahrzeug an.
+            </p>
           </aside>
           <div id="buchung" className="min-w-0 scroll-mt-28">
             <PhotoInquiry

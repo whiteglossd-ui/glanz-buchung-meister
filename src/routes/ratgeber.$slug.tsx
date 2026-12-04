@@ -138,7 +138,7 @@ function ArticlePage() {
             White-Gloss Detailing · <time dateTime={a.date}>{new Date(a.date).toLocaleDateString("de-DE", { dateStyle: "long", timeZone: "UTC" })}</time> · {a.minutes} Min.
           </p>
         ) : (
-          <p className="text-sm text-muted">Alle genannten Einstiegspreise gelten für die Kompaktklasse und verstehen sich {site.vatNote} Fahrzeuggröße und Zustand bestimmen den Aufwand; den verbindlichen Preis stimmen wir vor Beginn mit dir ab.</p>
+          <p className="text-sm text-muted">Einstiegspreise für die Kompaktklasse, {site.vatNote} Den Preis für dein Auto vereinbaren wir vor Beginn.</p>
         )}
         {a.sections.map((s, i) => (
           <section id={`abschnitt-${i + 1}`} key={i} className="mt-9 border-t border-line pt-7">
@@ -163,10 +163,10 @@ function ArticlePage() {
           </p>
         ) : null}
         {service ? <p className="mt-8 leading-relaxed text-muted">
-          Leistungsumfang und Grenzen findest du unter {Object.hasOwn(consolidatedServices, service.slug)
+          Mehr zur Leistung {Object.hasOwn(consolidatedServices, service.slug)
             ? <Link to={consolidatedServices[service.slug] as never} className="underline underline-offset-4">{service.nav}</Link>
             : <Link to="/leistungen/$slug" params={{ slug: service.slug }} className="underline underline-offset-4">{service.nav}</Link>}.
-          {" "}{request.paket || request.leistung ? "Die Anfrage übernimmt das zugehörige Paket oder dein Interesse an dieser individuellen Leistung." : "Wähle in der Anfrage das passende Paket und deinen Abholort aus."}
+          {" "}{request.paket || request.leistung ? "Deine Auswahl wird in die Anfrage übernommen." : "Paket und Abholort wählst du in der Anfrage."}
           {pickupGuideSlugs.has(a.slug) ? (
             <>
               {" "}Abholorte und Preise stehen in der{" "}
