@@ -4,7 +4,6 @@ import { PartnerLanding, type PartnerLandingConfig } from "@/components/partner-
 import { atmosphere } from "@/data/partner-photos";
 import { site } from "@/data/site";
 import { pageHead } from "@/lib/seo";
-import { lossburgLocation } from "@/data/home-location";
 
 /** Option images are illustrative atmosphere (caption "Symbolbilder"); swap in released partner photos via `photo`. */
 const config: PartnerLandingConfig = {
@@ -268,7 +267,7 @@ const config: PartnerLandingConfig = {
     },
     {
       q: "Gibt es die Folierung auch in Dornhan, Loßburg und Freudenstadt?",
-      a: `Ja. Unsere Werkstatt ist in ${site.city}. Aus Dornhan sind es rund 20 Kilometer, in Loßburg eröffnet ${lossburgLocation.opening} unser zweiter Standort. Auf Wunsch holen wir dein Auto in Dornhan, Loßburg, Freudenstadt, Sulz, Nagold und weiteren Orten ab und bringen es zurück. Den Abholpreis bestätigen wir vorher anhand deiner Adresse.`,
+      a: "Nenn uns den Abholort und die Teile, für die du eine Folierung möchtest. Wir sprechen die Abholung mit dir ab und nennen dir den Preis für die Fahrt vor der Zusage.",
     },
   ],
   inquiryTitle: "Autofolierung anfragen",

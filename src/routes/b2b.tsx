@@ -98,7 +98,7 @@ function B2bPage() {
           <p className="mt-3 text-sm text-muted leading-relaxed">
             Sende uns deine Fahrzeugliste, den gewünschten Leistungsumfang und deine Terminvorgaben
             per E-Mail. Wir kalkulieren nach Anzahl und Zustand der Fahrzeuge und stimmen Abholung
-            und Rückgabe mit dir ab. Eine kurze Liste reicht für den Anfang. Schreib je Fahrzeug das Modell, den Standort und die auffälligen Stellen dazu. Wenn ein Wagen nur an einem bestimmten Tag verfügbar ist, vermerk das direkt. Du brauchst den Zustand vorher nicht selbst zu bewerten.
+            und Rückgabe mit dir ab. Eine kurze Liste reicht für den Anfang. Schreib je Fahrzeug das Modell, den Standort und die auffälligen Stellen dazu. Wenn ein Wagen nur an einem bestimmten Tag verfügbar ist, vermerk das direkt. Du brauchst den Zustand vorher nicht selbst zu bewerten. Ein Beispiel: Der Kombi muss am Montag zum Kunden, der Kleinwagen erst am Donnerstag zur Leasingrückgabe. Wenn wir das wissen, können wir die Reihenfolge mit dir planen, bevor eines der Fahrzeuge fehlt.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <a

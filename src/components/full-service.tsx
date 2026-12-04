@@ -46,7 +46,7 @@ export function FullService({ homePath = "/" }: { homePath?: "/" | "/freudenstad
                 <Icon size={22} strokeWidth={1.4} />
                 <span className="text-xs tabular-nums">0{index + 1}</span>
               </div>
-              <h3 className="h3">{title}</h3>
+              <p className="h3">{title}</p>
               <p>{regional ? regionalText : text}</p>
             </li>
           ))}

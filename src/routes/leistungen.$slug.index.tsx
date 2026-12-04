@@ -367,8 +367,7 @@ function ServicePage() {
             </ul>
             {!s.advisoryOnly && (
               <p className="mt-4 text-sm text-muted" data-location-choice>
-                Werkstätten: Horb am Neckar und ab {lossburgLocation.opening} Loßburg.
-                Gleiche Leistungen, Pakete und Preise an beiden Standorten.
+                Horb am Neckar · Loßburg ab {lossburgLocation.opening}. Gleiche Leistungen, Pakete und Preise.
               </p>
             )}
             <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
@@ -404,7 +403,7 @@ function ServicePage() {
           </section>
         ) : null}
         {resultService ? <ResultsTeaser service={resultService} /> : null}
-        <WhatsAppPhotoCta className="mt-12" />
+        <WhatsAppPhotoCta className="mt-12">{servicePageCopy[s.slug]?.photoHint}</WhatsAppPhotoCta>
         {guides.length ? (
           <section className="mt-12" aria-labelledby="service-guides-heading">
             <h2 id="service-guides-heading" className="font-display text-2xl tracking-tight">

@@ -207,7 +207,7 @@ function VideoCard({ v }: { v: (typeof videos)[number] }) {
   // Nach dem Start bekommt der Player den Tastaturfokus (der Knopf verschwindet).
   const player = useCallback((element: HTMLVideoElement | null) => element?.focus({ preventScroll: true }), []);
   return (
-    <article className="work" data-reveal>
+    <figure className="work" data-reveal>
       {playing ? (
         <video ref={player} className="vid__el" src={v.src} poster={v.poster} controls autoPlay playsInline />
       ) : (
@@ -217,11 +217,11 @@ function VideoCard({ v }: { v: (typeof videos)[number] }) {
           <span className="vid__play" aria-hidden="true" />
         </button>
       )}
-      <div className="work__body">
-        <h3 className="h3">{v.title}</h3>
+      <figcaption className="work__body">
+        <p className="h3">{v.title}</p>
         <p className="muted">{v.text}</p>
-      </div>
-    </article>
+      </figcaption>
+    </figure>
   );
 }
 
@@ -604,7 +604,7 @@ export function DarkHome({
                 <p className="muted" data-reveal>
                   {regional
                     ? "Du bist in Loßburg oder Freudenstadt? Sag mir, wo ich dein Auto übernehmen kann. Bis zur Eröffnung der Werkstatt in Loßburg mache ich die Aufbereitung in Horb und bringe dir das Auto danach zurück."
-                    : "Du gibst mir den Schlüssel zu Hause oder am Arbeitsplatz. Um den Rest kümmere ich mich persönlich: Ich hole dein Auto ab, bereite es in Horb auf und bringe es dir zurück."}
+                    : "Du gibst uns den Schlüssel zu Hause oder am Arbeitsplatz. Wir kümmern uns um die Abholung und den Rest. Von der ersten Frage bis zur Rückgabe hast du mit mir einen Ansprechpartner."}
                 </p>
                 <p className="small" data-reveal>Dein Servicegebiet: {serviceArea}.</p>
                 <figure className="process__img clip" data-reveal>
@@ -816,12 +816,10 @@ export function DarkHome({
               </ul>
               <div className="pickup__notes">
                 <p className="muted small">
-                  <strong>Loßburg · Preis nach Adresse.</strong> Die Abholkosten innerhalb und rund um Loßburg
-                  richten sich nach der genauen Adresse. Teile uns deinen Standort mit und wir nennen dir den Preis vorab.
+                  <strong>Loßburg · Preis nach Adresse.</strong> Nenn uns den Stellplatz. Wir bestätigen die Kosten vorab.
                 </p>
                 <p className="muted small">
-                  <strong>Sindelfingen · auf Anfrage.</strong> Für die Abholung in Sindelfingen erstellen wir abhängig
-                  von der genauen Adresse ein individuelles Angebot.
+                  <strong>Sindelfingen · auf Anfrage.</strong> Wir berechnen die Abholung für deine Adresse.
                 </p>
               </div>
             </details>
