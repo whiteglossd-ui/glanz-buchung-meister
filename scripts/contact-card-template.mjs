@@ -271,6 +271,7 @@ export function renderContactCard(contact) {
     </nav>
     <address class="details">
       <a class="email" href="mailto:${h(c.email)}">${h(c.email)}</a>
+      <p class="address">Du möchtest dein Auto vorbeibringen oder abholen lassen? Schreib Lars den Fahrzeugtyp und was du machen lassen möchtest. Die Werkstatt erreichst du hier.</p>
       <p class="address">${h(c.street)}<br>${h([c.postalCode, c.city].filter(Boolean).join(" "))}${c.country ? `<br>${h(c.country)}` : ""}</p>
     </address>
     <footer class="footer" aria-label="Rechtliche Informationen">

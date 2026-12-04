@@ -34,7 +34,7 @@ function KontaktPage() {
         alt={`Werkstatt von White-Gloss Detailing in ${site.city}`}
         kicker={`Werkstatt ${site.city}`}
         title="Kontakt & Anfahrt nach Horb am Neckar"
-        lead="Du hast eine Frage zur Aufbereitung oder zur Anfahrt? Ruf mich an oder schreib mir per WhatsApp oder E-Mail. Wenn du mit dem Auto vorbeikommen möchtest, vereinbaren wir vorher einen Termin in der Werkstatt."
+        lead="Du hast eine Frage zur Aufbereitung oder zur Anfahrt? Ruf mich an oder schreib mir per WhatsApp oder E-Mail. Wenn du mit dem Auto vorbeikommen möchtest, vereinbaren wir vorher einen Termin in der Werkstatt. So haben wir Zeit, uns den Lack oder den Innenraum gemeinsam anzusehen. Für eine kurze Rückfrage zu einem bestehenden Termin sag mir bitte gleich, um welches Fahrzeug es geht."
         crumbs={[{ label: "Startseite", to: "/" }, { label: "Kontakt" }]}
         actions={
           <>
@@ -86,7 +86,7 @@ function KontaktPage() {
                 >
                   {site.email}
                 </a>
-                <p className="mt-2 text-sm text-muted">Antwort in der Regel am selben Werktag.</p>
+                <p className="mt-2 text-sm text-muted">Antwort in der Regel am selben Werktag. Für eine erste Einschätzung helfen Modell, gewünschte Arbeit und der Termin, bis zu dem du dein Auto brauchst. Wenn du es abholen lassen möchtest, nenn uns bitte auch den Ort.</p>
               </dd>
             </div>
             <div className="py-5">

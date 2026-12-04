@@ -1,17 +1,29 @@
 import type { SlotPhoto } from "@/components/partner-landing";
 
-/**
- * Illustrative atmosphere image from /media/dark/gen (800 and 1600 webp).
- * Decorative (empty alt): it sets the mood and never claims to show partner work.
- */
-export function atmosphere(name: string, width = 1600, height = 900): SlotPhoto {
+/** Visible subjects of the illustrative photos, independent of the service shown. */
+export const atmosphereSubjects = {
+  "profile-wide": "Schwarzes Coupé im Seitenprofil auf spiegelndem Boden",
+  "studio-wide": "Dunkles Fahrzeug unter einer schmalen Lichtleiste",
+  "chrome-curves": "Lichtstreifen auf Kotflügel und Außenspiegel",
+  "hood-wide": "Dachlinie und Motorhaube eines schwarzen Coupés im Streiflicht",
+  "wheel-wide": "Nahaufnahme einer dunklen Mehrspeichenfelge",
+  "drops-wide": "Wassertropfen auf dem Lack unterhalb des Außenspiegels",
+  "headlight-wide": "Frontscheinwerfer mit Wassertropfen auf dem Gehäuse",
+  "leather-wide": "Dunkler Autositz mit rautenförmiger Steppung",
+  "polish-sq": "Poliermaschine auf einer dunklen Lackfläche",
+  inspection: "Längliche Lichtreflexe auf einer schwarzen Fahrzeugtür",
+  applicator: "Ein Pflegepad gleitet über eine dunkle Lackfläche",
+  taillight: "Rotes Rücklicht an einem dunklen Fahrzeugheck",
+} as const;
+
+export function atmosphere(name: keyof typeof atmosphereSubjects, width = 1600, height = 900): SlotPhoto {
   const base = `/media/dark/gen/${name}`;
   // The "-800" file is 800 px on its longer side.
   const small = Math.round((width * 800) / Math.max(width, height));
   return {
     src: `${base}-800.webp`,
     srcSet: `${base}-800.webp ${small}w, ${base}-1600.webp ${width}w`,
-    alt: "",
+    alt: atmosphereSubjects[name],
     width,
     height,
   };

@@ -18,7 +18,7 @@ export const Route = createFileRoute("/qualitaet")({
   component: QualityPage,
   head: () =>
     pageHead({
-      title: `So läuft die Aufbereitung ab | ${site.name}`,
+      title: `Ablauf der Aufbereitung in Horb | ${site.name}`,
       description:
         "Ablauf der Fahrzeugaufbereitung in Horb: anschauen, vorbereiten, arbeiten, abgeben. So viel wie nötig, so schonend wie möglich.",
       path: "/qualitaet",
@@ -86,8 +86,7 @@ function QualityPage() {
         <h2 className="mt-20 font-display text-4xl tracking-tight">Was du erwarten darfst</h2>
         <ul className="mt-7 grid max-w-4xl gap-x-10 gap-y-5 leading-relaxed text-muted sm:grid-cols-2">
           <li>
-            <strong className="text-fg">Sorgfältige Begutachtung.</strong> Material, Schmutz und
-            Schäden bestimmen, welche Behandlung sinnvoll ist.
+            <strong className="text-fg">Sorgfältige Begutachtung.</strong> Erzähl mir, wo der Fleck sitzt und ob du schon versucht hast, ihn zu entfernen. Bei Leder macht es einen Unterschied, ob sich Schmutz abgesetzt hat oder die Farbe an der Sitzwange abgerieben ist. Erst wenn wir das gesehen haben, legen wir die Arbeit fest.
           </li>
           <li>
             <strong className="text-fg">Passendes Verfahren.</strong> Werkzeug und Reinigungsmittel
@@ -98,8 +97,7 @@ function QualityPage() {
             vorher, bevor unnötig Lack abgetragen wird.
           </li>
           <li>
-            <strong className="text-fg">Kontrolle vor der Übergabe.</strong> Die bearbeiteten
-            Stellen prüfen wir vor der Übergabe noch einmal sorgfältig.
+            <strong className="text-fg">Kontrolle vor der Übergabe.</strong> Vor der Rückgabe schauen wir uns die vereinbarten Stellen noch einmal an. Eine tiefe Schramme kann nach der Politur weniger auffallen und trotzdem sichtbar bleiben. Bei der Übergabe zeige ich dir die Stelle im Licht. Du siehst selbst, was sich verändert hat, und kannst direkt nachfragen.
           </li>
         </ul>
         <blockquote className="mt-14 max-w-xl font-display text-3xl leading-snug tracking-tight">

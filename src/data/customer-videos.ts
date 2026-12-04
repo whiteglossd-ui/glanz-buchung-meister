@@ -5,6 +5,7 @@ export type CustomerVideo = {
   description: string;
   src: string;
   poster: string;
+  posterAlt: string;
   posterWidth: number;
   posterHeight: number;
   featured?: boolean;
@@ -19,6 +20,7 @@ export const customerVideos: readonly CustomerVideo[] = [
       "Der gleichmäßige Wasserlauf zeigt die hydrophobe Wirkung auf der versiegelten Scheibe.",
     src: "/media/customer-glass",
     poster: "/media/customer-glass-poster.webp",
+    posterAlt: "Wasser läuft über eine blau spiegelnde Fahrzeugscheibe",
     posterWidth: 1280,
     posterHeight: 720,
     featured: true,
@@ -31,6 +33,7 @@ export const customerVideos: readonly CustomerVideo[] = [
       "Der Abperleffekt auf der Motorhaube macht den aufbereiteten und geschützten Lack sichtbar.",
     src: "/media/customer-beading",
     poster: "/media/customer-beading-poster.webp",
+    posterAlt: "Wasser zieht sich auf der Motorhaube zu einzelnen Tropfen zusammen",
     posterWidth: 720,
     posterHeight: 1280,
   },
@@ -41,6 +44,7 @@ export const customerVideos: readonly CustomerVideo[] = [
     description: "Mittelkonsole, Leder und Einstiegsbereich nach der Innenraumaufbereitung.",
     src: "/media/customer-interior",
     poster: "/media/customer-interior-poster.webp",
+    posterAlt: "Blick von oben auf Wählhebel und Mittelkonsole",
     posterWidth: 480,
     posterHeight: 854,
   },
@@ -51,6 +55,7 @@ export const customerVideos: readonly CustomerVideo[] = [
     description: "Felgen, Karosserielinien und Lackglanz am freigegebenen Kundenfahrzeug.",
     src: "/media/customer-exterior",
     poster: "/media/customer-exterior-poster.webp",
+    posterAlt: "Spiegelungen im dunklen Lack entlang der Fahrzeugseite",
     posterWidth: 480,
     posterHeight: 854,
   },

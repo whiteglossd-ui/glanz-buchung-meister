@@ -1,10 +1,11 @@
+import { servicePageCopy } from "@/data/service-page-copy";
 import { ChevronDown } from "lucide-react";
 import { faqs, processSteps, type ServicePage } from "@/data/site";
 
 export function ServiceSteps({ service }: { service: ServicePage }) {
   if (service.pendingApproval) return null;
   const steps =
-    service.steps ??
+    servicePageCopy[service.slug]?.steps ?? service.steps ??
     (service.slug === "smart-repair"
       ? [
           {
@@ -47,7 +48,7 @@ export function ServiceQuestions({ service }: { service: ServicePage }) {
   if (service.pendingApproval) return null;
   const topic = service.slug === "geruchsneutralisation" ? "Innenraumreinigung" : service.seoNav;
   const matching = faqs.filter((faq) => faq.group === topic);
-  const questions = [...matching, ...faqs.filter((faq) => faq.group === "Abholservice")].slice(
+  const questions = servicePageCopy[service.slug]?.questions ?? [...matching, ...faqs.filter((faq) => faq.group === "Abholservice")].slice(
     0,
     3,
   );

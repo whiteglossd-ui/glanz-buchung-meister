@@ -192,6 +192,7 @@ function loadDarkHome({ hash = "", hydrated = false } = {}) {
     },
     "@tanstack/react-router": router,
     "@/data/site": siteData,
+    "@/data/partner-photos": evaluate("data/partner-photos.ts", {}),
     "@/data/home-copy": homeCopy,
     "@/data/scroll-film": scrollFilm,
     "@/lib/city-copy": cityCopy,
