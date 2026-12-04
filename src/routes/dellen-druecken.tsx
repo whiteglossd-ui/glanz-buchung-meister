@@ -30,7 +30,7 @@ const config: PartnerLandingConfig = {
   introLabel: "Ausbeulen ohne Lackieren",
   introTitle: "Blech zurück in Form. Lack bleibt original.",
   intro:
-    "Beim Dellen drücken wird das Blech mit Spezialwerkzeug von innen langsam zurück in seine Form gebracht. Der Originallack bleibt erhalten. Das klappt, wenn die Stelle erreichbar ist und der Lack nicht gerissen ist. Ob das bei deinem Auto möglich ist, sagen wir dir vorher ehrlich.",
+    "Bei einer Parkdelle schaut sich unser Partner zuerst die Stelle im Licht an. Ist der Lack intakt und kommt er von hinten ans Blech, kann er die Delle Stück für Stück herausdrücken. So bleibt der Originallack erhalten. Ob das bei deinem Auto geht, klären wir vor dem Termin.",
   options: [
     {
       id: "parkdellen",
@@ -99,7 +99,7 @@ const config: PartnerLandingConfig = {
       label: "Wissen",
       title: "So funktioniert Ausbeulen ohne Lackieren.",
       intro:
-        "Beim Dellen drücken wird das Blech zurück in Form gebracht, ohne Spachtel und ohne neuen Lack. Was dabei passiert und wann es nicht geht, einfach erklärt.",
+        "Manche Dellen lassen sich von innen drücken, andere von außen ziehen. Welche Technik passt, hängt davon ab, wo die Delle sitzt und wie das Blech verformt ist.",
       items: [
         {
           title: "Von innen drücken",
