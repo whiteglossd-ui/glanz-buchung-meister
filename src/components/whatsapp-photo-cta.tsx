@@ -23,7 +23,7 @@ export function WhatsAppPhotoCta({ className = "", headingLevel = 2, children }:
             Erste Einschätzung per Foto
           </Heading>
           <p className="mt-3 text-sm sm:text-base text-muted leading-relaxed">
-            {children ?? "Zeig uns, was dich an deinem Auto stört. Ein Foto vom ganzen Bauteil und eine Nahaufnahme helfen bei der ersten Einschätzung. Den Preis klären wir mit dir nach der Prüfung am Fahrzeug."}
+            {children ?? "Zeig uns das Bauteil und die Stelle aus der Nähe. Den Preis klären wir nach der Prüfung am Auto."}
           </p>
           <div className="mt-4 flex flex-wrap gap-y-2 gap-x-6 text-xs text-subtle">
             <span>✓ Persönlicher Ansprechpartner</span>

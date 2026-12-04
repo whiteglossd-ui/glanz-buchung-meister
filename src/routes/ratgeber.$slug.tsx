@@ -163,10 +163,10 @@ function ArticlePage() {
           </p>
         ) : null}
         {service ? <p className="mt-8 leading-relaxed text-muted">
-          Mehr zur Leistung {Object.hasOwn(consolidatedServices, service.slug)
+          Leistung: {Object.hasOwn(consolidatedServices, service.slug)
             ? <Link to={consolidatedServices[service.slug] as never} className="underline underline-offset-4">{service.nav}</Link>
             : <Link to="/leistungen/$slug" params={{ slug: service.slug }} className="underline underline-offset-4">{service.nav}</Link>}.
-          {" "}{request.paket || request.leistung ? "Deine Auswahl wird in die Anfrage übernommen." : "Paket und Abholort wählst du in der Anfrage."}
+          {" "}{request.paket || request.leistung ? "Deine Auswahl ist vorbelegt." : "Paket und Ort sind frei wählbar."}
           {pickupGuideSlugs.has(a.slug) ? (
             <>
               {" "}Orte und Preise:{" "}

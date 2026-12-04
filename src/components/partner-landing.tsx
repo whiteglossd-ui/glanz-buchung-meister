@@ -417,7 +417,7 @@ export function PartnerLanding({ config }: { config: PartnerLandingConfig }) {
           </div>
           <div>
             <p className="muted pl-split__text">
-              <Link to="/kontakt">Werkstatt {site.city}</Link> · <Link to="/freudenstadt-lossburg">Loßburg</Link> ab {lossburgLocation.opening} · <Link to="/abholservice/$city" params={{ city: "freudenstadt" }}>Abholung in Freudenstadt</Link>
+              <Link to="/kontakt">Werkstatt {site.city}</Link> · <Link to="/freudenstadt-lossburg">Werkstatt in Loßburg</Link> ab {lossburgLocation.opening} · <Link to="/abholservice/$city" params={{ city: "freudenstadt" }}>Abholung in Freudenstadt</Link>
             </p>
             <ul className="pl-towns">
               {cities.map((city) => (

@@ -326,6 +326,7 @@ export const articles: Article[] = [
         paragraphs: [
           "Bei White-Gloss Detailing bezeichnet die hier beschriebene Smart-Repair-Leistung die lackschadenfreie Entfernung geeigneter Park-, Karosserie- und Hageldellen. Lackkorrektur behandelt dagegen oberflächliche Spuren im Klarlack. Eine Reparaturlackierung ist damit nicht zugesagt.",
           "Eine Politur kann tiefe Kratzer bis ins Blech nicht reparieren. Punktuelle Reparaturen ersetzen wiederum keine flächige Politur bei vielen feinen Waschkratzern.",
+          "Schau dir eine gerade Spiegelung in der Tür an. Knickt die Linie an einer Stelle ab, fotografiere sie aus diesem Winkel. Zeigt sich nur ein heller Strich auf der Oberfläche, hilft zusätzlich eine Nahaufnahme vom Lack.",
         ],
       },
       {

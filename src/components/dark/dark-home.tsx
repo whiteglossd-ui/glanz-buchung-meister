@@ -329,9 +329,9 @@ function DarkBooking({
             <div>
               <strong>Pflege und Reparatur aus einer Hand</strong>
               <p className="muted small">
-                Detailing, Lackaufbereitung und Keramikversiegelung in unserer Werkstatt.
-                Dellenziehen, Lackierarbeiten sowie Felgen- oder Sitzreparaturen stimmen wir
-                bei Bedarf mit unseren Meister-Partnern ab.
+                {regional
+                  ? "Ob Pflege im Innenraum oder eine Schramme am Auto: Erzähl mir, was ansteht. Bis die Werkstatt in Loßburg öffnet, erledige ich die Aufbereitung in Horb. Für Reparaturen spreche ich mit unseren Meisterpartnern."
+                  : "Detailing, Lackaufbereitung und Keramikversiegelung übernehmen wir in der Werkstatt. Dellenziehen, Lackierarbeiten sowie Felgen- oder Sitzreparaturen stimmen wir mit unseren Meisterpartnern ab."}
               </p>
             </div>
             <div>
@@ -641,11 +641,13 @@ export function DarkHome({
                 </h2>
               </div>
               <p className="muted lead-r" data-reveal>
-                Autopflege passend zu deinem Fahrzeug: von der{" "}
+                {regional ? "Für deinen Termin in Loßburg kannst du dieselben Leistungen wie in Horb anfragen, von der" : "Autopflege passend zu deinem Fahrzeug: von der"}{" "}
                 <Link to="/leistungen/$slug" params={{ slug: "innenraumreinigung" }}>Innenraumreinigung</Link> über{" "}
                 <Link to="/leistungen/$slug" params={{ slug: "lackkorrektur" }}>Lackaufbereitung</Link> und{" "}
-                <Link to="/leistungen/$slug" params={{ slug: "keramikversiegelung" }}>Keramikversiegelung</Link>. Dellenziehen und Lackierarbeiten koordinieren wir mit
-                Meister-Partnern. Vor jeder Politur prüfen wir den Lack mit einer Lackdickenmessung.
+                <Link to="/leistungen/$slug" params={{ slug: "keramikversiegelung" }}>Keramikversiegelung</Link>.{" "}
+                {regional
+                  ? "Sind Dellen oder beschädigter Lack dabei, arbeiten wir mit unseren Meisterpartnern zusammen. Vor der Politur gehört die Lackdickenmessung bei uns dazu."
+                  : "Dellenziehen und Lackierarbeiten koordinieren wir mit Meisterpartnern. Vor jeder Politur prüfen wir den Lack mit einer Lackdickenmessung."}
               </p>
             </div>
             <details className="home-disclosure">

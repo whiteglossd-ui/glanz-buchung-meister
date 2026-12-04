@@ -63,7 +63,10 @@ export function CityRegionalService({
           Welche Pflege passt zu deinem Auto?
         </h2>
         <p className="mt-4 max-w-2xl leading-relaxed text-muted">
-          Die Einstiegspreise gelten für die Kompaktklasse {site.vatNote} {pickupKeramikNote()}.
+          {inLossburg
+            ? "Du fragst für Loßburg an? Die Paketpreise unten beziehen sich auf die Kompaktklasse."
+            : "Für die Abholung in Freudenstadt besprechen wir zuerst Paket und Übergabe. Die Tabelle zeigt die Einstiegspreise für die Kompaktklasse."}{" "}
+          Alle Beträge {site.vatNote} {pickupKeramikNote()}.
         </p>
         <ul className="mt-8 divide-y divide-line border-y border-line">
           {packages.map((item) => (
