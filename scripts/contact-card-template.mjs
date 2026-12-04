@@ -246,7 +246,7 @@ export function renderContactCard(contact) {
   <main class="card">
     <header class="identity">
       <div class="identity-top">
-        <picture><source type="image/avif" srcset="/media/logo-280.avif"><img class="brand" src="/media/logo-280.webp" alt="" width="280" height="161" fetchpriority="high" decoding="async"></picture>
+        <picture><source type="image/avif" srcset="/media/logo-280.avif"><img class="brand" src="/media/logo-280.webp" alt="${h(c.name)}" width="280" height="161" fetchpriority="high" decoding="async"></picture>
         <fieldset class="theme-choice">
           <legend class="visually-hidden">Darstellung</legend>
           <label class="theme-option"><input class="visually-hidden" type="radio" name="card-theme" id="card-theme-auto" checked>System</label>

@@ -209,9 +209,7 @@ export function DarkHeader() {
             </button>
           </div>
         </div>
-        <figure className="menu__fig" aria-hidden="true">
-          <img src="/media/dark/gen/profile-wide-1600.webp" alt="" loading="lazy" />
-        </figure>
+        <figure className="menu__fig" aria-hidden="true" />
         <div className="menu__inner">
           <nav className="menu__nav" aria-label="Menü">
             <Link to="/leistungen" onClick={close}><span aria-hidden="true">01</span>Leistungen</Link>
@@ -286,9 +284,7 @@ export function DarkFooter() {
   return (
     <div className="wgt wgt-chrome">
       <footer className="foot">
-        <div className="foot__bg" aria-hidden="true">
-          <img src="/media/dark/gen/hood-wide-1600.webp" alt="" loading="lazy" />
-        </div>
+        <div className="foot__bg" aria-hidden="true" />
         <div className="wrap foot__top">
           <div className="foot__brand">
             <img

@@ -371,6 +371,29 @@ const HOME_SEOCHECK_BLOBS = Object.freeze({
   "src/components/review-showcase.tsx": "a40bf9e57ee87927ba0b59f1be0571b6fa3abbcb",
 });
 
+// December 4: operator-requested Seobility copy, metadata and decorative media edits.
+const SEOBILITY_DECEMBER_BLOBS = Object.freeze({
+  "src/components/city-landing.tsx": "f287d8618ffc388befe3d9a4fd85a6c89a60cd3b",
+  "src/components/dark/dark-chrome.tsx": "04ac476871765aca4d7500970a9d92859dd406a2",
+  "src/components/dark/dark-home.tsx": "5cb9197e3c71dd0c35c6d69a757aef483afe97d3",
+  "src/components/partner-landing.tsx": "ab297a1edde2a164fee4d3a1d9381a6da15e4e0b",
+  "src/components/whatsapp-photo-cta.tsx": "dc57ce0f68c7181cecf6ecc0c8e3a80b8dce870f",
+  "src/data/editorial-guides.json": "8a2c4fa69038c07ef7ef5f9007496a72d264bc50",
+  "src/data/home-location.ts": "169e1204bc9e4b6f36288bcadfef66c4ba8451ae",
+  "src/data/ratgeber.ts": "e802bfca1efd184b4bc72a51aa0d5c26da21c8b7",
+  "src/data/site.ts": "a13a77ccb568dd9ef4572f663baf0754c199a714",
+  "src/lib/article-navigation.ts": "0d9422670cb173563d3cc973699d843d7dae288f",
+  "src/lib/city-copy.ts": "6f83436807de29c5bd6b937eeb87d2c43c151ead",
+  "src/routes/abholservice.index.tsx": "f5c03bde1443b0eaaec98cbc3dc8a18004c4a632",
+  "src/routes/b2b.tsx": "442b01b0ccf4cc40fead26aaf2f3b945b484fc68",
+  "src/routes/fahrzeug-zustand.tsx": "c8fe149c41e327550cc722cecb6f9a00f98a6de4",
+  "src/routes/galerie.tsx": "c76c1b0b6cac1ef80872f1507351d89ee303894d",
+  "src/routes/kontakt.tsx": "6f5aff7f260e715cd5860600340525db6e205155",
+  "src/routes/luxusfahrzeuge.tsx": "c5fd3c406a435c8fbd6b70a5b5780d96637ea30a",
+  "src/routes/preise.tsx": "915d81df724e440c7f7a63aecb7cc1b7630ff6c2",
+  "src/routes/qualitaet.tsx": "84ddb38e7ca5885752dec940cbbcffdb8cd65194",
+});
+
 function sourceBlobId(source) {
   const bytes = Buffer.from(source.replace(/\r\n/g, "\n"), "utf8");
   return createHash("sha1").update(`blob ${bytes.length}\0`).update(bytes).digest("hex");
@@ -681,7 +704,7 @@ export function inspectDesignContent({
       throw new Error(`Invalid approved protected Rundum source: ${name}`);
   }
   const homeBlobs = approvedHomeBlobs ?? (commit === DESIGN_BASE
-    ? { ...APPROVED_HOME_BLOBS, ...APPROVED_SITE_AUDIT_BLOBS, ...APPROVED_SUBPAGE_BLOBS, ...APPROVED_PARTNER_SERVICES_BLOBS, ...APPROVED_LOSSBURG_BLOBS, ...APPROVED_HEADING_SPACE_BLOBS, ...APPROVED_GESAMTPRUEFUNG_BLOBS, ...APPROVED_LUXURY_PHOTOS_BLOBS, ...APPROVED_ONPAGE_FAHRZEUGAUFBEREITUNG_BLOBS, ...LOCAL_INQUIRY_CONTENT_BLOBS, ...GALLERY_BOOKING_BLOBS, ...LOCAL_SERVICE_CLARITY_BLOBS, ...HORB_HOMEPAGE_SCHEMA_BLOBS, ...APPROVED_LACKDICKENMESSUNG_BLOBS, ...HOME_SEOCHECK_BLOBS }
+    ? { ...APPROVED_HOME_BLOBS, ...APPROVED_SITE_AUDIT_BLOBS, ...APPROVED_SUBPAGE_BLOBS, ...APPROVED_PARTNER_SERVICES_BLOBS, ...APPROVED_LOSSBURG_BLOBS, ...APPROVED_HEADING_SPACE_BLOBS, ...APPROVED_GESAMTPRUEFUNG_BLOBS, ...APPROVED_LUXURY_PHOTOS_BLOBS, ...APPROVED_ONPAGE_FAHRZEUGAUFBEREITUNG_BLOBS, ...LOCAL_INQUIRY_CONTENT_BLOBS, ...GALLERY_BOOKING_BLOBS, ...LOCAL_SERVICE_CLARITY_BLOBS, ...HORB_HOMEPAGE_SCHEMA_BLOBS, ...APPROVED_LACKDICKENMESSUNG_BLOBS, ...HOME_SEOCHECK_BLOBS, ...SEOBILITY_DECEMBER_BLOBS }
     : {});
   const failures = [];
   for (const [name, blobId] of Object.entries(homeBlobs)) {

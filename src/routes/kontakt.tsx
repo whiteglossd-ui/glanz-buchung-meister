@@ -34,7 +34,7 @@ function KontaktPage() {
         alt={`Werkstatt von White-Gloss Detailing in ${site.city}`}
         kicker={`Werkstatt ${site.city}`}
         title="Kontakt & Anfahrt nach Horb am Neckar"
-        lead="Du erreichst uns telefonisch, per E-Mail, über WhatsApp oder nach Terminvereinbarung direkt an unserem Standort."
+        lead="Du hast eine Frage zur Aufbereitung oder zur Anfahrt? Ruf mich an oder schreib mir per WhatsApp oder E-Mail. Wenn du mit dem Auto vorbeikommen möchtest, vereinbaren wir vorher einen Termin in der Werkstatt."
         crumbs={[{ label: "Startseite", to: "/" }, { label: "Kontakt" }]}
         actions={
           <>
@@ -114,7 +114,7 @@ function KontaktPage() {
             />
           </div>
         </div>
-        <WhatsAppPhotoCta className="mt-12" />
+        <WhatsAppPhotoCta className="mt-12">Du kannst mir die Stelle auch direkt per WhatsApp zeigen. Fotografiere sie einmal aus der Nähe und einmal mit etwas Abstand, damit ich sie am Fahrzeug einordnen kann.</WhatsAppPhotoCta>
         <WorkshopMap className="mt-12 mb-16" />
       </section>
     </main>

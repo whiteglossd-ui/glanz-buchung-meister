@@ -189,7 +189,7 @@ export const Route = createFileRoute("/dellen-druecken")({
   component: () => <PartnerLanding config={config} />,
   head: () =>
     pageHead({
-      title: `Dellenentfernung in Horb – Parkdellen und Hagelschäden | ${site.name}`,
+      title: `Dellenentfernung in Horb | ${site.name}`,
       description: config.description,
       path: config.path,
     }),

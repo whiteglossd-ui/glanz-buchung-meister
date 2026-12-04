@@ -604,7 +604,7 @@ export function DarkHome({
                 <li key={t} className="step" data-reveal>
                   <span className="step__n">0{i + 1}</span>
                   <div>
-                    <h3 className="h3">{t}</h3>
+                    <div className="h3">{t}</div>
                     <p className="muted">{d}</p>
                   </div>
                 </li>

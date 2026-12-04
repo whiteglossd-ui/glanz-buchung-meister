@@ -18,7 +18,7 @@ export const Route = createFileRoute("/qualitaet")({
   component: QualityPage,
   head: () =>
     pageHead({
-      title: `Qualitätsanspruch & Ablauf | ${site.name}`,
+      title: `So läuft die Aufbereitung ab | ${site.name}`,
       description:
         "Ablauf der Fahrzeugaufbereitung in Horb: anschauen, vorbereiten, arbeiten, abgeben. So viel wie nötig, so schonend wie möglich.",
       path: "/qualitaet",
@@ -34,7 +34,7 @@ function QualityPage() {
         alt="Lack unter Prüflicht"
         kicker="Ablauf"
         title="Wie wir arbeiten: Ablauf der Aufbereitung"
-        lead="Ein Auto nach dem anderen. Erst anschauen, dann arbeiten, dann kontrollieren."
+        lead="Zeig mir bei der Übergabe die Stelle, die dich am meisten stört. Bei einem Kratzer schaue ich mir den Lack im Prüflicht an. Bei einem Fleck im Sitz kommt es auf das Material an. Wir besprechen, was sich machen lässt, bevor ich mit der Arbeit anfange."
         crumbs={[{ label: "Startseite", to: "/" }, { label: "Arbeitsweise" }]}
         actions={
           <Link to="/" hash="buchung" hashScrollIntoView={BOOKING_JUMP} className={ctaPrimary}>

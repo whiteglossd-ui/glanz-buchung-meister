@@ -744,7 +744,7 @@ export const services: ServicePage[] = [
   {
     slug: "innenraumreinigung",
     seoNav: "Innenraumreinigung",
-    title: "Professionelle Innenraumreinigung",
+    title: "Innenraumreinigung für dein Auto",
     nav: "Innenraumreinigung",
     metaTitle: "Innenraumreinigung Auto Horb | White-Gloss Detailing",
     description:
@@ -920,7 +920,7 @@ export const services: ServicePage[] = [
   {
     slug: "keramikversiegelung",
     seoNav: "Keramikversiegelung",
-    title: "Keramikversiegelung für langanhaltenden Lackschutz",
+    title: "Keramikversiegelung für den Autolack",
     nav: "Keramikversiegelung",
     metaTitle: "Keramikversiegelung Auto Horb | White-Gloss Detailing",
     description:
@@ -1001,14 +1001,14 @@ export const services: ServicePage[] = [
   {
     slug: "lederpflege",
     seoNav: "Lederpflege",
-    title: "Lederpflege",
+    title: "Lederpflege für Autositze",
     nav: "Lederpflege",
-    metaTitle: "Auto-Lederpflege Horb am Neckar | White-Gloss Detailing",
+    metaTitle: "Lederpflege fürs Auto in Horb | White-Gloss Detailing",
     description:
       "Lederreinigung und Lederpflege fürs Auto in Horb: Verschmutzungen lösen, Glanzstellen reduzieren, Flächen schützen.",
     teaser: "Gründliche Reinigung und materialgerechte Pflege für Autoleder.",
     intro:
-      "Wir reinigen Autoleder materialgerecht und tragen eine passende Pflege auf. Der genaue Umfang richtet sich nach Material und Zustand.",
+      "Bei der Lederpflege schauen wir uns zuerst deine Autositze an. Gerade die äußere Sitzwange und die Sitzfläche werden oft speckig. Wir lösen den Schmutz und stimmen die Pflege auf das Leder ab.",
     group: "atelier",
     fromPrice: 149,
     image: "/media/leder.webp",
@@ -1052,7 +1052,7 @@ export const services: ServicePage[] = [
     seoNav: "Leasingaufbereitung",
     title: "Aufbereitung vor der Leasingrückgabe in Horb",
     nav: "Leasingaufbereitung",
-    metaTitle: "Leasingrückgabe-Aufbereitung Horb | White-Gloss Detailing",
+    metaTitle: "Aufbereitung vor der Leasingrückgabe in Horb | White-Gloss Detailing",
     description:
       "Leasingrückläufer reinigen und aufbereiten in Horb: Innenreinigung, Lackpflege und punktuelle Nacharbeit vor der Rückgabe – ehrlich priorisiert.",
     teaser: "Gezielte Aufbereitung vor der Leasingrückgabe.",
@@ -1095,14 +1095,14 @@ export const services: ServicePage[] = [
   {
     slug: "lederreparatur",
     seoNav: "Lederreparatur",
-    title: "Lederreparatur",
+    title: "Lederreparatur an Autositzen",
     nav: "Lederreparatur",
     metaTitle: "Lederreparatur Horb: Brandloch & Riss | White-Gloss Detailing",
     description:
       "Lederreparatur in Horb am Neckar: Brandlöcher, Risse, kleine Löcher. Nach Materialprüfung, mit individueller Einschätzung und Angebot.",
     teaser: "Reparatur von Brandlöchern und Rissen nach Materialprüfung.",
     intro:
-      "Abnutzung, kleinere Beschädigungen oder Gebrauchsspuren können das Erscheinungsbild des Innenraums beeinträchtigen. Wir prüfen zunächst das Material und beurteilen, welche Aufbereitung oder Reparatur sinnvoll möglich ist. Anschließend erhältst du eine individuelle Einschätzung.",
+      "Ein Riss in der Sitzwange oder ein Brandloch fällt bei jedem Einsteigen auf. Ob eine Lederreparatur an deinen Autositzen sinnvoll ist, hängt vom Material und von der Tiefe des Schadens ab. Zeig uns die Stelle. Wir sagen dir, was sich ausbessern lässt.",
     group: "finish",
     fromPrice: 139,
     image: "/media/leder.webp",
@@ -1153,7 +1153,7 @@ export const services: ServicePage[] = [
       "Ozonbehandlung gegen Nikotin, Tier- und Feuchtigkeitsgeruch in Horb am Neckar ab 99 €. Erst Ursache, dann Ozon – kein Duftspray.",
     teaser: "Geruchsursache behandeln und bei Bedarf mit Ozon nacharbeiten.",
     intro:
-      "Hartnäckige Gerüche können sich tief im Fahrzeuginnenraum festsetzen. Je nach Ursache und Zustand des Innenraums kann eine Ozonbehandlung als ergänzende Maßnahme eingesetzt werden.",
+      "Riecht es im Auto nach Rauch oder nach einem nassen Teppich? Für die Geruchsneutralisation suchen wir zuerst die Quelle. Nach der Reinigung prüfen wir, ob eine Behandlung mit Ozon sinnvoll ist.",
     group: "finish",
     fromPrice: 99,
     image: "/media/atelier.webp",
@@ -1182,8 +1182,8 @@ export const services: ServicePage[] = [
     title: "Matte Scheinwerfer prüfen lassen",
     nav: "Scheinwerferprüfung",
     metaTitle: "Scheinwerfer prüfen lassen in Horb | White-Gloss Detailing",
-    description: "Matte oder beschädigte Scheinwerfer in Horb prüfen lassen. White-Gloss koordiniert die Prüfung durch den Meisterpartner. Hinweise zur Zulässigkeit der Aufbereitung.",
-    teaser: "Beschreibe uns, welcher Scheinwerfer matt oder beschädigt ist. Wir koordinieren die Prüfung durch unseren Meisterpartner. Umfang, Dauer und Preis klären wir am Fahrzeug.",
+    description: "Ist dein Scheinwerfer matt oder beschädigt? In Horb klären wir mit unserem Meisterpartner, welche Möglichkeiten bei deinem Fahrzeug zulässig sind.",
+    teaser: "Wenn du matte Scheinwerfer prüfen lassen möchtest, beschreib uns die betroffene Seite und was dir auffällt. Wir stimmen die Prüfung mit unserem Meisterpartner ab. Umfang, Dauer und Preis klären wir am Fahrzeug.",
     group: "finish",
     pendingApproval: true,
     image: "/media/finish.webp",

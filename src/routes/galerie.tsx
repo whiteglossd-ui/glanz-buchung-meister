@@ -28,9 +28,9 @@ export const Route = createFileRoute("/galerie")({
     const hero = studioHero(loaderData);
     return pageHead({
       ...studioMetadata(loaderData, {
-        title: `Fahrzeugaufbereitung in Horb: Ergebnisse | ${site.name}`,
+        title: `Fahrzeugpflege in Horb: Bilder | ${site.name}`,
         description:
-          "Echte Fotos und Videos aus der Werkstatt in Horb am Neckar: Fahrzeugwäsche, Innenraumreinigung, Lackfinish und Versiegelung an freigegebenen Kundenfahrzeugen.",
+          "Schau dir Kundenfahrzeuge aus unserer Werkstatt in Horb an. Fotos und Videos zeigen den Innenraum, den Lack und das Ergebnis nach der Aufbereitung.",
       }),
       path: "/galerie",
       image: hero?.src ?? "/media/atelier-1200.webp",

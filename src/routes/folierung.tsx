@@ -285,7 +285,7 @@ export const Route = createFileRoute("/folierung")({
   component: () => <PartnerLanding config={config} />,
   head: () =>
     pageHead({
-      title: `Autofolierung in Horb – Voll- und Teilfolierung | ${site.name}`,
+      title: `Autofolierung in Horb | ${site.name}`,
       description: config.description,
       path: config.path,
     }),
