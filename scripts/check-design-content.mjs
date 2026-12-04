@@ -399,21 +399,21 @@ const SEOBILITY_DECEMBER_BLOBS = Object.freeze({
 // Reviewed follow-up to the December 4 live audit (crawl 16394529).
 const SEOBILITY_FOLLOWUP_BLOBS = Object.freeze({
   "src/components/customer-video-gallery.tsx": "8bf9427250e477578d2868e0f4681a4890051bb9",
-  "src/components/dark/dark-home.tsx": "2f9426c607b0c3fab4afa2a84b7a4a2386d64d14",
-  "src/components/full-service.tsx": "da12eb6ed4b2be264184e400ca2c68f48b1b678b",
-  "src/components/partner-landing.tsx": "7c1e2f7999d568cc1510775cf9553d3173b9ee8c",
+  "src/components/dark/dark-home.tsx": "b5fcf17a11516b1822e361d4240f408c47a6a5c0",
+  "src/components/full-service.tsx": "b4c753330bccc39b2cabef1b7c935eb80df51eff",
+  "src/components/partner-landing.tsx": "fa697d7611466be469f47083c0ceed4b2a4c625b",
   "src/components/regional-home-details.tsx": "8579b197146a5826889aeee877c95918f1212c00",
   "src/components/review-showcase.tsx": "a869569f4fdc596a99220f9fde177535432c8d77",
   "src/components/service-sections.tsx": "c612e458fcbf4c4c348b4a7556abbffbdcfe6da9",
   "src/data/customer-videos.ts": "93aaf49eaf2d7d1408a99dfcf606632ac60adc25",
-  "src/data/ratgeber.ts": "0d2858d2a8b697d8a203be2476bc32132df3f9b9",
-  "src/routes/b2b.tsx": "d54bc639c1ef1b37acea7e8c615018dca1618420",
+  "src/data/ratgeber.ts": "14925db442ad108c7158f4ff6b0a481c42a8ecb6",
+  "src/routes/b2b.tsx": "ce45c44121d1a879e19ccf7405710e0aaadd7e74",
   "src/routes/fahrzeug-zustand.tsx": "27fe78e27db21ead56499dec335e4ffd54083b89",
   "src/routes/galerie.tsx": "a9167dd1d7250f65289516b41032f1c31d788b9c",
   "src/routes/kontakt.tsx": "bf4915231d0658686c10ed2f270ec8033984c0ac",
-  "src/routes/leistungen.$slug.index.tsx": "edf76c566058fc0e96371a1ce4d24f175fd9d341",
+  "src/routes/leistungen.$slug.index.tsx": "a46c9d55682ddd6cbdb07d8209ec88462f0f4f66",
   "src/routes/qualitaet.tsx": "361e931820a3b922169114f3f8d08242dc3d1534",
-  "src/routes/ratgeber.$slug.tsx": "2ab2a09b516d82db48db0b90712af8ba6825416f",
+  "src/routes/ratgeber.$slug.tsx": "ae8d7b7f39f3e866f3665e2cbe29e2fce97a7d14",
 });
 
 function sourceBlobId(source) {

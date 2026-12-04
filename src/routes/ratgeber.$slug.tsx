@@ -138,7 +138,7 @@ function ArticlePage() {
             White-Gloss Detailing · <time dateTime={a.date}>{new Date(a.date).toLocaleDateString("de-DE", { dateStyle: "long", timeZone: "UTC" })}</time> · {a.minutes} Min.
           </p>
         ) : (
-          <p className="text-sm text-muted">Einstiegspreise für die Kompaktklasse, {site.vatNote} Den Preis für dein Auto vereinbaren wir vor Beginn.</p>
+          <p className="text-sm text-muted">Ab-Preise für die Kompaktklasse, {site.vatNote} Festpreis nach Prüfung.</p>
         )}
         {a.sections.map((s, i) => (
           <section id={`abschnitt-${i + 1}`} key={i} className="mt-9 border-t border-line pt-7">
@@ -169,7 +169,7 @@ function ArticlePage() {
           {" "}{request.paket || request.leistung ? "Deine Auswahl wird in die Anfrage übernommen." : "Paket und Abholort wählst du in der Anfrage."}
           {pickupGuideSlugs.has(a.slug) ? (
             <>
-              {" "}Abholorte und Preise stehen in der{" "}
+              {" "}Orte und Preise:{" "}
               <Link to="/abholservice" className="underline underline-offset-4">
                 Abholübersicht
               </Link>

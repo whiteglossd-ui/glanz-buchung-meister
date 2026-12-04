@@ -4,7 +4,6 @@ import { PartnerLanding, type PartnerLandingConfig } from "@/components/partner-
 import { atmosphere } from "@/data/partner-photos";
 import { site } from "@/data/site";
 import { pageHead } from "@/lib/seo";
-import { lossburgLocation } from "@/data/home-location";
 
 /** Option images are illustrative atmosphere (caption "Symbolbilder"); swap in released partner photos via `photo`. */
 const config: PartnerLandingConfig = {
@@ -159,7 +158,7 @@ const config: PartnerLandingConfig = {
     },
     {
       q: "Gibt es Lackierarbeiten auch in Dornhan, Loßburg und Freudenstadt?",
-      a: `Ja. Unsere Werkstatt ist in ${site.city}. Aus Dornhan sind es rund 20 Kilometer, in Loßburg eröffnet ${lossburgLocation.opening} unser zweiter Standort. Auf Wunsch holen wir dein Auto in Dornhan, Loßburg, Freudenstadt, Sulz, Nagold und weiteren Orten ab und bringen es zurück. Den Abholpreis bestätigen wir vorher anhand deiner Adresse.`,
+      a: "Bei einem Lackschaden kannst du uns zuerst Fotos aus Dornhan, Freudenstadt oder Loßburg schicken. Danach klären wir mit dir, wo wir das Auto ansehen und welche Abholung zu deiner Adresse passt.",
     },
   ],
   inquiryTitle: "Lackierarbeiten anfragen",

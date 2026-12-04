@@ -119,6 +119,7 @@ export const articles: Article[] = [
         paragraphs: [
           "Feine, kreisförmige Kratzer im Klarlack entstehen typischerweise durch Bürstenanlagen, schmutzige Schwämme oder trockenes Reiben. Sie streuen Licht und lassen den Lack milchig oder holografisch wirken.",
           "Bei der Politur wird eine dünne Schicht Klarlack kontrolliert abgetragen, um feine Kratzer zu reduzieren. Wir prüfen vorab, ob die Lackschicht für die Bearbeitung geeignet ist.",
+          "Siehst du die feinen Kreise nur in der Sonne? Fotografiere dieselbe Stelle aus zwei Blickwinkeln. Im Schatten können die Spuren fast verschwinden, obwohl sie noch da sind. Beim Termin sehen wir sie uns deshalb unter einer Lichtquelle aus verschiedenen Richtungen an.",
         ],
       },
       {
@@ -148,6 +149,7 @@ export const articles: Article[] = [
         paragraphs: [
           "Um Gerüche im Auto zu entfernen, suchen wir zuerst die Quelle. Ist im Kofferraum eine Einkaufstasche ausgelaufen, schau auch unter den Ladeboden. Fühlt sich nach Regen der Fußraum feucht an, sag uns, auf welcher Seite. Solche Beobachtungen helfen mehr als der Name eines Duftsprays.",
           `Wir reinigen zuerst Sitze, Teppiche, Fußräume und Verkleidungen materialgerecht. Bleibt ein Geruch, folgt eine Ozonbehandlung ab ${extraEuro("ozon")} zusätzlich.`,
+          "Räum für die Suche auch die Ablagen aus. Eine ausgelaufene Flasche kann unter der Kofferraummatte Spuren hinterlassen, obwohl oben alles trocken wirkt. Wenn du uns sagst, wann der Geruch zum ersten Mal auffiel, lässt sich die Suche oft eingrenzen.",
         ],
       },
       {
@@ -175,6 +177,7 @@ export const articles: Article[] = [
         paragraphs: [
           "Lackkorrektur, Keramik und Innenraumreinigung brauchen geeignete Beleuchtung, eine geregelte Wasserversorgung und geschützte Bedingungen zum Ablüften. Deshalb holen wir das Fahrzeug ab und arbeiten in Horb am Neckar.",
           "Das spart dir Wartezeit vor Ort und hält die Qualität unabhängig vom Wetter.",
+          "Dein Wagen steht morgens vor dem Haus und soll nachmittags wieder vor der Firma sein? Nenn uns beide Adressen schon bei der Anfrage. Dann wissen wir, welche Strecke wir einplanen müssen und mit wem wir die Schlüsselübergabe absprechen.",
         ],
       },
       {
@@ -204,6 +207,7 @@ export const articles: Article[] = [
         paragraphs: [
           "Prüfe zuerst die Rückgabebedingungen deines Leasinggebers. Halt den Rückgabetermin und die geforderten Unterlagen bereit. Die Bewertung von Gebrauchsspuren richtet sich nach deinem Vertrag und dem jeweiligen Rückgabekatalog.",
           "Sieh dir Innenraum, Lack und Felgen bei gutem Licht an und dokumentiere auffällige Stellen. Prüfe außerdem, welche Schlüssel und welches mitgelieferte Zubehör bei der Rückgabe vollständig vorliegen müssen. Eine Aufbereitung ersetzt keine technische Fahrzeugprüfung.",
+          "Mach dir für den Rückgabetag eine kurze Liste mit Dingen, die noch zu Hause liegen. Zweitschlüssel, Unterlagen oder mitgegebenes Zubehör gehen gerade dann leicht unter, wenn das Auto schon leergeräumt vor der Tür steht.",
         ],
       },
       {
@@ -233,6 +237,7 @@ export const articles: Article[] = [
         paragraphs: [
           "Die Aushärtezeit unterscheidet sich je nach Beschichtung. Halt die produktbezogenen Vorgaben zu Wasser, erster Wäsche und Reinigungsmitteln ein. Die passenden Hinweise erhältst du bei der Übergabe.",
           "Kein Politurmittel, kein entfettender Felgenreiniger auf lackierten Flächen, kein Trocknen mit verschmutzten Tüchern.",
+          "Leg ein sauberes Trockentuch für den Lack beiseite. Ein Tuch, mit dem du gerade die Felgen gereinigt hast, gehört nicht auf die Motorhaube. Fällt dir das Tuch beim Abtrocknen auf den Boden, nimm für den Lack ein frisches.",
         ],
       },
       {
@@ -262,6 +267,7 @@ export const articles: Article[] = [
         paragraphs: [
           "Feine Waschkratzer, auch Swirls genannt, liegen im Klarlack. Eine kontrollierte Politur trägt so wenig Material ab, dass das Licht wieder gleichmäßig reflektiert. Tiefe Kratzer bis zur Grundierung oder ins Blech schließt sie nicht.",
           "Bei White-Gloss Detailing gehört die einstufige Lackpolitur zum Paket White-Gloss Signature ab 349 €. Mehrstufige Korrektur ist Teil des Pakets White-Gloss Ceramic ab 899 €. Der Faktor SUV/Limousine beträgt 1,25, Transporter 1,55.",
+          "Eine Spur am Türgriff kann anders aussehen als eine Schramme an der Ladekante. Zeig uns beide, auch wenn nur eine davon auf dem Foto deutlich zu sehen ist. Wir entscheiden am jeweiligen Bauteil, was sich mit einer Politur erreichen lässt.",
         ],
       },
       {
@@ -349,6 +355,7 @@ export const articles: Article[] = [
         paragraphs: [
           "Leasinggutachter bewerten Felgen, Innenraum, Türkanten und tiefe Kratzer. Leichte Waschkratzer fallen oft weniger ins Gewicht als ein verklebter Fußraum.",
           "Wir konzentrieren uns auf Gebrauchsspuren, die bei der Rückgabe zu Nachforderungen führen können. Welche Spuren bleiben, besprechen wir vorab.",
+          "Frag dich bei jeder auffälligen Stelle: Ist das Schmutz, eine Gebrauchsspur oder fehlt bereits Material? Ein verschmutzter Sitz lässt sich reinigen. Bei einem eingerissenen Bezug ist die Ausgangslage eine andere. Zeig uns beides, bevor du dich für ein Paket entscheidest.",
         ],
       },
       {
@@ -378,6 +385,7 @@ export const articles: Article[] = [
         paragraphs: [
           "White-Gloss Detailing arbeitet in Horb am Neckar. Der Hol- und Bringservice umfasst auch Sulz am Neckar, Empfingen, Vöhringen, Dornhan, Dornstetten und Schopfloch. Alle Abholorte findest du in der Abholübersicht; die genaue Übergabeadresse und den Preis stimmen wir persönlich ab.",
           `${pickupTierSummary()}. ${pickupKeramikNote()}. Die Politur erfolgt in unserer Werkstatt mit geeigneter Beleuchtung und geschützten Arbeitsbedingungen.`,
+          "Wenn du in Horb vorbeikommst, zeig uns zuerst die Stelle, die dir bei jeder Fahrt auffällt. Das kann die Sitzwange sein oder ein Kratzer neben dem Türgriff. Wir schauen zusammen hin und sagen dir, mit welchem Schritt wir anfangen würden.",
         ],
       },
       {
@@ -406,6 +414,7 @@ export const articles: Article[] = [
         paragraphs: [
           "Keramik verbindet sich mit sauberem, gleichmäßigem Klarlack. Deshalb gehört mehrstufige Korrektur ins Paket White-Gloss Ceramic ab 899 €, nicht nur das Auftragen der Schicht.",
           `Rechne mit rund zwei Tagen. Glas- und Felgenversiegelung sowie Lederpflege sind enthalten. ${pickupKeramikNote()}.`,
+          "Erzähl uns vor dem Termin, ob du den Lack schon hast polieren oder beschichten lassen. Auch eine einzelne nachlackierte Tür ist eine hilfreiche Information. So können wir bei der Begutachtung gleich die betroffene Fläche mit dem benachbarten Bauteil vergleichen.",
         ],
       },
       {
