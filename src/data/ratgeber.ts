@@ -14,6 +14,7 @@ export type Article = {
   slug: string;
   title: string;
   excerpt: string;
+  cardText?: string;
   /** Original search description, independent of visible editorial copy. */
   seoExcerpt?: string;
   date: string;
@@ -26,6 +27,7 @@ export const articles: Article[] = [
   ...editorial.blog.articles,
   {
     slug: "keramikversiegelung-langzeitschutz",
+    cardText: "Wie lange bleibt der Abperleffekt, wenn dein Auto draußen steht und jeden Tag gefahren wird?",
     seoExcerpt:
       "Standzeit laut Produkt und Pflege – nicht als Werbejahre. Was im Paket White-Gloss Ceramic steckt, und was die Schicht nicht kann.",
     title: "Keramikversiegelung: wie lange der Schutz wirklich hält",
@@ -67,6 +69,7 @@ export const articles: Article[] = [
   },
   {
     slug: "keramikversiegelung-kosten",
+    cardText: "Beim Preis zählt vor allem, wie viel Arbeit der Lack vor der Beschichtung braucht.",
     seoExcerpt:
       "Startpreis, was den Aufwand treibt und warum die Vorbereitung den Preis entscheidet – ohne Showroom-Versprechen.",
     title: "Was kostet eine Keramikversiegelung in Horb am Neckar?",
@@ -101,6 +104,7 @@ export const articles: Article[] = [
   },
   {
     slug: "lackkorrektur-swirls",
+    cardText: "In der Sonne siehst du plötzlich feine Kreise im Lack. Woher kommen sie?",
     seoExcerpt:
       "Waschkratzer, Hologramme und Grenzen der Politur. Wann eine Stufe reicht und wann mehrstufig gearbeitet werden muss.",
     title: "Lackkorrektur: Was Swirls wirklich sind – und was Politur leistet",
@@ -129,6 +133,7 @@ export const articles: Article[] = [
   },
   {
     slug: "innenraumreinigung-gerueche",
+    cardText: "Riecht es schon beim Öffnen der Tür oder erst mit der Lüftung? Beides hilft bei der Suche.",
     seoExcerpt:
       "Warum Lufterfrischer scheitern, wann Ozon sinnvoll ist und wie materialgerechte Reinigung Sitze und Kunststoffe schont.",
     title: "Innenraumreinigung: Gerüche lösen, nicht überdecken",
@@ -157,6 +162,7 @@ export const articles: Article[] = [
   },
   {
     slug: "hol-und-bringservice",
+    cardText: "Wo übergibst du den Schlüssel, wann kommt das Auto zurück und wie berechnet sich die Abholung?",
     seoExcerpt: `Kostenlos bis zur ersten Staffel, klare Preise laut aktueller Abholtabelle, Paket White-Gloss Ceramic inklusive. Ausführung immer in der Werkstatt in Horb am Neckar.`,
     title: "Hol- und Bringservice: So funktioniert die Abholung um Horb",
     excerpt: `Kostenlose Abholung bis 10 km, weitere Entfernungen nach Preistabelle. Im Paket White-Gloss Ceramic ist der Service bis 60 km enthalten.`,
@@ -183,6 +189,7 @@ export const articles: Article[] = [
   },
   {
     slug: "leasingrueckgabe-checkliste",
+    cardText: "Vom Ersatzschlüssel bis zur Ladekante. Was du vor dem Rückgabetermin selbst durchgehen kannst.",
     seoExcerpt:
       "Innenraum, Felgen, Lackbilder – und was sich vor dem Termin noch lohnt. Kein Showroom-Ideal, sondern priorisierte Arbeit.",
     title: "Leasingrückgabe: Checkliste zur Vorbereitung",
@@ -211,6 +218,7 @@ export const articles: Article[] = [
   },
   {
     slug: "keramikversiegelung-pflege",
+    cardText: "Wann darf das Auto wieder nass werden, und was nimmst du für die erste Handwäsche?",
     seoExcerpt:
       "Nicht waschen, nicht abreiben, pH-neutral bleiben. Was die Beschichtung hält – und was sie zerstört.",
     title: "Keramikversiegelung pflegen: nach der Übergabe und im Alltag",
@@ -239,6 +247,7 @@ export const articles: Article[] = [
   },
   {
     slug: "lackkorrektur-swirls-kratzer-politur",
+    cardText: "Welche Spuren kann eine Politur mildern, und wann würde sie zu viel Klarlack abtragen?",
     seoExcerpt:
       "Wann eine Stufe reicht, wann mehrstufig gearbeitet wird und welche Kratzer Politur nicht schließt. Mit den Startpreisen aus der Horber Werkstatt.",
     title: "Lackkorrektur bei Swirls und Kratzern – was Politur in Horb leistet",
@@ -267,6 +276,7 @@ export const articles: Article[] = [
   },
   {
     slug: "innenraumreinigung-komplettguide-auto",
+    cardText: "Krümel im Teppich oder ein Fleck im Sitz? So unterscheiden sich die Arbeiten am Innenraum.",
     seoExcerpt:
       "Sitze, Teppiche, Kunststoffe, Leder und Gerüche – materialgerecht statt Duftbaum. Ozon nur, wenn die Quelle beseitigt ist.",
     title: "Innenraumreinigung: der Ablauf in der Werkstatt Horb",
@@ -295,6 +305,7 @@ export const articles: Article[] = [
   },
   {
     slug: "smart-repair-oder-lackkorrektur",
+    cardText: "Eine verzogene Spiegelung in der Tür kann auf eine Delle hinweisen. Feine Waschkratzer brauchen eine andere Behandlung.",
     seoExcerpt:
       "Parkdellen, Steinschläge, Swirls: welche Methode zum Schaden passt – und warum Politur keine Delle schließt.",
     title: "Dellenentfernung oder Lackkorrektur: Was passt zum Schaden?",
@@ -323,6 +334,7 @@ export const articles: Article[] = [
   },
   {
     slug: "leasingrueckgabe-aufbereitung-vermeiden-mehrkosten",
+    cardText: "Welche Stellen verdienen vor der Leasingrückgabe Aufmerksamkeit? Ein Blick auf Sitz, Felge und Lack.",
     seoExcerpt:
       "Was Gutachter typischerweise sehen, was Politur noch rettet und warum zwei Wochen vor dem Termin sinnvoll sind.",
     title: "Leasingrückgabe: Gebrauchsspuren prüfen und gezielt aufbereiten",
@@ -351,6 +363,7 @@ export const articles: Article[] = [
   },
   {
     slug: "fahrzeugaufbereitung-horb-am-neckar",
+    cardText: "Was passiert mit deinem Auto nach der Abgabe in Horb? So läuft der Werkstatttermin ab.",
     seoExcerpt:
       "Standort Arnistal 27, Hol- und Bringservice in Horb und Umgebung, klare Pakete ab 149 Euro. Warum die Ausführung in Horb bleibt.",
     title: "Fahrzeugaufbereitung in Horb am Neckar – Werkstatt statt Waschstraße",
@@ -378,6 +391,7 @@ export const articles: Article[] = [
   },
   {
     slug: "keramikversiegelung-lackvorbereitung-pflege",
+    cardText: "Vom sauberen Lack bis zur ersten Schicht Keramik. Ein Blick auf die Arbeit dazwischen.",
     seoExcerpt:
       "Haftung entscheidet sich in der Vorbereitung. Aushärtezeit und Pflege nach Produktvorgaben. Start ab 899 Euro in Horb.",
     title: "Lackvorbereitung vor der Keramikversiegelung",

@@ -109,7 +109,7 @@ function RatgeberIndex() {
                     {a.title}
                   </Link>
                 </h2>
-                <p className="mt-3 max-w-sm text-sm leading-relaxed text-muted">{a.excerpt}</p>
+                <p className="mt-3 max-w-sm text-sm leading-relaxed text-muted">{a.cardText ?? a.excerpt}</p>
                 <span className="mt-5 inline-flex min-h-11 items-center gap-2 text-sm text-fg" aria-hidden="true">
                   Lesen
                   <IconArrowRight className="link-arrow size-4" />

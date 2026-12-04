@@ -375,12 +375,12 @@ const HOME_SEOCHECK_BLOBS = Object.freeze({
 const SEOBILITY_DECEMBER_BLOBS = Object.freeze({
   "src/components/city-landing.tsx": "f287d8618ffc388befe3d9a4fd85a6c89a60cd3b",
   "src/components/dark/dark-chrome.tsx": "04ac476871765aca4d7500970a9d92859dd406a2",
-  "src/components/dark/dark-home.tsx": "5cb9197e3c71dd0c35c6d69a757aef483afe97d3",
+  "src/components/dark/dark-home.tsx": "0504192cac0b6a392aed4b68f0e2cd9f2d432082",
   "src/components/partner-landing.tsx": "ab297a1edde2a164fee4d3a1d9381a6da15e4e0b",
   "src/components/whatsapp-photo-cta.tsx": "dc57ce0f68c7181cecf6ecc0c8e3a80b8dce870f",
-  "src/data/editorial-guides.json": "8a2c4fa69038c07ef7ef5f9007496a72d264bc50",
+  "src/data/editorial-guides.json": "d8f0c8ae4e3ae6f102d6b0ea2cdb58e3123b8e78",
   "src/data/home-location.ts": "169e1204bc9e4b6f36288bcadfef66c4ba8451ae",
-  "src/data/ratgeber.ts": "e802bfca1efd184b4bc72a51aa0d5c26da21c8b7",
+  "src/data/ratgeber.ts": "f885199477f9dc16b5f12a39f1a044bf51e083bf",
   "src/data/site.ts": "a13a77ccb568dd9ef4572f663baf0754c199a714",
   "src/lib/article-navigation.ts": "0d9422670cb173563d3cc973699d843d7dae288f",
   "src/lib/city-copy.ts": "6f83436807de29c5bd6b937eeb87d2c43c151ead",
@@ -392,6 +392,8 @@ const SEOBILITY_DECEMBER_BLOBS = Object.freeze({
   "src/routes/luxusfahrzeuge.tsx": "c5fd3c406a435c8fbd6b70a5b5780d96637ea30a",
   "src/routes/preise.tsx": "915d81df724e440c7f7a63aecb7cc1b7630ff6c2",
   "src/routes/qualitaet.tsx": "84ddb38e7ca5885752dec940cbbcffdb8cd65194",
+  "src/routes/ratgeber.index.tsx": "a736beba48692468e6e0764760d0f86d7e795dd8",
+  "src/lib/city-logistics.ts": "2f84977daa783432d0924bf3338c9e022559895c",
 });
 
 function sourceBlobId(source) {

@@ -248,7 +248,7 @@ const steps = [
   ["Persönliche Beratung & Festpreis", "Du schickst uns deine Anfrage. Wir besprechen den Zustand deines Autos und klären Pflegeumfang, Preis und Termin verbindlich. Erst wenn du zusagst, ist der Termin fest."],
   ["Hol- & Bringservice. Zeit für dich.", "Kein Hin- und Herfahren: Wir holen dein Fahrzeug nach Absprache bei dir zu Hause oder am Arbeitsplatz ab und bringen es aufbereitet wieder zurück. Ort, Uhrzeit und Abholkosten stehen vorher fest."],
   ["Ein fester Ansprechpartner für alles", "Vom ersten Foto bei der Übergabe bis zum letzten Finish: Lars betreut dein Auto persönlich, stimmt alle Arbeiten mit dir ab und kümmert sich um jedes Detail."],
-  ["Übergabe mit Wow-Effekt", "Du bekommst dein Fahrzeug frisch aufbereitet zurück. Wir gehen das Ergebnis gemeinsam durch – inklusive transparenter Dokumentation der vereinbarten Arbeiten und Tipps, damit du lange Freude daran hast."],
+  ["Rückgabe und Pflegetipps", "Bei der Rückgabe schauen wir uns die bearbeiteten Stellen zusammen an. Ich zeige dir, worauf du bei der nächsten Wäsche oder bei der Pflege der Sitze achten kannst."],
 ];
 
 const isRundumRequest = () =>
@@ -589,8 +589,9 @@ export function DarkHome({
                 <p className="label label--rule" data-reveal>{regional ? "04" : "03"} / Dein Hol- und Bringservice</p>
                 <h2 className="h2 chrome" id="ablauf-h" data-reveal><Words text={"Ein Ansprechpartner.\nAlles für dein Auto."} /></h2>
                 <p className="muted" data-reveal>
-                  Gib uns den Schlüssel zu Hause oder am Arbeitsplatz. Um den Rest kümmern wir uns.
-                  Nach der Aufbereitung bringen wir dir dein Auto zum vereinbarten Ort zurück.
+                  {regional
+                    ? "Du bist in Loßburg oder Freudenstadt? Sag mir, wo ich dein Auto übernehmen kann. Bis zur Eröffnung der Werkstatt in Loßburg mache ich die Aufbereitung in Horb und bringe dir das Auto danach zurück."
+                    : "Gib mir den Schlüssel zu Hause oder am Arbeitsplatz. Ich hole dein Auto ab, kümmere mich in Horb um die vereinbarten Arbeiten und bringe es dir zurück."}
                 </p>
                 <p className="small" data-reveal>Dein Servicegebiet: {serviceArea}.</p>
                 <figure className="process__img clip" data-reveal>

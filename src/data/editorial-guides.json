@@ -56,6 +56,7 @@
     "articles": [
       {
         "slug": "fahrzeugaufbereitung-kosten",
+        "cardText": "Was bekommst du für dein Geld? Die drei White-Gloss-Pakete und ihre Unterschiede.",
         "title": "Fahrzeugaufbereitung: Was kostet welches Paket?",
         "seoTitle": "Fahrzeugaufbereitung: Kosten und Pakete in Horb | White-Gloss",
         "excerpt": "149, 349 oder 899 Euro: Was steckt in den drei Paketen, und woran erkennst du, welches für dein Auto reicht?",
@@ -76,6 +77,7 @@
       },
       {
         "slug": "hundehaare-aus-dem-auto-entfernen",
+        "cardText": "Die Rückbank ist sauber, aber der Kofferraumfilz hält jedes Haar fest. Hier lohnt sich ein anderer Griff.",
         "title": "Hundehaare aus dem Auto entfernen: Was wirklich hilft",
         "seoTitle": "Hundehaare aus dem Auto entfernen | White-Gloss Detailing",
         "excerpt": "Der Kofferraum ist gesaugt, aber die Haare sitzen noch im Teppich. So gehst du vor, ohne die Fasern zu beschädigen.",
@@ -96,6 +98,7 @@
       },
       {
         "slug": "auto-vor-dem-verkauf-aufbereiten",
+        "cardText": "Was sieht ein Käufer auf den Inseratfotos? So setzt du beim Putzen die Prioritäten.",
         "title": "Auto vor dem Verkauf aufbereiten: Was sich lohnt",
         "seoTitle": "Auto vor dem Verkauf aufbereiten | White-Gloss",
         "excerpt": "Ein sauberes Auto lässt sich ehrlicher zeigen. Welche Arbeiten vor den Inseratfotos sinnvoll sind und wo du dir Geld sparen kannst.",
@@ -116,6 +119,7 @@
       },
       {
         "slug": "auto-im-winter-waschen",
+        "cardText": "Nach einer Fahrt über gestreute Straßen bleibt Salz am Auto. Wann lohnt sich die Wäsche?",
         "title": "Auto im Winter waschen: Salz, Frost und Lackpflege",
         "seoTitle": "Auto im Winter waschen: Salz und Frost | White-Gloss",
         "excerpt": "Muss der weiße Salzfilm sofort runter? Wann eine Wäsche sinnvoll ist und worauf du bei kaltem Wetter achten solltest.",
@@ -136,6 +140,7 @@
       },
       {
         "slug": "auto-folieren-lassen",
+        "cardText": "Nur das Dach oder die ganze Karosserie? Was du vor der Anfrage beim Folierer klären kannst.",
         "title": "Auto folieren lassen: Ablauf, Folienarten und Vorbereitung",
         "seoTitle": "Auto folieren lassen in Horb: Ablauf & Folien | White-Gloss",
         "excerpt": "Farbwechsel ohne Neulackierung: Wie eine Autofolierung abläuft, welche Folien es gibt, wie lange sie hält und was erlaubt ist.",
@@ -219,6 +224,7 @@
       },
 {
         "slug": "folieren-oder-lackieren",
+        "cardText": "Du willst eine andere Farbe oder hast einen Lackschaden? Davon hängt die Wahl des Verfahrens ab.",
         "title": "Folieren oder Lackieren: Was passt zu deinem Auto?",
         "seoTitle": "Auto folieren oder lackieren? | White-Gloss",
         "excerpt": "Neue Farbe, Kratzer oder Delle: Wann eine Folie die bessere Wahl ist, wann der Lackierer ran muss und wann Dellen drücken reicht.",
@@ -271,6 +277,7 @@
       },
 {
         "slug": "autofolie-pflegen",
+        "cardText": "Glänzende und matte Folien brauchen unterschiedliche Pflege. Worauf es bei der Wäsche ankommt.",
         "title": "Autofolie pflegen: Waschen, Waschanlage und matte Folien",
         "seoTitle": "Autofolie pflegen: Waschanlage, Hochdruck, Matt | White-Gloss",
         "excerpt": "So bleibt deine Folierung lange schön: Handwäsche, Waschanlage, Hochdruckreiniger, matte Folien und die ersten Tage nach der Folierung.",
@@ -341,6 +348,7 @@
       },
 {
         "slug": "hagelschaden-was-tun",
+        "cardText": "Nach dem Hagel sind kleine Dellen oft schwer zu fotografieren. So hältst du den Zustand fest.",
         "title": "Hagelschaden am Auto: Was tun?",
         "seoTitle": "Hagelschaden am Auto: Was tun? Horb & Loßburg | White-Gloss",
         "excerpt": "Nach dem Hagel: Wie du Dellen richtig fotografierst, was die Versicherung wissen will und wann Dellen drücken ohne Lackieren möglich ist.",
