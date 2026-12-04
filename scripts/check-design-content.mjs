@@ -399,21 +399,23 @@ const SEOBILITY_DECEMBER_BLOBS = Object.freeze({
 // Reviewed follow-up to the December 4 live audit (crawl 16394529).
 const SEOBILITY_FOLLOWUP_BLOBS = Object.freeze({
   "src/components/customer-video-gallery.tsx": "8bf9427250e477578d2868e0f4681a4890051bb9",
-  "src/components/dark/dark-home.tsx": "b5fcf17a11516b1822e361d4240f408c47a6a5c0",
+  "src/components/dark/dark-home.tsx": "435db0085f1c85169de4f95d9a6e2cecb9fd94bb",
   "src/components/full-service.tsx": "b4c753330bccc39b2cabef1b7c935eb80df51eff",
-  "src/components/partner-landing.tsx": "fa697d7611466be469f47083c0ceed4b2a4c625b",
+  "src/components/partner-landing.tsx": "47bf84079fa794d2183917cfce5008f1dccaed0d",
   "src/components/regional-home-details.tsx": "8579b197146a5826889aeee877c95918f1212c00",
   "src/components/review-showcase.tsx": "a869569f4fdc596a99220f9fde177535432c8d77",
   "src/components/service-sections.tsx": "c612e458fcbf4c4c348b4a7556abbffbdcfe6da9",
   "src/data/customer-videos.ts": "93aaf49eaf2d7d1408a99dfcf606632ac60adc25",
-  "src/data/ratgeber.ts": "14925db442ad108c7158f4ff6b0a481c42a8ecb6",
+  "src/data/ratgeber.ts": "b668a5aa172adefa2f7e55eb0ed57f81b25bd58a",
   "src/routes/b2b.tsx": "ce45c44121d1a879e19ccf7405710e0aaadd7e74",
   "src/routes/fahrzeug-zustand.tsx": "27fe78e27db21ead56499dec335e4ffd54083b89",
   "src/routes/galerie.tsx": "a9167dd1d7250f65289516b41032f1c31d788b9c",
   "src/routes/kontakt.tsx": "bf4915231d0658686c10ed2f270ec8033984c0ac",
   "src/routes/leistungen.$slug.index.tsx": "a46c9d55682ddd6cbdb07d8209ec88462f0f4f66",
   "src/routes/qualitaet.tsx": "361e931820a3b922169114f3f8d08242dc3d1534",
-  "src/routes/ratgeber.$slug.tsx": "ae8d7b7f39f3e866f3665e2cbe29e2fce97a7d14",
+  "src/routes/ratgeber.$slug.tsx": "28e1500166cbf3da676df1cd8cb7de195b3736e1",
+  "src/components/city-regional-service.tsx": "f67fe07f621e51d249573ac3ae073845753b5cc1",
+  "src/components/whatsapp-photo-cta.tsx": "237b9f7fdd230bea07ae68c8918034a96f56d5af",
 });
 
 function sourceBlobId(source) {
