@@ -43,7 +43,7 @@ const pageChecks = [
   { path: "/lackierarbeiten", markers: ["Lackierarbeiten in Horb anfragen.", "anliegen=lackierarbeiten#rundum-anfrage", "Erst prüfen. Dann lackieren."] },
   { path: "/dellen-druecken", markers: ["Dellenentfernung bei Parkdellen und Hagel.", "anliegen=dellen-druecken#rundum-anfrage", "Ehrliche Prüfung vorab"] },
   { path: "/leistungen/scheinwerferaufbereitung", markers: ["Matte Scheinwerfer prüfen lassen", "Aufbereitung derzeit nicht buchbar", "anliegen=scheinwerferpruefung#rundum-anfrage"] },
-  { path: "/smart-repair", markers: ["Smart Repair für kleinere Fahrzeugschäden.", "Klein reparieren statt groß tauschen."] },
+  { path: "/smart-repair", markers: ["Smart Repair für Lack, Felgen und Innenraum", "Klein reparieren statt groß tauschen."] },
   { path: "/folierung-smart-repair", markers: ["Folierung, Lack und Smart Repair.", "Dellen drücken ohne Lackieren"] },
 ];
 

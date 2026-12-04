@@ -13,7 +13,7 @@ export const Route = createFileRoute("/abholservice/")({
   component: AbholIndex,
   head: () =>
     pageHead({
-      title: `Autoaufbereitung mit Hol- und Bringservice | ${site.name}`,
+      title: `Hol- und Bringservice in Horb | ${site.name}`,
       description: `Wir holen dein Fahrzeug in ${cities.length} Orten ab und bringen es nach der Aufbereitung in Horb zurück. Abholorte, Kosten und Terminablauf im Überblick.`,
       path: "/abholservice",
       preloadShot: "atelier",
@@ -32,7 +32,7 @@ function AbholIndex() {
         alt={`Werkstatt von White-Gloss Detailing in ${site.city}`}
         kicker={`${cities.length} Abholorte`}
         title="Hol- und Bringservice."
-        lead="Spar dir die Fahrt zur Werkstatt: Wir stimmen Abholung und Rückgabe mit dir ab und bereiten dein Fahrzeug in Horb am Neckar auf."
+        lead="Wir holen dein Auto bei dir ab und bringen es nach der Aufbereitung zurück. Sag uns bei der Anfrage, wo wir den Schlüssel übernehmen können und wann du dein Auto wieder brauchst. Die Arbeit am Fahrzeug machen wir in Horb am Neckar."
         crumbs={[{ label: "Startseite", to: "/" }, { label: "Hol- und Bringservice" }]}
         actions={
           <Link to="/" hash="buchung" hashScrollIntoView={BOOKING_JUMP} className={ctaPrimary}>

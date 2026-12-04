@@ -50,7 +50,7 @@ export const Route = createFileRoute("/luxusfahrzeuge")({
   component: LuxuryPage,
   head: () =>
     pageHead({
-      title: `Aufbereitung für Luxus- und Sammlerfahrzeuge | ${site.name}`,
+      title: `Aufbereitung für Luxusfahrzeuge | ${site.name}`,
       description: DESCRIPTION,
       path: "/luxusfahrzeuge",
       preloadHero: true, preloadSizes: pageHeroSizes,

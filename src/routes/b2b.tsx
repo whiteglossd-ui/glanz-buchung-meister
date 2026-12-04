@@ -25,12 +25,12 @@ const segments = [
   ],
   [
     "Flotten- & Fuhrparkreinigung",
-    "Einmal oder in einem Rhythmus, der zu deinem Betrieb passt.",
+    "Ein Poolwagen steht nur freitags zur Verfügung? Nenne uns die Zeitfenster deiner Fahrzeuge. Danach richten wir das Angebot für die einmalige oder regelmäßige Reinigung aus.",
     "fuhrpark",
   ],
   [
     "Autohäuser & Fahrzeughandel",
-    "Aufbereitung für Verkauf, Standfläche und Auslieferung.",
+    "Für die Standfläche, die Inseratfotos oder die Übergabe an den Käufer können unterschiedliche Arbeiten sinnvoll sein. Wir besprechen am Fahrzeug, was du für den jeweiligen Termin brauchst.",
     "autohaeuser",
   ],
   [
@@ -48,7 +48,7 @@ function B2bPage() {
         alt="Werkstatt mit LED-Licht"
         kicker="Geschäftskunden"
         title="Firmenkunden, Flotten, Autohäuser."
-        lead="Aufbereitung für Flotten und Leasingrückläufer mit einem Angebot passend zu deinem Bedarf."
+        lead="Für Firmenkunden bereiten wir Poolfahrzeuge, Leasingrückläufer und Autos für den Verkauf auf. Sag uns, welches Fahrzeug wann wieder einsatzbereit sein muss."
         crumbs={[{ label: "Startseite", to: "/" }, { label: "Geschäftskunden" }]}
         actions={
           <>

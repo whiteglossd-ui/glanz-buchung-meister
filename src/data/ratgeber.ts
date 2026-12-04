@@ -14,6 +14,7 @@ export type Article = {
   slug: string;
   title: string;
   excerpt: string;
+  cardText?: string;
   /** Original search description, independent of visible editorial copy. */
   seoExcerpt?: string;
   date: string;
@@ -26,6 +27,7 @@ export const articles: Article[] = [
   ...editorial.blog.articles,
   {
     slug: "keramikversiegelung-langzeitschutz",
+    cardText: "Wie lange bleibt der Abperleffekt, wenn dein Auto draußen steht und jeden Tag gefahren wird?",
     seoExcerpt:
       "Standzeit laut Produkt und Pflege – nicht als Werbejahre. Was im Paket White-Gloss Ceramic steckt, und was die Schicht nicht kann.",
     title: "Keramikversiegelung: wie lange der Schutz wirklich hält",
@@ -67,6 +69,7 @@ export const articles: Article[] = [
   },
   {
     slug: "keramikversiegelung-kosten",
+    cardText: "Beim Preis zählt vor allem, wie viel Arbeit der Lack vor der Beschichtung braucht.",
     seoExcerpt:
       "Startpreis, was den Aufwand treibt und warum die Vorbereitung den Preis entscheidet – ohne Showroom-Versprechen.",
     title: "Was kostet eine Keramikversiegelung in Horb am Neckar?",
@@ -84,7 +87,7 @@ export const articles: Article[] = [
         ],
       },
       {
-        heading: "Wofür dich bezahlen",
+        heading: "Wofür du bei der Versiegelung bezahlst",
         paragraphs: [
           "Der größte Teil der Zeit entfällt nicht auf das Auftragen der Keramik, sondern auf Reinigung, Entfernung von Ablagerungen und Lackkorrektur. Ohne diese Schritte haftet die Beschichtung ungleichmäßig.",
           "Im Paket enthalten sind außerdem Glas- und Felgenversiegelung, Lederpflege und der Hol- und Bringservice bis 60 km. Rechne mit rund zwei Tagen.",
@@ -101,6 +104,7 @@ export const articles: Article[] = [
   },
   {
     slug: "lackkorrektur-swirls",
+    cardText: "In der Sonne siehst du plötzlich feine Kreise im Lack. Woher kommen sie?",
     seoExcerpt:
       "Waschkratzer, Hologramme und Grenzen der Politur. Wann eine Stufe reicht und wann mehrstufig gearbeitet werden muss.",
     title: "Lackkorrektur: Was Swirls wirklich sind – und was Politur leistet",
@@ -120,6 +124,7 @@ export const articles: Article[] = [
       {
         heading: "Einstufig oder mehrstufig",
         paragraphs: [
+          "Wenn du die feinen Kreise vor allem in der Sonne siehst, zeig uns das betroffene Teil am besten genau in diesem Licht. Eine zweite Aufnahme bei Tageslicht hilft beim Einordnen. In der Werkstatt schauen wir, welche Spuren nur an der Oberfläche sitzen. Bei tieferen Kratzern sprechen wir vor der Politur darüber, was sichtbar bleiben wird.",
           "Eine einstufige Politur gehört zum Paket White-Gloss Signature und reicht oft, wenn der Lack gepflegt und nur leicht verkratzt ist.",
           "Mehrstufige Korrektur ist Teil des Pakets White-Gloss Ceramic. Sie ist aufwendiger, weil grobe Kratzer zuerst nivelliert und anschließend fein nachpoliert werden. Ohne diese Vorbereitung hält eine Keramik nicht das, was sie verspricht.",
         ],
@@ -128,6 +133,7 @@ export const articles: Article[] = [
   },
   {
     slug: "innenraumreinigung-gerueche",
+    cardText: "Riecht es schon beim Öffnen der Tür oder erst mit der Lüftung? Beides hilft bei der Suche.",
     seoExcerpt:
       "Warum Lufterfrischer scheitern, wann Ozon sinnvoll ist und wie materialgerechte Reinigung Sitze und Kunststoffe schont.",
     title: "Innenraumreinigung: Gerüche lösen, nicht überdecken",
@@ -147,6 +153,7 @@ export const articles: Article[] = [
       {
         heading: "Was Ozon kann – und was nicht",
         paragraphs: [
+          "Für die Fehlersuche hilft uns eine Beobachtung aus deinem Alltag. Riecht es schon beim Öffnen der Tür, erst beim Einschalten der Lüftung oder besonders nach Regen? Ist kürzlich etwas ausgelaufen, sag uns auch, wo das war. So können wir gezielt unter der Matte, am Sitz oder im Kofferraum nachsehen.",
           "Ozon bricht Geruchsmoleküle auf. Es ersetzt keine Nassreinigung und macht ein verschimmeltes Interieur nicht neu. Nach der Behandlung muss das Fahrzeug gelüftet werden.",
           "Nach der Reinigung pflegen wir Lederflächen mit geeigneten Produkten, um das Material vor dem Austrocknen zu schützen. Ungeeignete Reinigungsmittel können es angreifen.",
         ],
@@ -155,6 +162,7 @@ export const articles: Article[] = [
   },
   {
     slug: "hol-und-bringservice",
+    cardText: "Wo übergibst du den Schlüssel, wann kommt das Auto zurück und wie berechnet sich die Abholung?",
     seoExcerpt: `Kostenlos bis zur ersten Staffel, klare Preise laut aktueller Abholtabelle, Paket White-Gloss Ceramic inklusive. Ausführung immer in der Werkstatt in Horb am Neckar.`,
     title: "Hol- und Bringservice: So funktioniert die Abholung um Horb",
     excerpt: `Kostenlose Abholung bis 10 km, weitere Entfernungen nach Preistabelle. Im Paket White-Gloss Ceramic ist der Service bis 60 km enthalten.`,
@@ -172,6 +180,7 @@ export const articles: Article[] = [
       {
         heading: "Preise für die Abholung",
         paragraphs: [
+          "Wenn dein Auto bei der Arbeit steht, kannst du diese Adresse für die Abholung angeben. Schreib dazu, wo wir dich für die Schlüsselübergabe treffen und wann du wieder losfahren musst. Erst wenn Umfang und Termin geklärt sind, lässt sich die Rückgabe verlässlich planen.",
           `${pickupTierSummary()}.`,
           `${pickupKeramikNote()}. Zu unseren Abholorten zählen Tübingen, Nagold, Freudenstadt, Böblingen und Sindelfingen. Für Entfernungen außerhalb des regulären Abholradius gelten die genannten Bedingungen.`,
         ],
@@ -180,6 +189,7 @@ export const articles: Article[] = [
   },
   {
     slug: "leasingrueckgabe-checkliste",
+    cardText: "Vom Ersatzschlüssel bis zur Ladekante. Was du vor dem Rückgabetermin selbst durchgehen kannst.",
     seoExcerpt:
       "Innenraum, Felgen, Lackbilder – und was sich vor dem Termin noch lohnt. Kein Showroom-Ideal, sondern priorisierte Arbeit.",
     title: "Leasingrückgabe: Checkliste zur Vorbereitung",
@@ -199,6 +209,7 @@ export const articles: Article[] = [
       {
         heading: "Zeitpunkt",
         paragraphs: [
+          "Zum Vorbereiten kannst du einmal um das saubere Auto gehen und die Stellen fotografieren, bei denen du unsicher bist. Denk an die Ladekante, die Türgriffe und die äußere Wange am Fahrersitz. Mit diesen Bildern und dem Rückgabetermin können wir schon vor der Besichtigung besprechen, wo sich ein genauer Blick lohnt.",
           "Zwei Wochen vor der Rückgabe ist ein sinnvolles Fenster: genug Zeit für Nacharbeit, mit ausreichend Abstand zur erneuten Nutzung im Alltag.",
           "Für Autohäuser und Flotten erstellen wir individuelle Angebote nach Leistungsumfang und Fahrzeuganzahl.",
         ],
@@ -207,6 +218,7 @@ export const articles: Article[] = [
   },
   {
     slug: "keramikversiegelung-pflege",
+    cardText: "Wann darf das Auto wieder nass werden, und was nimmst du für die erste Handwäsche?",
     seoExcerpt:
       "Nicht waschen, nicht abreiben, pH-neutral bleiben. Was die Beschichtung hält – und was sie zerstört.",
     title: "Keramikversiegelung pflegen: nach der Übergabe und im Alltag",
@@ -226,6 +238,7 @@ export const articles: Article[] = [
       {
         heading: "Alltag danach",
         paragraphs: [
+          "Wenn nach dem Waschen ein Fleck bleibt, reib ihn nicht trocken mit einem Tuch weg. Zeig uns lieber die Stelle und sag dazu, wann sie dir aufgefallen ist. Das hilft uns, anhand der verwendeten Beschichtung ein geeignetes Vorgehen zu empfehlen. Die Hinweise, die du bei der Übergabe bekommst, gelten auch für die nächste Wäsche zu Hause.",
           "Handwäsche mit pH-neutralem Shampoo erhält den Abperleffekt. Bürstenanlagen erzeugen neue feine Waschkratzer in der Keramik genauso wie im Klarlack.",
           "Eine jährliche Kontrolle in der Werkstatt zeigt, ob eine Auffrischung reicht oder ob Stellen nachbeschichtet werden sollten.",
         ],
@@ -234,6 +247,7 @@ export const articles: Article[] = [
   },
   {
     slug: "lackkorrektur-swirls-kratzer-politur",
+    cardText: "Welche Spuren kann eine Politur mildern, und wann würde sie zu viel Klarlack abtragen?",
     seoExcerpt:
       "Wann eine Stufe reicht, wann mehrstufig gearbeitet wird und welche Kratzer Politur nicht schließt. Mit den Startpreisen aus der Horber Werkstatt.",
     title: "Lackkorrektur bei Swirls und Kratzern – was Politur in Horb leistet",
@@ -253,6 +267,7 @@ export const articles: Article[] = [
       {
         heading: "Vor der Arbeit",
         paragraphs: [
+          "Ob sich Kratzer polieren lassen, entscheidet sich am Auto. Zeig uns auch nachlackierte Teile, wenn du davon weißt.",
           "Wir prüfen das Lackbild unter Werkstattlicht. Ist die Lackschicht für eine Korrektur zu dünn, erklären wir dir dies vor der Behandlung.",
           "Eine Parkdelle verändert die Form des Blechs; hier kann eine lackschadenfreie Dellenentfernung nach Begutachtung infrage kommen. Steinschläge mit fehlendem Lack lassen sich durch Politur nicht schließen. Eine Lackreparatur ist im beschriebenen Aufbereitungspaket nicht enthalten.",
         ],
@@ -261,6 +276,7 @@ export const articles: Article[] = [
   },
   {
     slug: "innenraumreinigung-komplettguide-auto",
+    cardText: "Krümel im Teppich oder ein Fleck im Sitz? So unterscheiden sich die Arbeiten am Innenraum.",
     seoExcerpt:
       "Sitze, Teppiche, Kunststoffe, Leder und Gerüche – materialgerecht statt Duftbaum. Ozon nur, wenn die Quelle beseitigt ist.",
     title: "Innenraumreinigung: der Ablauf in der Werkstatt Horb",
@@ -273,13 +289,14 @@ export const articles: Article[] = [
       {
         heading: "Der Ablauf der Innenraumreinigung",
         paragraphs: [
-          "Das Paket White-Gloss Classic umfasst Aussaugen und Entstauben. Eine textile Tiefenreinigung gehört zum Paket White-Gloss Signature; dafür werden die textilen Flächen nach der Entfernung des groben Schmutzes behandelt. Lederpflege und Geruchsbehandlung sind getrennt zu betrachten.",
+          "Sind es hauptsächlich Krümel und Staub oder ist etwas in den Sitz eingezogen? Das macht bei der Reinigung einen Unterschied. Bei einem Fleck im Stoff reicht Saugen allein oft nicht aus. Zeig uns die betroffene Stelle, bevor du dich für ein Paket entscheidest.",
           `Das Paket White-Gloss Classic enthält Aussaugen und Entstauben. Das Paket White-Gloss Signature ergänzt die Tiefenreinigung von Textilien. Lederpflege ist ab ${extraEuro("leder")} zusätzlich erhältlich, Geruchsbehandlung mit Ozon ab ${extraEuro("ozon")}. Die Einstiegspreise gelten für die Kompaktklasse und enthalten die Mehrwertsteuer.`,
         ],
       },
       {
         heading: "Geruchsbehandlung in unserer Werkstatt",
         paragraphs: [
+          "Für den Termin hilft es, wenn du persönliche Sachen aus den Türfächern und dem Kofferraum nimmst. Zeig uns vor der Reinigung alte Flecken und sag uns, ob du dort schon einen Reiniger ausprobiert hast. Gerade an einem Sitz lässt sich damit besser einschätzen, wie wir an das Material herangehen.",
           "Nikotin und Feuchtigkeit sitzen im Schaumstoff. Ozon bricht Moleküle, ersetzt aber keine Nassreinigung. Nach der Behandlung muss das Fahrzeug gelüftet werden.",
           `${pickupTierSummary()}. Die Aufbereitung erfolgt an der Adresse Arnistal 27 in Horb am Neckar.`,
         ],
@@ -288,6 +305,7 @@ export const articles: Article[] = [
   },
   {
     slug: "smart-repair-oder-lackkorrektur",
+    cardText: "Eine verzogene Spiegelung in der Tür kann auf eine Delle hinweisen. Feine Waschkratzer brauchen eine andere Behandlung.",
     seoExcerpt:
       "Parkdellen, Steinschläge, Swirls: welche Methode zum Schaden passt – und warum Politur keine Delle schließt.",
     title: "Dellenentfernung oder Lackkorrektur: Was passt zum Schaden?",
@@ -307,6 +325,7 @@ export const articles: Article[] = [
       {
         heading: "Wie wir in Horb entscheiden",
         paragraphs: [
+          "Stell dich für ein Foto einmal etwas seitlich ans Auto. Eine gerade Linie, die sich im Blech spiegelt, macht eine kleine Delle oft besser sichtbar als eine Aufnahme von vorn. Ein zweites Foto mit etwas Abstand zeigt uns, wo die Stelle an der Tür oder am Kotflügel liegt. So können wir dir schon vor dem Termin sagen, was wir uns genauer anschauen müssen.",
           "Dellen und Hagelschäden begutachten wir zuerst – oft per Foto, verbindlich erst am Fahrzeug. Es gibt keinen Katalogpreis, weil Zugänglichkeit und Lackzustand den Aufwand bestimmen.",
           "Feine Waschkratzer behandeln wir im Paket White-Gloss Signature ab 349 € oder mit der mehrstufigen Lackkorrektur im Paket White-Gloss Ceramic ab 899 €. Beides lässt sich kombinieren, wenn Einzelschäden und Flächenbild zusammenkommen.",
         ],
@@ -315,6 +334,7 @@ export const articles: Article[] = [
   },
   {
     slug: "leasingrueckgabe-aufbereitung-vermeiden-mehrkosten",
+    cardText: "Welche Stellen verdienen vor der Leasingrückgabe Aufmerksamkeit? Ein Blick auf Sitz, Felge und Lack.",
     seoExcerpt:
       "Was Gutachter typischerweise sehen, was Politur noch rettet und warum zwei Wochen vor dem Termin sinnvoll sind.",
     title: "Leasingrückgabe: Gebrauchsspuren prüfen und gezielt aufbereiten",
@@ -334,6 +354,7 @@ export const articles: Article[] = [
       {
         heading: "Paketwahl vor der Rückgabe",
         paragraphs: [
+          "Nimm den Rückgabekatalog deines Leasinggebers zum Gespräch mit. Eine saubere Tür kann weiterhin eine Delle haben, und an einer frisch gereinigten Felge sieht man einen Bordsteinschaden weiterhin. Wir gehen die auffälligen Stellen mit dir durch. Dann kannst du entscheiden, wofür du vor der Abgabe noch Geld ausgeben möchtest.",
           "Das Paket White-Gloss Signature ab 349 € umfasst die Innenraumreinigung und eine einstufige Lackpolitur. Das Paket White-Gloss Ceramic lohnt sich nur, wenn das Fahrzeug danach noch länger bleibt.",
           "Für Autohäuser und Flotten kalkulieren wir nach Fahrzeuganzahl und Zustand. Für Privatkunden aus Horb, Nagold, Rottenburg und Freudenstadt bieten wir den Hol- und Bringservice nach unserer Entfernungstabelle an.",
         ],
@@ -342,6 +363,7 @@ export const articles: Article[] = [
   },
   {
     slug: "fahrzeugaufbereitung-horb-am-neckar",
+    cardText: "Was passiert mit deinem Auto nach der Abgabe in Horb? So läuft der Werkstatttermin ab.",
     seoExcerpt:
       "Standort Arnistal 27, Hol- und Bringservice in Horb und Umgebung, klare Pakete ab 149 Euro. Warum die Ausführung in Horb bleibt.",
     title: "Fahrzeugaufbereitung in Horb am Neckar – Werkstatt statt Waschstraße",
@@ -369,6 +391,7 @@ export const articles: Article[] = [
   },
   {
     slug: "keramikversiegelung-lackvorbereitung-pflege",
+    cardText: "Vom sauberen Lack bis zur ersten Schicht Keramik. Ein Blick auf die Arbeit dazwischen.",
     seoExcerpt:
       "Haftung entscheidet sich in der Vorbereitung. Aushärtezeit und Pflege nach Produktvorgaben. Start ab 899 Euro in Horb.",
     title: "Lackvorbereitung vor der Keramikversiegelung",
@@ -388,6 +411,7 @@ export const articles: Article[] = [
       {
         heading: "Vom gereinigten Lack zur Beschichtung",
         paragraphs: [
+          "Beim Blick über die Haube kann ein Auto sauber aussehen und im Prüflicht trotzdem feine Waschkratzer zeigen. Genau deshalb kontrollieren wir die Fläche vor der Beschichtung noch einmal. Wenn ein tiefer Kratzer sichtbar bleibt, besprechen wir das mit dir. Die transparente Keramik deckt ihn später nicht ab.",
           "Vor der Politur werden haftende Ablagerungen entfernt. Anschließend werden Lackzustand und Schichtstärke geprüft. Die Korrektur richtet sich danach, wie viel Material sicher bearbeitet werden kann; tiefe Schäden werden nicht durch zusätzlichen Abtrag erzwungen.",
           "Nach der Korrektur wird die Oberfläche rückstandsfrei entfettet. Erst auf dem vorbereiteten Lack wird die Keramik nach Produktvorgaben aufgetragen und geschützt ausgehärtet. Die Pflege nach der Übergabe behandelt der separate Pflegeratgeber.",
         ],

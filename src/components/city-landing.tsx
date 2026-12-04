@@ -151,9 +151,7 @@ export function CityLanding({ city, serviceSlug, editorial }: { city: City; serv
           <p className="mt-5 max-w-2xl text-muted leading-relaxed">
             {city.km === 0
               ? "Am Standort entfällt die Anfahrt."
-              : `${cityJourneyText(city).replace(/Min\.$/, "Minuten")}.`}{" "}
-            Entfernungen und Fahrzeiten sind Richtwerte.
-            Für Politur und Keramik nutzen wir gleichmäßiges Licht und sauberes Wasser in der Werkstatt.
+              : `Von ${city.name} zur Werkstatt in ${site.city}: ${cityJourneyText(city).replace(/Min\.$/, "Minuten")} als Richtwert.`}{" "}
             {city.pickupFlat !== undefined
               ? ` Mit White-Gloss Classic oder White-Gloss Signature gilt in ${city.name} ein Festpreis von ${pickup}.`
               : null}{" "}

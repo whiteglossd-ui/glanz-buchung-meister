@@ -13,11 +13,11 @@ const config: PartnerLandingConfig = {
   serviceName: "Smart Repair",
   alternateNames: ["Spot Repair", "Kleinschadenreparatur", "Felgenreparatur", "Innenraumreparatur"],
   description:
-    "Smart Repair in Horb am Neckar, Dornhan und Loßburg: kleine Lackschäden, Felgen mit Bordsteinschäden, Leder, Kunststoff und Brandlöcher gezielt reparieren. Mit erfahrenen Partnerbetrieben.",
+    "Kratzer im Lack, Schramme an der Felge oder Brandloch im Sitz? In Horb prüfen wir mit unseren Partnern, ob Smart Repair für dein Auto passt.",
   crumb: "Smart Repair",
   heroImage: "taillight",
   kicker: "Smart Repair · Kleine Schäden",
-  title: "Smart Repair für kleinere Fahrzeugschäden.",
+  title: "Smart Repair für Lack, Felgen und Innenraum",
   lead:
     "Nicht jeder Schaden erfordert eine umfangreiche Reparatur. Kleinere Beschädigungen lassen sich je nach Art, Größe und Position gezielt instand setzen. Sende uns Fotos des Schadens oder zeige uns dein Fahrzeug vor Ort. Wir prüfen anschließend, welche Lösung infrage kommt.",
   primaryCta: "Smart Repair anfragen",
@@ -168,7 +168,7 @@ export const Route = createFileRoute("/smart-repair")({
   component: () => <PartnerLanding config={config} />,
   head: () =>
     pageHead({
-      title: `Smart Repair Horb, Dornhan & Loßburg: Lack, Felgen | ${site.name}`,
+      title: `Smart Repair in Horb | ${site.name}`,
       description: config.description,
       path: config.path,
     }),

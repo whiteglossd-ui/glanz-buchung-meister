@@ -34,7 +34,7 @@ function ZustandPage() {
         alt="Werkstatt von White-Gloss Detailing in Horb am Neckar"
         kicker="Ersteinschätzung"
         title="Fahrzeugzustand prüfen lassen"
-        lead="Wir geben dir eine kostenlose, unverbindliche Ersteinschätzung. Beschreib uns dein Fahrzeug. Fotos kannst du anschließend im geschützten Kundenbereich ergänzen."
+        lead="Du möchtest den Fahrzeugzustand prüfen lassen? Beschreib uns, was dir aufgefallen ist. Bei einem Kratzer hilft ein Foto vom ganzen Bauteil und eins von der Stelle aus der Nähe. Die Bilder kannst du nach der Anfrage im geschützten Kundenbereich ergänzen. Die erste Einschätzung ist kostenlos und unverbindlich."
         crumbs={[{ label: "Startseite", to: "/" }, { label: "Zustand prüfen" }]}
         actions={
           <>

@@ -12,7 +12,7 @@ import "@/styles/partner-services.css";
 
 const PATH = "/folierung-smart-repair";
 const DESCRIPTION =
-  "Folierung und Farbwechsel bis zur Luxuskarosserie, Dellen drücken ohne Lackieren, Lackierarbeiten und Smart Repair mit erfahrenen Partnerbetrieben. Preis nach Begutachtung.";
+  "Folie, Delle oder Lackschaden? In Horb klären wir mit dir, welche Arbeit passt. Wir koordinieren den Partnerbetrieb und bleiben dein Ansprechpartner.";
 
 /**
  * Photo slots for the four partner services. Leave `photo` empty until the
@@ -277,7 +277,7 @@ function PartnerServicesPage() {
         </ul>
 
         <div className="mt-12">
-          <WhatsAppPhotoCta />
+          <WhatsAppPhotoCta>Schick uns ein Bild der betroffenen Stelle und eins vom ganzen Bauteil. So sehen wir, ob wir für die erste Einschätzung den Folierer, Lackierer oder Dellentechniker hinzuziehen sollten.</WhatsAppPhotoCta>
         </div>
         <div id="anfrage" className="mt-12">
           <PhotoInquiry

@@ -3,9 +3,10 @@ import { site } from "@/data/site";
 interface WhatsAppPhotoCtaProps {
   className?: string;
   headingLevel?: 2 | 3;
+  children?: string;
 }
 
-export function WhatsAppPhotoCta({ className = "", headingLevel = 2 }: WhatsAppPhotoCtaProps) {
+export function WhatsAppPhotoCta({ className = "", headingLevel = 2, children }: WhatsAppPhotoCtaProps) {
   const Heading = headingLevel === 3 ? "h3" : "h2";
   const whatsappPhotoUrl = `${site.whatsappHref}&text=${encodeURIComponent("Hallo White-Gloss Detailing, ich möchte eine erste Einschätzung per Foto für mein Fahrzeug.")}`;
 
@@ -22,10 +23,7 @@ export function WhatsAppPhotoCta({ className = "", headingLevel = 2 }: WhatsAppP
             Erste Einschätzung per Foto
           </Heading>
           <p className="mt-3 text-sm sm:text-base text-muted leading-relaxed">
-            Du bist unsicher, welches Paket dein Fahrzeug benötigt? Sende uns zwei bis drei
-            aussagekräftige Fotos von Lack oder Innenraum per WhatsApp. Wir sehen uns die Aufnahmen an
-            und empfehlen dir die passenden Arbeiten. Den verbindlichen Preis stimmen wir nach der
-            Fahrzeugprüfung mit dir ab.
+            {children ?? "Zeig uns, was dich an deinem Auto stört. Ein Foto vom ganzen Bauteil und eine Nahaufnahme helfen bei der ersten Einschätzung. Den Preis klären wir mit dir nach der Prüfung am Fahrzeug."}
           </p>
           <div className="mt-4 flex flex-wrap gap-y-2 gap-x-6 text-xs text-subtle">
             <span>✓ Persönlicher Ansprechpartner</span>

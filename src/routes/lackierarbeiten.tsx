@@ -13,7 +13,7 @@ const config: PartnerLandingConfig = {
   serviceName: "Lackierarbeiten",
   alternateNames: ["Autolackierung", "Auto lackieren", "Teillackierung", "Lackschaden reparieren"],
   description:
-    "Kratzer, Steinschläge und beschädigte Bauteile in Horb prüfen lassen. White-Gloss koordiniert die Lackierarbeiten mit dem Partnerbetrieb. Angebot nach Begutachtung.",
+    "Kratzer oder Steinschlag im Lack? Wir schauen uns den Schaden in Horb an und stimmen die Lackierarbeiten mit unserem Partnerbetrieb ab.",
   crumb: "Lackierarbeiten",
   heroImage: "hood-wide",
   kicker: "Lackierarbeiten · Partner-Lackierbetrieb",
@@ -175,7 +175,7 @@ export const Route = createFileRoute("/lackierarbeiten")({
   component: () => <PartnerLanding config={config} />,
   head: () =>
     pageHead({
-      title: `Lackierarbeiten in Horb – Lackschäden prüfen lassen | ${site.name}`,
+      title: `Lackierarbeiten in Horb | ${site.name}`,
       description: config.description,
       path: config.path,
     }),

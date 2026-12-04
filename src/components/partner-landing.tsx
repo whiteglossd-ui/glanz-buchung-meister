@@ -182,7 +182,7 @@ function GuideTabs({ guides }: { guides: LandingGuide[] }) {
             <ul className="pl-guide">
               {guide.items.map((item) => (
                 <li key={item.title}>
-                  <h3 className="h3">{item.title}</h3>
+                  <div className="h3">{item.title}</div>
                   <p className="muted">{item.text}</p>
                 </li>
               ))}
