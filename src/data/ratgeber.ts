@@ -109,25 +109,26 @@ export const articles: Article[] = [
       "Waschkratzer, Hologramme und Grenzen der Politur. Wann eine Stufe reicht und wann mehrstufig gearbeitet werden muss.",
     title: "Lackkorrektur: Was Swirls wirklich sind – und was Politur leistet",
     excerpt:
-      "Waschkratzer, Hologramme und Grenzen der Politur. Wann eine Stufe reicht und wann mehrstufig gearbeitet werden muss.",
+      "Lackkorrektur heißt, feine Spuren im Lack zu mindern. Die Politur ist der Arbeitsschritt dafür. Ob ein Durchgang reicht, entscheide ich am Auto. Vor jeder Politur gehört die Lackdickenmessung bei mir dazu.",
     date: "2026-07-28",
     image: "/media/lack.webp",
+    link: { path: "/leistungen/lackdickenmessung", label: "So messe ich die Lackdicke vor der Politur" },
     minutes: 5,
     sections: [
       {
         heading: "Wie feine Waschkratzer entstehen",
         paragraphs: [
           "Feine, kreisförmige Kratzer im Klarlack entstehen typischerweise durch Bürstenanlagen, schmutzige Schwämme oder trockenes Reiben. Sie streuen Licht und lassen den Lack milchig oder holografisch wirken.",
-          "Bei der Politur wird eine dünne Schicht Klarlack kontrolliert abgetragen, um feine Kratzer zu reduzieren. Wir prüfen vorab, ob die Lackschicht für die Bearbeitung geeignet ist.",
+          "Auf dem Werkstattfoto oben siehst du die polierte Front eines schwarzen BMW. Auf der Haube spiegelt sich die Holzfassade. Wenn du solche Reflexionen auf deinem eigenen Wagen anschaust, wechsle einmal den Blickwinkel. Feine Waschkratzer fallen oft erst dann auf, wenn das Licht direkt auf die Stelle trifft.",
           "Siehst du die feinen Kreise nur in der Sonne? Fotografiere dieselbe Stelle aus zwei Blickwinkeln. Im Schatten können die Spuren fast verschwinden, obwohl sie noch da sind. Beim Termin sehen wir sie uns deshalb unter einer Lichtquelle aus verschiedenen Richtungen an.",
         ],
       },
       {
         heading: "Einstufig oder mehrstufig",
         paragraphs: [
-          "Wenn du die feinen Kreise vor allem in der Sonne siehst, zeig uns das betroffene Teil am besten genau in diesem Licht. Eine zweite Aufnahme bei Tageslicht hilft beim Einordnen. In der Werkstatt schauen wir, welche Spuren nur an der Oberfläche sitzen. Bei tieferen Kratzern sprechen wir vor der Politur darüber, was sichtbar bleiben wird.",
+          "Vor der Politur messe ich an mehreren geeigneten Stellen die Lackdicke und vergleiche die Werte am Bauteil. Das Messgerät zeigt die gesamte Schichtdicke. Wie tief ein einzelner Kratzer geht, lässt sich daran allein nicht ablesen. Deshalb sehe ich mir die Spur zusätzlich im Werkstattlicht an.",
           "Eine einstufige Politur gehört zum Paket White-Gloss Signature und reicht oft, wenn der Lack gepflegt und nur leicht verkratzt ist.",
-          "Mehrstufige Korrektur ist Teil des Pakets White-Gloss Ceramic. Sie ist aufwendiger, weil grobe Kratzer zuerst nivelliert und anschließend fein nachpoliert werden. Ohne diese Vorbereitung hält eine Keramik nicht das, was sie verspricht.",
+          "Bei deutlicheren, korrigierbaren Spuren kann ein zweiter Arbeitsschritt sinnvoll sein. Zuerst bearbeite ich die betroffene Fläche, anschließend poliere ich sie fein aus. Diese mehrstufige Lackkorrektur gehört zu White-Gloss Ceramic. Fehlt im Kratzer bereits Farbe, lässt sie sich durch weiteres Polieren nicht zurückholen.",
         ],
       },
     ],
@@ -167,23 +168,23 @@ export const articles: Article[] = [
     cardText: "Wo übergibst du den Schlüssel, wann kommt das Auto zurück und wie berechnet sich die Abholung?",
     seoExcerpt: `Kostenlos bis zur ersten Staffel, klare Preise laut aktueller Abholtabelle, Paket White-Gloss Ceramic inklusive. Ausführung immer in der Werkstatt in Horb am Neckar.`,
     title: "Hol- und Bringservice: So funktioniert die Abholung um Horb",
-    excerpt: `Kostenlose Abholung bis 10 km, weitere Entfernungen nach Preistabelle. Im Paket White-Gloss Ceramic ist der Service bis 60 km enthalten.`,
+    excerpt: "Du sagst mir, wo dein Auto steht. Wir vereinbaren die Schlüsselübergabe und die Rückgabe. Ich hole den Wagen ab, bereite ihn in meiner Werkstatt in Horb am Neckar auf und bringe ihn zum vereinbarten Ort zurück.",
     date: "2026-06-22",
     image: "/media/hero.webp",
     minutes: 4,
     sections: [
       {
-        heading: "Warum wir nicht vor Ort arbeiten",
+        heading: "Wie vereinbaren wir Abholung und Schlüsselübergabe?",
         paragraphs: [
-          "Lackkorrektur, Keramik und Innenraumreinigung brauchen geeignete Beleuchtung, eine geregelte Wasserversorgung und geschützte Bedingungen zum Ablüften. Deshalb holen wir das Fahrzeug ab und arbeiten in Horb am Neckar.",
-          "Das spart dir Wartezeit vor Ort und hält die Qualität unabhängig vom Wetter.",
-          "Dein Wagen steht morgens vor dem Haus und soll nachmittags wieder vor der Firma sein? Nenn uns beide Adressen schon bei der Anfrage. Dann wissen wir, welche Strecke wir einplanen müssen und mit wem wir die Schlüsselübergabe absprechen.",
+          "Nenn mir bei der Anfrage deinen Ort, das Fahrzeug und was ich daran machen soll. Steht dein Auto tagsüber bei der Arbeit, gib die Firmenadresse an. Wir sprechen ab, wo wir uns treffen, wer mir den Schlüssel gibt und wann du den Wagen wieder brauchst.",
+          "Kannst du bei der Abholung nicht dabei sein? Sag mir vorher Bescheid. Dann klären wir die Abholerlaubnis und die Schlüsselübergabe direkt miteinander.",
+          "Die Aufbereitung selbst findet in der Werkstatt statt. Dort kann ich den Lack unter gleichmäßigem Licht beurteilen und der Innenraum hat nach der Reinigung Zeit zum Trocknen. Soll ich den Wagen danach an eine andere Adresse bringen, vereinbaren wir beide Orte vorab.",
         ],
       },
       {
         heading: "Preise für die Abholung",
         paragraphs: [
-          "Wenn dein Auto bei der Arbeit steht, kannst du diese Adresse für die Abholung angeben. Schreib dazu, wo wir dich für die Schlüsselübergabe treffen und wann du wieder losfahren musst. Erst wenn Umfang und Termin geklärt sind, lässt sich die Rückgabe verlässlich planen.",
+          "Für die Fahrt zählen der Abholort und dein Paket. So kannst du schon bei der Anfrage sehen, was bei dir gilt. Den Betrag und den Rückgabetermin stimmen wir ab, bevor ich losfahre.",
           `${pickupTierSummary()}.`,
           `${pickupKeramikNote()}. Zu unseren Abholorten zählen Tübingen, Nagold, Freudenstadt, Böblingen und Sindelfingen. Für Entfernungen außerhalb des regulären Abholradius gelten die genannten Bedingungen.`,
         ],
