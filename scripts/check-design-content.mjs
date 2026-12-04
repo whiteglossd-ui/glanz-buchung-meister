@@ -411,6 +411,7 @@ const SEOBILITY_FOLLOWUP_BLOBS = Object.freeze({
   "src/routes/fahrzeug-zustand.tsx": "27fe78e27db21ead56499dec335e4ffd54083b89",
   "src/routes/galerie.tsx": "a9167dd1d7250f65289516b41032f1c31d788b9c",
   "src/routes/kontakt.tsx": "bf4915231d0658686c10ed2f270ec8033984c0ac",
+  "src/routes/leistungen.$slug.index.tsx": "edf76c566058fc0e96371a1ce4d24f175fd9d341",
   "src/routes/qualitaet.tsx": "361e931820a3b922169114f3f8d08242dc3d1534",
   "src/routes/ratgeber.$slug.tsx": "2ab2a09b516d82db48db0b90712af8ba6825416f",
 });

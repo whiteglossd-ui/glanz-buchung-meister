@@ -1,3 +1,4 @@
+import { servicePageCopy } from "@/data/service-page-copy";
 import { BOOKING_JUMP } from "@/lib/booking-anchor-focus";
 import { EditorialLayout } from "@/components/editorial-layout";
 import { ServiceQuestions, ServiceSteps } from "@/components/service-sections";
@@ -55,7 +56,7 @@ export const Route = createFileRoute("/leistungen/$slug/")({
   head: ({ loaderData }) =>
     pageHead({
       ...studioMetadata(loaderData?.document, {
-        title: loaderData?.service.metaTitle ?? site.name,
+        title: (loaderData && servicePageCopy[loaderData.service.slug]?.metaTitle) ?? loaderData?.service.metaTitle ?? site.name,
         description: loaderData?.service.description ?? "",
       }),
       path: `/leistungen/${loaderData?.service.slug ?? ""}`,
@@ -69,7 +70,7 @@ function ServicePage() {
   const { service: s, document, guides } = Route.useLoaderData();
   const hero = studioHero(document);
   const title = document?.content.title.trim() || s.title;
-  const lead = document?.content.lead.trim() || s.intro || s.teaser;
+  const lead = document?.content.lead.trim() || servicePageCopy[s.slug]?.intro || s.intro || s.teaser;
   const { ort } = Route.useSearch();
   const request = serviceBookingSelection(s.slug, ort);
   const advisoryCta = s.advisoryOnly ? (
@@ -355,7 +356,7 @@ function ServicePage() {
             <p className="mt-3 text-sm leading-relaxed text-muted">
               {s.advisoryOnly
                 ? "Wenn du eine Politur planst, beschreib uns kurz, was dir am Lack auffällt. Diese Angaben helfen uns bei der ersten Einschätzung."
-                : "Für eine erste Einschätzung helfen uns diese Angaben. Fotos kannst du nach der Anfrage im geschützten Kundenbereich ergänzen."}
+                : "Fotos ergänzt du nach der Anfrage im geschützten Kundenbereich. Hilfreich sind diese Angaben:"}
             </p>
             <ul className="mt-4 space-y-2">
               {(s.requestDetails ?? defaultRequestDetails).map((item) => (
@@ -366,8 +367,8 @@ function ServicePage() {
             </ul>
             {!s.advisoryOnly && (
               <p className="mt-4 text-sm text-muted" data-location-choice>
-                Wähle deinen Standort: Horb am Neckar oder Loßburg (Neueröffnung {lossburgLocation.opening}).
-                Leistungen, Pakete und Preise sind an beiden Standorten gleich.
+                Werkstätten: Horb am Neckar und ab {lossburgLocation.opening} Loßburg.
+                Gleiche Leistungen, Pakete und Preise an beiden Standorten.
               </p>
             )}
             <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">

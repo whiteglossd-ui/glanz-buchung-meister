@@ -1,6 +1,6 @@
 import type { ServicePage } from "./site";
 
-type ServiceCopy = Pick<Partial<ServicePage>, "steps"> & {
+type ServiceCopy = Pick<Partial<ServicePage>, "metaTitle" | "intro" | "steps"> & {
   questions?: { q: string; a: string }[];
 };
 
@@ -25,12 +25,14 @@ export const servicePageCopy: Partial<Record<string, ServiceCopy>> = {
     ],
   },
   keramikversiegelung: {
+    intro: "Bevor die Keramikversiegelung auf deinen Autolack kommt, prüfen und polieren wir die Oberfläche in unserer Werkstatt in Horb am Neckar. Sie schützt den Lack und erleichtert die Pflege. Ob vorher eine Lackkorrektur nötig ist, klären wir am Fahrzeug. Der Hol- und Bringservice ist beim Paket White-Gloss Ceramic bis 60 km enthalten.",
     questions: [
       { q: "Verschwinden Kratzer durch die Keramik?", a: "Vor dem Beschichten bereiten wir den Lack auf. Die Korrektur von Waschspuren passiert bei der Politur. Eine tiefe Schramme wird durch die Versiegelung nicht aufgefüllt." },
       { q: "Wann kann ich mein Auto wieder waschen?", a: "Bei der Übergabe bekommst du die Pflegehinweise für die verwendete Beschichtung. Darin ist auch geklärt, wann die erste Wäsche ansteht. Halte dich für die Aushärtung an diese Angaben." },
     ],
   },
   lederpflege: {
+    intro: "Du bringst dein Auto zur Lederpflege nach Horb? Zeig uns zuerst, wo dich der Glanz oder eine Verfärbung stört. Gerade die äußere Sitzwange und die Sitzfläche werden oft speckig. Wir lösen den Schmutz und stimmen die Pflege auf das Leder ab.",
     steps: [
       { title: "Leder ansehen", text: "Wir prüfen Nähte, Sitzwangen und die Oberfläche. So lässt sich Verschmutzung von einem echten Abrieb unterscheiden." },
       { title: "Sitze reinigen", text: "Die Reinigung richtet sich nach dem Material. Häufig genutzte Kontaktflächen nehmen wir besonders genau in den Blick." },
@@ -42,6 +44,8 @@ export const servicePageCopy: Partial<Record<string, ServiceCopy>> = {
     ],
   },
   leasingrueckgabe: {
+    metaTitle: "Leasingaufbereitung in Horb | White-Gloss Detailing",
+    intro: "Bei der Leasingaufbereitung in Horb gehen wir vor der Rückgabe mit dir um das Auto. Wir besprechen, welche Spuren sich entfernen lassen und wo sich der Aufwand für dich lohnt.",
     steps: [
       { title: "Termin und Vorgaben klären", text: "Wir besprechen den Rückgabetermin und schauen uns die Stellen an, die dir Sorgen machen." },
       { title: "Arbeiten auswählen", text: "Wir trennen Verschmutzungen von Gebrauchsspuren und besprechen, wo Reinigung oder Politur etwas bewirken können." },
@@ -68,5 +72,8 @@ export const servicePageCopy: Partial<Record<string, ServiceCopy>> = {
       { q: "Was sollte ich zum Geruch dazusagen?", a: "Sag uns, wann er auffällt. Riecht es direkt beim Öffnen, nur bei eingeschalteter Lüftung oder nach Regen? Ist etwas ausgelaufen, zeig uns den Sitz, die Fußmatte oder die Stelle im Kofferraum." },
       { q: "Kann ich einfach eine Ozonbehandlung machen lassen?", a: "Zuerst suchen wir die Ursache und reinigen die betroffenen Materialien. Bleibt ein Geruch zurück, klären wir mit dir, ob eine ergänzende Behandlung sinnvoll ist." },
     ],
+  },
+  scheinwerferaufbereitung: {
+    intro: "Wenn du matte Scheinwerfer prüfen lassen möchtest, beschreib uns die betroffene Seite und was dir auffällt. Wir stimmen die Prüfung mit unserem Meisterpartner ab. Bei der Anfrage helfen ein Bild von vorn und eine Nahaufnahme der betroffenen Stelle. Umfang, Dauer und Preis klären wir am Fahrzeug.",
   },
 };
