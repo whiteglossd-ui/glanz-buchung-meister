@@ -406,7 +406,9 @@ const SEOBILITY_FOLLOWUP_BLOBS = Object.freeze({
   "src/components/review-showcase.tsx": "a869569f4fdc596a99220f9fde177535432c8d77",
   "src/components/service-sections.tsx": "c612e458fcbf4c4c348b4a7556abbffbdcfe6da9",
   "src/data/customer-videos.ts": "93aaf49eaf2d7d1408a99dfcf606632ac60adc25",
-  "src/data/ratgeber.ts": "b668a5aa172adefa2f7e55eb0ed57f81b25bd58a",
+  // December 4: pickup handover, interior package costs and the BMW polishing guide (PR #72).
+  "src/data/editorial-guides.json": "5be3510d5afcdb2616bb3f144b01f8bdd079f1fe",
+  "src/data/ratgeber.ts": "df13fc223db191a219183938b8c27ae74dc92b0e",
   "src/routes/b2b.tsx": "ce45c44121d1a879e19ccf7405710e0aaadd7e74",
   "src/routes/fahrzeug-zustand.tsx": "27fe78e27db21ead56499dec335e4ffd54083b89",
   "src/routes/galerie.tsx": "a9167dd1d7250f65289516b41032f1c31d788b9c",
