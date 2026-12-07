@@ -45,7 +45,7 @@
         "id": "faq-abholung-firma",
         "title": "Abholung, Standort und Firmenfahrzeuge",
         "items": [
-          { "q": "Holt ihr mein Auto in Freudenstadt oder Loßburg ab?", "a": "Ja, nach Absprache. Wir klären Adresse, Kosten und Übergabezeit mit dir. Die Aufbereitung findet derzeit in unserer Werkstatt in Horb am Neckar statt; der Standort Loßburg eröffnet Mitte Januar 2027. Die jeweils geltenden Abholbedingungen findest du in der Abholübersicht.", "link": { "path": "/abholservice", "label": "Abholorte und Preise" } },
+          { "q": "Holt ihr mein Auto in Freudenstadt oder Loßburg ab?", "a": "Ja, nach Absprache. Wir klären Adresse, Kosten und Übergabezeit mit dir. Die Aufbereitung findet derzeit in unserer Werkstatt in Horb am Neckar statt; der Standort Loßburg eröffnet am 1. Januar 2027. Die jeweils geltenden Abholbedingungen findest du in der Abholübersicht.", "link": { "path": "/abholservice", "label": "Abholorte und Preise" } },
           { "q": "Bereitet ihr auch mehrere Firmenfahrzeuge oder Leasingrückläufer auf?", "a": "Ja. Ob Poolfahrzeug, kleiner Fuhrpark, Autohaus oder mehrere Leasingrückläufer: Sag uns, wie viele Fahrzeuge es sind, was gemacht werden soll und wann sie wieder gebraucht werden. Dann können wir Umfang und Termine so abstimmen, dass nicht alle Wagen gleichzeitig fehlen.", "link": { "path": "/b2b", "label": "Angebot für Geschäftskunden" } }
         ]
       }

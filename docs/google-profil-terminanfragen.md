@@ -25,7 +25,7 @@ und dem Abholservice vor der Eröffnung wählen können.
 ## Beitrag: Geplante Neueröffnung Loßburg
 
 > White-Gloss kommt nach Loßburg. Unsere zweite Werkstatt im Kreis Freudenstadt
-> eröffnet voraussichtlich Mitte Januar 2027. Deinen Wunschtermin für Loßburg
+> eröffnet am 1. Januar 2027. Deinen Wunschtermin für Loßburg
 > kannst du schon jetzt unverbindlich anfragen. Soll dein Auto vorher
 > aufbereitet werden? Dann hole ich es nach Absprache in Loßburg oder
 > Freudenstadt ab, bereite es in Horb auf und bringe es dir zurück.
