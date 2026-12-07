@@ -18,7 +18,7 @@ export function citySeoCopy(city: City) {
   const isHorb = city.slug === "horb-am-neckar";
   const pickupHeading =
     city.slug === "lossburg"
-      ? "Hol- und Bringservice für dein Auto in Loßburg"
+      ? "Fahrzeugaufbereitung mit Abholung in Loßburg"
       : city.slug === "freudenstadt"
         ? "Fahrzeugaufbereitung mit Abholung in Freudenstadt"
         : `Fahrzeugaufbereitung für ${city.name}`;
@@ -34,7 +34,7 @@ export function citySeoCopy(city: City) {
     nagold: `Fahrzeugaufbereitung in der Werkstatt in Horb mit Abholung aus Nagold über die B28. Hol- und Bringservice: ${pickup}.`,
     "rottenburg-am-neckar": `Innenraumreinigung, Politur und Keramik in der Werkstatt in Horb. Hol- und Bringservice für Rottenburg am Neckar: ${pickup}.`,
     freudenstadt: `Fahrzeugaufbereitung für Freudenstadt. Lars holt dein Auto ab und bringt es gepflegt zurück. Abholung mit Classic oder Signature: ${pickup}. Werkstatt in Horb.`,
-    lossburg: `Wir holen dein Auto in Loßburg ab und bringen es zurück. Den Abholpreis klären wir vorab. Bis zur Neueröffnung ${lossburgLocation.opening} arbeiten wir in Horb.`,
+    lossburg: `Hol- und Bringservice in Loßburg ${pickup}. Bis zur Neueröffnung ${lossburgLocation.opening} bereiten wir dein Auto in der Werkstatt in Horb auf.`,
     "oberndorf-am-neckar": `Hol- und Bringservice für Oberndorf am Neckar: ${pickup}. Abholung und Rückgabe an der vereinbarten Adresse, Endkontrolle in der Werkstatt in Horb.`,
     herrenberg: `Hol- und Bringservice für Herrenberg: ${pickup}. Fahrzeugaufbereitung in der Werkstatt in Horb, Übergabe und Rückgabe nach Terminabsprache.`,
     tuebingen: `Autoaufbereitung für Tübingen mit Abholung und Rückgabe für ${pickup}. Innenraumreinigung, Lackkorrektur und Keramikversiegelung in der Werkstatt in Horb.`,
@@ -49,7 +49,7 @@ export function citySeoCopy(city: City) {
     title: isHorb
       ? `Abholung in Horb am Neckar | ${site.name}`
       : city.slug === "lossburg"
-        ? `Hol- und Bringservice Loßburg | ${site.name}`
+        ? `Fahrzeugaufbereitung Loßburg | Abholung & Rückgabe`
         : `Fahrzeugaufbereitung ${city.name} mit Abholung`,
     heading: isHorb
       ? `Fahrzeugaufbereitung mit Abholung in ${city.name}`
