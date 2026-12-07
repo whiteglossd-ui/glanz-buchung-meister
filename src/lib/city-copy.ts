@@ -34,7 +34,7 @@ export function citySeoCopy(city: City) {
     nagold: `Fahrzeugaufbereitung in der Werkstatt in Horb mit Abholung aus Nagold über die B28. Hol- und Bringservice: ${pickup}.`,
     "rottenburg-am-neckar": `Innenraumreinigung, Politur und Keramik in der Werkstatt in Horb. Hol- und Bringservice für Rottenburg am Neckar: ${pickup}.`,
     freudenstadt: `Fahrzeugaufbereitung für Freudenstadt. Lars holt dein Auto ab und bringt es gepflegt zurück. Abholung mit Classic oder Signature: ${pickup}. Werkstatt in Horb.`,
-    lossburg: `Wir holen dein Auto in Loßburg ab und bringen es nach der Aufbereitung zurück. ${pickup}. Bis zur Neueröffnung ${lossburgLocation.opening} bereiten wir es in Horb auf.`,
+    lossburg: `Wir holen dein Auto in Loßburg ab und bringen es zurück. Den Abholpreis klären wir vorab. Bis zur Neueröffnung ${lossburgLocation.opening} arbeiten wir in Horb.`,
     "oberndorf-am-neckar": `Hol- und Bringservice für Oberndorf am Neckar: ${pickup}. Abholung und Rückgabe an der vereinbarten Adresse, Endkontrolle in der Werkstatt in Horb.`,
     herrenberg: `Hol- und Bringservice für Herrenberg: ${pickup}. Fahrzeugaufbereitung in der Werkstatt in Horb, Übergabe und Rückgabe nach Terminabsprache.`,
     tuebingen: `Autoaufbereitung für Tübingen mit Abholung und Rückgabe für ${pickup}. Innenraumreinigung, Lackkorrektur und Keramikversiegelung in der Werkstatt in Horb.`,
