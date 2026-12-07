@@ -586,14 +586,25 @@ try {
       assert.equal(await locationChoice.locator(`a[aria-current="page"][href="${path}"]`).count(), 1,
         "Mark the current location and keep both location choices available.");
       assert.equal(await locationChoice.locator("a[href]").count(), 2);
-      await page.locator('[data-hero-actions] a[href="#ablauf"]').click();
-      assert.equal(new URL(page.url()).pathname, path, "The service action stays on the chosen location page.");
-      assert.equal(new URL(page.url()).hash, "#ablauf");
-      await page.waitForFunction(() => {
-        const section = document.getElementById("ablauf")?.getBoundingClientRect();
-        const header = document.querySelector("[data-site-header]")?.getBoundingClientRect();
-        return section && header && section.top >= header.bottom - 1 && section.top < innerHeight;
-      }, undefined, { timeout: 5000 });
+      const pickupAction = page.locator("[data-hero-cta=pickup]");
+      if (regional) {
+        assert.equal(await pickupAction.getAttribute("href"), "/abholservice/lossburg",
+          "Loßburg offers pickup before opening as a separate path from advance booking.");
+        await pickupAction.click();
+        await page.waitForURL(new URL("/abholservice/lossburg", qaBase).href);
+        await page.getByRole("heading", { level: 1, name: /Loßburg/ }).waitFor({ state: "visible" });
+        await page.goto(qaBase + path, { waitUntil: "networkidle" });
+      } else {
+        assert.equal(await pickupAction.getAttribute("href"), "#ablauf");
+        await pickupAction.click();
+        assert.equal(new URL(page.url()).pathname, path, "The Horb pickup information stays on the homepage.");
+        assert.equal(new URL(page.url()).hash, "#ablauf");
+        await page.waitForFunction(() => {
+          const section = document.getElementById("ablauf")?.getBoundingClientRect();
+          const header = document.querySelector("[data-site-header]")?.getBoundingClientRect();
+          return section && header && section.top >= header.bottom - 1 && section.top < innerHeight;
+        }, undefined, { timeout: 5000 });
+      }
       await page.locator("[data-hero-cta=booking]").click();
       await page.locator("#buchung .booking-flow").waitFor({ state: "visible", timeout: 15_000 });
       assert.equal(new URL(page.url()).hash, "#buchung", "The existing jump link still targets the booking anchor.");
