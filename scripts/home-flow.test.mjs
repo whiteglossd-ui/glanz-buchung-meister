@@ -223,6 +223,25 @@ function routeHref(to, params, hash) {
   return hash ? `${path}#${hash}` : path;
 }
 
+test("the menu and footer use the same Loßburg opening date as the booking pages", () => {
+  const { DarkHeader, DarkFooter } = evaluate("components/dark/dark-chrome.tsx", {
+    "@tanstack/react-router": {
+      Link: ({ to, params, search: _search, hash, hashScrollIntoView: _scroll, children, ...props }) =>
+        React.createElement("a", { ...props, href: routeHref(to, params, hash) }, children),
+      useRouterState: ({ select }) => select({ location: { pathname: "/", hash: "" } }),
+    },
+    "@/data/site": siteData,
+    "@/data/media-src": mediaData,
+    "@/components/consent-banner": { CookieSettingsButton: () => null },
+    "@/lib/booking-anchor-focus": { BOOKING_JUMP: false, focusBookingHeading: () => {} },
+    "@/lib/seo-policy": seoPolicy,
+    "@/data/home-location": homeLocation,
+  });
+  const opening = homeLocation.lossburgLocation.opening;
+  assert.ok(text(render(DarkHeader)).includes(`Loßburg · Neueröffnung ${opening}`));
+  assert.ok(text(render(DarkFooter)).includes(`und ab ${opening} in Loßburg`));
+});
+
 test("the dark home keeps every conversion anchor in one booking section", () => {
   for (const hash of ["", "#buchung", "#termin", "#service", "#rundum-service", "#rundum-anfrage"]) {
     const { DarkHome } = loadDarkHome({ hash, hydrated: Boolean(hash) });
