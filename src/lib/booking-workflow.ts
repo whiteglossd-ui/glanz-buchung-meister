@@ -218,7 +218,7 @@ async function persistBookingRequest(
         return { booking: existing, replayed: true, quote };
       }
       const note = [
-        data.workshop === "lossburg" ? "Standort: Loßburg (Neueröffnung Mitte Januar 2027)" : "",
+        data.workshop === "lossburg" ? "Standort: Loßburg (Neueröffnung 1. Januar 2027)" : "",
         data.note?.trim(),
         quote.pickupOnRequest
           ? "Abholung auf Anfrage – Preis nicht im gespeicherten Gesamtbetrag."

@@ -76,7 +76,7 @@ async function save(
     }
     const isRundum = "services" in data;
     const workshopNote = isRundum && data.workshop === "lossburg"
-      ? "Standort: Loßburg (Neueröffnung Mitte Januar 2027)\n"
+      ? "Standort: Loßburg (Neueröffnung 1. Januar 2027)\n"
       : "";
     const note = isRundum ? `${workshopNote}${data.text}` : `${data.title}\n${data.text}`;
     const [row] =

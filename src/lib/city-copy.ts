@@ -16,7 +16,12 @@ export function cityDistanceLine(city: City) {
 /** City hubs own the local vehicle-detailing intent; Horb's main intent stays on /. */
 export function citySeoCopy(city: City) {
   const isHorb = city.slug === "horb-am-neckar";
-  const pickupHeading = city.slug === "freudenstadt" ? "Fahrzeugaufbereitung mit Abholung in Freudenstadt" : `Fahrzeugaufbereitung für ${city.name}`;
+  const pickupHeading =
+    city.slug === "lossburg"
+      ? "Fahrzeugaufbereitung mit Abholung in Loßburg"
+      : city.slug === "freudenstadt"
+        ? "Fahrzeugaufbereitung mit Abholung in Freudenstadt"
+        : `Fahrzeugaufbereitung für ${city.name}`;
   const pickup = cityPickupPriceText(city);
   const localDescriptions: Partial<Record<string, string>> = {
     "horb-am-neckar": `Fahrzeugpflege in unserer Werkstatt in ${site.city}, ${site.street}. Fahrzeug nach Termin selbst bringen oder kostenlose Abholung vereinbaren.`,
@@ -29,7 +34,7 @@ export function citySeoCopy(city: City) {
     nagold: `Fahrzeugaufbereitung in der Werkstatt in Horb mit Abholung aus Nagold über die B28. Hol- und Bringservice: ${pickup}.`,
     "rottenburg-am-neckar": `Innenraumreinigung, Politur und Keramik in der Werkstatt in Horb. Hol- und Bringservice für Rottenburg am Neckar: ${pickup}.`,
     freudenstadt: `Fahrzeugaufbereitung für Freudenstadt. Lars holt dein Auto ab und bringt es gepflegt zurück. Abholung mit Classic oder Signature: ${pickup}. Werkstatt in Horb.`,
-    lossburg: `Abholung in Loßburg ${pickup}. Bis zur Neueröffnung ${lossburgLocation.opening} pflegt Lars dein Auto in seiner Werkstatt in Horb.`,
+    lossburg: `Hol- und Bringservice in Loßburg ${pickup}. Bis zur Neueröffnung ${lossburgLocation.opening} bereiten wir dein Auto in der Werkstatt in Horb auf.`,
     "oberndorf-am-neckar": `Hol- und Bringservice für Oberndorf am Neckar: ${pickup}. Abholung und Rückgabe an der vereinbarten Adresse, Endkontrolle in der Werkstatt in Horb.`,
     herrenberg: `Hol- und Bringservice für Herrenberg: ${pickup}. Fahrzeugaufbereitung in der Werkstatt in Horb, Übergabe und Rückgabe nach Terminabsprache.`,
     tuebingen: `Autoaufbereitung für Tübingen mit Abholung und Rückgabe für ${pickup}. Innenraumreinigung, Lackkorrektur und Keramikversiegelung in der Werkstatt in Horb.`,
@@ -43,7 +48,9 @@ export function citySeoCopy(city: City) {
   return {
     title: isHorb
       ? `Abholung in Horb am Neckar | ${site.name}`
-      : `Fahrzeugaufbereitung ${city.name} mit Abholung`,
+      : city.slug === "lossburg"
+        ? `Fahrzeugaufbereitung Loßburg | Abholung & Rückgabe`
+        : `Fahrzeugaufbereitung ${city.name} mit Abholung`,
     heading: isHorb
       ? `Fahrzeugaufbereitung mit Abholung in ${city.name}`
       : pickupHeading,
