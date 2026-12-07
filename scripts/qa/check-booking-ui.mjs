@@ -373,6 +373,29 @@ try {
     await context.close();
     results.push("Direct desktop Maps arrival remains aligned below the header after gallery hydration");
   }
+  {
+    const { context, page } = await openContext({
+      viewport: { width: 390, height: 844 },
+      reducedMotion: "reduce",
+    });
+    try {
+      await page.goto(qaBase + "/freudenstadt-lossburg?utm_source=google&utm_medium=organic&utm_campaign=gbp_horb&utm_content=post_lossburg");
+      const advance = page.locator("[data-hero-cta=booking]");
+      const pickup = page.locator("[data-hero-cta=pickup]");
+      assert.equal(new URL(await pickup.getAttribute("href"), page.url()).pathname, "/abholservice/lossburg");
+      assert.equal(flat(await pickup.textContent()), "Abholung vor Eröffnung anfragen");
+      const reject = page.getByRole("button", { name: "Ablehnen", exact: true });
+      if (await reject.isVisible()) await reject.click();
+      await advance.click();
+      await page.waitForURL(/\/freudenstadt-lossburg.*#buchung$/);
+      await page.locator('#paket-formular input[name="paket"][value="basis"]').check();
+      await page.getByRole("button", { name: "Weiter zu Extras & Abholung", exact: true }).click();
+      assert.equal(await page.locator("#workshop").inputValue(), "lossburg");
+      assert.equal(await page.locator("#city").inputValue(), "lossburg");
+      assert.ok(await overflow(page) <= 2);
+      results.push("Mobile Loßburg entry splits pre-opening pickup and starts the advance request with Loßburg selected");
+    } finally { await context.close(); }
+  }
   /* ---- Desktop: existing three-step form, prices, package/vehicle changes, pickup ---- */
   {
     const { context, page, assets } = await openContext({ viewport: { width: 1280, height: 900 } });

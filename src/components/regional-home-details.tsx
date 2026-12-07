@@ -40,10 +40,10 @@ export function RegionalHomeDetails() {
         </div>
         <div className="locs locs--3">
           <article className="loc" data-reveal>
-            <p className="h3">Termin vorab anfragen</p>
+            <p className="h3">Termin ab der Eröffnung</p>
             <p className="muted">
-              Wähle Paket und Wunschtermin und gib als Standort Loßburg an. Wir melden uns persönlich
-              und bestätigen deinen Termin ab der Eröffnung {lossburgLocation.opening}.
+              Loßburg ist im Formular schon ausgewählt. Schick uns deinen Wunschtermin für die Zeit
+              ab der Eröffnung {lossburgLocation.opening}. Wir bestätigen ihn dir persönlich.
             </p>
             <Link
               className="btn btn--solid btn--sm"
@@ -52,7 +52,7 @@ export function RegionalHomeDetails() {
               hashScrollIntoView={BOOKING_JUMP}
               onClick={focusBookingHeading}
             >
-              Termin vorab anfragen <span aria-hidden="true">→</span>
+              Termin in Loßburg vorab anfragen <span aria-hidden="true">→</span>
             </Link>
           </article>
           <article className="loc" data-reveal>
@@ -70,13 +70,12 @@ export function RegionalHomeDetails() {
           <article className="loc" data-reveal>
             <p className="h3">Abholung in Loßburg</p>
             <p className="muted">
-              In Loßburg bieten wir die Abholung ebenfalls nach Vereinbarung an. Für diesen Ort
-              nennt unsere Abholtabelle {cityPickupPriceText(lossburg)} statt eines pauschalen
-              Betrags. Bitte gib deine genaue Adresse an; wir bestätigen Kosten und Übergabezeit
-              persönlich.
+              Du brauchst die Aufbereitung schon vorher? Nach Absprache holen wir dein Auto in
+              Loßburg ab, bereiten es in Horb auf und bringen es zurück. Die Abholung ist{" "}
+              {cityPickupPriceText(lossburg)} möglich. Den Preis klären wir anhand deiner Adresse.
             </p>
             <Link className="tlink min-h-11" to="/abholservice/$city" params={{ city: "lossburg" }}>
-              Abholung in Loßburg <span aria-hidden="true">→</span>
+              Abholung vor Eröffnung anfragen <span aria-hidden="true">→</span>
             </Link>
           </article>
         </div>

@@ -373,9 +373,14 @@ function DarkBooking({
               aria-controls="rundum-formular"
             >
               <strong>Rundum-Service</strong>
-              <span>Wünsche kombinieren</span>
+              <span>Beratung ohne Paketwahl</span>
             </a>
           </nav>
+          <p className="muted small cfg__intro">
+            <strong>Abholung gewünscht?</strong>{" "}
+            Ich hole dein Auto nach Absprache zu Hause oder am Arbeitsplatz ab und bringe es
+            aufbereitet zurück. Den Abholpreis klären wir vor deiner Zusage.
+          </p>
           <div id="paket-formular" hidden={rundum}>
             <p className="muted small cfg__intro">
               Wähle dein Paket und deine Fahrzeugklasse. Dann siehst du den voraussichtlichen Preis.
@@ -487,7 +492,13 @@ export function DarkHome({
                 <Link className="btn btn--solid" data-hero-cta="booking" to={homePath} hash="buchung" hashScrollIntoView={BOOKING_JUMP} onClick={focusBookingHeading}>
                   {regional ? "Termin vorab anfragen" : "Jetzt Termin anfragen"} <span className="arr" aria-hidden="true">→</span>
                 </Link>
-                <a className="btn btn--line" data-hero-cta="pickup" href="#ablauf">Hol- &amp; Bringservice entdecken</a>
+                {regional ? (
+                  <Link className="btn btn--line" data-hero-cta="pickup" to="/abholservice/$city" params={{ city: "lossburg" }}>
+                    Abholung vor Eröffnung anfragen
+                  </Link>
+                ) : (
+                  <a className="btn btn--line" data-hero-cta="pickup" href="#ablauf">Hol- &amp; Bringservice entdecken</a>
+                )}
               </div>
               <div className="hero__trust" data-hero data-hero-trust>
                 <p><strong>Dein Fahrzeug in guten Händen</strong></p>

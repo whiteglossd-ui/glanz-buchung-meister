@@ -181,8 +181,8 @@ test("the Loßburg route has its own canonical and truthful local metadata", () 
 function loadDarkHome({ hash = "", hydrated = false } = {}) {
   const router = {
     useRouter: () => ({ history: { subscribe: () => () => {} } }),
-    Link: ({ to, params: _params, search: _search, hash: _hash, activeProps: _a, activeOptions: _o, children, ...props }) =>
-      React.createElement("a", { ...props, href: to }, children),
+    Link: ({ to, params, search: _search, hash, hashScrollIntoView: _scroll, activeProps: _a, activeOptions: _o, children, ...props }) =>
+      React.createElement("a", { ...props, href: routeHref(to, params, hash) }, children),
   };
   return evaluate("components/dark/dark-home.tsx", {
     react: {
@@ -218,6 +218,11 @@ function loadDarkHome({ hash = "", hydrated = false } = {}) {
   }, { location: { hash } });
 }
 
+function routeHref(to, params, hash) {
+  const path = to.replace(/\$(\w+)/g, (placeholder, key) => params?.[key] ?? placeholder);
+  return hash ? `${path}#${hash}` : path;
+}
+
 test("the dark home keeps every conversion anchor in one booking section", () => {
   for (const hash of ["", "#buchung", "#termin", "#service", "#rundum-service", "#rundum-anfrage"]) {
     const { DarkHome } = loadDarkHome({ hash, hydrated: Boolean(hash) });
@@ -234,6 +239,11 @@ test("the dark home keeps every conversion anchor in one booking section", () =>
     assert.equal(/<div id="paket-formular"[^>]*>/.exec(html)?.[0].includes('hidden=""'), rundum);
     assert.equal(/<div id="rundum-formular"[^>]*>/.exec(html)?.[0].includes('hidden=""'), !rundum);
     assert.match(html, /data-package="keramik" data-city="lossburg" data-eager="true"/);
+    const formCard = html.slice(html.indexOf("data-booking-form"), html.indexOf("</section>", html.indexOf("data-booking-form")));
+    assert.match(formCard, /href="#rundum-anfrage"[^>]*aria-controls="rundum-formular"><strong>Rundum-Service<\/strong><span>Beratung ohne Paketwahl/);
+    const pickup = formCard.indexOf("Abholung gewünscht?");
+    assert.ok(pickup >= 0 && pickup < formCard.indexOf('id="paket-formular"'));
+    assert.match(text(formCard), /zu Hause oder am Arbeitsplatz/);
     assert.doesNotMatch(text(html), /\b(?:Sie|Ihr|Ihnen)\b/);
   }
 });
@@ -242,8 +252,8 @@ test("both home variants render one conversion flow and an accessible location c
   const { DarkHome } = loadDarkHome();
   const { RegionalHomeDetails } = evaluate("components/regional-home-details.tsx", {
     "@tanstack/react-router": {
-      Link: ({ to, params: _params, hash: _hash, hashScrollIntoView: _scroll, children, ...props }) =>
-        React.createElement("a", { ...props, href: to }, children),
+      Link: ({ to, params, hash, hashScrollIntoView: _scroll, children, ...props }) =>
+        React.createElement("a", { ...props, href: routeHref(to, params, hash) }, children),
     },
     "@/data/site": siteData,
     "@/data/home-location": homeLocation,
@@ -296,8 +306,15 @@ test("both home variants render one conversion flow and an accessible location c
       assert.match(text(html), /Loßburg öffnet/);
       assert.match(html, /data-opening-badge/);
       assert.ok(html.indexOf('id="eroeffnung"') < html.indexOf('id="preise"'));
+      assert.match(html, /data-hero-cta="booking" href="\/freudenstadt-lossburg#buchung">Termin vorab anfragen/);
+      assert.match(html, /data-hero-cta="pickup" href="\/abholservice\/lossburg">Abholung vor Eröffnung anfragen/);
+      const opening = html.slice(html.indexOf('id="eroeffnung"'), html.indexOf('id="full-service"'));
+      assert.match(opening, /href="\/freudenstadt-lossburg#buchung">Termin in Loßburg vorab anfragen/);
+      assert.match(opening, /href="\/abholservice\/lossburg">Abholung vor Eröffnung anfragen/);
+      assert.match(text(opening), /bereiten es in Horb auf/);
     } else {
       assert.doesNotMatch(html, /data-opening-badge|id="eroeffnung"/);
+      assert.match(html, /data-hero-cta="pickup" href="#ablauf">Hol- &amp; Bringservice entdecken/);
     }
     const business = JSON.parse(/<script type="application\/ld\+json">([^<]+)<\/script>/.exec(html)?.[1]);
     const locations = business["@graph"].filter((item) => item["@type"] === "AutomotiveBusiness");

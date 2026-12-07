@@ -7,7 +7,7 @@ export const iconPreloadObservations = [];
 export const rundumArrivalObservations = [];
 // The visible second line belongs to each booking link's accessible name.
 const packageModeName = /^Paket wählen\s+Preis sehen, Termin wünschen$/;
-const rundumModeName = /^Rundum-Service\s+Wünsche kombinieren$/;
+const rundumModeName = /^Rundum-Service\s+Beratung ohne Paketwahl$/;
 
 async function assertStableRundumArrival(page, label, reads) {
   await reads.complete(label, { timeoutMs: 5000 });
@@ -162,6 +162,8 @@ export async function verifyRundumUi(page, { label, screenshot }) {
   assert.match(await intro.textContent(), /Du kennst Leistungen und Festpreis, bevor du zusagst\./);
   const request = section.getByRole("navigation", { name: "Art der Anfrage" }).getByRole("link", { name: rundumModeName });
   assert.equal(await request.getAttribute("href"), "#rundum-anfrage");
+  assert.ok(await formPanel.getByText("Abholung gewünscht?", { exact: true }).isVisible(),
+    `${label}: pickup is explained before any package is selected`);
   const whatsapp = page.locator("[data-wa-float]");
   const target = new URL(await whatsapp.getAttribute("href")), configured = new URL(site.whatsapp);
   assert.equal(target.origin, configured.origin);
