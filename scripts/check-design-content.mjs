@@ -429,6 +429,7 @@ const GOOGLE_PROFILE_INQUIRY_BLOBS = Object.freeze({
 
 // Owner-approved PR #74: Loßburg workshop opening on 1 January 2027 and separate pickup copy.
 const APPROVED_LOSSBURG_JANUARY_FIRST_BLOBS = Object.freeze({
+  "src/components/dark/dark-chrome.tsx": "85d7ceaba734177ce374c5f9dee33d4b6cefc59b",
   "public/llms.txt": "bb6f15a5e8c0e93078909099226b256b1feb074c",
   "src/data/editorial-guides.json": "61a6544104f2b99da453e40ec71622c28e75de4a",
   "src/data/home-location.ts": "6d60b85f3272a2acc201971c9ac7e48763cbce81",
