@@ -171,7 +171,7 @@ test("the Loßburg route has its own canonical and truthful local metadata", () 
   assert.match(head.meta.find((tag) => tag.title)?.title, /Loßburg.*Freudenstadt/);
   const description = head.meta.find((tag) => tag.name === "description")?.content;
   assert.match(description, /Loßburg \(Kreis Freudenstadt\)/);
-  assert.match(description, /Neueröffnung Mitte Januar 2027/);
+  assert.match(description, /Neueröffnung 1\. Januar 2027/);
   assert.match(description, /vorab/);
   assert.match(description, /Hol- und Bringservice/);
   assert.equal(head.meta.some((tag) => ["geo.position", "ICBM"].includes(tag.name)), false);
@@ -286,7 +286,7 @@ test("both home variants render one conversion flow and an accessible location c
     assert.ok(switcher);
     assert.match(switcher, /href="\/"/);
     assert.match(switcher, /href="\/freudenstadt-lossburg"/);
-    assert.match(switcher, /Neueröffnung Mitte Januar 2027/);
+    assert.match(switcher, /Neueröffnung 1\. Januar 2027/);
     const current = /<a[^>]*aria-current="page"[^>]*>([\s\S]*?)<\/a>/.exec(switcher)?.[1];
     assert.match(text(current), location === "horb" ? /Horb am Neckar/ : /Loßburg \(Kreis Freudenstadt\)/);
     if (location === "lossburg") {
@@ -311,7 +311,7 @@ test("both home variants render one conversion flow and an accessible location c
     assert.equal(page.url, canonical);
     if (location === "lossburg") {
       assert.match(page.name, /Loßburg/);
-      assert.match(page.description, /Neueröffnung Mitte Januar 2027/);
+      assert.match(page.description, /Neueröffnung 1\. Januar 2027/);
     } else {
       assert.match(page.name, /Horb am Neckar/);
       assert.match(page.description, /Fahrzeugaufbereitung in Horb am Neckar/);
