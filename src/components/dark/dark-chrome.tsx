@@ -225,7 +225,7 @@ export function DarkHeader() {
             <Link to={homePath} hash="standorte" onClick={close}><span aria-hidden="true">05</span>Standorte</Link>
             <div className="menu__sub" role="group" aria-label="Standorte">
               <Link to="/" onClick={close}>Horb am Neckar</Link>
-              <Link to="/freudenstadt-lossburg" onClick={close}>Loßburg · Neueröffnung Mitte Januar</Link>
+              <Link to="/freudenstadt-lossburg" onClick={close}>Loßburg · Neueröffnung {lossburgLocation.opening}</Link>
             </div>
             <Link to="/abholservice" onClick={close}><span aria-hidden="true">06</span>Hol- und Bringservice</Link>
             <Link to={homePath} hash="buchung" hashScrollIntoView={BOOKING_JUMP} onClick={(e) => { close(); focusBookingHeading(e); }}>
@@ -297,8 +297,8 @@ export function DarkFooter() {
               loading="lazy"
             />
             <p className="muted small">
-              Innenraumreinigung, Lackkorrektur und Keramikversiegelung in {site.city} und ab Mitte
-              Januar 2027 in Loßburg. Auf Wunsch hole ich dein Auto ab und bringe es dir frisch
+              Innenraumreinigung, Lackkorrektur und Keramikversiegelung in {site.city} und ab {lossburgLocation.opening}
+              in Loßburg. Auf Wunsch hole ich dein Auto ab und bringe es dir frisch
               aufbereitet zurück.
             </p>
           </div>
