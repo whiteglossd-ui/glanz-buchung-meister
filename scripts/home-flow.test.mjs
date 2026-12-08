@@ -46,8 +46,16 @@ function loadSection(file, { hash = "", hydrated = false } = {}) {
       if (name === "react/jsx-runtime") return jsxRuntime;
       if (name === "@tanstack/react-router") return {
         useRouter: () => ({ history: { subscribe: () => () => {} } }),
-        Link: ({ to, children, ...props }) => React.createElement("a", { ...props, href: to }, children),
+        useRouterState: ({ select }) => select({ location: { pathname: "/", hash: "" } }),
+        Link: ({ to, children, hashScrollIntoView: _scroll, activeOptions: _active, ...props }) =>
+          React.createElement("a", { ...props, href: to }, children),
       };
+      if (name === "@/data/site") return siteData;
+      if (name === "@/data/media-src") return mediaData;
+      if (name === "@/data/home-location") return homeLocation;
+      if (name === "@/lib/seo-policy") return seoPolicy;
+      if (name === "@/components/consent-banner") return { CookieSettingsButton: () => null };
+      if (name === "@/lib/booking-anchor-focus") return { BOOKING_JUMP: {}, focusBookingHeading: () => {} };
       if (name === "@/data/atmosphere-media") return { conciergeAtmosphere: [] };
       if (name === "./reveal-lines") return {
         RevealLines: ({ lines }) => React.createElement(React.Fragment, null, lines.join(" ")),
@@ -73,6 +81,12 @@ function loadSection(file, { hash = "", hydrated = false } = {}) {
 
 const render = (component, props = {}) => renderToStaticMarkup(React.createElement(component, props));
 const text = (html) => html.replace(/<[^>]*>/g, "").replaceAll("&amp;", "&");
+
+test("footer separates the Loßburg opening date from the following words", () => {
+  const { DarkFooter } = loadSection("dark/dark-chrome");
+  const html = render(DarkFooter);
+  assert.ok(text(html).includes(`ab ${homeLocation.lossburgLocation.opening} in Loßburg.`));
+});
 
 test("the shared process has four distinct steps and retains its existing anchor", () => {
   const { HomeProcess } = loadSection("home-process");

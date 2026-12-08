@@ -297,7 +297,7 @@ export function DarkFooter() {
               loading="lazy"
             />
             <p className="muted small">
-              Innenraumreinigung, Lackkorrektur und Keramikversiegelung in {site.city} und ab {lossburgLocation.opening}
+              Innenraumreinigung, Lackkorrektur und Keramikversiegelung in {site.city} und ab {lossburgLocation.opening}{" "}
               in Loßburg. Auf Wunsch hole ich dein Auto ab und bringe es dir frisch
               aufbereitet zurück.
             </p>
