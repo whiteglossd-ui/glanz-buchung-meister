@@ -31,7 +31,7 @@ function contactErrors(
   }
   if (
     (phoneRequired || phone.trim()) &&
-    (phone.trim().length < 6 || phone.trim().length > 40 || !/^\+?[\d ()/.-]+$/.test(phone.trim()))
+    (phone.trim().length < 6 || phone.trim().length > 40 || !/^(?=.*\d)\+?[\d ()/.-]+$/.test(phone.trim()))
   ) {
     errors.phone = "Bitte gib deine Telefonnummer mit 6 bis 40 Zeichen an.";
   }
