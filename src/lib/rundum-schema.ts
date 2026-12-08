@@ -15,7 +15,7 @@ export const inquiryContact = {
     .trim()
     .max(40)
     .refine(
-      (v) => !v || /^\+?[\d ()/.-]{6,40}$/.test(v),
+      (v) => !v || /^(?=.*\d)\+?[\d ()/.-]{6,40}$/.test(v),
       "Bitte eine gültige Telefonnummer angeben.",
     )
     .default(""),

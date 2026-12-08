@@ -79,6 +79,10 @@ describe("createPublicBooking past-date validation", () => {
 });
 
 describe("createPublicBooking contact requirements", () => {
+  it("rejects phone numbers without digits", () => {
+    assert.equal(publicBookingSchema.safeParse({ ...bookingInput(), phone: "------" }).success, false);
+    assert.equal(publicBookingSchema.safeParse({ ...bookingInput(), phone: "+49 123456" }).success, true);
+  });
   it("rejects a missing or invalid e-mail address", () => {
     for (const email of ["", "kunde@", "   "])
       assert.equal(

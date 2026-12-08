@@ -19,7 +19,7 @@ const bookingFields = z.object({
     .trim()
     .min(6)
     .max(40)
-    .regex(/^\+?[\d ()/.-]+$/, "Ungültige Telefonnummer"),
+    .regex(/^(?=.*\d)\+?[\d ()/.-]+$/, "Ungültige Telefonnummer"),
   email: z
     .string()
     .trim()

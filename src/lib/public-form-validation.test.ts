@@ -58,6 +58,12 @@ describe("public form feedback before submitting", () => {
     assert.deepEqual(Object.keys(errors).sort(), ["name", "phone"]);
   });
 
+  it("rejects phone numbers without digits while leaving optional phone numbers empty", () => {
+    assert.ok(bookingFormErrors({ ...booking, phone: "------" }, today).phone);
+    assert.ok(photoInquiryErrors({ ...contact, phone: "------", text: "Prüfung" }).phone);
+    assert.deepEqual(photoInquiryErrors({ ...contact, phone: "", text: "Prüfung" }), {});
+  });
+
   it("requires e-mail and a complete billing address", () => {
     const errors = bookingFormErrors(
       { ...booking, email: "", street: " ", postalCode: "7216", town: "" },
