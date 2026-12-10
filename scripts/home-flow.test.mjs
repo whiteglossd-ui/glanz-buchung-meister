@@ -15,6 +15,7 @@ import * as bookingSelection from "../src/lib/booking-selection.ts";
 import * as cityCopy from "../src/lib/city-copy.ts";
 import * as homeCopy from "../src/data/home-copy.ts";
 import * as homeLocation from "../src/data/home-location.ts";
+import * as voucherPeriod from "../src/lib/christmas-voucher-period.ts";
 import * as scrollFilm from "../src/data/scroll-film.ts";
 import * as studioPublic from "../src/lib/studio-public.ts";
 import * as jsonLd from "../src/lib/json-ld.ts";
@@ -73,6 +74,36 @@ function loadSection(file, { hash = "", hydrated = false } = {}) {
 
 const render = (component, props = {}) => renderToStaticMarkup(React.createElement(component, props));
 const text = (html) => html.replace(/<[^>]*>/g, "").replaceAll("&amp;", "&");
+
+test("the voucher invitation ends at Berlin midnight and never creates an order", () => {
+  for (const [iso, expected] of [
+    ["2026-11-30T22:59:59Z", false], ["2026-11-30T23:00:00Z", true],
+    ["2026-12-24T22:59:59Z", true], ["2026-12-24T23:00:00Z", false],
+  ]) {
+    assert.equal(voucherPeriod.isChristmasVoucherActive(Date.parse(iso)), expected);
+  }
+  const { ChristmasVoucher } = evaluate("components/christmas-voucher.tsx", {
+    "@/data/site": siteData, "@/lib/christmas-voucher-period": voucherPeriod,
+    react: { ...React, useState: () => [true, () => {}] },
+  });
+  const html = render(ChristmasVoucher);
+  const url = new URL(html.match(/href="([^"]+)"/)[1].replaceAll("&amp;", "&"));
+  assert.equal(url.searchParams.get("phone"), new URL(siteData.site.whatsapp).searchParams.get("phone"));
+  assert.match(url.searchParams.get("text"), /Gutschein/);
+  assert.ok(html.includes(siteData.site.phoneHref));
+  assert.doesNotMatch(html, /<form/);
+});
+
+test("an inquiry load failure leaves the operator's two contact links available", () => {
+  const { InquiryLoadBoundary } = evaluate("components/inquiry-load-boundary.tsx", { "@/data/site": siteData });
+  const boundary = new InquiryLoadBoundary({ children: "Anfrageformular" });
+  assert.equal(boundary.render(), "Anfrageformular");
+  boundary.state = InquiryLoadBoundary.getDerivedStateFromError(new Error("offline"));
+  const html = renderToStaticMarkup(boundary.render());
+  assert.match(html, /role="alert"/);
+  assert.ok(html.includes(siteData.site.phoneHref));
+  assert.ok(html.includes(siteData.site.whatsapp.replaceAll("&", "&amp;")));
+});
 
 test("the shared process has four distinct steps and retains its existing anchor", () => {
   const { HomeProcess } = loadSection("home-process");
@@ -201,6 +232,7 @@ function loadDarkHome({ hash = "", hydrated = false } = {}) {
     "@/lib/anchor-scroll": { keepScrollOnNextNavigation: () => {} },
     "@/data/home-location": homeLocation,
     "@/lib/dark-motion": { darkFrameSrc: (s, i) => `/media/dark/seq/${s}/${i + 1}.webp`, initDarkHome: () => () => {}, tweenNumber: () => {} },
+    "@/components/christmas-voucher": evaluate("components/christmas-voucher.tsx", { "@/data/site": siteData, "@/lib/christmas-voucher-period": voucherPeriod }),
     "@/components/lazy-configurator": {
       LazyConfigurator: ({ initialPackage, initialCity, eager }) => React.createElement("form", {
         "data-test-form": "package",

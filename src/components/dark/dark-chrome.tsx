@@ -5,7 +5,7 @@ import { logoAvifSrcSet } from "@/data/media-src";
 import { CookieSettingsButton } from "@/components/consent-banner";
 import { BOOKING_JUMP, focusBookingHeading } from "@/lib/booking-anchor-focus";
 import { isConsolidatedService } from "@/lib/seo-policy";
-import { lossburgLocation } from "@/data/home-location";
+import { lossburgAddressLabel, lossburgLocation } from "@/data/home-location";
 
 /** Startseite des aktuellen Standorts (Horb oder Loßburg). */
 function useHomePath() {
@@ -317,7 +317,7 @@ export function DarkFooter() {
               <br />
               Neueröffnung {lossburgLocation.opening}
               <br />
-              Adresse folgt in Kürze
+              {lossburgAddressLabel}
             </p>
             <p>
               <span className="label">Öffnungszeiten (beide Standorte)</span>

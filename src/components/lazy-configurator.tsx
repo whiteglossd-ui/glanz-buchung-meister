@@ -2,6 +2,7 @@ import { useRouterState } from "@tanstack/react-router";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import type { PackageId } from "@/data/site";
 import { site } from "@/data/site";
+import { InquiryLoadBoundary } from "./inquiry-load-boundary";
 
 const Configurator = lazy(() =>
   import("@/components/configurator").then((m) => ({ default: m.Configurator })),
@@ -59,6 +60,10 @@ export function LazyConfigurator({
     if (ready) return;
     const el = startRef.current;
     if (!el) return;
+    if (typeof IntersectionObserver === "undefined") {
+      setReady(true);
+      return;
+    }
     const io = new IntersectionObserver(
       (entries) => {
         if (entries.some((e) => e.isIntersecting)) {
@@ -82,14 +87,17 @@ export function LazyConfigurator({
           Für deine Terminanfrage erreichst du uns telefonisch unter{" "}
           <a href={site.phoneHref} className="underline underline-offset-4">
             {site.phoneDisplay}
-          </a>.
+          </a>
+          .
         </p>
       </noscript>
       <div className="lazy-configurator-js">
         {ready ? (
-          <Suspense fallback={<Skeleton />}>
-            <Configurator initialPackage={initialPackage} initialCity={initialCity} />
-          </Suspense>
+          <InquiryLoadBoundary>
+            <Suspense fallback={<Skeleton />}>
+              <Configurator initialPackage={initialPackage} initialCity={initialCity} />
+            </Suspense>
+          </InquiryLoadBoundary>
         ) : (
           <Skeleton />
         )}

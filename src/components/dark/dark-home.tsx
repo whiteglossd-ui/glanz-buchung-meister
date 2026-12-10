@@ -16,10 +16,11 @@ import { atmosphereSubjects } from "@/data/partner-photos";
 import { homeCopy } from "@/data/home-copy";
 import { scrollFilm } from "@/data/scroll-film";
 import { LazyConfigurator } from "@/components/lazy-configurator";
+import { ChristmasVoucher } from "@/components/christmas-voucher";
 import { LazyRundumInquiry } from "@/components/lazy-rundum-inquiry";
 import { BOOKING_JUMP, focusBookingHeading } from "@/lib/booking-anchor-focus";
 import { keepScrollOnNextNavigation } from "@/lib/anchor-scroll";
-import { lossburgLocation } from "@/data/home-location";
+import { lossburgAddressLabel, lossburgLocation } from "@/data/home-location";
 import { pickupCardDistance, pickupCardLabel, pickupCardPrice } from "@/lib/city-copy";
 import { isConsolidatedService } from "@/lib/seo-policy";
 import { LazyGoogleReviews } from "@/components/lazy-google-reviews";
@@ -210,6 +211,7 @@ function Packages({ homePath }: { homePath: "/" | "/freudenstadt-lossburg" }) {
             Alle Preise und Zusatzleistungen <span aria-hidden="true">→</span>
           </Link>
         </div>
+        <ChristmasVoucher />
       </div>
     </section>
   );
@@ -817,7 +819,7 @@ export function DarkHome({
                 <h2 className="h2 h2--md chrome"><Lines text={"Werkstatt in\nLoßburg (Kreis Freudenstadt)"} /></h2>
                 <p className="loc__status">Neueröffnung {lossburgLocation.opening}</p>
                 <p className="muted">
-                  Adresse folgt in Kürze · Kreis Freudenstadt
+                  {lossburgAddressLabel} · Kreis Freudenstadt
                   <br />
                   {site.hoursLabel}
                 </p>
