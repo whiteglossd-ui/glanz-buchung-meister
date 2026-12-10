@@ -55,7 +55,7 @@ function isPublicShell() {
 
 function useHeaderAndProgress(pathname: string) {
   useEffect(() => {
-    if (!isPublicShell()) return;
+    if (!isPublicShell() || document.querySelector(".wgt-root")) return;
     const root = document.documentElement;
     const progress = document.createElement("div");
     progress.className = "wg-progress";
@@ -67,7 +67,7 @@ function useHeaderAndProgress(pathname: string) {
     const read = () => {
       frame = 0;
       const y = window.scrollY;
-      const max = root.scrollHeight - window.innerHeight;
+      const max = y > 0 ? root.scrollHeight - window.innerHeight : 0;
       progress.style.setProperty("--wg-sp", max > 0 ? (y / max).toFixed(4) : "0");
 
       const header = document.querySelector<HTMLElement>('[data-shell="public"] .site-header');
@@ -85,7 +85,7 @@ function useHeaderAndProgress(pathname: string) {
     const onScroll = () => {
       if (!frame) frame = window.requestAnimationFrame(read);
     };
-    read();
+    onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
     return () => {
@@ -103,6 +103,7 @@ function useHeaderAndProgress(pathname: string) {
 function useReveals(pathname: string) {
   useEffect(() => {
     if (typeof IntersectionObserver === "undefined" || reducedMotion() || !isPublicShell()) return;
+    if (document.querySelector(".wgt-root")) return;
     const root = document.documentElement;
     root.dataset.wgMotion = "on";
 
@@ -129,22 +130,25 @@ function useReveals(pathname: string) {
       { rootMargin: "0px 0px -8% 0px", threshold: 0.08 },
     );
 
-    const mark = (el: HTMLElement, attr: string) => {
-      if (el.hasAttribute(attr) || el.closest(EXCLUDED) || !isBelowFold(el)) return;
-      el.setAttribute(attr, "wait");
-      observer.observe(el);
-    };
-
     const scan = () => {
-      document.querySelectorAll<HTMLElement>(HEADING_SELECTOR).forEach((el) => mark(el, "data-wg-rise"));
-      document.querySelectorAll<HTMLElement>(FOLLOW_SELECTOR).forEach((el) => mark(el, "data-wg-fade"));
+      const pending: Array<[HTMLElement, string]> = [];
+      const collect = (el: HTMLElement, attr: string) => {
+        if (el.hasAttribute(attr) || el.closest(EXCLUDED) || !isBelowFold(el)) return;
+        pending.push([el, attr]);
+      };
+      document.querySelectorAll<HTMLElement>(HEADING_SELECTOR).forEach((el) => collect(el, "data-wg-rise"));
+      document.querySelectorAll<HTMLElement>(FOLLOW_SELECTOR).forEach((el) => collect(el, "data-wg-fade"));
       document.querySelectorAll<HTMLImageElement>(IMAGE_SELECTOR).forEach((img) => {
         // Kleine Bilder (Logos, Icons) und Bilder mit eigener Maske
         // (Vorher/Nachher-Regler) bleiben unverändert.
         if (img.getBoundingClientRect().width < 200) return;
         if (getComputedStyle(img).clipPath !== "none") return;
-        mark(img, "data-wg-curtain");
+        collect(img, "data-wg-curtain");
       });
+      for (const [el, attr] of pending) {
+        el.setAttribute(attr, "wait");
+        observer.observe(el);
+      }
     };
 
     // Nach dem Seitenwechsel einen Frame warten, bis die neue Seite steht.

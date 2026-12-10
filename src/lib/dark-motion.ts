@@ -163,11 +163,18 @@ export function initDarkHome(root: HTMLElement): () => void {
     else rafOn = false;
   };
 
-  const reel = () => {
-    if (!reelEl) return;
+  const readReel = () => {
+    if (!reelEl) return null;
+    if (reduceMq.matches || short.matches) return { staticMode: true as const };
+    const r = reelEl.getBoundingClientRect();
+    return { staticMode: false as const, top: r.top, height: r.height, bottom: r.bottom };
+  };
+
+  const applyReel = (state: ReturnType<typeof readReel>, vh: number) => {
+    if (!reelEl || !state) return;
     // Reduzierte Bewegung (auch nachträglich eingeschaltet) und flache Fenster:
     // statische Einleitung, ihre Links müssen bedienbar sein.
-    if (reduceMq.matches || short.matches) {
+    if (state.staticMode) {
       if (started) resetVideo();
       reelEl.classList.remove("is-live");
       want = 0;
@@ -183,13 +190,12 @@ export function initDarkHome(root: HTMLElement): () => void {
       }
       return;
     }
-    const r = reelEl.getBoundingClientRect();
-    const total = r.height - innerHeight;
-    const p = Math.min(1, Math.max(0, -r.top / (total || 1)));
+    const total = state.height - vh;
+    const p = Math.min(1, Math.max(0, -state.top / (total || 1)));
     want = p;
     if (p === 0) {
       reelEl.classList.remove("is-live");
-    } else if (r.bottom > 0) {
+    } else if (state.bottom > 0) {
       startVideo();
       if (firstFrame) reelEl.classList.add("is-live");
     }
@@ -212,16 +218,9 @@ export function initDarkHome(root: HTMLElement): () => void {
     const local = idx === 0 ? p / 0.24 : idx === 1 ? (p - 0.24) / 0.36 : (p - 0.6) / 0.4;
     chs[idx]?.style.setProperty("--d", String(Math.round(idx === 0 ? -local * 50 : (0.5 - local) * 40)));
   };
-  if (reelEl) {
-    mobile.addEventListener("change", () => {
-      if (started) startVideo();
-    }, { signal: ac.signal });
-    reduceMq.addEventListener("change", reel, { signal: ac.signal });
-    short.addEventListener("change", reel, { signal: ac.signal });
-  }
 
   /* ---------- Scroll-Choreografie ---------- */
-  let frameJob: (() => void) | null = null;
+  let readJob: ((vh: number, vw: number) => void) | null = null;
   // Bildaufdecker immer beobachten: wird reduzierte Bewegung später abgeschaltet,
   // greift die verdeckende clip-path-Regel wieder und braucht ihr .is-in.
   const cio = new IntersectionObserver(
@@ -232,8 +231,8 @@ export function initDarkHome(root: HTMLElement): () => void {
   );
   observers.push(cio);
   $$(".clip").forEach((el) => cio.observe(el));
-  if (!reduce) {
 
+  if (!reduce) {
     const prog = document.createElement("div");
     prog.className = "progress";
     prog.setAttribute("aria-hidden", "true");
@@ -241,43 +240,31 @@ export function initDarkHome(root: HTMLElement): () => void {
 
     const auto = $$<HTMLElement>(".loc__img img, .process__img img");
     auto.forEach((i) => i.setAttribute("data-par", "-0.06"));
-    const allPar = $$<HTMLElement>("[data-par]");
-    allPar.forEach((i) => { i.style.transition = "none"; i.style.willChange = "transform"; });
+    const allPar = $$<HTMLElement>("[data-par]").map((el) => ({
+      el,
+      parent: el.parentElement,
+      sp: Number(el.getAttribute("data-par")),
+    }));
+    allPar.forEach(({ el }) => { el.style.transition = "none"; el.style.willChange = "transform"; });
     const pins = $$(".pin");
 
     const hg = $(".hg");
     const hgT = hg ? $(".hg__track", hg) : null;
-    const wide = () => innerWidth > 820;
+    const wide = (vw = innerWidth) => vw > 820;
     let hgMax = 0;
-    const hgSize = () => {
+    let hgSized = false;
+    let hgDirty = Boolean(hg && hgT);
+    const markHgDirty = () => {
       if (!hg || !hgT) return;
-      if (!wide()) { hg.style.removeProperty("--hgh"); return; }
-      hgMax = Math.max(0, hgT.scrollWidth - innerWidth);
-      hg.style.setProperty("--hgh", `${hgMax + innerHeight}px`);
+      hgDirty = true;
+      req();
     };
     if (hg) {
-      hgSize();
-      addEventListener("resize", hgSize, on);
-      addEventListener("load", hgSize, on);
-      $$<HTMLImageElement>("img", hg).forEach((img) => img.addEventListener("load", hgSize, on));
+      addEventListener("resize", markHgDirty, on);
+      addEventListener("load", markHgDirty, on);
+      $$<HTMLImageElement>("img", hg).forEach((img) => img.addEventListener("load", markHgDirty, on));
     }
     const galleryFrames = hg ? $$(".hg__f", hg) : [];
-    const hgFrame = () => {
-      if (!hg || !wide() || reduceMq.matches) return;
-      const r = hg.getBoundingClientRect();
-      if (r.bottom < 0 || r.top > innerHeight) return;
-      const t = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - innerHeight)));
-      hg.style.setProperty("--hx", (t * hgMax).toFixed(1));
-      hg.style.setProperty("--hp", t.toFixed(4));
-      // Read all slide bounds before writing transforms, rather than
-      // forcing another style/layout pass between each of the ten slides.
-      const bounds = galleryFrames.map((f) => f.getBoundingClientRect());
-      galleryFrames.forEach((f, i) => {
-        const b = bounds[i];
-        const c = (b.left + b.width / 2 - innerWidth / 2) / innerWidth;
-        f.style.setProperty("--ix", (-c * 60 - b.width * 0.07).toFixed(1));
-      });
-    };
 
     // Bildvorschau an Leistungslinks (nur Maus, breite Fenster)
     const PEEK: [string, string][] = [
@@ -308,29 +295,73 @@ export function initDarkHome(root: HTMLElement): () => void {
       });
     }
 
-    frameJob = () => {
-      const vh = innerHeight;
+    // Strict read-then-write pass so no loop triggers forced synchronous layout.
+    readJob = (vh: number, vw: number) => {
       const y = scrollY;
-      const H = document.documentElement.scrollHeight - vh;
-      prog.style.setProperty("--sp", H > 0 ? (y / H).toFixed(4) : "0");
-      allPar.forEach((el) => {
-        const parent = el.parentElement;
-        if (!parent) return;
-        const r = parent.getBoundingClientRect();
-        if (r.bottom < -100 || r.top > vh + 100) return;
-        const sp = Number(el.getAttribute("data-par"));
-        const off = (r.top + r.height / 2 - vh / 2) * sp;
-        el.style.transform = `translate3d(0,${off.toFixed(1)}px,0) scale(${sp > 0.1 ? 1.18 : 1.1})`;
-      });
-      hgFrame();
-      pins.forEach((p) => {
+      const H = y > 0 ? document.documentElement.scrollHeight - vh : 0;
+      const reelState = readReel();
+      let nextHgH: string | null = null;
+      let clearHgH = false;
+      if (hgDirty && hg && hgT) {
+        hgDirty = false;
+        if (wide(vw)) {
+          hgMax = Math.max(0, hgT.scrollWidth - vw);
+          nextHgH = `${hgMax + vh}px`;
+        } else if (hgSized) {
+          clearHgH = true;
+        }
+      }
+      const parReads: Array<{ el: HTMLElement; sp: number; top: number; height: number }> = [];
+      for (const item of allPar) {
+        if (!item.parent) continue;
+        const r = item.parent.getBoundingClientRect();
+        if (r.bottom < -100 || r.top > vh + 100) continue;
+        parReads.push({ el: item.el, sp: item.sp, top: r.top, height: r.height });
+      }
+      let hgTval: number | null = null;
+      let galleryBounds: DOMRect[] | null = null;
+      if (hg && wide(vw) && !reduceMq.matches) {
+        const r = hg.getBoundingClientRect();
+        if (r.bottom >= 0 && r.top <= vh) {
+          hgTval = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - vh)));
+          galleryBounds = galleryFrames.map((f) => f.getBoundingClientRect());
+        }
+      }
+      const pinReads = pins.map((p) => {
         const r = p.getBoundingClientRect();
-        const t = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - vh)));
+        return { p, top: r.top, height: r.height };
+      });
+
+      // Pure write phase — zero layout reads below this line.
+      if (hg && nextHgH !== null) {
+        if (hg.style.getPropertyValue("--hgh") !== nextHgH) hg.style.setProperty("--hgh", nextHgH);
+        hgSized = true;
+      } else if (hg && clearHgH) {
+        hg.style.removeProperty("--hgh");
+        hgSized = false;
+      }
+      applyReel(reelState, vh);
+      prog.style.setProperty("--sp", H > 0 ? (y / H).toFixed(4) : "0");
+      for (const { el, sp, top, height } of parReads) {
+        const off = (top + height / 2 - vh / 2) * sp;
+        el.style.transform = `translate3d(0,${off.toFixed(1)}px,0) scale(${sp > 0.1 ? 1.18 : 1.1})`;
+      }
+      if (hg && hgTval !== null && galleryBounds) {
+        hg.style.setProperty("--hx", (hgTval * hgMax).toFixed(1));
+        hg.style.setProperty("--hp", hgTval.toFixed(4));
+        galleryFrames.forEach((f, i) => {
+          const b = galleryBounds[i];
+          const c = (b.left + b.width / 2 - vw / 2) / vw;
+          f.style.setProperty("--ix", (-c * 60 - b.width * 0.07).toFixed(1));
+        });
+      }
+      for (const { p, top, height } of pinReads) {
+        const t = Math.min(1, Math.max(0, -top / Math.max(1, height - vh)));
         const e = Math.min(1, Math.max(0, (t + 0.15) / 0.75));
         const k = 1 - e * e * (3 - 2 * e);
         p.style.setProperty("--pc", k.toFixed(4));
         p.style.setProperty("--rx", (t * 38).toFixed(2));
-      });
+      }
     };
   }
 
@@ -370,15 +401,27 @@ export function initDarkHome(root: HTMLElement): () => void {
   let ticking = false;
   const onFrame = () => {
     ticking = false;
-    reel();
-    frameJob?.();
+    const vh = innerHeight;
+    if (readJob) {
+      readJob(vh, innerWidth);
+    } else {
+      applyReel(readReel(), vh);
+    }
   };
-  const req = () => {
+  function req() {
     if (!ticking) { ticking = true; raf(onFrame); }
-  };
+  }
+  if (reelEl) {
+    mobile.addEventListener("change", () => {
+      if (started) startVideo();
+    }, { signal: ac.signal });
+    reduceMq.addEventListener("change", req, { signal: ac.signal });
+    short.addEventListener("change", req, { signal: ac.signal });
+  }
   addEventListener("scroll", req, on);
   addEventListener("resize", req, on);
-  onFrame();
+  // Defer initial layout measurements out of synchronous mount to avoid forced reflows.
+  req();
 
   return () => {
     ac.abort();

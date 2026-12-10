@@ -284,6 +284,9 @@ export default defineConfig(({ command, isPreview }) => {
               "/media/**": {
                 headers: { "cache-control": STATIC_MEDIA_CACHE_CONTROL },
               },
+              "/fonts/de-v1/**": {
+                headers: { "cache-control": IMMUTABLE_ASSET_CACHE_CONTROL },
+              },
               "/fonts/**": {
                 headers: { "cache-control": STATIC_MEDIA_CACHE_CONTROL },
               },
