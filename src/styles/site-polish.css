@@ -185,6 +185,11 @@ html:has(.wgt .book__modes:focus-within) { overflow-anchor: none; }
 }
 .wgt .lossburg-banner .label { margin-bottom: 6px; }
 .wgt .lossburg-banner p:last-child { margin-bottom: 0; max-width: 62ch; }
+.wgt .lossburg-banner .tlink {
+  flex-shrink: 1;
+  max-width: 100%;
+  line-height: 1.4;
+}
 
 .wgt .class-prices {
   margin: 20px 0 0;
