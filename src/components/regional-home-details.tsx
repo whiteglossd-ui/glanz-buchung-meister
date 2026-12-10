@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { cities, cityPickupPriceText, pickupKeramikNote, site } from "@/data/site";
-import { lossburgLocation } from "@/data/home-location";
+import { lossburgFaqs, lossburgLocation, lossburgServiceCities } from "@/data/home-location";
 import { BOOKING_JUMP, focusBookingHeading } from "@/lib/booking-anchor-focus";
 
 function regionalCity(slug: "freudenstadt" | "lossburg") {
@@ -84,6 +84,30 @@ export function RegionalHomeDetails() {
           dieselben wie in Horb: {site.hoursLabel}, {site.phoneDisplay}. Die genaue Adresse in
           Loßburg veröffentlichen wir in Kürze.
         </p>
+
+        <div className="lossburg-local" data-reveal>
+          <div className="lossburg-local__area">
+            <h3 className="h3">Einzugsgebiet im Kreis Freudenstadt</h3>
+            <p className="muted">
+              Mit der neuen Werkstatt in Loßburg verkürzt sich dein Weg aus dem gesamten
+              Nordschwarzwald deutlich – unter anderem aus{" "}
+              {lossburgServiceCities.join(", ")}. Bis zur Eröffnung am{" "}
+              {lossburgLocation.opening} überbrücken wir die Strecke zuverlässig mit unserem
+              Hol- und Bringservice nach Horb am Neckar.
+            </p>
+          </div>
+          <div className="lossburg-local__faq" id="lossburg-fragen">
+            <h3 className="h3">Häufige Fragen zum Standort Loßburg</h3>
+            <div className="faq-list">
+              {lossburgFaqs.map((item) => (
+                <details key={item.question} className="home-disclosure">
+                  <summary>{item.question}</summary>
+                  <p className="muted small">{item.answer}</p>
+                </details>
+              ))}
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   );
