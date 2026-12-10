@@ -138,8 +138,8 @@ function assertSecurityHeaders(response) {
 }
 
 function decodeXmlText(value) {
-  const entities = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" };
-  return value.replace(/&(amp|lt|gt|quot|apos|#x[0-9a-f]+|#\d+);/gi, (_, entity) => {
+  const entities = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: "\u00a0" };
+  return value.replace(/&(amp|lt|gt|quot|apos|nbsp|#x[0-9a-f]+|#\d+);/gi, (_, entity) => {
     if (entity.startsWith("#")) {
       const hex = entity[1].toLowerCase() === "x";
       return String.fromCodePoint(parseInt(entity.slice(hex ? 2 : 1), hex ? 16 : 10));
@@ -179,11 +179,20 @@ for (const check of pageChecks) {
       }
     }
     if (check.path === "/preise") {
-      if (
-        !/bis 10 km kostenlos/i.test(body) ||
-        !/bis 20 km 50/.test(body) ||
-        !/bis 50 km 70/.test(body)
-      ) {
+      const pickupTable =
+        body.match(
+          /<div\b[^>]*class=["'][^"']*\bpickup-table\b[^"']*["'][^>]*>([\s\S]*?)<\/div>/i,
+        )?.[1] ?? "";
+      const pickupText = decodeXmlText(pickupTable.replace(/<[^>]*>/g, " ")).replace(/\s+/g, " ");
+      const currentPickupTiers =
+        /bis 10 km um Horb\s+kostenlos/i.test(pickupText) &&
+        /11–20 km\s+50\s*€/i.test(pickupText) &&
+        /21–50 km\s+70\s*€/i.test(pickupText);
+      const previousPickupTiers =
+        /bis 10 km kostenlos/i.test(body) &&
+        /bis 20 km 50/.test(body) &&
+        /bis 50 km 70/.test(body);
+      if (!currentPickupTiers && !previousPickupTiers) {
         fail(label, "Abholstaffel (10 km kostenlos / 20 km 50 / 50 km 70) fehlt");
       }
       if (!/149/.test(body) || !/349/.test(body) || !/899/.test(body)) {
