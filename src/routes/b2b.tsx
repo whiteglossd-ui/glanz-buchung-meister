@@ -1,4 +1,6 @@
 import { EditorialLayout } from "@/components/editorial-layout";
+import { serializeJsonLd } from "@/lib/json-ld";
+import { b2bPageJsonLd } from "@/lib/page-schema";
 import { createFileRoute } from "@tanstack/react-router";
 import { PageHero } from "@/components/page-hero";
 import { ctaGhost, ctaPrimary } from "@/components/ui";
@@ -43,6 +45,10 @@ const segments = [
 function B2bPage() {
   return (
     <main id="main-content" tabIndex={-1}>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(b2bPageJsonLd()) }}
+      />
       <PageHero
         shot="atelier"
         alt="Werkstatt mit LED-Licht"

@@ -8,13 +8,18 @@ import {
 } from "./cache-policy.ts";
 
 describe("responseCacheControl", () => {
-  it("keeps content-hashed build assets immutable", () => {
-    for (const pathname of ["/assets/index-C4qpzQj3.js", "/assets/styles-B_9ph-23.css"]) {
+  it("keeps content-hashed build assets and versioned font bundles immutable", () => {
+    for (const pathname of [
+      "/assets/index-C4qpzQj3.js",
+      "/assets/styles-B_9ph-23.css",
+      "/fonts/de-v1/bsc-300.woff2",
+      "/fonts/de-v1/barlow-400.woff2",
+    ]) {
       assert.equal(responseCacheControl({ pathname }), IMMUTABLE_ASSET_CACHE_CONTROL);
     }
   });
 
-  it("caches static media and fonts with a week-long TTL", () => {
+  it("caches static media and unversioned fonts with a week-long TTL", () => {
     for (const pathname of [
       "/media/lack-1200.avif",
       "/media/hero-loop.webm",

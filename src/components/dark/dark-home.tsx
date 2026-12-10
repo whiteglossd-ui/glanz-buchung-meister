@@ -248,22 +248,30 @@ function VideoCard({ v }: { v: (typeof videos)[number] }) {
 
 // Nur die freigegebene, kennzeichenfreie Auswahl der Dark-Edition-Vorschau.
 const gallery = [
-  ["t", 999, "Schwarzes Kundenfahrzeug schräg von vorn in der Werkstatt"],
-  ["w", 960, "Scheinwerfer, Kotflügel und Vorderrad eines schwarzen Fahrzeugs"],
-  ["t", 1148, "Heller Fahrersitz, Lenkrad und Fußraum bei geöffneter Tür"],
-  ["w", 1148, "Lichtreflexe auf dem schwarzen Lack entlang der Beifahrerseite"],
-  ["t", 1148, "Hinterrad und dunkel glänzender Radlauf"],
-  ["w", 960, "Schwarze Mittelkonsole und Ledersitze mit roten Nähten"],
-  ["t", 1148, "Heller gesteppter Ledersitz und Türverkleidung"],
-  ["w", 1082, "Seitliche Heckansicht eines dunklen Fahrzeugs vor einer Baumkulisse"],
-  ["t", 1148, "Front eines schwarzen BMW mit Spiegelungen auf der Motorhaube"],
-  ["t", 1148, "Helle Mittelkonsole unter vier runden Lüftungsdüsen"],
-].map(([shape, width, alt], i) => {
+  ["t", 999, 1067, "Schwarzes Kundenfahrzeug schräg von vorn in der Werkstatt"],
+  ["w", 960, 500, "Scheinwerfer, Kotflügel und Vorderrad eines schwarzen Fahrzeugs"],
+  ["t", 1148, 1067, "Heller Fahrersitz, Lenkrad und Fußraum bei geöffneter Tür"],
+  ["w", 1148, 500, "Lichtreflexe auf dem schwarzen Lack entlang der Beifahrerseite"],
+  ["t", 1148, 1066, "Hinterrad und dunkel glänzender Radlauf"],
+  ["w", 960, 500, "Schwarze Mittelkonsole und Ledersitze mit roten Nähten"],
+  ["t", 1148, 1067, "Heller gesteppter Ledersitz und Türverkleidung"],
+  ["w", 1082, 500, "Seitliche Heckansicht eines dunklen Fahrzeugs vor einer Baumkulisse"],
+  ["t", 1148, 1066, "Front eines schwarzen BMW mit Spiegelungen auf der Motorhaube"],
+  ["t", 1148, 1066, "Helle Mittelkonsole unter vier runden Lüftungsdüsen"],
+].map(([shape, fullWidth, height, alt], i) => {
   const base = `/media/dark/customer-selection/own-${String(i + 1).padStart(2, "0")}`;
   const sizes = shape === "w"
     ? "(max-width: 820px) 86vw, (max-height: 969px) 108vh, 1024px"
     : "(max-width: 820px) 68vw, (max-height: 969px) 51vh, 480px";
-  return { src: `${base}-800.webp`, srcSet: `${base}-480.webp 480w, ${base}-800.webp 800w, ${base}-full.webp ${width}w`, sizes, shape, alt: String(alt) };
+  return {
+    src: `${base}-800.webp`,
+    srcSet: `${base}-480.webp 480w, ${base}-800.webp 800w, ${base}-full.webp ${fullWidth}w`,
+    sizes,
+    shape,
+    width: 800,
+    height: Number(height),
+    alt: String(alt),
+  };
 });
 
 const steps = [
@@ -642,9 +650,9 @@ export function DarkHome({
         <section className="hg" aria-label="Ausgewählte Kundenfahrzeuge">
           <div className="hg__stick">
             <div className="hg__track">
-              {gallery.map(({ src, srcSet, sizes, shape, alt }, i) => (
+              {gallery.map(({ src, srcSet, sizes, shape, width, height, alt }, i) => (
                 <figure key={src} className={`hg__f hg__f--${shape}`}>
-                  <img src={src} srcSet={srcSet} sizes={sizes} alt={alt} loading="lazy" decoding="async" />
+                  <img src={src} srcSet={srcSet} sizes={sizes} width={width} height={height} alt={alt} loading="lazy" decoding="async" />
                   <span className="hg__n" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
                 </figure>
               ))}

@@ -195,7 +195,7 @@ export function localBusinessJsonLd(location: "horb" | "lossburg" = "horb") {
           latitude: site.lat,
           longitude: site.lng,
         },
-        hasMap: site.mapsGoogle,
+        hasMap: googleProfile.url,
         // Der Betrieb wird vom Inhaber persönlich geführt; die Angabe deckt
         // sich zeichengenau mit dem Impressum.
         founder: { "@type": "Person", name: site.owner },

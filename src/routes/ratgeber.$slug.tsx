@@ -57,7 +57,7 @@ export const Route = createFileRoute("/ratgeber/$slug")({
   head: ({ loaderData }) =>
     pageHead({
       title: loaderData?.seoTitle ?? articleNavigation[loaderData?.slug ?? ""]?.title ?? `${loaderData?.title ?? "Ratgeber"} | ${site.name}`,
-      description: (loaderData?.seoTitle ? loaderData.seoExcerpt : loaderData?.excerpt) ?? "",
+      description: loaderData?.seoExcerpt ?? loaderData?.excerpt ?? "",
       path: `/ratgeber/${loaderData?.slug ?? ""}`,
       image: loaderData?.image,
     }),

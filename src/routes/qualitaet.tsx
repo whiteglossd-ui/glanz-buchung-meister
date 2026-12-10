@@ -1,4 +1,6 @@
 import { BOOKING_JUMP } from "@/lib/booking-anchor-focus";
+import { serializeJsonLd } from "@/lib/json-ld";
+import { qualityPageJsonLd } from "@/lib/page-schema";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Shot } from "@/components/media";
 import { PageHero } from "@/components/page-hero";
@@ -29,6 +31,10 @@ export const Route = createFileRoute("/qualitaet")({
 function QualityPage() {
   return (
     <main id="main-content" tabIndex={-1}>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(qualityPageJsonLd()) }}
+      />
       <PageHero
         shot="finish"
         alt="Lack unter Prüflicht"

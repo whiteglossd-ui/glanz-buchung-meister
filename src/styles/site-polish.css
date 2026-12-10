@@ -271,3 +271,19 @@ html:has(.wgt .book__modes:focus-within) { overflow-anchor: none; }
   margin: 12px 0 0;
   line-height: 1.6;
 }
+
+/* ---------- 5. Lesbarkeit im Hero & Touch-Flächen (10.12.2026) ---------- */
+.wgt .hero__trust span,
+.wgt .hero__loc-l,
+.wgt .hero__loc a small {
+  color: rgba(243, 240, 232, .84);
+}
+.wgt .hero__loc a:hover small {
+  color: var(--on-light);
+}
+.wgt .pack .tlink,
+.wgt .lossburg-banner .tlink {
+  min-height: 44px;
+  padding-top: 8px;
+}
+

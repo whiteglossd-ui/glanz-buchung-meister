@@ -77,6 +77,10 @@ const editorialDimensions: Record<string, [number, number]> = {
   "own-11": [1064, 931],
 };
 
+const staticMediaDimensions: Record<string, [number, number]> = {
+  "/media/hero-gloss.webp": [1600, 900],
+};
+
 export function PagePhoto({
   shot,
   src,
@@ -95,7 +99,7 @@ export function PagePhoto({
     alt,
     sizes,
     loading: priority ? ("eager" as const) : ("lazy" as const),
-    fetchPriority: priority ? ("high" as const) : ("low" as const),
+    ...(priority ? { fetchPriority: "high" as const } : {}),
     decoding: "async" as const,
     className: "block size-full object-cover",
   };
@@ -136,7 +140,14 @@ export function PagePhoto({
       />
     );
   }
-  return <img src={source} {...imageProps} />;
+  const staticSize = staticMediaDimensions[source];
+  return (
+    <img
+      src={source}
+      {...(staticSize ? { width: staticSize[0], height: staticSize[1] } : {})}
+      {...imageProps}
+    />
+  );
 }
 
 /**

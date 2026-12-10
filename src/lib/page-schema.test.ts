@@ -2,12 +2,15 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { site } from "../data/site.ts";
 import {
+  b2bPageJsonLd,
   businessId,
+  conditionCheckPageJsonLd,
   contactPageJsonLd,
   packageCatalogId,
   packagesOfferCatalog,
   pickupServiceJsonLd,
   pricePageJsonLd,
+  qualityPageJsonLd,
 } from "./page-schema.ts";
 
 type JsonLdNode = {
@@ -27,6 +30,7 @@ type JsonLdNode = {
   provider?: { "@id": string };
   isPartOf?: { "@id": string };
   about?: { "@id": string };
+  mainEntity?: { "@id": string };
   areaServed?: Array<{ "@type": string }>;
 };
 
@@ -83,4 +87,26 @@ test("Die Kontaktseite hängt sich als ContactPage an das Betriebsprofil", () =>
   assert.equal(page.isPartOf?.["@id"], `${site.origin}/#website`);
   assert.equal(page.about?.["@id"], businessId);
   assert.equal(breadcrumb["@id"], `${site.origin}/kontakt#breadcrumb`);
+});
+
+test("Qualität, Zustand prüfen und B2B liefern WebPage-, Service- und Brotkrumen-Schema", () => {
+  const [qualPage, qualCrumb] = (qualityPageJsonLd() as GraphPage)["@graph"];
+  assert.equal(qualPage["@type"], "WebPage");
+  assert.equal(qualPage["@id"], `${site.origin}/qualitaet#webpage`);
+  assert.equal(qualPage.about?.["@id"], businessId);
+  assert.equal(qualCrumb["@id"], `${site.origin}/qualitaet#breadcrumb`);
+
+  const [condPage, condService, condCrumb] = (conditionCheckPageJsonLd() as GraphPage)["@graph"];
+  assert.equal(condPage["@type"], "WebPage");
+  assert.equal(condPage.mainEntity?.["@id"], `${site.origin}/fahrzeug-zustand#service`);
+  assert.equal(condService["@type"], "Service");
+  assert.equal(condService.provider?.["@id"], businessId);
+  assert.equal(condCrumb["@id"], `${site.origin}/fahrzeug-zustand#breadcrumb`);
+
+  const [b2bPage, b2bService, b2bCrumb] = (b2bPageJsonLd() as GraphPage)["@graph"];
+  assert.equal(b2bPage["@type"], "WebPage");
+  assert.equal(b2bPage.mainEntity?.["@id"], `${site.origin}/b2b#service`);
+  assert.equal(b2bService["@type"], "Service");
+  assert.equal(b2bService.provider?.["@id"], businessId);
+  assert.equal(b2bCrumb["@id"], `${site.origin}/b2b#breadcrumb`);
 });

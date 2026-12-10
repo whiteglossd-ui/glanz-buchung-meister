@@ -158,3 +158,99 @@ export function contactPageJsonLd() {
     ],
   };
 }
+
+export function qualityPageJsonLd() {
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": `${site.origin}/qualitaet#webpage`,
+        url: `${site.origin}/qualitaet`,
+        name: "Ablauf der Aufbereitung in Horb",
+        inLanguage: "de-DE",
+        isPartOf: { "@id": websiteId },
+        about: { "@id": businessId },
+      },
+      breadcrumb(
+        [
+          { name: "Startseite", path: "/" },
+          { name: "Arbeitsweise" },
+        ],
+        "/qualitaet",
+      ),
+    ],
+  };
+}
+
+export function conditionCheckPageJsonLd() {
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": `${site.origin}/fahrzeug-zustand#webpage`,
+        url: `${site.origin}/fahrzeug-zustand`,
+        name: "Fahrzeugzustand prüfen lassen",
+        inLanguage: "de-DE",
+        isPartOf: { "@id": websiteId },
+        about: { "@id": businessId },
+        mainEntity: { "@id": `${site.origin}/fahrzeug-zustand#service` },
+      },
+      {
+        "@type": "Service",
+        "@id": `${site.origin}/fahrzeug-zustand#service`,
+        name: "Kostenlose Ersteinschätzung des Fahrzeugzustands",
+        serviceType: "Fahrzeugbewertung und Pflegeberatung",
+        url: `${site.origin}/fahrzeug-zustand`,
+        description:
+          "Unverbindliche Ersteinschätzung von Lack- und Innenraumzustand vor der Fahrzeugaufbereitung bei White-Gloss Detailing in Horb am Neckar.",
+        provider: { "@id": businessId },
+        areaServed: cities.map((city) => ({ "@type": "City", name: city.name })),
+      },
+      breadcrumb(
+        [
+          { name: "Startseite", path: "/" },
+          { name: "Zustand prüfen" },
+        ],
+        "/fahrzeug-zustand",
+      ),
+    ],
+  };
+}
+
+export function b2bPageJsonLd() {
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": `${site.origin}/b2b#webpage`,
+        url: `${site.origin}/b2b`,
+        name: "B2B Fahrzeugaufbereitung für Flotten, Autohäuser und Gewerbekunden",
+        inLanguage: "de-DE",
+        isPartOf: { "@id": websiteId },
+        about: { "@id": businessId },
+        mainEntity: { "@id": `${site.origin}/b2b#service` },
+      },
+      {
+        "@type": "Service",
+        "@id": `${site.origin}/b2b#service`,
+        name: "B2B-Fahrzeugaufbereitung für Flotten, Fuhrparks und Autohäuser",
+        serviceType: "Gewerbliche Fahrzeugaufbereitung",
+        url: `${site.origin}/b2b`,
+        description:
+          "Fahrzeugaufbereitung für Leasingrückläufer, Fuhrparks, Firmenfahrzeuge und Autohäuser im Raum Horb am Neckar mit individueller Kalkulation.",
+        provider: { "@id": businessId },
+        areaServed: cities.map((city) => ({ "@type": "City", name: city.name })),
+      },
+      breadcrumb(
+        [
+          { name: "Startseite", path: "/" },
+          { name: "Geschäftskunden" },
+        ],
+        "/b2b",
+      ),
+    ],
+  };
+}

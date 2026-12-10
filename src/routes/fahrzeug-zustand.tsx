@@ -1,4 +1,6 @@
 import { BOOKING_JUMP } from "@/lib/booking-anchor-focus";
+import { serializeJsonLd } from "@/lib/json-ld";
+import { conditionCheckPageJsonLd } from "@/lib/page-schema";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PhotoInquiry } from "@/components/photo-inquiry";
 import { PageHero } from "@/components/page-hero";
@@ -29,6 +31,10 @@ function ZustandPage() {
     .join(" · ");
   return (
     <main id="main-content" tabIndex={-1}>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(conditionCheckPageJsonLd()) }}
+      />
       <PageHero
         shot="atelier"
         alt="Werkstatt von White-Gloss Detailing in Horb am Neckar"

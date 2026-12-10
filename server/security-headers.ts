@@ -68,7 +68,7 @@ export function securityHeaderEntries(mode: SecurityHeaderMode): [string, string
     ["X-XSS-Protection", "0"],
     [
       "Permissions-Policy",
-      "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()",
+      "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
     ],
     ["X-DNS-Prefetch-Control", "off"],
   ];

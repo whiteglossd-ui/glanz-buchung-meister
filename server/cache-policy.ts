@@ -35,7 +35,8 @@ export function responseCacheControl({
   if (
     /^\/assets\/.+-[\w-]{8,}\.(?:js|css|avif|webp|woff2?|png|jpe?g|svg|webm|mp4|ico|gif)$/i.test(
       pathname,
-    )
+    ) ||
+    /^\/fonts\/[^/]+-v\d+\/[^/]+\.woff2?$/i.test(pathname)
   ) {
     return IMMUTABLE_ASSET_CACHE_CONTROL;
   }
