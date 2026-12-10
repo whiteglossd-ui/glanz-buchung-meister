@@ -437,6 +437,19 @@ const APPROVED_LOSSBURG_JANUARY_FIRST_BLOBS = Object.freeze({
   "src/lib/seo-intents.ts": "647b3d552b752acf79544243876b1c76c0d07a72",
 });
 
+// December launch: exact reviewed versions; later content edits still fail the guard.
+const DECEMBER_CONTACT_BLOBS = Object.freeze({
+  "src/components/dark/dark-home.tsx": "850762d85bf50f82322319590c8f268b663b79cc",
+  "src/components/dark/dark-chrome.tsx": "563a7b523a7d0087f041ee235ced1c793dc0ab47",
+  "src/components/lazy-configurator.tsx": "933436477482a56f47432dff3afc7a817d900c4e",
+  "src/components/lazy-rundum-inquiry.tsx": "c75b387c9ee336e9701fb70af5a9cb8f89dc8e19",
+  "src/components/christmas-voucher.tsx": "c82044c16b58acc8f12d3a7b9c75b7c548522033",
+  "src/components/inquiry-load-boundary.tsx": "fd01af6ee32ec64567a154e275234a401994c197",
+  "src/components/whatsapp-float.tsx": "703074c225571b56d9b8e2c7c0ce7d834745da8e",
+  "src/data/home-location.ts": "1fef5f42b5fd10f0c121f4fbe9e12d42345f50b4",
+  "src/lib/christmas-voucher-period.ts": "2d0d26379f9c1f8d8d185376c1b215ea95fe3715",
+});
+
 function sourceBlobId(source) {
   const bytes = Buffer.from(source.replace(/\r\n/g, "\n"), "utf8");
   return createHash("sha1").update(`blob ${bytes.length}\0`).update(bytes).digest("hex");
@@ -747,7 +760,7 @@ export function inspectDesignContent({
       throw new Error(`Invalid approved protected Rundum source: ${name}`);
   }
   const homeBlobs = approvedHomeBlobs ?? (commit === DESIGN_BASE
-    ? { ...APPROVED_HOME_BLOBS, ...APPROVED_SITE_AUDIT_BLOBS, ...APPROVED_SUBPAGE_BLOBS, ...APPROVED_PARTNER_SERVICES_BLOBS, ...APPROVED_LOSSBURG_BLOBS, ...APPROVED_HEADING_SPACE_BLOBS, ...APPROVED_GESAMTPRUEFUNG_BLOBS, ...APPROVED_LUXURY_PHOTOS_BLOBS, ...APPROVED_ONPAGE_FAHRZEUGAUFBEREITUNG_BLOBS, ...LOCAL_INQUIRY_CONTENT_BLOBS, ...GALLERY_BOOKING_BLOBS, ...LOCAL_SERVICE_CLARITY_BLOBS, ...HORB_HOMEPAGE_SCHEMA_BLOBS, ...APPROVED_LACKDICKENMESSUNG_BLOBS, ...HOME_SEOCHECK_BLOBS, ...SEOBILITY_DECEMBER_BLOBS, ...SEOBILITY_FOLLOWUP_BLOBS, ...GOOGLE_PROFILE_INQUIRY_BLOBS, ...APPROVED_LOSSBURG_JANUARY_FIRST_BLOBS }
+    ? { ...APPROVED_HOME_BLOBS, ...APPROVED_SITE_AUDIT_BLOBS, ...APPROVED_SUBPAGE_BLOBS, ...APPROVED_PARTNER_SERVICES_BLOBS, ...APPROVED_LOSSBURG_BLOBS, ...APPROVED_HEADING_SPACE_BLOBS, ...APPROVED_GESAMTPRUEFUNG_BLOBS, ...APPROVED_LUXURY_PHOTOS_BLOBS, ...APPROVED_ONPAGE_FAHRZEUGAUFBEREITUNG_BLOBS, ...LOCAL_INQUIRY_CONTENT_BLOBS, ...GALLERY_BOOKING_BLOBS, ...LOCAL_SERVICE_CLARITY_BLOBS, ...HORB_HOMEPAGE_SCHEMA_BLOBS, ...APPROVED_LACKDICKENMESSUNG_BLOBS, ...HOME_SEOCHECK_BLOBS, ...SEOBILITY_DECEMBER_BLOBS, ...SEOBILITY_FOLLOWUP_BLOBS, ...GOOGLE_PROFILE_INQUIRY_BLOBS, ...APPROVED_LOSSBURG_JANUARY_FIRST_BLOBS, ...DECEMBER_CONTACT_BLOBS }
     : {});
   const failures = [];
   for (const [name, blobId] of Object.entries(homeBlobs)) {

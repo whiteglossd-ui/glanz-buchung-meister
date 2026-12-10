@@ -51,6 +51,26 @@ body[data-consent-banner="open"] [data-shell="public"] .scroll-film-bottom {
 [data-wa-float] {
   transform: translateY(0) translateZ(0);
 }
+.mobile-contact { display: none; }
+@media (max-width: 639px) {
+  [data-shell="public"] [data-wa-float] { display: none; }
+  [data-shell="public"] { padding-bottom: calc(3.75rem + env(safe-area-inset-bottom)); }
+  .mobile-contact:not([hidden]) {
+    position: fixed; inset: auto 0 0; z-index: 40; display: grid;
+    grid-template-columns: 1fr 1fr 1.45fr; gap: .25rem;
+    padding: .375rem .5rem calc(.375rem + env(safe-area-inset-bottom));
+    background: #101010; border-top: 1px solid #494949;
+  }
+  .mobile-contact a {
+    display: grid; place-items: center; min-height: 44px; text-align: center;
+    color: #faf8f2; font-size: .875rem; font-weight: 600;
+  }
+  .mobile-contact a:last-child { background: #eeeae1; color: #131313; border-radius: .4rem; }
+  .mobile-contact a:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
+  html[data-consent-initial-open="true"] .mobile-contact,
+  body:is([data-consent-banner="open"], [data-city-wa], [data-nav="open"]) .mobile-contact,
+  body:has(dialog[open], input:focus, textarea:focus, select:focus) .mobile-contact { display: none; }
+}
 html[data-consent-initial-open="true"] [data-wa-float],
 body[data-consent-banner="open"] [data-wa-float] {
   transform: translateY(calc(max(1rem, env(safe-area-inset-bottom)) - 1rem - var(--consent-banner-height, 0px))) translateZ(0);
