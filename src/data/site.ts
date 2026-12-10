@@ -244,7 +244,7 @@ export const extras: Extra[] = [
   },
   {
     id: "alcantara",
-    name: "Alcantarareinigung",
+    name: "Alcantara-Reinigung",
     hint: "Faserschonende Reinigung von Sitzen, Lenkrad und Dachhimmel",
     price: 99,
     group: "pflege",
@@ -284,7 +284,7 @@ export const extras: Extra[] = [
   },
   {
     id: "cabrio",
-    name: "Cabrioverdeckpflege",
+    name: "Cabrio-Verdeckpflege",
     hint: "Reinigung und Imprägnierung von Stoff- oder Vinylverdecken",
     price: 179,
     group: "pflege",
