@@ -391,6 +391,13 @@ try {
           failures.push(`${path} @${width}: journey text has a duplicate sentence-ending period`);
         if (state.scroll > state.viewport + 2)
           failures.push(`${path} @${width}: horizontal overflow ${JSON.stringify(state)}`);
+        if (path === "/preise" && width === 320) {
+          const bannerLink = page.locator(".lossburg-banner .tlink");
+          const banner = page.locator(".lossburg-banner");
+          const [linkBox, bannerBox] = await Promise.all([bannerLink.boundingBox(), banner.boundingBox()]);
+          assert.ok(linkBox && bannerBox && linkBox.x + linkBox.width <= bannerBox.x + bannerBox.width + 1,
+            "The Loßburg link must fit inside its banner on narrow screens.");
+        }
       }
     } finally {
       await context.close();
