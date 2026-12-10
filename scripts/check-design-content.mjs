@@ -447,7 +447,6 @@ const DECEMBER_CONTACT_BLOBS = Object.freeze({
   "src/components/inquiry-load-boundary.tsx": "fd01af6ee32ec64567a154e275234a401994c197",
   "src/components/whatsapp-float.tsx": "703074c225571b56d9b8e2c7c0ce7d834745da8e",
   "src/data/home-location.ts": "1fef5f42b5fd10f0c121f4fbe9e12d42345f50b4",
-  "src/lib/christmas-voucher-period.ts": "2d0d26379f9c1f8d8d185376c1b215ea95fe3715",
 });
 
 function sourceBlobId(source) {
