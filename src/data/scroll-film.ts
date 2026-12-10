@@ -10,17 +10,17 @@ export const scrollFilm = {
   mobilePosters: `${base}/poster-mobile-540-v2.webp 540w, ${base}/poster-mobile-720-v2.webp 720w`,
 };
 
-// The current public hero is the cockpit sequence, not the classic film.
-// Keep the media-qualified head hint and its visible picture in agreement.
-export const darkMobilePoster = "/media/dark/seq/m/poster-720.avif";
+// The public hero uses the Studiofahrt video (classic-mobile-540 / classic-desktop-1280).
+// Keep the media-qualified head hints and the visible hero <picture> in exact agreement.
+export const darkMobilePoster = scrollFilm.mobilePoster;
 export const scrollFilmPreloads = [
   {
     rel: "preload" as const,
     as: "image",
-    type: "image/avif",
+    type: "image/webp",
     fetchPriority: "high" as const,
     media: scrollFilm.mobileQuery,
-    href: darkMobilePoster,
+    href: scrollFilm.mobilePoster,
   },
   {
     rel: "preload" as const,
@@ -28,6 +28,6 @@ export const scrollFilmPreloads = [
     type: "image/webp",
     fetchPriority: "high" as const,
     media: "(min-width: 768px)",
-    href: "/media/dark/seq/d/001.webp",
+    href: scrollFilm.desktopPoster,
   },
 ];

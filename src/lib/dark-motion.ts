@@ -1,10 +1,14 @@
 /**
- * Bewegung der Dark-Edition-Startseite (aus der Vorlage vom 25.11.2026).
- * Cockpit-Bildfolge im Hero, Kapitelwechsel, Parallaxe, Bildbühne,
+ * Bewegung der Dark-Edition-Startseite (Vorlage vom 25.11.2026, optimiert auf Studiofahrt-Video).
+ * Scroll-gesteuertes Hero-Video (Studiofahrt), Kapitelwechsel, Parallaxe, Bildbühne,
  * horizontale Galerie, Einblendungen. Alles wird beim Verlassen der Seite
- * wieder abgebaut (Listener, Observer, Animation Frames).
+ * wieder abgebaut (Listener, Observer, Animation Frames, Blob-URL).
  */
-const FRAMES = 96;
+import { scrollFilm } from "@/data/scroll-film";
+import { loadSeekableVideo } from "@/lib/seekable-video";
+
+type DeviceConnection = { saveData?: boolean; effectiveType?: string };
+type DeviceNavigator = Navigator & { connection?: DeviceConnection };
 
 export function darkFrameSrc(set: "d" | "m", index: number) {
   return `/media/dark/seq/${set}/${String(index + 1).padStart(3, "0")}.webp`;
@@ -41,119 +45,133 @@ export function initDarkHome(root: HTMLElement): () => void {
   layer.className = "wgt wgt-layer";
   document.body.appendChild(layer);
 
-  /* ---------- Hero: Bildfolge auf Canvas ---------- */
+  /* ---------- Hero: Scroll-gesteuertes Studiofahrt-Video ---------- */
   const reelEl = $(".reel");
-  const canvas = $<HTMLCanvasElement>(".reel__canvas");
-  let ctx: CanvasRenderingContext2D | null = null;
-  const poster = $<HTMLImageElement>(".reel__poster");
+  const video = $<HTMLVideoElement>(".reel__video");
   const fill = $(".reel__fill");
   const nEl = $(".reel__n");
   const chs = $$(".reel__ch");
-  const mobile = matchMedia("(max-width: 767px)");
-  let set: "" | "d" | "m" = "";
-  let images: (HTMLImageElement | undefined)[] = [];
-  let pending = new Set<number>();
-  let failed = new Set<number>();
-  let cur = -1;
+  const mobile = matchMedia(scrollFilm.mobileQuery);
+  const short = matchMedia("(max-height: 560px)");
+  const reduceMq = matchMedia("(prefers-reduced-motion: reduce)");
+  const connection = (navigator as DeviceNavigator).connection;
+  let activeVariant: "" | "d" | "m" = "";
+  let releaseVideo: (() => void) | undefined;
+  let videoFrame = 0;
+  let started = false;
+  let firstFrame = false;
+  let failed = false;
+  let lastSeek = -1;
   let want = 0;
   let smooth = 0;
   let rafOn = false;
   let chIdx = 0;
 
-  // The responsive poster covers the canvas until the first decoded film frame.
-  // Reserve its full-resolution backing store only when there is something to draw.
-  const sizeCanvas = () => {
-    if (!canvas) return;
-    const dpr = Math.min(devicePixelRatio || 1, 2);
-    const width = Math.round(canvas.clientWidth * dpr);
-    const height = Math.round(canvas.clientHeight * dpr);
-    if (canvas.width !== width) canvas.width = width;
-    if (canvas.height !== height) canvas.height = height;
+  const videoAllowed = () =>
+    Boolean(video) &&
+    !failed &&
+    !reduceMq.matches &&
+    !short.matches &&
+    !connection?.saveData &&
+    !["slow-2g", "2g", "3g"].includes(connection?.effectiveType ?? "");
+
+  const endTime = () =>
+    Math.max(0, (video && Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 8) - 1 / 24);
+
+  const revealVideo = () => {
+    if (ac.signal.aborted || !reelEl || !video || !videoAllowed() || video.readyState < 2) return;
+    firstFrame = true;
+    if (want > 0) reelEl.classList.add("is-live");
   };
-  const draw = (force: boolean) => {
-    if (!canvas || want <= 0) return;
-    let i = -1;
-    const target = Math.round(smooth);
-    for (let d = 0; d < FRAMES; d++) {
-      if (images[target - d]) { i = target - d; break; }
-      if (images[target + d]) { i = target + d; break; }
-    }
-    if (i < 0 || (i === cur && !force)) return;
-    if (!ctx) {
-      sizeCanvas();
-      ctx = canvas.getContext("2d");
-      if (!ctx) return;
-    }
-    cur = i;
-    const img = images[i]!;
-    const cw = canvas.width;
-    const ch = canvas.height;
-    const sc = Math.max(cw / img.naturalWidth, ch / img.naturalHeight);
-    const w = img.naturalWidth * sc;
-    const h = img.naturalHeight * sc;
-    ctx.drawImage(img, (cw - w) / 2, (ch - h) / 2, w, h);
-    if (want > 0) reelEl?.classList.add("is-live");
-  };
-  const loadSet = () => {
-    if (!reelEl || !poster || reduce) return;
-    const s = mobile.matches ? "m" : "d";
-    if (s === set) return;
-    set = s;
-    images = new Array(FRAMES);
-    pending = new Set();
-    failed = new Set();
-    cur = -1;
-    reelEl.classList.remove("is-live");
-  };
-  const requestFrames = () => {
-    if (!reelEl || !set || want <= 0 || ac.signal.aborted) return;
-    const s = set;
-    const queue = pending;
-    const target = Math.round(want);
-    for (const offset of [0, 2, -2, 5, -5]) {
-      if (queue.size >= 2) break;
-      const i = target + offset;
-      if (i < 0 || i >= FRAMES || images[i] || queue.has(i) || failed.has(i)) continue;
-      queue.add(i);
-      const img = new Image();
-      img.decoding = "async";
-      img.fetchPriority = "low";
-      img.onload = () => {
-        if (ac.signal.aborted || queue !== pending) return;
-        queue.delete(i);
-        images[i] = img;
-        if (want > 0 && !reduceMq.matches && !short.matches) {
-          draw(true);
-          requestFrames();
-        }
-      };
-      img.onerror = () => {
-        if (queue !== pending) return;
-        queue.delete(i);
-        failed.add(i);
-        if (!reduceMq.matches && !short.matches) requestFrames();
-      };
-      img.src = darkFrameSrc(s, i);
+
+  const seekVideo = () => {
+    if (!video || !started || !videoAllowed() || video.seeking || video.readyState < 2) return;
+    const next = Math.min(endTime(), Math.max(0, smooth * endTime()));
+    if (Math.abs(video.currentTime - next) >= 1 / 48 && Math.abs(lastSeek - next) >= 1 / 48) {
+      lastSeek = next;
+      video.currentTime = next;
     }
   };
+
+  const resetVideo = () => {
+    if (video && videoFrame && video.cancelVideoFrameCallback) {
+      video.cancelVideoFrameCallback(videoFrame);
+    }
+    videoFrame = 0;
+    releaseVideo?.();
+    releaseVideo = undefined;
+    started = false;
+    firstFrame = false;
+    lastSeek = -1;
+    activeVariant = "";
+    reelEl?.classList.remove("is-live");
+    if (video) {
+      video.pause();
+      video.removeAttribute("src");
+      video.load();
+    }
+  };
+
+  const startVideo = () => {
+    if (!reelEl || !video || !videoAllowed() || ac.signal.aborted || document.hidden) return;
+    const variant: "d" | "m" = mobile.matches ? "m" : "d";
+    if (started && variant === activeVariant) return;
+    if (started && variant !== activeVariant) resetVideo();
+    started = true;
+    activeVariant = variant;
+    video.preload = "auto";
+    releaseVideo = loadSeekableVideo(
+      video,
+      variant === "m" ? scrollFilm.mobileVideo : scrollFilm.desktopVideo,
+      () => {
+        failed = true;
+        resetVideo();
+      },
+    );
+  };
+
+  const onLoaded = () => {
+    if (!video || !videoAllowed()) return;
+    if (!firstFrame && video.requestVideoFrameCallback && !videoFrame) {
+      videoFrame = video.requestVideoFrameCallback(() => {
+        videoFrame = 0;
+        revealVideo();
+      });
+    }
+    if (!firstFrame) {
+      lastSeek = Math.max(0.001, smooth * endTime());
+      video.currentTime = lastSeek;
+      revealVideo();
+    }
+  };
+
+  const onSeeked = () => {
+    if (!firstFrame) raf(revealVideo);
+    seekVideo();
+  };
+
+  if (video) {
+    video.addEventListener("loadeddata", onLoaded, { signal: ac.signal });
+    video.addEventListener("seeked", onSeeked, { signal: ac.signal });
+  }
+
   const tick = () => {
-    smooth += (want - smooth) * 0.18;
-    if (Math.abs(want - smooth) < 0.05) smooth = want;
-    draw(false);
+    smooth += (want - smooth) * 0.2;
+    if (Math.abs(want - smooth) < 0.0015) smooth = want;
+    seekVideo();
     if (smooth !== want) raf(tick);
     else rafOn = false;
   };
-  // Flache Fenster (Handy quer): Hero steht still wie bei reduzierter Bewegung,
-  // damit Überschrift und Buttons vollständig erreichbar bleiben.
-  const short = matchMedia("(max-height: 560px)");
-  const reduceMq = matchMedia("(prefers-reduced-motion: reduce)");
+
   const reel = () => {
     if (!reelEl) return;
     // Reduzierte Bewegung (auch nachträglich eingeschaltet) und flache Fenster:
     // statische Einleitung, ihre Links müssen bedienbar sein.
     if (reduceMq.matches || short.matches) {
+      if (started) resetVideo();
       reelEl.classList.remove("is-live");
       want = 0;
+      smooth = 0;
       if (chIdx !== 0) {
         chIdx = 0;
         reelEl.dataset.ch = "0";
@@ -168,10 +186,17 @@ export function initDarkHome(root: HTMLElement): () => void {
     const r = reelEl.getBoundingClientRect();
     const total = r.height - innerHeight;
     const p = Math.min(1, Math.max(0, -r.top / (total || 1)));
-    want = p * (FRAMES - 1);
-    if (p === 0) { reelEl.classList.remove("is-live"); cur = -1; }
-    else if (r.bottom > 0) requestFrames();
-    if (!rafOn && smooth !== want) { rafOn = true; raf(tick); }
+    want = p;
+    if (p === 0) {
+      reelEl.classList.remove("is-live");
+    } else if (r.bottom > 0) {
+      startVideo();
+      if (firstFrame) reelEl.classList.add("is-live");
+    }
+    if (!rafOn && smooth !== want) {
+      rafOn = true;
+      raf(tick);
+    }
     if (fill) fill.style.transform = `scaleX(${p})`;
     const idx = p < 0.24 ? 0 : p < 0.6 ? 1 : 2;
     if (idx !== chIdx) {
@@ -188,15 +213,9 @@ export function initDarkHome(root: HTMLElement): () => void {
     chs[idx]?.style.setProperty("--d", String(Math.round(idx === 0 ? -local * 50 : (0.5 - local) * 40)));
   };
   if (reelEl) {
-    loadSet();
-    addEventListener("resize", () => {
-      loadSet();
-      if (ctx) {
-        sizeCanvas();
-        draw(true);
-      }
-      reel();
-    }, on);
+    mobile.addEventListener("change", () => {
+      if (started) startVideo();
+    }, { signal: ac.signal });
     reduceMq.addEventListener("change", reel, { signal: ac.signal });
     short.addEventListener("change", reel, { signal: ac.signal });
   }
@@ -363,6 +382,7 @@ export function initDarkHome(root: HTMLElement): () => void {
 
   return () => {
     ac.abort();
+    resetVideo();
     observers.forEach((o) => o.disconnect());
     mo.disconnect();
     frames.forEach((id) => cancelAnimationFrame(id));

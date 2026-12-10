@@ -10,10 +10,30 @@ const Configurator = lazy(() =>
 
 function Skeleton() {
   return (
-    <div className="gd-form min-h-[28rem]" role="status" aria-label="Buchungsformular wird geladen">
+    <div className="gd-form min-h-[18rem]" role="status" aria-label="Buchungsformular wird geladen">
       <span className="sr-only">Buchungsformular wird geladen.</span>
-      <div className="ga-fields rounded-card border border-line bg-surface" />
-      <div className="ga-quote h-fit min-h-80 rounded-card border border-line bg-elevated" />
+      <div className="ga-fields flex flex-col justify-between gap-4 rounded-card border border-line bg-surface p-6">
+        <div className="space-y-3">
+          <div className="h-4 w-36 rounded bg-white/10" />
+          <div className="h-10 w-full rounded bg-white/5" />
+          <div className="h-10 w-full rounded bg-white/5" />
+        </div>
+        <p className="text-sm text-muted">
+          Lieber direkt sprechen?{" "}
+          <a href={site.phoneHref} className="underline underline-offset-4">
+            {site.phoneDisplay}
+          </a>{" "}
+          oder{" "}
+          <a href={site.whatsapp} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">
+            WhatsApp
+          </a>
+          .
+        </p>
+      </div>
+      <div className="ga-quote h-fit min-h-48 rounded-card border border-line bg-elevated p-6">
+        <div className="h-4 w-28 rounded bg-white/10" />
+        <div className="mt-4 h-8 w-32 rounded bg-white/10" />
+      </div>
     </div>
   );
 }

@@ -663,7 +663,7 @@ try {
     await noJavaScriptPage.goto(qaBase + "/", { waitUntil: "networkidle" });
     const booking = noJavaScriptPage.locator("#buchung");
     await booking.scrollIntoViewIfNeeded();
-    const phoneFallback = booking.locator('a[href="tel:+4915233540284"]');
+    const phoneFallback = booking.locator('noscript a[href="tel:+4915233540284"]');
     assert.equal(await phoneFallback.isVisible(), true, "Show the telephone request fallback without JavaScript.");
     const loading = booking.getByRole("status", { name: "Buchungsformular wird geladen", exact: true });
     assert.equal(await loading.isVisible(), false, "Do not leave a permanent loading placeholder without JavaScript.");

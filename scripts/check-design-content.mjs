@@ -437,6 +437,19 @@ const APPROVED_LOSSBURG_JANUARY_FIRST_BLOBS = Object.freeze({
   "src/lib/seo-intents.ts": "647b3d552b752acf79544243876b1c76c0d07a72",
 });
 
+// December 10 owner request: Studiofahrt hero video with scroll scrubbing, SEO,
+// visual hierarchy, unified "Wir" copy, /preise example prices & pickup table,
+// and unique /freudenstadt-lossburg local details + FAQ schema.
+const APPROVED_HERO_VIDEO_SEO_OPTIK_BLOBS = Object.freeze({
+  "src/components/dark/dark-home.tsx": "dcd775780efe26d9ec0dd38eff1b75d09f3896c7",
+  "src/components/lazy-configurator.tsx": "6a0d08bf1f215464d15ceeb1436f36c644ba9a70",
+  "src/components/regional-home-details.tsx": "620527977cccba058160bae67025336541aa5500",
+  "src/data/home-location.ts": "2aa37c072eac6191209889ce18c8c7864bcff4b2",
+  "src/data/site.ts": "2391b7543e27c96b7e0a55203ee9a453614930b7",
+  "src/lib/seo.ts": "386f14858b9b590f4c26ecab4834ac23d1f5b0b3",
+  "src/routes/preise.tsx": "21740cf5617ad0b9598438615a755a4ff8658544",
+});
+
 // December launch: exact reviewed versions; later content edits still fail the guard.
 const DECEMBER_CONTACT_BLOBS = Object.freeze({
   "src/components/dark/dark-home.tsx": "850762d85bf50f82322319590c8f268b663b79cc",
@@ -447,6 +460,12 @@ const DECEMBER_CONTACT_BLOBS = Object.freeze({
   "src/components/inquiry-load-boundary.tsx": "fd01af6ee32ec64567a154e275234a401994c197",
   "src/components/whatsapp-float.tsx": "703074c225571b56d9b8e2c7c0ce7d834745da8e",
   "src/data/home-location.ts": "1fef5f42b5fd10f0c121f4fbe9e12d42345f50b4",
+});
+
+const DECEMBER_MERGED_BLOBS = Object.freeze({
+  "src/components/dark/dark-home.tsx": "9dc6ecd19af18df733389794a3b12d2939740702",
+  "src/components/lazy-configurator.tsx": "a0372b90beb8771d19fb368759bf47fa540c489d",
+  "src/data/home-location.ts": "48c0498d7f430b7c97c5e5156cc1856a10b5f864",
 });
 
 function sourceBlobId(source) {
@@ -759,7 +778,7 @@ export function inspectDesignContent({
       throw new Error(`Invalid approved protected Rundum source: ${name}`);
   }
   const homeBlobs = approvedHomeBlobs ?? (commit === DESIGN_BASE
-    ? { ...APPROVED_HOME_BLOBS, ...APPROVED_SITE_AUDIT_BLOBS, ...APPROVED_SUBPAGE_BLOBS, ...APPROVED_PARTNER_SERVICES_BLOBS, ...APPROVED_LOSSBURG_BLOBS, ...APPROVED_HEADING_SPACE_BLOBS, ...APPROVED_GESAMTPRUEFUNG_BLOBS, ...APPROVED_LUXURY_PHOTOS_BLOBS, ...APPROVED_ONPAGE_FAHRZEUGAUFBEREITUNG_BLOBS, ...LOCAL_INQUIRY_CONTENT_BLOBS, ...GALLERY_BOOKING_BLOBS, ...LOCAL_SERVICE_CLARITY_BLOBS, ...HORB_HOMEPAGE_SCHEMA_BLOBS, ...APPROVED_LACKDICKENMESSUNG_BLOBS, ...HOME_SEOCHECK_BLOBS, ...SEOBILITY_DECEMBER_BLOBS, ...SEOBILITY_FOLLOWUP_BLOBS, ...GOOGLE_PROFILE_INQUIRY_BLOBS, ...APPROVED_LOSSBURG_JANUARY_FIRST_BLOBS, ...DECEMBER_CONTACT_BLOBS }
+    ? { ...APPROVED_HOME_BLOBS, ...APPROVED_SITE_AUDIT_BLOBS, ...APPROVED_SUBPAGE_BLOBS, ...APPROVED_PARTNER_SERVICES_BLOBS, ...APPROVED_LOSSBURG_BLOBS, ...APPROVED_HEADING_SPACE_BLOBS, ...APPROVED_GESAMTPRUEFUNG_BLOBS, ...APPROVED_LUXURY_PHOTOS_BLOBS, ...APPROVED_ONPAGE_FAHRZEUGAUFBEREITUNG_BLOBS, ...LOCAL_INQUIRY_CONTENT_BLOBS, ...GALLERY_BOOKING_BLOBS, ...LOCAL_SERVICE_CLARITY_BLOBS, ...HORB_HOMEPAGE_SCHEMA_BLOBS, ...APPROVED_LACKDICKENMESSUNG_BLOBS, ...HOME_SEOCHECK_BLOBS, ...SEOBILITY_DECEMBER_BLOBS, ...SEOBILITY_FOLLOWUP_BLOBS, ...GOOGLE_PROFILE_INQUIRY_BLOBS, ...APPROVED_LOSSBURG_JANUARY_FIRST_BLOBS, ...APPROVED_HERO_VIDEO_SEO_OPTIK_BLOBS, ...DECEMBER_CONTACT_BLOBS, ...DECEMBER_MERGED_BLOBS }
     : {});
   const failures = [];
   for (const [name, blobId] of Object.entries(homeBlobs)) {

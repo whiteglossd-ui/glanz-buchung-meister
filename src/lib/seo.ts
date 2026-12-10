@@ -10,7 +10,7 @@ import {
   site,
 } from "@/data/site";
 import { googleProfile } from "@/data/google-profile";
-import { lossburgHome } from "@/data/home-location";
+import { lossburgFaqs, lossburgHome, lossburgLocation, lossburgServiceCities } from "@/data/home-location";
 import { packagesOfferCatalog } from "@/lib/page-schema";
 import { seoRobots } from "@/lib/seo-policy";
 
@@ -146,7 +146,8 @@ const horbHomeMetadata = {
 };
 
 export function localBusinessJsonLd(location: "horb" | "lossburg" = "horb") {
-  const page = location === "lossburg" ? lossburgHome : horbHomeMetadata;
+  const regional = location === "lossburg";
+  const page = regional ? lossburgHome : horbHomeMetadata;
   const pageUrl = absUrl(page.path);
   const businessId = `${site.origin}/#betrieb`;
   const websiteId = `${site.origin}/#website`;
@@ -224,6 +225,33 @@ export function localBusinessJsonLd(location: "horb" | "lossburg" = "horb") {
         ],
         hasOfferCatalog: packagesOfferCatalog(),
       },
+      ...(regional
+        ? [
+            {
+              "@type": "Service",
+              "@id": `${pageUrl}#service`,
+              name: "Fahrzeugaufbereitung Loßburg & Kreis Freudenstadt",
+              description: `Zweite Werkstatt von ${site.legalName} in Loßburg (Kreis Freudenstadt), Neueröffnung am ${lossburgLocation.opening}. Vorab-Terminanfrage und Hol- und Bringservice nach Horb am Neckar.`,
+              provider: { "@id": businessId },
+              areaServed: lossburgServiceCities.map((name) => ({
+                "@type": "City",
+                name,
+              })),
+            },
+            {
+              "@type": "FAQPage",
+              "@id": `${pageUrl}#faq`,
+              mainEntity: lossburgFaqs.map((item) => ({
+                "@type": "Question",
+                name: item.question,
+                acceptedAnswer: {
+                  "@type": "Answer",
+                  text: item.answer,
+                },
+              })),
+            },
+          ]
+        : []),
       {
         "@type": "WebPage",
         "@id": `${pageUrl}#webpage`,
@@ -231,6 +259,7 @@ export function localBusinessJsonLd(location: "horb" | "lossburg" = "horb") {
         name: page.title,
         description: page.description,
         publisher: { "@id": businessId },
+        ...(regional ? { mainEntity: { "@id": `${pageUrl}#service` } } : {}),
       },
     ],
   };
