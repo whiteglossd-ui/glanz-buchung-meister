@@ -74,10 +74,14 @@ async function geometry(page) {
     const reel = document.querySelector(".reel");
     const poster = document.querySelector(".reel__poster");
     const actions = [...document.querySelectorAll("[data-hero-actions] a[href]")];
+    const mobileBooking = document.querySelector("[data-mobile-cta=booking]");
+    const mobileBarVisible = mobileBooking && getComputedStyle(mobileBooking.closest(".mobile-contact")).display !== "none" && mobileBooking.getBoundingClientRect().height > 0;
+    const mobileBookingRect = mobileBarVisible ? rect(mobileBooking) : null;
     let storedConsent = null;
     try { storedConsent = localStorage.getItem("wg-consent"); } catch { storedConsent = "unavailable"; }
     return {
       scrollY, viewport: { width: innerWidth, height: innerHeight },
+      mobileBottomBar: innerWidth <= 639,
       storedConsent,
       header: rect(header),
       banner: bannerVisible ? rect(banner) : null,
@@ -88,7 +92,12 @@ async function geometry(page) {
       actionCount: actions.length,
       actionTargets: actions.map((link) => new URL(link.href).pathname + new URL(link.href).hash).sort(),
       actions: actions.map((link) => ({ ...rect(link), inert: Boolean(link.closest("[inert]")) || link.inert,
+        visible: getComputedStyle(link.closest("[data-hero-actions]")).display !== "none" && rect(link).height > 0,
         unobscured: link.contains(document.elementFromPoint(rect(link).left + rect(link).width / 2, rect(link).top + rect(link).height / 2)) })),
+      mobileBooking: mobileBookingRect ? {
+        ...mobileBookingRect,
+        unobscured: mobileBooking.contains(document.elementFromPoint(mobileBookingRect.left + mobileBookingRect.width / 2, mobileBookingRect.top + mobileBookingRect.height / 2)),
+      } : null,
       poster: poster ? {
         complete: poster.complete, width: poster.naturalWidth,
         preloaded: [...document.querySelectorAll('link[rel="preload"][as="image"]')].some(
@@ -106,6 +115,19 @@ async function geometry(page) {
 function actionsReachable(snapshot, label) {
   const headerBottom = Math.max(0, snapshot.header?.bottom ?? 0);
   const limit = snapshot.banner ? snapshot.banner.top : snapshot.viewport.height;
+  if (snapshot.mobileBottomBar) {
+    assert.ok(snapshot.actions.every((action) => !action.visible),
+      `${label}: mobile hero hides duplicate pill buttons in favor of the bottom bar`);
+    if (snapshot.banner) {
+      assert.equal(snapshot.mobileBooking, null, `${label}: bottom bar stays hidden while the consent banner is open`);
+    } else {
+      const m = snapshot.mobileBooking;
+      assert.ok(m && m.top >= headerBottom - 1 && m.bottom <= snapshot.viewport.height + 1
+        && m.left >= 0 && m.right <= snapshot.viewport.width + 1 && m.height >= 44 - 0.01 && m.unobscured,
+      `${label}: mobile bottom bar booking link must be visible and usable: ${JSON.stringify(m)}`);
+    }
+    return;
+  }
   for (const action of snapshot.actions) {
     assert.ok(action.top >= headerBottom - 1 && action.bottom <= limit + 1 && action.left >= 0
       && action.right <= snapshot.viewport.width + 1 && action.height >= 44 - 0.01 && !action.inert && action.unobscured,

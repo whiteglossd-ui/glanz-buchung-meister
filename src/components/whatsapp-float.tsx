@@ -80,6 +80,7 @@ export function WhatsAppFloat() {
           to={home}
           hash="buchung"
           hashScrollIntoView={BOOKING_JUMP}
+          data-mobile-cta="booking"
           onClick={focusBookingHeading}
         >
           Termin anfragen

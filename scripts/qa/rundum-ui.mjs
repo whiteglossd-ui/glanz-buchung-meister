@@ -65,11 +65,14 @@ export function verifyOriginalIconHead(documentHtml, label) {
 // Read-only controls and layout checks. The CI runner supplies the browser;
 // these actions never submit a request, upload a file or open WhatsApp.
 export async function verifyInitialRundumHero(page, { label, screenshot, documentHtml }) {
+  const mobileBottomBar = await page.evaluate(() => matchMedia("(max-width: 639px)").matches);
   const link = page.locator("[data-hero-cta=booking]");
   const secondary = page.locator("[data-hero-cta=pickup]");
-  assert.equal(await page.locator("[data-hero-actions] a").count(), 2, `${label}: the hero has exactly two actions`);
+  const mobileBooking = page.locator("[data-mobile-cta=booking]");
+  assert.equal(await page.locator("[data-hero-actions] a").count(), 2, `${label}: the hero keeps its two DOM actions for desktop`);
   assert.equal(await page.locator(".scroll-film-rundum").count(), 0, `${label}: the hero keeps one primary and one secondary action`);
-  await link.waitFor({ state: "visible" });
+  if (!mobileBottomBar) await link.waitFor({ state: "visible" });
+  else await page.locator(".reel h1").waitFor({ state: "visible" });
   await page.evaluate(() => document.fonts.ready);
   const originalHead = verifyOriginalIconHead(documentHtml, label);
   const icon = await page.evaluate(() => {
@@ -98,7 +101,7 @@ export async function verifyInitialRundumHero(page, { label, screenshot, documen
   assert.equal(await page.getByRole("form", { name: "Rundum-Service anfragen", exact: true }).count(), 0,
     `${label}: initial view keeps the interactive form deferred`);
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
-  const target = new URL(await link.getAttribute("href"), page.url());
+  const target = new URL(await (mobileBottomBar ? mobileBooking : link).getAttribute("href"), page.url());
   assert.equal(target.pathname, "/");
   assert.equal(target.hash, "#buchung");
   const serviceTarget = new URL(await secondary.getAttribute("href"), page.url());
@@ -114,6 +117,19 @@ export async function verifyInitialRundumHero(page, { label, screenshot, documen
       width: innerWidth, heightOfViewport: innerHeight, unobscured: element.contains(atCenter), scrollY };
   });
   const verify = async (state) => {
+    if (mobileBottomBar) {
+      assert.equal(await link.isVisible(), false, `${label} ${state}: mobile hero hides duplicate booking button`);
+      assert.equal(await page.locator("[data-site-header] [data-header-cta]").isVisible(), false, `${label} ${state}: mobile header hides duplicate booking button`);
+      if (state === "consent-dismissed") {
+        await mobileBooking.waitFor({ state: "visible" });
+        const geometry = await measure(mobileBooking);
+        assert.ok(geometry.scrollY <= 1 && geometry.top >= geometry.headerBottom && geometry.bottom <= geometry.heightOfViewport + 1
+          && geometry.left >= 0 && geometry.right <= geometry.width && geometry.layoutHeight >= 44 && geometry.height >= 44 - 0.01 && geometry.unobscured,
+          `${label} ${state}: mobile bottom bar booking link visible and usable: ${JSON.stringify(geometry)}`);
+      }
+      await screenshot(`${label}-rundum-initial-${state}.png`);
+      return;
+    }
     const geometry = await measure(link), secondaryGeometry = await measure(secondary);
     // WebKit can return 43.999969px for a transformed 44px target. Keep the
     // layout minimum exact and allow only this subpixel bounding-box rounding.
@@ -142,7 +158,12 @@ export async function verifyRundumUi(page, { label, screenshot }) {
   const reads = observePageReads(page, page.url());
   const section = page.locator("#buchung"), intro = section.locator("[data-booking-promise]");
   const formPanel = section.locator("[data-booking-form]");
-  await page.locator("[data-hero-cta=booking]").click();
+  const mobileBottomBar = await page.evaluate(() => matchMedia("(max-width: 639px)").matches);
+  if (mobileBottomBar) {
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+    await page.locator("[data-mobile-cta=booking]").waitFor({ state: "visible" });
+  }
+  await page.locator(mobileBottomBar ? "[data-mobile-cta=booking]" : "[data-hero-cta=booking]").click();
   await page.waitForFunction(() => location.hash === "#buchung");
   await intro.waitFor({ state: "visible" });
   await page.evaluate(() => document.fonts.ready);
@@ -279,7 +300,12 @@ export async function verifyRundumUi(page, { label, screenshot }) {
 export async function verifyRundumIntentLoading(page, { label, base }) {
   const reads = observePageReads(page, base);
   const form = page.getByRole("form", { name: "Rundum-Service anfragen", exact: true });
-  await page.locator("[data-hero-cta=booking]").click();
+  const mobileBottomBar = await page.evaluate(() => matchMedia("(max-width: 639px)").matches);
+  if (mobileBottomBar) {
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+    await page.locator("[data-mobile-cta=booking]").waitFor({ state: "visible" });
+  }
+  await page.locator(mobileBottomBar ? "[data-mobile-cta=booking]" : "[data-hero-cta=booking]").click();
   await page.waitForFunction(() => location.hash === "#buchung");
   await page.getByRole("navigation", { name: "Art der Anfrage" }).getByRole("link", { name: rundumModeName }).click();
   await form.waitFor({ state: "visible", timeout: 5000 });
@@ -316,12 +342,14 @@ export async function verifyRundumIntentLoading(page, { label, base }) {
   await rundumLink.click();
   await form.waitFor({ state: "visible" });
   assert.equal(await booking.isVisible(), false);
-  await page.locator("[data-hero-cta=pickup]").click();
-  await page.waitForURL((url) => url.pathname === "/" && url.hash === "#ablauf");
-  await page.locator("#ablauf").getByRole("heading", { name: "Ein Ansprechpartner. Alles für dein Auto.", exact: true }).waitFor();
-  await page.goBack();
-  await form.waitFor({ state: "visible" });
-  assert.equal(await form.locator("#rundum-name").inputValue(), draft, `${label}: service anchor and back keep unsent input`);
+  if (!mobileBottomBar) {
+    await page.locator("[data-hero-cta=pickup]").click();
+    await page.waitForURL((url) => url.pathname === "/" && url.hash === "#ablauf");
+    await page.locator("#ablauf").getByRole("heading", { name: "Ein Ansprechpartner. Alles für dein Auto.", exact: true }).waitFor();
+    await page.goBack();
+    await form.waitFor({ state: "visible" });
+    assert.equal(await form.locator("#rundum-name").inputValue(), draft, `${label}: service anchor and back keep unsent input`);
+  }
   await reads.complete(`${label}: leave booking for prices`);
   await page.getByRole("contentinfo").getByRole("link", { name: "Preise", exact: true }).click();
   await page.waitForURL((url) => url.pathname === "/preise");

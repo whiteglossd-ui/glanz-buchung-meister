@@ -473,6 +473,7 @@ const DECEMBER_MERGED_BLOBS = Object.freeze({
 const APPROVED_DEC10_AUDIT_BLOBS = Object.freeze({
   "src/components/dark/dark-home.tsx": "2b77a16fa6ae7aa7556d5ec1f4a624ebb94c116b",
   "src/components/page-hero.tsx": "08480f6932e99d1f657ef6f80a6b51315692754e",
+  "src/components/whatsapp-float.tsx": "94fa8f3635385022e8e98d51d56b2219c301cfd4",
   "src/lib/seo.ts": "5875bab4bacc0e9c0ef5c805bfebf0bc86d613dd",
   "src/routes/b2b.tsx": "3d78c431ce6eb8d2963321ae775ed0bde9ae6da1",
   "src/routes/fahrzeug-zustand.tsx": "5473f8c11149b9b90d485e4e0c94d82f61c1d96f",
