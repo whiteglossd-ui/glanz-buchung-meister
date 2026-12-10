@@ -1,4 +1,5 @@
 import { isPartnerInquiry } from "@/lib/rundum-service";
+import { InquiryLoadBoundary } from "./inquiry-load-boundary";
 import { useSearch, useRouterState } from "@tanstack/react-router";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 
@@ -36,6 +37,10 @@ export function LazyRundumInquiry() {
     if (ready) return;
     const element = startRef.current;
     if (!element) return;
+    if (typeof IntersectionObserver === "undefined") {
+      setReady(true);
+      return;
+    }
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries.some((entry) => entry.isIntersecting)) {
@@ -54,9 +59,11 @@ export function LazyRundumInquiry() {
       {/* Observe the form's beginning: an anchor jump past it must not activate a hidden tail. */}
       <div ref={startRef} data-inquiry-start="rundum" className="h-px" aria-hidden="true" />
       {ready ? (
-        <Suspense fallback={<Skeleton />}>
-          <RundumServiceForm key={anliegen ?? "general"} inquiry={anliegen} />
-        </Suspense>
+        <InquiryLoadBoundary>
+          <Suspense fallback={<Skeleton />}>
+            <RundumServiceForm key={anliegen ?? "general"} inquiry={anliegen} />
+          </Suspense>
+        </InquiryLoadBoundary>
       ) : (
         <Skeleton />
       )}

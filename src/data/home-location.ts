@@ -13,6 +13,10 @@ export const lossburgLocation = {
   postalCode: null as string | null,
 } as const;
 
+export const lossburgAddressLabel = lossburgLocation.street && lossburgLocation.postalCode
+  ? `${lossburgLocation.street}, ${lossburgLocation.postalCode} ${lossburgLocation.name}`
+  : "Adresse folgt in Kürze";
+
 export const lossburgHome = {
   path: "/freudenstadt-lossburg",
   title: "Fahrzeugaufbereitung Loßburg | Kreis Freudenstadt",
