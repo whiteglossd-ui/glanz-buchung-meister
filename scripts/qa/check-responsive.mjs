@@ -518,7 +518,26 @@ try {
         assert.ok(heroBounds && heroBounds.height >= 44 && heroBounds.width >= 44 && heroBounds.x >= 0 && heroBounds.x + heroBounds.width <= width,
           `${width}px: the hero CTA must retain its visible touch target.`);
       }
-      const toggle = header.getByRole("button", { name: "Menü öffnen", exact: true });
+      const headerToggle = header.locator("[data-menu-toggle]");
+      const mobileToggle = page.locator(".mobile-contact [data-mobile-menu-toggle]");
+      if (mobileBottomBar) {
+        assert.equal(await headerToggle.isVisible(), false, `${width}px: mobile header hides menu opener while bottom bar is visible.`);
+        assert.equal(await mobileToggle.isVisible(), true, `${width}px: mobile bottom bar shows menu opener.`);
+        const barControls = await page.locator(".mobile-contact > *").evaluateAll((elements) => elements
+          .map((element) => ({ name: element.getAttribute("aria-label") || element.textContent.trim(), ...element.getBoundingClientRect().toJSON() })));
+        assert.equal(barControls.length, 4, `${width}px: bottom bar contains menu opener, Call, WhatsApp and booking.`);
+        for (const [index, control] of barControls.entries()) {
+          assert.ok(control.width >= 44 && control.height >= 44 && control.left >= 0 && control.right <= width + 1,
+            `${width}px: bottom bar control stays usable inside viewport: ${JSON.stringify(control)}`);
+          for (const other of barControls.slice(index + 1)) {
+            assert.ok(control.right <= other.left + 1 || other.right <= control.left + 1,
+              `${width}px: bottom bar controls overlap: ${JSON.stringify({ control, other })}`);
+          }
+        }
+      }
+      const toggle = mobileBottomBar
+        ? page.locator(".mobile-contact").getByRole("button", { name: "Menü öffnen", exact: true })
+        : header.getByRole("button", { name: "Menü öffnen", exact: true });
       const logoBounds = await header.locator("[data-site-logo]").boundingBox();
       assert.ok(logoBounds && Math.abs(logoBounds.x + logoBounds.width / 2 - width / 2) <= 2,
         `${width}px: the White-Gloss logo stays centered.`);

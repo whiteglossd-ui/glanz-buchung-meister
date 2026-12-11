@@ -471,9 +471,10 @@ const DECEMBER_MERGED_BLOBS = Object.freeze({
 // December 10 technical audit: gallery/hero-gloss image dimensions, ratgeber seoExcerpt
 // fix, JSON-LD on /qualitaet, /fahrzeug-zustand, /b2b, and canonical GBP hasMap URL.
 const APPROVED_DEC10_AUDIT_BLOBS = Object.freeze({
+  "src/components/dark/dark-chrome.tsx": "e8b0827f5d7947eb6d312f3282c8721ed6a59942",
   "src/components/dark/dark-home.tsx": "2b77a16fa6ae7aa7556d5ec1f4a624ebb94c116b",
   "src/components/page-hero.tsx": "08480f6932e99d1f657ef6f80a6b51315692754e",
-  "src/components/whatsapp-float.tsx": "94fa8f3635385022e8e98d51d56b2219c301cfd4",
+  "src/components/whatsapp-float.tsx": "2482b70d526eb4ea610f538f752598701812d18c",
   "src/lib/seo.ts": "5875bab4bacc0e9c0ef5c805bfebf0bc86d613dd",
   "src/routes/b2b.tsx": "3d78c431ce6eb8d2963321ae775ed0bde9ae6da1",
   "src/routes/fahrzeug-zustand.tsx": "5473f8c11149b9b90d485e4e0c94d82f61c1d96f",

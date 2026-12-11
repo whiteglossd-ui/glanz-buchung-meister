@@ -6,12 +6,22 @@ import { BOOKING_JUMP, focusBookingHeading } from "@/lib/booking-anchor-focus";
 
 export function WhatsAppFloat() {
   const [hidden, setHidden] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const home = useRouterState({
     select: (s) =>
       s.location.pathname.replace(/\/$/, "") === "/freudenstadt-lossburg"
         ? "/freudenstadt-lossburg"
         : "/",
   });
+
+  useEffect(() => {
+    const onMenuState = (event: Event) => {
+      const open = Boolean((event as CustomEvent<{ open?: boolean }>).detail?.open);
+      setMenuOpen(open);
+    };
+    window.addEventListener("wg:menu-state", onMenuState);
+    return () => window.removeEventListener("wg:menu-state", onMenuState);
+  }, []);
 
   useEffect(() => {
     if (typeof IntersectionObserver === "undefined") return;
@@ -67,6 +77,26 @@ export function WhatsAppFloat() {
         <IconMessage className="size-6" />
       </a>
       <nav className="mobile-contact" aria-label="Schnellkontakt" hidden={hidden} inert={hidden}>
+        <button
+          type="button"
+          className="mobile-contact__menu"
+          data-mobile-menu-toggle
+          aria-expanded={menuOpen}
+          aria-controls="wgt-menu"
+          aria-haspopup="dialog"
+          aria-label="Menü öffnen"
+          onClick={(event) => {
+            window.dispatchEvent(
+              new CustomEvent("wg:open-menu", { detail: { trigger: event.currentTarget } }),
+            );
+          }}
+        >
+          <span className="mobile-contact__menu-icon" aria-hidden="true">
+            <i />
+            <i />
+            <i />
+          </span>
+        </button>
         <a href={site.phoneHref}>Anrufen</a>
         <a
           href={site.whatsapp}

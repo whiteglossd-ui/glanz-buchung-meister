@@ -26,8 +26,23 @@ export function DarkHeader() {
   // "navigate": Menülink gewählt → Modal sofort schließen, Fokus übernimmt die Zielseite.
   const closeMode = useRef<"dismiss" | "navigate">("dismiss");
   const toggleRef = useRef<HTMLButtonElement>(null);
+  const returnFocusRef = useRef<HTMLButtonElement | null>(null);
   const menuRef = useRef<HTMLDialogElement>(null);
   openRef.current = open;
+
+  useEffect(() => {
+    const onOpenMenu = (event: Event) => {
+      const trigger = (event as CustomEvent<{ trigger?: HTMLButtonElement | null }>).detail?.trigger ?? null;
+      returnFocusRef.current = trigger;
+      setOpen(true);
+    };
+    window.addEventListener("wg:open-menu", onOpenMenu);
+    return () => window.removeEventListener("wg:open-menu", onOpenMenu);
+  }, []);
+
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent("wg:menu-state", { detail: { open } }));
+  }, [open]);
 
   useEffect(() => {
     closeMode.current = "navigate";
@@ -66,7 +81,12 @@ export function DarkHeader() {
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const finish = () => {
       if (dialog.open) dialog.close();
-      toggleRef.current?.focus({ preventScroll: true });
+      const target = returnFocusRef.current;
+      if (target?.isConnected && target.getClientRects().length > 0) {
+        target.focus({ preventScroll: true });
+      } else {
+        toggleRef.current?.focus({ preventScroll: true });
+      }
     };
     if (reduce) {
       finish();
@@ -180,7 +200,10 @@ export function DarkHeader() {
             aria-controls="wgt-menu"
             aria-haspopup="dialog"
             aria-label="Menü öffnen"
-            onClick={() => setOpen(true)}
+            onClick={(event) => {
+              returnFocusRef.current = event.currentTarget;
+              setOpen(true);
+            }}
           >
             <span className="hdr__menu-label">Menü</span>
             <span className="hdr__menu-icon" aria-hidden="true"><i /><i /><i /></span>
