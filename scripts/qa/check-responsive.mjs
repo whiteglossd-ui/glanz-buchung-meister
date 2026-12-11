@@ -283,6 +283,10 @@ async function verifyBookingActivation(page, width, reducedMotion) {
             Number(getComputedStyle(copy).opacity) >= 0.99;
         }, undefined, { timeout: 5_000 });
       } else if (source === "mobile-bar") {
+        // Leave the off-screen #note textarea so the mobile keyboard guard releases .mobile-contact.
+        await page.evaluate(() => {
+          if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+        });
         await link.waitFor({ state: "visible", timeout: 5_000 });
       }
       await link.focus();
