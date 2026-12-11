@@ -139,7 +139,10 @@ export function keepScrollOnNextNavigation(pin?: HTMLElement, holdMs = 1500) {
   const top = pin.getBoundingClientRect().top;
   const started = now();
   const tick = () => {
-    if (run !== id) return;
+    if (run !== id || !pin.isConnected) {
+      release();
+      return;
+    }
     const drift = pin.getBoundingClientRect().top - top;
     if (Math.abs(drift) > 0.5) {
       window.scrollBy({ top: drift, behavior: "instant" });
@@ -235,6 +238,7 @@ export function bindAnchorNavigation(router: AnyRouter) {
     keepNext = false;
     const hash = event.toLocation.hash;
     if (event.fromLocation && event.hrefChanged) stopArrival();
+    if (event.fromLocation && event.pathChanged) ++run;
     cancelAnimationFrame(frame);
     if (!hash || keep) return;
     // Same address again: the click listener below scrolls.
