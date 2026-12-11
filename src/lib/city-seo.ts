@@ -8,7 +8,7 @@ export function cityPath(city: City) {
 
 export function whatsappForCity(cityName: string) {
   const text = `Hallo White-Gloss Detailing, ich interessiere mich für eine Fahrzeugaufbereitung in ${cityName} und wünsche eine persönliche Beratung zu meinem Anliegen und dem voraussichtlichen Aufwand.`;
-  return `https://api.whatsapp.com/send?phone=4915233540284&text=${encodeURIComponent(text)}`;
+  return `${site.whatsappHref}&text=${encodeURIComponent(text)}`;
 }
 
 export function serviceCityTitle(serviceName: string, city: City) {
@@ -42,7 +42,8 @@ export function cityJsonLd(city: City) {
           "@id": businessId,
           name: site.legalName,
           url: site.origin,
-          telephone: "+4915233540284",
+          telephone: site.phoneHref.replace(/^tel:/, ""),
+          email: site.email,
           address: {
             "@type": "PostalAddress",
             streetAddress: site.street,

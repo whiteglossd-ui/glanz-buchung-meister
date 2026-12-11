@@ -482,6 +482,30 @@ const APPROVED_DEC10_AUDIT_BLOBS = Object.freeze({
   "src/routes/ratgeber.$slug.tsx": "fdc99f7d56f3691e2086d81d9d61b640fc79ad04",
 });
 
+// 11.12.2026 – Werkstattzeiten, Terminabsprache und Hol- und Bringservice.
+// Die gemeinsame Textquelle und die Daten der Visitenkarte sind ebenfalls geschützt.
+const WORKSHOP_HOURS_BLOBS = Object.freeze({
+  "public/llms.txt": "5462d8711fbc314270e8ac009836f04cf709cba9",
+  "src/components/city-landing.tsx": "7ec9389d787321359189b1e969e46f4ea3abbc45",
+  "src/components/configurator.tsx": "7c30535618075b5199cc8b2343902861fe32c065",
+  "src/components/dark/dark-chrome.tsx": "0a6ca47e4b0a967c9c92c834ec3c0c2bfb636181",
+  "src/components/dark/dark-home.tsx": "1f1672b068a88dde795e7da6f080d586d744a9b5",
+  "src/components/regional-home-details.tsx": "7aacd04d16fb95aed8fca3067f7ff13996e323bd",
+  "src/components/site-chrome.tsx": "042304d50d6518e241adef7970f1bd1c875adcf1",
+  "src/data/contact-card.ts": "00b892bdc44ebd7cab6e9f633dc378ae222409c8",
+  "src/data/google-profile.ts": "a03ad267dc5a6b2ce11693a3f8b24f008f61a1b8",
+  "src/data/home-location.ts": "db78f6dc486b9e5b0dfd69b6bf0fa85812493e04",
+  "src/data/ratgeber.ts": "89a4079994e1ef06ffd2a5118ef6d847bb665355",
+  "src/data/site.ts": "ff40a0dff6abf161bd9c82bc379acd9e8e91ff30",
+  "src/data/workshop-hours.ts": "ecd266c0a30c6b4170a098cbba35358617405b4e",
+  "src/lib/city-seo.ts": "7ed239345f95365c4a8776eb1ffe74340a256530",
+  "src/routes/abholservice.index.tsx": "31ddefb94c68531e9968bfeb273dd64ed3810364",
+  "src/routes/impressum.tsx": "a0c88137c75a562ebec9412356891c5936805c16",
+  "src/routes/kontakt.tsx": "2f793ace0f47f5c908827bf200aa9f03b97fb94a",
+  "src/routes/leistungen.$slug.$city.tsx": "fb46d1db1029eacef09cbd4ca3eef5ffa3fe3434",
+  "src/routes/preise.tsx": "62c238b8dce99fc3c9320590f3dbb5b05110f084",
+});
+
 function sourceBlobId(source) {
   const bytes = Buffer.from(source.replace(/\r\n/g, "\n"), "utf8");
   return createHash("sha1").update(`blob ${bytes.length}\0`).update(bytes).digest("hex");
@@ -792,7 +816,7 @@ export function inspectDesignContent({
       throw new Error(`Invalid approved protected Rundum source: ${name}`);
   }
   const homeBlobs = approvedHomeBlobs ?? (commit === DESIGN_BASE
-    ? { ...APPROVED_HOME_BLOBS, ...APPROVED_SITE_AUDIT_BLOBS, ...APPROVED_SUBPAGE_BLOBS, ...APPROVED_PARTNER_SERVICES_BLOBS, ...APPROVED_LOSSBURG_BLOBS, ...APPROVED_HEADING_SPACE_BLOBS, ...APPROVED_GESAMTPRUEFUNG_BLOBS, ...APPROVED_LUXURY_PHOTOS_BLOBS, ...APPROVED_ONPAGE_FAHRZEUGAUFBEREITUNG_BLOBS, ...LOCAL_INQUIRY_CONTENT_BLOBS, ...GALLERY_BOOKING_BLOBS, ...LOCAL_SERVICE_CLARITY_BLOBS, ...HORB_HOMEPAGE_SCHEMA_BLOBS, ...APPROVED_LACKDICKENMESSUNG_BLOBS, ...HOME_SEOCHECK_BLOBS, ...SEOBILITY_DECEMBER_BLOBS, ...SEOBILITY_FOLLOWUP_BLOBS, ...GOOGLE_PROFILE_INQUIRY_BLOBS, ...APPROVED_LOSSBURG_JANUARY_FIRST_BLOBS, ...APPROVED_HERO_VIDEO_SEO_OPTIK_BLOBS, ...DECEMBER_CONTACT_BLOBS, ...DECEMBER_MERGED_BLOBS, ...APPROVED_DEC10_AUDIT_BLOBS }
+    ? { ...APPROVED_HOME_BLOBS, ...APPROVED_SITE_AUDIT_BLOBS, ...APPROVED_SUBPAGE_BLOBS, ...APPROVED_PARTNER_SERVICES_BLOBS, ...APPROVED_LOSSBURG_BLOBS, ...APPROVED_HEADING_SPACE_BLOBS, ...APPROVED_GESAMTPRUEFUNG_BLOBS, ...APPROVED_LUXURY_PHOTOS_BLOBS, ...APPROVED_ONPAGE_FAHRZEUGAUFBEREITUNG_BLOBS, ...LOCAL_INQUIRY_CONTENT_BLOBS, ...GALLERY_BOOKING_BLOBS, ...LOCAL_SERVICE_CLARITY_BLOBS, ...HORB_HOMEPAGE_SCHEMA_BLOBS, ...APPROVED_LACKDICKENMESSUNG_BLOBS, ...HOME_SEOCHECK_BLOBS, ...SEOBILITY_DECEMBER_BLOBS, ...SEOBILITY_FOLLOWUP_BLOBS, ...GOOGLE_PROFILE_INQUIRY_BLOBS, ...APPROVED_LOSSBURG_JANUARY_FIRST_BLOBS, ...APPROVED_HERO_VIDEO_SEO_OPTIK_BLOBS, ...DECEMBER_CONTACT_BLOBS, ...DECEMBER_MERGED_BLOBS, ...APPROVED_DEC10_AUDIT_BLOBS, ...WORKSHOP_HOURS_BLOBS }
     : {});
   const failures = [];
   for (const [name, blobId] of Object.entries(homeBlobs)) {

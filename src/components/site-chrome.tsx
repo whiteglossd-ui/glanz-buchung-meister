@@ -1,7 +1,8 @@
 import { Link, Outlet, useRouterState } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState, type MouseEvent, type RefObject } from "react";
 import { createPortal } from "react-dom";
-import { nav, footerExplore, openingHours, site } from "@/data/site";
+import { nav, footerExplore, site } from "@/data/site";
+import { workshopCopy } from "@/data/workshop-hours";
 import { ConsentBanner, CookieSettingsButton } from "./consent-banner";
 import { IconArrowRight, IconMessage } from "./icons";
 import { BrandMark, Shot, type ShotName } from "./media";
@@ -429,9 +430,9 @@ export function SiteFooter() {
             {site.postalCode} {site.city}
           </address>
           <p className="mt-3 text-sm text-muted">
-            <span className="text-fg">Öffnungszeiten</span>
+            <span className="text-fg">Werkstattzeiten</span>
             <br />
-            {openingHours.daysLabel} {openingHours.opens}–{openingHours.closes} Uhr
+            {workshopCopy.compact}
           </p>
           <a
             href={site.phoneHref}

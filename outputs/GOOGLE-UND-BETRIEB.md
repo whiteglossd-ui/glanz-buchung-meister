@@ -8,27 +8,29 @@ keine Nachricht gesendet und kein Automationsprozess aktiviert.
 Die richtige Inhabersitzung und der vorhandene Profileintrag müssen zuerst
 zugeordnet werden. Website-Fakten als Grundlage:
 
-- Betrieb: White Gloss Detailing, Lars Hägele.
+- White-Gloss Detailing (Inh. Lars Hägele)
 - Eine Werkstatt: Arnistal 27, 72160 Horb am Neckar.
-- Öffnungszeiten: Montag bis Freitag 09:00–17:00 Uhr.
-- Telefon: 0152 33540284. Website: https://white-gloss.de.
+- Werkstattzeiten Mo–Fr 09:00–17:00 Uhr. Samstag und Sonntag geschlossen.
+- Telefon und WhatsApp 0152 33540284 (+49 152 33540284)
+- info@white-gloss.de · https://white-gloss.de
 - Terminlink: https://white-gloss.de/#buchung.
 - Leistungen: Innenraumreinigung, Lackkorrektur, Keramikversiegelung,
   Lederpflege/-reparatur, Dellenentfernung, Leasingaufbereitung und
   Geruchsbehandlung; endgültige Kategorien nur aus der aktuellen Google-Auswahl.
-- Die 13 Ortsseiten umfassen Horb und 12 weitere Orte; sie beschreiben die
-  Werkstatt in Horb und die Abholgebiete, keine weiteren Niederlassungen.
+- Die [20 Ortsseiten](https://white-gloss.de/abholservice) beschreiben die
+  Werkstatt in Horb und die Abholgebiete.
 - Scheinwerferaufbereitung nicht als verfügbar bewerben; im Repository
   weiterhin genehmigungspflichtig und nicht indexierbar.
 
 Beschreibung zum Kopieren, nach Inhaberprüfung:
 
-> White Gloss Detailing bietet Fahrzeug- und Autoaufbereitung in Horb am
+> White-Gloss Detailing bietet Fahrzeug- und Autoaufbereitung in Horb am
 > Neckar. Wir reinigen Innenräume, korrigieren Lack und beraten zu
 > Keramikversiegelung, Lederpflege und der Vorbereitung auf eine
-> Leasingrückgabe. Umfang, Preis und Termin stimmen wir persönlich mit Ihnen
-> ab. Alle Arbeiten finden in unserer Werkstatt in Horb am Neckar statt.
-> In der Region bieten wir einen Hol- und Bringservice an.
+> Leasingrückgabe. Wir bearbeiten jedes Fahrzeug einzeln in der Werkstatt
+> und nur nach Terminvereinbarung. Beratung, Annahme und Übergabe sind nach
+> vorheriger Absprache auch außerhalb der Werkstattzeiten und am Wochenende
+> möglich. Das gilt auch für Abholung und Rückgabe durch unseren Hol- und Bringservice.
 
 Nur vorhandene, freigegebene Originalfotos verwenden. Die Auswahl und
 Veröffentlichung im Unternehmensprofil gehören zur späteren Kontofreigabe.

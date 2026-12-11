@@ -4,10 +4,39 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createMemoryHistory, createRootRoute, createRoute, createRouter, RouterProvider } from "@tanstack/react-router";
 import { CityLanding } from "@/components/city-landing";
-import { cities, site } from "@/data/site";
+import { cities, faqs, site } from "@/data/site";
+import { googleProfile } from "@/data/google-profile";
+import { localBusinessJsonLd } from "./seo.ts";
 import { cityJsonLd, serviceCityHeading, serviceCityTitle, whatsappForCity } from "./city-seo.ts";
 
 describe("city landing SEO", () => {
+  it("beschränkt die regulären Werkstattzeiten in beiden Startseiten auf Montag bis Freitag", () => {
+    for (const location of ["horb", "lossburg"] as const) {
+      const graph = localBusinessJsonLd(location)["@graph"];
+      const businesses = graph.filter((item) => "openingHoursSpecification" in item);
+      assert.equal(businesses.length, 1);
+      const business = businesses[0];
+      assert.deepEqual(business.openingHoursSpecification, [{
+        "@type": "OpeningHoursSpecification",
+        dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+        opens: "09:00",
+        closes: "17:00",
+      }]);
+      assert.equal(business.name, googleProfile.name);
+      assert.equal(business.telephone, "+4915233540284");
+      assert.equal(business.email, "info@white-gloss.de");
+      assert.equal(business.address?.streetAddress, "Arnistal 27");
+      assert.equal(business.address?.postalCode, "72160");
+      assert.equal(business.address?.addressLocality, "Horb am Neckar");
+    }
+  });
+
+  it("trennt in den FAQ Werkstattzeiten und individuell vereinbarte Ausnahmen", () => {
+    const answers = faqs.filter(({ group }) => group === "Werkstatt & Termine").map(({ a }) => a);
+    assert.ok(answers.some((a) => /Samstag und Sonntag.*geschlossen.*nur nach Terminvereinbarung/.test(a)));
+    assert.ok(answers.some((a) => /nach vorheriger Absprache.*außerhalb.*Wochenende.*Abholung und Rückgabe/.test(a)));
+  });
+
   it("offers personal advice over WhatsApp without asking for public photos", () => {
     const url = new URL(whatsappForCity("Nagold"));
     const configured = new URL(site.whatsappHref);
@@ -49,9 +78,9 @@ describe("city landing SEO", () => {
     assert.deepEqual(service.areaServed, { "@type": "City", name: "Nagold" });
   });
 
-  it("renders both local entrances with pickup, package booking and the Loßburg opening notice", async () => {
-    for (const slug of ["lossburg", "freudenstadt"]) {
-      const city = cities.find((entry) => entry.slug === slug)!;
+  it("zeigt in allen Abholorten die Zeitabsprache und erhält die lokalen Einstiege", async () => {
+    for (const city of cities) {
+      const { slug } = city;
       const path = `/abholservice/${slug}`;
       const root = createRootRoute();
       const route = createRoute({
@@ -65,13 +94,15 @@ describe("city landing SEO", () => {
       });
       await router.load();
       const html = renderToStaticMarkup(createElement(RouterProvider, { router }));
+      assert.match(html, /Abholung und Rückgabe.*nach vorheriger Absprache.*außerhalb der Werkstattzeiten und am Wochenende/i, slug);
+      assert.equal((html.match(/<h1[ >]/g) ?? []).length, 1);
+      if (slug !== "lossburg" && slug !== "freudenstadt") continue;
       assert.match(html, /Lars Hägele/);
       assert.match(html, /Loßburg/);
       assert.match(html, /1\. Januar 2027/);
       assert.ok(html.includes(`href="/?ort=${slug}#buchung"`));
       assert.ok(html.includes(`href="/?paket=keramik&amp;ort=${slug}#buchung"`));
       assert.ok(html.includes(`href="/abholservice/${slug === "lossburg" ? "freudenstadt" : "lossburg"}"`));
-      assert.equal((html.match(/<h1[ >]/g) ?? []).length, 1);
     }
   });
 

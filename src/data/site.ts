@@ -1,5 +1,8 @@
 import { eur, money } from "../lib/utils.ts";
 import { lossburgLocation } from "./home-location.ts";
+import { openingHours, workshopCopy } from "./workshop-hours.ts";
+
+export { openingHours };
 
 // OpenStreetMap building way 425076932 resolves Arnistal 27, Dettingen,
 // 72160 Horb am Neckar to this exact building (Nominatim, 27.11.2026).
@@ -35,7 +38,7 @@ export const site = {
   vatNote: "inkl. 19 % MwSt.",
   vatRate: 0.19,
   vatId: "DE465024196",
-  hoursLabel: "Mo–Fr 09:00–17:00 Uhr",
+  hoursLabel: workshopCopy.weekdays,
   lat: locationLat,
   lng: locationLng,
   mapsGoogle:
@@ -51,13 +54,6 @@ export const atelierPhotos = {
     "Die Bilder zeigen ein freigegebenes Kundenfahrzeug nach der Aufbereitung in Horb am Neckar. Das Kennzeichen ist in den veröffentlichten Motiven nicht sichtbar.",
   invite:
     "Bilder von Kundenfahrzeugen veröffentlichen wir nur mit Zustimmung und ohne sichtbare Kennzeichen.",
-};
-
-export const openingHours = {
-  opens: "09:00",
-  closes: "17:00",
-  daysLabel: "Montag bis Freitag",
-  dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"] as const,
 };
 
 export const paymentNote = "Deine Terminanfrage ist unverbindlich. Es ist keine Anzahlung erforderlich. Zahlung fällig nach erbrachter Dienstleistung. Es erfolgt kein automatischer Einzug.";
@@ -1299,6 +1295,16 @@ export const faqs = [
     group: "Allgemein",
     q: "Wie oft sollte ich mein Auto aufbereiten lassen?",
     a: "Eine vollständige Aufbereitung ist meist einmal jährlich sinnvoll, ohne Garage eher häufiger. Mit Keramikversiegelung bleiben über Jahre regelmäßige Wäsche und gelegentliche Auffrischung entscheidend.",
+  },
+  {
+    group: "Werkstatt & Termine",
+    q: "Wann ist die Werkstatt geöffnet und brauche ich einen Termin?",
+    a: `Unsere Werkstatt ist ${openingHours.daysLabel} von ${openingHours.opens} bis ${openingHours.closes}\u00a0Uhr geöffnet. Samstag und Sonntag ist sie regulär geschlossen. ${workshopCopy.policy}`,
+  },
+  {
+    group: "Werkstatt & Termine",
+    q: "Sind Termine und Abholungen auch außerhalb der Werkstattzeiten oder am Wochenende möglich?",
+    a: `Ja. ${workshopCopy.appointments} Sag uns bei deiner Anfrage, wann es dir passt.`,
   },
 ];
 

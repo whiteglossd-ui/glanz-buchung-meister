@@ -44,6 +44,8 @@ function readContact(contact) {
       "name",
       "owner",
       "tagline",
+      "hours",
+      "appointment",
       "phone",
       "phoneDisplay",
       "email",
@@ -272,10 +274,15 @@ export function renderContactCard(contact) {
     <address class="details">
       <a class="email" href="mailto:${h(c.email)}">${h(c.email)}</a>
       <p class="address">Über „Kontakt speichern“ bekommst du unseren Telefonbucheintrag für dein Handy. So hast du Telefonnummer, E-Mail und Werkstattadresse auch nach dem Scannen des QR-Codes griffbereit.</p>
-      <p class="address">Du möchtest dein Auto vorbeibringen oder abholen lassen? Schreib Lars den Fahrzeugtyp und was du machen lassen möchtest. Die Werkstatt erreichst du hier.</p>
+      <p class="address">Du möchtest dein Auto vorbeibringen oder abholen lassen? Schreib Lars, was du machen lassen möchtest und wann es dir passt.</p>
       <p class="address">Geht es um mehrere Firmenfahrzeuge? Unter „B2B / Geschäftskunden“ findest du den direkten Weg zur Anfrage für deinen Fuhrpark. Für ein einzelnes Auto kannst du uns einfach anrufen.</p>
       <p class="address">${h(c.street)}<br>${h([c.postalCode, c.city].filter(Boolean).join(" "))}${c.country ? `<br>${h(c.country)}` : ""}</p>
     </address>
+    ${c.hours ? `<section class="details" aria-labelledby="werkstattzeiten">
+      <h2 class="eyebrow" id="werkstattzeiten">Werkstattzeiten</h2>
+      <p class="address">${h(c.hours)}</p>
+      ${c.appointment ? `<p class="address">${h(c.appointment)}</p>` : ""}
+    </section>` : ""}
     <footer class="footer" aria-label="Rechtliche Informationen">
       <a href="https://white-gloss.de/impressum">Impressum</a>
       <a href="https://white-gloss.de/datenschutz">Datenschutz</a>
@@ -341,6 +348,8 @@ export function renderVCard(contact) {
   const notes = [
     c.owner ? `Ansprechpartner: ${c.owner}` : "",
     c.tagline,
+    c.hours ? `Werkstattzeiten ${c.hours}` : "",
+    c.appointment,
   ].filter(Boolean);
   if (notes.length) lines.push(`NOTE:${e(notes.join("\n"))}`);
   lines.push("END:VCARD");

@@ -97,7 +97,7 @@ Das Profil lässt sich nicht aus dem Code pflegen. Das Ausfüllblatt
 ist auf den Website-Stand vom 17.10.2026 gebracht. Offen sind:
 
 1. **Name nicht ändern.** „White-Gloss Detailing“ bleibt; die Website folgt ihm.
-2. **Servicegebiete** auf die 19 Abholorte der Website bringen.
+2. **Servicegebiete** auf die 20 Abholorte der Website bringen.
 3. **Leistungen prüfen:** „Scheinwerfer-Aufbereitung“ entfernen, falls
    eingetragen; die Website führt sie derzeit als nicht buchbar. Keine Texte mit
    „Desinfektion“, „jahrelang“ oder anderen Versprechen, die die Website nicht
@@ -105,8 +105,9 @@ ist auf den Website-Stand vom 17.10.2026 gebracht. Offen sind:
 4. **Produkte** mit den Paketnamen der Website: Basisreinigung, Reinigung &
    Politur, Keramikschutz. Alte Namen wie „Basis Pflege“, „Premium Glanz“ oder
    „High-End Keramik“ ersetzen.
-5. **Öffnungszeiten** wie auf der Website: Montag bis Freitag 09:00–17:00 Uhr,
-   Samstag und Sonntag geschlossen.
+5. **Werkstattzeiten** von Montag bis Freitag 09:00–17:00 Uhr, Samstag und
+   Sonntag geschlossen. Beratung, Annahme, Übergabe sowie Abholung und Rückgabe
+   sind nach vorheriger Absprache auch außerhalb dieser Zeiten und am Wochenende möglich.
 6. **Fotos:** eigene, aktuelle Bilder; Kennzeichen unkenntlich, Personen nur
    mit Einverständnis. Die 19 Kundenfotos der Website wurden am 17.10.2026
    durchgesehen: Kennzeichen sind abgedeckt oder nicht lesbar. Auf

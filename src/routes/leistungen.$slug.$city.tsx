@@ -6,6 +6,7 @@ import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-route
 import { PageHero } from "@/components/page-hero";
 import { ctaPrimary } from "@/components/ui";
 import { cities, packages, cityPickupFee, cityPickupPriceText, pickupKeramikNote, services, site } from "@/data/site";
+import { workshopCopy } from "@/data/workshop-hours";
 import { serviceBookingSelection } from "@/lib/booking-selection";
 import { serviceCityHeading, serviceCityTitle } from "@/lib/city-seo";
 import { pageHead } from "@/lib/seo";
@@ -140,7 +141,7 @@ function ServiceCityPage() {
             : cityPickupFee(city, "basis") === null
               ? `Für ${city.name} ist die Abholung bei White-Gloss Classic und White-Gloss Signature nur nach individueller Preisabsprache möglich. Der Rechner zeigt diese Zusatzkosten ausdrücklich als offen an.`
               : `Bei White-Gloss Classic und White-Gloss Signature beträgt der Hol- und Bringservice aus ${city.name} ${cityPickupPriceText(city)}. Für White-Gloss Ceramic ist die Abholung bis 60 km enthalten.`}</p>
-          <p className="text-sm text-muted">Abholort, Übergabezeit und Rückgabe werden persönlich bestätigt. Aktuell bereite ich dein Fahrzeug in {site.city} auf.</p>
+          <p className="text-sm text-muted">{workshopCopy.pickup} Den Abholort bestätigen wir dir persönlich. Aktuell bereiten wir dein Fahrzeug in {site.city} auf.</p>
           <Link to="/abholservice/$city" params={{ city: city.slug }} className="inline-flex min-h-11 items-center text-sm underline">Abholbedingungen für {city.name}</Link>
           {evidence && serviceCitySeo(service.slug, city.slug).status === "index" ? <div className="space-y-3">
             {evidence.facts.map((fact) => <p key={fact.text} className="text-muted">{fact.text}</p>)}

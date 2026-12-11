@@ -8,6 +8,9 @@ import * as lucide from "lucide-react";
 import * as jsxRuntime from "react/jsx-runtime";
 import { renderToStaticMarkup } from "react-dom/server";
 import * as siteData from "../src/data/site.ts";
+import * as workshopHours from "../src/data/workshop-hours.ts";
+import { contactCard } from "../src/data/contact-card.ts";
+import { renderContactCard, renderVCard } from "./contact-card-template.mjs";
 import * as mediaData from "../src/data/media-src.ts";
 import * as googleData from "../src/data/google-profile.ts";
 import * as seoPolicy from "../src/lib/seo-policy.ts";
@@ -74,6 +77,20 @@ function loadSection(file, { hash = "", hydrated = false } = {}) {
 
 const render = (component, props = {}) => renderToStaticMarkup(React.createElement(component, props));
 const text = (html) => html.replace(/<[^>]*>/g, "").replaceAll("&amp;", "&");
+
+test("Visitenkarte und Kontaktdatei enthalten dieselben Werkstattzeiten und Kontaktdaten", () => {
+  const page = text(renderContactCard(contactCard));
+  const card = renderVCard(contactCard);
+  for (const line of card.split("\r\n")) assert.ok(Buffer.byteLength(line) <= 75);
+  const unfolded = card.replace(/\r\n /g, "");
+  for (const expected of [siteData.site.legalName, siteData.site.owner, siteData.site.email,
+    siteData.site.street, workshopHours.workshopCopy.compact, workshopHours.workshopCopy.policy]) {
+    assert.ok(page.includes(expected));
+    assert.ok(unfolded.includes(expected));
+  }
+  assert.ok(page.includes(siteData.site.phoneDisplay));
+  assert.ok(unfolded.includes("TEL;TYPE=WORK,CELL,VOICE:+4915233540284"));
+});
 
 test("the voucher invitation ends at Berlin midnight and never creates an order", () => {
   for (const [iso, expected] of [
@@ -175,6 +192,7 @@ function evaluate(relativePath, dependencies, globals = {}) {
 
 const pageSchema = evaluate("lib/page-schema.ts", {
   "../data/site.ts": siteData,
+  "../data/workshop-hours.ts": workshopHours,
 });
 
 const seo = evaluate("lib/seo.ts", {
@@ -223,6 +241,7 @@ function loadDarkHome({ hash = "", hydrated = false } = {}) {
     },
     "@tanstack/react-router": router,
     "@/data/site": siteData,
+    "@/data/workshop-hours": workshopHours,
     "@/data/partner-photos": evaluate("data/partner-photos.ts", {}),
     "@/data/home-copy": homeCopy,
     "@/data/scroll-film": scrollFilm,
@@ -288,6 +307,7 @@ test("both home variants render one conversion flow and an accessible location c
         React.createElement("a", { ...props, href: routeHref(to, params, hash) }, children),
     },
     "@/data/site": siteData,
+    "@/data/workshop-hours": workshopHours,
     "@/data/home-location": homeLocation,
     "@/lib/booking-anchor-focus": { BOOKING_JUMP: false, focusBookingHeading: () => {} },
   });
@@ -311,6 +331,11 @@ test("both home variants render one conversion flow and an accessible location c
   });
   for (const location of ["horb", "lossburg"]) {
     const html = render(HomePage, { location });
+    const booking = html.slice(html.indexOf('id="buchung"'), html.indexOf("</section>", html.indexOf('id="buchung"')));
+    assert.ok(text(booking).includes(workshopHours.workshopCopy.booking));
+    assert.ok(text(html).includes(workshopHours.workshopCopy.compact));
+    assert.ok(text(html).includes(workshopHours.workshopCopy.pickup));
+    assert.doesNotMatch(html, /class="loc__status">Geöffnet</);
     assert.equal((html.match(/<h1(?:\s|>)/g) ?? []).length, 1);
     assert.equal((html.match(/id="buchung"/g) ?? []).length, 1);
     assert.equal((html.match(/id="ablauf"/g) ?? []).length, 1);

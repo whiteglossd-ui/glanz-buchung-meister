@@ -1,3 +1,4 @@
+import { workshopCopy } from "../data/workshop-hours.ts";
 import {
   cities,
   packageAnchor,
@@ -115,7 +116,7 @@ export function pickupServiceJsonLd() {
         serviceType: "Abholung und Rückgabe zur Fahrzeugaufbereitung",
         url: `${site.origin}/abholservice`,
         description:
-          "Abholung deines Fahrzeugs am vereinbarten Ort, Aufbereitung in der Werkstatt in Horb am Neckar und Rückgabe nach Absprache.",
+          `Wir holen dein Fahrzeug am vereinbarten Ort ab und bereiten es in der Werkstatt in Horb am Neckar auf. ${workshopCopy.pickup}`,
         provider: {
           "@type": ["AutoRepair", "AutomotiveBusiness"],
           "@id": businessId,

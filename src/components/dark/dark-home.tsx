@@ -12,6 +12,7 @@ import {
   type PackageId,
   type VehicleClass,
 } from "@/data/site";
+import { workshopCopy } from "@/data/workshop-hours";
 import { atmosphereSubjects } from "@/data/partner-photos";
 import { homeCopy } from "@/data/home-copy";
 import { scrollFilm } from "@/data/scroll-film";
@@ -357,6 +358,7 @@ function DarkBooking({
               ? "Wenn du dein Fahrzeug vorher aufbereiten lassen willst, sag uns, wo es steht. Wir besprechen die Abholung und den Weg in unsere Werkstatt in Horb."
               : "Du bist noch unsicher oder möchtest mehrere Leistungen kombinieren? Wir schauen uns dein Anliegen an und besprechen, was zu deinem Fahrzeug passt."}
           </p>
+          <p className="small book__note">{workshopCopy.booking}</p>
           <p className="small book__note">
             Deine Anfrage bleibt unverbindlich. Den endgültigen Termin bestätigen wir dir persönlich.
           </p>
@@ -806,11 +808,11 @@ export function DarkHome({
                   <img src="/media/atmosphere/exterior-1440.webp" alt="Fahrzeug vor der Werkstatt" width="1440" height="900" loading="lazy" decoding="async" />
                 </figure>
                 <h2 className="h2 h2--md chrome"><Lines text={`Werkstatt in\n${site.city}`} /></h2>
-                <p className="loc__status">Geöffnet</p>
+                <p className="loc__status">Nur nach Terminvereinbarung</p>
                 <p className="muted">
                   {site.street}, {site.postalCode} {site.city}
                   <br />
-                  {site.hoursLabel}
+                  Werkstattzeiten {workshopCopy.compact}
                 </p>
                 <div className="loc__links">
                   <Link className="tlink" to="/kontakt">Kontakt &amp; Anfahrt <span aria-hidden="true">→</span></Link>
@@ -829,7 +831,7 @@ export function DarkHome({
                 <p className="muted">
                   {lossburgAddressLabel} · Kreis Freudenstadt
                   <br />
-                  {site.hoursLabel}
+                  Werkstattzeiten ab Eröffnung {workshopCopy.compact}
                 </p>
                 <p className="muted">
                   {regional
@@ -863,6 +865,7 @@ export function DarkHome({
                   ? "Steht dein Auto tagsüber am Arbeitsplatz in Freudenstadt oder zu Hause in Loßburg? Für die Abholung zählt der tatsächliche Stellplatz. Nenn uns die Adresse, dann sprechen wir Kosten und Rückgabe mit dir ab."
                   : "Keine Zeit, dein Fahrzeug selbst vorbeizubringen? Auf Wunsch holen wir es bei dir ab und bringen es nach der Aufbereitung wieder zurück. Die Kosten richten sich nach deinem Standort. Für Orte außerhalb der Übersicht prüfen wir die Abholung individuell."}
               </p>
+              <p className="muted" data-reveal>{workshopCopy.pickup}</p>
               <p className="muted small" data-reveal>
                 {pickupTierSummary()}. {pickupKeramikNote()}. Alle Beträge {site.vatNote}
               </p>

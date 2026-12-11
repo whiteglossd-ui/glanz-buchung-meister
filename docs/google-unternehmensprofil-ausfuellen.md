@@ -1,9 +1,8 @@
 # Unternehmensprofil ausfüllen — Feld für Feld
 
-Stand: 17. Oktober 2026. Alle Angaben entsprechen der Website nach dem Stand
-vom 17.10.2026. Zeichengenau übernehmen: Google gleicht Profil, Impressum,
-strukturierte Daten und Verzeichniseinträge miteinander ab, und abweichende
-Schreibweisen schwächen genau diesen Abgleich.
+Name, Anschrift, Telefon, Website und Werkstattzeiten wurden am 11. Dezember 2026
+mit dem öffentlichen [Google-Eintrag](https://www.google.com/maps?cid=6247539959424569458)
+abgeglichen. Die übrigen Empfehlungen stammen vom 17. Oktober 2026.
 
 Das Profil ist sichtbar: Die Rankingdaten vom 16.–17.10.2026 zeigen für
 „fahrzeugaufbereitung horb am neckar“ Platz 2 in Google Maps. Deshalb gilt:
@@ -41,17 +40,13 @@ die Karte erscheint.
 | Feld                         | Wert                                               |
 | ---------------------------- | -------------------------------------------------- |
 | Adresse (hinterlegt)         | `Arnistal 27`, `72160 Horb am Neckar`, Deutschland |
-| Adresse öffentlich anzeigen  | **Nein** (Stand der Prüfung vom 15.09.2026)        |
+| Öffentlich angezeigte Adresse | Arnistal 27, 72160 Horb am Neckar                 |
 
-Die Adresse bleibt im Profil verborgen; Website, Impressum und Kontaktseite
-nennen sie, wie es § 5 DDG verlangt. Das ist kein Widerspruch. Die Website sagt,
-dass Kundinnen und Kunden ihr Fahrzeug nach Terminvereinbarung in Horb abgeben
-können. Ob die Adresse deshalb im Profil sichtbar werden soll, entscheidet der
-Inhaber; eine Änderung kann eine erneute Prüfung auslösen.
+Für einen Besuch in der Werkstatt ist eine vorherige Terminvereinbarung erforderlich.
 
 ## 4 – Einzugsgebiet
 
-Die 19 Abholorte der Website (ein Profil fasst bis zu 20 Servicegebiete):
+Die [Abholübersicht der Website](https://white-gloss.de/abholservice) führt 20 Orte.
 
 ```
 Horb am Neckar
@@ -64,6 +59,7 @@ Schopfloch
 Nagold
 Rottenburg am Neckar
 Freudenstadt
+Loßburg
 Oberndorf am Neckar
 Herrenberg
 Tübingen
@@ -87,13 +83,15 @@ wird. Kommt ein Ort hinzu oder fällt einer weg, zuerst die Website (`cities` in
 | Samstag        | Geschlossen   |
 | Sonntag        | Geschlossen   |
 
-So steht es auf der Kontaktseite. Status: **Geöffnet**.
+Diese Zeiten gelten ausschließlich für die Werkstatt. Für Samstag und Sonntag
+bleibt der Eintrag „Geschlossen“. Individuelle Termine und Abholungen gehören
+in die Beschreibung. Für sie werden keine zusätzlichen Öffnungsintervalle eingetragen.
 
 ## 6 – Kontakt und Verlinkung
 
 | Feld        | Wert                              |
 | ----------- | --------------------------------- |
-| Telefon     | `0152 33540284`                   |
+| Telefon und WhatsApp | `0152 33540284` (`+49 152 33540284`) |
 | Website     | `https://white-gloss.de`          |
 | Termin-Link | `https://white-gloss.de/#buchung` |
 | E-Mail      | `info@white-gloss.de`             |
@@ -103,13 +101,11 @@ So steht es auf der Kontaktseite. Status: **Geöffnet**.
 Unter 750 Zeichen, direkt zum Kopieren:
 
 ```
-White-Gloss Detailing ist ein Fachbetrieb für Fahrzeugaufbereitung in Horb am Neckar. Wir übernehmen Innen- und Außenreinigung, Lackkorrektur, Keramikversiegelung und Lederpflege sowie die Aufbereitung vor der Leasingrückgabe – für Privatkunden ebenso wie für Flotten.
+White-Gloss Detailing in Horb am Neckar bietet Innen- und Außenreinigung, Lackkorrektur, Keramikversiegelung, Lederpflege und Aufbereitung vor der Leasingrückgabe für Privatkunden und Flotten.
 
-Jede Aufbereitung beginnt mit einer Prüfung des Fahrzeugs: Lackzustand, Materialien im Innenraum und Ihr Ziel bestimmen die Arbeitsschritte. Gearbeitet wird ausschließlich in unserer Werkstatt in Horb.
+Wir bearbeiten jedes Fahrzeug einzeln und nur nach Terminvereinbarung. Unsere Werkstatt ist Montag bis Freitag von 09:00 bis 17:00 Uhr geöffnet, Samstag und Sonntag regulär geschlossen.
 
-Auf Wunsch holen wir das Fahrzeug ab und bringen es zurück, unter anderem aus Nagold, Rottenburg, Freudenstadt, Tübingen, Reutlingen, Böblingen und Rottweil.
-
-Preise und Pakete auf white-gloss.de, Termine dort unverbindlich anfragbar.
+Beratung, Fahrzeugannahme und Übergabe sind nach vorheriger Absprache auch außerhalb der Werkstattzeiten und am Wochenende möglich. Das gilt auch für unseren Hol- und Bringservice. Wir holen dein Auto ab und bringen es zurück, unter anderem in Nagold, Rottenburg, Freudenstadt, Tübingen, Reutlingen, Böblingen und Rottweil.
 ```
 
 Keine Telefonnummer und keine Werbeversprechen in die Beschreibung.
@@ -220,10 +216,12 @@ ca. 6 Stunden, Keramikschutz ca. 2 Tage. Bei starker Verschmutzung kann mehr
 Zeit nötig sein. Den Rahmen stimmen wir bei der Terminvereinbarung ab.
 ```
 
-**Holen Sie das Fahrzeug ab?**
+**Holt ihr mein Auto auch am Wochenende ab?**
 
 ```
-Ja, in unseren Abholgebieten, unter anderem aus Nagold, Rottenburg,
+Ja. Abholung und Rückgabe stimmen wir individuell mit dir ab, nach vorheriger
+Absprache auch außerhalb der Werkstattzeiten und am Wochenende. Wir holen
+dein Auto in unseren Abholgebieten ab, unter anderem in Nagold, Rottenburg,
 Freudenstadt, Tübingen, Reutlingen, Böblingen und Rottweil. Im Paket
 Keramikschutz ist die Abholung bis 60 km enthalten, sonst richtet sich der
 Preis nach der Entfernung. Alle Orte und Preise stehen auf white-gloss.de.
@@ -240,8 +238,8 @@ Preis nennen wir nach der Prüfung von Fahrzeug und Lackzustand.
 **Gibt es ein Ladengeschäft?**
 
 ```
-Nein. Wir arbeiten in unserer Werkstatt in Horb am Neckar. Sie bringen Ihr
-Fahrzeug nach Terminvereinbarung vorbei oder nutzen den Hol- und Bringservice.
+Nein. Wir bearbeiten jedes Fahrzeug einzeln in unserer Werkstatt in Horb am Neckar.
+Bring dein Fahrzeug nach Terminvereinbarung vorbei oder nutze den Hol- und Bringservice.
 Eine mobile Aufbereitung vor Ort bieten wir nicht an.
 ```
 

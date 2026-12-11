@@ -1,3 +1,5 @@
+import { workshopCopy } from "./workshop-hours.ts";
+
 /**
  * Loßburg: second workshop, opening 1 January 2027 (owner confirmation 08.12.2026).
  * Hours, phone, e-mail and prices are identical to Horb (owner confirmation).
@@ -45,7 +47,7 @@ export const lossburgFaqs = [
   {
     question: "Wo genau befindet sich die Werkstatt in Loßburg?",
     answer:
-      "Die genaue Straßenadresse in Loßburg veröffentlichen wir rechtzeitig vor der Eröffnung. Telefonnummer (0152 33540284), E-Mail und Öffnungszeiten (Mo–Fr 09:00–17:00 Uhr) sind identisch zu Horb am Neckar.",
+      `Die genaue Straßenadresse in Loßburg veröffentlichen wir rechtzeitig vor der Eröffnung. Telefonnummer (0152 33540284), E-Mail und Werkstattzeiten sind dieselben wie in Horb am Neckar. ${workshopCopy.compact}.`,
   },
   {
     question: "Wie läuft eine Aufbereitung vor dem 1. Januar 2027 ab?",

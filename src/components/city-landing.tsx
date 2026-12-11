@@ -13,6 +13,7 @@ import {
   site,
   type City,
 } from "@/data/site";
+import { workshopCopy } from "@/data/workshop-hours";
 import { money } from "@/lib/utils";
 import { IconMessage } from "@/components/icons";
 import { isConsolidatedService, serviceAreaLink } from "@/lib/seo-policy";
@@ -75,6 +76,7 @@ export function CityLanding({ city, serviceSlug, editorial }: { city: City; serv
           </a>
         </>}
       >
+        <p className="mt-5 max-w-2xl text-sm leading-relaxed text-muted">{workshopCopy.pickup}</p>
         {selectedService && (
           <p className="mt-4 text-sm text-muted">
             Deine Auswahl: {selectedService.nav}. Die Leistung ist für deine Anfrage vorgemerkt.

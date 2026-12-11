@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { LegalDocument } from "@/components/legal-document";
 import { PageHero } from "@/components/page-hero";
 import { site } from "@/data/site";
+import { workshopCopy } from "@/data/workshop-hours";
 import { pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/impressum")({
@@ -50,7 +51,7 @@ function ImpressumPage() {
             <br />
             E-Mail: <a href={`mailto:${site.email}`}>{site.email}</a>
             <br />
-            Öffnungszeiten: {site.hoursLabel}
+            Werkstattzeiten {workshopCopy.compact}
           </p>
         </section>
         {site.vatId && <section>

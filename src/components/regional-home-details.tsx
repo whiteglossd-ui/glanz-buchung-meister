@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { cities, cityPickupPriceText, pickupKeramikNote, site } from "@/data/site";
+import { workshopCopy } from "@/data/workshop-hours";
 import { lossburgFaqs, lossburgLocation, lossburgServiceCities } from "@/data/home-location";
 import { BOOKING_JUMP, focusBookingHeading } from "@/lib/booking-anchor-focus";
 
@@ -80,10 +81,11 @@ export function RegionalHomeDetails() {
           </article>
         </div>
         <p className="muted small" data-reveal>
-          {pickupKeramikNote()}. Alle Beträge {site.vatNote} Öffnungszeiten, Telefon und E-Mail sind
-          dieselben wie in Horb: {site.hoursLabel}, {site.phoneDisplay}. Die genaue Adresse in
+          {pickupKeramikNote()}. Alle Beträge {site.vatNote} Telefon und E-Mail bleiben
+          dieselben wie in Horb. Du erreichst uns unter {site.phoneDisplay}. Die genaue Adresse in
           Loßburg veröffentlichen wir in Kürze.
         </p>
+        <p className="muted small" data-reveal>Werkstattzeiten ab Eröffnung {workshopCopy.compact}</p>
 
         <div className="lossburg-local" data-reveal>
           <div className="lossburg-local__area">

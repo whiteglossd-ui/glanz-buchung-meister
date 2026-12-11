@@ -72,6 +72,18 @@ describe("createPublicBooking past-date validation", () => {
     assert.equal(publicBookingSchema.safeParse(bookingInput("2999-12-31")).success, true);
   });
 
+  it("lässt Wochenendwünsche ohne feste Uhrzeit für Abgabe und Abholung zu", () => {
+    for (const date of ["2999-04-06", "2999-04-07"]) {
+      for (const citySlug of ["", "freudenstadt"]) {
+        const input = { ...bookingInput(date), slot: "", citySlug, note: "Bitte nach Feierabend" };
+        const request = publicBookingSchema.parse(input);
+        assert.equal(request.date, date);
+        assert.equal(request.slot, "");
+        assert.equal(request.note, input.note);
+      }
+    }
+  });
+
   it("accepts a missing or empty preferred date", () => {
     assert.equal(publicBookingSchema.safeParse(bookingInput(undefined)).success, true);
     assert.equal(publicBookingSchema.safeParse(bookingInput("")).success, true);

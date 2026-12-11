@@ -12,6 +12,7 @@ import {
   vehicleClasses,
   site,
 } from "@/data/site";
+import { workshopCopy } from "@/data/workshop-hours";
 import { pageHead } from "@/lib/seo";
 import { pricePageJsonLd } from "@/lib/page-schema";
 import { serializeJsonLd } from "@/lib/json-ld";
@@ -249,6 +250,7 @@ function PreisePage() {
         ))}
 
         <h2 className="heading-2 mt-20">Hol- und Bringservice</h2>
+        <p className="mt-4 max-w-2xl">{workshopCopy.pickup}</p>
         <p className="mt-4 max-w-2xl text-sm text-muted">
           {pickupKeramikNote()}. Alle Beträge verstehen sich {site.vatNote} – bei starker
           Verschmutzung oder besonderem Lackzustand stimmen wir Mehraufwand immer vorher mit dir ab.

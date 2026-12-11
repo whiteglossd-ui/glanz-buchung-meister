@@ -1,6 +1,7 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { site, services } from "@/data/site";
+import { workshopCopy } from "@/data/workshop-hours";
 import { logoAvifSrcSet } from "@/data/media-src";
 import { CookieSettingsButton } from "@/components/consent-banner";
 import { BOOKING_JUMP, focusBookingHeading } from "@/lib/booking-anchor-focus";
@@ -292,7 +293,7 @@ export function DarkHeader() {
               <br />
               Loßburg · Neueröffnung {lossburgLocation.opening}
               <br />
-              {site.hoursLabel}
+              Werkstattzeiten {workshopCopy.compact}
             </p>
           </div>
         </div>
@@ -320,7 +321,7 @@ export function DarkFooter() {
               loading="lazy"
             />
             <p className="muted small">
-              Innenraumreinigung, Lackkorrektur und Keramikversiegelung in {site.city} und ab {lossburgLocation.opening}
+              Innenraumreinigung, Lackkorrektur und Keramikversiegelung in {site.city} und ab {lossburgLocation.opening}{" "}
               in Loßburg. Auf Wunsch hole ich dein Auto ab und bringe es dir frisch
               aufbereitet zurück.
             </p>
@@ -343,9 +344,9 @@ export function DarkFooter() {
               {lossburgAddressLabel}
             </p>
             <p>
-              <span className="label">Öffnungszeiten (beide Standorte)</span>
+              <span className="label">Werkstattzeiten (beide Standorte)</span>
               <br />
-              Montag bis Freitag 09:00–17:00 Uhr
+              {workshopCopy.compact}
             </p>
           </div>
           <div className="foot__contact">

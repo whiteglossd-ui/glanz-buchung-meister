@@ -1,4 +1,5 @@
 import { extras, pickupKeramikNote, pickupTierSummary } from "./site";
+import { workshopCopy } from "./workshop-hours";
 import { eur } from "@/lib/utils";
 import editorial from "./editorial-guides.json";
 
@@ -177,6 +178,7 @@ export const articles: Article[] = [
         heading: "Wie vereinbaren wir Abholung und Schlüsselübergabe?",
         paragraphs: [
           "Nenn mir bei der Anfrage deinen Ort, das Fahrzeug und was ich daran machen soll. Steht dein Auto tagsüber bei der Arbeit, gib die Firmenadresse an. Wir sprechen ab, wo wir uns treffen, wer mir den Schlüssel gibt und wann du den Wagen wieder brauchst.",
+          workshopCopy.pickup,
           "Kannst du bei der Abholung nicht dabei sein? Sag mir vorher Bescheid. Dann klären wir die Abholerlaubnis und die Schlüsselübergabe direkt miteinander.",
           "Die Aufbereitung selbst findet in der Werkstatt statt. Dort kann ich den Lack unter gleichmäßigem Licht beurteilen und der Innenraum hat nach der Reinigung Zeit zum Trocknen. Soll ich den Wagen danach an eine andere Adresse bringen, vereinbaren wir beide Orte vorab.",
         ],

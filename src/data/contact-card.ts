@@ -1,4 +1,5 @@
 import { site } from "./site.ts";
+import { workshopCopy } from "./workshop-hours.ts";
 
 /**
  * Public digital business card. Keep its published URL stable: printed QR
@@ -8,6 +9,8 @@ export const contactCard = {
   name: site.legalName,
   owner: site.owner,
   tagline: site.tagline,
+  hours: workshopCopy.compact,
+  appointment: workshopCopy.policy,
   phone: site.phoneHref.replace(/^tel:/, ""),
   phoneDisplay: site.phoneDisplay,
   email: site.email,

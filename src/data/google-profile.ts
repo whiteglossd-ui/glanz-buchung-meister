@@ -1,5 +1,5 @@
-// Public profile supplied by the owner and checked in Google Maps on 2026-09-15.
-// Website, phone and service area matched. The street address is not public there.
+// Öffentlicher Google-Maps-Eintrag des Inhabers. Am 11.12.2026 stimmten
+// Name, Anschrift, Telefon und reguläre Werkstattzeiten mit der Website überein.
 export const googleProfile = {
   name: "White-Gloss Detailing",
   placeId: "ChIJt4HmUJZNl0cRclCPAX64s1Y",

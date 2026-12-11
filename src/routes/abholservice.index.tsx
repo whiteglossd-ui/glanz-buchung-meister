@@ -4,6 +4,7 @@ import { IconArrowRight } from "@/components/icons";
 import { PageHero } from "@/components/page-hero";
 import { ctaPrimary } from "@/components/ui";
 import { cities, cityPickupPriceText, pickupTierSummary, pickupKeramikNote, site } from "@/data/site";
+import { workshopCopy } from "@/data/workshop-hours";
 import { pageHead } from "@/lib/seo";
 import { pickupServiceJsonLd } from "@/lib/page-schema";
 import { serializeJsonLd } from "@/lib/json-ld";
@@ -14,7 +15,7 @@ export const Route = createFileRoute("/abholservice/")({
   head: () =>
     pageHead({
       title: `Hol- und Bringservice in Horb | ${site.name}`,
-      description: `Wir holen dein Fahrzeug in ${cities.length} Orten ab und bringen es nach der Aufbereitung in Horb zurück. Abholorte, Kosten und Terminablauf im Überblick.`,
+      description: `Hol- und Bringservice für ${cities.length} Orte rund um Horb am Neckar. Abholung und Rückgabe sind nach Absprache auch am Wochenende möglich. Alle Orte und Preise.`,
       path: "/abholservice",
       preloadShot: "atelier",
     }),
@@ -42,10 +43,10 @@ function AbholIndex() {
       />
       <section className="section mx-auto max-w-7xl px-4 sm:px-6">
         <h2 className="heading-2">Abholorte und Kosten</h2>
-        <p className="mt-5 mb-8 max-w-2xl text-muted">
+        <p className="mt-5 max-w-2xl leading-relaxed">{workshopCopy.pickup}</p>
+        <p className="mt-4 mb-8 max-w-2xl text-muted">
           {pickupTierSummary()}. Alle Beträge {site.vatNote} {pickupKeramikNote()}. Entfernungen und
-          Fahrzeiten sind Richtwerte ab Horb. Den genauen Abholort, Preis und die Übergabezeiten
-          bestätigen wir persönlich.
+          Fahrzeiten sind Richtwerte ab Horb. Abholort und Preis bestätigen wir dir persönlich.
         </p>
         <ul className="grid gap-x-10 md:grid-cols-2">
           {cities.map((c) => (

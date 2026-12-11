@@ -6,7 +6,8 @@ import { PageHero } from "@/components/page-hero";
 import { WhatsAppPhotoCta } from "@/components/whatsapp-photo-cta";
 import { WorkshopMap } from "@/components/workshop-map";
 import { ctaGhost, ctaPrimary } from "@/components/ui";
-import { openingHours, site } from "@/data/site";
+import { site } from "@/data/site";
+import { workshopCopy } from "@/data/workshop-hours";
 import { pageHead } from "@/lib/seo";
 import { contactPageJsonLd } from "@/lib/page-schema";
 import { serializeJsonLd } from "@/lib/json-ld";
@@ -16,7 +17,7 @@ export const Route = createFileRoute("/kontakt")({
   head: () =>
     pageHead({
       title: `Kontakt & Anfahrt in Horb am Neckar | ${site.name}`,
-      description: `White-Gloss Detailing in ${site.city}: Telefon, WhatsApp, E-Mail und Anschrift. Werkstatt ${site.street}.`,
+      description: `White-Gloss Detailing in ${site.city}, ${site.street}. Werkstattzeiten ${site.hoursLabel}. Termine und Abholungen am Wochenende nach Absprache.`,
       path: "/kontakt",
       preloadShot: "atelier",
     }),
@@ -59,7 +60,6 @@ function KontaktPage() {
                 >
                   {site.phoneDisplay}
                 </a>
-                <p className="mt-2 text-sm text-muted">{site.hoursLabel}</p>
                 <div className="mt-3 flex flex-wrap gap-2">
                   <a
                     href={site.whatsapp}
@@ -99,10 +99,14 @@ function KontaktPage() {
               </dd>
             </div>
             <div className="py-5">
-              <dt className="kicker">Öffnungszeiten</dt>
-              <dd className="mt-3 text-muted">
-                Geöffnet {openingHours.daysLabel}, {openingHours.opens}–{openingHours.closes} Uhr.
-                Samstag und Sonntag geschlossen.
+              <dt className="kicker">Reguläre Werkstattzeiten</dt>
+              <dd className="mt-3">
+                <p className="font-display text-2xl tabular-nums">{site.hoursLabel}</p>
+                <p className="mt-1 text-muted">Samstag und Sonntag geschlossen</p>
+                <div className="glass mt-4 space-y-3 p-4 leading-relaxed sm:p-5">
+                  <p>{workshopCopy.appointments}</p>
+                  <p className="text-sm text-muted">{workshopCopy.policy}</p>
+                </div>
               </dd>
             </div>
           </dl>

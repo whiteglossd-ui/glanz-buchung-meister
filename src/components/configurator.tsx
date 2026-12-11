@@ -752,6 +752,8 @@ export function Configurator({
                 Beschreibe kurz, worauf wir besonders achten sollen. Du kannst uns beispielsweise auf
                 starke Verschmutzungen, Flecken, Kratzer, Gerüche oder andere Auffälligkeiten hinweisen.
                 Fotos helfen uns dabei, den Zustand vorab besser einzuschätzen.
+                Passt keine der Abgabezeiten? Lass die Uhrzeit offen und nenne uns hier deine Wunschzeit,
+                auch für einen Termin am Wochenende.
               </p>
               <textarea
                 disabled={pending || savedReference !== null}

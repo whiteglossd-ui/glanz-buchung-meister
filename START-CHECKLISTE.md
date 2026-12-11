@@ -148,12 +148,10 @@ Der Schalter startet aus. Ohne Schlüssel passiert nichts. Testrechnung erst als
 
 ## 7. Öffnungszeiten und echte Terminlogik festlegen
 
-Die Website sagt aktuell „Mo–Fr 09:00–17:00 Uhr“, bietet im Anfrageformular aber mehrere bevorzugte Zeitfenster an. Das ist eine Anfrage, keine automatische feste Terminvergabe.
+Reguläre Werkstattzeiten sind Mo–Fr 09:00–17:00 Uhr. Samstag und Sonntag ist die Werkstatt geschlossen. Jedes Fahrzeug wird einzeln nach Terminvereinbarung bearbeitet. Beratung, Annahme, Übergabe sowie Abholung und Rückgabe sind nach vorheriger Absprache auch außerhalb der Werkstattzeiten und am Wochenende möglich. Die Online-Anfrage bleibt unverbindlich.
 
 Bitte entscheide vor dem Start:
 
-- Arbeitest du Samstag? Ja oder nein?
-- Welche Tage sind immer geschlossen?
 - Soll **Premium Glanz** oder nur **High-End Keramik** einen ganzen Tag blockieren?
 - High-End Keramik ist aktuell mit etwa zwei Tagen beschrieben. Soll das genau so bleiben?
 
