@@ -512,6 +512,29 @@ const APPROVED_SHOWCASE_BLOBS = Object.freeze({
   "src/components/dark/dark-home.tsx": "28a78c011355468a9335259e2fa4328a7dd84bcd",
 });
 
+// 12.12.2026 – Werkstattdaten, FAQ, Faktenblock und unveränderte Seiten-Metadaten.
+const APPROVED_SEO_WORKSHOP_BLOBS = Object.freeze({
+  "public/llms.txt": "80025da152c80bed0ee71cf151a0bf8637e761bf",
+  "src/components/city-regional-service.tsx": "56c90cb44972b54619694ca68222bddad49d90b3",
+  "src/components/dark/dark-chrome.tsx": "506959198fbe887035b84cd30c6dc060fa527199",
+  "src/components/dark/dark-home.tsx": "e09e40a4bb4390f8ac96839ad7440b831bd6a6c0",
+  "src/components/partner-landing.tsx": "1ac6d0c24bc85097976bea2e085d2d0db8e7ef85",
+  "src/components/site-chrome.tsx": "9bc7caed4b3dcc140304d38ea387b4ee6670ac2c",
+  "src/components/workshop-facts.tsx": "ca705052f97a892967d0aa46d63f0b7ca1db6541",
+  "src/data/editorial-guides.json": "240435f4c9ef42ea4509b79709079f5e7c0ad2c1",
+  "src/data/google-profile.ts": "37903bfe4920005a1857d7f53dcfe47888615bec",
+  "src/data/site.ts": "4afadf4e8df7349df7c2ee8b698e08c40f0a6e83",
+  "src/data/workshop-hours.ts": "676d91030a077ff83f83c9f5e41977086a01a57b",
+  "src/lib/city-seo.ts": "6808dd09422c3d075bff157f20900e70c5bc7e91",
+  "src/lib/seo.ts": "adfef8c499d36c714774a5798b935e41d055a578",
+  "src/routes/fahrzeug-zustand.tsx": "88eb9e10f2d95387c15cf6cb173067d7c62dacad",
+  "src/routes/faq.tsx": "0d6183408d1f298e9d9006285cb6a9e99ea637a3",
+  "src/routes/kontakt.tsx": "024bd4203ccdd6c64e6df22951b89edf60d81a6f",
+  "src/routes/luxusfahrzeuge.tsx": "af7512ce3fea74808f111d094e45e6a191d596d5",
+  "src/routes/preise.tsx": "f7465cb260ba416b7abc73b8f8376a55c6913b6e",
+  "src/routes/qualitaet.tsx": "150ae3532d98d6d887151cf0d7f3da2bf30407ab",
+});
+
 function sourceBlobId(source) {
   const bytes = Buffer.from(source.replace(/\r\n/g, "\n"), "utf8");
   return createHash("sha1").update(`blob ${bytes.length}\0`).update(bytes).digest("hex");
@@ -822,7 +845,7 @@ export function inspectDesignContent({
       throw new Error(`Invalid approved protected Rundum source: ${name}`);
   }
   const homeBlobs = approvedHomeBlobs ?? (commit === DESIGN_BASE
-    ? { ...APPROVED_HOME_BLOBS, ...APPROVED_SITE_AUDIT_BLOBS, ...APPROVED_SUBPAGE_BLOBS, ...APPROVED_PARTNER_SERVICES_BLOBS, ...APPROVED_LOSSBURG_BLOBS, ...APPROVED_HEADING_SPACE_BLOBS, ...APPROVED_GESAMTPRUEFUNG_BLOBS, ...APPROVED_LUXURY_PHOTOS_BLOBS, ...APPROVED_ONPAGE_FAHRZEUGAUFBEREITUNG_BLOBS, ...LOCAL_INQUIRY_CONTENT_BLOBS, ...GALLERY_BOOKING_BLOBS, ...LOCAL_SERVICE_CLARITY_BLOBS, ...HORB_HOMEPAGE_SCHEMA_BLOBS, ...APPROVED_LACKDICKENMESSUNG_BLOBS, ...HOME_SEOCHECK_BLOBS, ...SEOBILITY_DECEMBER_BLOBS, ...SEOBILITY_FOLLOWUP_BLOBS, ...GOOGLE_PROFILE_INQUIRY_BLOBS, ...APPROVED_LOSSBURG_JANUARY_FIRST_BLOBS, ...APPROVED_HERO_VIDEO_SEO_OPTIK_BLOBS, ...DECEMBER_CONTACT_BLOBS, ...DECEMBER_MERGED_BLOBS, ...APPROVED_DEC10_AUDIT_BLOBS, ...WORKSHOP_HOURS_BLOBS, ...APPROVED_SHOWCASE_BLOBS }
+    ? { ...APPROVED_HOME_BLOBS, ...APPROVED_SITE_AUDIT_BLOBS, ...APPROVED_SUBPAGE_BLOBS, ...APPROVED_PARTNER_SERVICES_BLOBS, ...APPROVED_LOSSBURG_BLOBS, ...APPROVED_HEADING_SPACE_BLOBS, ...APPROVED_GESAMTPRUEFUNG_BLOBS, ...APPROVED_LUXURY_PHOTOS_BLOBS, ...APPROVED_ONPAGE_FAHRZEUGAUFBEREITUNG_BLOBS, ...LOCAL_INQUIRY_CONTENT_BLOBS, ...GALLERY_BOOKING_BLOBS, ...LOCAL_SERVICE_CLARITY_BLOBS, ...HORB_HOMEPAGE_SCHEMA_BLOBS, ...APPROVED_LACKDICKENMESSUNG_BLOBS, ...HOME_SEOCHECK_BLOBS, ...SEOBILITY_DECEMBER_BLOBS, ...SEOBILITY_FOLLOWUP_BLOBS, ...GOOGLE_PROFILE_INQUIRY_BLOBS, ...APPROVED_LOSSBURG_JANUARY_FIRST_BLOBS, ...APPROVED_HERO_VIDEO_SEO_OPTIK_BLOBS, ...DECEMBER_CONTACT_BLOBS, ...DECEMBER_MERGED_BLOBS, ...APPROVED_DEC10_AUDIT_BLOBS, ...WORKSHOP_HOURS_BLOBS, ...APPROVED_SHOWCASE_BLOBS, ...APPROVED_SEO_WORKSHOP_BLOBS }
     : {});
   const failures = [];
   for (const [name, blobId] of Object.entries(homeBlobs)) {

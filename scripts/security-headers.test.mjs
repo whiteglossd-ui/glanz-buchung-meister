@@ -174,7 +174,12 @@ test("Nitro middleware keeps the renderer nonce while adding headers and HTML ca
   assert.equal(result, response);
   assert.ok(result.headers.get("content-security-policy").includes(`'nonce-${nonce}'`));
   assert.ok(result.headers.get("content-security-policy-report-only").includes(`'nonce-${nonce}'`));
-  assert.equal(result.headers.get("cache-control"), "public, max-age=0, must-revalidate");
+  assert.equal(result.headers.get("cache-control"), "no-cache");
+  assert.equal(result.headers.get("x-robots-tag"), null);
+  const errorPage = await middleware({ url: { pathname: "/" } }, () =>
+    new Response("Error", { status: 503, headers: { "content-type": "text/html" } }));
+  assert.equal(errorPage.headers.get("cache-control"), "no-store");
+  assert.equal(errorPage.headers.get("x-robots-tag"), "noindex");
 });
 
 test("installer hashes use browser-normalized script text and ignore external or JSON scripts", () => {

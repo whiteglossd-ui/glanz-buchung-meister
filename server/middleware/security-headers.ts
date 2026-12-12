@@ -37,9 +37,13 @@ export default async function securityHeadersMiddleware(
     hsts: true,
     nonce,
   });
+  const contentType = res.headers.get?.("content-type") ?? "";
+  if (res.status && res.status >= 400 && contentType.includes("text/html")) {
+    res.headers.set("X-Robots-Tag", "noindex");
+  }
   const cacheControl = responseCacheControl({
     pathname: event.url?.pathname ?? "",
-    contentType: res.headers.get?.("content-type") ?? "",
+    contentType,
     existing: res.headers.get?.("cache-control") ?? "",
     method: event.req?.method,
     status: res.status,

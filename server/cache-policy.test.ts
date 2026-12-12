@@ -8,19 +8,19 @@ import {
 } from "./cache-policy.ts";
 
 describe("responseCacheControl", () => {
-  it("keeps content-hashed build assets and versioned font bundles immutable", () => {
+  it("keeps only successful content-hashed build assets immutable", () => {
     for (const pathname of [
       "/assets/index-C4qpzQj3.js",
       "/assets/styles-B_9ph-23.css",
-      "/fonts/de-v1/bsc-300.woff2",
-      "/fonts/de-v1/barlow-400.woff2",
     ]) {
       assert.equal(responseCacheControl({ pathname }), IMMUTABLE_ASSET_CACHE_CONTROL);
     }
   });
 
-  it("caches static media and unversioned fonts with a week-long TTL", () => {
+  it("limits media and fixed font URLs to one hour", () => {
     for (const pathname of [
+      "/fonts/de-v1/bsc-300.woff2",
+      "/fonts/de-v1/barlow-400.woff2",
       "/media/lack-1200.avif",
       "/media/hero-loop.webm",
       "/fonts/barlow-300.woff2",
@@ -33,11 +33,21 @@ describe("responseCacheControl", () => {
   it("revalidates unhashed scripts and manifests", () => {
     for (const pathname of [
       "/assets/app.js",
+      "/assets/home-page.css",
+      "/assets/home-abc.css",
+      "/index.html",
       "/site.webmanifest",
       "/__grok/manifest.webmanifest",
     ]) {
       assert.equal(responseCacheControl({ pathname }), REVALIDATE_CACHE_CONTROL);
     }
+  });
+
+  it("revalidates every public HTML request and never stores error HTML", () => {
+    assert.equal(responseCacheControl({ pathname: "/", contentType: "text/html" }), "no-cache");
+    assert.equal(responseCacheControl({ pathname: "/", contentType: "text/html", status: 500 }), "no-store");
+    assert.equal(responseCacheControl({ pathname: "/assets/home-page-4Yf0ss5Y.css", status: 404 }), "no-store");
+    assert.equal(responseCacheControl({ pathname: "/assets/home-page-Dm37u5ZD.css", status: 304 }), IMMUTABLE_ASSET_CACHE_CONTROL);
   });
 
   it("does not overwrite private or stricter cache directives", () => {

@@ -10,7 +10,6 @@ import { nitro } from "nitro/vite";
 import { applySecurityHeaders } from "./server/security-headers.ts";
 import {
   DISCOVERY_CACHE_CONTROL,
-  IMMUTABLE_ASSET_CACHE_CONTROL,
   REVALIDATE_CACHE_CONTROL,
   STATIC_MEDIA_CACHE_CONTROL,
 } from "./server/cache-policy.ts";
@@ -287,14 +286,14 @@ export default defineConfig(({ command, isPreview }) => {
               "/media/**": {
                 headers: { "cache-control": STATIC_MEDIA_CACHE_CONTROL },
               },
-              "/fonts/de-v1/**": {
-                headers: { "cache-control": IMMUTABLE_ASSET_CACHE_CONTROL },
-              },
               "/fonts/**": {
                 headers: { "cache-control": STATIC_MEDIA_CACHE_CONTROL },
               },
+              // Without an explicit rule Nitro/Vite assigns immutable to this
+              // entire directory, even to missing files. Only verified hashed
+              // responses get a long TTL in server/plugins/asset-cache.ts.
               "/assets/**": {
-                headers: { "cache-control": IMMUTABLE_ASSET_CACHE_CONTROL },
+                headers: { "cache-control": "max-age=0, must-revalidate" },
               },
               "/__grok/**": {
                 headers: { "cache-control": REVALIDATE_CACHE_CONTROL },

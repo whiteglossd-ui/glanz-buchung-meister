@@ -6,7 +6,7 @@
         "id": "faq-pakete",
         "title": "Preis, Paket und Termin",
         "items": [
-          { "q": "Was kostet eine Fahrzeugaufbereitung bei euch?", "a": "Für die Kompaktklasse starten unsere Pakete bei 149 € für Classic, 349 € für Signature und 899 € für Ceramic, jeweils inklusive MwSt. Ein größerer Wagen, hartnäckige Flecken oder zusätzliche Arbeiten können den Aufwand verändern. Den verbindlichen Preis stimmen wir mit dir ab, bevor wir anfangen.", "link": { "path": "/preise", "label": "Preise und Paketdetails" } },
+          { "q": "Was kosten Classic, Signature und Ceramic für die Kompaktklasse?", "a": "Für die Kompaktklasse starten unsere Pakete bei 149 € für Classic, 349 € für Signature und 899 € für Ceramic, jeweils inklusive MwSt. Ein größerer Wagen, hartnäckige Flecken oder zusätzliche Arbeiten können den Aufwand verändern. Den verbindlichen Preis stimmen wir mit dir ab, bevor wir anfangen.", "link": { "path": "/preise", "label": "Preise und Paketdetails" } },
           { "q": "Welches Paket passt zu meinem Auto?", "a": "Wenn du innen und außen wieder ein gepflegtes Auto möchtest, ist Classic ein guter Ausgangspunkt. Wenn die Polster eine Tiefenreinigung brauchen und der Lack wieder mehr Glanz bekommen soll, schau dir Signature an. Ceramic ist für dich interessant, wenn dir Lackkorrektur und längerfristiger Lackschutz wichtig sind. Für eine einzelne Stelle musst du kein ganzes Paket wählen: Zeig sie uns zuerst.", "link": { "path": "/preise", "label": "Pakete vergleichen" } },
           { "q": "Was soll ich euch für eine erste Einschätzung schicken?", "a": "Modell, Foto und ein Satz dazu, was dich stört, reichen für den Anfang. Mach bei einem Fleck oder Kratzer am besten ein Bild der ganzen Fläche und eins aus der Nähe, möglichst bei Tageslicht. Dein Kennzeichen brauchen wir dafür nicht. Schreib einen festen Rückgabe- oder Verkaufstermin gleich dazu.", "link": { "path": "/fahrzeug-zustand", "label": "Fahrzeugzustand einschätzen lassen" } }
         ]
@@ -45,7 +45,7 @@
         "id": "faq-abholung-firma",
         "title": "Abholung, Standort und Firmenfahrzeuge",
         "items": [
-          { "q": "Holt ihr mein Auto in Freudenstadt oder Loßburg ab?", "a": "Ja, nach Absprache. Wir klären Adresse, Kosten und Übergabezeit mit dir. Die Aufbereitung findet derzeit in unserer Werkstatt in Horb am Neckar statt; der Standort Loßburg eröffnet am 1. Januar 2027. Die jeweils geltenden Abholbedingungen findest du in der Abholübersicht.", "link": { "path": "/abholservice", "label": "Abholorte und Preise" } },
+          { "q": "Wie vereinbaren wir die Abholung in Freudenstadt oder Loßburg?", "a": "Wir klären Adresse, Kosten und Übergabezeit mit dir. Die jeweils geltenden Abholbedingungen findest du in der Abholübersicht.", "link": { "path": "/abholservice", "label": "Abholorte und Preise" } },
           { "q": "Bereitet ihr auch mehrere Firmenfahrzeuge oder Leasingrückläufer auf?", "a": "Ja. Ob Poolfahrzeug, kleiner Fuhrpark, Autohaus oder mehrere Leasingrückläufer: Sag uns, wie viele Fahrzeuge es sind, was gemacht werden soll und wann sie wieder gebraucht werden. Dann können wir Umfang und Termine so abstimmen, dass nicht alle Wagen gleichzeitig fehlen.", "link": { "path": "/b2b", "label": "Angebot für Geschäftskunden" } }
         ]
       }

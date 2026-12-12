@@ -29,6 +29,7 @@ export const site = {
   phoneDisplay: "0152 33540284",
   phoneHref: "tel:+4915233540284",
   email: "info@white-gloss.de",
+  paymentAccepted: "EC-Karte, Debitkarte, Kreditkarte (Visa, Mastercard, American Express), NFC-Zahlung",
   bookingEmail: "buchung@white-gloss.de",
   instagram: "https://www.instagram.com/white_gloss.detailing",
   instagramHandle: "white_gloss.detailing",
@@ -1197,6 +1198,30 @@ export const services: ServicePage[] = [
   },
 ];
 
+// Shared by the FAQ page and the Freudenstadt pickup page (HTML and JSON-LD).
+export const detailingFaqs = [
+  {
+    group: "Abholservice",
+    q: "Bietet White-Gloss Detailing Fahrzeugaufbereitung und Hol- und Bringservice auch für Freudenstadt und Loßburg an?",
+    a: `Ja. Wir holen dein Fahrzeug nach vorheriger Absprache direkt in Freudenstadt, Loßburg, Dornstetten und insgesamt 20 Orten der Region ab, bereiten es in unserer Werkstatt in Horb am Neckar (Arnistal 27) auf und bringen es fertig zurück. Zudem ist ab ${lossburgLocation.opening} unser zweiter Werkstattstandort in Loßburg angekündigt.`,
+  },
+  {
+    group: "Werkstatt & Termine",
+    q: "Sind Termine und Abholungen auch außerhalb von 09:00–17:00 Uhr oder am Wochenende möglich?",
+    a: "Ja. Montag bis Freitag von 09:00 bis 17:00 Uhr sind unsere regulären Werkstattzeiten. Termine zur Beratung, Fahrzeugannahme, Übergabe sowie Abholungen über unseren Hol- und Bringservice sind nach vorheriger Absprache aber auch außerhalb dieser Zeiten und am Wochenende möglich.",
+  },
+  {
+    group: "Kosten",
+    q: "Was kostet eine Fahrzeugaufbereitung bei White-Gloss Detailing?",
+    a: "Unsere Aufbereitungspakete starten transparent ab 149 € inkl. MwSt. Den genauen Umfang und Festpreis stimmen wir vorab persönlich anhand des Fahrzeugzustands mit dir ab – immer mit einem festen Ansprechpartner.",
+  },
+  {
+    group: "Allgemein",
+    q: "Bietet ihr auch Dellenentfernung, Autofolierung, Lackierarbeiten oder Scheinwerfer-Service an?",
+    a: "Ja, als koordinierte Partner- und Meisterleistungen: Wir prüfen das Anliegen vorab und organisieren die fachgerechte Umsetzung über erfahrene Partner- und Meisterbetriebe. Beim Scheinwerfer-Service prüfen wir die Scheinwerfer und koordinieren bei Bestätigung den Austausch über einen Meisterpartner – ein Polieren, Schleifen oder Versiegeln von Abdeckscheiben bieten wir nicht an.",
+  },
+];
+
 export const faqs = [
   {
     group: "Kosten",
@@ -1301,11 +1326,7 @@ export const faqs = [
     q: "Wann ist die Werkstatt geöffnet und brauche ich einen Termin?",
     a: `Unsere Werkstatt ist ${openingHours.daysLabel} von ${openingHours.opens} bis ${openingHours.closes}\u00a0Uhr geöffnet. Samstag und Sonntag ist sie regulär geschlossen. ${workshopCopy.policy}`,
   },
-  {
-    group: "Werkstatt & Termine",
-    q: "Sind Termine und Abholungen auch außerhalb der Werkstattzeiten oder am Wochenende möglich?",
-    a: `Ja. ${workshopCopy.appointments} Sag uns bei deiner Anfrage, wann es dir passt.`,
-  },
+  ...detailingFaqs,
 ];
 
 export const processSteps = [

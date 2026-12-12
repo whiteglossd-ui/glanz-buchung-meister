@@ -332,9 +332,9 @@ export function DarkFooter() {
               {lossburgAddressLabel}
             </p>
             <p>
-              <span className="label">Werkstattzeiten (beide Standorte)</span>
+              <span className="label">Reguläre Werkstattzeiten</span>
               <br />
-              {workshopCopy.compact}
+              {workshopCopy.regular}<br />{workshopCopy.notice}
             </p>
           </div>
           <div className="foot__contact">

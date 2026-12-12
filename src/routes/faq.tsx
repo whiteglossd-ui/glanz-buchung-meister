@@ -1,3 +1,4 @@
+import { faqPageJsonLd } from "@/lib/page-schema";
 import { BOOKING_JUMP } from "@/lib/booking-anchor-focus";
 import { serializeJsonLd } from "@/lib/json-ld";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -61,17 +62,7 @@ function FaqPage() {
       items: dedupe(base.filter((f) => f.group === title)),
     })),
   ].filter((group) => group.items.length > 0);
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: groups
-      .flatMap((group) => group.items)
-      .map((f) => ({
-        "@type": "Question",
-        name: f.q,
-        acceptedAnswer: { "@type": "Answer", text: f.a },
-      })),
-  };
+  const jsonLd = faqPageJsonLd(groups.flatMap((group) => group.items));
 
   return (
     <main id="main-content" className="long-title-page" tabIndex={-1}>

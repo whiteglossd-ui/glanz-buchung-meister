@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readdir, readFile } from "node:fs/promises";
 import { test } from "node:test";
-import { cities, services } from "../src/data/site.ts";
+import { cities, detailingFaqs, services, site } from "../src/data/site.ts";
+import { workshopCopy } from "../src/data/workshop-hours.ts";
 import { serviceCitySeo } from "../src/lib/seo-policy.ts";
 
 // Run against the production preview, never submit forms or modify data.
@@ -29,6 +30,37 @@ function executableInlineScripts(html) {
       return !type || ["module", "text/javascript", "application/javascript"].includes(type);
     });
 }
+
+test("public entry points ship indexable semantic HTML even before hydration", async () => {
+  for (const path of ["/", "/leistungen", "/qualitaet", "/abholservice", "/abholservice/freudenstadt",
+    "/freudenstadt-lossburg", "/preise", "/faq", "/kontakt"]) {
+    const { response, html } = await get(path, { "x-forwarded-host": "white-gloss.de" });
+    assert.equal(response.status, 200, path);
+    assert.match(response.headers.get("content-type"), /text\/html/, path);
+    assert.equal(response.headers.get("cache-control"), "no-cache", path);
+    assert.doesNotMatch(response.headers.get("x-robots-tag") ?? "", /noindex/i, path);
+    assert.deepEqual(canonicalLinks(html), [site.origin + path], path);
+    assert.doesNotMatch(html, /<meta[^>]*name="robots"[^>]*noindex|Unable to preload CSS|Etwas ist schiefgelaufen|Seite vorübergehend nicht verfügbar/i, path);
+    const main = html.match(/<main\b[^>]*>([\s\S]+?)<\/main>/)?.[1]?.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, "") ?? "";
+    assert.equal((main.match(/<h1\b/g) ?? []).length, 1, path);
+    assert.match(main, /<h2\b/, path);
+    assert.ok(main.replace(/<[^>]*>/g, "").trim().length > 250, path);
+    if (path === "/" || path === "/qualitaet") assert.ok(main.includes("Warum White-Gloss Detailing in Horb am Neckar?"), path);
+    if (path === "/" || path === "/freudenstadt-lossburg" || path === "/preise") assert.ok(main.includes('id="buchung"'), path);
+    assert.ok(html.match(/<footer\b[\s\S]*?<\/footer>/)?.[0].includes(workshopCopy.notice), path);
+    if (path === "/faq" || path === "/abholservice/freudenstadt") {
+      const schemas = [...html.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)]
+        .map(([, json]) => JSON.parse(json)).filter((schema) => schema["@type"] === "FAQPage");
+      assert.equal(schemas.length, 1, path);
+      for (const { q, a } of detailingFaqs) {
+        assert.ok(main.includes(q) && main.includes(a), path);
+        assert.deepEqual(schemas[0].mainEntity.filter(({ name }) => name === q), [{
+          "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a },
+        }], path);
+      }
+    }
+  }
+});
 
 test("production SSR nonces match streamed scripts on successful and 404 documents", async () => {
   const nonces = new Set();
@@ -362,6 +394,9 @@ test("Node serves compressed build assets and revalidates mutable media", async 
   assert.equal(response.headers.get("content-encoding"), "gzip");
   assert.match(response.headers.get("cache-control") || "", /immutable/);
   assert.ok(stylesheet.length > 1000, "the compressed stylesheet must decode successfully");
+  const missing = await get("/assets/missing-4Yf0ss5Y.css");
+  assert.equal(missing.response.status, 404);
+  assert.match(missing.response.headers.get("cache-control") ?? "", /no-store/);
   const desktopCssPath = `/assets/${desktopStyles[0].name}`;
   const { response: desktopResponse, html: desktopCss } = await get(desktopCssPath, { "accept-encoding": "gzip" });
   assert.equal(desktopResponse.status, 200, desktopCssPath);
@@ -369,11 +404,11 @@ test("Node serves compressed build assets and revalidates mutable media", async 
   assert.match(desktopResponse.headers.get("content-type") || "", /text\/css/);
   assert.match(desktopResponse.headers.get("cache-control") || "", /immutable/);
   assert.equal(desktopCss, desktopStyles[0].source, "the desktop stylesheet must decode to the built source");
-  for (const path of ["/media/lack-1200.avif", "/fonts/barlow-300.woff2"]) {
+  for (const path of ["/media/lack-1200.avif", "/fonts/barlow-300.woff2", "/fonts/de-v1/barlow-400.woff2"]) {
     const response = await fetch(new URL(path, base), { signal: AbortSignal.timeout(15000) });
     assert.equal(response.status, 200, path);
     assert.doesNotMatch(response.headers.get("cache-control") || "", /immutable/, path);
-    assert.match(response.headers.get("cache-control") || "", /max-age=604800/, path);
+    assert.match(response.headers.get("cache-control") || "", /max-age=3600/, path);
     await response.arrayBuffer();
   }
   {

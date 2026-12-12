@@ -7,6 +7,10 @@ export const googleProfile = {
   writeReviewUrl: "https://search.google.com/local/writereview?placeid=ChIJt4HmUJZNl0cRclCPAX64s1Y",
 };
 
+// Nur bestätigte Profilseiten aufnehmen (Gelbe Seiten, Das Örtliche,
+// Das Telefonbuch, 11880 und wer kennt den BESTEN).
+export const verifiedDirectoryUrls: readonly string[] = [];
+
 export type GoogleReview = {
   id: string;
   author: string;

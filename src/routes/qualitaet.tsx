@@ -1,3 +1,4 @@
+import { WorkshopFacts } from "@/components/workshop-facts";
 import { BOOKING_JUMP } from "@/lib/booking-anchor-focus";
 import { serializeJsonLd } from "@/lib/json-ld";
 import { qualityPageJsonLd } from "@/lib/page-schema";
@@ -106,6 +107,7 @@ function QualityPage() {
             <strong className="text-fg">Kontrolle vor der Übergabe.</strong> Vor der Rückgabe schauen wir uns die vereinbarten Stellen noch einmal an. Eine tiefe Schramme kann nach der Politur weniger auffallen und trotzdem sichtbar bleiben. Bei der Übergabe zeige ich dir die Stelle im Licht. Du siehst selbst, was sich verändert hat, und kannst direkt nachfragen.
           </li>
         </ul>
+        <div className="mt-14"><WorkshopFacts /></div>
         <blockquote className="mt-14 max-w-xl font-display text-3xl leading-snug tracking-tight">
           So viel wie nötig. So schonend wie möglich.
         </blockquote>

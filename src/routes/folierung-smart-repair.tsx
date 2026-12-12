@@ -1,3 +1,4 @@
+import { businessProfile } from "@/lib/page-schema";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Layers, Paintbrush, ScanSearch, Wrench, type LucideIcon } from "lucide-react";
 import { EditorialLayout } from "@/components/editorial-layout";
@@ -158,12 +159,7 @@ function PartnerServicesPage() {
     description: DESCRIPTION,
     url: absUrl(PATH),
     areaServed: "Baden-Württemberg",
-    provider: {
-      "@type": "AutomotiveBusiness",
-      name: site.legalName,
-      telephone: site.phoneHref.replace("tel:", ""),
-      url: site.origin,
-    },
+    provider: businessProfile(),
     hasOfferCatalog: {
       "@type": "OfferCatalog",
       name: "Partnerleistungen",

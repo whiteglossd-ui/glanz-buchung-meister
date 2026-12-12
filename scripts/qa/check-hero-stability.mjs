@@ -131,7 +131,60 @@ function actionsReachable(snapshot, label) {
   }
 }
 
+// Model a cached HTML document whose external route CSS is no longer available.
+// Keep this separate from the normal checks so they still reject every failed request.
+async function checkMissingStylesheet(path, name) {
+  const page = await browser.newPage({
+    viewport: { width: 390, height: 844 },
+    serviceWorkers: "block",
+    extraHTTPHeaders: qaClientHeaders("hero-stability", name),
+  });
+  const errors = [];
+  let documents = 0;
+  let blocked = 0;
+  try {
+    page.on("pageerror", (error) => errors.push(redactHeroEvidence(error.message)));
+    await page.route("**/*", (route) => {
+      const request = route.request();
+      const url = new URL(request.url());
+      if (url.origin !== qaBase || !["GET", "HEAD"].includes(request.method())) return route.abort();
+      if (request.isNavigationRequest() && request.frame() === page.mainFrame()) documents += 1;
+      if (/^\/assets\/home-page-[\w-]+\.css$/.test(url.pathname)) {
+        blocked += 1;
+        return route.abort("failed");
+      }
+      return route.continue();
+    });
+    await page.addInitScript(() => {
+      window.addEventListener("vite:preloadError", (event) => {
+        queueMicrotask(() => {
+          if (event.defaultPrevented && event.payload?.message.startsWith("Unable to preload CSS for ")) {
+            window.recoveredStylesheet = true;
+          }
+        });
+      });
+    });
+    const response = await page.goto(qaBase + path, { waitUntil: "domcontentloaded" });
+    assert.equal(response.status(), 200);
+    await page.waitForFunction(() => window.recoveredStylesheet && document.querySelector(".wgt-root.is-ready"), null, { timeout: 15000 });
+    assert.ok(blocked > 0 && blocked <= 3);
+    assert.equal(documents, 1, "CSS failures must not reload the document");
+    assert.deepEqual(errors, []);
+    assert.equal(await page.locator("main h1").count(), 1);
+    assert.equal(await page.locator("main #buchung").count(), 1);
+    assert.equal(await page.locator('meta[name=robots][content*="noindex"]').count(), 0);
+    assert.ok(await page.locator("style[data-tsr-inline-css]").evaluateAll((styles) =>
+      styles.some((style) => style.textContent.includes(".wgt .reel{"))));
+    assert.doesNotMatch(await page.locator("body").innerText(), /Unable to preload|Etwas ist schiefgelaufen|Seite vorübergehend nicht verfügbar/);
+    await page.screenshot({ path: `${output}/${name}.png` });
+  } finally {
+    await page.close();
+  }
+}
+
 try {
+  await checkMissingStylesheet("/", "css-failure-horb");
+  await checkMissingStylesheet("/freudenstadt-lossburg", "css-failure-lossburg");
   for (const viewport of viewports) {
     const result = { viewport, blockedRequests: [], pageErrors: [] };
     const phase = createHeroPhaseTracker(result);
