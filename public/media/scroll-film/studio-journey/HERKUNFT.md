@@ -51,3 +51,13 @@ Die neue Unterverzeichnis-URL verhindert eine Vermischung alter gecachter
 Poster und neuer Videobilder. Die bisherigen Medien-URLs bleiben verfügbar.
 Reduced Motion, Datensparen und direkte Buchungseinstiege behalten die
 bestehenden statischen Fallbacks. Das Video lädt erst bei Scrollinteraktion.
+
+## Kurze Startseitenfassung vom 12. Dezember 2026
+
+`bash scripts/prepare-short-journey.sh` erzeugt aus den beiden oben dokumentierten
+MP4-Dateien `short-desktop-1280.mp4` und `short-mobile-540.mp4`. Der Schnitt
+verwendet die ersten drei Sekunden der Außenfahrt im dreifachen Tempo und
+die letzten 2,25 Sekunden im Innenraum. Die Überblendung beginnt bei 0,75 s
+und endet bei 1 s. Beide stummen Fassungen haben 72 Bilder bei 24 Bildern/s.
+Das erste Bild passt zum bisherigen Poster. Der Scrollweg für die Fahrt
+beträgt 55 % der Höhe des Einstiegs, ohne die Seite zu verlängern.

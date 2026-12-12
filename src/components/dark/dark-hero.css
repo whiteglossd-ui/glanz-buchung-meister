@@ -2,8 +2,10 @@
 html:has(main[data-home="dark"]),body:has(main[data-home="dark"]){
   height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto;scroll-behavior:auto
 }
-.wgt .reel{position:relative;background:#000}
-.wgt .reel__poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.wgt .reel{position:relative;overflow:clip;background:#000}
+.wgt .reel__video,.wgt .reel__poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.wgt .reel__video{opacity:0;transition:opacity .15s ease-out}
+.wgt .reel__video.is-live{opacity:1}
 .wgt .reel__shade{position:absolute;inset:0;pointer-events:none;background:radial-gradient(72% 62% at 50% 48%,rgba(6,7,10,.52),rgba(6,7,10,.16) 72%),linear-gradient(180deg,rgba(9,10,13,.62) 0%,transparent 22%,transparent 72%,var(--bg) 100%)}
 .wgt .reel__shade::after{content:"";position:absolute;inset:0;background:rgba(5,6,8,.34)}
 .wgt .reel__ch{position:relative;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:calc(var(--hdr) + 20px) 20px 96px}

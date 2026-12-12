@@ -240,7 +240,8 @@ async function checkMediaCollections(page, width) {
 
   const resultSection = page.locator("#ergebnisse");
   assert.equal(await resultSection.locator(".compare").count(), 1);
-  assert.equal(await page.locator("video").count(), 1, "Only the combined customer film is present");
+  assert.equal(await page.locator('video:not(.reel__video[aria-hidden="true"])').count(), 1,
+    "The combined customer film is the only player outside the decorative background");
   const player = resultSection.locator('video[src="/videos/white-gloss-showcase.mp4"]');
   assert.equal(await player.getAttribute("poster"), "/videos/white-gloss-showcase.webp");
   assert.equal(await player.getAttribute("preload"), "metadata");

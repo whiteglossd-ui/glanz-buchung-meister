@@ -225,20 +225,45 @@ try {
             document.querySelector("[data-menu-toggle]")?.ariaExpanded === "false" &&
             [document.documentElement, document.body].every((n) => getComputedStyle(n).overflowY === "auto"));
         }
+        const film = page.locator(".reel video");
+        assert.equal(await film.count(), 0, "Only the poster loads before scrolling");
         await page.mouse.move(viewport.width / 2, viewport.height / 2);
         await page.mouse.wheel(0, 260);
         await page.waitForFunction(() => scrollY > 50);
         result.midway = await geometry(page);
         assert.ok(Math.abs(result.midway.headingRect.y - result.afterRejection.headingRect.y + result.midway.scrollY) <= 2,
           "The introduction must move with the very first wheel gesture");
-        assert.equal(await page.locator(".reel video").count(), 0);
+        assert.equal(result.midway.reelHeight, result.afterRejection.reelHeight, "No extra scroll distance");
+        if (viewport.height <= 560) {
+          assert.equal(await film.count(), 0, "Short landscape windows keep the poster");
+        } else {
+          await page.waitForFunction(() => {
+            const v = document.querySelector(".reel video.is-live");
+            return v && !v.seeking && v.currentTime > 1.25 && getComputedStyle(v).opacity === "1";
+          });
+          result.cockpit = await film.evaluate((v) => ({
+            duration: v.duration, width: v.videoWidth, paused: v.paused, muted: v.muted, inline: v.playsInline,
+          }));
+          assert.deepEqual(result.cockpit, {
+            duration: 3, width: viewport.width <= 767 ? 540 : 1280, paused: true, muted: true, inline: true,
+          });
+          await page.screenshot({ path: `${output}/${viewport.name}-cockpit.png` });
+          await page.mouse.wheel(0, -200);
+          await page.waitForFunction(() => {
+            const v = document.querySelector(".reel video.is-live");
+            return v && !v.seeking && v.currentTime > 0 && v.currentTime < 0.75;
+          });
+          await page.screenshot({ path: `${output}/${viewport.name}-exterior.png` });
+        }
         await page.mouse.wheel(0, -600);
         await page.waitForFunction(() => scrollY === 0);
+        await page.waitForFunction(() => !document.querySelector(".reel video.is-live"));
         result.restored = await geometry(page);
         actionsReachable(result.restored, `${viewport.name} restored`);
       });
       await phase.run("reduced-motion", async () => {
         await page.emulateMedia({ reducedMotion: "reduce" });
+        await page.locator(".reel video").waitFor({ state: "detached" });
         // Separately verify a reduced-motion landing in the same consent state.
         // A reload is not a landing: Chromium can restore the preceding scroll.
         const landing = await context.newPage();

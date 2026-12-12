@@ -1,3 +1,5 @@
+import { homeScrollFilm } from "@/lib/home-scroll-film";
+
 /** Markiert einen .wgt-Bereich als bereit für Einblendungen (CSS .js/.is-ready). */
 export function markDarkReady(root: HTMLElement) {
   root.classList.add("js");
@@ -144,15 +146,20 @@ export function initDarkHome(root: HTMLElement): () => void {
   range?.addEventListener("input", () => cmp!.style.setProperty("--pos", `${range.value}%`), { signal: ac.signal });
 
   /* ---------- Scroll-Schleife ---------- */
+  const reel = $(".reel");
+  const updateFilm = reel && homeScrollFilm(reel, req, ac.signal);
   let frame = 0;
   const onFrame = () => {
     frame = 0;
+    const bounds = reel?.getBoundingClientRect();
     readJob?.(innerHeight);
+    if (bounds) updateFilm?.(bounds);
   };
   function req() {
     if (!frame) frame = requestAnimationFrame(onFrame);
   }
-  if (readJob) {
+  if (readJob || updateFilm) {
+    document.addEventListener("visibilitychange", req, on);
     addEventListener("scroll", req, on);
     addEventListener("resize", req, on);
     req();
