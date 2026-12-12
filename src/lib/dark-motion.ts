@@ -108,7 +108,6 @@ export function initDarkHome(root: HTMLElement): () => void {
         const e = Math.min(1, Math.max(0, (t + 0.15) / 0.75));
         const k = 1 - e * e * (3 - 2 * e);
         p.style.setProperty("--pc", k.toFixed(4));
-        p.style.setProperty("--rx", (t * 38).toFixed(2));
       }
     };
   }
@@ -139,11 +138,6 @@ export function initDarkHome(root: HTMLElement): () => void {
       });
   });
   mo.observe(root, { childList: true, subtree: true });
-
-  /* ---------- Vorher/Nachher ---------- */
-  const cmp = $(".compare");
-  const range = cmp ? $<HTMLInputElement>(".compare__range", cmp) : null;
-  range?.addEventListener("input", () => cmp!.style.setProperty("--pos", `${range.value}%`), { signal: ac.signal });
 
   /* ---------- Scroll-Schleife ---------- */
   const reel = $(".reel");

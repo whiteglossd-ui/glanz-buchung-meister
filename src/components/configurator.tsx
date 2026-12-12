@@ -1,3 +1,4 @@
+import { selectClass, selectPackage, useBookingChoice } from "./booking-choice";
 import { Link, useMatch, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from "react";
 import { bookingMeasurement } from "@/lib/openai-measurement";
@@ -13,7 +14,6 @@ import {
   timeSlots,
   vehicleClasses,
   type PackageId,
-  type VehicleClass,
 } from "@/data/site";
 import { createPublicBooking } from "@/lib/bookings.functions";
 import { eur } from "@/lib/utils";
@@ -47,10 +47,16 @@ export function Configurator({
     select: ({ location }) =>
       location.pathname === formPath ? (location.state.__TSR_key ?? location.href) : null,
   });
-  const [packageId, setPackageId] = useBookingDraft<PackageId | undefined>(
-    formPath === "/preise" ? "calculator.packageId" : "packageId",
-    initialPackage ?? (formPath === "/preise" ? "premium" : undefined),
+  const isCalculator = formPath === "/preise";
+  const choice = useBookingChoice();
+  const [calculatorPackage, setCalculatorPackage] = useBookingDraft<PackageId | undefined>(
+    "calculator.packageId", isCalculator ? (initialPackage ?? "premium") : "premium",
   );
+  const [packageId, setPackageId] = isCalculator
+    ? [calculatorPackage, setCalculatorPackage] as const
+    : [choice.packageId, selectPackage] as const;
+  const classId = choice.classId;
+  const stepsRef = useRef<HTMLElement>(null);
   const [{ step, extrasVisited, contactVisited }, setProgress] = useState({
     step: 1,
     extrasVisited: false,
@@ -67,11 +73,13 @@ export function Configurator({
     }));
     window.requestAnimationFrame(() => {
       stepHeading.current?.focus({ preventScroll: true });
-      // "Weiter"/"Zurück": glide to the step heading below the fixed header.
-      if (stepHeading.current) scrollToAnchor(stepHeading.current, { settle: false });
+      // Keep the entire step navigation, including the progress line, below the header.
+      if (stepsRef.current) scrollToAnchor(stepsRef.current, { settle: false });
     });
   }
-  const [classId, setClassId] = useBookingDraft<VehicleClass["id"]>("classId", "kompakt");
+  useEffect(() => {
+    if (!isCalculator) setProgress((current) => ({ ...current, step: 1 }));
+  }, [choice.revision, isCalculator]);
   const [extraIds, setExtraIds] = useBookingDraft<string[]>("extraIds", []);
   // Opens for restored selections, then follows the customer's own toggling.
   const [extrasOpen, setExtrasOpen] = useState(() => extraIds.length > 0);
@@ -327,7 +335,7 @@ export function Configurator({
       aria-labelledby="buchung-heading"
       className="booking-flow booking-editorial"
     >
-      <nav aria-label="Schritte der Terminanfrage" className="booking-steps">
+      <nav ref={stepsRef} aria-label="Schritte der Terminanfrage" className="booking-steps">
         <p className="booking-progress" id={`${flowId}-progress`}>
           Schritt {step} von {stepLabels.length}
         </p>
@@ -393,7 +401,20 @@ export function Configurator({
                 </span>
               </label>
             ))}
+            {!isCalculator && (
+              <label className={`booking-choice flex cursor-pointer items-start gap-3 rounded-card border p-4 ${!packageId ? "border-accent bg-elevated" : "border-line bg-surface"}`}>
+                <input type="radio" name="paket" value="offen" className="mt-1"
+                  disabled={pending || savedReference !== null}
+                  checked={!packageId} onChange={() => selectPackage(undefined)} />
+                <span>Weiß ich noch nicht</span>
+              </label>
+            )}
           </div>
+          {!packageId && !isCalculator && (
+            <p className="mt-3 text-sm">Wähle ein Paket für die Preisberechnung oder nutze den{" "}
+              <a className="underline" href="#rundum-anfrage">Rundum-Service ohne Paketwahl</a>.
+            </p>
+          )}
         </fieldset>
 
         <fieldset>
@@ -415,7 +436,7 @@ export function Configurator({
                   value={c.id}
                   className="mt-1"
                   checked={classId === c.id}
-                  onChange={() => setClassId(c.id)}
+                  onChange={() => selectClass(c.id)}
                 />
                 <span>
                   <span className="block text-sm font-medium text-fg">{c.label}</span>

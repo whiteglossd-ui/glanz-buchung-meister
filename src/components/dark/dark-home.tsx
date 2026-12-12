@@ -21,11 +21,14 @@ import { LazyConfigurator } from "@/components/lazy-configurator";
 import { ChristmasVoucher } from "@/components/christmas-voucher";
 import { LazyRundumInquiry } from "@/components/lazy-rundum-inquiry";
 import { BOOKING_JUMP, focusBookingHeading } from "@/lib/booking-anchor-focus";
-import { keepScrollOnNextNavigation } from "@/lib/anchor-scroll";
+import { keepScrollOnNextNavigation, scrollToAnchor } from "@/lib/anchor-scroll";
 import { lossburgAddressLabel, lossburgHandoverNote, lossburgLocation } from "@/data/home-location";
 import { pickupCardDistance, pickupCardLabel, pickupCardPrice } from "@/lib/city-copy";
 import { isConsolidatedService } from "@/lib/seo-policy";
-import { LazyGoogleReviews } from "@/components/lazy-google-reviews";
+import { BeforeAfterSlider } from "@/components/before-after-slider";
+import { chooseOnCard, quickQuote, useBookingChoice } from "@/components/booking-choice";
+import { googleProfile } from "@/data/google-profile";
+import { eur } from "@/lib/utils";
 import "./dark-hero.css";
 import "./home-partner.css";
 import { initDarkHome, tweenNumber } from "@/lib/dark-motion";
@@ -101,7 +104,9 @@ function atmo(name: keyof typeof atmosphereSubjects) {
 
 function Packages({ homePath }: { homePath: "/" | "/freudenstadt-lossburg" }) {
   const regional = homePath === "/freudenstadt-lossburg";
-  const [cls, setCls] = useState<VehicleClass>(vehicleClasses[0]);
+  const { classId } = useBookingChoice();
+  const cls = vehicleClasses.find((item) => item.id === classId)!;
+  const setCls = (vehicle: VehicleClass) => chooseOnCard({ classId: vehicle.id });
   const listRef = useRef<HTMLDivElement>(null);
   const tabsRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -125,7 +130,7 @@ function Packages({ homePath }: { homePath: "/" | "/freudenstadt-lossburg" }) {
       <div className="wrap">
         <div className="packs-head">
           <div>
-            <p className="label label--rule" data-reveal>01 / Pakete &amp; Preise</p>
+            <p className="label label--rule" data-reveal>02 / Pakete &amp; Preise</p>
             <h2 className="h2 chrome" id="preise-h" data-reveal>
               <Words
                 text={
@@ -197,7 +202,12 @@ function Packages({ homePath }: { homePath: "/" | "/freudenstadt-lossburg" }) {
                   rel="nofollow"
                   hash="buchung" hashScrollIntoView={BOOKING_JUMP}
                   className={`btn ${p.featured ? "btn--solid" : "btn--line"} btn--sm`}
-                  onClick={focusBookingHeading}
+                  onClick={(event) => {
+                    if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+                      chooseOnCard({ packageId: p.id });
+                    }
+                    focusBookingHeading(event);
+                  }}
                 >
                   {p.name.replace(/^White-Gloss /, "")} wählen
                 </Link>
@@ -344,12 +354,10 @@ const regionalSteps = [
   ["Gemeinsam ums Auto gehen", "Bei der Rückgabe zeigen wir dir, was wir gemacht haben. Wenn du wissen willst, wie du den Sitz oder die frisch polierte Fläche pflegst, schauen wir es uns direkt am Auto an."],
 ];
 
-const isRundumRequest = () =>
-  ["#rundum-anfrage", "#rundum-service", "#service"].includes(window.location.hash);
+const bookingHash = () => window.location.hash;
 
 /** Terminanfrage im Vorlagen-Look – mit dem echten Buchungsformular. */
 function DarkBooking({
-  chapter,
   regional,
   initialPackage,
   initialCity,
@@ -358,10 +366,20 @@ function DarkBooking({
   initialPackage?: PackageId;
   initialCity?: string;
   serviceArea: string;
-  chapter: "04" | "08";
   regional: boolean;
 }) {
   const router = useRouter();
+  const choice = useBookingChoice();
+  const [opened, setOpened] = useState(Boolean(initialPackage));
+  const classic = useRef<HTMLDivElement>(null);
+  const [enteredPackage, setEnteredPackage] = useState(initialPackage);
+  // A package deep link takes precedence on entry, then the visitor owns the selection.
+  useEffect(() => {
+    if (initialPackage) chooseOnCard({ packageId: initialPackage });
+    setEnteredPackage(undefined);
+  }, [initialPackage]);
+  const packageId = enteredPackage ?? choice.packageId;
+  const quote = quickQuote({ packageId, classId: choice.classId }, regional);
   const subscribe = useCallback(
     (notify: () => void) => {
       const unsubscribe = router.history.subscribe(() => queueMicrotask(notify));
@@ -373,13 +391,27 @@ function DarkBooking({
     },
     [router],
   );
-  const rundum = useSyncExternalStore(subscribe, isRundumRequest, () => false);
-  // The mode picker is already at the form. Preserve its viewport and focus;
-  // incoming links from elsewhere still jump to the section's real anchors.
+  const fragment = useSyncExternalStore(subscribe, bookingHash, () => "");
+  const rundum = ["#rundum-anfrage", "#rundum-service", "#service", "#rundum-formular"].includes(fragment);
+  // A native click before React starts must still open the form after hydration.
+  const classicOpen = opened || fragment === "#paket-formular";
+  useEffect(() => {
+    if (fragment === "#paket-formular" || initialPackage) setOpened(true);
+  }, [fragment, initialPackage]);
+
+  // Keep the public #buchung address for normal in-page navigation.
   function selectMode(event: MouseEvent<HTMLAnchorElement>) {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
     event.preventDefault();
-    const hash = event.currentTarget.hash.slice(1);
+    const hash = event.currentTarget.hash === "#paket-formular" ? "buchung" : "rundum-anfrage";
+    if (hash === "buchung") {
+      setOpened(true);
+      requestAnimationFrame(() => {
+        if (!classic.current) return;
+        classic.current.focus({ preventScroll: true });
+        scrollToAnchor(classic.current);
+      });
+    }
     if (window.location.hash.slice(1) !== hash) {
       keepScrollOnNextNavigation(event.currentTarget);
       void router.navigate({ to: ".", search: true, hash, resetScroll: false, hashScrollIntoView: false });
@@ -388,102 +420,85 @@ function DarkBooking({
   return (
     <section className="sec" id="buchung" aria-labelledby="buchung-heading">
       <span id="termin" className="anchor" aria-hidden="true" />
-      {atmo("leather-wide")}
-      <div className="wrap book">
+      <div className="wrap book quick-book">
         <div className="book__intro" data-booking-promise>
-          <p className="label label--rule">{chapter} / Termin &amp; Rundum-Service</p>
-          <h2 className="h2 h2--xl book__title" id="buchung-heading" tabIndex={-1}>
-            {regional ? (
-              <>
-                Termin für Loßburg<br /> anfragen
-              </>
-            ) : (
-              <>
-                Was braucht<br /> dein Auto?
-              </>
-            )}
+          <p className="label label--rule">01 / Termin &amp; Rundum-Service</p>
+          <h2 className="h2 chrome book__title">
+            {regional ? "Termin für Loßburg anfragen" : "Was braucht dein Auto?"}
           </h2>
           <p className="book__lead">
             {regional
-              ? "Möchtest du einen Termin in der neuen Werkstatt in Loßburg? Wähle dein Paket und gib an, wann du kommen möchtest."
-              : "Du weißt bereits, welches Paket zu deinem Fahrzeug passt? Dann wähle dein gewünschtes Paket und sende uns deinen Terminwunsch."}
+              ? "Wähle dein Paket für Loßburg. Bis zur Eröffnung übernehmen wir die Aufbereitung in Horb."
+              : "Wähle Paket und Fahrzeugklasse für deinen Startpreis. Deine Anfrage bleibt unverbindlich."}
           </p>
-          <p className="book__lead">
-            {regional
-              ? "Wenn du dein Fahrzeug vorher aufbereiten lassen willst, sag uns, wo es steht. Wir besprechen die Abholung und den Weg in unsere Werkstatt in Horb."
-              : "Du bist noch unsicher oder möchtest mehrere Leistungen kombinieren? Wir schauen uns dein Anliegen an und besprechen, was zu deinem Fahrzeug passt."}
-          </p>
-          <p className="small book__note">
-            Deine Anfrage bleibt unverbindlich. Den endgültigen Termin bestätigen wir dir persönlich.
-          </p>
+          <p className="small book__note">{workshopCopy.booking}</p>
           <details className="book__details">
             <summary>So laufen Angebot und Abholung ab</summary>
             <div className="book__facts">
-            <div>
               <strong>Pflege und Reparatur aus einer Hand</strong>
-              <p className="muted small">
-                {regional
-                  ? "Ob Pflege im Innenraum oder eine Schramme am Auto: Erzähl uns, was ansteht. Bis die Werkstatt in Loßburg öffnet, erledigen wir die Aufbereitung in Horb. Für Reparaturen stimmen wir uns mit unseren Meisterpartnern ab."
-                  : "Detailing, Lackaufbereitung und Keramikversiegelung übernehmen wir in der Werkstatt. Dellenziehen, Lackierarbeiten sowie Felgen- oder Sitzreparaturen stimmen wir mit unseren Meisterpartnern ab."}
-              </p>
-            </div>
-            <div>
-              <strong>Ein Angebot, das zu deinem Auto passt</strong>
-              <p className="muted small">Du kennst Leistungen und Festpreis, bevor du zusagst.</p>
-            </div>
-            <div>
-              <strong>Abholung passend zu deinem Alltag</strong>
-              <p className="muted small">Dein Servicegebiet: {serviceArea}.</p>
-            </div>
+              <p className="muted small">Du kennst Leistungen und Festpreis, bevor du zusagst. Wir bestätigen deinen Termin persönlich.</p>
+              <p className="muted small">Dein Servicegebiet: {serviceArea}. Den Abholpreis klären wir vor deiner Zusage.</p>
             </div>
           </details>
-          <figure className="book__print">
-            <picture>
-              <source media="(min-width:1080px)" srcSet="/media/dark/customer-selection/own-04-480.webp" />
-              <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='300'/%3E" alt="Lichtreflexe auf dem schwarzen Lack entlang der Beifahrerseite" width="480" height="300" loading="lazy" decoding="async" />
-            </picture>
-            <figcaption>Lackfinish an einem Kundenfahrzeug</figcaption>
-          </figure>
         </div>
 
-        <div className="cfg wgt-booking" data-booking-form aria-labelledby="anfrage-heading">
-          <h3 className="h3 h3--lg relative" id="anfrage-heading" tabIndex={-1}>
+        <div className="cfg wgt-booking quick-card" data-booking-form aria-labelledby="buchung-heading">
+          <h2 className="h3 h3--lg" id="buchung-heading" tabIndex={-1}>Jetzt Termin anfragen</h2>
+          <p className="quick-pickup">
+            <strong>Abholung gewünscht?</strong>{" "}
+            Wir holen dein Auto nach Absprache zu Hause oder am Arbeitsplatz ab und bringen es aufbereitet zurück.
+          </p>
+          <fieldset className="quick-options">
+            <legend>Paket</legend>
+            <div className="quick-pills">
+              {packages.map((p) => (
+                <button key={p.id} type="button" aria-pressed={packageId === p.id}
+                  onClick={() => chooseOnCard({ packageId: p.id })}>
+                  {p.name.replace(/^White-Gloss /, "")}
+                </button>
+              ))}
+              <button type="button" aria-pressed={!packageId}
+                onClick={() => chooseOnCard({ packageId: undefined })}>Weiß ich noch nicht</button>
+            </div>
+          </fieldset>
+          <fieldset className="quick-options">
+            <legend>Fahrzeugklasse</legend>
+            <div className="quick-pills quick-pills--vehicle">
+              {vehicleClasses.map((vehicle) => (
+                <button key={vehicle.id} type="button" aria-pressed={choice.classId === vehicle.id}
+                  onClick={() => chooseOnCard({ classId: vehicle.id })}>
+                  {vehicle.label}
+                </button>
+              ))}
+            </div>
+          </fieldset>
+          <div>
+            <div className="quick-total" aria-live="polite" aria-atomic="true">
+              <span>{quote.label} · {quote.vehicle.label}</span>
+              <strong>{quote.price === undefined ? "Nach Beratung" : `ab ${eur(quote.price)}`}
+                {quote.price !== undefined && <small>{site.vatNote}</small>}
+              </strong>
+            </div>
+            <a className="quick-whatsapp" href={quote.whatsapp} target="_blank" rel="noopener noreferrer">
+              PER WHATSAPP ANFRAGEN <span aria-hidden="true">→</span>
+            </a>
+          </div>
+          <nav className="quick-links relative" id="anfrage-heading" tabIndex={-1} aria-label="Art der Anfrage">
             {["service", "rundum-service", "rundum-anfrage"].map((id) => (
               <span key={id} id={id} className="anchor" aria-hidden="true" />
             ))}
-            Jetzt Termin anfragen
-          </h3>
-          <nav className="cfg__mode book__modes" aria-label="Art der Anfrage">
-            <a href="#buchung" data-keep-scroll onClick={selectMode} aria-current={!rundum ? "location" : undefined} aria-controls="paket-formular">
-              <strong>Paket wählen</strong>
-              <span>Preis sehen, Termin wünschen</span>
+            <a href="#paket-formular" data-keep-scroll onClick={selectMode} aria-current={!rundum ? "location" : undefined}
+              aria-expanded={classicOpen && !rundum} aria-controls="paket-formular">
+              Klassisches Anfrageformular öffnen
             </a>
-            <a
-              href="#rundum-anfrage"
-              data-keep-scroll
-              onClick={selectMode}
-              aria-current={rundum ? "location" : undefined}
-              aria-controls="rundum-formular"
-            >
-              <strong>Rundum-Service</strong>
-              <span>Beratung ohne Paketwahl</span>
+            <a href="#rundum-anfrage" data-keep-scroll onClick={selectMode}
+              aria-current={rundum ? "location" : undefined} aria-controls="rundum-formular">
+              Rundum-Service ohne Paketwahl
             </a>
           </nav>
-          <p className="muted small cfg__intro">
-            <strong>Abholung gewünscht?</strong>{" "}
-            Wir holen dein Auto nach Absprache zu Hause oder am Arbeitsplatz ab und bringen es
-            aufbereitet zurück. Den Abholpreis klären wir vor deiner Zusage.
-          </p>
-          <p className="muted small cfg__intro">{workshopCopy.booking}</p>
-          <div id="paket-formular" hidden={rundum}>
-            <p className="muted small cfg__intro">
-              Wähle dein Paket und deine Fahrzeugklasse. Dann siehst du den voraussichtlichen Preis.
-            </p>
-            <LazyConfigurator
-              eager={Boolean(initialPackage || initialCity)}
-              initialPackage={initialPackage}
-              initialCity={initialCity}
-            />
+          <p className="quick-phone">Oder direkt anrufen: <a href={site.phoneHref}>{site.phoneDisplay}</a></p>
+          <div id="paket-formular" ref={classic} tabIndex={-1} hidden={rundum || !classicOpen}>
+            {classicOpen && <LazyConfigurator eager initialCity={initialCity} />}
           </div>
           <div id="rundum-formular" hidden={!rundum}>
             <p className="muted small cfg__intro">
@@ -538,20 +553,9 @@ export function DarkHome({
   const serviceArea = regional ? "Loßburg, Freudenstadt und Nordschwarzwald" : "Horb am Neckar und Umgebung";
   const heroTitle = title.includes("\n") ? title : title.replace(" – ", " –\n");
 
-  const reviews = (
-    <section className="sec sec--tight" id="bewertungen" aria-label="Google-Kundenbewertungen">
-      <div className="wrap">
-        <div className="review__live">
-          <p className="label label--rule">{regional ? "03" : "05"} / Google</p>
-          <LazyGoogleReviews compact />
-        </div>
-      </div>
-    </section>
-  );
   const booking = (
     <DarkBooking
       regional={regional}
-      chapter={regional ? "08" : "04"}
       initialPackage={initialPackage}
       initialCity={initialCity}
       serviceArea={serviceArea}
@@ -584,11 +588,14 @@ export function DarkHome({
                 <span aria-hidden="true" />Neueröffnung {lossburgLocation.opening}
               </p>
             )}
+            <a id="bewertungen" className="hero__rating" href={googleProfile.url} target="_blank" rel="noopener noreferrer"
+              aria-label="4,9 von 5 Sternen aus 21 Google-Bewertungen – Google-Unternehmensprofil öffnen">
+              <span aria-hidden="true">★★★★★</span> 4,9 von 5 · 21 Google-Bewertungen
+            </a>
             <p className="kicker" data-hero>Hol- und Bringservice · {regional ? "Loßburg (Kreis Freudenstadt)" : site.city}</p>
             <h1 className="hero__title chrome" data-hero><Lines text={heroTitle} /></h1>
             <p className="hero__lead" data-hero>{lead}</p>
 
-            <p className="kicker" data-hero aria-label="4,9 von 5 Sternen aus 21 Google-Bewertungen"><span aria-hidden="true">★★★★★</span> 4,9 von 5 · 21 Google-Bewertungen</p>
             <div className="hero__actions" data-hero data-hero-actions>
               <Link className="btn btn--solid" data-hero-cta="booking" to={homePath} hash="buchung" hashScrollIntoView={BOOKING_JUMP} onClick={focusBookingHeading}>
                 {regional ? "Termin vorab anfragen" : "Jetzt Termin anfragen"} <span className="arr" aria-hidden="true">→</span>
@@ -617,11 +624,13 @@ export function DarkHome({
           </div>
         </section>
 
+        {booking}
+
         {studio}
 
         <Packages homePath={homePath} />
 
-        {/* Bildbühne mit Laufband */}
+        {/* Scheinwerfer mit festem, vollständig lesbarem Schriftzug */}
         <section className="pin" aria-hidden="true">
           <div className="pin__stick">
             <figure className="pin__img">
@@ -637,9 +646,8 @@ export function DarkHome({
               />
             </figure>
             <div className="ribbon">
-              <span>
-                White Gloss <i /> Detailing <i /> No compromises. Only results. <i /> White Gloss <i /> Detailing <i /> No compromises. Only results. <i />
-              </span>
+              <strong>NO COMPROMISE.</strong>
+              <strong>ONLY RESULTS.</strong>
             </div>
           </div>
         </section>
@@ -648,7 +656,7 @@ export function DarkHome({
           <div className="wrap">
             <div className="sec__head">
               <div>
-                <p className="label label--rule" data-reveal>02 / Kundenfahrzeuge</p>
+                <p className="label label--rule" data-reveal>03 / Kundenfahrzeuge</p>
                 <h2 className="h2 chrome" id="ergebnisse-h" data-reveal>
                   <Words text={regional ? "Ergebnisse aus\nunserer Werkstatt." : "So sieht unsere\nArbeit aus."} />
                 </h2>
@@ -657,19 +665,16 @@ export function DarkHome({
             </div>
             <div className="works">
               <article className="work" data-reveal>
-                <div className="compare" style={{ ["--pos" as string]: "50%" }}>
-                  <img src="/media/compare-after-1200.avif" alt="Lack nach der Politur" className="compare__after" loading="lazy" width={1200} height={904} />
-                  <div className="compare__before">
-                    <img src="/media/compare-before-1200.avif" alt="Lack vor der Politur" loading="lazy" width={1200} height={904} />
-                  </div>
-                  <span className="compare__tag compare__tag--l">Vorher</span>
-                  <span className="compare__tag compare__tag--r">Nachher</span>
-                  <span className="compare__handle" aria-hidden="true"><i>‹ ›</i></span>
-                  <input className="compare__range" type="range" min={0} max={100} defaultValue={50} aria-label="Vorher-Nachher-Vergleich verschieben" />
-                </div>
+                <BeforeAfterSlider
+                  afterLabel="Nachher"
+                  afterAlt="Polierter Lack im Tageslicht"
+                  sizes="(min-width: 1000px) 57vw, 95vw"
+                  instruction=""
+                  caption=""
+                />
                 <div className="work__body">
                   <h3 className="h3">Lackaufbereitung im Vergleich</h3>
-                  <p className="muted">Zieh den Griff nach links oder rechts: So verändert die Politur den Lack unter demselben Prüflicht.</p>
+                  <p className="muted">Zieh den Griff nach links oder rechts: Vergleiche den Lack vor der Politur unter Prüflicht und danach im Tageslicht.</p>
                 </div>
               </article>
               <Showcase />
@@ -692,13 +697,12 @@ export function DarkHome({
           </div>
         </section>
 
-        {regional && reviews}
 
         <section className="sec" id="ablauf" aria-labelledby="ablauf-h">
           <div className="wrap process">
             <div className="process__intro">
               <div className="process__stick">
-                <p className="label label--rule" data-reveal>{regional ? "04" : "03"} / Dein Hol- und Bringservice</p>
+                <p className="label label--rule" data-reveal>04 / Dein Hol- und Bringservice</p>
                 <h2 className="h2 chrome" id="ablauf-h" data-reveal>
                   <Words text={regional ? "So läuft deine\nAnfrage für Loßburg." : "Ein Ansprechpartner.\nAlles für dein Auto."} />
                 </h2>
@@ -728,15 +732,13 @@ export function DarkHome({
           </div>
         </section>
 
-        {!regional && booking}
-        {!regional && reviews}
 
         <section className="sec" id="leistungen" aria-labelledby="leistungen-h">
           {atmo("chrome-curves")}
           <div className="wrap">
             <div className="services">
               <div>
-                <p className="label label--rule" data-reveal>{regional ? "05" : "06"} / Detailing</p>
+                <p className="label label--rule" data-reveal>05 / Detailing</p>
                 <h2 className="h2 chrome" id="leistungen-h" data-reveal>
                   <Words text={regional ? "Fahrzeugaufbereitung für\nLoßburg und Freudenstadt" : `Fahrzeugaufbereitung\nin ${site.city}`} />
                 </h2>
@@ -830,7 +832,7 @@ export function DarkHome({
 
         <section className="sec" id="standorte" aria-labelledby="standorte-h">
           <div className="wrap">
-            <p className="label label--rule" id="standorte-h" data-reveal>{regional ? "06" : "07"} / Standorte</p>
+            <p className="label label--rule" id="standorte-h" data-reveal>06 / Standorte</p>
             <div className="locs">
               <article className="loc" data-reveal>
                 <figure className="loc__img clip">
@@ -887,7 +889,7 @@ export function DarkHome({
           {atmo("wheel-wide")}
           <div className="wrap pickup">
             <div className="pickup__intro">
-              <p className="label label--rule" data-reveal>{regional ? "07" : "08"} / Abholung</p>
+              <p className="label label--rule" data-reveal>07 / Abholung</p>
               <h2 className="h2 chrome" id="abholung-h" data-reveal>
                 <Words text={regional ? "Hol- & Bringservice\nim Kreis Freudenstadt" : "Hol- & Bringservice\nfür dein Fahrzeug"} />
               </h2>
@@ -935,7 +937,6 @@ export function DarkHome({
         </section>
 
         {!regional && <div className="wrap"><WorkshopFacts /></div>}
-        {regional && booking}
       </main>
     </div>
   );

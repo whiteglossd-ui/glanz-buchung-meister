@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
 import { chromium } from "playwright";
 import { contrastRatio } from "../../src/lib/contrast.ts";
-import { extras } from "../../src/data/site.ts";
+import { extras, packages, vehicleClasses } from "../../src/data/site.ts";
 import { qaBase } from "./ports.mjs";
 import { qaClientHeaders } from "./client-identity.mjs";
 import { prepareBrowserFixture } from "./browser-fixture.mjs";
@@ -64,10 +64,50 @@ async function dismissConsent(page) {
   if (await reject.isVisible().catch(() => false)) await reject.click();
 }
 
+async function openClassic(page) {
+  const link = page.locator('.quick-links a[aria-controls="paket-formular"][aria-expanded="false"]');
+  if (await link.count()) await link.click();
+  await page.locator("form.booking-flow").waitFor();
+}
+
+async function checkStepOffset(page, number) {
+  await page.waitForFunction((step) => {
+    const nav = document.querySelector(".booking-steps"), header = document.querySelector("[data-site-header]");
+    const top = nav.getBoundingClientRect().top;
+    return nav.querySelector(".booking-progress").textContent.includes("Schritt " + step + " von 3") &&
+      top >= header.offsetHeight - 1 && nav.getBoundingClientRect().bottom < innerHeight &&
+      parseFloat(getComputedStyle(nav).scrollMarginTop) >= header.offsetHeight;
+  }, number, { timeout: 5000 });
+}
+
+async function verifyQuickBooking(page) {
+  const card = page.locator(".quick-card");
+  const packButtons = card.locator(".quick-pills").first();
+  const classButtons = card.locator(".quick-pills--vehicle");
+  for (const pack of [...packages, null]) {
+    const name = pack?.name.replace(/^White-Gloss /, "") ?? "Weiß ich noch nicht";
+    await packButtons.getByRole("button", { name, exact: true }).click();
+    for (const vehicle of vehicleClasses) {
+      await classButtons.getByRole("button", { name: vehicle.label, exact: true }).click();
+      const quote = new URL(await card.locator(".quick-whatsapp").getAttribute("href"));
+      assert.equal(quote.origin + quote.pathname, "https://wa.me/4915233540284");
+      assert.ok(quote.searchParams.get("text").includes(`Paket: ${name}\nFahrzeugklasse: ${vehicle.label}\n`));
+      const expected = pack ? "ab " + (pack.price * vehicle.factor).toLocaleString("de-DE", {
+        minimumFractionDigits: vehicle.factor === 1 ? 0 : 2, maximumFractionDigits: 2,
+      }) + " €" : "Nach Beratung";
+      assert.equal(flat(await card.locator(".quick-total span").textContent()), name + " · " + vehicle.label);
+      assert.ok(flat(await card.locator(".quick-total strong").textContent()).startsWith(expected), expected);
+      assert.equal(await card.locator('input[name="paket"]:checked').inputValue(), pack?.id ?? "offen");
+      assert.equal(await card.locator('input[name="klasse"]:checked').inputValue(), vehicle.id);
+    }
+  }
+  results.push("All 12 quick booking selections match the classic form, prices and WhatsApp text");
+}
+
 async function openBooking(page, path = "/") {
   await page.goto(`${qaBase}${path}#buchung`, { waitUntil: "networkidle" });
   await dismissConsent(page);
-  await page.locator("form.booking-flow").waitFor();
+  await openClassic(page);
   assert.equal(await page.locator("form.booking-flow #city, form.booking-flow #slot").count(), 0,
     "The extras and contact controls mount only when their step is opened");
   await placeBelowHeader(page, "form.booking-flow");
@@ -201,8 +241,8 @@ async function bookingLayout(page, { desktop, embedded }) {
       assert.ok(geometry.home.promise.right <= geometry.home.card.left,
         "The desktop homepage promise and form occupy separate side-by-side columns");
     } else {
-      assert.ok(geometry.home.promise.bottom <= geometry.home.card.top,
-        "The narrower homepage stacks its promise above the full-width form card");
+      assert.ok(geometry.home.card.bottom <= geometry.home.promise.top,
+        "The narrower homepage stacks its promise below the full-width form card");
     }
   } else if (desktop) {
     assert.equal(geometry.columns, 2, "The standalone desktop calculator retains two columns");
@@ -239,16 +279,19 @@ async function checkMediaCollections(page, width) {
   assert.equal(flat(await firstPrice.textContent()), "149");
 
   const resultSection = page.locator("#ergebnisse");
-  assert.equal(await resultSection.locator(".compare").count(), 1);
+  assert.equal(await resultSection.locator(".paint-comparison").count(), 1);
   assert.equal(await page.locator('video:not(.reel__video[aria-hidden="true"])').count(), 1,
     "The combined customer film is the only player outside the decorative background");
   const player = resultSection.locator('video[src="/videos/white-gloss-showcase.mp4"]');
   assert.equal(await player.getAttribute("poster"), "/videos/white-gloss-showcase.webp");
   assert.equal(await player.getAttribute("preload"), "metadata");
   assert.ok(await player.evaluate((v) => v.playsInline && v.hasAttribute("webkit-playsinline") && v.paused));
-  const comparison = resultSection.getByRole("slider", { name: "Vorher-Nachher-Vergleich verschieben", exact: true });
+  const comparison = resultSection.getByRole("slider", { name: "Vorher-Nachher-Vergleich der Lackaufbereitung", exact: true });
   await comparison.scrollIntoViewIfNeeded();
-  for (const image of await resultSection.locator(".compare img").all()) {
+  assert.equal(await comparison.evaluate((node) => getComputedStyle(node).touchAction), "pan-y");
+  const photos = comparison.locator("img");
+  assert.equal(await photos.count(), 2);
+  for (const image of await photos.all()) {
     await image.evaluate(async (element) => {
       // Lazy images inside the clipped comparison may stay deferred; load explicitly.
       element.loading = "eager";
@@ -257,11 +300,29 @@ async function checkMediaCollections(page, width) {
     });
   }
   await comparison.focus();
-  const before = Number(await comparison.inputValue());
+  const layers = () => photos.evaluateAll((images) => images.map((image) =>
+    [image.offsetLeft, image.offsetTop, image.offsetWidth, image.offsetHeight, getComputedStyle(image).transform]));
+  const frames = await layers();
+  assert.deepEqual(frames[0].slice(0, 4), frames[1].slice(0, 4), "Both photos share a fixed frame");
+  const position = async () => Number(await comparison.getAttribute("aria-valuenow"));
+  const before = await position();
+  assert.equal(before, 50);
   const scrollBefore = await page.evaluate(() => scrollY);
-  await page.keyboard.press("ArrowRight");
-  assert.equal(Number(await comparison.inputValue()), Math.min(100, before + 1), "The comparison reacts to the keyboard");
+  await comparison.press("ArrowRight");
+  // The slider applies its ARIA value and clipping mask together on the next animation frame.
+  await comparison.and(page.locator(`[aria-valuenow="${before + 5}"]`)).waitFor({ timeout: 3000 });
+  assert.equal(await position(), before + 5, "The comparison reacts to the keyboard");
   assert.ok(Math.abs(await page.evaluate(() => scrollY) - scrollBefore) <= 1, "Comparison keyboard input must not scroll the page");
+
+  assert.deepEqual(await layers(), frames, "Moving the divider must not move or resize either photo");
+  const ribbon = await page.locator(".pin .ribbon").evaluate((element) => {
+    const range = document.createRange();
+    range.selectNodeContents(element);
+    const rect = range.getBoundingClientRect();
+    return { text: element.textContent, left: rect.left, right: rect.right, width: innerWidth };
+  });
+  assert.match(ribbon.text, /NO COMPROMISE\.\s*ONLY RESULTS\./);
+  assert.ok(ribbon.left >= 0 && ribbon.right <= ribbon.width + 1, "The complete slogan fits the viewport");
 
   // preload=metadata can finish before the first click. Verify the actual decoder
   // and a fresh byte-range read without racing a previous preload.
@@ -368,16 +429,18 @@ try {
   {
     const { context, page } = await openContext({ viewport: { width: 1440, height: 900 } });
     await page.goto(qaBase + "/?utm_source=google&utm_medium=organic&utm_campaign=gbp-horb&utm_content=booking#buchung", { waitUntil: "networkidle" });
-    assert.equal(await page.locator("main > .hg + #ablauf + #buchung").count(), 1,
-      "The homepage gallery leads directly into the process and booking sections");
-    await page.locator("#paket-formular input[name=paket]").first().waitFor();
+    assert.equal(await page.locator("main > .reel + #buchung").count(), 1,
+      "The booking card immediately follows the hero");
+    await page.locator(".quick-whatsapp").waitFor();
     await page.waitForFunction(() => {
       const gallery = document.querySelector(".hg");
       const section = document.getElementById("buchung");
       const gap = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop);
       return gallery?.offsetHeight > 0 && gallery.offsetHeight <= innerHeight && Math.abs(section.getBoundingClientRect().top - gap) <= 3;
     }, undefined, { timeout: 5000 });
-    assert.equal(await page.locator('#paket-formular input[name="paket"]:checked').count(), 0);
+    await dismissConsent(page);
+    await openClassic(page);
+    assert.equal(await page.locator('#paket-formular input[name="paket"]:checked').inputValue(), "premium");
     await context.close();
     results.push("Direct desktop Maps arrival remains aligned below the header after gallery hydration");
   }
@@ -393,16 +456,18 @@ try {
       assert.equal(flat(await pickup.textContent()), "Abholung vor Eröffnung anfragen");
       const reject = page.getByRole("button", { name: "Ablehnen", exact: true });
       if (await reject.isVisible()) await reject.click();
-      const advance = page.locator("[data-mobile-cta=booking]");
+      const advance = page.locator("[data-site-header] [data-header-cta]");
       await advance.waitFor({ state: "visible" });
       await advance.click();
       await page.waitForURL(/\/freudenstadt-lossburg.*#buchung$/);
-      await page.locator('#paket-formular input[name="paket"][value="basis"]').check();
+      await page.locator(".quick-pills").getByRole("button", { name: "Classic", exact: true }).click();
+      await openClassic(page);
+      assert.equal(await page.locator('#paket-formular input[name="paket"]:checked').inputValue(), "basis");
       await page.getByRole("button", { name: "Weiter zu Extras & Abholung", exact: true }).click();
       assert.equal(await page.locator("#workshop").inputValue(), "lossburg");
       assert.equal(await page.locator("#city").inputValue(), "lossburg");
       assert.ok(await overflow(page) <= 2);
-      results.push("Mobile Loßburg entry starts the advance request via the bottom bar with Loßburg selected");
+      results.push("Mobile Loßburg entry starts the advance request via the header with Loßburg selected");
     } finally { await context.close(); }
   }
   /* ---- Desktop: existing three-step form, prices, package/vehicle changes, pickup ---- */
@@ -410,6 +475,7 @@ try {
     const { context, page, assets } = await openContext({ viewport: { width: 1280, height: 900 } });
     await openBooking(page);
     await bookingLayout(page, { desktop: true, embedded: true });
+    await verifyQuickBooking(page);
     const total = ".booking-price strong";
     const step = async (number) => {
       await page
@@ -546,12 +612,17 @@ try {
     await openBooking(page, "/?utm_source=google&utm_medium=organic&utm_campaign=gbp-horb&utm_content=booking");
     assert.equal(new URL(page.url()).hash, "#buchung");
     assert.equal(new URL(page.url()).searchParams.get("utm_campaign"), "gbp-horb");
-    assert.equal(await page.locator('input[name="paket"]:checked').count(), 0);
+    assert.equal(await page.locator('input[name="paket"]:checked').inputValue(), "premium");
+    assert.equal(await page.locator('input[name="klasse"]:checked').inputValue(), "kompakt");
+    assert.ok(await page.locator(".booking-steps button").nth(2).isEnabled());
+    await page.locator(".quick-pills").getByRole("button", { name: "Weiß ich noch nicht" }).click();
+    assert.equal(await page.locator('input[name="paket"]:checked').inputValue(), "offen");
     assert.ok(await page.locator(".booking-steps button").nth(2).isDisabled());
     await bookingLayout(page, { desktop: false, embedded: true });
     await captureBookingStep(page, "mobile-390-auswahl.png", { includeSteps: true });
     await page.locator('input[name="paket"][value="premium"]').check();
     await page.locator(".booking-steps button").nth(1).click();
+    await checkStepOffset(page, 2);
     const extrasBox = page.locator("details.booking-extras");
     if (!(await extrasBox.evaluate((details) => details.open)))
       await extrasBox.locator("summary").click();
@@ -568,6 +639,7 @@ try {
     results.push("WhatsApp button hides over the lazily loaded booking form");
     await captureBookingStep(page, "mobile-390-extras.png");
     await page.locator(".booking-steps button").nth(2).click();
+    await checkStepOffset(page, 3);
     await page.locator("#name").waitFor({ state: "visible" });
     assert.ok((await overflow(page)) <= 2, "No horizontal overflow in the contact step");
     await captureBookingStep(page, "mobile-390-kontakt.png");

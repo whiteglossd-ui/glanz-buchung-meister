@@ -87,6 +87,7 @@ async function scenario({ name, loseResponse }) {
     await page.goto(qaBase + "/#buchung", { waitUntil: "networkidle" });
     const reject = page.getByRole("button", { name: "Ablehnen", exact: true });
     if (await reject.isVisible().catch(() => false)) await reject.click();
+    await page.locator('.quick-links a[aria-controls="paket-formular"]').click();
     await page.locator("form.booking-flow").waitFor();
     assert.equal(await page.locator('form.booking-flow input[type="file"]').count(), 0);
     await page.locator('input[name="paket"][value="premium"]').check();

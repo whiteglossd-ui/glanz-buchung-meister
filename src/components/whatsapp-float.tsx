@@ -2,17 +2,15 @@ import { useEffect, useState } from "react";
 import { IconMessage } from "./icons";
 import { site } from "@/data/site";
 import { Link, useRouterState } from "@tanstack/react-router";
-import { BOOKING_JUMP, focusBookingHeading } from "@/lib/booking-anchor-focus";
+import { quickQuote, useBookingChoice } from "./booking-choice";
 
 export function WhatsAppFloat() {
   const [hidden, setHidden] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const home = useRouterState({
-    select: (s) =>
-      s.location.pathname.replace(/\/$/, "") === "/freudenstadt-lossburg"
-        ? "/freudenstadt-lossburg"
-        : "/",
-  });
+  const path = useRouterState({ select: (state) => state.location.pathname });
+  const regional = path === "/freudenstadt-lossburg";
+  const choice = useBookingChoice();
+  const whatsapp = path === "/" || regional ? quickQuote(choice, regional).whatsapp : site.whatsapp;
 
   useEffect(() => {
     const onMenuState = (event: Event) => {
@@ -61,7 +59,7 @@ export function WhatsAppFloat() {
   return (
     <>
       <a
-        href={site.whatsapp}
+        href={whatsapp}
         target="_blank"
         rel="noopener noreferrer"
         data-wa-float
@@ -76,7 +74,9 @@ export function WhatsAppFloat() {
       >
         <IconMessage className="size-6" />
       </a>
-      <nav className="mobile-contact" aria-label="Schnellkontakt" hidden={hidden} inert={hidden}>
+      <nav className="mobile-contact" aria-label="Schnellnavigation">
+        <Link to="/" hash="top">Start</Link>
+        <Link to="/preise">Preise</Link>
         <button
           type="button"
           className="mobile-contact__menu"
@@ -91,30 +91,16 @@ export function WhatsAppFloat() {
             );
           }}
         >
-          <span className="mobile-contact__menu-icon" aria-hidden="true">
-            <i />
-            <i />
-            <i />
-          </span>
+          Menü
         </button>
-        <a href={site.phoneHref}>Anrufen</a>
         <a
-          href={site.whatsapp}
+          href={whatsapp}
           target="_blank"
           rel="noopener noreferrer"
           aria-label="WhatsApp öffnen (neuer Tab, externer Dienst)"
         >
           WhatsApp
         </a>
-        <Link
-          to={home}
-          hash="buchung"
-          hashScrollIntoView={BOOKING_JUMP}
-          data-mobile-cta="booking"
-          onClick={focusBookingHeading}
-        >
-          Termin anfragen
-        </Link>
       </nav>
     </>
   );

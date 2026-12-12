@@ -71,9 +71,9 @@ async function geometry(page) {
     const reel = document.querySelector(".reel");
     const poster = document.querySelector(".reel__poster");
     const actions = [...document.querySelectorAll("[data-hero-actions] a[href]")];
-    const mobileBooking = document.querySelector("[data-mobile-cta=booking]");
-    const mobileBarVisible = mobileBooking && getComputedStyle(mobileBooking.closest(".mobile-contact")).display !== "none" && mobileBooking.getBoundingClientRect().height > 0;
-    const mobileBookingRect = mobileBarVisible ? rect(mobileBooking) : null;
+    const mobilePrices = document.querySelector('.mobile-contact a[href="/preise"]');
+    const mobileBarVisible = mobilePrices && getComputedStyle(mobilePrices.closest(".mobile-contact")).display !== "none" && mobilePrices.getBoundingClientRect().height > 0;
+    const mobilePricesRect = mobileBarVisible ? rect(mobilePrices) : null;
     let storedConsent = null;
     try { storedConsent = localStorage.getItem("wg-consent"); } catch { storedConsent = "unavailable"; }
     return {
@@ -85,15 +85,16 @@ async function geometry(page) {
       headingText: document.querySelector(".reel h1")?.textContent?.replace(/\s+/g, " ").trim() ?? "",
       headingRect: rect(document.querySelector(".reel h1")),
       locationRects: [...document.querySelectorAll(".reel .hero__loc a")].map(rect),
+      rating: rect(document.querySelector(".hero__rating")),
       headingCount: document.querySelectorAll("h1").length,
       actionCount: actions.length,
       actionTargets: actions.map((link) => new URL(link.href).pathname + new URL(link.href).hash).sort(),
       actions: actions.map((link) => ({ ...rect(link), inert: Boolean(link.closest("[inert]")) || link.inert,
         visible: getComputedStyle(link.closest("[data-hero-actions]")).display !== "none" && rect(link).height > 0,
         unobscured: link.contains(document.elementFromPoint(rect(link).left + rect(link).width / 2, rect(link).top + rect(link).height / 2)) })),
-      mobileBooking: mobileBookingRect ? {
-        ...mobileBookingRect,
-        unobscured: mobileBooking.contains(document.elementFromPoint(mobileBookingRect.left + mobileBookingRect.width / 2, mobileBookingRect.top + mobileBookingRect.height / 2)),
+      mobilePrices: mobilePricesRect ? {
+        ...mobilePricesRect,
+        unobscured: mobilePrices.contains(document.elementFromPoint(mobilePricesRect.left + mobilePricesRect.width / 2, mobilePricesRect.top + mobilePricesRect.height / 2)),
       } : null,
       poster: poster ? {
         complete: poster.complete, width: poster.naturalWidth,
@@ -111,16 +112,22 @@ async function geometry(page) {
 function actionsReachable(snapshot, label) {
   const headerBottom = Math.max(0, snapshot.header?.bottom ?? 0);
   const limit = snapshot.banner ? snapshot.banner.top : snapshot.viewport.height;
+  if (snapshot.scrollY <= 1) {
+    const r = snapshot.rating;
+    assert.ok(r && r.top >= headerBottom - 1 && r.bottom <= limit + 1 && r.height >= 44 - 0.01 &&
+      r.left >= 0 && r.right <= snapshot.viewport.width + 1,
+    `${label}: rating visible between header and consent: ${JSON.stringify({ r, headerBottom, limit })}`);
+  }
   if (snapshot.mobileBottomBar) {
     assert.ok(snapshot.actions.every((action) => !action.visible),
       `${label}: mobile hero hides duplicate pill buttons in favor of the bottom bar`);
     if (snapshot.banner) {
-      assert.equal(snapshot.mobileBooking, null, `${label}: bottom bar stays hidden while the consent banner is open`);
+      assert.equal(snapshot.mobilePrices, null, `${label}: bottom bar stays hidden while the consent banner is open`);
     } else {
-      const m = snapshot.mobileBooking;
+      const m = snapshot.mobilePrices;
       assert.ok(m && m.top >= headerBottom - 1 && m.bottom <= snapshot.viewport.height + 1
         && m.left >= 0 && m.right <= snapshot.viewport.width + 1 && m.height >= 44 - 0.01 && m.unobscured,
-      `${label}: mobile bottom bar booking link must be visible and usable: ${JSON.stringify(m)}`);
+      `${label}: mobile bottom bar prices link must be visible and usable: ${JSON.stringify(m)}`);
     }
     return;
   }

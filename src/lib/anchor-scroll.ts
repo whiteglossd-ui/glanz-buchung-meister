@@ -240,6 +240,12 @@ export function bindAnchorNavigation(router: AnyRouter) {
     if (event.fromLocation && event.hrefChanged) stopArrival();
     if (event.fromLocation && event.pathChanged) ++run;
     cancelAnimationFrame(frame);
+    if (event.fromLocation && event.pathChanged && !hash) {
+      // Reset both native scrolling and any residual smooth-scroll momentum.
+      window.scrollTo({ left: 0, top: 0, behavior: "instant" });
+      syncSmoothScrollPosition();
+      return;
+    }
     if (!hash || keep) return;
     // Same address again: the click listener below scrolls.
     if (event.fromLocation && !event.hrefChanged) return;
