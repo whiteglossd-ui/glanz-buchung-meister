@@ -4,13 +4,15 @@ export const scrollFilm = {
   mobileQuery: "(max-width: 767px)",
   desktopVideo: `${base}/classic-desktop-1280.mp4`,
   mobileVideo: `${base}/classic-mobile-540.mp4`,
+  shortDesktopVideo: `${base}/short-desktop-1280.mp4`,
+  shortMobileVideo: `${base}/short-mobile-540.mp4`,
   desktopPoster: `${base}/poster-desktop-1280.webp`,
   desktopPosters: `${base}/poster-desktop-1280.webp 1280w, ${base}/poster-desktop-1920.webp 1920w`,
   mobilePoster: `${base}/poster-mobile-540-v2.webp`,
   mobilePosters: `${base}/poster-mobile-540-v2.webp 540w, ${base}/poster-mobile-720-v2.webp 720w`,
 };
 
-// Die Startseite nutzt das Standbild der Studiofahrt ohne zweiten Videoplayer.
+// Auf der Startseite lädt zuerst nur das Standbild der Studiofahrt.
 // Keep the media-qualified head hints and the visible hero <picture> in exact agreement.
 export const darkMobilePoster = scrollFilm.mobilePoster;
 export const scrollFilmPreloads = [
