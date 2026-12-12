@@ -576,6 +576,13 @@ html:has(.wgt .quick-links:focus-within) { overflow-anchor: none; }
   .wgt .quick-whatsapp { font-size: 13px; }
 }
 @media (max-width: 359px) {
+  /* Use the existing condensed face to keep all words at 14 px on small phones. */
+  .wgt .quick-card .quick-pickup {
+    font-family: var(--serif);
+    font-weight: 500;
+    text-wrap: wrap;
+    margin-inline: -2px;
+  }
   .wgt .quick-pills button { font-size: 13px; padding-inline: 3px; }
   .wgt .quick-whatsapp { font-size: 12px; letter-spacing: .06em; gap: 6px; }
 }
