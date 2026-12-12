@@ -628,7 +628,7 @@ try {
       }, regional);
       assert.equal(order.sectionsPresent, true, "Keep the chosen page's hero, services, pickup information and booking.");
       assert.equal(order.locationChoiceInHero, true, "Offer both locations in the introduction.");
-      assert.equal(order.editorialOrder, true, "Keep the regional or homepage editorial sequence before the request.");
+      assert.equal(order.editorialOrder, true, "Both home variants start with the hero and request card before further sections.");
       assert.equal(order.bookingCount, 1, "Keep one request flow and stable incoming anchor links.");
       assert.equal(order.processSteps, 4, "Both locations show the four common steps.");
       assert.equal(order.regionalPickupCards, regional ? 3 : 0, "Show the pre-booking card and both regional pickup options only on the Loßburg page.");

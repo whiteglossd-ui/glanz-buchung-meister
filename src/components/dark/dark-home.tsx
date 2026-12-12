@@ -354,8 +354,7 @@ const regionalSteps = [
   ["Gemeinsam ums Auto gehen", "Bei der Rückgabe zeigen wir dir, was wir gemacht haben. Wenn du wissen willst, wie du den Sitz oder die frisch polierte Fläche pflegst, schauen wir es uns direkt am Auto an."],
 ];
 
-const isRundumRequest = () =>
-  ["#rundum-anfrage", "#rundum-service", "#service"].includes(window.location.hash);
+const bookingHash = () => window.location.hash;
 
 /** Terminanfrage im Vorlagen-Look – mit dem echten Buchungsformular. */
 function DarkBooking({
@@ -371,7 +370,7 @@ function DarkBooking({
 }) {
   const router = useRouter();
   const choice = useBookingChoice();
-  const [classicOpen, setClassicOpen] = useState(Boolean(initialPackage));
+  const [opened, setOpened] = useState(Boolean(initialPackage));
   const classic = useRef<HTMLDivElement>(null);
   const [enteredPackage, setEnteredPackage] = useState(initialPackage);
   // A package deep link takes precedence on entry, then the visitor owns the selection.
@@ -392,15 +391,21 @@ function DarkBooking({
     },
     [router],
   );
-  const rundum = useSyncExternalStore(subscribe, isRundumRequest, () => false);
-  // The mode picker is already at the form. Preserve its viewport and focus;
-  // incoming links from elsewhere still jump to the section's real anchors.
+  const fragment = useSyncExternalStore(subscribe, bookingHash, () => "");
+  const rundum = ["#rundum-anfrage", "#rundum-service", "#service", "#rundum-formular"].includes(fragment);
+  // A native click before React starts must still open the form after hydration.
+  const classicOpen = opened || fragment === "#paket-formular";
+  useEffect(() => {
+    if (fragment === "#paket-formular" || initialPackage) setOpened(true);
+  }, [fragment, initialPackage]);
+
+  // Keep the public #buchung address for normal in-page navigation.
   function selectMode(event: MouseEvent<HTMLAnchorElement>) {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
     event.preventDefault();
-    const hash = event.currentTarget.hash.slice(1);
+    const hash = event.currentTarget.hash === "#paket-formular" ? "buchung" : "rundum-anfrage";
     if (hash === "buchung") {
-      setClassicOpen(true);
+      setOpened(true);
       requestAnimationFrame(() => {
         if (!classic.current) return;
         classic.current.focus({ preventScroll: true });
@@ -482,7 +487,7 @@ function DarkBooking({
             {["service", "rundum-service", "rundum-anfrage"].map((id) => (
               <span key={id} id={id} className="anchor" aria-hidden="true" />
             ))}
-            <a href="#buchung" data-keep-scroll onClick={selectMode} aria-current={!rundum ? "location" : undefined}
+            <a href="#paket-formular" data-keep-scroll onClick={selectMode} aria-current={!rundum ? "location" : undefined}
               aria-expanded={classicOpen && !rundum} aria-controls="paket-formular">
               Klassisches Anfrageformular öffnen
             </a>
@@ -625,7 +630,7 @@ export function DarkHome({
 
         <Packages homePath={homePath} />
 
-        {/* Bildbühne mit Laufband */}
+        {/* Scheinwerfer mit festem, vollständig lesbarem Schriftzug */}
         <section className="pin" aria-hidden="true">
           <div className="pin__stick">
             <figure className="pin__img">

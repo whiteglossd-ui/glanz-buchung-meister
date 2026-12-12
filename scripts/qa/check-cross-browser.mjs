@@ -309,7 +309,15 @@ try {
           await page.goto(`${qaBase}/#buchung`, { waitUntil: "networkidle" });
           await rejectConsent(page);
           await page.locator('.quick-links a[aria-controls="paket-formular"]').click();
-          await page.locator("form.booking-flow").waitFor();
+          await page.locator("form.booking-flow").waitFor().catch(async (error) => {
+            const state = await page.evaluate(() => ({
+              fragment: location.hash, active: document.activeElement?.outerHTML.slice(0, 130),
+              ready: !!document.querySelector(".wgt-root.is-ready"),
+              open: document.querySelector(".quick-links a")?.ariaExpanded,
+              panel: document.querySelector("#paket-formular")?.outerHTML.slice(0, 250),
+            }));
+            throw new Error(`${name}-${width}: classic form ${JSON.stringify(state)}`, { cause: error });
+          });
           await page.locator('input[name="klasse"][value="kompakt"]').check();
           await page.locator('input[name="paket"][value="premium"]').check();
           await page.locator(".booking-steps button").nth(1).click();

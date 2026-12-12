@@ -97,7 +97,13 @@ try {
         assert.ok(geometry.link.bottom <= geometry.banner.top + 1, "The initial consent dialog must not cover the mobile hero location pills");
       }
       await page.screenshot({ path: output + "/" + scenario + "-before-hydration.png" });
+      if (scenario === "rejected") {
+        // A fast click must survive the interval between SSR and hydration.
+        await page.locator('.quick-links a[aria-controls="paket-formular"]').click();
+        await page.waitForFunction(() => location.hash === "#paket-formular");
+      }
       releaseModules();
+      if (scenario === "rejected") await page.locator("#paket-formular form.booking-flow").waitFor();
 
       const dialog = page.getByRole("dialog", { name: "Cookie-Einstellungen", exact: true });
       if (returning) {

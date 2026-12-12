@@ -70,6 +70,16 @@ async function openClassic(page) {
   await page.locator("form.booking-flow").waitFor();
 }
 
+async function checkStepOffset(page, number) {
+  await page.waitForFunction((step) => {
+    const nav = document.querySelector(".booking-steps"), header = document.querySelector("[data-site-header]");
+    const top = nav.getBoundingClientRect().top;
+    return nav.querySelector(".booking-progress").textContent.includes("Schritt " + step + " von 3") &&
+      top >= header.offsetHeight - 1 && nav.getBoundingClientRect().bottom < innerHeight &&
+      parseFloat(getComputedStyle(nav).scrollMarginTop) >= header.offsetHeight;
+  }, number, { timeout: 5000 });
+}
+
 async function verifyQuickBooking(page) {
   const card = page.locator(".quick-card");
   const packButtons = card.locator(".quick-pills").first();
@@ -269,16 +279,19 @@ async function checkMediaCollections(page, width) {
   assert.equal(flat(await firstPrice.textContent()), "149");
 
   const resultSection = page.locator("#ergebnisse");
-  assert.equal(await resultSection.locator(".compare").count(), 1);
+  assert.equal(await resultSection.locator(".paint-comparison").count(), 1);
   assert.equal(await page.locator('video:not(.reel__video[aria-hidden="true"])').count(), 1,
     "The combined customer film is the only player outside the decorative background");
   const player = resultSection.locator('video[src="/videos/white-gloss-showcase.mp4"]');
   assert.equal(await player.getAttribute("poster"), "/videos/white-gloss-showcase.webp");
   assert.equal(await player.getAttribute("preload"), "metadata");
   assert.ok(await player.evaluate((v) => v.playsInline && v.hasAttribute("webkit-playsinline") && v.paused));
-  const comparison = resultSection.getByRole("slider", { name: "Vorher-Nachher-Vergleich verschieben", exact: true });
+  const comparison = resultSection.getByRole("slider", { name: "Vorher-Nachher-Vergleich der Lackaufbereitung", exact: true });
   await comparison.scrollIntoViewIfNeeded();
-  for (const image of await resultSection.locator(".compare img").all()) {
+  assert.equal(await comparison.evaluate((node) => getComputedStyle(node).touchAction), "pan-y");
+  const photos = comparison.locator("img");
+  assert.equal(await photos.count(), 2);
+  for (const image of await photos.all()) {
     await image.evaluate(async (element) => {
       // Lazy images inside the clipped comparison may stay deferred; load explicitly.
       element.loading = "eager";
@@ -287,11 +300,27 @@ async function checkMediaCollections(page, width) {
     });
   }
   await comparison.focus();
-  const before = Number(await comparison.inputValue());
+  const layers = () => photos.evaluateAll((images) => images.map((image) =>
+    [image.offsetLeft, image.offsetTop, image.offsetWidth, image.offsetHeight, getComputedStyle(image).transform]));
+  const frames = await layers();
+  assert.deepEqual(frames[0].slice(0, 4), frames[1].slice(0, 4), "Both photos share a fixed frame");
+  const position = async () => Number(await comparison.getAttribute("aria-valuenow"));
+  const before = await position();
+  assert.equal(before, 50);
   const scrollBefore = await page.evaluate(() => scrollY);
   await page.keyboard.press("ArrowRight");
-  assert.equal(Number(await comparison.inputValue()), Math.min(100, before + 1), "The comparison reacts to the keyboard");
+  assert.equal(await position(), before + 5, "The comparison reacts to the keyboard");
   assert.ok(Math.abs(await page.evaluate(() => scrollY) - scrollBefore) <= 1, "Comparison keyboard input must not scroll the page");
+
+  assert.deepEqual(await layers(), frames, "Moving the divider must not move or resize either photo");
+  const ribbon = await page.locator(".pin .ribbon").evaluate((element) => {
+    const range = document.createRange();
+    range.selectNodeContents(element);
+    const rect = range.getBoundingClientRect();
+    return { text: element.textContent, left: rect.left, right: rect.right, width: innerWidth };
+  });
+  assert.match(ribbon.text, /NO COMPROMISE\.\s*ONLY RESULTS\./);
+  assert.ok(ribbon.left >= 0 && ribbon.right <= ribbon.width + 1, "The complete slogan fits the viewport");
 
   // preload=metadata can finish before the first click. Verify the actual decoder
   // and a fresh byte-range read without racing a previous preload.
@@ -591,6 +620,7 @@ try {
     await captureBookingStep(page, "mobile-390-auswahl.png", { includeSteps: true });
     await page.locator('input[name="paket"][value="premium"]').check();
     await page.locator(".booking-steps button").nth(1).click();
+    await checkStepOffset(page, 2);
     const extrasBox = page.locator("details.booking-extras");
     if (!(await extrasBox.evaluate((details) => details.open)))
       await extrasBox.locator("summary").click();
@@ -607,6 +637,7 @@ try {
     results.push("WhatsApp button hides over the lazily loaded booking form");
     await captureBookingStep(page, "mobile-390-extras.png");
     await page.locator(".booking-steps button").nth(2).click();
+    await checkStepOffset(page, 3);
     await page.locator("#name").waitFor({ state: "visible" });
     assert.ok((await overflow(page)) <= 2, "No horizontal overflow in the contact step");
     await captureBookingStep(page, "mobile-390-kontakt.png");

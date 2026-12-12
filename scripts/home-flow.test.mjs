@@ -278,6 +278,14 @@ function routeHref(to, params, hash) {
   return hash ? `${path}#${hash}` : path;
 }
 
+test("the native classic form link also works before the page is interactive", () => {
+  const initial = render(loadDarkHome().DarkHome, {});
+  assert.match(initial, /href="#paket-formular"[^>]+aria-expanded="false"/);
+  const fragment = render(loadDarkHome({ hash: "#paket-formular", hydrated: true }).DarkHome, {});
+  assert.match(fragment, /href="#paket-formular"[^>]+aria-expanded="true"/);
+  assert.match(fragment, /data-test-form="package"/);
+});
+
 test("the dark home keeps every conversion anchor in one booking section", () => {
   for (const hash of ["", "#buchung", "#termin", "#service", "#rundum-service", "#rundum-anfrage"]) {
     const { DarkHome } = loadDarkHome({ hash, hydrated: Boolean(hash) });

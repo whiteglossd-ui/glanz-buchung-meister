@@ -559,7 +559,7 @@ const APPROVED_QUICK_BOOKING_BLOBS = Object.freeze({
   "public/llms.txt": "e674fca7280bf9395c1b88286909014e7f6168d8",
   "src/components/before-after-slider.tsx": "11378d7727dc8625372167df975698b5c93b42f4",
   "src/components/configurator.tsx": "357558860a43cc90ce1b7e367156a180decc2a59",
-  "src/components/dark/dark-home.tsx": "81f80512e98476cb69e781410adaa8dcbe374698",
+  "src/components/dark/dark-home.tsx": "a20ee8e00a49859d1ac92736040029ea3b219423",
   "src/components/photo-inquiry.tsx": "a19c7cf91dd3dfac0dfc294597f588ad6e2110ee",
   "src/components/regional-home-details.tsx": "40948da83f42b52cdfd6c5bc39b3532dace61233",
   "src/components/whatsapp-float.tsx": "1f63ed7ddd8c219a8578bff1b4f13c9164f2f33d",
