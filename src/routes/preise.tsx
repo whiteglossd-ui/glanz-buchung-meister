@@ -175,7 +175,7 @@ function PreisePage() {
             <p className="label">Zweiter Standort · Neueröffnung {lossburgLocation.opening}</p>
             <p className="text-sm leading-relaxed text-muted">
               Alle Pakete und Festpreise gelten identisch auch für unsere neue Werkstatt in Loßburg
-              (Kreis Freudenstadt). Wunschtermine ab dem {lossburgLocation.opening} kannst du schon
+              (Kreis Freudenstadt). Wunschtermine ab {lossburgLocation.opening} kannst du schon
               jetzt vorab anfragen.
             </p>
           </div>

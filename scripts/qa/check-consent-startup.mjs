@@ -38,7 +38,7 @@ try {
         await context.addInitScript((intent) => {
           document.addEventListener("readystatechange", () => {
             if (document.readyState !== "interactive") return;
-            const link = document.querySelector("[data-mobile-cta=booking]") ?? document.querySelector("[data-hero-cta=booking]");
+            const link = document.querySelector("[data-site-header] [data-header-cta]") ?? document.querySelector("[data-hero-cta=booking]");
             if (!link) return;
             const selector = 'head script[type="module"][src]';
             const before = document.querySelectorAll(selector).length;

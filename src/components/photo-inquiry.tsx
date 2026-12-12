@@ -27,6 +27,7 @@ export function PhotoInquiry({
     draft + "reviewEmailConsent",
     false,
   );
+  const [submitted, setSubmitted] = useState(false);
   const [privacy, setPrivacy] = useBookingDraft(draft + "privacy", false);
   const [website, setWebsite] = useState("");
   const [requestIds] = useState(() =>
@@ -45,6 +46,7 @@ export function PhotoInquiry({
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (submitting.current) return;
+    setSubmitted(true);
     const errors = photoInquiryErrors({ name, phone, email, privacy, text });
     showErrors(errors, e.currentTarget);
     if (Object.keys(errors).length) {
@@ -193,12 +195,12 @@ export function PhotoInquiry({
       <label htmlFor="iprivacy" className="flex min-h-11 items-start gap-2 text-sm text-muted">
         <input
           id="iprivacy"
-          {...fieldProps("privacy")}
+          {...(submitted ? fieldProps("privacy") : {})}
           type="checkbox"
-          className="mt-1"
+          className="inquiry-privacy"
           checked={privacy}
           onChange={(e) => setPrivacy(e.target.checked)}
-          required
+          aria-required="true"
         />
         <span className="min-w-0">
           Name, Kontaktdaten und Beschreibung werden zur Bearbeitung deiner Anfrage geschützt
@@ -209,7 +211,7 @@ export function PhotoInquiry({
           .
         </span>
       </label>
-      {fieldError("privacy")}
+      {submitted && fieldError("privacy")}
       {error ? (
         <p className="text-sm text-danger" role="alert">
           {error}

@@ -1,3 +1,4 @@
+import * as utils from "../src/lib/utils.ts";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
@@ -221,7 +222,7 @@ test("the Loßburg route has its own canonical and truthful local metadata", () 
   assert.match(head.meta.find((tag) => tag.title)?.title, /Loßburg.*Freudenstadt/);
   const description = head.meta.find((tag) => tag.name === "description")?.content;
   assert.match(description, /Loßburg \(Kreis Freudenstadt\)/);
-  assert.match(description, /Neueröffnung 1\. Januar 2027/);
+  assert.match(description, /Neueröffnung Mitte Januar 2027/);
   assert.match(description, /vorab/);
   assert.match(description, /Hol- und Bringservice/);
   assert.equal(head.meta.some((tag) => ["geo.position", "ICBM"].includes(tag.name)), false);
@@ -262,9 +263,10 @@ function loadDarkHome({ hash = "", hydrated = false } = {}) {
         "data-eager": String(eager),
       }),
     },
-    "@/components/lazy-google-reviews": {
-      LazyGoogleReviews: () => React.createElement("aside", { "data-test-reviews": "google" }),
-    },
+    "@/components/booking-choice": evaluate("components/booking-choice.ts", { "@/data/site": siteData }),
+    "@/components/before-after-slider": { BeforeAfterSlider: () => React.createElement("div", { role: "slider" }) },
+    "@/data/google-profile": googleData,
+    "@/lib/utils": utils,
     "@/components/lazy-rundum-inquiry": {
       LazyRundumInquiry: () => React.createElement("form", { "data-test-form": "rundum" }),
     },
@@ -291,9 +293,12 @@ test("the dark home keeps every conversion anchor in one booking section", () =>
     const rundum = ["#service", "#rundum-service", "#rundum-anfrage"].includes(hash);
     assert.equal(/<div id="paket-formular"[^>]*>/.exec(html)?.[0].includes('hidden=""'), rundum);
     assert.equal(/<div id="rundum-formular"[^>]*>/.exec(html)?.[0].includes('hidden=""'), !rundum);
-    assert.match(html, /data-package="keramik" data-city="lossburg" data-eager="true"/);
+    assert.match(html, /data-city="lossburg" data-eager="true"/);
+    assert.match(html, /aria-pressed="true">Ceramic/);
+    assert.match(new URL(/class="quick-whatsapp" href="([^"]+)"/.exec(html)[1]).searchParams.get("text"), /Paket: Ceramic/);
     const formCard = html.slice(html.indexOf("data-booking-form"), html.indexOf("</section>", html.indexOf("data-booking-form")));
-    assert.match(formCard, /href="#rundum-anfrage"[^>]*aria-controls="rundum-formular"><strong>Rundum-Service<\/strong><span>Beratung ohne Paketwahl/);
+    assert.match(formCard, /href="#rundum-anfrage"[^>]*aria-controls="rundum-formular">Rundum-Service ohne Paketwahl/);
+    assert.match(formCard, /aria-controls="paket-formular">Klassisches Anfrageformular öffnen/);
     const pickup = formCard.indexOf("Abholung gewünscht?");
     assert.ok(pickup >= 0 && pickup < formCard.indexOf('id="paket-formular"'));
     assert.match(text(formCard), /zu Hause oder am Arbeitsplatz/);
@@ -357,7 +362,14 @@ test("both home variants render one conversion flow and an accessible location c
     // Both locations share the full homepage structure (owner request 28.11.2026).
     for (const id of ["top", "full-service", "preise", "ergebnisse", "ablauf", "leistungen", "standorte", "abholung", "buchung"])
       assert.ok(ids.includes(id), `${location}: missing section #${id}`);
-    assert.ok(html.indexOf('id="top"') < html.indexOf('id="full-service"'));
+    assert.ok(html.indexOf('id="top"') < html.indexOf('id="bewertungen"'));
+    assert.ok(html.indexOf('id="bewertungen"') < html.indexOf('id="buchung"'));
+    assert.ok(html.indexOf('id="buchung"') < html.indexOf('id="full-service"'));
+    assert.match(text(html), /★★★★★ 4,9 von 5 · 21 Google-Bewertungen/);
+    assert.doesNotMatch(html, /Erfahrungen unserer Kunden|Wir können nicht unabhängig überprüfen/);
+    assert.match(html, /aria-pressed="true">Signature/);
+    assert.match(html, /aria-pressed="true">Kompaktklasse/);
+    assert.match(html, /ab 349\s€<small>inkl\. 19 % MwSt\./);
     assert.ok(html.indexOf('id="full-service"') < html.indexOf('id="preise"'));
     const home = location === "horb" ? "/" : "/freudenstadt-lossburg";
     assert.ok(html.includes(`href="${home}#rundum-anfrage"`), `${location}: Rundum link stays on the location page`);
@@ -365,11 +377,11 @@ test("both home variants render one conversion flow and an accessible location c
     assert.ok(switcher);
     assert.match(switcher, /href="\/"/);
     assert.match(switcher, /href="\/freudenstadt-lossburg"/);
-    assert.match(switcher, /Neueröffnung 1\. Januar 2027/);
+    assert.match(switcher, /Neueröffnung Mitte Januar 2027/);
     const current = /<a[^>]*aria-current="page"[^>]*>([\s\S]*?)<\/a>/.exec(switcher)?.[1];
     assert.match(text(current), location === "horb" ? /Horb am Neckar/ : /Loßburg \(Kreis Freudenstadt\)/);
     if (location === "lossburg") {
-      assert.match(html, /data-city="lossburg"/);
+      assert.match(new URL(/class="quick-whatsapp" href="([^"]+)"/.exec(html)[1]).searchParams.get("text"), /Standort: Loßburg/);
       assert.match(text(html), /Abholung in Freudenstadt/);
       assert.match(text(html), /Abholung in Loßburg/);
       assert.match(text(html), /Loßburg öffnet/);
@@ -410,7 +422,7 @@ test("both home variants render one conversion flow and an accessible location c
     assert.equal(page.url, canonical);
     if (location === "lossburg") {
       assert.match(page.name, /Loßburg/);
-      assert.match(page.description, /Neueröffnung 1\. Januar 2027/);
+      assert.match(page.description, /Neueröffnung Mitte Januar 2027/);
     } else {
       assert.match(page.name, /Horb am Neckar/);
       assert.match(page.description, /Fahrzeugaufbereitung in Horb am Neckar/);

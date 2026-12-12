@@ -95,7 +95,7 @@ export function RegionalHomeDetails() {
             <p className="muted">
               Mit der neuen Werkstatt in Loßburg verkürzt sich dein Weg aus dem gesamten
               Nordschwarzwald deutlich – unter anderem aus{" "}
-              {lossburgServiceCities.join(", ")}. Bis zur Eröffnung am{" "}
+              {lossburgServiceCities.join(", ")}. Bis zur Eröffnung{" "}
               {lossburgLocation.opening} überbrücken wir die Strecke zuverlässig mit unserem
               Hol- und Bringservice nach Horb am Neckar.
             </p>

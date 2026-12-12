@@ -44,6 +44,7 @@ function ComparisonImage({ src, alt, sizes = "(min-width: 1280px) 1200px, 100vw"
         width={name ? 1200 : undefined}
         height={name ? 904 : undefined}
         className="absolute inset-0 h-full w-full object-cover"
+        data-paint={name}
         loading="lazy"
         decoding="async"
         fetchPriority="low"
@@ -207,7 +208,8 @@ export function BeforeAfterSlider({
           setIsPressed(false);
         }}
         data-pressed={isPressed ? "true" : undefined}
-        className="group relative aspect-[16/10] sm:aspect-[16/9] w-full cursor-ew-resize select-none overflow-hidden rounded-card border border-line bg-surface touch-pan-y touch-pinch-zoom focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        style={{ touchAction: "pan-y", overflowAnchor: "none" }}
+        className="paint-comparison group relative aspect-[1200/904] w-full cursor-ew-resize select-none overflow-hidden rounded-card border border-line bg-surface touch-pan-y touch-pinch-zoom focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
       >
         <ComparisonImage src={afterImage} alt={afterAlt} sizes={sizes} />
 
@@ -247,10 +249,10 @@ export function BeforeAfterSlider({
         </div>
       </div>
 
-      <div className="flex items-center justify-between text-xs text-subtle px-1">
+      {(instruction || caption) && <div className="flex items-center justify-between text-xs text-subtle px-1">
         <span>{instruction}</span>
         {caption && <span>{caption}</span>}
-      </div>
+      </div>}
     </div>
   );
 }

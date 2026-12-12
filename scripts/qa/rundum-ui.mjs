@@ -1,13 +1,11 @@
 import assert from "node:assert/strict";
 import { RUNDUM_SERVICES } from "../../src/lib/rundum-service.ts";
-import { site } from "../../src/data/site.ts";
 import { observePageReads } from "./read-completion.mjs";
 
 export const iconPreloadObservations = [];
 export const rundumArrivalObservations = [];
-// The visible second line belongs to each booking link's accessible name.
-const packageModeName = /^Paket wählen\s+Preis sehen, Termin wünschen$/;
-const rundumModeName = /^Rundum-Service\s+Beratung ohne Paketwahl$/;
+const packageModeName = /^Klassisches Anfrageformular öffnen$/;
+const rundumModeName = /^Rundum-Service ohne Paketwahl$/;
 
 async function assertStableRundumArrival(page, label, reads) {
   await reads.complete(label, { timeoutMs: 5000 });
@@ -68,7 +66,7 @@ export async function verifyInitialRundumHero(page, { label, screenshot, documen
   const mobileBottomBar = await page.evaluate(() => matchMedia("(max-width: 639px)").matches);
   const link = page.locator("[data-hero-cta=booking]");
   const secondary = page.locator("[data-hero-cta=pickup]");
-  const mobileBooking = page.locator("[data-mobile-cta=booking]");
+  const mobileBooking = page.locator("[data-site-header] [data-header-cta]");
   assert.equal(await page.locator("[data-hero-actions] a").count(), 2, `${label}: the hero keeps its two DOM actions for desktop`);
   assert.equal(await page.locator(".scroll-film-rundum").count(), 0, `${label}: the hero keeps one primary and one secondary action`);
   if (!mobileBottomBar) await link.waitFor({ state: "visible" });
@@ -119,13 +117,13 @@ export async function verifyInitialRundumHero(page, { label, screenshot, documen
   const verify = async (state) => {
     if (mobileBottomBar) {
       assert.equal(await link.isVisible(), false, `${label} ${state}: mobile hero hides duplicate booking button`);
-      assert.equal(await page.locator("[data-site-header] [data-header-cta]").isVisible(), false, `${label} ${state}: mobile header hides duplicate booking button`);
+      assert.equal(await page.locator("[data-site-header] [data-header-cta]").isVisible(), true, `${label} ${state}: mobile header offers booking`);
       if (state === "consent-dismissed") {
         await mobileBooking.waitFor({ state: "visible" });
         const geometry = await measure(mobileBooking);
-        assert.ok(geometry.scrollY <= 1 && geometry.top >= geometry.headerBottom && geometry.bottom <= geometry.heightOfViewport + 1
+        assert.ok(geometry.scrollY <= 1 && geometry.top >= 0 && geometry.bottom <= geometry.headerBottom + 1
           && geometry.left >= 0 && geometry.right <= geometry.width && geometry.layoutHeight >= 44 && geometry.height >= 44 - 0.01 && geometry.unobscured,
-          `${label} ${state}: mobile bottom bar booking link visible and usable: ${JSON.stringify(geometry)}`);
+          `${label} ${state}: mobile header booking link visible and usable: ${JSON.stringify(geometry)}`);
       }
       await screenshot(`${label}-rundum-initial-${state}.png`);
       return;
@@ -161,9 +159,9 @@ export async function verifyRundumUi(page, { label, screenshot }) {
   const mobileBottomBar = await page.evaluate(() => matchMedia("(max-width: 639px)").matches);
   if (mobileBottomBar) {
     await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
-    await page.locator("[data-mobile-cta=booking]").waitFor({ state: "visible" });
+    await page.locator("[data-site-header] [data-header-cta]").waitFor({ state: "visible" });
   }
-  await page.locator(mobileBottomBar ? "[data-mobile-cta=booking]" : "[data-hero-cta=booking]").click();
+  await page.locator(mobileBottomBar ? "[data-site-header] [data-header-cta]" : "[data-hero-cta=booking]").click();
   await page.waitForFunction(() => location.hash === "#buchung");
   await intro.waitFor({ state: "visible" });
   await page.evaluate(() => document.fonts.ready);
@@ -171,13 +169,13 @@ export async function verifyRundumUi(page, { label, screenshot }) {
     const section = document.querySelector("#buchung"), process = document.querySelector("#ablauf"), packages = document.querySelector("#pakete");
     const promise = section.querySelector("[data-booking-promise]").getBoundingClientRect();
     const form = section.querySelector("[data-booking-form]").getBoundingClientRect();
-    return { afterPackages: !!(packages.compareDocumentPosition(section) & Node.DOCUMENT_POSITION_FOLLOWING),
-      afterProcess: !!(process.compareDocumentPosition(section) & Node.DOCUMENT_POSITION_FOLLOWING),
+    return { beforePackages: !!(section.compareDocumentPosition(packages) & Node.DOCUMENT_POSITION_FOLLOWING),
+      beforeProcess: !!(section.compareDocumentPosition(process) & Node.DOCUMENT_POSITION_FOLLOWING),
       split: matchMedia("(min-width: 1080px)").matches, promise: promise.toJSON(), form: form.toJSON() };
   });
-  assert.ok(position.afterPackages && position.afterProcess, `${label}: the combined service and request section closes the package/process flow`);
+  assert.ok(position.beforePackages && position.beforeProcess, `${label}: booking immediately follows the hero before packages and process`);
   assert.ok(position.split ? position.promise.right <= position.form.left && Math.abs(position.promise.top - position.form.top) <= 1
-    : position.promise.bottom <= position.form.top,
+    : position.form.bottom <= position.promise.top,
     `${label}: service promise and form use the intended responsive split/stack: ${JSON.stringify(position)}`);
   assert.match(await intro.textContent(), /Pflege und Reparatur aus einer Hand/);
   assert.match(await intro.textContent(), /Du kennst Leistungen und Festpreis, bevor du zusagst\./);
@@ -186,11 +184,10 @@ export async function verifyRundumUi(page, { label, screenshot }) {
   assert.ok(await formPanel.getByText("Abholung gewünscht?", { exact: true }).isVisible(),
     `${label}: pickup is explained before any package is selected`);
   const whatsapp = page.locator("[data-wa-float]");
-  const target = new URL(await whatsapp.getAttribute("href")), configured = new URL(site.whatsapp);
-  assert.equal(target.origin, configured.origin);
-  assert.equal(target.pathname, configured.pathname);
-  assert.equal(target.searchParams.get("phone"), configured.searchParams.get("phone"));
-  assert.equal(target.searchParams.get("text"), configured.searchParams.get("text"));
+  const target = new URL(await whatsapp.getAttribute("href"));
+  assert.equal(target.href, await formPanel.locator(".quick-whatsapp").getAttribute("href"));
+  assert.equal(target.origin + target.pathname, "https://wa.me/4915233540284");
+  assert.match(target.searchParams.get("text"), /Paket: Signature\nFahrzeugklasse: Kompaktklasse/);
   await intro.scrollIntoViewIfNeeded();
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 2));
   await screenshot(`${label}-rundum-intro.png`, intro);
@@ -303,9 +300,9 @@ export async function verifyRundumIntentLoading(page, { label, base }) {
   const mobileBottomBar = await page.evaluate(() => matchMedia("(max-width: 639px)").matches);
   if (mobileBottomBar) {
     await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
-    await page.locator("[data-mobile-cta=booking]").waitFor({ state: "visible" });
+    await page.locator("[data-site-header] [data-header-cta]").waitFor({ state: "visible" });
   }
-  await page.locator(mobileBottomBar ? "[data-mobile-cta=booking]" : "[data-hero-cta=booking]").click();
+  await page.locator(mobileBottomBar ? "[data-site-header] [data-header-cta]" : "[data-hero-cta=booking]").click();
   await page.waitForFunction(() => location.hash === "#buchung");
   await page.getByRole("navigation", { name: "Art der Anfrage" }).getByRole("link", { name: rundumModeName }).click();
   await form.waitFor({ state: "visible", timeout: 5000 });

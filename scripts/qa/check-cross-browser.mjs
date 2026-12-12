@@ -8,8 +8,7 @@ import { qaBase, controlBase } from "./ports.mjs";
 import { qaClientHeaders } from "./client-identity.mjs";
 import { prepareBrowserFixture } from "./browser-fixture.mjs";
 import { displayedPriceEquals } from "./displayed-price.mjs";
-import { completeSuccessfulRead, observePageReads, observeReadDuringAction } from "./read-completion.mjs";
-import { revealTargetWithWheel } from "./scroll-target.mjs";
+import { observePageReads } from "./read-completion.mjs";
 import { decodedGalleryImage } from "./gallery-image.mjs";
 import { assertBrowserDiagnostics, createBrowserDiagnostics } from "../browser-diagnostics.mjs";
 import { verifyInitialRundumHero, verifyRundumUi } from "./rundum-ui.mjs";
@@ -19,7 +18,7 @@ await mkdir(output, { recursive: true });
 const report = {
   status: "running",
   scope: "Playwright Firefox and WebKit on Linux, 390px and 1440px viewports. WebKit is not a real Safari/iOS test; no physical device or native Windows/macOS browser claim.",
-  films: [], checks: [], diagnostics: [], failures: [], screenshots: [], reviews: [], reviewRequests: [], reviewActions: [], galleryImages: [], galleryTransitions: [],
+  films: [], checks: [], diagnostics: [], failures: [], screenshots: [], reviews: [], reviewRequests: [], galleryImages: [], galleryTransitions: [],
 };
 const diagnostics = [];
 const engineNames = ["firefox", "webkit"], viewportWidths = [390, 1440];
@@ -34,78 +33,19 @@ async function screenshot(page, name) {
   report.screenshots.push(name);
 }
 const isReviewsRequest = (request) => request.method() === "GET" && request.url() === `${qaBase}/api/google-reviews`;
-const reviewHeading = (page) => page.locator("#bewertungen")
-  .getByRole("heading", { name: "Erfahrungen unserer Kunden.", exact: true });
-async function revealReviews(page, state) {
-  state.scrollEnvironment = await page.evaluate(() => ({
-    reducedMotion: matchMedia("(prefers-reduced-motion: reduce)").matches,
-    htmlClasses: document.documentElement.className,
-    bodyOverflow: getComputedStyle(document.body).overflow,
-    readyState: document.readyState,
-  }));
-  assert.equal(state.scrollEnvironment.reducedMotion, true, "The cross-browser scenario must keep reduced motion enabled");
-  state.scrollAttempts = [];
-  state.visibleTarget = await revealTargetWithWheel({
-    // Measure the heading a visitor needs to see, not the whole card deck:
-    // on mobile the section is taller than the usable viewport.
-    measure: async (timeout) => {
-      // Suspense replaces the placeholder H2 when the reviews module mounts.
-      // Resolve its current DOM node and measure it in the same animation frame.
-      const geometry = await page.waitForFunction(() => {
-        const rect = document.querySelector("#bewertungen .wg-reviews__heading")?.getBoundingClientRect();
-        if (!rect?.width || !rect.height) return false;
-        return { top: rect.top, bottom: rect.bottom, width: rect.width, height: rect.height, scrollY, viewportHeight: innerHeight, headerBottom: document.querySelector("[data-site-header]")?.getBoundingClientRect().bottom ?? 0 };
-      }, undefined, { timeout });
-      try { return await geometry.jsonValue(); }
-      finally { await geometry.dispose(); }
-    },
-    wheel: async (deltaY) => {
-      const viewport = page.viewportSize();
-      await page.mouse.move(viewport.width / 2, viewport.height / 2);
-      await page.mouse.wheel(0, deltaY);
-    },
-    settle: async (timeout) => {
-      await page.evaluate(() => { window.__qaReviewsWheel = { y: scrollY, since: performance.now() }; });
-      await page.waitForFunction(() => {
-        const probe = window.__qaReviewsWheel;
-        if (Math.abs(scrollY - probe.y) > 0.5) { probe.y = scrollY; probe.since = performance.now(); }
-        return performance.now() - probe.since >= 150;
-      }, undefined, { timeout });
-    },
-  }, { onAttempt: (attempt) => state.scrollAttempts.push(attempt) });
-}
 async function verifyHomepageReviews(page, label, action) {
-  // Scrolling can trigger the lazy reviews after goto(networkidle) completed.
-  // Observe this navigation's real request before starting, deliberately bring
-  // its section into view, then await the full body before navigating/closing.
-  const state = { label, stage: "navigation/layout" };
-  report.reviewActions.push(state);
-  try {
-    const response = await observeReadDuringAction(page, (response) => isReviewsRequest(response.request()), async () => {
-      await action();
-      state.stage = "scroll-to-reviews";
-      await revealReviews(page, state);
-      state.stage = "visible-reviews";
-      await reviewHeading(page).waitFor({ state: "visible" });
-      state.stage = "response";
-    });
-    const completion = await completeSuccessfulRead(response);
-    state.stage = "finished";
-    report.reviews.push({ label, endpoint: "/api/google-reviews", ...completion });
-  } catch (error) {
-    state.error = error.message;
-    state.dom = await page.evaluate(() => {
-      const section = document.querySelector("#bewertungen");
-      const rect = section?.getBoundingClientRect();
-      return {
-        path: location.pathname, scrollY, viewportHeight: innerHeight,
-        reviews: section ? { top: rect.top, bottom: rect.bottom, width: rect.width, height: rect.height, text: section.textContent?.slice(0, 300) } : null,
-        images: [...document.images].filter((image) => { const box = image.getBoundingClientRect(); return box.width > 0 && box.height > 0 && box.bottom > 0 && box.top < innerHeight; }).map((image) => ({ path: new URL(image.currentSrc || image.src).pathname, complete: image.complete, width: image.naturalWidth })),
-      };
-    }).catch((failure) => ({ unavailable: failure.message }));
-    throw error;
-  }
+  await action();
+  const rating = page.locator(".reel a#bewertungen");
+  const href = await rating.getAttribute("href");
+  assert.equal((await rating.textContent()).replace(/\s+/g, " ").trim(), "★★★★★ 4,9 von 5 · 21 Google-Bewertungen");
+  assert.equal(href, "https://www.google.com/maps?cid=6247539959424569458");
+  assert.equal(await rating.getAttribute("target"), "_blank");
+  assert.equal(await rating.getAttribute("rel"), "noopener noreferrer");
+  assert.equal(await page.locator("section#bewertungen, .wg-reviews__heading").count(), 0);
+  assert.equal(report.reviewRequests.length, 0, "No review feed is requested for the static hero link");
+  report.reviews.push({ label, href });
 }
+
 async function verifyFirefoxFilm(page, diagnostic, label) {
   const section = page.locator("#ergebnisse");
   const play = section.getByRole("button", { name: "Kundenfilm abspielen", exact: true });
@@ -368,6 +308,7 @@ try {
           await verifyHomepageReviews(page, `${name}-${width}: before context close`, async () => {
           await page.goto(`${qaBase}/#buchung`, { waitUntil: "networkidle" });
           await rejectConsent(page);
+          await page.locator('.quick-links a[aria-controls="paket-formular"]').click();
           await page.locator("form.booking-flow").waitFor();
           await page.locator('input[name="klasse"][value="kompakt"]').check();
           await page.locator('input[name="paket"][value="premium"]').check();
@@ -404,7 +345,7 @@ try {
   assert.equal(report.failures.length, 0, JSON.stringify(report.failures, null, 2));
   assert.equal(report.checks.length, engineNames.length * viewportWidths.length * expectedChecksPerScenario, "Every engine and viewport must complete all checks");
   assert.equal(report.films.length, 4, "Both Firefox visits must decode, play and pause the film at each width");
-  assert.equal(report.reviews.length, 8, "Both homepage visits must finish reviews before navigation/close for every engine and viewport");
+  assert.equal(report.reviews.length, 8, "Both homepage visits must verify the hero rating before navigation/close for every engine and viewport");
   assert.equal(report.galleryImages.length, 8, "Both full-size gallery images must decode before switching/closing for every engine and viewport");
   report.status = "passed";
 } catch (error) {
@@ -416,4 +357,4 @@ try {
   await writeFile(resolve(output, "results.json"), JSON.stringify(report, null, 2));
 }
 console.log(JSON.stringify(report, null, 2));
-console.log("Cross-browser read evidence: " + JSON.stringify({ status: report.status, failures: report.failures, lastLayout: report.lastLayout, actions: report.reviewActions, reads: report.reviewRequests, gallery: report.galleryImages, galleryTransitions: report.galleryTransitions, errors: report.diagnostics.flatMap((item) => item.errors) }));
+console.log("Cross-browser read evidence: " + JSON.stringify({ status: report.status, failures: report.failures, lastLayout: report.lastLayout, links: report.reviews, reads: report.reviewRequests, gallery: report.galleryImages, galleryTransitions: report.galleryTransitions, errors: report.diagnostics.flatMap((item) => item.errors) }));

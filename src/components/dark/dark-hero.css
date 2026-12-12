@@ -66,3 +66,66 @@ body[data-consent-banner="open"] .wgt .reel__ch--0{translate:0}
     min-height: 44px;
   }
 }
+
+/* A static, server-rendered link stays readable before hydration and while
+   the consent banner hides the supporting hero copy. */
+.wgt .hero__rating {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .55em;
+  min-height: 44px;
+  max-width: 100%;
+  margin: 0 0 14px;
+  padding: 6px clamp(8px, 2.8vw, 18px);
+  border: 1px solid #fff4;
+  border-radius: 999px;
+  background: #090a0dba;
+  color: #f4f3ed;
+  font: 500 clamp(12px, 3.25vw, 15px)/1.35 var(--ui);
+  text-align: center;
+  text-decoration: none;
+  text-wrap: balance;
+}
+.wgt .hero__rating span {
+  color: #ffda84;
+  font-size: 1.1em;
+  letter-spacing: .045em;
+  white-space: nowrap;
+}
+.wgt .hero__rating:hover { border-color: #ffda84; }
+.wgt .hero__rating:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
+@media (max-width: 639px) {
+  .wgt.wgt-root .reel__ch--0 .hero__rating { margin-bottom: 12px; }
+  .wgt.wgt-root .reel__ch--0 .hero__loc a { padding-inline: 9px; }
+  :is(html[data-consent-initial-open="true"],body[data-consent-banner="open"]) .wgt.wgt-root .reel__ch--0 {
+    padding-top: calc(var(--hdr) + 8px);
+    translate: none;
+  }
+  :is(html[data-consent-initial-open="true"],body[data-consent-banner="open"]) .wgt.wgt-root .reel__ch--0 .hero__loc-l { display: none; }
+}
+@media (min-width: 640px) {
+  :is(html[data-consent-initial-open="true"],body[data-consent-banner="open"]) .wgt.wgt-root .reel__ch--0 {
+    justify-content: flex-start;
+    padding-top: calc(var(--hdr) + clamp(6px, 2svh, 28px));
+    translate: none;
+  }
+}
+@media (min-width: 640px) and (max-height: 800px) {
+  .wgt.wgt-root .reel__ch--0 {
+    padding-block: calc(var(--hdr) + 8px) 28px;
+    justify-content: flex-start;
+    translate: none;
+  }
+  .wgt .reel__ch--0 :is(.hero__rating, .kicker) { margin-bottom: 10px; }
+  .wgt .reel__ch--0 .hero__title { font-size: clamp(36px, 6.7svh, 54px); margin-bottom: 14px; }
+  .wgt .reel__ch--0 .hero__lead { font-size: 16px; margin-bottom: 18px; }
+  .wgt .reel__ch--0 .hero__trust { margin-top: 16px; padding-top: 12px; }
+}
+@media (max-height: 560px) {
+  .wgt.wgt-root .reel__ch--0 .hero__rating { margin-bottom: 5px; }
+  .wgt.wgt-root .reel__ch--0 .kicker { display: none; }
+  .wgt.wgt-root .reel__ch--0 .hero__title { font-size: clamp(23px, 3.2vw, 30px); margin-bottom: 8px; }
+  .wgt.wgt-root .reel__ch--0 .hero__actions { flex-direction: row; }
+}

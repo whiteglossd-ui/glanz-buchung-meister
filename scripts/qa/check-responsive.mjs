@@ -51,7 +51,7 @@ async function bookingGeometry(page) {
       activeElement: document.activeElement?.id || document.activeElement?.tagName,
       htmlClasses: document.documentElement.className, bodyOverflow: getComputedStyle(document.body).overflow,
       reducedMotion: matchMedia("(prefers-reduced-motion: reduce)").matches,
-      bookingFormMounted: !!document.querySelector("#buchung .booking-flow"),
+      bookingFormMounted: !!document.querySelector("#buchung .quick-whatsapp"),
       formChunks: performance.getEntriesByType("resource").filter((entry) => /^\/assets\/rundum-service-form-[^/]+\.js$/.test(new URL(entry.name).pathname))
         .map((entry) => ({ path: new URL(entry.name).pathname, start: entry.startTime, end: entry.responseEnd })) };
   });
@@ -63,7 +63,7 @@ async function settleBookingGeometry(page, timeout, evidence) {
   try {
     await page.waitForFunction(() => {
       const probe = window.__qaBookingGeometry, now = performance.now(), height = document.documentElement.scrollHeight;
-      const formMounted = !!document.querySelector("#buchung .booking-flow");
+      const formMounted = !!document.querySelector("#buchung .quick-whatsapp");
       if (Math.abs(scrollY - probe.y) > 0.5 || height !== probe.height || !formMounted) {
         probe.y = scrollY; probe.height = height; probe.since = now;
       }
@@ -223,20 +223,20 @@ async function verifyBookingActivation(page, width, reducedMotion) {
   const mobileBottomBar = width <= 639;
   const headerCta = page.locator("[data-site-header] [data-header-cta]");
   const heroCta = page.locator("[data-hero-cta=booking]");
-  const mobileCta = page.locator("[data-mobile-cta=booking]");
-  const firstCta = mobileBottomBar ? mobileCta : headerCta;
-  await firstCta.click();
-  await assertBookingArrival(page, `${width}px ${reducedMotion}, first ${mobileBottomBar ? "mobile-bar" : "header"} click`);
-  const form = page.locator("#buchung .booking-flow");
-  await form.waitFor({ state: "visible" });
+  await headerCta.click();
+  await assertBookingArrival(page, `${width}px ${reducedMotion}, first header click`);
+  await page.locator(".quick-card .quick-whatsapp").waitFor();
   const bookingLayout = { samples: [] };
-  // The active form must finish loading and settle before measuring focus and scroll.
+  // Measure the card before expanding the optional classic form.
   try { await settleBookingGeometry(page, 5000, bookingLayout); }
   catch (error) {
     console.error("RESPONSIVE_LAYOUT_FAILURE:" + JSON.stringify({ width, reducedMotion, bookingLayout }));
     throw error;
   }
   await assertBookingArrival(page, `${width}px ${reducedMotion}, stable first arrival`);
+  await page.locator('.quick-links a[aria-controls="paket-formular"]').click();
+  const form = page.locator("#buchung .booking-flow");
+  await form.waitFor({ state: "visible" });
   const scrollResets = [];
   // Exercise existing client-side inputs only. The context still blocks every
   // write request, and no submit button, consent or file picker is activated.
@@ -261,7 +261,7 @@ async function verifyBookingActivation(page, width, reducedMotion) {
   }));
   const draft = await readDraft();
   const sources = mobileBottomBar
-    ? [["mobile-bar", mobileCta]]
+    ? [["mobile-header", headerCta]]
     : [["header", headerCta], ["hero", heroCta]];
   for (const [source, link] of sources) {
     for (const activation of ["mouse", "Enter"]) {
@@ -282,7 +282,7 @@ async function verifyBookingActivation(page, width, reducedMotion) {
           return link && !link.closest("[inert]") && copy &&
             Number(getComputedStyle(copy).opacity) >= 0.99;
         }, undefined, { timeout: 5_000 });
-      } else if (source === "mobile-bar") {
+      } else if (source === "mobile-header") {
         // Leave the off-screen #note textarea so the mobile keyboard guard releases .mobile-contact.
         await page.evaluate(() => {
           if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
@@ -473,9 +473,8 @@ try {
       const mobileBottomBar = width <= 639;
       const header = page.locator("[data-site-header]");
       const booking = header.locator("[data-header-cta]");
-      const mobileBooking = page.locator("[data-mobile-cta=booking]");
       assert.equal(await booking.count(), 1, `${width}px: retain the header CTA in DOM.`);
-      assert.equal(await booking.isVisible(), !mobileBottomBar, `${width}px: header CTA visible only above the mobile bottom-bar breakpoint.`);
+      assert.equal(await booking.isVisible(), true, `${width}px: header CTA visible at all widths.`);
       assert.equal(await booking.getAttribute("href"), "/#buchung");
       assert.equal(await header.locator('a[href="/#buchung"]').count(), 1);
       if (!mobileBottomBar) {
@@ -503,11 +502,11 @@ try {
       assert.equal(await heroBooking.isVisible(), !mobileBottomBar,
         `${width}px: hero CTA visible only when the mobile bottom bar is inactive.`);
       if (mobileBottomBar) {
-        assert.equal(await mobileBooking.isVisible(), true, `${width}px: mobile bottom bar booking link is visible.`);
-        assert.equal(await mobileBooking.getAttribute("href"), "/#buchung");
-        const mobileBounds = await mobileBooking.boundingBox();
+        assert.equal(await booking.isVisible(), true, `${width}px: mobile header booking link is visible.`);
+        assert.equal(await booking.getAttribute("href"), "/#buchung");
+        const mobileBounds = await booking.boundingBox();
         assert.ok(mobileBounds && mobileBounds.height >= 44 && mobileBounds.width >= 44 && mobileBounds.x >= 0 && mobileBounds.x + mobileBounds.width <= width,
-          `${width}px: the mobile bottom bar booking link must retain its visible touch target.`);
+          `${width}px: the mobile header booking link must retain its visible touch target.`);
       } else {
         assert.equal(await page.locator(".reel").getByRole("link", { name: bookingCtaName, exact: true }).count(), 1,
           `${width}px: the hero booking link has its visible accessible name.`);
@@ -525,7 +524,11 @@ try {
         assert.equal(await mobileToggle.isVisible(), true, `${width}px: mobile bottom bar shows menu opener.`);
         const barControls = await page.locator(".mobile-contact > *").evaluateAll((elements) => elements
           .map((element) => ({ name: element.getAttribute("aria-label") || element.textContent.trim(), ...element.getBoundingClientRect().toJSON() })));
-        assert.equal(barControls.length, 4, `${width}px: bottom bar contains menu opener, Call, WhatsApp and booking.`);
+        assert.equal(barControls.length, 4, `${width}px: bottom bar contains four actions.`);
+        const bar = page.locator(".mobile-contact");
+        assert.deepEqual(await bar.locator(":scope > *").allTextContents(), ["Start", "Preise", "Menü", "WhatsApp"]);
+        assert.equal(await bar.locator("a").nth(1).getAttribute("href"), "/preise");
+        assert.equal(await bar.locator("a").last().getAttribute("href"), await page.locator(".quick-whatsapp").getAttribute("href"));
         for (const [index, control] of barControls.entries()) {
           assert.ok(control.width >= 44 && control.height >= 44 && control.left >= 0 && control.right <= width + 1,
             `${width}px: bottom bar control stays usable inside viewport: ${JSON.stringify(control)}`);
@@ -602,8 +605,8 @@ try {
         // Owner request 28.11.2026: Loßburg is a full landing page like Horb.
         // Its opening section (#eroeffnung) leads into the same sequence.
         const selectors = isRegional
-          ? [".reel", "#eroeffnung", "#pakete", "#ergebnisse", "#ablauf", "#buchung"]
-          : [".reel", "#pakete", "#ergebnisse", "#ablauf", "#buchung"];
+          ? [".reel", "#buchung", "#eroeffnung", "#pakete", "#ergebnisse", "#ablauf"]
+          : [".reel", "#buchung", "#pakete", "#ergebnisse", "#ablauf"];
         const sections = selectors.map((selector) => document.querySelector(selector));
         return {
           sectionsPresent: sections.every(Boolean),
@@ -659,8 +662,8 @@ try {
           }, undefined, { timeout: 5000 });
         }
       }
-      await page.locator(mobileBottomBar ? "[data-mobile-cta=booking]" : "[data-hero-cta=booking]").click();
-      await page.locator("#buchung .booking-flow").waitFor({ state: "visible", timeout: 15_000 });
+      await page.locator(mobileBottomBar ? "[data-site-header] [data-header-cta]" : "[data-hero-cta=booking]").click();
+      await page.locator("#buchung .quick-whatsapp").waitFor({ state: "visible", timeout: 15_000 });
       assert.equal(new URL(page.url()).hash, "#buchung", "The existing jump link still targets the booking anchor.");
       assert.equal(new URL(page.url()).pathname, path, "The booking action retains the chosen location.");
       await page.waitForFunction(() => {
@@ -720,7 +723,7 @@ try {
     await noJavaScriptPage.goto(qaBase + "/", { waitUntil: "networkidle" });
     const booking = noJavaScriptPage.locator("#buchung");
     await booking.scrollIntoViewIfNeeded();
-    const phoneFallback = booking.locator('noscript a[href="tel:+4915233540284"]');
+    const phoneFallback = booking.locator('.quick-phone a[href="tel:+4915233540284"]');
     assert.equal(await phoneFallback.isVisible(), true, "Show the telephone request fallback without JavaScript.");
     const loading = booking.getByRole("status", { name: "Buchungsformular wird geladen", exact: true });
     assert.equal(await loading.isVisible(), false, "Do not leave a permanent loading placeholder without JavaScript.");

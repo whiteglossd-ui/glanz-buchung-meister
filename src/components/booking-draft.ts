@@ -1,3 +1,4 @@
+import { resetBookingChoice } from "./booking-choice";
 import { useEffect, useState } from "react";
 
 // Browser memory only: survives route changes, never persisted to disk or shared
@@ -20,6 +21,7 @@ export function clearBookingDraft(prefix?: string) {
   if (prefix) {
     for (const key of values.keys()) if (key.startsWith(prefix)) values.delete(key);
   } else {
+    resetBookingChoice();
     values.clear();
     appliedBookingEntries.clear();
   }
