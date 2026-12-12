@@ -764,6 +764,7 @@ try {
           return {
             lines: Math.round(paragraph.getBoundingClientRect().height / parseFloat(style.lineHeight)),
             font: parseFloat(style.fontSize),
+            family: style.fontFamily, width: paragraph.clientWidth,
             overflow: paragraph.scrollWidth - paragraph.clientWidth,
           };
         });
