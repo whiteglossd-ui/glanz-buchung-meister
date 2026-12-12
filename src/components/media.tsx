@@ -2,20 +2,12 @@ import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
   heroAvifSrcSet,
-  heroPreloadHref,
   heroWebpSrcSet,
   logoAvifSrcSet,
   logoWebpSrcSet,
 } from "@/data/media-src";
 import { atelierPhotos, site } from "@/data/site";
 import { cn } from "@/lib/utils";
-
-export const heroPreload = {
-  href: heroPreloadHref,
-  type: "image/avif" as const,
-  imageSrcSet: heroAvifSrcSet,
-  imageSizes: "100vw",
-};
 
 function pickHeroLoop(mobile: boolean) {
   const probe = document.createElement("video");
