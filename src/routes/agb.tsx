@@ -3,6 +3,7 @@ import { LegalDocument } from "@/components/legal-document";
 import { PageHero } from "@/components/page-hero";
 import { paymentNote, pickupKeramikNote, pickupTierSummary, site } from "@/data/site";
 import { pageHead } from "@/lib/seo";
+import { lossburgAddressLabel, lossburgLocation } from "@/data/home-location";
 
 export const Route = createFileRoute("/agb")({
   component: TermsPage,
@@ -90,7 +91,10 @@ function TermsPage() {
             Übergabezeit und Preis richten sich nach der vereinbarten Entfernung und dem
             Fahrzeugzustand ({pickupTierSummary({ includeCityExceptions: false })}. {pickupKeramikNote()}). Bei der Übergabe
             dokumentieren die Parteien erkennbare Vorschäden, soweit dies angemessen möglich ist.
-            Die Aufbereitung erfolgt ausschließlich in der Werkstatt in {site.city}.
+            Bis zur Neueröffnung in Loßburg erfolgt die Aufbereitung in der Werkstatt in {site.city}.
+            Danach stimmen wir die ausführende Werkstatt bei der Terminbestätigung ab. Die
+            Fahrzeugannahme in Loßburg erfolgt nach bestätigtem Termin in der{" "}
+            {lossburgLocation.handover} ({lossburgAddressLabel}).
           </p>
         </section>
 

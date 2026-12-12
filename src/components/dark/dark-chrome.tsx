@@ -6,7 +6,7 @@ import { logoAvifSrcSet } from "@/data/media-src";
 import { CookieSettingsButton } from "@/components/consent-banner";
 import { BOOKING_JUMP, focusBookingHeading } from "@/lib/booking-anchor-focus";
 import { isConsolidatedService } from "@/lib/seo-policy";
-import { lossburgAddressLabel, lossburgLocation } from "@/data/home-location";
+import { lossburgAddressLabel, lossburgHandoverNote, lossburgLocation } from "@/data/home-location";
 
 /** Startseite des aktuellen Standorts (Horb oder Loßburg). */
 function useHomePath() {
@@ -329,7 +329,8 @@ export function DarkFooter() {
               <br />
               Neueröffnung {lossburgLocation.opening}
               <br />
-              {lossburgAddressLabel}
+              {lossburgAddressLabel}<br />
+              {lossburgHandoverNote}
             </p>
             <p>
               <span className="label">Reguläre Werkstattzeiten</span>

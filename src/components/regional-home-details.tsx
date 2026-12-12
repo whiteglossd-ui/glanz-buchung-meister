@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { cities, cityPickupPriceText, pickupKeramikNote, site } from "@/data/site";
 import { workshopCopy } from "@/data/workshop-hours";
-import { lossburgFaqs, lossburgLocation, lossburgServiceCities } from "@/data/home-location";
+import { lossburgAddressLabel, lossburgFaqs, lossburgHandoverNote, lossburgLocation, lossburgServiceCities } from "@/data/home-location";
 import { BOOKING_JUMP, focusBookingHeading } from "@/lib/booking-anchor-focus";
 
 function regionalCity(slug: "freudenstadt" | "lossburg") {
@@ -82,8 +82,10 @@ export function RegionalHomeDetails() {
         </div>
         <p className="muted small" data-reveal>
           {pickupKeramikNote()}. Alle Beträge {site.vatNote} Telefon und E-Mail bleiben
-          dieselben wie in Horb. Du erreichst uns unter {site.phoneDisplay}. Die genaue Adresse in
-          Loßburg veröffentlichen wir in Kürze.
+          dieselben wie in Horb. Du erreichst uns unter {site.phoneDisplay}.
+        </p>
+        <p className="muted small" data-reveal>
+          <strong>{lossburgAddressLabel}</strong><br />{lossburgHandoverNote}
         </p>
         <p className="muted small" data-reveal>Werkstattzeiten ab Eröffnung {workshopCopy.compact}</p>
 

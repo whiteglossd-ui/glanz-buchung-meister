@@ -9,7 +9,7 @@ import { PartnerCityLinks } from "@/components/partner-city-links";
 import { isConsolidatedService, serviceAreaLink } from "@/lib/seo-policy";
 import type { CityLocalProof } from "@/data/local-proof";
 import { eur } from "@/lib/utils";
-import { lossburgLocation } from "@/data/home-location";
+import { lossburgAddressLabel, lossburgHandoverNote, lossburgLocation } from "@/data/home-location";
 
 export function CityRegionalService({
   city,
@@ -38,6 +38,10 @@ export function CityRegionalService({
             </h2>
             <p className="mt-5 max-w-xl whitespace-pre-line leading-relaxed text-muted">
               {body || cityPlanningText(city)}
+            </p>
+            <p className="mt-4 max-w-xl text-sm text-muted">
+              <strong>Werkstatt Loßburg: {lossburgAddressLabel}</strong><br />
+              {lossburgHandoverNote}
             </p>
             <div className="mt-6 flex flex-wrap gap-x-6 gap-y-3">
               <Link to="/freudenstadt-lossburg" className="atelier-text-link">

@@ -11,7 +11,7 @@ export const Route = createFileRoute("/freudenstadt-lossburg")({
     const head = pageHead(lossburgHome);
     return {
       ...head,
-      // No Horb coordinates or invented address: the Loßburg street address follows.
+      // Do not inherit Horb coordinates for the separate Loßburg address.
       meta: [
         ...head.meta.filter(
           (tag) =>
