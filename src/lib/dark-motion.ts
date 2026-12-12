@@ -50,7 +50,7 @@ export function initDarkHome(root: HTMLElement): () => void {
       sp: Number(el.getAttribute("data-par")),
     }));
     allPar.forEach(({ el }) => { el.style.transition = "none"; el.style.willChange = "transform"; });
-    const pins = $$(".pin");
+    const headlights = $$(".pin__img");
 
     // Bildvorschau an Leistungslinks (nur Maus, breite Fenster)
     const PEEK: [string, string][] = [
@@ -92,9 +92,9 @@ export function initDarkHome(root: HTMLElement): () => void {
         if (r.bottom < -100 || r.top > vh + 100) continue;
         parReads.push({ el: item.el, sp: item.sp, top: r.top, height: r.height });
       }
-      const pinReads = pins.map((p) => {
-        const r = p.getBoundingClientRect();
-        return { p, top: r.top, height: r.height };
+      const lightReads = headlights.map((image) => {
+        const { top, height } = image.getBoundingClientRect();
+        return { image, top, height };
       });
 
       // Pure write phase — zero layout reads below this line.
@@ -103,11 +103,11 @@ export function initDarkHome(root: HTMLElement): () => void {
         const off = (top + height / 2 - vh / 2) * sp;
         el.style.transform = `translate3d(0,${off.toFixed(1)}px,0) scale(${sp > 0.1 ? 1.18 : 1.1})`;
       }
-      for (const { p, top, height } of pinReads) {
-        const t = Math.min(1, Math.max(0, (vh - top) / (vh + height)));
-        const e = Math.min(1, Math.max(0, (t + 0.15) / 0.75));
-        const k = 1 - e * e * (3 - 2 * e);
-        p.style.setProperty("--pc", k.toFixed(4));
+      for (const { image, top, height } of lightReads) {
+        if (top >= vh || top + height <= 0) continue;
+        // Lichtschein in der Bildschirmmitte am stärksten, Bild bleibt ruhig.
+        const progress = (vh - top) / (vh + height);
+        image.style.setProperty("--headlight-glow", (Math.sin(Math.PI * progress) ** 2).toFixed(3));
       }
     };
   }

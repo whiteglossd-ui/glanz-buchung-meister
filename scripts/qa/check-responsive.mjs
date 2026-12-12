@@ -261,7 +261,7 @@ async function verifyBookingActivation(page, width, reducedMotion) {
   }));
   const draft = await readDraft();
   const sources = mobileBottomBar
-    ? [["mobile-header", headerCta]]
+    ? [["mobile-header", headerCta], ["mobile-bar", page.locator('[data-mobile-cta="booking"]')]]
     : [["header", headerCta], ["hero", heroCta]];
   for (const [source, link] of sources) {
     for (const activation of ["mouse", "Enter"]) {
@@ -282,7 +282,7 @@ async function verifyBookingActivation(page, width, reducedMotion) {
           return link && !link.closest("[inert]") && copy &&
             Number(getComputedStyle(copy).opacity) >= 0.99;
         }, undefined, { timeout: 5_000 });
-      } else if (source === "mobile-header") {
+      } else if (mobileBottomBar) {
         // Leave the off-screen #note textarea so the mobile keyboard guard releases .mobile-contact.
         await page.evaluate(() => {
           if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
@@ -523,16 +523,20 @@ try {
         assert.equal(await headerToggle.isVisible(), false, `${width}px: mobile header hides menu opener while bottom bar is visible.`);
         assert.equal(await mobileToggle.isVisible(), true, `${width}px: mobile bottom bar shows menu opener.`);
         const barControls = await page.locator(".mobile-contact > *").evaluateAll((elements) => elements
-          .map((element) => ({ name: element.getAttribute("aria-label") || element.textContent.trim(), ...element.getBoundingClientRect().toJSON() })));
-        assert.equal(barControls.length, 4, `${width}px: bottom bar contains four actions.`);
+          .map((element) => ({ name: element.getAttribute("aria-label") || element.textContent.trim(),
+            overflow: element.scrollWidth - element.clientWidth, ...element.getBoundingClientRect().toJSON() })));
+        assert.equal(barControls.length, 5, `${width}px: bottom bar contains five actions.`);
         const bar = page.locator(".mobile-contact");
         const home = bar.locator('a[href="/#top"]');
         assert.equal(await home.locator("span").first().innerText(), "START");
         assert.match(await home.innerText(), /white-gloss detailing/i, "The start link also describes its destination.");
-        assert.deepEqual(await bar.locator(":scope > :not(:first-child)").allTextContents(), ["Preise", "Menü", "WhatsApp"]);
+        assert.deepEqual(await bar.locator(":scope > :not(:first-child)").allTextContents(), ["Preise", "Termin", "Menü", "WhatsApp"]);
+        assert.equal(await bar.getByRole("link", { name: "Termin anfragen", exact: true }).getAttribute("href"), "/#buchung");
         assert.equal(await bar.locator("a").nth(1).getAttribute("href"), "/preise");
         assert.equal(await bar.locator("a").last().getAttribute("href"), await page.locator(".quick-whatsapp").getAttribute("href"));
         for (const [index, control] of barControls.entries()) {
+          assert.ok(control.overflow <= 0 && Math.abs(control.top - barControls[0].top) < 1,
+            `${width}px: bottom bar labels fit on one row: ${JSON.stringify(control)}`);
           assert.ok(control.width >= 44 && control.height >= 44 && control.left >= 0 && control.right <= width + 1,
             `${width}px: bottom bar control stays usable inside viewport: ${JSON.stringify(control)}`);
           for (const other of barControls.slice(index + 1)) {
@@ -665,7 +669,9 @@ try {
           }, undefined, { timeout: 5000 });
         }
       }
-      await page.locator(mobileBottomBar ? "[data-site-header] [data-header-cta]" : "[data-hero-cta=booking]").click();
+      const requestLink = page.locator(mobileBottomBar ? "[data-mobile-cta=booking]" : "[data-hero-cta=booking]");
+      assert.equal(await requestLink.getAttribute("href"), path + "#buchung");
+      await requestLink.click();
       await page.locator("#buchung .quick-whatsapp").waitFor({ state: "visible", timeout: 15_000 });
       assert.equal(new URL(page.url()).hash, "#buchung", "The existing jump link still targets the booking anchor.");
       assert.equal(new URL(page.url()).pathname, path, "The booking action retains the chosen location.");

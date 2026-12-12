@@ -3,6 +3,7 @@ import { IconMessage } from "./icons";
 import { site } from "@/data/site";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { quickQuote, useBookingChoice } from "./booking-choice";
+import { BOOKING_JUMP, focusBookingHeading } from "@/lib/booking-anchor-focus";
 
 export function WhatsAppFloat() {
   const [hidden, setHidden] = useState(false);
@@ -75,10 +76,21 @@ export function WhatsAppFloat() {
         <IconMessage className="size-6" />
       </a>
       <nav className="mobile-contact" aria-label="Schnellnavigation">
-        <Link to="/" hash="top">
+        <Link to="/" hash="top" activeOptions={{ exact: true, includeHash: true }}>
           <span>Start</span><span className="sr-only"> – White-Gloss Detailing</span>
         </Link>
         <Link to="/preise">Preise</Link>
+        <Link
+          to={regional ? "/freudenstadt-lossburg" : "/"}
+          hash="buchung"
+          hashScrollIntoView={BOOKING_JUMP}
+          activeOptions={{ exact: true, includeHash: true }}
+          data-mobile-cta="booking"
+          aria-label="Termin anfragen"
+          onClick={focusBookingHeading}
+        >
+          Termin
+        </Link>
         <button
           type="button"
           className="mobile-contact__menu"

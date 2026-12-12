@@ -315,14 +315,43 @@ async function checkMediaCollections(page, width) {
   assert.ok(Math.abs(await page.evaluate(() => scrollY) - scrollBefore) <= 1, "Comparison keyboard input must not scroll the page");
 
   assert.deepEqual(await layers(), frames, "Moving the divider must not move or resize either photo");
-  const ribbon = await page.locator(".pin .ribbon").evaluate((element) => {
+  const ribbon = page.locator(".pin .ribbon");
+  await ribbon.scrollIntoViewIfNeeded();
+  const band = await ribbon.evaluate((element) => {
+    const track = element.querySelector(".ribbon__track");
+    const style = getComputedStyle(track);
+    const rect = element.getBoundingClientRect();
+    const copies = [...track.children].filter((node) => node.getClientRects().length);
     const range = document.createRange();
-    range.selectNodeContents(element);
-    const rect = range.getBoundingClientRect();
-    return { text: element.textContent, left: rect.left, right: rect.right, width: innerWidth };
+    range.selectNodeContents(copies[0]);
+    const text = range.getBoundingClientRect();
+    return {
+      reduced: matchMedia("(prefers-reduced-motion: reduce)").matches,
+      labels: copies.map((node) => node.textContent),
+      widths: copies.map((node) => node.getBoundingClientRect().width),
+      inside: text.left >= -1 && text.right <= innerWidth + 1,
+      viewport: rect.width, track: track.getBoundingClientRect().width,
+      iterations: style.animationIterationCount, timing: style.animationTimingFunction,
+      animation: style.animationName, x: track.getBoundingClientRect().left,
+      overflow: document.documentElement.scrollWidth - innerWidth,
+    };
   });
-  assert.match(ribbon.text, /NO COMPROMISE\.\s*ONLY RESULTS\./);
-  assert.ok(ribbon.left >= 0 && ribbon.right <= ribbon.width + 1, "The complete slogan fits the viewport");
+  assert.match(band.labels[0], /NO COMPROMISE\.\s*ONLY RESULTS\./);
+  assert.ok(band.overflow <= 0, "The moving text must not widen the page");
+  if (band.reduced) {
+    assert.equal(band.animation, "none");
+    assert.equal(band.labels.length, 1);
+    assert.ok(band.inside, "The complete static slogan fits the viewport");
+  } else {
+    assert.equal(band.labels.length, 2);
+    assert.equal(band.labels[0], band.labels[1]);
+    assert.ok(band.widths.every((w) => w >= band.viewport && Math.abs(2 * w - band.track) < 1));
+    assert.equal(band.iterations, "infinite");
+    assert.equal(band.timing, "linear");
+    await page.waitForFunction((x) =>
+      Math.abs(document.querySelector(".ribbon__track").getBoundingClientRect().left - x) > 2,
+      band.x, { timeout: 3000 });
+  }
 
   // preload=metadata can finish before the first click. Verify the actual decoder
   // and a fresh byte-range read without racing a previous preload.

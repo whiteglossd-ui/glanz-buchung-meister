@@ -630,7 +630,7 @@ export function DarkHome({
 
         <Packages homePath={homePath} />
 
-        {/* Scheinwerfer mit festem, vollständig lesbarem Schriftzug */}
+        {/* Die Laufschrift bewegt sich unabhängig vom Scrollen. */}
         <section className="pin" aria-hidden="true">
           <div className="pin__stick">
             <figure className="pin__img">
@@ -645,9 +645,15 @@ export function DarkHome({
                 decoding="async"
               />
             </figure>
-            <div className="ribbon">
-              <strong>NO COMPROMISE.</strong>
-              <strong>ONLY RESULTS.</strong>
+            <div className="ribbon" lang="en">
+              <div className="ribbon__track">
+                {[0, 1].map((copy) => (
+                  <span className="ribbon__copy" key={copy}>
+                    <strong>NO COMPROMISE.</strong>
+                    <strong>ONLY RESULTS.</strong>
+                  </span>
+                ))}
+              </div>
             </div>
           </div>
         </section>
