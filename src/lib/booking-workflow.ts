@@ -1,3 +1,4 @@
+import { workshopOpeningRequestNote } from "../data/home-location.ts";
 import { panelOnlyEnabled } from "./booking-backend.ts";
 import { queuePanelIntake } from "./panel-intake.ts";
 import { assertWebsiteApprovalEnabled, assertWebsiteOperationsActive } from "./booking-backend.ts";
@@ -218,7 +219,7 @@ async function persistBookingRequest(
         return { booking: existing, replayed: true, quote };
       }
       const note = [
-        data.workshop === "lossburg" ? "Standort: Loßburg (Neueröffnung Mitte Januar 2027)" : "",
+        workshopOpeningRequestNote(data.workshop),
         data.note?.trim(),
         quote.pickupOnRequest
           ? "Abholung auf Anfrage – Preis nicht im gespeicherten Gesamtbetrag."

@@ -200,7 +200,7 @@ export function localBusinessJsonLd(location: "horb" | "lossburg" = "horb") {
                 addressRegion: lossburgLocation.region,
                 addressCountry: "DE",
               },
-              description: `Neueröffnung ${lossburgLocation.opening}. ${lossburgHandoverNote}`,
+              description: `Neueröffnung am ${lossburgLocation.opening}. ${lossburgHandoverNote}`,
               telephone: business.telephone,
               email: site.email,
             },
@@ -208,7 +208,7 @@ export function localBusinessJsonLd(location: "horb" | "lossburg" = "horb") {
               "@type": "Service",
               "@id": `${pageUrl}#service`,
               name: "Fahrzeugaufbereitung Loßburg & Kreis Freudenstadt",
-              description: `Zweite Werkstatt von ${site.legalName} in Loßburg (Kreis Freudenstadt), Neueröffnung ${lossburgLocation.opening}. Vorab-Terminanfrage und Hol- und Bringservice nach Horb am Neckar.`,
+              description: `Zweite Werkstatt von ${site.legalName} in Loßburg (Kreis Freudenstadt), Neueröffnung am ${lossburgLocation.opening}. Vorab-Terminanfrage und Hol- und Bringservice nach Horb am Neckar.`,
               provider: { "@id": `${pageUrl}#betrieb` },
               areaServed: lossburgServiceCities.map((name) => ({
                 "@type": "City",
