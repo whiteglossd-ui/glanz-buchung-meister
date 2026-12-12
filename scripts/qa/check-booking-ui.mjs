@@ -308,7 +308,9 @@ async function checkMediaCollections(page, width) {
   const before = await position();
   assert.equal(before, 50);
   const scrollBefore = await page.evaluate(() => scrollY);
-  await page.keyboard.press("ArrowRight");
+  await comparison.press("ArrowRight");
+  // The slider applies its ARIA value and clipping mask together on the next animation frame.
+  await comparison.and(page.locator(`[aria-valuenow="${before + 5}"]`)).waitFor({ timeout: 3000 });
   assert.equal(await position(), before + 5, "The comparison reacts to the keyboard");
   assert.ok(Math.abs(await page.evaluate(() => scrollY) - scrollBefore) <= 1, "Comparison keyboard input must not scroll the page");
 
