@@ -19,7 +19,7 @@ await mkdir(output, { recursive: true });
 const report = {
   status: "running",
   scope: "Playwright Firefox and WebKit on Linux, 390px and 1440px viewports. WebKit is not a real Safari/iOS test; no physical device or native Windows/macOS browser claim.",
-  checks: [], diagnostics: [], failures: [], screenshots: [], reviews: [], reviewRequests: [], reviewActions: [], galleryImages: [], galleryTransitions: [],
+  films: [], checks: [], diagnostics: [], failures: [], screenshots: [], reviews: [], reviewRequests: [], reviewActions: [], galleryImages: [], galleryTransitions: [],
 };
 const diagnostics = [];
 const engineNames = ["firefox", "webkit"], viewportWidths = [390, 1440];
@@ -106,6 +106,21 @@ async function verifyHomepageReviews(page, label, action) {
     throw error;
   }
 }
+async function verifyFirefoxFilm(page, diagnostic, label) {
+  const section = page.locator("#ergebnisse");
+  const play = section.getByRole("button", { name: "Kundenfilm abspielen", exact: true });
+  await play.click();
+  await page.waitForFunction(() => {
+    const v = document.querySelector("#ergebnisse video");
+    if (v?.error) throw new Error(v.error.message);
+    return v && !v.paused && v.readyState >= 2 && v.currentTime > 0.1;
+  });
+  report.films.push({ label, ...await diagnostic.confirmShowcasePlayback(page) });
+  await section.getByRole("button", { name: "Kundenfilm pausieren", exact: true }).click();
+  await play.waitFor({ state: "visible" });
+  assert.equal(await section.locator("video").evaluate((v) => v.paused), true);
+}
+
 async function verifyLayout(page, label) {
   report.lastLayout = { label, stage: "heading" };
   assert.equal(await page.locator("h1").count(), 1, `${label}: one H1`);
@@ -200,6 +215,7 @@ try {
             };
             if (path === "/") {
               await verifyHomepageReviews(page, `${name}-${width}: before next navigation`, visit);
+              if (name === "firefox") await verifyFirefoxFilm(page, diagnostic, `${name}-${width}: first visit`);
               report.checks.push(await verifyRundumUi(page, {
                 label: `${name}-${width}`,
                 screenshot: async (filename, target, options) => {
@@ -367,6 +383,7 @@ try {
           await screenshot(page, `${name}-${width}-booking.png`);
           report.checks.push(`${name} ${width}px: real booking selection totals 468 EUR without submission`);
           });
+          if (name === "firefox") await verifyFirefoxFilm(page, diagnostic, `${name}-${width}: return`);
           phase = "contact-card";
           await pageReads.complete(`${name}-${width}: booking`);
           await verifyContactCard(page, `${name}-${width}`);
@@ -386,6 +403,7 @@ try {
   assertBrowserDiagnostics(diagnostics);
   assert.equal(report.failures.length, 0, JSON.stringify(report.failures, null, 2));
   assert.equal(report.checks.length, engineNames.length * viewportWidths.length * expectedChecksPerScenario, "Every engine and viewport must complete all checks");
+  assert.equal(report.films.length, 4, "Both Firefox visits must decode, play and pause the film at each width");
   assert.equal(report.reviews.length, 8, "Both homepage visits must finish reviews before navigation/close for every engine and viewport");
   assert.equal(report.galleryImages.length, 8, "Both full-size gallery images must decode before switching/closing for every engine and viewport");
   report.status = "passed";

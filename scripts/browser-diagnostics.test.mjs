@@ -134,3 +134,55 @@ test("request evidence removes URL credentials, query and fragment", () => {
   assert.doesNotMatch(report, /private|secret|token=/);
   assert.match(report, /\/api\/booking/);
 });
+
+test("a Firefox media cache hit needs proof of playback in the same document", async () => {
+  const diagnostic = createBrowserDiagnostics({ origin });
+  const browserPage = page();
+  const source = origin + "/videos/white-gloss-showcase.mp4";
+  const media = (url, failure = "NS_ERROR_PARSED_DATA_CACHED") =>
+    ({ ...request(url, "GET", failure), resourceType: () => "media" });
+  const film = { currentSrc: source, videoWidth: 720, videoHeight: 1280, duration: 35, currentTime: 0.25, readyState: 3, paused: true };
+  browserPage.locator = () => ({ evaluate: async (read) => read(film) });
+  browserPage.mainFrame = () => browserPage;
+  diagnostic.attach(browserPage);
+  browserPage.emit("requestfailed", media(source));
+  assert.throws(() => assertBrowserDiagnostics([diagnostic]), /NS_ERROR_PARSED_DATA_CACHED/);
+  await assert.rejects(diagnostic.confirmShowcasePlayback(browserPage), /Kundenfilm/);
+  film.paused = false;
+  await diagnostic.confirmShowcasePlayback(browserPage);
+  assert.doesNotThrow(() => assertBrowserDiagnostics([diagnostic]));
+  assert.equal(diagnostic.snapshot().warnings[0].reason, "cached-media-playback-verified");
+  browserPage.emit("requestfailed", media(origin + "/other.mp4"));
+  browserPage.emit("requestfailed", media(source, "NS_BINDING_ABORTED"));
+  browserPage.emit("requestfailed", media(source, "net::ERR_ABORTED"));
+  browserPage.emit("request", { resourceType: () => "document", frame: () => browserPage });
+  browserPage.emit("requestfailed", media(source));
+  assert.equal(diagnostic.snapshot().errors.length, 4);
+  assert.throws(() => assertBrowserDiagnostics([diagnostic]), /NS_BINDING_ABORTED/);
+});
+
+test("a metadata cancellation requires a matching 206 and decoded film dimensions, with no decoder error", async () => {
+  const diagnostic = createBrowserDiagnostics({ origin });
+  const browserPage = page();
+  const src = origin + "/videos/white-gloss-showcase.mp4";
+  const media = { ...request(src, "GET", "net::ERR_ABORTED"), resourceType: () => "media" };
+  let report;
+  browserPage.mainFrame = () => browserPage;
+  browserPage.exposeBinding = async (_, callback) => { report = (film) => callback({ frame: browserPage }, film); };
+  browserPage.addInitScript = async () => {};
+  diagnostic.attach(browserPage);
+  await diagnostic.observeShowcaseMetadata(browserPage);
+  browserPage.emit("requestfailed", media);
+  assert.throws(() => assertBrowserDiagnostics([diagnostic]), /ERR_ABORTED/);
+  const film = { src, preload: "metadata", duration: 35, width: 720, height: 1280 };
+  report({ ...film, width: 0 });
+  browserPage.emit("response", { request: () => media, status: () => 206,
+    headers: () => ({ "content-type": "video/mp4", "content-range": "bytes 0-524287/9332270" }) });
+  assert.throws(() => assertBrowserDiagnostics([diagnostic]), /ERR_ABORTED/);
+  report(film);
+  assert.doesNotThrow(() => assertBrowserDiagnostics([diagnostic]));
+  assert.equal(diagnostic.snapshot().warnings[0].reason, "partial-media-metadata-verified");
+  report({ ...film, error: 3 });
+  assert.throws(() => assertBrowserDiagnostics([diagnostic]), /MediaError 3/);
+  assert.equal(diagnostic.snapshot().errors.length, 2);
+});

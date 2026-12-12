@@ -42,6 +42,7 @@ async function openContext(options) {
   });
   const page = await context.newPage();
   diagnostic.attach(page);
+  await diagnostic.observeShowcaseMetadata(page);
   return { context, page, assets };
 }
 

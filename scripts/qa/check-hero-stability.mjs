@@ -169,6 +169,7 @@ try {
       const page = await context.newPage();
       page.setDefaultTimeout(10000);
       browserDiagnostics.attach(page);
+      await browserDiagnostics.observeShowcaseMetadata(page);
       page.on("pageerror", (error) => result.pageErrors.push(redactHeroEvidence(error.message)));
       await phase.run("navigation", () => page.goto(`${qaBase}/`, { waitUntil: "networkidle", timeout: 30000 }));
       const consent = page.getByRole("dialog", { name: "Cookie-Einstellungen", exact: true });
@@ -242,6 +243,7 @@ try {
         // A reload is not a landing: Chromium can restore the preceding scroll.
         const landing = await context.newPage();
         browserDiagnostics.attach(landing);
+        await browserDiagnostics.observeShowcaseMetadata(landing);
         landing.on("pageerror", (error) => result.pageErrors.push(redactHeroEvidence(error.message)));
         await landing.emulateMedia({ reducedMotion: "reduce" });
         await landing.goto(`${qaBase}/`, { waitUntil: "networkidle" });
@@ -276,4 +278,4 @@ try {
   await browser.close();
 }
 assert.equal(report.failures.length, 0, report.failures.join("\n"));
-console.log(`${viewports.length} hero checks passed: layout stability, reachable actions with and without consent dialog, chapter switching with inert links, reduced motion and short screens; nothing submitted.`);
+console.log(`${viewports.length} hero checks passed: layout stability, reachable actions with and without consent dialog, native menu unlock and scroll, reduced motion and short screens; nothing submitted.`);

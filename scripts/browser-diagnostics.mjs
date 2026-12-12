@@ -27,6 +27,14 @@ export function createBrowserDiagnostics({ origin, label = "" }) {
   const blocked = [];
   const ignored = [];
   const abortedRequests = new WeakSet();
+  // Chromium stops a range request after preload=metadata. Firefox can
+  // report parsed data from cache. Keep both as failures until verified
+  // in this document, and keep the original evidence in the report.
+  const filmUrl = allowedOrigin + "/videos/white-gloss-showcase.mp4";
+  const mediaDocuments = new WeakMap();
+  const mediaEvents = [];
+  const isShowcase = (request) => request.method() === "GET" &&
+    request.resourceType() === "media" && request.url() === filmUrl;
   let tearingDown = false;
   const externalReadUrls = new Set();
   const requestEvidence = (request) => ({
@@ -36,6 +44,11 @@ export function createBrowserDiagnostics({ origin, label = "" }) {
   });
   return {
     attach(page) {
+      mediaDocuments.set(page, {});
+      page.on("request", (request) => {
+        if (request.resourceType() === "document" && request.frame() === page.mainFrame())
+          mediaDocuments.set(page, {});
+      });
       const record = (type, details) => ({ type, label, page: evidenceUrl(page.url()), ...details });
       page.on("pageerror", (error) => errors.push(record("pageerror", { message: error.message })));
       page.on("crash", () => errors.push(record("crash", { message: "Browser page crashed" })));
@@ -59,6 +72,11 @@ export function createBrowserDiagnostics({ origin, label = "" }) {
         else errors.push(evidence);
       });
       page.on("response", (response) => {
+        if (response.status() === 206 && isShowcase(response.request())) {
+          const headers = response.headers();
+          if (headers["content-type"] === "video/mp4" && /^bytes 0-\d+\/\d+$/.test(headers["content-range"]))
+            mediaDocuments.get(page).firstRange = true;
+        }
         if (response.status() >= 400 && !abortedRequests.has(response.request()))
           errors.push(record("http", { ...requestEvidence(response.request()), status: response.status() }));
       });
@@ -67,8 +85,47 @@ export function createBrowserDiagnostics({ origin, label = "" }) {
         if (abortedRequests.has(request)) ignored.push({ ...evidence, reason: "deliberate-block" });
         else if (tearingDown && /(?:ERR_ABORTED|NS_BINDING_ABORTED)$/.test(evidence.message ?? ""))
           ignored.push({ ...evidence, reason: "context-close" });
+        else if (isShowcase(request) && ["NS_ERROR_PARSED_DATA_CACHED", "net::ERR_ABORTED"].includes(evidence.message))
+          mediaEvents.push({ evidence, media: mediaDocuments.get(page) });
         else errors.push(evidence);
       });
+    },
+    async observeShowcaseMetadata(page) {
+      await page.exposeBinding("__recordFilmMetadata", ({ frame }, film) => {
+        if (frame !== page.mainFrame() || film.src !== filmUrl) return;
+        const media = mediaDocuments.get(page);
+        if (film.error) {
+          media.failed = true;
+          errors.push({ type: "media", label, url: filmUrl, message: "MediaError " + film.error });
+        } else if (film.preload === "metadata" && film.duration === 35 && film.width === 720 && film.height === 1280) {
+          media.metadata = true;
+        }
+      });
+      await page.addInitScript(() => {
+        const record = ({ target: v }) => {
+          if (!(v instanceof HTMLVideoElement)) return;
+          void window.__recordFilmMetadata({
+            src: v.currentSrc || v.src, width: v.videoWidth, height: v.videoHeight,
+            duration: v.duration, preload: v.preload, error: v.error?.code,
+          });
+        };
+        document.addEventListener("loadedmetadata", record, true);
+        document.addEventListener("error", record, true);
+      });
+    },
+    async confirmShowcasePlayback(page) {
+      const documentMedia = mediaDocuments.get(page);
+      const film = await page.locator("#ergebnisse video").evaluate((v) => ({
+        src: v.currentSrc, width: v.videoWidth, height: v.videoHeight, duration: v.duration,
+        time: v.currentTime, ready: v.readyState, paused: v.paused, error: v.error?.code,
+      }));
+      if (film.src !== filmUrl ||
+          film.width !== 720 || film.height !== 1280 || film.duration !== 35 ||
+          !(film.time > 0) || film.ready < 2 || film.paused || film.error ||
+          documentMedia !== mediaDocuments.get(page))
+        throw new Error("Kundenfilm spielt nicht korrekt: " + JSON.stringify(film));
+      documentMedia.played = true;
+      return film;
     },
     beginTeardown() { tearingDown = true; },
     allowRequest(request) {
@@ -81,7 +138,17 @@ export function createBrowserDiagnostics({ origin, label = "" }) {
       else errors.push({ type: "write", ...evidence, message: "Write request prevented" });
       return false;
     },
-    snapshot() { return { errors: [...errors], warnings: [...warnings], blocked: [...blocked], ignored: [...ignored] }; },
+    snapshot() {
+      const result = { errors: [...errors], warnings: [...warnings], blocked: [...blocked], ignored: [...ignored] };
+      for (const { evidence, media } of mediaEvents) {
+        if (!media.failed && media.played && evidence.message === "NS_ERROR_PARSED_DATA_CACHED")
+          result.warnings.push({ ...evidence, reason: "cached-media-playback-verified" });
+        else if (!media.failed && media.metadata && media.firstRange && evidence.message === "net::ERR_ABORTED")
+          result.warnings.push({ ...evidence, reason: "partial-media-metadata-verified" });
+        else result.errors.push({ ...evidence, media: { ...media } });
+      }
+      return result;
+    },
   };
 }
 
