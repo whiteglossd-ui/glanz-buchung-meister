@@ -526,7 +526,10 @@ try {
           .map((element) => ({ name: element.getAttribute("aria-label") || element.textContent.trim(), ...element.getBoundingClientRect().toJSON() })));
         assert.equal(barControls.length, 4, `${width}px: bottom bar contains four actions.`);
         const bar = page.locator(".mobile-contact");
-        assert.deepEqual(await bar.locator(":scope > *").allTextContents(), ["Start", "Preise", "Menü", "WhatsApp"]);
+        const home = bar.locator('a[href="/#top"]');
+        assert.equal(await home.locator("span").first().innerText(), "START");
+        assert.match(await home.innerText(), /white-gloss detailing/i, "The start link also describes its destination.");
+        assert.deepEqual(await bar.locator(":scope > :not(:first-child)").allTextContents(), ["Preise", "Menü", "WhatsApp"]);
         assert.equal(await bar.locator("a").nth(1).getAttribute("href"), "/preise");
         assert.equal(await bar.locator("a").last().getAttribute("href"), await page.locator(".quick-whatsapp").getAttribute("href"));
         for (const [index, control] of barControls.entries()) {

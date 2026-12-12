@@ -562,7 +562,7 @@ const APPROVED_QUICK_BOOKING_BLOBS = Object.freeze({
   "src/components/dark/dark-home.tsx": "a20ee8e00a49859d1ac92736040029ea3b219423",
   "src/components/photo-inquiry.tsx": "a19c7cf91dd3dfac0dfc294597f588ad6e2110ee",
   "src/components/regional-home-details.tsx": "40948da83f42b52cdfd6c5bc39b3532dace61233",
-  "src/components/whatsapp-float.tsx": "1f63ed7ddd8c219a8578bff1b4f13c9164f2f33d",
+  "src/components/whatsapp-float.tsx": "2fd70918a3118a3c038140f499b2d390c21fc19b",
   "src/data/home-location.ts": "8b5183ef2de7e35247d02e4c394b475ae6588899",
   "src/lib/seo-intents.ts": "1b48ea7de2a255a55d87c50b2af4dabae262781e",
   "src/lib/seo.ts": "50627db16eed0e216b1fb9a5c1deafd82146d876",
