@@ -281,6 +281,9 @@ export default defineConfig(({ command, isPreview }) => {
                   "content-disposition": 'attachment; filename="White-Gloss-Detailing.vcf"',
                 },
               },
+              "/videos/white-gloss-showcase.mp4": {
+                headers: { "accept-ranges": "bytes", "cache-control": REVALIDATE_CACHE_CONTROL },
+              },
               "/media/**": {
                 headers: { "cache-control": STATIC_MEDIA_CACHE_CONTROL },
               },

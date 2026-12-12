@@ -265,11 +265,10 @@ async function checkMediaCollections(page, width) {
   // and a fresh byte-range read without racing a previous preload.
   const source = await player.evaluate((v) => v.src);
   const bytes = await page.request.get(source, { headers: { Range: "bytes=0-31" } });
-  assert.ok([200, 206].includes(bytes.status()));
-  if (bytes.status() === 206) {
-    assert.match(bytes.headers()["content-range"], /^bytes 0-31\/\d+$/);
-    assert.equal((await bytes.body()).length, 32);
-  }
+  assert.equal(bytes.status(), 206);
+  assert.equal(bytes.headers()["accept-ranges"], "bytes");
+  assert.match(bytes.headers()["content-range"], /^bytes 0-31\/\d+$/);
+  assert.equal((await bytes.body()).length, 32);
   assert.equal((await bytes.body()).subarray(4, 8).toString(), "ftyp");
   await bytes.dispose();
   const tabs = page.context().pages().length;
@@ -287,6 +286,8 @@ async function checkMediaCollections(page, width) {
   assert.equal(await page.evaluate(() => Boolean(document.fullscreenElement)), false);
   await resultSection.getByRole("button", { name: "Kundenfilm pausieren" }).click();
   assert.ok(await player.evaluate((v) => v.paused));
+  // The media element changes .paused before its asynchronous pause event.
+  await resultSection.getByRole("button", { name: "Kundenfilm abspielen", exact: true }).waitFor({ state: "visible" });
   assert.equal(await resultSection.getByRole("button", { name: "Kundenfilm abspielen" }).count(), 1);
   results.push(`Packages, comparison and film @${width}: images, exact class prices, keyboard comparison and inline video`);
 }

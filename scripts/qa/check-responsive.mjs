@@ -683,10 +683,12 @@ try {
         const player = page.locator("#ergebnisse video");
         await toggle.focus();
         await toggle.press("Enter");
-        await page.waitForFunction(() => !document.querySelector("#ergebnisse video")?.paused);
+        await page.getByRole("button", { name: "Kundenfilm pausieren", exact: true }).waitFor();
+        assert.equal(await player.evaluate((v) => v.paused), false);
         assert.equal(await toggle.getAttribute("aria-label"), "Kundenfilm pausieren");
         assert.ok(await toggle.evaluate((element) => element === document.activeElement));
         await toggle.press("Space");
+        await page.getByRole("button", { name: "Kundenfilm abspielen", exact: true }).waitFor();
         assert.ok(await player.evaluate((v) => v.paused));
         assert.ok(await toggle.evaluate((element) => element === document.activeElement));
         await page.locator("#ergebnisse").screenshot({ path: `.qa-output/review-results-${width}.png` });

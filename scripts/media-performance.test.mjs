@@ -383,3 +383,44 @@ test("comparison custom URLs are not rewritten to nonexistent image variants", (
   assert.equal(image.props.width, undefined);
   assert.equal(image.props.height, undefined);
 });
+
+test("Kundenfilm liefert Metadaten, freie Sprünge und lückenlose Folgeabschnitte", async () => {
+  const { showcaseRange, showcasePath } = await import("../server/showcase-range.ts");
+  const original = readFileSync(new URL("../public" + showcasePath, import.meta.url));
+  const asset = {
+    path: "../public" + showcasePath, size: original.length, type: "video/mp4",
+    etag: '"film"', mtime: "2026-12-10T00:00:00Z",
+  };
+  const read = (range, headers) => showcaseRange(
+    new Request("https://white-gloss.de" + showcasePath, { headers: { range, ...headers } }),
+    asset, import.meta.url,
+  );
+  for (const [range, start, end] of [
+    ["bytes=0-31", 0, 31],
+    ["bytes=4000000-4000032", 4000000, 4000032],
+    ["bytes=-17", original.length - 17, original.length - 1],
+    [`bytes=${original.length - 8}-99999999`, original.length - 8, original.length - 1],
+  ]) {
+    const part = await read(range, { "If-Range": asset.etag });
+    assert.equal(part.status, 206);
+    assert.equal(part.headers.get("content-range"), `bytes ${start}-${end}/${original.length}`);
+    assert.equal(part.headers.get("accept-ranges"), "bytes");
+    assert.equal(part.headers.get("content-type"), "video/mp4");
+    assert.equal(part.headers.get("etag"), asset.etag);
+    assert.equal(Number(part.headers.get("content-length")), end - start + 1);
+    assert.deepEqual(Buffer.from(await part.arrayBuffer()), original.subarray(start, end + 1));
+  }
+  let offset = 0;
+  while (offset < original.length) {
+    const part = await read(`bytes=${offset}-`);
+    const data = Buffer.from(await part.arrayBuffer());
+    assert.ok(data.length > 0 && data.length <= 512 * 1024);
+    assert.deepEqual(data, original.subarray(offset, offset + data.length));
+    offset += data.length;
+  }
+  assert.equal(offset, original.length);
+  assert.equal((await read(`bytes=${original.length}-`)).status, 416);
+  assert.equal((await read("bytes=-0")).status, 416);
+  assert.equal(await read("bytes=0-1,4-5"), undefined);
+  assert.equal(await read("bytes=0-1", { "If-Range": '"anderer-film"' }), undefined);
+});
