@@ -107,6 +107,20 @@ export const APPROVED_SEO_BLOBS = Object.freeze({
 // shared booking change; updated for the explicit November 23 owner request
 // (docs/homepage-ux-2026-11-23.md). Exact bytes protect new files that were absent
 // at the original redesign baseline. No additional Git history is needed.
+// 12 December 2026: owner confirmed the Loßburg vehicle handover address and requested its publication.
+// Pin only the nine reviewed files; all source verification remains active.
+const APPROVED_LOSSBURG_HANDOVER_BLOBS = Object.freeze({
+  "public/llms.txt": "daa7d9fd1ede5f696cc8363f7be09a86b0712695",
+  "src/components/city-regional-service.tsx": "a92d754ddbac1bd314691e80def1f489bc2723b8",
+  "src/components/dark/dark-chrome.tsx": "d2baa2be95643b9f8ca6a03f2844869c9f88bf52",
+  "src/components/dark/dark-home.tsx": "f2e642475ccb0e5abaae02855298dd5a5d2bce8d",
+  "src/components/regional-home-details.tsx": "b56ee2989a5bfeabbf189243e3c0dca947d42d1f",
+  "src/data/home-location.ts": "c27eb34f10b88c3cfa16b0215cd87106c1b4c8db",
+  "src/lib/seo.ts": "40a4451499082274e8c8faa9758d520b6d04650e",
+  "src/routes/agb.tsx": "8ce4e6b7e10642aa3ca2f3e5c2a35419369b0ea4",
+  "src/routes/kontakt.tsx": "777357b116395f1b49a1e6a874ba17c19bdda75b",
+});
+
 const APPROVED_HOME_BLOBS = Object.freeze({
   "src/components/deferred-package-photo.tsx": "d82763c73e2a8a4eaaa46687cb631cfcfbf0a571",
   "src/components/city-landing.tsx": "c18b3632e2f7979b78865a208766ae2094aee87f",
@@ -845,7 +859,7 @@ export function inspectDesignContent({
       throw new Error(`Invalid approved protected Rundum source: ${name}`);
   }
   const homeBlobs = approvedHomeBlobs ?? (commit === DESIGN_BASE
-    ? { ...APPROVED_HOME_BLOBS, ...APPROVED_SITE_AUDIT_BLOBS, ...APPROVED_SUBPAGE_BLOBS, ...APPROVED_PARTNER_SERVICES_BLOBS, ...APPROVED_LOSSBURG_BLOBS, ...APPROVED_HEADING_SPACE_BLOBS, ...APPROVED_GESAMTPRUEFUNG_BLOBS, ...APPROVED_LUXURY_PHOTOS_BLOBS, ...APPROVED_ONPAGE_FAHRZEUGAUFBEREITUNG_BLOBS, ...LOCAL_INQUIRY_CONTENT_BLOBS, ...GALLERY_BOOKING_BLOBS, ...LOCAL_SERVICE_CLARITY_BLOBS, ...HORB_HOMEPAGE_SCHEMA_BLOBS, ...APPROVED_LACKDICKENMESSUNG_BLOBS, ...HOME_SEOCHECK_BLOBS, ...SEOBILITY_DECEMBER_BLOBS, ...SEOBILITY_FOLLOWUP_BLOBS, ...GOOGLE_PROFILE_INQUIRY_BLOBS, ...APPROVED_LOSSBURG_JANUARY_FIRST_BLOBS, ...APPROVED_HERO_VIDEO_SEO_OPTIK_BLOBS, ...DECEMBER_CONTACT_BLOBS, ...DECEMBER_MERGED_BLOBS, ...APPROVED_DEC10_AUDIT_BLOBS, ...WORKSHOP_HOURS_BLOBS, ...APPROVED_SHOWCASE_BLOBS, ...APPROVED_SEO_WORKSHOP_BLOBS }
+    ? { ...APPROVED_HOME_BLOBS, ...APPROVED_SITE_AUDIT_BLOBS, ...APPROVED_SUBPAGE_BLOBS, ...APPROVED_PARTNER_SERVICES_BLOBS, ...APPROVED_LOSSBURG_BLOBS, ...APPROVED_HEADING_SPACE_BLOBS, ...APPROVED_GESAMTPRUEFUNG_BLOBS, ...APPROVED_LUXURY_PHOTOS_BLOBS, ...APPROVED_ONPAGE_FAHRZEUGAUFBEREITUNG_BLOBS, ...LOCAL_INQUIRY_CONTENT_BLOBS, ...GALLERY_BOOKING_BLOBS, ...LOCAL_SERVICE_CLARITY_BLOBS, ...HORB_HOMEPAGE_SCHEMA_BLOBS, ...APPROVED_LACKDICKENMESSUNG_BLOBS, ...HOME_SEOCHECK_BLOBS, ...SEOBILITY_DECEMBER_BLOBS, ...SEOBILITY_FOLLOWUP_BLOBS, ...GOOGLE_PROFILE_INQUIRY_BLOBS, ...APPROVED_LOSSBURG_JANUARY_FIRST_BLOBS, ...APPROVED_HERO_VIDEO_SEO_OPTIK_BLOBS, ...DECEMBER_CONTACT_BLOBS, ...DECEMBER_MERGED_BLOBS, ...APPROVED_DEC10_AUDIT_BLOBS, ...WORKSHOP_HOURS_BLOBS, ...APPROVED_SHOWCASE_BLOBS, ...APPROVED_SEO_WORKSHOP_BLOBS, ...APPROVED_LOSSBURG_HANDOVER_BLOBS }
     : {});
   const failures = [];
   for (const [name, blobId] of Object.entries(homeBlobs)) {
