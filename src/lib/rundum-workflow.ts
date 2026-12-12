@@ -1,3 +1,4 @@
+import { workshopOpeningRequestNote } from "../data/home-location.ts";
 import { createHash } from "node:crypto";
 import type { Sql } from "./db.ts";
 import { ensureBookingOperationsSchema } from "./booking-operations.ts";
@@ -75,10 +76,10 @@ async function save(
       return { booking: existing, replayed: true };
     }
     const isRundum = "services" in data;
-    const workshopNote = isRundum && data.workshop === "lossburg"
-      ? "Standort: Loßburg (Neueröffnung Mitte Januar 2027)\n"
-      : "";
-    const note = isRundum ? `${workshopNote}${data.text}` : `${data.title}\n${data.text}`;
+    const workshopNote = isRundum ? workshopOpeningRequestNote(data.workshop) : "";
+    const note = isRundum
+      ? (workshopNote ? `${workshopNote}\n${data.text}` : data.text)
+      : `${data.title}\n${data.text}`;
     const [row] =
       await tx<Row>`insert into bookings(shop_id,status,customer_name,phone,email,package_id,class_id,extra_ids,total_cents,pickup_cents,note,preferred_date,vehicle_make,vehicle_model,request_key_hash,request_fingerprint,request_kind,requested_services,pickup_requested,intake_version,review_email_consent)
       values('white-gloss','neu',${data.name},${data.phone},${data.email},${isRundum ? "rundum-service" : "service-inquiry"},'kompakt','[]',0,0,${note},${isRundum ? data.date || null : null},${isRundum ? data.vehicleMake : null},${isRundum ? data.vehicleModel : null},${key},${fingerprint},${kind},${JSON.stringify(services)},${isRundum && data.pickupRequested},1,${!isRundum && data.reviewEmailConsent === true}) returning *`;
