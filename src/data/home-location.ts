@@ -3,21 +3,22 @@ import { workshopCopy } from "./workshop-hours.ts";
 /**
  * Loßburg: second workshop, opening 1 January 2027 (owner confirmation 08.12.2026).
  * Hours, phone, e-mail and prices are identical to Horb (owner confirmation).
- * The street address is not published yet: `street` stays null until the owner
- * provides it; nothing renders an invented address meanwhile.
+ * The owner confirmed the vehicle handover address on 12 December 2026.
  */
 export const lossburgLocation = {
   name: "Loßburg",
   district: "Landkreis Freudenstadt",
   region: "Baden-Württemberg",
   opening: "1. Januar 2027",
-  street: null as string | null,
-  postalCode: null as string | null,
+  street: "Hauptstraße 45",
+  postalCode: "72290",
+  handover: "Tiefgarage unter dem Kasino",
 } as const;
 
-export const lossburgAddressLabel = lossburgLocation.street && lossburgLocation.postalCode
-  ? `${lossburgLocation.street}, ${lossburgLocation.postalCode} ${lossburgLocation.name}`
-  : "Adresse folgt in Kürze";
+export const lossburgAddressLabel =
+  `${lossburgLocation.street}, ${lossburgLocation.postalCode} ${lossburgLocation.name}`;
+export const lossburgHandoverNote =
+  `Fahrzeugannahme nach bestätigtem Termin: ${lossburgLocation.handover}.`;
 
 export const lossburgHome = {
   path: "/freudenstadt-lossburg",
@@ -47,7 +48,7 @@ export const lossburgFaqs = [
   {
     question: "Wo genau befindet sich die Werkstatt in Loßburg?",
     answer:
-      `Die genaue Straßenadresse in Loßburg veröffentlichen wir rechtzeitig vor der Eröffnung. Telefonnummer (0152 33540284), E-Mail und Werkstattzeiten sind dieselben wie in Horb am Neckar. ${workshopCopy.compact}.`,
+      `${lossburgAddressLabel}. ${lossburgHandoverNote} Telefonnummer (0152 33540284), E-Mail und Werkstattzeiten sind dieselben wie in Horb am Neckar. ${workshopCopy.compact}.`,
   },
   {
     question: "Wie läuft eine Aufbereitung vor dem 1. Januar 2027 ab?",

@@ -387,7 +387,20 @@ test("both home variants render one conversion flow and an accessible location c
     }
     const business = JSON.parse(/<script type="application\/ld\+json">([^<]+)<\/script>/.exec(html)?.[1]);
     const locations = business["@graph"].filter((item) => item["@type"] === "AutomotiveBusiness");
-    assert.equal(locations.length, 1, "Only Horb is open");
+    assert.equal(locations.length, location === "lossburg" ? 2 : 1);
+    assert.match(text(html), /Hauptstraße 45, 72290 Loßburg/);
+    assert.match(text(html), /Tiefgarage unter dem Kasino/);
+    if (location === "lossburg") {
+      const branch = locations[1];
+      assert.equal(branch["@id"], `${siteData.site.origin}/freudenstadt-lossburg#betrieb`);
+      assert.equal(branch.address.streetAddress, "Hauptstraße 45");
+      assert.equal(branch.address.postalCode, "72290");
+      assert.equal(branch.address.addressLocality, "Loßburg");
+      assert.equal(branch.branchOf["@id"], locations[0]["@id"]);
+      assert.equal(branch.geo, undefined);
+      assert.equal(branch.openingHoursSpecification, undefined);
+      assert.equal(business["@graph"].find((item) => item["@type"] === "Service").provider["@id"], branch["@id"]);
+    }
     assert.equal(locations[0].address.addressLocality, "Horb am Neckar");
     const pages = business["@graph"].filter((item) => item["@type"] === "WebPage");
     assert.equal(pages.length, 1, `${location}: one WebPage for the rendered location`);

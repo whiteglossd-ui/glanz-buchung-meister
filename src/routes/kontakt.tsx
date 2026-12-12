@@ -7,6 +7,7 @@ import { WhatsAppPhotoCta } from "@/components/whatsapp-photo-cta";
 import { WorkshopMap } from "@/components/workshop-map";
 import { ctaGhost, ctaPrimary } from "@/components/ui";
 import { site } from "@/data/site";
+import { lossburgAddressLabel, lossburgHandoverNote, lossburgLocation } from "@/data/home-location";
 import { workshopCopy } from "@/data/workshop-hours";
 import { pageHead } from "@/lib/seo";
 import { contactPageJsonLd } from "@/lib/page-schema";
@@ -16,8 +17,8 @@ export const Route = createFileRoute("/kontakt")({
   component: KontaktPage,
   head: () =>
     pageHead({
-      title: `Kontakt & Anfahrt in Horb am Neckar | ${site.name}`,
-      description: `White-Gloss Detailing in ${site.city}, ${site.street}. Werkstattzeiten ${site.hoursLabel}. Termine und Abholungen am Wochenende nach Absprache.`,
+      title: `Kontakt & Anfahrt: Horb und Loßburg | ${site.name}`,
+      description: `White-Gloss Detailing: ${site.street} in Horb und ${lossburgAddressLabel}. Fahrzeugannahme nach bestätigtem Termin.`,
       path: "/kontakt",
       preloadShot: "atelier",
     }),
@@ -34,7 +35,7 @@ function KontaktPage() {
         shot="atelier"
         alt={`Werkstatt von White-Gloss Detailing in ${site.city}`}
         kicker={`Werkstatt ${site.city}`}
-        title="Kontakt & Anfahrt nach Horb am Neckar"
+        title="Kontakt & Anfahrt: Horb und Loßburg"
         lead="Du hast eine Frage zur Aufbereitung oder zur Anfahrt? Ruf mich an oder schreib mir per WhatsApp oder E-Mail. Wenn du mit dem Auto vorbeikommen möchtest, vereinbaren wir vorher einen Termin in der Werkstatt. So haben wir Zeit, uns den Lack oder den Innenraum gemeinsam anzusehen. Für eine kurze Rückfrage zu einem bestehenden Termin sag mir bitte gleich, um welches Fahrzeug es geht."
         crumbs={[{ label: "Startseite", to: "/" }, { label: "Kontakt" }]}
         actions={
@@ -90,12 +91,22 @@ function KontaktPage() {
               </dd>
             </div>
             <div className="py-5">
-              <dt className="kicker">Anschrift</dt>
+              <dt className="kicker">Werkstatt Horb am Neckar</dt>
               <dd className="mt-4 font-display text-3xl tracking-tight">
                 {site.street}
                 <span className="mt-1 block text-lg text-muted">
                   {site.postalCode} {site.city}
                 </span>
+              </dd>
+            </div>
+            <div className="py-5">
+              <dt className="kicker">Werkstatt Loßburg</dt>
+              <dd className="mt-4">
+                <p className="font-display text-2xl tracking-tight">{lossburgAddressLabel}</p>
+                <p className="mt-2 text-sm text-muted">
+                  Neueröffnung {lossburgLocation.opening}. {lossburgHandoverNote}
+                </p>
+                <Link to="/freudenstadt-lossburg" className={ctaGhost}>Zum Standort Loßburg</Link>
               </dd>
             </div>
             <div className="py-5">
@@ -118,7 +129,10 @@ function KontaktPage() {
           </div>
         </div>
         <WhatsAppPhotoCta className="mt-12">Du kannst mir die Stelle auch direkt per WhatsApp zeigen. Fotografiere sie einmal aus der Nähe und einmal mit etwas Abstand, damit ich sie am Fahrzeug einordnen kann.</WhatsAppPhotoCta>
-        <WorkshopMap className="mt-12 mb-16" />
+        <div className="mt-12 mb-16">
+          <h2 className="mb-4 font-display text-2xl">Karte zur Werkstatt Horb</h2>
+          <WorkshopMap />
+        </div>
       </section>
     </main>
   );

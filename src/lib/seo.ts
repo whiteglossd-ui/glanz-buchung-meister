@@ -5,7 +5,7 @@ import {
   logoJsonLdHref,
 } from "@/data/media-src";
 import { cities, site } from "@/data/site";
-import { lossburgFaqs, lossburgHome, lossburgLocation, lossburgServiceCities } from "@/data/home-location";
+import { lossburgFaqs, lossburgHandoverNote, lossburgHome, lossburgLocation, lossburgServiceCities } from "@/data/home-location";
 import { businessId, businessProfile, packagesOfferCatalog, websiteId } from "@/lib/page-schema";
 import { seoRobots } from "@/lib/seo-policy";
 
@@ -187,11 +187,29 @@ export function localBusinessJsonLd(location: "horb" | "lossburg" = "horb") {
       ...(regional
         ? [
             {
+              "@type": "AutomotiveBusiness",
+              "@id": `${pageUrl}#betrieb`,
+              name: `${site.legalName} · Loßburg`,
+              url: pageUrl,
+              branchOf: { "@id": businessId },
+              address: {
+                "@type": "PostalAddress",
+                streetAddress: lossburgLocation.street,
+                postalCode: lossburgLocation.postalCode,
+                addressLocality: lossburgLocation.name,
+                addressRegion: lossburgLocation.region,
+                addressCountry: "DE",
+              },
+              description: `Neueröffnung am ${lossburgLocation.opening}. ${lossburgHandoverNote}`,
+              telephone: business.telephone,
+              email: site.email,
+            },
+            {
               "@type": "Service",
               "@id": `${pageUrl}#service`,
               name: "Fahrzeugaufbereitung Loßburg & Kreis Freudenstadt",
               description: `Zweite Werkstatt von ${site.legalName} in Loßburg (Kreis Freudenstadt), Neueröffnung am ${lossburgLocation.opening}. Vorab-Terminanfrage und Hol- und Bringservice nach Horb am Neckar.`,
-              provider: { "@id": businessId },
+              provider: { "@id": `${pageUrl}#betrieb` },
               areaServed: lossburgServiceCities.map((name) => ({
                 "@type": "City",
                 name,

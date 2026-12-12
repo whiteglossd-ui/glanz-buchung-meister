@@ -22,7 +22,7 @@ import { ChristmasVoucher } from "@/components/christmas-voucher";
 import { LazyRundumInquiry } from "@/components/lazy-rundum-inquiry";
 import { BOOKING_JUMP, focusBookingHeading } from "@/lib/booking-anchor-focus";
 import { keepScrollOnNextNavigation } from "@/lib/anchor-scroll";
-import { lossburgAddressLabel, lossburgLocation } from "@/data/home-location";
+import { lossburgAddressLabel, lossburgHandoverNote, lossburgLocation } from "@/data/home-location";
 import { pickupCardDistance, pickupCardLabel, pickupCardPrice } from "@/lib/city-copy";
 import { isConsolidatedService } from "@/lib/seo-policy";
 import { LazyGoogleReviews } from "@/components/lazy-google-reviews";
@@ -856,7 +856,9 @@ export function DarkHome({
                 <h2 className="h2 h2--md chrome"><Lines text={"Werkstatt in\nLoßburg (Kreis Freudenstadt)"} /></h2>
                 <p className="loc__status">Neueröffnung {lossburgLocation.opening}</p>
                 <p className="muted">
-                  {lossburgAddressLabel} · Kreis Freudenstadt
+                  {lossburgAddressLabel}
+                  <br />
+                  {lossburgHandoverNote}
                   <br />
                   Werkstattzeiten ab Eröffnung {workshopCopy.compact}
                 </p>
