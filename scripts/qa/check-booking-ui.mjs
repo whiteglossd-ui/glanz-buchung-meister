@@ -758,6 +758,18 @@ try {
           path: `${output}/${path === "/" ? "home" : "galerie"}-${width}.png`,
         });
       if (path === "/") {
+        await page.evaluate(() => document.fonts.ready);
+        const pickup = await page.locator("#buchung .quick-pickup").evaluate((paragraph) => {
+          const style = getComputedStyle(paragraph);
+          return {
+            lines: Math.round(paragraph.getBoundingClientRect().height / parseFloat(style.lineHeight)),
+            font: parseFloat(style.fontSize),
+            family: style.fontFamily, width: paragraph.clientWidth,
+            overflow: paragraph.scrollWidth - paragraph.clientWidth,
+          };
+        });
+        assert.ok(pickup.lines >= 2 && pickup.lines <= 3 && pickup.font >= 14 && pickup.overflow <= 1,
+          `${width}px: complete pickup note in two or three lines at a readable size: ${JSON.stringify(pickup)}`);
         if ([320, 768, 1024, 1440].includes(width)) results.push(await verifyRundumUi(page, {
           label: `chromium-${width}`,
           screenshot: async (name, target, options) => options

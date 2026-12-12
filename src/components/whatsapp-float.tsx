@@ -75,7 +75,9 @@ export function WhatsAppFloat() {
         <IconMessage className="size-6" />
       </a>
       <nav className="mobile-contact" aria-label="Schnellnavigation">
-        <Link to="/" hash="top">Start</Link>
+        <Link to="/" hash="top">
+          <span>Start</span><span className="sr-only"> – White-Gloss Detailing</span>
+        </Link>
         <Link to="/preise">Preise</Link>
         <button
           type="button"
