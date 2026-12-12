@@ -587,6 +587,8 @@ export function DarkHome({
             <p className="kicker" data-hero>Hol- und Bringservice · {regional ? "Loßburg (Kreis Freudenstadt)" : site.city}</p>
             <h1 className="hero__title chrome" data-hero><Lines text={heroTitle} /></h1>
             <p className="hero__lead" data-hero>{lead}</p>
+
+            <p className="kicker" data-hero aria-label="4,9 von 5 Sternen aus 21 Google-Bewertungen"><span aria-hidden="true">★★★★★</span> 4,9 von 5 · 21 Google-Bewertungen</p>
             <div className="hero__actions" data-hero data-hero-actions>
               <Link className="btn btn--solid" data-hero-cta="booking" to={homePath} hash="buchung" hashScrollIntoView={BOOKING_JUMP} onClick={focusBookingHeading}>
                 {regional ? "Termin vorab anfragen" : "Jetzt Termin anfragen"} <span className="arr" aria-hidden="true">→</span>
