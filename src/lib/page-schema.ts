@@ -1,6 +1,8 @@
+import { googleProfile, verifiedDirectoryUrls } from "../data/google-profile.ts";
 import { workshopCopy } from "../data/workshop-hours.ts";
 import {
   cities,
+  openingHours,
   packageAnchor,
   packageServiceSlug,
   packages,
@@ -12,6 +14,52 @@ import {
 export const businessId = `${site.origin}/#betrieb`;
 export const websiteId = `${site.origin}/#website`;
 export const packageCatalogId = `${site.origin}/preise#paketkatalog`;
+
+/** One identity for the workshop, including when it provides or arranges a service. */
+export function businessProfile() {
+  return {
+    "@type": "AutomotiveBusiness",
+    "@id": businessId,
+    name: site.legalName,
+    url: `${site.origin}/`,
+    telephone: site.phoneDisplay.replace(/^0/, "+49 "),
+    email: site.email,
+    founder: { "@type": "Person", name: site.owner, jobTitle: "Inhaber" },
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: site.street,
+      postalCode: site.postalCode,
+      addressLocality: site.city,
+      addressRegion: site.region,
+      addressCountry: "DE",
+    },
+    priceRange: "€€",
+    currenciesAccepted: "EUR",
+    paymentAccepted: site.paymentAccepted,
+    description: `Fahrzeugaufbereitung in Horb am Neckar: Innenraumreinigung, Lackkorrektur, Keramikversiegelung und Hol- und Bringservice. Festpakete ab ${Math.min(...packages.map((p) => p.price))} € inkl. MwSt.`,
+    hasMap: googleProfile.url,
+    sameAs: [googleProfile.url, site.instagram, ...verifiedDirectoryUrls],
+    areaServed: cities.map(({ name }) => ({ "@type": "City", name })),
+    openingHoursSpecification: [{
+      "@type": "OpeningHoursSpecification",
+      dayOfWeek: [...openingHours.dayOfWeek],
+      opens: openingHours.opens,
+      closes: openingHours.closes,
+    }],
+  };
+}
+
+export function faqPageJsonLd(items: ReadonlyArray<{ q: string; a: string }>) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: items.map(({ q, a }) => ({
+      "@type": "Question",
+      name: q,
+      acceptedAnswer: { "@type": "Answer", text: a },
+    })),
+  };
+}
 
 const catalogServices = [
   "innenraumreinigung",
@@ -117,12 +165,7 @@ export function pickupServiceJsonLd() {
         url: `${site.origin}/abholservice`,
         description:
           `Wir holen dein Fahrzeug am vereinbarten Ort ab und bereiten es in der Werkstatt in Horb am Neckar auf. ${workshopCopy.pickup}`,
-        provider: {
-          "@type": ["AutoRepair", "AutomotiveBusiness"],
-          "@id": businessId,
-          name: site.legalName,
-          url: site.origin,
-        },
+        provider: businessProfile(),
         areaServed: cities.map((city) => ({ "@type": "City", name: city.name })),
       },
       breadcrumb(

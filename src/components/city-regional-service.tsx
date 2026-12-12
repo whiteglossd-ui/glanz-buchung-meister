@@ -1,7 +1,9 @@
+import { serializeJsonLd } from "@/lib/json-ld";
+import { faqPageJsonLd } from "@/lib/page-schema";
 import { Link } from "@tanstack/react-router";
 
 import { ctaGhost, ctaPrimary } from "@/components/ui";
-import { packages, pickupKeramikNote, services, site, type City } from "@/data/site";
+import { detailingFaqs, packages, pickupKeramikNote, services, site, type City } from "@/data/site";
 import { cityPlanningText } from "@/lib/city-logistics";
 import { PartnerCityLinks } from "@/components/partner-city-links";
 import { isConsolidatedService, serviceAreaLink } from "@/lib/seo-policy";
@@ -12,13 +14,17 @@ import { lossburgLocation } from "@/data/home-location";
 export function CityRegionalService({
   city,
   body,
-  faqs,
+  faqs: localFaqs,
 }: {
   city: City;
   body?: string;
   faqs?: CityLocalProof["faqs"];
 }) {
   const inLossburg = city.slug === "lossburg";
+  const faqs = [
+    ...(city.slug === "freudenstadt" ? detailingFaqs : []),
+    ...(localFaqs ?? []).map(({ question, answer }) => ({ q: question, a: answer })),
+  ];
   return (
     <>
       <section className="border-y border-line" aria-labelledby="region-handover">
@@ -106,16 +112,20 @@ export function CityRegionalService({
         </details>
         <PartnerCityLinks city={city} />
       </section>
-      {faqs?.length ? (
+      {faqs.length ? (
         <section className="section mx-auto max-w-7xl px-4 sm:px-6" aria-labelledby="region-faq">
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{ __html: serializeJsonLd(faqPageJsonLd(faqs)) }}
+          />
           <h2 id="region-faq" className="heading-2">
             Deine Fragen zur Abholung
           </h2>
           <dl className="mt-8 max-w-2xl space-y-6">
-            {faqs.map((faq) => (
-              <div key={faq.question}>
-                <dt className="heading-3">{faq.question}</dt>
-                <dd className="mt-2 text-muted">{faq.answer}</dd>
+            {faqs.map(({ q, a }) => (
+              <div key={q}>
+                <dt className="heading-3">{q}</dt>
+                <dd className="mt-2 text-muted">{a}</dd>
               </div>
             ))}
           </dl>

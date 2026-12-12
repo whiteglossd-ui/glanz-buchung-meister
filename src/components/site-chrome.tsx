@@ -430,9 +430,9 @@ export function SiteFooter() {
             {site.postalCode} {site.city}
           </address>
           <p className="mt-3 text-sm text-muted">
-            <span className="text-fg">Werkstattzeiten</span>
+            <span className="text-fg">Reguläre Werkstattzeiten</span>
             <br />
-            {workshopCopy.compact}
+            {workshopCopy.regular}<br />{workshopCopy.notice}
           </p>
           <a
             href={site.phoneHref}

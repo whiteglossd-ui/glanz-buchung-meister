@@ -101,10 +101,9 @@ function KontaktPage() {
             <div className="py-5">
               <dt className="kicker">Reguläre Werkstattzeiten</dt>
               <dd className="mt-3">
-                <p className="font-display text-2xl tabular-nums">{site.hoursLabel}</p>
-                <p className="mt-1 text-muted">Samstag und Sonntag geschlossen</p>
+                <p className="font-display text-2xl tabular-nums">{workshopCopy.regular}</p>
                 <div className="glass mt-4 space-y-3 p-4 leading-relaxed sm:p-5">
-                  <p>{workshopCopy.appointments}</p>
+                  <p>{workshopCopy.notice}</p>
                   <p className="text-sm text-muted">{workshopCopy.policy}</p>
                 </div>
               </dd>

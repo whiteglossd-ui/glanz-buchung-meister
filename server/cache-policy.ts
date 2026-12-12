@@ -1,8 +1,8 @@
 export const IMMUTABLE_ASSET_CACHE_CONTROL = "public, max-age=31536000, immutable";
-export const REVALIDATE_CACHE_CONTROL = "public, max-age=0, must-revalidate";
-/** Static media/fonts under fixed paths: week-long cache + SWR; ETag still validates on change. */
+export const REVALIDATE_CACHE_CONTROL = "no-cache";
+/** Fixed media and font URLs are revalidated after one hour. */
 export const STATIC_MEDIA_CACHE_CONTROL =
-  "public, max-age=604800, stale-while-revalidate=86400";
+  "public, max-age=3600, must-revalidate";
 export const DISCOVERY_CACHE_CONTROL = "public, max-age=86400";
 
 /** Only Vite's content-hashed build output can safely outlive a deployment. */
@@ -30,13 +30,13 @@ export function responseCacheControl({
     return undefined;
   }
   if (hasSetCookie) return "private, no-store";
-  if (!/^(?:GET|HEAD)$/i.test(method) || status < 200 || status >= 300) return undefined;
-  if (contentType.includes("text/html")) return REVALIDATE_CACHE_CONTROL;
+  if (status >= 400 && (contentType.includes("text/html") || pathname.startsWith("/assets/"))) {
+    return "no-store";
+  }
+  if (!/^(?:GET|HEAD)$/i.test(method) || status < 200 || (status >= 300 && status !== 304)) return undefined;
+  if (contentType.includes("text/html") || pathname.endsWith(".html")) return REVALIDATE_CACHE_CONTROL;
   if (
-    /^\/assets\/.+-[\w-]{8,}\.(?:js|css|avif|webp|woff2?|png|jpe?g|svg|webm|mp4|ico|gif)$/i.test(
-      pathname,
-    ) ||
-    /^\/fonts\/[^/]+-v\d+\/[^/]+\.woff2?$/i.test(pathname)
+    /^\/assets\/.+-[\w-]{8}\.(?:js|css|avif|webp|woff2?|png|jpe?g|svg|webm|mp4|ico|gif)$/i.test(pathname)
   ) {
     return IMMUTABLE_ASSET_CACHE_CONTROL;
   }

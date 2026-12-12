@@ -4,7 +4,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createMemoryHistory, createRootRoute, createRoute, createRouter, RouterProvider } from "@tanstack/react-router";
 import { CityLanding } from "@/components/city-landing";
-import { cities, faqs, site } from "@/data/site";
+import { cities, detailingFaqs, faqs, site } from "@/data/site";
 import { googleProfile } from "@/data/google-profile";
 import { localBusinessJsonLd } from "./seo.ts";
 import { cityJsonLd, serviceCityHeading, serviceCityTitle, whatsappForCity } from "./city-seo.ts";
@@ -23,7 +23,20 @@ describe("city landing SEO", () => {
         closes: "17:00",
       }]);
       assert.equal(business.name, googleProfile.name);
-      assert.equal(business.telephone, "+4915233540284");
+      assert.equal(business.telephone, "+49 152 33540284");
+      assert.equal(business.url, "https://white-gloss.de/");
+      assert.equal(business.founder.name, "Lars Hägele");
+      assert.equal(business.founder.jobTitle, "Inhaber");
+      assert.equal(business.priceRange, "€€");
+      assert.match(business.description, /ab 149 € inkl\. MwSt\./);
+      assert.equal(business.paymentAccepted, "EC-Karte, Debitkarte, Kreditkarte (Visa, Mastercard, American Express), NFC-Zahlung");
+      assert.deepEqual(business.sameAs, [googleProfile.url, site.instagram]);
+      assert.equal(business.areaServed.length, 20);
+      assert.deepEqual(business.areaServed.map(({ name }) => name).sort(), [
+        "Horb am Neckar", "Empfingen", "Schopfloch", "Vöhringen", "Sulz am Neckar", "Dornhan",
+        "Dornstetten", "Nagold", "Freudenstadt", "Loßburg", "Oberndorf am Neckar", "Rottenburg am Neckar",
+        "Herrenberg", "Tübingen", "Balingen", "Rottweil", "Böblingen", "Sindelfingen", "Calw", "Reutlingen",
+      ].sort());
       assert.equal(business.email, "info@white-gloss.de");
       assert.equal(business.address?.streetAddress, "Arnistal 27");
       assert.equal(business.address?.postalCode, "72160");
@@ -34,7 +47,7 @@ describe("city landing SEO", () => {
   it("trennt in den FAQ Werkstattzeiten und individuell vereinbarte Ausnahmen", () => {
     const answers = faqs.filter(({ group }) => group === "Werkstatt & Termine").map(({ a }) => a);
     assert.ok(answers.some((a) => /Samstag und Sonntag.*geschlossen.*nur nach Terminvereinbarung/.test(a)));
-    assert.ok(answers.some((a) => /nach vorheriger Absprache.*außerhalb.*Wochenende.*Abholung und Rückgabe/.test(a)));
+    assert.ok(answers.some((a) => /Abholungen über unseren Hol- und Bringservice.*nach vorheriger Absprache.*außerhalb.*Wochenende/.test(a)));
   });
 
   it("offers personal advice over WhatsApp without asking for public photos", () => {
@@ -96,6 +109,18 @@ describe("city landing SEO", () => {
       const html = renderToStaticMarkup(createElement(RouterProvider, { router }));
       assert.match(html, /Abholung und Rückgabe.*nach vorheriger Absprache.*außerhalb der Werkstattzeiten und am Wochenende/i, slug);
       assert.equal((html.match(/<h1[ >]/g) ?? []).length, 1);
+      if (slug === "freudenstadt") {
+        assert.equal(detailingFaqs.length, 4);
+        const schemas = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+          .map(([, json]) => JSON.parse(json)).filter((schema) => schema["@type"] === "FAQPage");
+        assert.equal(schemas.length, 1);
+        for (const [i, { q, a }] of detailingFaqs.entries()) {
+          assert.equal(schemas[0].mainEntity[i].name, q);
+          assert.equal(schemas[0].mainEntity[i].acceptedAnswer.text, a);
+          assert.ok(html.includes(`>${q}</dt>`) && html.includes(`>${a}</dd>`));
+          assert.ok(faqs.some((faq) => faq.q === q && faq.a === a));
+        }
+      }
       if (slug !== "lossburg" && slug !== "freudenstadt") continue;
       assert.match(html, /Lars Hägele/);
       assert.match(html, /Loßburg/);

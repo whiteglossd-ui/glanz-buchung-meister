@@ -1,3 +1,4 @@
+import { businessProfile } from "@/lib/page-schema";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState, type KeyboardEvent } from "react";
 import type { LucideIcon } from "lucide-react";
@@ -241,12 +242,7 @@ export function PartnerLanding({ config }: { config: PartnerLandingConfig }) {
     description: config.description,
     url,
     areaServed: cities.map((city) => ({ "@type": "City", name: city.name })),
-    broker: {
-      "@type": "AutomotiveBusiness",
-      name: site.legalName,
-      telephone: site.phoneHref.replace("tel:", ""),
-      url: site.origin,
-    },
+    broker: businessProfile(),
     hasOfferCatalog: {
       "@type": "OfferCatalog",
       name: config.serviceName,

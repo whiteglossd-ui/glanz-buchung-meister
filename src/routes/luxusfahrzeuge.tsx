@@ -1,3 +1,4 @@
+import { businessProfile } from "@/lib/page-schema";
 import { EditorialLayout } from "@/components/editorial-layout";
 import { serializeJsonLd } from "@/lib/json-ld";
 import { createFileRoute } from "@tanstack/react-router";
@@ -66,13 +67,7 @@ function LuxuryPage() {
     url: absUrl("/luxusfahrzeuge"),
     areaServed: "Baden-Württemberg",
     image: absUrl("/media/hero-1080.webp"),
-    provider: {
-      "@type": "AutomotiveBusiness",
-      name: site.legalName,
-      telephone: site.phoneHref.replace("tel:", ""),
-      url: site.origin,
-      sameAs: [site.instagram],
-    },
+    provider: businessProfile(),
   };
 
   return (

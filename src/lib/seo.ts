@@ -4,14 +4,9 @@ import {
   heroPreloadWide,
   logoJsonLdHref,
 } from "@/data/media-src";
-import {
-  cities,
-  openingHours,
-  site,
-} from "@/data/site";
-import { googleProfile } from "@/data/google-profile";
+import { cities, site } from "@/data/site";
 import { lossburgFaqs, lossburgHome, lossburgLocation, lossburgServiceCities } from "@/data/home-location";
-import { packagesOfferCatalog } from "@/lib/page-schema";
+import { businessId, businessProfile, packagesOfferCatalog, websiteId } from "@/lib/page-schema";
 import { seoRobots } from "@/lib/seo-policy";
 
 export function absUrl(path: string) {
@@ -149,8 +144,7 @@ export function localBusinessJsonLd(location: "horb" | "lossburg" = "horb") {
   const regional = location === "lossburg";
   const page = regional ? lossburgHome : horbHomeMetadata;
   const pageUrl = absUrl(page.path);
-  const businessId = `${site.origin}/#betrieb`;
-  const websiteId = `${site.origin}/#website`;
+  const business = businessProfile();
   return {
     "@context": "https://schema.org",
     "@graph": [
@@ -163,9 +157,7 @@ export function localBusinessJsonLd(location: "horb" | "lossburg" = "horb") {
         publisher: { "@id": businessId },
       },
       {
-        "@type": "AutomotiveBusiness",
-        "@id": businessId,
-        name: site.legalName,
+        ...business,
         alternateName: site.shortName,
         image: absUrl("/media/hero-1080.webp"),
         logo: {
@@ -174,55 +166,22 @@ export function localBusinessJsonLd(location: "horb" | "lossburg" = "horb") {
           width: 760,
           height: 437,
         },
-        url: site.origin,
-        telephone: site.phoneHref.replace("tel:", ""),
-        email: site.email,
-        priceRange: "€€€",
-        currenciesAccepted: "EUR",
-        paymentAccepted: "Cash, Bank Transfer",
-        description:
-          "Fahrzeugaufbereitung in Horb am Neckar: Innenraumreinigung, Lackkorrektur, Keramikversiegelung und Hol- und Bringservice.",
-        address: {
-          "@type": "PostalAddress",
-          streetAddress: site.street,
-          postalCode: site.postalCode,
-          addressLocality: site.city,
-          addressRegion: site.region,
-          addressCountry: "DE",
-        },
         geo: {
           "@type": "GeoCoordinates",
           latitude: site.lat,
           longitude: site.lng,
         },
-        hasMap: googleProfile.url,
-        // Der Betrieb wird vom Inhaber persönlich geführt; die Angabe deckt
-        // sich zeichengenau mit dem Impressum.
-        founder: { "@type": "Person", name: site.owner },
         knowsLanguage: "de-DE",
         // Ein ausgewiesener Kontaktweg macht aus Nummer und Adresse eine
         // Angabe, die Google einer Zuständigkeit zuordnen kann.
         contactPoint: {
           "@type": "ContactPoint",
           contactType: "customer service",
-          telephone: site.phoneHref.replace("tel:", ""),
+          telephone: business.telephone,
           email: site.email,
           areaServed: "DE",
           availableLanguage: "German",
         },
-        areaServed: cities.map((c) => ({
-          "@type": "City",
-          name: c.name,
-        })),
-        sameAs: [site.instagram, googleProfile.url],
-        openingHoursSpecification: [
-          {
-            "@type": "OpeningHoursSpecification",
-            dayOfWeek: [...openingHours.dayOfWeek],
-            opens: openingHours.opens,
-            closes: openingHours.closes,
-          },
-        ],
         hasOfferCatalog: packagesOfferCatalog(),
       },
       ...(regional

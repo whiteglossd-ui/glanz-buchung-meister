@@ -43,7 +43,7 @@ const pricingFaqs = [
   {
     question: "Wann bezahle ich meine Aufbereitung?",
     answer:
-      "Deine Anfrage ist komplett unverbindlich und ohne Anzahlung. Du zahlst erst nach erbrachter Leistung bei der Fahrzeugübergabe – bar oder per Überweisung.",
+      `Deine Anfrage ist komplett unverbindlich und ohne Anzahlung. Du zahlst erst nach erbrachter Leistung bei der Fahrzeugübergabe. Neben Barzahlung und Überweisung sind folgende Zahlungsarten möglich: ${site.paymentAccepted}.`,
   },
   {
     question: "Gilt der Fahrzeuggrößenfaktor auch für den Hol- und Bringservice?",
@@ -297,6 +297,7 @@ function PreisePage() {
             Preis berechnen
           </h2>
           <WhatsAppPhotoCta className="mb-10" headingLevel={3}>Du schwankst zwischen Classic und Signature? Zeig uns den Innenraum oder die Stellen im Lack, die dir wichtig sind. Wir erklären dir, welche Arbeiten in deinem Fall sinnvoll sind. Den endgültigen Preis bekommst du nach der Prüfung.</WhatsAppPhotoCta>
+          <p className="mb-6 max-w-2xl text-sm leading-relaxed text-muted">{workshopCopy.booking}</p>
           <LazyConfigurator
             eager={Boolean(paket || ort)}
             initialPackage={paket}

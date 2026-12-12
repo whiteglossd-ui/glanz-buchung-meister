@@ -1,3 +1,4 @@
+import { WorkshopFacts } from "@/components/workshop-facts";
 import { Link, useRouter } from "@tanstack/react-router";
 import { Fragment, useCallback, useEffect, useRef, useState, useSyncExternalStore, type MouseEvent, type ReactNode } from "react";
 import {
@@ -929,6 +930,7 @@ export function DarkHome({
           </div>
         </section>
 
+        {!regional && <div className="wrap"><WorkshopFacts /></div>}
         {regional && booking}
       </main>
     </div>

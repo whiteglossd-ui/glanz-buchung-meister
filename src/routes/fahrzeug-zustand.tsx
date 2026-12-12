@@ -1,3 +1,4 @@
+import { workshopCopy } from "@/data/workshop-hours";
 import { BOOKING_JUMP } from "@/lib/booking-anchor-focus";
 import { serializeJsonLd } from "@/lib/json-ld";
 import { conditionCheckPageJsonLd } from "@/lib/page-schema";
@@ -73,6 +74,7 @@ function ZustandPage() {
             </p>
           </aside>
           <div id="buchung" className="min-w-0 scroll-mt-28">
+            <p className="mb-6 max-w-2xl text-sm leading-relaxed text-muted">{workshopCopy.booking}</p>
             <PhotoInquiry
               title={context ? `${context} anfragen` : "Ersteinschätzung anfragen"}
               hint="Beschreib kurz den Zustand deines Fahrzeugs. Fotos ergänzt du später im Kundenbereich."

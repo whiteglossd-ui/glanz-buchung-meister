@@ -3,7 +3,13 @@ import { createIsomorphicFn } from "@tanstack/react-start";
 import { createScriptNonce } from "../server/security-headers";
 import { NotFoundComponent } from "@/components/not-found";
 import { AppErrorComponent } from "@/lib/error-component";
+import { handlePreloadError } from "@/lib/preload-recovery";
 import { routeTree } from "./routeTree.gen";
+
+// Install before the router starts loading its first lazy route, not in an effect.
+if (typeof window !== "undefined") {
+  window.addEventListener("vite:preloadError", handlePreloadError);
+}
 
 const prepareRequestNonce = createIsomorphicFn()
   .server(() => {

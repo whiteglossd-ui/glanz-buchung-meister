@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { failedStylesheet } from "./preload-recovery.ts";
 import * as bootstrap from "./deferred-bootstrap.ts";
 import type { RouterManagedTag } from "@tanstack/router-core";
 import {
@@ -10,6 +11,19 @@ import {
   isHomepageRoute,
   selectHomepageCssPreload,
 } from "./deferred-bootstrap.ts";
+
+test("only Vite stylesheet errors from this build origin can bypass the lazy import gate", () => {
+  const base = new URL("https://white-gloss.de/freudenstadt-lossburg");
+  const asset = "/assets/home-page-4Yf0ss5Y.css";
+  const failure = (url: string) => new Error(`Unable to preload CSS for ${url}`);
+  const absolute = new URL(asset, base).href;
+  assert.equal(failedStylesheet(failure(absolute), base)?.href, absolute);
+  assert.equal(failedStylesheet(failure(asset), base)?.href, absolute);
+  for (const payload of [undefined, "error", new Error("Failed to fetch dynamically imported module"),
+    failure("https://example.org" + asset), failure("/site.css"), failure("/assets/app.js"), failure("https://[")]) {
+    assert.equal(failedStylesheet(payload, base), undefined);
+  }
+});
 
 test("both shared homepage routes receive early hints without extending them to unrelated pages", () => {
   assert.equal(isHomepageRoute("/"), true);

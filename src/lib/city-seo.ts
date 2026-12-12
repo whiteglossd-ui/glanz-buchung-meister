@@ -1,3 +1,4 @@
+import { businessProfile } from "@/lib/page-schema";
 import type { City } from "@/data/site";
 import { site } from "@/data/site";
 import { absUrl } from "@/lib/seo";
@@ -26,7 +27,6 @@ export function serviceCityHeading(serviceName: string, city: City) {
 
 export function cityJsonLd(city: City) {
   const url = absUrl(cityPath(city));
-  const businessId = `${site.origin}/#betrieb`;
   return {
     "@context": "https://schema.org",
     "@graph": [
@@ -37,22 +37,7 @@ export function cityJsonLd(city: City) {
         serviceType: "Fahrzeugaufbereitung mit Hol- und Bringservice",
         image: absUrl("/media/hero-1080.webp"),
         url,
-        provider: {
-          "@type": ["AutoRepair", "AutomotiveBusiness"],
-          "@id": businessId,
-          name: site.legalName,
-          url: site.origin,
-          telephone: site.phoneHref.replace(/^tel:/, ""),
-          email: site.email,
-          address: {
-            "@type": "PostalAddress",
-            streetAddress: site.street,
-            postalCode: site.postalCode,
-            addressLocality: site.city,
-            addressRegion: site.region,
-            addressCountry: "DE",
-          },
-        },
+        provider: businessProfile(),
         areaServed: {
           "@type": "City",
           name: city.name,

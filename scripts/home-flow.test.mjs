@@ -192,6 +192,7 @@ function evaluate(relativePath, dependencies, globals = {}) {
 
 const pageSchema = evaluate("lib/page-schema.ts", {
   "../data/site.ts": siteData,
+  "../data/google-profile.ts": googleData,
   "../data/workshop-hours.ts": workshopHours,
 });
 
@@ -234,6 +235,7 @@ function loadDarkHome({ hash = "", hydrated = false } = {}) {
       React.createElement("a", { ...props, href: routeHref(to, params, hash) }, children),
   };
   return evaluate("components/dark/dark-home.tsx", {
+    "@/components/workshop-facts": evaluate("components/workshop-facts.tsx", {}),
     react: {
       ...React,
       useSyncExternalStore: (_subscribe, getSnapshot, getServerSnapshot) =>
@@ -333,6 +335,7 @@ test("both home variants render one conversion flow and an accessible location c
     const html = render(HomePage, { location });
     const booking = html.slice(html.indexOf('id="buchung"'), html.indexOf("</section>", html.indexOf('id="buchung"')));
     assert.ok(text(booking).includes(workshopHours.workshopCopy.booking));
+    assert.equal(text(html).includes("Warum White-Gloss Detailing in Horb am Neckar?"), location === "horb");
     assert.ok(text(html).includes(workshopHours.workshopCopy.compact));
     assert.ok(text(html).includes(workshopHours.workshopCopy.pickup));
     assert.doesNotMatch(html, /class="loc__status">Geöffnet</);
