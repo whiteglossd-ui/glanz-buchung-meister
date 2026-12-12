@@ -413,7 +413,6 @@ function DarkBooking({
               ? "Wenn du dein Fahrzeug vorher aufbereiten lassen willst, sag uns, wo es steht. Wir besprechen die Abholung und den Weg in unsere Werkstatt in Horb."
               : "Du bist noch unsicher oder möchtest mehrere Leistungen kombinieren? Wir schauen uns dein Anliegen an und besprechen, was zu deinem Fahrzeug passt."}
           </p>
-          <p className="small book__note">{workshopCopy.booking}</p>
           <p className="small book__note">
             Deine Anfrage bleibt unverbindlich. Den endgültigen Termin bestätigen wir dir persönlich.
           </p>
@@ -475,6 +474,7 @@ function DarkBooking({
             Wir holen dein Auto nach Absprache zu Hause oder am Arbeitsplatz ab und bringen es
             aufbereitet zurück. Den Abholpreis klären wir vor deiner Zusage.
           </p>
+          <p className="muted small cfg__intro">{workshopCopy.booking}</p>
           <div id="paket-formular" hidden={rundum}>
             <p className="muted small cfg__intro">
               Wähle dein Paket und deine Fahrzeugklasse. Dann siehst du den voraussichtlichen Preis.

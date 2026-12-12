@@ -517,7 +517,7 @@ const APPROVED_SEO_WORKSHOP_BLOBS = Object.freeze({
   "public/llms.txt": "80025da152c80bed0ee71cf151a0bf8637e761bf",
   "src/components/city-regional-service.tsx": "56c90cb44972b54619694ca68222bddad49d90b3",
   "src/components/dark/dark-chrome.tsx": "506959198fbe887035b84cd30c6dc060fa527199",
-  "src/components/dark/dark-home.tsx": "00d09228166c78ffbc0331b7c2068d73f2754828",
+  "src/components/dark/dark-home.tsx": "e09e40a4bb4390f8ac96839ad7440b831bd6a6c0",
   "src/components/partner-landing.tsx": "1ac6d0c24bc85097976bea2e085d2d0db8e7ef85",
   "src/components/site-chrome.tsx": "9bc7caed4b3dcc140304d38ea387b4ee6670ac2c",
   "src/components/workshop-facts.tsx": "ca705052f97a892967d0aa46d63f0b7ca1db6541",
