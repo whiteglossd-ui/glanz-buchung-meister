@@ -678,16 +678,17 @@ try {
         await page.locator("#eroeffnung").screenshot({ path: `.qa-output/review-regional-pickup-${width}.png` });
       } else {
         await page.locator("#ergebnisse").scrollIntoViewIfNeeded();
-        // Customer videos play inline; the started player receives keyboard focus.
-        const video = page.locator("#ergebnisse").getByRole("button", {
-          name: "White-Gloss Ceramic 0:11 Min.: Hydrophober Lackschutz abspielen", exact: true,
-        });
-        await video.focus();
-        await video.press("Enter");
-        const player = page.locator('#ergebnisse video[src="/media/customer-beading.mp4"]');
-        await player.waitFor({ state: "visible" });
-        assert.equal(await player.evaluate((element) => element === document.activeElement && element.controls), true,
-          "Move keyboard focus to the started video with its controls.");
+        // A single, stable button keeps focus for keyboard play and pause.
+        const toggle = page.locator("#ergebnisse .showcase__toggle");
+        const player = page.locator("#ergebnisse video");
+        await toggle.focus();
+        await toggle.press("Enter");
+        await page.waitForFunction(() => !document.querySelector("#ergebnisse video")?.paused);
+        assert.equal(await toggle.getAttribute("aria-label"), "Kundenfilm pausieren");
+        assert.ok(await toggle.evaluate((element) => element === document.activeElement));
+        await toggle.press("Space");
+        assert.ok(await player.evaluate((v) => v.paused));
+        assert.ok(await toggle.evaluate((element) => element === document.activeElement));
         await page.locator("#ergebnisse").screenshot({ path: `.qa-output/review-results-${width}.png` });
       }
       for (let y = 0; y < await page.evaluate(() => document.documentElement.scrollHeight); y += 650) {
@@ -696,7 +697,7 @@ try {
       }
       await page.evaluate(() => window.scrollTo(0, 0));
       await page.screenshot({ path: `.qa-output/review-${routeLabel}-${width}.png`, fullPage: true });
-      results.push({ path, width, review: true, ...order, videoKeyboardFocusMoved: !regional });
+      results.push({ path, width, review: true, ...order, videoKeyboardFocusRetained: !regional });
     } finally {
       await context.close();
     }

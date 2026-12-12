@@ -8,7 +8,7 @@ export function isHomepageRoute(pathname: string) {
 }
 
 /** A shared media chunk can precede the hero stylesheet in the route manifest.
- * The hero is the Dark-Edition cockpit sequence (`.wgt .reel`, dark-hero.css).
+ * The hero is the responsive Dark Edition cover (`.wgt .reel`, dark-hero.css).
  * Prepare only the unique stylesheet containing the hero, never a guessed
  * filename or unrelated first chunk. All route styles still render inline. */
 export function selectHomepageCssPreload(

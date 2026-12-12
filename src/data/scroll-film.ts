@@ -10,7 +10,7 @@ export const scrollFilm = {
   mobilePosters: `${base}/poster-mobile-540-v2.webp 540w, ${base}/poster-mobile-720-v2.webp 720w`,
 };
 
-// The public hero uses the Studiofahrt video (classic-mobile-540 / classic-desktop-1280).
+// Die Startseite nutzt das Standbild der Studiofahrt ohne zweiten Videoplayer.
 // Keep the media-qualified head hints and the visible hero <picture> in exact agreement.
 export const darkMobilePoster = scrollFilm.mobilePoster;
 export const scrollFilmPreloads = [

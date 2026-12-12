@@ -218,31 +218,85 @@ function Packages({ homePath }: { homePath: "/" | "/freudenstadt-lossburg" }) {
   );
 }
 
-const videos = [
-  { src: "/media/customer-beading.mp4", poster: "/media/customer-beading-poster.jpg", alt: "Wasser perlt auf versiegeltem Lack ab", tag: "White-Gloss Ceramic", len: "0:11 Min.", title: "Hydrophober Lackschutz", text: "Der Abperleffekt auf der Motorhaube macht den aufbereiteten und geschützten Lack sichtbar." },
-  { src: "/media/customer-interior.mp4", poster: "/media/customer-interior-poster.jpg", alt: "Innenraum nach der Aufbereitung", tag: "Innenraum", len: "0:16 Min.", title: "Innenraum im Detail", text: "Mittelkonsole, Leder und Einstiegsbereich nach der Innenraumaufbereitung." },
-  { src: "/media/customer-exterior.mp4", poster: "/media/customer-exterior-poster.jpg", alt: "Seitenlinie eines aufbereiteten Kundenfahrzeugs", tag: "Lackkorrektur", len: "0:09 Min.", title: "Lackfinish & Seitenlinie", text: "Felgen, Karosserielinien und Lackglanz am freigegebenen Kundenfahrzeug." },
-];
+const timeLabel = (seconds: number) =>
+  `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
 
-function VideoCard({ v }: { v: (typeof videos)[number] }) {
+function Showcase() {
+  const player = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
-  // Nach dem Start bekommt der Player den Tastaturfokus (der Knopf verschwindet).
-  const player = useCallback((element: HTMLVideoElement | null) => element?.focus({ preventScroll: true }), []);
+  const [time, setTime] = useState(0);
+  const [duration, setDuration] = useState(35);
+  const [failed, setFailed] = useState(false);
+
+  function toggle() {
+    const video = player.current;
+    if (!video) return;
+    if (!video.paused) {
+      video.pause();
+      return;
+    }
+    if (video.error) video.load();
+    if (video.ended) video.currentTime = 0;
+    setFailed(false);
+    // Im selben Klick aufrufen, damit auch Safari die Nutzergeste erkennt.
+    void video.play().catch((error: unknown) => {
+      if (error instanceof DOMException && error.name === "AbortError") return;
+      setFailed(true);
+    });
+  }
+
   return (
-    <figure className="work" data-reveal>
-      {playing ? (
-        <video ref={player} className="vid__el" src={v.src} poster={v.poster} controls autoPlay playsInline />
-      ) : (
-        <button className="vid" type="button" aria-label={`${v.tag} ${v.len}: ${v.title} abspielen`} onClick={() => setPlaying(true)}>
-          <img src={v.poster} alt={v.alt} width="720" height="540" loading="lazy" decoding="async" />
-          <span className="vid__meta"><span>{v.tag}</span><span>{v.len}</span></span>
-          <span className="vid__play" aria-hidden="true" />
-        </button>
-      )}
-      <figcaption className="work__body">
-        <p className="h3">{v.title}</p>
-        <p className="muted">{v.text}</p>
+    <figure className="showcase" data-reveal>
+      <button
+        type="button"
+        className="showcase__toggle"
+        aria-label={playing ? "Kundenfilm pausieren" : "Kundenfilm abspielen"}
+        aria-describedby="film-beschreibung"
+        onClick={toggle}
+      >
+        <video
+          ref={player}
+          src="/videos/white-gloss-showcase.mp4"
+          poster="/videos/white-gloss-showcase.webp"
+          width={720}
+          height={1280}
+          playsInline
+          webkit-playsinline=""
+          preload="metadata"
+          muted
+          disablePictureInPicture
+          disableRemotePlayback
+          onLoadedMetadata={(event) => {
+            if (Number.isFinite(event.currentTarget.duration)) setDuration(event.currentTarget.duration);
+          }}
+          onTimeUpdate={(event) => setTime(event.currentTarget.currentTime)}
+          onPlay={() => setPlaying(true)}
+          onPause={() => setPlaying(false)}
+          onEnded={() => setPlaying(false)}
+          onError={() => { setPlaying(false); setFailed(true); }}
+        />
+        <span className={playing ? "showcase__pause" : "showcase__play"} aria-hidden="true" />
+        <span className="showcase__time" aria-hidden="true">{timeLabel(time)} / {timeLabel(duration)}</span>
+      </button>
+      <input
+        type="range"
+        aria-label="Wiedergabeposition"
+        aria-valuetext={`${timeLabel(time)} von ${timeLabel(duration)} Minuten`}
+        min={0}
+        max={duration}
+        step={0.1}
+        value={time}
+        onChange={(event) => {
+          const next = event.currentTarget.valueAsNumber;
+          if (player.current) player.current.currentTime = next;
+          setTime(next);
+        }}
+      />
+      <figcaption id="film-beschreibung" className="sr-only">
+        Wasser perlt vom versiegelten Lack ab. Danach siehst du den gereinigten Innenraum,
+        die Felgen und den Glanz der Seitenlinie. Der Film ist ohne Ton.
       </figcaption>
+      {failed && <p className="showcase__error" role="status">Der Film konnte nicht geladen werden. Tippe auf das Video, um es erneut zu versuchen.</p>}
     </figure>
   );
 }
@@ -507,83 +561,56 @@ export function DarkHome({
     <div className="wgt wgt-root" ref={ref}>
       <main id="main-content" tabIndex={-1} data-home="dark">
         {jsonLd}
-        {/* Hero: Studiofahrt-Video mit Scroll-Steuerung, drei Kapitel */}
-        <section className="reel" id="top" data-ch="0" aria-label={site.name}>
-          <div className="reel__stick">
-            <video
-              className="reel__video"
-              muted
-              playsInline
-              preload="none"
-              disablePictureInPicture
-              disableRemotePlayback
-              aria-hidden="true"
+        {/* Die erste Ansicht fließt mit der Seite. Das Bild reserviert keinen Scrollweg. */}
+        <section className="reel" id="top" aria-label={site.name}>
+          <picture aria-hidden="true">
+            <source media={scrollFilm.mobileQuery} type="image/webp" srcSet={scrollFilm.mobilePoster} />
+            <img
+              className="reel__poster"
+              src={scrollFilm.desktopPoster}
+              alt="Schwarzes Fahrzeug unter gedämpftem Studiolicht"
+              width={1280}
+              height={720}
+              fetchPriority="high"
+              decoding="sync"
             />
-            <picture aria-hidden="true">
-              <source media={scrollFilm.mobileQuery} type="image/webp" srcSet={scrollFilm.mobilePoster} />
-              <img
-                className="reel__poster"
-                src={scrollFilm.desktopPoster}
-                alt="Schwarzes Fahrzeug unter gedämpftem Studiolicht"
-                width={1280}
-                height={720}
-                fetchPriority="high"
-                decoding="sync"
-              />
-            </picture>
-            <div className="reel__shade" aria-hidden="true" />
+          </picture>
+          <div className="reel__shade" aria-hidden="true" />
 
-            <div className="reel__ch reel__ch--0 is-on" data-ch="0">
-              {regional && (
-                <p className="hero__badge" data-hero data-opening-badge>
-                  <span aria-hidden="true" />Neueröffnung {lossburgLocation.opening}
-                </p>
+          <div className="reel__ch reel__ch--0">
+            {regional && (
+              <p className="hero__badge" data-hero data-opening-badge>
+                <span aria-hidden="true" />Neueröffnung {lossburgLocation.opening}
+              </p>
+            )}
+            <p className="kicker" data-hero>Hol- und Bringservice · {regional ? "Loßburg (Kreis Freudenstadt)" : site.city}</p>
+            <h1 className="hero__title chrome" data-hero><Lines text={heroTitle} /></h1>
+            <p className="hero__lead" data-hero>{lead}</p>
+            <div className="hero__actions" data-hero data-hero-actions>
+              <Link className="btn btn--solid" data-hero-cta="booking" to={homePath} hash="buchung" hashScrollIntoView={BOOKING_JUMP} onClick={focusBookingHeading}>
+                {regional ? "Termin vorab anfragen" : "Jetzt Termin anfragen"} <span className="arr" aria-hidden="true">→</span>
+              </Link>
+              {regional ? (
+                <Link className="btn btn--line" data-hero-cta="pickup" to="/abholservice/$city" params={{ city: "lossburg" }}>
+                  Abholung vor Eröffnung anfragen
+                </Link>
+              ) : (
+                <a className="btn btn--line" data-hero-cta="pickup" href="#ablauf">Hol- &amp; Bringservice entdecken</a>
               )}
-              <p className="kicker" data-hero>Hol- und Bringservice · {regional ? "Loßburg (Kreis Freudenstadt)" : site.city}</p>
-              <h1 className="hero__title chrome" data-hero><Lines text={heroTitle} /></h1>
-              <p className="hero__lead" data-hero>{lead}</p>
-              <div className="hero__actions" data-hero data-hero-actions>
-                <Link className="btn btn--solid" data-hero-cta="booking" to={homePath} hash="buchung" hashScrollIntoView={BOOKING_JUMP} onClick={focusBookingHeading}>
-                  {regional ? "Termin vorab anfragen" : "Jetzt Termin anfragen"} <span className="arr" aria-hidden="true">→</span>
-                </Link>
-                {regional ? (
-                  <Link className="btn btn--line" data-hero-cta="pickup" to="/abholservice/$city" params={{ city: "lossburg" }}>
-                    Abholung vor Eröffnung anfragen
-                  </Link>
-                ) : (
-                  <a className="btn btn--line" data-hero-cta="pickup" href="#ablauf">Hol- &amp; Bringservice entdecken</a>
-                )}
-              </div>
-              <div className="hero__trust" data-hero data-hero-trust>
-                <p><strong>Dein Fahrzeug in guten Händen</strong></p>
-                <span>Persönliche Fahrzeugannahme · Ein fester Ansprechpartner · Transparente Festpreise</span>
-              </div>
-              <nav className="hero__loc" data-hero aria-label="Standort wählen">
-                <span className="hero__loc-l">Dein Standort</span>
-                <Link to="/" aria-current={!regional ? "page" : undefined}>
-                  {site.city} <small>Werkstatt</small>
-                </Link>
-                <Link to="/freudenstadt-lossburg" aria-current={regional ? "page" : undefined}>
-                  Loßburg (Kreis Freudenstadt) <small>Neueröffnung {lossburgLocation.opening}</small>
-                </Link>
-              </nav>
             </div>
-
-            <div className="reel__ch reel__ch--1" data-ch="1" aria-hidden="true">
-              <p className="kicker">Premium-Pflege</p>
-              <p className="reel__big chrome"><Lines text={"Dein Auto.\nWieder besonders."} /></p>
+            <div className="hero__trust" data-hero data-hero-trust>
+              <p><strong>Dein Fahrzeug in guten Händen</strong></p>
+              <span>Persönliche Fahrzeugannahme · Ein fester Ansprechpartner · Transparente Festpreise</span>
             </div>
-            <div className="reel__ch reel__ch--2" data-ch="2" aria-hidden="true">
-              <p className="kicker">Das Finish</p>
-              <p className="reel__big chrome"><Lines text={"Klarer Lack.\nFrischer Innenraum."} /></p>
-              <p className="reel__sub">Ein Finish, das den Unterschied macht.</p>
-            </div>
-
-            <div className="reel__bar" aria-hidden="true">
-              <span className="reel__bar-l">Mehr entdecken ↓</span>
-              <span className="reel__track"><i className="reel__fill" /></span>
-              <span className="reel__count"><b className="reel__n">01</b> / 03</span>
-            </div>
+            <nav className="hero__loc" data-hero aria-label="Standort wählen">
+              <span className="hero__loc-l">Dein Standort</span>
+              <Link to="/" aria-current={!regional ? "page" : undefined}>
+                {site.city} <small>Werkstatt</small>
+              </Link>
+              <Link to="/freudenstadt-lossburg" aria-current={regional ? "page" : undefined}>
+                Loßburg (Kreis Freudenstadt) <small>Neueröffnung {lossburgLocation.opening}</small>
+              </Link>
+            </nav>
           </div>
         </section>
 
@@ -625,7 +652,7 @@ export function DarkHome({
               </div>
               <Link className="tlink" to="/galerie" data-reveal>Alle Ergebnisse <span aria-hidden="true">→</span></Link>
             </div>
-            <div className="works works--4">
+            <div className="works">
               <article className="work" data-reveal>
                 <div className="compare" style={{ ["--pos" as string]: "50%" }}>
                   <img src="/media/compare-after-1200.avif" alt="Lack nach der Politur" className="compare__after" loading="lazy" width={1200} height={904} />
@@ -642,16 +669,16 @@ export function DarkHome({
                   <p className="muted">Zieh den Griff nach links oder rechts: So verändert die Politur den Lack unter demselben Prüflicht.</p>
                 </div>
               </article>
-              {videos.map((v) => <VideoCard key={v.src} v={v} />)}
+              <Showcase />
             </div>
-            <p className="muted small works__note">Die Aufnahmen stammen aus freigegebenen Kundenaufträgen. Du startest die Videos per Klick.</p>
+            <p className="muted small works__note">Abperleffekt, Innenraum und Lackfinish aus freigegebenen Kundenaufträgen.</p>
           </div>
         </section>
 
         {/* Horizontale Atelier-Galerie */}
         <section className="hg" aria-label="Ausgewählte Kundenfahrzeuge">
           <div className="hg__stick">
-            <div className="hg__track">
+            <div className="hg__track" tabIndex={0} role="group" aria-label="Fahrzeugfotos durchblättern">
               {gallery.map(({ src, srcSet, sizes, shape, width, height, alt }, i) => (
                 <figure key={src} className={`hg__f hg__f--${shape}`}>
                   <img src={src} srcSet={srcSet} sizes={sizes} width={width} height={height} alt={alt} loading="lazy" decoding="async" />
@@ -659,7 +686,6 @@ export function DarkHome({
                 </figure>
               ))}
             </div>
-            <div className="hg__bar" aria-hidden="true"><span className="hg__fill" /></div>
           </div>
         </section>
 

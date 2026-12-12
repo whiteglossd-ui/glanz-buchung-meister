@@ -352,26 +352,6 @@ html:has(.wgt .book__modes:focus-within) { overflow-anchor: none; }
     height: 1px;
     background: currentColor;
   }
-  .wgt.wgt-root .reel__bar {
-    left: 20px;
-    right: 20px;
-    bottom: calc(66px + env(safe-area-inset-bottom));
-  }
-  .wgt.wgt-root .reel__ch--1,
-  .wgt.wgt-root .reel__ch--2 {
-    padding: calc(var(--hdr) + 20px) 20px calc(104px + env(safe-area-inset-bottom));
-  }
-  .wgt.wgt-root .reel__big {
-    font-size: clamp(36px, 10.5vw, 52px);
-    line-height: 1.02;
-    text-wrap: balance;
-  }
-  .wgt.wgt-root .reel__sub {
-    margin-top: 16px;
-    font-size: 16px;
-    max-width: 28ch;
-    text-wrap: pretty;
-  }
 }
 @media (max-width: 639px) and (min-height: 561px) {
   .wgt.wgt-root .reel__ch--0 {

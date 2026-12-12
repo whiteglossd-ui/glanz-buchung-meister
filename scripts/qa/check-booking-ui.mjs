@@ -218,7 +218,7 @@ async function bookingLayout(page, { desktop, embedded }) {
 }
 
 // Dark Edition (Inhaberauftrag 25.11.2026): packages as rows with vehicle-class
-// tabs, results as a grid of one comparison and three inline customer videos.
+// tabs, results as a comparison and a single inline film.
 async function checkMediaCollections(page, width) {
   const packages = page.locator("#preise");
   assert.equal(await page.locator("#pakete").count(), 1, "The package anchor remains available");
@@ -238,9 +238,12 @@ async function checkMediaCollections(page, width) {
   assert.equal(flat(await firstPrice.textContent()), "149");
 
   const resultSection = page.locator("#ergebnisse");
-  assert.equal(await resultSection.locator(".work").count(), 4, "One comparison and three video cards");
-  const triggers = resultSection.getByRole("button", { name: / abspielen$/ });
-  assert.equal(await triggers.count(), 3, "The comparison card is not counted as a video");
+  assert.equal(await resultSection.locator(".compare").count(), 1);
+  assert.equal(await page.locator("video").count(), 1, "Only the combined customer film is present");
+  const player = resultSection.locator('video[src="/videos/white-gloss-showcase.mp4"]');
+  assert.equal(await player.getAttribute("poster"), "/videos/white-gloss-showcase.webp");
+  assert.equal(await player.getAttribute("preload"), "metadata");
+  assert.ok(await player.evaluate((v) => v.playsInline && v.hasAttribute("webkit-playsinline") && v.paused));
   const comparison = resultSection.getByRole("slider", { name: "Vorher-Nachher-Vergleich verschieben", exact: true });
   await comparison.scrollIntoViewIfNeeded();
   for (const image of await resultSection.locator(".compare img").all()) {
@@ -258,32 +261,34 @@ async function checkMediaCollections(page, width) {
   assert.equal(Number(await comparison.inputValue()), Math.min(100, before + 1), "The comparison reacts to the keyboard");
   assert.ok(Math.abs(await page.evaluate(() => scrollY) - scrollBefore) <= 1, "Comparison keyboard input must not scroll the page");
 
-  const videoResponse = await observeReadDuringAction(page, (response) => {
-    const url = new URL(response.url());
-    return response.request().method() === "GET" && response.request().resourceType() === "media" &&
-      url.origin === new URL(qaBase).origin && /^\/media\/customer-beading\.(webm|mp4)$/.test(url.pathname);
-  }, async () => {
-    await resultSection.getByRole("button", {
-      name: "White-Gloss Ceramic 0:11 Min.: Hydrophober Lackschutz abspielen", exact: true,
-    }).click();
-    await resultSection.locator('video[src="/media/customer-beading.mp4"]').waitFor({ state: "visible" });
-  });
-  if (videoResponse.status() === 206) {
-    const range = /^bytes (\d+)-(\d+)\/(\d+)$/.exec(await videoResponse.headerValue("content-range") ?? "");
-    assert.ok(range && Number(range[1]) <= Number(range[2]) && Number(range[2]) < Number(range[3]),
-      "Partial video responses must declare a valid byte range");
+  // preload=metadata can finish before the first click. Verify the actual decoder
+  // and a fresh byte-range read without racing a previous preload.
+  const source = await player.evaluate((v) => v.src);
+  const bytes = await page.request.get(source, { headers: { Range: "bytes=0-31" } });
+  assert.ok([200, 206].includes(bytes.status()));
+  if (bytes.status() === 206) {
+    assert.match(bytes.headers()["content-range"], /^bytes 0-31\/\d+$/);
+    assert.equal((await bytes.body()).length, 32);
   }
-  const player = resultSection.locator('video[src="/media/customer-beading.mp4"]');
-  assert.equal(await player.evaluate((video) => video.controls && video === document.activeElement), true,
-    "The started video has controls and keyboard focus");
+  assert.equal((await bytes.body()).subarray(4, 8).toString(), "ftyp");
+  await bytes.dispose();
+  const tabs = page.context().pages().length;
+  const beforeUrl = page.url();
+  await player.click();
   await page.waitForFunction(() => {
-    const video = document.querySelector('#ergebnisse video[src="/media/customer-beading.mp4"]');
+    const video = document.querySelector("#ergebnisse video");
     if (video?.error) throw new Error(`Customer video decoding failed: ${video.error.message}`);
     return video && video.readyState >= 3 && video.videoWidth > 0 && !video.paused && video.currentTime > 0;
   }, null, { timeout: 15000 });
-  await completeSuccessfulRead(videoResponse, { expectedStatuses: [200, 206] });
-  await player.evaluate((video) => video.pause());
-  results.push(`Packages, comparison and videos @${width}: images, exact class prices, keyboard comparison and inline video`);
+  assert.equal(await player.evaluate((v) => v.videoWidth === 720 && v.videoHeight === 1280 && v.duration === 35), true);
+  assert.equal(page.url(), beforeUrl);
+  assert.equal(page.context().pages().length, tabs);
+  assert.equal(await page.locator("dialog[open], [role=dialog]:visible").count(), 0);
+  assert.equal(await page.evaluate(() => Boolean(document.fullscreenElement)), false);
+  await resultSection.getByRole("button", { name: "Kundenfilm pausieren" }).click();
+  assert.ok(await player.evaluate((v) => v.paused));
+  assert.equal(await resultSection.getByRole("button", { name: "Kundenfilm abspielen" }).count(), 1);
+  results.push(`Packages, comparison and film @${width}: images, exact class prices, keyboard comparison and inline video`);
 }
 
 try {
@@ -356,7 +361,7 @@ try {
     results.push("Five partner links open the shared form by keyboard with exactly the requested service");
   }
   // External Maps link on a fresh desktop load: check the real landing position
-  // after the horizontal gallery has measured itself, before any click or test scroll.
+  // after native gallery layout, before any click or test scroll.
   {
     const { context, page } = await openContext({ viewport: { width: 1440, height: 900 } });
     await page.goto(qaBase + "/?utm_source=google&utm_medium=organic&utm_campaign=gbp-horb&utm_content=booking#buchung", { waitUntil: "networkidle" });
@@ -367,7 +372,7 @@ try {
       const gallery = document.querySelector(".hg");
       const section = document.getElementById("buchung");
       const gap = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop);
-      return gallery?.style.getPropertyValue("--hgh") && Math.abs(section.getBoundingClientRect().top - gap) <= 3;
+      return gallery?.offsetHeight > 0 && gallery.offsetHeight <= innerHeight && Math.abs(section.getBoundingClientRect().top - gap) <= 3;
     }, undefined, { timeout: 5000 });
     assert.equal(await page.locator('#paket-formular input[name="paket"]:checked').count(), 0);
     await context.close();

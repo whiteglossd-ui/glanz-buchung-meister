@@ -60,11 +60,8 @@ function overlap(a, b) {
   return { width, height, area: width * height };
 }
 
-// Dark Edition (Inhaberauftrag 25.11.2026): the hero is a scroll-driven image
-// sequence on a canvas with three chapters. These checks keep the reviewed
-// invariants of the former film hero: no layout shift, both actions visible
-// below the header and above the consent dialog, inert hidden chapters, and a
-// static, fully reachable hero for reduced motion and short screens.
+// The homepage introduction follows the document on the first scroll.
+// Check the poster, heading, both actions and native menu lock on each viewport.
 async function geometry(page) {
   return page.evaluate(() => {
     const rect = (element) => element?.getBoundingClientRect().toJSON() ?? null;
@@ -104,8 +101,7 @@ async function geometry(page) {
           (link) => (!link.media || matchMedia(link.media).matches) && link.href === poster.currentSrc,
         ),
       } : null,
-      live: reel?.classList.contains("is-live") ?? false,
-      chapter: reel?.dataset.ch ?? "0",
+      reelTop: reel?.getBoundingClientRect().top ?? 0,
       reelHeight: reel?.getBoundingClientRect().height ?? 0,
       overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     };
@@ -204,7 +200,7 @@ try {
       assert.deepEqual(result.initial.actionTargets, ["/#ablauf", "/#buchung"], "Hero actions lead to pickup process and request.");
       assert.ok(result.initial.poster?.complete && result.initial.poster.width > 0, "The first hero frame is decoded.");
       assert.ok(result.initial.poster.preloaded, "Preload the displayed hero frame rather than an unused poster.");
-      assert.ok(result.initial.overflow <= 2, "The hero must not introduce horizontal overflow.");
+      assert.ok(result.initial.overflow <= 0, "The hero must not introduce horizontal overflow.");
       actionsReachable(result.initial, `${viewport.name} first visit`);
 
       await phase.run("reject-consent", async () => {
@@ -215,44 +211,33 @@ try {
       assert.equal(result.afterRejection.storedConsent, "rejected", "Rejecting must preserve the real consent decision.");
       actionsReachable(result.afterRejection, `${viewport.name} after rejection`);
 
-      const shortScreen = viewport.height <= 560;
-      if (!shortScreen) {
-        // The first visit uses the decoded poster; scrolling activates the
-        // canvas sequence without downloading the whole film before input.
-        assert.equal(result.afterRejection.live, false, "Keep the static poster at the top before scrolling.");
-        const distance = await page.evaluate(() => document.querySelector(".reel").offsetHeight - innerHeight);
-        assert.ok(distance > viewport.height, "Enabled motion must have a usable scrolling stage.");
-        await phase.run("sequence-live", async () => {
-          await page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), Math.round(distance * 0.1));
-          await page.waitForFunction(() => document.querySelector(".reel")?.classList.contains("is-live"));
-        });
-        await page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), Math.round(distance * 0.45));
-        await phase.run("chapter-two", () => page.waitForFunction(() => document.querySelector(".reel")?.dataset.ch === "1"));
+      await phase.run("native-scroll", async () => {
+        const open = page.getByRole("button", { name: "Menü öffnen", exact: true });
+        const menu = page.locator("#wgt-menu");
+        for (const nativeClose of [false, true]) {
+          await open.click();
+          await menu.waitFor({ state: "visible" });
+          if (nativeClose) await menu.evaluate((dialog) => dialog.close());
+          else await page.keyboard.press("Escape");
+          await menu.waitFor({ state: "hidden" });
+          await page.waitForFunction(() =>
+            document.querySelector("[data-menu-toggle]")?.ariaExpanded === "false" &&
+            [document.documentElement, document.body].every((n) => getComputedStyle(n).overflowY === "auto"));
+        }
+        await page.mouse.move(viewport.width / 2, viewport.height / 2);
+        await page.mouse.wheel(0, 260);
+        await page.waitForFunction(() => scrollY > 50);
         result.midway = await geometry(page);
-        assert.ok(result.midway.actions.every((action) => action.inert), "Hidden introduction links must leave the keyboard sequence.");
-        assert.equal(await page.locator(".reel h1").count(), 1, "Keep the H1 in the document while later chapters show.");
-        await page.screenshot({ path: `${output}/${viewport.name}-chapter-2.png` });
-        await page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), Math.round(distance * 0.9));
-        await phase.run("chapter-three", () => page.waitForFunction(() => document.querySelector(".reel")?.dataset.ch === "2"));
-        await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
-        await phase.run("chapter-one-restored", () => page.waitForFunction(() => document.querySelector(".reel")?.dataset.ch === "0"));
-        await page.waitForTimeout(1000);
+        assert.ok(Math.abs(result.midway.headingRect.y - result.afterRejection.headingRect.y + result.midway.scrollY) <= 2,
+          "The introduction must move with the very first wheel gesture");
+        assert.equal(await page.locator(".reel video").count(), 0);
+        await page.mouse.wheel(0, -600);
+        await page.waitForFunction(() => scrollY === 0);
         result.restored = await geometry(page);
         actionsReachable(result.restored, `${viewport.name} restored`);
-      } else {
-        // Landscape phones: a static hero whose content is never clipped.
-        assert.ok(result.afterRejection.reelHeight >= viewport.height, "The static hero fills at least the screen.");
-        await page.evaluate(() => window.scrollTo({ top: 600, behavior: "instant" }));
-        await page.waitForTimeout(300);
-        assert.equal(await page.evaluate(() => document.querySelector(".reel")?.dataset.ch ?? "0"), "0",
-          "Short screens keep the introduction active while scrolling.");
-      }
-
+      });
       await phase.run("reduced-motion", async () => {
-        // A live preference change must disable the later chapters even
-        // halfway down a short screen. Do not force real visitors to the top.
         await page.emulateMedia({ reducedMotion: "reduce" });
-        await page.locator(".reel__ch--1").waitFor({ state: "hidden" });
         // Separately verify a reduced-motion landing in the same consent state.
         // A reload is not a landing: Chromium can restore the preceding scroll.
         const landing = await context.newPage();
@@ -265,7 +250,7 @@ try {
         assert.equal(result.reduced.scrollY, 0, "A fresh reduced-motion landing starts at the top.");
         assert.equal(result.reduced.storedConsent, "rejected");
         actionsReachable(result.reduced, `${viewport.name} reduced motion`);
-        assert.equal(await landing.locator(".reel__ch--1").isVisible(), false, "Reduced motion hides the later chapters.");
+        assert.equal(await landing.locator("video").count(), 1, "Only the inline film remains on the page.");
         await landing.screenshot({ path: `${output}/${viewport.name}-reduced.png` });
       });
       if (result.pageErrors.length) report.failures.push(`${viewport.name}: ${result.pageErrors.join("; ")}`);

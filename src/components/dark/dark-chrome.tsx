@@ -58,7 +58,6 @@ export function DarkHeader() {
     if (open) {
       if (!dialog.open) dialog.showModal();
       setUp(false);
-      document.body.style.overflow = "hidden";
       // Erst der Schließen-Knopf: ein fokussierter Link würde seine Zielseite
       // schon beim Öffnen vorladen. Tab führt direkt zu den Menüpunkten.
       dialog.querySelector<HTMLElement>(".hdr__menu")?.focus({ preventScroll: true });
@@ -72,32 +71,17 @@ export function DarkHeader() {
       };
     }
     setVisible(false);
-    document.body.style.overflow = "";
-    if (!dialog.open) return;
-    if (closeMode.current === "navigate") {
-      closeMode.current = "dismiss";
-      dialog.close();
-      return;
+    // Ein unsichtbarer modaler Dialog hält die Seite weiterhin inert.
+    // Sofort schließen, auch wenn gerade eine Einblendung läuft.
+    if (dialog.open) dialog.close();
+    if (closeMode.current === "navigate") return;
+    const target = returnFocusRef.current;
+    if (target?.isConnected && target.getClientRects().length > 0) {
+      target.focus({ preventScroll: true });
+    } else {
+      toggleRef.current?.focus({ preventScroll: true });
     }
-    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const finish = () => {
-      if (dialog.open) dialog.close();
-      const target = returnFocusRef.current;
-      if (target?.isConnected && target.getClientRects().length > 0) {
-        target.focus({ preventScroll: true });
-      } else {
-        toggleRef.current?.focus({ preventScroll: true });
-      }
-    };
-    if (reduce) {
-      finish();
-      return;
-    }
-    const t = window.setTimeout(finish, 450);
-    return () => window.clearTimeout(t);
   }, [open]);
-
-  useEffect(() => () => void (document.body.style.overflow = ""), []);
 
   useEffect(() => {
     const reduce = matchMedia("(prefers-reduced-motion: reduce)");
@@ -218,6 +202,10 @@ export function DarkHeader() {
         id="wgt-menu"
         aria-label="Hauptnavigation"
         onKeyDown={trapFocus}
+        onClose={(event) => {
+          // Auch native Schließvorgänge (z. B. Zurück-Geste) synchronisieren.
+          if (!event.currentTarget.open) setOpen(false);
+        }}
         onCancel={(event) => {
           event.preventDefault();
           dismiss();

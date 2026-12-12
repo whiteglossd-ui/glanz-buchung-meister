@@ -250,7 +250,7 @@ function loadDarkHome({ hash = "", hydrated = false } = {}) {
     "@/lib/booking-anchor-focus": { focusBookingHeading: () => {} },
     "@/lib/anchor-scroll": { keepScrollOnNextNavigation: () => {} },
     "@/data/home-location": homeLocation,
-    "@/lib/dark-motion": { darkFrameSrc: (s, i) => `/media/dark/seq/${s}/${i + 1}.webp`, initDarkHome: () => () => {}, tweenNumber: () => {} },
+    "@/lib/dark-motion": { initDarkHome: () => () => {}, tweenNumber: () => {} },
     "@/components/christmas-voucher": evaluate("components/christmas-voucher.tsx", { "@/data/site": siteData, "@/lib/christmas-voucher-period": voucherPeriod }),
     "@/components/lazy-configurator": {
       LazyConfigurator: ({ initialPackage, initialCity, eager }) => React.createElement("form", {
@@ -337,6 +337,15 @@ test("both home variants render one conversion flow and an accessible location c
     assert.ok(text(html).includes(workshopHours.workshopCopy.pickup));
     assert.doesNotMatch(html, /class="loc__status">Geöffnet</);
     assert.equal((html.match(/<h1(?:\s|>)/g) ?? []).length, 1);
+    const videos = html.match(/<video\b[^>]*>/gi) ?? [];
+    assert.equal(videos.length, 1, "Die Startseite enthält nur den Kundenfilm.");
+    assert.match(videos[0], /src="\/videos\/white-gloss-showcase\.mp4"/);
+    assert.match(videos[0], /poster="\/videos\/white-gloss-showcase\.webp"/);
+    assert.match(videos[0], / playsinline=""/i);
+    assert.match(videos[0], / webkit-playsinline=""/);
+    assert.match(videos[0], / preload="metadata"/);
+    assert.doesNotMatch(videos[0], /autoplay/i);
+    assert.doesNotMatch(html, /customer-(beading|interior|exterior)\.(mp4|webm)/);
     assert.equal((html.match(/id="buchung"/g) ?? []).length, 1);
     assert.equal((html.match(/id="ablauf"/g) ?? []).length, 1);
     assert.equal((html.match(/id="abholung"/g) ?? []).length, 1);
