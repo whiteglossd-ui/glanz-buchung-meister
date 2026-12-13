@@ -522,6 +522,11 @@ try {
   // after native gallery layout, before any click or test scroll.
   {
     const { context, page } = await openContext({ viewport: { width: 1440, height: 900 } });
+    const requestedFilms = [];
+    page.on("request", (request) => {
+      const path = new URL(request.url()).pathname;
+      if (path.startsWith("/media/scroll-film/") && path.endsWith(".mp4")) requestedFilms.push(path);
+    });
     await page.goto(qaBase + "/?utm_source=google&utm_medium=organic&utm_campaign=gbp-horb&utm_content=booking#buchung", { waitUntil: "networkidle" });
     assert.equal(await page.locator("main > .reel + #buchung").count(), 1,
       "The booking card immediately follows the hero");
@@ -532,6 +537,7 @@ try {
       const gap = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop);
       return gallery?.offsetHeight > 0 && gallery.offsetHeight <= innerHeight && Math.abs(section.getBoundingClientRect().top - gap) <= 3;
     }, undefined, { timeout: 5000 });
+    assert.deepEqual(requestedFilms, [], "Direct booking arrivals skip the background film");
     await dismissConsent(page);
     await openClassic(page);
     assert.equal(await page.locator('#paket-formular input[name="paket"]:checked').inputValue(), "premium");

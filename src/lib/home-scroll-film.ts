@@ -125,7 +125,9 @@ export function homeScrollFilm(reel: HTMLElement, signal: AbortSignal) {
     const { top, bottom, height } = reel.getBoundingClientRect();
     if (bottom <= 0 || top > window.innerHeight) return;
     progress = Math.min(1, Math.max(0, -top / Math.max(1, height - media.offsetHeight)));
-    if (!video && progress > 0) start();
+    // Mit #buchung bleibt nur ein schmaler Streifen hinter dem Header.
+    // Bei direktem Einstieg dort erst auf dem Rückweg in die Fahrt laden.
+    if (!video && progress > 0 && progress < 1) start();
     if (!video) return;
     if (!progress) video.classList.remove("is-live");
     scheduleSeek();
