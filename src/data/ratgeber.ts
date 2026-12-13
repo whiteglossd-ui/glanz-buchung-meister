@@ -163,7 +163,7 @@ export const articles: Article[] = [
         paragraphs: [
           "Bei feuchten Teppichen muss zuerst geklärt sein, wo das Wasser eindringt. Sonst kann der Geruch auch nach einer Behandlung zurückkehren.",
           "Ozon bricht Geruchsmoleküle auf. Es ersetzt keine Nassreinigung und macht ein verschimmeltes Interieur nicht neu. Nach der Behandlung muss das Fahrzeug gelüftet werden.",
-          "Nach der Reinigung pflegen wir Lederflächen mit geeigneten Produkten, um das Material vor dem Austrocknen zu schützen. Ungeeignete Reinigungsmittel können es angreifen.",
+          "Auf Wunsch pflegen wir das Leder nach der Reinigung. Diese Pflege ist im Paket Ceramic enthalten und sonst als Zusatzleistung buchbar. Ungeeignete Reinigungsmittel können es angreifen.",
         ],
       },
     ],
@@ -317,7 +317,7 @@ export const articles: Article[] = [
         paragraphs: [
           "Für den Termin hilft es, wenn du persönliche Sachen aus den Türfächern und dem Kofferraum nimmst. Zeig uns vor der Reinigung alte Flecken und sag uns, ob du dort schon einen Reiniger ausprobiert hast. Gerade an einem Sitz lässt sich damit besser einschätzen, wie wir an das Material herangehen.",
           "Nikotin und Feuchtigkeit sitzen im Schaumstoff. Ozon bricht Moleküle, ersetzt aber keine Nassreinigung. Nach der Behandlung muss das Fahrzeug gelüftet werden.",
-          `${pickupTierSummary()}. Die Aufbereitung erfolgt an der Adresse Arnistal 27 in Horb am Neckar.`,
+          `Wir reinigen dein Fahrzeug in unserer Werkstatt im Arnistal 27 in Horb am Neckar. Bei Classic und Signature richtet sich der Preis für die Abholung nach der Strecke oder der vereinbarten Ortspauschale. ${pickupTierSummary()}. ${pickupKeramikNote()}.`,
         ],
       },
     ],
@@ -439,7 +439,7 @@ export const articles: Article[] = [
         heading: "Vom gereinigten Lack zur Beschichtung",
         paragraphs: [
           "Beim Blick über die Haube kann ein Auto sauber aussehen und im Prüflicht trotzdem feine Waschkratzer zeigen. Genau deshalb kontrollieren wir die Fläche vor der Beschichtung noch einmal. Wenn ein tiefer Kratzer sichtbar bleibt, besprechen wir das mit dir. Die transparente Keramik deckt ihn später nicht ab.",
-          "Vor der Politur werden haftende Ablagerungen entfernt. Anschließend werden Lackzustand und Schichtstärke geprüft. Die Korrektur richtet sich danach, wie viel Material sicher bearbeitet werden kann. Tiefe Schäden werden nicht durch zusätzlichen Abtrag erzwungen.",
+          "Vor der Politur entfernen wir haftende Ablagerungen und prüfen den Lack unter Werkstattlicht. Wir vergleichen die gemessene Schichtdicke mit dem Lackbild. Würde die Politur zu viel Klarlack abtragen, lassen wir einen tiefen Kratzer stehen und besprechen die Möglichkeiten mit dir.",
           "Nach der Korrektur wird die Oberfläche rückstandsfrei entfettet. Erst auf dem vorbereiteten Lack wird die Keramik nach Produktvorgaben aufgetragen und geschützt ausgehärtet. Bei der Übergabe erfährst du, wann du das Auto wieder waschen darfst.",
         ],
       },

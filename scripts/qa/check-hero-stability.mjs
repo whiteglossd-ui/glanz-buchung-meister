@@ -69,6 +69,7 @@ async function geometry(page) {
     const banner = document.querySelector(".consent-banner");
     const bannerVisible = banner && getComputedStyle(banner).display !== "none" && banner.getBoundingClientRect().height > 0;
     const reel = document.querySelector(".reel");
+    const media = document.querySelector(".reel__media");
     const poster = document.querySelector(".reel__poster");
     const actions = [...document.querySelectorAll("[data-hero-actions] a[href]")];
     const mobileBooking = document.querySelector('.mobile-contact a[data-mobile-cta="booking"]');
@@ -100,7 +101,8 @@ async function geometry(page) {
         complete: poster.complete, width: poster.naturalWidth,
         depth: new DOMMatrixReadOnly(getComputedStyle(poster).transform === "none"
           ? undefined : getComputedStyle(poster).transform).m42,
-        coversReel: rect(poster).top <= rect(reel).top + 1 && rect(poster).bottom >= rect(reel).bottom - 1,
+        coversReel: rect(poster).top <= rect(media).top + 1 && rect(poster).bottom >= rect(media).bottom - 1,
+        mediaTop: rect(media).top,
         preloaded: [...document.querySelectorAll('link[rel="preload"][as="image"]')].some(
           (link) => (!link.media || matchMedia(link.media).matches) && link.href === poster.currentSrc,
         ),
@@ -327,7 +329,9 @@ try {
           await page.waitForFunction(() =>
             document.querySelector("[data-menu-toggle]")?.ariaExpanded === "false" &&
             document.querySelector("[data-mobile-menu-toggle]")?.ariaExpanded === "false" &&
-            [document.documentElement, document.body].every((n) => getComputedStyle(n).overflowY === "auto"));
+            getComputedStyle(document.documentElement).overflowY === "auto" &&
+            getComputedStyle(document.body).overflowY === "visible" &&
+            document.scrollingElement === document.documentElement);
         }
         const film = page.locator(".reel video");
         assert.equal(await film.count(), 0, "Only the poster loads before scrolling");
@@ -346,10 +350,37 @@ try {
         const limit = viewport.width <= 820 || viewport.height <= 560 ? 20 : 36;
         assert.ok(result.midway.poster.coversReel && result.afterRejection.poster.coversReel);
         assert.ok(Math.abs(result.midway.poster.depth - result.afterRejection.poster.depth) <= limit);
-        assert.equal(await film.count(), 0, "Scrolling uses a still image and never downloads a film");
+        assert.equal(await page.locator(".reel__chapter h2").count(), 2);
+        if (viewport.height <= 560) {
+          assert.equal(await film.count(), 0, "Short landscape windows keep the poster");
+        } else {
+          assert.ok(Math.abs(result.midway.poster.mediaTop) <= 1, "Only the background stays in view");
+          await page.waitForFunction(() => {
+            const v = document.querySelector(".reel video.is-live");
+            return v?.readyState >= 2 && v.currentTime > 0;
+          });
+          result.exterior = await film.evaluate((v) => ({
+            duration: v.duration, width: v.videoWidth, paused: v.paused, muted: v.muted, inline: v.playsInline,
+          }));
+          assert.deepEqual(result.exterior, {
+            duration: 8, width: viewport.width < 768 ? 540 : 1280, paused: true, muted: true, inline: true,
+          });
+          await page.locator(".reel__chapter--inside").evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+          await page.waitForFunction(() => {
+            const v = document.querySelector(".reel video.is-live");
+            return v?.paused && v.currentTime > 6 && !v.seeking;
+          });
+          await page.screenshot({ path: `${output}/${viewport.name}-cockpit.png` });
+          await page.evaluate(() => window.scrollTo({ top: 260, behavior: "instant" }));
+          await page.waitForFunction(() => {
+            const v = document.querySelector(".reel video.is-live");
+            return v?.paused && v.currentTime > 0 && v.currentTime < 4 && !v.seeking;
+          });
+        }
         await page.screenshot({ path: `${output}/${viewport.name}-depth.png` });
         await page.mouse.wheel(0, -600);
         await page.waitForFunction(() => scrollY === 0);
+        await page.waitForFunction(() => !document.querySelector(".reel video.is-live"));
         result.restored = await geometry(page);
         actionsReachable(result.restored, `${viewport.name} restored`);
       });

@@ -95,7 +95,7 @@ function ServiceCityPage() {
         src={service.image}
         alt={service.imageAlt}
         kicker={`${city.name} · ${city.km === null ? "Abholung nach Vereinbarung" : city.km === 0 ? "Werkstatt" : `ca. ${city.km} km`}`}
-        title={serviceCityHeading(service.seoNav, city)}
+        title={serviceCityHeading(service.slug === "geruchsneutralisation" && city.km === 0 ? "Ozonbehandlung" : service.seoNav, city)}
         lead={service.teaser}
         crumbs={[
           { label: "Startseite", to: "/" },
@@ -159,6 +159,11 @@ function ServiceCityPage() {
           </section>
         )}
         <h2 id="umfang" className="mt-10 font-display text-2xl">Leistungsumfang</h2>
+        {service.fromPrice && !service.pendingApproval && (
+          <p className="mt-4 text-fg">
+            {service.nav} ab {eur(service.fromPrice)} {site.vatNote}
+          </p>
+        )}
         <ul className="mt-5 space-y-3">
           {service.bullets.map((b) => (
             <li key={b} className="border-l border-line pl-4 text-sm text-fg">

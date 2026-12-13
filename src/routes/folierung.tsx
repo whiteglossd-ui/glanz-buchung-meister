@@ -157,7 +157,7 @@ const config: PartnerLandingConfig = {
         },
         {
           title: "Hochdruckreiniger",
-          text: "Halte mindestens 50 Zentimeter Abstand und richte den Strahl nicht direkt auf Kanten und Folienränder. Sonst kann sich die Folie dort lösen.",
+          text: "Beachte die Vorgaben des Folienherstellers zu Druck und Abstand. Richte den Strahl nie direkt auf Kanten oder Folienränder. Dort kann sich die Folie lösen.",
         },
         {
           title: "Matte Folien",
@@ -235,7 +235,7 @@ const config: PartnerLandingConfig = {
     },
     {
       q: "Darf ich mit einem folierten Auto in die Waschanlage?",
-      a: "Am schonendsten ist die Handwäsche. Wenn du in die Waschanlage fährst, dann mit Textilbürsten und ohne Heißwachs. Beim Hochdruckreiniger mindestens 50 Zentimeter Abstand halten und nicht direkt auf die Folienkanten zielen.",
+      a: "Am schonendsten ist die Handwäsche. Wenn der Folienhersteller die Waschanlage freigibt, wähle Textilbürsten und verzichte auf Heißwachs. Halte beim Hochdruckreiniger den für deine Folie angegebenen Abstand ein und spare die Kanten aus.",
     },
     {
       q: "Ist Chromfolie erlaubt?",

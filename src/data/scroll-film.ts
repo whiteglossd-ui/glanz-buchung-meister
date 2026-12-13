@@ -10,7 +10,7 @@ export const scrollFilm = {
   mobilePosters: `${base}/poster-mobile-540-v2.webp 540w, ${base}/poster-mobile-720-v2.webp 720w`,
 };
 
-// Die Startseite verwendet ausschließlich das Standbild der Studiofahrt.
+// Die Startseite lädt vor der ersten Scrollbewegung nur das passende Standbild.
 // Keep the media-qualified head hints and the visible hero <picture> in exact agreement.
 export const darkMobilePoster = scrollFilm.mobilePoster;
 export const scrollFilmPreloads = [

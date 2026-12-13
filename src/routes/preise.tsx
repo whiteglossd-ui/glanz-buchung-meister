@@ -48,7 +48,7 @@ const pricingFaqs = [
   {
     question: "Wann bezahle ich meine Aufbereitung?",
     answer:
-      `Du zahlst bei der Fahrzeugübergabe nach der Aufbereitung. Eine Anzahlung ist nicht nötig. Neben Barzahlung und Überweisung bieten wir diese Zahlungsarten an: ${site.paymentAccepted}.`,
+      `Eine Anzahlung ist nicht nötig. Wenn wir nichts anderes vereinbaren, zahlst du nach der Aufbereitung vor Ort in bar oder überweist den Betrag innerhalb von sieben Tagen nach Abschluss der Arbeiten. Wir akzeptieren auch ${site.paymentAccepted}.`,
   },
   {
     question: "Kostet die Abholung für ein größeres Auto mehr?",

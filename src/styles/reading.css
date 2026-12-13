@@ -104,7 +104,7 @@
 [data-shell="public"] .wgt main .hero__loc a[aria-current] { border-color: var(--ink-2); }
 [data-shell="public"] .wgt main .hero__loc a:hover { background-color: var(--cream); }
 [data-shell="public"] .wgt main .hero__trust strong { font-size: var(--copy-size); }
-[data-shell="public"] .wgt main .reel__shade::after { background: rgb(5 6 8 / 47%); }
+[data-shell="public"] .wgt main .reel__shade::after { background: rgb(5 6 8 / 32%); }
 [data-shell="public"] .wgt main .phero__frame::after {
   background: linear-gradient(152deg, rgb(5 6 10 / 9%), rgb(5 6 10 / 28%));
 }
@@ -142,7 +142,7 @@
   [data-shell="public"] .wgt main .reel__ch .hero__title { text-wrap: balance; }
   [data-shell="public"] .wgt main .hero__rating { flex-wrap: wrap; font-size: .8125rem; }
   [data-shell="public"] .wgt main .reel__ch--0 .hero__lead { line-height: 1.4; }
-  [data-shell="public"] .wgt main .reel__shade::after { background: rgb(5 6 8 / 54%); }
+  [data-shell="public"] .wgt main .reel__shade::after { background: rgb(5 6 8 / 43%); }
 }
 @media (max-height: 800px) and (min-width: 640px) {
   [data-shell="public"] .wgt {

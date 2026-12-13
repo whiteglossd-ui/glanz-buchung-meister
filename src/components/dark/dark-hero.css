@@ -1,8 +1,49 @@
-/* Das Dokument scrollt. Kein künstlicher Scrollweg und keine fixierte Bühne. */
-html:has(main[data-home="dark"]),body:has(main[data-home="dark"]){
+/* Nur der Hintergrund bleibt während der Fahrt stehen. Der Seiteninhalt
+   scrollt sofort, auch wenn noch kein Bild aus dem Film verfügbar ist. */
+html:has(main[data-home="dark"]){
   height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto;scroll-behavior:auto
 }
-.wgt .reel{position:relative;overflow:clip;background:#000}
+body:has(main[data-home="dark"]){
+  height:auto;min-height:100%;overflow-x:clip;overflow-y:visible;scroll-behavior:auto
+}
+.wgt .reel{position:relative;overflow:clip;isolation:isolate;background:#060709}
+.wgt .reel__media{
+  position:sticky;top:0;pointer-events:none;overflow:hidden;
+  height:100vh;height:100svh;margin-bottom:-100vh;margin-bottom:-100svh;
+}
+.wgt .reel__video{
+  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+  opacity:0;transition:opacity .32s ease;pointer-events:none
+}
+.wgt .reel__video.is-live{opacity:1}
+.wgt .reel__chapter{
+  position:relative;display:grid;align-items:center;
+  min-height:72vh;min-height:72svh;padding-block:clamp(72px,11svh,150px);
+  background:linear-gradient(90deg,rgba(4,5,7,.66),transparent 82%);
+}
+.wgt .reel__chapter--inside{
+  text-align:right;
+  background:linear-gradient(270deg,rgba(4,5,7,.68),transparent 82%),linear-gradient(transparent 65%,var(--bg))
+}
+.wgt .reel__chapter .wrap {width:100%}
+.wgt .reel__chapter .kicker{
+  display:inline-flex;align-items:center;gap:1.15rem;margin:0 0 1.15rem;
+  font-weight:500;letter-spacing:.28em;color:#d9dbdf
+}
+.wgt .reel__chapter .kicker::before{content:"";width:3.375rem;height:1px;background:currentColor;opacity:.72}
+.wgt .reel__chapter h2{margin:0 0 1rem}
+.wgt .reel__chapter p:last-child{max-width:37ch;margin:0;color:#e5e6e9;text-wrap:pretty;line-height:1.55}
+.wgt .reel__chapter--inside p:last-child{margin-left:auto}
+@media (max-width:639px){
+  .wgt .reel__chapter{min-height:74svh}
+  .wgt .reel__chapter p:last-child{max-width:28ch}
+}
+@media (max-height:560px),(prefers-reduced-motion:reduce),print{
+  .wgt .reel__media{position:absolute;inset:0;height:100svh;margin-bottom:0}
+  .wgt .reel__video{display:none}
+  .wgt .reel__chapter{min-height:0;padding:clamp(3.5rem,9vh,6rem) 0;background:var(--bg)}
+  .wgt .reel__chapter--inside{border-top:1px solid var(--line)}
+}
 .wgt .reel__poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
 .wgt .reel__shade{position:absolute;inset:0;pointer-events:none;background:radial-gradient(72% 62% at 50% 48%,rgba(6,7,10,.52),rgba(6,7,10,.16) 72%),linear-gradient(180deg,rgba(9,10,13,.62) 0%,transparent 22%,transparent 72%,var(--bg) 100%)}
 .wgt .reel__shade::after{content:"";position:absolute;inset:0;background:rgba(5,6,8,.34)}

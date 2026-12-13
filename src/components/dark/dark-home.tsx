@@ -30,6 +30,7 @@ import { BeforeAfterSlider } from "@/components/before-after-slider";
 import { chooseOnCard, quickQuote, useBookingChoice } from "@/components/booking-choice";
 import { googleProfile } from "@/data/google-profile";
 import { eur } from "@/lib/utils";
+import { HeadlightSlogan } from "./headlight-slogan";
 import "./dark-hero.css";
 import "./home-partner.css";
 import { initDarkHome, tweenNumber } from "@/lib/dark-motion";
@@ -549,21 +550,23 @@ export function DarkHome({
     <div className="wgt wgt-root" ref={ref}>
       <main id="main-content" tabIndex={-1} data-home="dark">
         {jsonLd}
-        {/* Die erste Ansicht fließt mit der Seite. Das Bild reserviert keinen Scrollweg. */}
+        {/* Die Bildfahrt liegt hinter dem frei scrollenden Inhalt. */}
         <section className="reel" id="top" aria-label={site.name}>
-          <picture aria-hidden="true">
-            <source media={scrollFilm.mobileQuery} type="image/webp" srcSet={scrollFilm.mobilePoster} />
-            <img
-              className="reel__poster"
-              src={scrollFilm.desktopPoster}
-              alt="Schwarzes Fahrzeug unter gedämpftem Studiolicht"
-              width={1280}
-              height={720}
-              fetchPriority="high"
-              decoding="sync"
-            />
-          </picture>
-          <div className="reel__shade" aria-hidden="true" />
+          <div className="reel__media" aria-hidden="true">
+            <picture aria-hidden="true">
+              <source media={scrollFilm.mobileQuery} type="image/webp" srcSet={scrollFilm.mobilePoster} />
+              <img
+                className="reel__poster"
+                src={scrollFilm.desktopPoster}
+                alt=""
+                width={1280}
+                height={720}
+                fetchPriority="high"
+                decoding="sync"
+              />
+            </picture>
+            <div className="reel__shade" aria-hidden="true" />
+          </div>
 
           <div className="reel__ch reel__ch--0">
             {regional && (
@@ -605,6 +608,21 @@ export function DarkHome({
               </Link>
             </nav>
           </div>
+
+          <div className="reel__chapter">
+            <div className="wrap">
+              <p className="kicker">Exterieur</p>
+              <h2 className="chrome">Der Lack im Streiflicht.</h2>
+              <p>Wir prüfen die Oberfläche und messen die Lackstärke, bevor wir polieren.</p>
+            </div>
+          </div>
+          <div className="reel__chapter reel__chapter--inside">
+            <div className="wrap">
+              <p className="kicker">Interieur</p>
+              <h2 className="chrome">Lederpflege im Detail.</h2>
+              <p>Vom Lenkrad bis zur Sitzwange stimmen wir die Pflege auf das Material ab.</p>
+            </div>
+          </div>
         </section>
 
         {booking}
@@ -613,30 +631,7 @@ export function DarkHome({
 
         <Packages homePath={homePath} />
 
-        <div className="pin">
-          <div className="pin__stick">
-            <figure className="pin__img" aria-hidden="true">
-              <img
-                src={`${IMG}/headlight-wide-1600.webp`}
-                srcSet={`${IMG}/headlight-wide-800.webp 800w, ${IMG}/headlight-wide-1600.webp 1600w`}
-                sizes="100vw"
-                alt=""
-                width="1600"
-                height="900"
-                loading="lazy"
-                decoding="async"
-              />
-            </figure>
-            <div className="ribbon" lang="en">
-              <div className="ribbon__track">
-                <span className="ribbon__copy">
-                  <strong>NO COMPROMISE.</strong>{" "}
-                  <strong>ONLY RESULTS.</strong>
-                </span>
-              </div>
-            </div>
-          </div>
-        </div>
+        <HeadlightSlogan />
 
         <section className="sec" id="ergebnisse" aria-labelledby="ergebnisse-h">
           <div className="wrap">

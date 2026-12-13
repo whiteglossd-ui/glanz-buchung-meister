@@ -204,8 +204,16 @@ function pageHarness({ width = 390, reduce = false } = {}) {
       this.tag = tag;
       this.flags = flags;
     }
-    matches(selector) { return selector === this.tag || (selector === ":focus-within" && this.flags.focus); }
-    closest(selector) { return selector === ":target" ? this.flags.hash : this.flags.excluded; }
+    matches(selector) {
+      if (selector === ":focus-within") return this.flags.focus;
+      const classSelector = "." + this.flags.className;
+      return selector.split(/,\s*/).some((part) =>
+        part === this.tag || part === classSelector || part === this.tag + classSelector);
+    }
+    closest(selector) {
+      if (selector === ":target") return this.flags.hash;
+      return selector.split(/,\s*/).some((part) => this.flags.parents?.includes(part));
+    }
     querySelector() { return this.flags.interactive; }
     animate(frames, options) {
       if (this.flags.failure) throw new Error("Missing keyframe support");
@@ -217,7 +225,15 @@ function pageHarness({ width = 390, reduce = false } = {}) {
   const nodes = {
     heading: new Block("h2"), paragraph: new Block("p"), lead: new Block("p"),
     direct: new Block("h2", { hash: true }), focused: new Block("h3", { focus: true }),
-    form: new Block("p", { excluded: true }), linked: new Block("h3", { interactive: true }),
+    hero: new Block("p", { parents: [".reel", ".reel__ch--0"] }),
+    chapter: new Block("h2", { parents: [".reel", ".reel__chapter"] }),
+    package: new Block("h3", { className: "prow__t" }),
+    step: new Block("div", { className: "h3" }), service: new Block("p", { className: "h3" }),
+    topic: new Block("p", { className: "label--rule" }), kicker: new Block("p", { className: "kicker" }),
+    fact: new Block("p", { className: "pl-facts__t" }), comparison: new Block("dt"),
+    card: new Block("article"), button: new Block("button"),
+    linkTitle: new Block("h3", { parents: ["a"] }), buttonTitle: new Block("div", { className: "h3", parents: ["[role=button]"] }),
+    form: new Block("p", { parents: ["form"] }), linked: new Block("h3", { interactive: true }),
     failed: new Block("h2", { failure: true }),
   };
   const exports = {};
@@ -225,14 +241,16 @@ function pageHarness({ width = 390, reduce = false } = {}) {
     exports, Element: Block, HTMLElement: Block, window, AbortController,
     document: Object.assign(new EventTarget(), {
       createElement: () => ({ setAttribute() {}, remove() {} }), body: { appendChild() {} },
+      querySelector: (selector) => selector === ".mobile-contact" && width < 640 ? { offsetHeight: 61 } : null,
     }),
     requestAnimationFrame: () => 1,
     cancelAnimationFrame() {},
     MutationObserver: class { observe() {} disconnect() {} },
     IntersectionObserver: class {
       watched = new Set();
-      constructor(callback) {
+      constructor(callback, options) {
         this.callback = callback;
+        this.options = options;
         observers.push(this);
       }
       observe(item) { this.watched.add(item); }
@@ -241,19 +259,20 @@ function pageHarness({ width = 390, reduce = false } = {}) {
     },
   });
   const dispose = exports.observePageMotion({
-    querySelectorAll: (selector) => selector.includes("h2") ? Object.values(nodes) : [],
+    querySelectorAll: (selector) => Object.values(nodes).filter((node) => node.matches(selector)),
   });
   const move = (item, top) => {
     const target = nodes[item];
+    const bottom = window.innerHeight + parseFloat(observers[0].options.rootMargin.split(" ")[2]);
     if (observers[0].watched.has(target)) observers[0].callback([{
-      target, isIntersecting: top < window.innerHeight && top >= 0, boundingClientRect: { top },
+      target, isIntersecting: top < bottom && top >= 0, boundingClientRect: { top }, rootBounds: { bottom },
     }]);
   };
-  const enter = (item, top = 820) => { move(item, 1000); move(item, top); };
+  const enter = (item, top = 750) => { move(item, 1000); move(item, top); };
   return { window, policies, enter, move, animations, dispose, layerOffset: exports.layerOffset };
 }
 
-for (const [width, rise, duration] of [[390, 8, 470], [1440, 12, 550]]) {
+for (const [width, rise, duration, tilt] of [[390, 9, 520, -1.5], [1440, 14, 610, -2]]) {
   test(`only fresh text blocks unfold at ${width}px, in reading order`, () => {
     const h = pageHarness({ width });
     h.move("lead", 300);
@@ -263,7 +282,8 @@ for (const [width, rise, duration] of [[390, 8, 470], [1440, 12, 550]]) {
     h.enter("lead");
     assert.equal(h.animations.length, 2);
     const [heading, text] = h.animations;
-    assert.equal(heading.frames[0].transform, `translateY(${rise}px)`);
+    assert.equal(heading.frames[0].transform, `translateY(${rise}px) perspective(900px) rotateX(${tilt}deg)`);
+    assert.equal(heading.frames[1].transform, "translateY(0) perspective(900px) rotateX(0deg)");
     assert.ok(heading.frames[0].clipPath);
     assert.equal(text.frames[0].clipPath, undefined);
     assert.equal(heading.options.duration, duration);
@@ -275,10 +295,34 @@ for (const [width, rise, duration] of [[390, 8, 470], [1440, 12, 550]]) {
   });
 }
 
+test("chapter, package, process and service titles unfold once without moving cards or controls", () => {
+  const h = pageHarness();
+  for (const name of ["hero", "card", "button", "buttonTitle", "linkTitle"]) h.enter(name);
+  assert.equal(h.animations.length, 0);
+  const titles = ["chapter", "package", "step", "service", "topic", "kicker", "fact", "comparison"];
+  for (const name of titles) {
+    h.enter(name, 400);
+    h.enter(name);
+  }
+  assert.equal(h.animations.length, titles.length);
+  assert.ok(h.animations.every(({ frames, options }) => frames[0].clipPath && options.delay === 0));
+  h.dispose();
+});
+
+test("the mobile action bar does not cover the first heading animation", () => {
+  const h = pageHarness();
+  h.move("heading", 810);
+  assert.equal(h.animations.length, 0);
+  h.move("heading", 770);
+  assert.equal(h.animations.length, 1);
+  h.dispose();
+});
+
 test("anchor, focus, form, interactive content and fast jumps remain immediately readable", () => {
   const h = pageHarness();
   for (const name of ["direct", "focused", "form", "linked", "failed"]) h.enter(name);
   h.enter("lead", 15);
+  h.enter("chapter", 15);
   assert.equal(h.animations.length, 0);
   h.enter("paragraph");
   assert.equal(h.animations.length, 1, "An unsupported keyframe did not break later entries");

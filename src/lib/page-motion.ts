@@ -1,16 +1,20 @@
 /** Eine Bewegung pro Textblock. Im Ruhezustand hat kein Element einen
  * Animationsstil, auch dann nicht, wenn der Observer nie antwortet. */
-const TEXT = "h2, h3, p";
+// Auch die Schritttitel, Rubrikzeilen und Vergleichsbegriffe sind eigenständige
+// Überschriften. Nur den Text animieren, nie die umgebende Karte.
+const TITLES = "h2, h3, dt, .h3, p.label--rule, p.kicker, p.pl-facts__t";
+const TEXT = `${TITLES}, p`;
+const CONTROLS = "a, button, input, select, textarea, [role=button], [role=link], [role=tab]";
 const EXCLUDED = [
-  ".reel",
+  ".reel__ch--0",
   ".phero",
+  ".pl-hero",
   ".gallery-intro",
   ".quick-card",
   ".booking-flow",
   "nav",
   "form",
-  "button",
-  "a",
+  CONTROLS,
   "label",
   "details",
   "dialog",
@@ -29,52 +33,56 @@ function observeText(root: HTMLElement, motion: MediaQueryList, signal: AbortSig
   const below = new WeakSet<Element>();
   const seen = new WeakSet<Element>();
   const running = new Set<Animation>();
+  // Beim langsamen Scrollen soll die Entfaltung erst oberhalb der festen
+  // Schnellnavigation beginnen. Einmal messen, nicht bei jedem Scrollschritt.
+  const barHeight = document.querySelector<HTMLElement>(".mobile-contact")?.offsetHeight ?? 0;
 
   const stop = () => {
     running.forEach((animation) => animation.cancel());
     running.clear();
   };
   const observer = new IntersectionObserver((entries) => {
-    for (const { target, isIntersecting, boundingClientRect: rect } of entries) {
+    for (const { target, isIntersecting, boundingClientRect: rect, rootBounds } of entries) {
       // Der erste Bericht trennt den sichtbaren Einstieg von späteren
       // Abschnitten, auch bei zurückgesetzter Scrollposition im Verlauf.
       if (!isIntersecting) {
-        if (rect.top >= window.innerHeight) below.add(target);
+        if (rect.top >= (rootBounds?.bottom ?? window.innerHeight)) below.add(target);
         continue;
       }
       observer.unobserve(target);
       if (seen.has(target)) continue;
       seen.add(target);
+      const title = target.matches(TITLES);
       if (
         signal.aborted ||
         motion.matches ||
         !below.has(target) ||
-        rect.top < window.innerHeight * 0.55 ||
+        rect.top < window.innerHeight * (title ? 0.35 : 0.55) ||
         target.closest(":target") ||
         target.matches(":focus-within") ||
-        target.querySelector("a, button, input")
+        target.querySelector(CONTROLS)
       )
         continue;
 
-      const paragraph = target.matches("p");
       const small = compact.matches;
-      const start: Keyframe = {
-        opacity: 0.65,
-        transform: `translateY(${small ? 8 : 12}px)`,
-      };
+      const rise = title ? (small ? 9 : 14) : (small ? 8 : 12);
+      const start: Keyframe = { opacity: 0.65, transform: `translateY(${rise}px)` };
       const end: Keyframe = { opacity: 1, transform: "translateY(0)" };
-      if (!paragraph) {
-        // Nur den oberen Rand der Überschrift freigeben. Kein Zeilen- oder
-        // Wort-Splitting und keine Maske nach Ende der Animation.
-        start.clipPath = "inset(24% -1em -0.5em)";
+      if (title) {
+        // Die Maske bleibt auch bei mehrzeiligen Titeln kürzer als eine Zeile.
+        // Der Text selbst bleibt ungeteilt und nach dem Auftritt ohne Maske.
+        start.clipPath = "inset(0.55em -1em -0.5em)";
         end.clipPath = "inset(-0.5em -1em -0.5em)";
+        start.transformOrigin = end.transformOrigin = "50% 100%";
+        start.transform += ` perspective(900px) rotateX(${small ? -1.5 : -2}deg)`;
+        end.transform += " perspective(900px) rotateX(0deg)";
       }
       try {
         const animation = target.animate([start, end], {
           id: "wg-unfold",
-          duration: small ? 470 : 550,
-          delay: paragraph ? 80 : 0,
-          easing: "cubic-bezier(.22, 1, .36, 1)",
+          duration: small ? 520 : 610,
+          delay: title ? 0 : 80,
+          easing: "cubic-bezier(.22, .72, .36, 1)",
           fill: "backwards",
         });
         running.add(animation);
@@ -83,7 +91,7 @@ function observeText(root: HTMLElement, motion: MediaQueryList, signal: AbortSig
         // Teilweise unterstützte Keyframes dürfen die Lesbarkeit nicht ändern.
       }
     }
-  });
+  }, { rootMargin: `0px 0px ${-barHeight}px 0px` });
 
   function watch(el: Element) {
     if (!seen.has(el) && !el.closest(EXCLUDED)) observer.observe(el);
