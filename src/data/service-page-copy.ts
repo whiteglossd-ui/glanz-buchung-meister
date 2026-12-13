@@ -24,7 +24,7 @@ export const servicePageCopy: Partial<Record<string, ServiceCopy>> = {
   lackkorrektur: {
     photoHint: "Fotografiere den Kratzer im Licht und das gesamte Bauteil. Wir sehen dann, wo die Spur sitzt, und prüfen die mögliche Korrektur später am Lack.",
     questions: [
-      { q: "Kann ich dir einen Kratzer vorab zeigen?", a: "Fotografiere erst das ganze Bauteil und dann die Spur aus der Nähe. Eine Spiegelung im Lack kann auf dem Foto wie ein Kratzer aussehen. Ob und wie weit wir polieren können, prüfen wir am Auto." },
+      { q: "Kann ich euch vorab ein Foto vom Kratzer schicken?", a: "Fotografiere erst das ganze Bauteil und dann die Spur aus der Nähe. Eine Spiegelung im Lack kann auf dem Foto wie ein Kratzer aussehen. Ob und wie weit wir polieren können, prüfen wir am Auto." },
       { q: "Was ist wichtig, wenn ein Teil nachlackiert wurde?", a: "Sag uns bei der Übergabe, welches Teil betroffen ist. Vor der Politur vergleichen wir Messwerte und Lackbild und stimmen das Vorgehen auf die jeweilige Fläche ab." },
     ],
   },

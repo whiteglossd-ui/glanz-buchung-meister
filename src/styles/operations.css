@@ -22,6 +22,11 @@
   border-block: 1px solid var(--color-line);
   padding-block: clamp(1.5rem, 5vw, 3rem);
 }
+.wg-signin h1 {
+  font-size: var(--title-size);
+  line-height: 1.08;
+  letter-spacing: -.01em;
+}
 .wg-signin :is(input, button) {
   border-radius: 4px;
   min-height: 44px;

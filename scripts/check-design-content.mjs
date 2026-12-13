@@ -658,6 +658,30 @@ const DECEMBER_COMBINED_BLOBS = Object.freeze({
   "src/routes/preise.tsx": "97b277c20d60523100aaf525fbe2cb3af8d2a186",
 });
 
+// 13.12.2026 – Ortspauschalen in §4 und Fotowege im Datenschutz,
+// deutsche Trennstellen und Abgleich der Leistungstexte mit den Ortsseiten.
+const DECEMBER_CORRECTION_BLOBS = Object.freeze({
+  "src/components/christmas-voucher.tsx": "75fe7465b935168ab93720b2e7c2410a943d2266",
+  "src/components/customer-photo-gallery.tsx": "dbee0d65d05e0fb1343790481c22861269bd8d4e",
+  "src/components/customer-video-gallery.tsx": "dcb29e7fcb4b2a88533d476e440d9f8c773726c1",
+  "src/components/dark/dark-home.tsx": "ff1e8af28d406ad3783c33458e63aa3466935a01",
+  "src/components/hero-text.tsx": "5630d2deb78f5c05408bfe6203a1c97cf08bde3f",
+  "src/components/page-hero.tsx": "656fbf64663fe789e49a1c0be749f6828f0b3ef0",
+  "src/components/service-detail.tsx": "4df470534a58aa201e99eb5c56eafb9758e8f5e9",
+  "src/components/whatsapp-photo-cta.tsx": "1ff0907bfa936299192806cb6c519c9033007015",
+  "src/data/service-page-copy.ts": "66902ea60974fac7cb4b409d2bb5e86867f9cfe9",
+  "src/data/site.ts": "664cfe24929f09d8c2b004ae06d7f3d84a78d0c7",
+  "src/lib/city-seo.ts": "c0836ef6744e71c0a08d4acc9c8853093b2a3ac6",
+  "src/routes/agb.tsx": "a1d507c51dbeb2129bd01861247f313ae8156b6b",
+  "src/routes/datenschutz.tsx": "3dd2deb61f31d46719824c70df1e6cc71bf3c52c",
+  "src/routes/faq.tsx": "685544653f5a0fcf99feafe8aa1c2405f32bd911",
+  "src/routes/galerie.tsx": "47ba213fabc1a0f66cc66104fac856364f9e4876",
+  "src/routes/impressum.tsx": "9baeae29f88cdcc40dd485b018dd16a28071f16d",
+  "src/routes/leistungen.$slug.$city.tsx": "31269929036ed9a7e4ecf8cf34cf2aa349f6a167",
+  "src/routes/leistungen.index.tsx": "e0927a783c390963abb99ad18c09b304b056539b",
+  "src/routes/preise.tsx": "8040fb49656dc6adc02b9d9c91678f635d53de82",
+});
+
 function sourceBlobId(source) {
   const bytes = Buffer.from(source.replace(/\r\n/g, "\n"), "utf8");
   return createHash("sha1").update(`blob ${bytes.length}\0`).update(bytes).digest("hex");
@@ -968,7 +992,7 @@ export function inspectDesignContent({
       throw new Error(`Invalid approved protected Rundum source: ${name}`);
   }
   const homeBlobs = approvedHomeBlobs ?? (commit === DESIGN_BASE
-    ? { ...APPROVED_HOME_BLOBS, ...APPROVED_SITE_AUDIT_BLOBS, ...APPROVED_SUBPAGE_BLOBS, ...APPROVED_PARTNER_SERVICES_BLOBS, ...APPROVED_LOSSBURG_BLOBS, ...APPROVED_HEADING_SPACE_BLOBS, ...APPROVED_GESAMTPRUEFUNG_BLOBS, ...APPROVED_LUXURY_PHOTOS_BLOBS, ...APPROVED_ONPAGE_FAHRZEUGAUFBEREITUNG_BLOBS, ...LOCAL_INQUIRY_CONTENT_BLOBS, ...GALLERY_BOOKING_BLOBS, ...LOCAL_SERVICE_CLARITY_BLOBS, ...HORB_HOMEPAGE_SCHEMA_BLOBS, ...APPROVED_LACKDICKENMESSUNG_BLOBS, ...HOME_SEOCHECK_BLOBS, ...SEOBILITY_DECEMBER_BLOBS, ...SEOBILITY_FOLLOWUP_BLOBS, ...GOOGLE_PROFILE_INQUIRY_BLOBS, ...APPROVED_LOSSBURG_JANUARY_FIRST_BLOBS, ...APPROVED_HERO_VIDEO_SEO_OPTIK_BLOBS, ...DECEMBER_CONTACT_BLOBS, ...DECEMBER_MERGED_BLOBS, ...APPROVED_DEC10_AUDIT_BLOBS, ...WORKSHOP_HOURS_BLOBS, ...APPROVED_SHOWCASE_BLOBS, ...APPROVED_SEO_WORKSHOP_BLOBS, ...APPROVED_LOSSBURG_HANDOVER_BLOBS, ...APPROVED_RATING_BLOBS, ...APPROVED_QUICK_BOOKING_BLOBS, ...APPROVED_LOSSBURG_RESTORED_DATE_BLOBS, ...DECEMBER_SITE_REVIEW_BLOBS, ...DECEMBER_META_TRACKING_BLOBS, ...DECEMBER_COMBINED_BLOBS }
+    ? { ...APPROVED_HOME_BLOBS, ...APPROVED_SITE_AUDIT_BLOBS, ...APPROVED_SUBPAGE_BLOBS, ...APPROVED_PARTNER_SERVICES_BLOBS, ...APPROVED_LOSSBURG_BLOBS, ...APPROVED_HEADING_SPACE_BLOBS, ...APPROVED_GESAMTPRUEFUNG_BLOBS, ...APPROVED_LUXURY_PHOTOS_BLOBS, ...APPROVED_ONPAGE_FAHRZEUGAUFBEREITUNG_BLOBS, ...LOCAL_INQUIRY_CONTENT_BLOBS, ...GALLERY_BOOKING_BLOBS, ...LOCAL_SERVICE_CLARITY_BLOBS, ...HORB_HOMEPAGE_SCHEMA_BLOBS, ...APPROVED_LACKDICKENMESSUNG_BLOBS, ...HOME_SEOCHECK_BLOBS, ...SEOBILITY_DECEMBER_BLOBS, ...SEOBILITY_FOLLOWUP_BLOBS, ...GOOGLE_PROFILE_INQUIRY_BLOBS, ...APPROVED_LOSSBURG_JANUARY_FIRST_BLOBS, ...APPROVED_HERO_VIDEO_SEO_OPTIK_BLOBS, ...DECEMBER_CONTACT_BLOBS, ...DECEMBER_MERGED_BLOBS, ...APPROVED_DEC10_AUDIT_BLOBS, ...WORKSHOP_HOURS_BLOBS, ...APPROVED_SHOWCASE_BLOBS, ...APPROVED_SEO_WORKSHOP_BLOBS, ...APPROVED_LOSSBURG_HANDOVER_BLOBS, ...APPROVED_RATING_BLOBS, ...APPROVED_QUICK_BOOKING_BLOBS, ...APPROVED_LOSSBURG_RESTORED_DATE_BLOBS, ...DECEMBER_SITE_REVIEW_BLOBS, ...DECEMBER_META_TRACKING_BLOBS, ...DECEMBER_COMBINED_BLOBS, ...DECEMBER_CORRECTION_BLOBS }
     : {});
   const failures = [];
   for (const [name, blobId] of Object.entries(homeBlobs)) {

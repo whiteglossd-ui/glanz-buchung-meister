@@ -1,3 +1,4 @@
+import { heroText } from "@/components/hero-text";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { LegalDocument } from "@/components/legal-document";
 import { PageHero } from "@/components/page-hero";
@@ -35,7 +36,7 @@ function TermsPage() {
         </p>
 
         <section>
-          <h2>1. Anfrage, Angebot und Vertragsschluss</h2>
+          <h2>{heroText("1. Anfrage, Angebot und Vertragsschluss")}</h2>
           <p>
             Die über die Website übermittelte Konfiguration und Terminanfrage ist unverbindlich. Sie
             stellt noch keinen verbindlichen Auftrag und keine verbindliche Preiszusage dar.
@@ -51,7 +52,7 @@ function TermsPage() {
         </section>
 
         <section>
-          <h2>2. Preise und Fahrzeugzustand</h2>
+          <h2>{heroText("2. Preise und Fahrzeugzustand")}</h2>
           <p>
             Die auf der Website angezeigten Preise sind Orientierungspreise für die gewählte
             Fahrzeugklasse, das Paket und die Zusatzleistungen. Der tatsächliche Aufwand hängt
@@ -89,9 +90,15 @@ function TermsPage() {
           <p>
             Ein Hol- und Bringservice wird nur nach vorheriger Bestätigung erbracht. Abholort,
             Übergabezeit und Preis richten sich nach der vereinbarten Entfernung und dem
-            Fahrzeugzustand ({pickupTierSummary({ includeCityExceptions: false })}. {pickupKeramikNote()}). Bei der Übergabe
-            dokumentieren die Parteien erkennbare Vorschäden, soweit dies angemessen möglich ist.
-            Bis zur Neueröffnung in Loßburg erfolgt die Aufbereitung in der Werkstatt in {site.city}.
+            Fahrzeugzustand.
+          </p>
+          <p>
+            {pickupTierSummary()}. {pickupKeramikNote()}.
+          </p>
+          <p>
+            Bei der Übergabe dokumentieren die Parteien erkennbare Vorschäden, soweit dies
+            angemessen möglich ist. Bis zur Neueröffnung in Loßburg erfolgt die Aufbereitung in der
+            Werkstatt in {site.city}.
             Danach stimmen wir die ausführende Werkstatt bei der Terminbestätigung ab. Die
             Fahrzeugannahme in Loßburg erfolgt nach bestätigtem Termin in der{" "}
             {lossburgLocation.handover} ({lossburgAddressLabel}).
@@ -136,7 +143,7 @@ function TermsPage() {
         </section>
 
         <section>
-          <h2>8. Widerrufsrecht für Verbraucher</h2>
+          <h2>{heroText("8. Widerrufsrecht für Verbraucher")}</h2>
           <p>
             Verbraucher erhalten bei Fernabsatz- oder außerhalb von Geschäftsräumen geschlossenen
             Verträgen die gesetzlich erforderliche Widerrufsbelehrung. Sie finden diese unter{" "}
@@ -148,7 +155,7 @@ function TermsPage() {
         </section>
 
         <section>
-          <h2>9. Schlussbestimmungen</h2>
+          <h2>{heroText("9. Schlussbestimmungen")}</h2>
           <p>
             Es gilt deutsches Recht. Gegenüber Verbrauchern gilt dies nur, soweit dadurch kein
             zwingender gesetzlicher Schutz des Staates des gewöhnlichen Aufenthalts entzogen wird.
@@ -157,7 +164,7 @@ function TermsPage() {
           </p>
         </section>
 
-        <p className="text-xs text-subtle">Stand: 7. September 2026</p>
+        <p className="text-xs text-subtle">Stand: 13. Dezember 2026</p>
       </LegalDocument>
     </main>
   );

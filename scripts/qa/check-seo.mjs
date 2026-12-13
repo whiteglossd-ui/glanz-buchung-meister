@@ -46,6 +46,8 @@ const plain = (html) =>
     html
       .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, " ")
       .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, " ")
+      // Optional CSS hyphens do not insert spaces into German compounds.
+      .replace(/<span class="wg-break" aria-hidden="true"><\/span>/g, "")
       .replace(/<[^>]+>/g, " "),
   )
     .replace(/\s+/g, " ")

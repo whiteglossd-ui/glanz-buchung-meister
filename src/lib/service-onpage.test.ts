@@ -3,6 +3,7 @@ import { test } from "node:test";
 import editorial from "../data/editorial-guides.json" with { type: "json" };
 import { existsSync } from "node:fs";
 import { extraPages, luxuryPhoto, partnerPages, supplemental } from "../data/service-directory.ts";
+import { servicePageCopy } from "../data/service-page-copy.ts";
 import { partnerInquiries } from "./rundum-service.ts";
 import { extras, faqs, packages, services } from "../data/site.ts";
 import { seoIntents } from "./seo-intents.ts";
@@ -52,6 +53,17 @@ test("service FAQs answer cost, difference and sale value", () => {
   const questions = faqs.filter((faq) => faq.group === page.seoNav);
   assert.equal(questions.length, 3);
   assert.ok(questions[0].a.includes(`${classic.price}\u00a0€`));
+});
+
+test("Lackkorrektur und Geruchsbehandlung verwenden eindeutige Leistungsangaben", () => {
+  const photos = servicePageCopy.lackkorrektur?.questions?.find(({ q }) => q.includes("Kratzer"));
+  assert.ok(photos);
+  assert.match(photos.q, /euch .*Foto/);
+  const ozone = services.find((s) => s.slug === "geruchsneutralisation");
+  assert.ok(ozone?.fromPrice);
+  assert.doesNotMatch(ozone.bullets.join(" "), /€/);
+  const text = [...ozone.bullets, ...ozone.body].join(" ");
+  assert.equal((text.match(/Ozon baut geruchsbildende Moleküle ab/g) ?? []).length, 1);
 });
 
 test("paint measurement copy distinguishes measurement, interpretation and advice", () => {

@@ -1,3 +1,4 @@
+import { heroText } from "@/components/hero-text";
 import { site } from "@/data/site";
 import { IconMessage } from "./icons";
 import { ctaPrimary } from "./ui";
@@ -23,7 +24,7 @@ export function WhatsAppPhotoCta({
       className={`flex flex-wrap items-center justify-between gap-6 rounded-card border border-line bg-surface p-5 sm:p-8 ${className}`}
     >
       <div className="min-w-0 max-w-2xl flex-[1_1_24rem]">
-        <Heading className="heading-3">Erste Einschätzung per Foto</Heading>
+        <Heading className="heading-3">{heroText("Erste Einschätzung per Foto")}</Heading>
         <p className="mt-3 text-muted">
           {children ??
             "Zeig uns das ganze Bauteil und die Stelle aus der Nähe. Den Preis klären wir nach der Prüfung am Auto."}
@@ -34,7 +35,7 @@ export function WhatsAppPhotoCta({
           href={whatsappPhotoUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className={ctaPrimary}
+          className={`${ctaPrimary} photo-advice-action`}
         >
           <IconMessage className="size-5 shrink-0" aria-hidden="true" />
           <span>Beratung per WhatsApp</span>

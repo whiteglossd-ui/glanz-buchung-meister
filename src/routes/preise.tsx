@@ -1,3 +1,4 @@
+import { heroText } from "@/components/hero-text";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { LazyConfigurator } from "@/components/lazy-configurator";
 import { WhatsAppPhotoCta } from "@/components/whatsapp-photo-cta";
@@ -133,7 +134,7 @@ function PreisePage() {
                   {p.featured && <span className="pack__tag">Unsere Empfehlung</span>}
                 </picture>
                 <div className="pack__body gap-3">
-                  <p className="label">{p.kicker}</p>
+                  <p className="label">{heroText(p.kicker)}</p>
                   <h2 className="h3">{p.name}</h2>
                   <p className="pack__price"><small>ab</small> {eur(p.price)}</p>
                   <p className="text-sm text-muted">
@@ -199,7 +200,7 @@ function PreisePage() {
           </Link>
         </div>
 
-        <h2 className="heading-2 mt-20">Fahrzeuggröße &amp; Beispielpreise</h2>
+        <h2 className="heading-2 mt-20">{heroText("Fahrzeuggröße & Beispielpreise")}</h2>
         <p className="mt-4 max-w-2xl text-muted">
           Die Fahrzeugklasse bestimmt den Preis für dein Paket und die Extras.
           Falls zusätzliche Arbeit nötig ist, besprechen wir die Kosten vorab mit dir.
@@ -226,7 +227,7 @@ function PreisePage() {
           ))}
         </div>
 
-        <h2 id="zusatzleistungen" className="heading-2 mt-20">Zusatzleistungen</h2>
+        <h2 id="zusatzleistungen" className="heading-2 mt-20">{heroText("Zusatzleistungen")}</h2>
         <p className="mt-4 max-w-2xl text-sm text-muted">
           Preise für die Kompaktklasse {site.vatNote} Bei gekennzeichneten Arbeiten prüfen
           wir zuerst Material und Zustand am Fahrzeug.

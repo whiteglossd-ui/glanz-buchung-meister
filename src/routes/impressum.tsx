@@ -1,3 +1,4 @@
+import { heroText } from "@/components/hero-text";
 import { createFileRoute } from "@tanstack/react-router";
 import { LegalDocument } from "@/components/legal-document";
 import { PageHero } from "@/components/page-hero";
@@ -71,7 +72,7 @@ function ImpressumPage() {
           </address>
         </section>
         <section>
-          <h2 className="font-display text-2xl">Verbraucherstreitbeilegung</h2>
+          <h2 className="font-display text-2xl">{heroText("Verbraucherstreitbeilegung")}</h2>
           <p className="mt-3 text-muted">
             Wir sind nicht verpflichtet und nicht bereit, an einem Streitbeilegungsverfahren vor
             einer Verbraucherschlichtungsstelle teilzunehmen. Die frühere OS-Plattform der

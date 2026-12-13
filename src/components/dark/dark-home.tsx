@@ -30,6 +30,7 @@ import { BeforeAfterSlider } from "@/components/before-after-slider";
 import { chooseOnCard, quickQuote, useBookingChoice } from "@/components/booking-choice";
 import { googleProfile } from "@/data/google-profile";
 import { eur } from "@/lib/utils";
+import { heroText } from "@/components/hero-text";
 import { HeadlightSlogan } from "./headlight-slogan";
 import "./dark-hero.css";
 import "./home-partner.css";
@@ -44,7 +45,7 @@ function Lines({ text }: { text: string }) {
         <Fragment key={i}>
           {/* The space keeps words apart where mobile CSS hides the break. */}
           {i > 0 && <>{" "}<br /></>}
-          {line}
+          {heroText(line)}
         </Fragment>
       ))}
     </>
@@ -147,7 +148,7 @@ function Packages({ homePath }: { homePath: "/" | "/freudenstadt-lossburg" }) {
                 <img
                   src={`${IMG}/${packImage[p.id][0]}-320.webp`}
                   srcSet={`${IMG}/${packImage[p.id][0]}-320.webp 320w, ${IMG}/${packImage[p.id][0]}-800.webp 800w`}
-                  sizes="(max-width: 700px) 76px, (max-width: 1100px) 110px, 132px"
+                  sizes="(max-width: 359px) 100vw, (max-width: 820px) 76px, (max-width: 1100px) 110px, 132px"
                   alt={packImage[p.id][1]}
                   width="320"
                   height="320"
@@ -161,7 +162,7 @@ function Packages({ homePath }: { homePath: "/" | "/freudenstadt-lossburg" }) {
                   {p.featured && <span className="prow__badge">Unsere Empfehlung</span>}
                 </div>
                 <h3 className="prow__t">{p.name}</h3>
-                <p className="prow__d">{p.kicker}</p>
+                <p className="prow__d">{heroText(p.kicker)}</p>
                 <p className="prow__meta">
                   {site.vatNote} · {p.duration}
                   {p.includesPickup ? " · Hol- & Bringservice bis 60 km inklusive" : ""}
@@ -190,7 +191,7 @@ function Packages({ homePath }: { homePath: "/" | "/freudenstadt-lossburg" }) {
                   {p.name.replace(/^White-Gloss /, "")} wählen
                 </Link>
                 <Link className="tlink" to="/leistungen/$slug" params={{ slug: packageServiceSlug[p.id] }}>
-                  {packageDetailLabel[p.id]} <span aria-hidden="true">→</span>
+                  <span>{heroText(packageDetailLabel[p.id])}</span> <span aria-hidden="true">→</span>
                 </Link>
               </div>
             </article>
@@ -198,7 +199,7 @@ function Packages({ homePath }: { homePath: "/" | "/freudenstadt-lossburg" }) {
         </div>
         <div className="packs-foot" data-reveal>
           <Link className="tlink" to="/preise">
-            Alle Preise und Zusatzleistungen <span aria-hidden="true">→</span>
+            <span>{heroText("Alle Preise und Zusatzleistungen")}</span> <span aria-hidden="true">→</span>
           </Link>
         </div>
         <ChristmasVoucher />
@@ -654,7 +655,7 @@ export function DarkHome({
                   caption=""
                 />
                 <div className="work__body">
-                  <h3 className="h3">Lackaufbereitung im Vergleich</h3>
+                  <h3 className="h3">{heroText("Lackaufbereitung im Vergleich")}</h3>
                   <p className="muted">Verschiebe den Regler und vergleiche den Lack vor der Politur unter Prüflicht und danach bei Tageslicht.</p>
                 </div>
               </article>
@@ -726,9 +727,9 @@ export function DarkHome({
               </div>
               <p className="muted lead-r" data-reveal>
                 {regional ? "Auch in Loßburg kannst du alle Leistungen anfragen, von der" : "Unsere Leistungen reichen von der"}{" "}
-                <Link to="/leistungen/$slug" params={{ slug: "innenraumreinigung" }}>Innenraumreinigung</Link> über{" "}
+                <Link to="/leistungen/$slug" params={{ slug: "innenraumreinigung" }}>{heroText("Innenraumreinigung")}</Link> über{" "}
                 <Link to="/leistungen/$slug" params={{ slug: "lackkorrektur" }}>Lackaufbereitung</Link> bis zur{" "}
-                <Link to="/leistungen/$slug" params={{ slug: "keramikversiegelung" }}>Keramikversiegelung</Link>.{" "}
+                <Link to="/leistungen/$slug" params={{ slug: "keramikversiegelung" }}>{heroText("Keramikversiegelung")}</Link>.{" "}
                 {regional
                   ? "Sind Dellen oder beschädigter Lack dabei, arbeiten wir mit unseren Meisterpartnern zusammen. Vor der Politur gehört die Lackdickenmessung bei uns dazu."
                   : "Dellenziehen und Lackierarbeiten koordinieren wir mit Meisterpartnern. Vor jeder Politur prüfen wir den Lack mit einer Lackdickenmessung."}
@@ -763,7 +764,7 @@ export function DarkHome({
                     <Link to="/lackierarbeiten" className="hpart__card">
                       <span className="hpart__num" aria-hidden="true">02</span>
                       <span className="hpart__name">Lackierarbeiten</span>
-                      <span className="muted">Kratzer, Steinschläge und Bauteile, ausgeführt vom Lackierbetrieb.</span>
+                      <span className="muted">Unser Lackierpartner bessert Kratzer und Steinschläge aus und lackiert ganze Bauteile.</span>
                     </Link>
                   </li>
                   <li>
@@ -832,7 +833,6 @@ export function DarkHome({
               <article className="loc" data-reveal>
                 <figure className="loc__img clip">
                   <img src="/media/atmosphere/paint-1440.webp" alt="Lackoberfläche unter Prüflicht" width="1440" height="900" loading="lazy" decoding="async" />
-                  <span className="pack__tag">Neueröffnung {lossburgLocation.opening}</span>
                 </figure>
                 <h2 className="h2 h2--md chrome"><Lines text={"Werkstatt in\nLoßburg (Kreis Freudenstadt)"} /></h2>
                 <p className="loc__status">Neueröffnung {lossburgLocation.opening}</p>

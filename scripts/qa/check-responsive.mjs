@@ -747,8 +747,9 @@ try {
   // of the CSS viewport, which also exercises the rem-based header breakpoints.
   {
     const { context, page } = await openPage({ width: 1440, height: 930 });
+    const referenceSizes = new Map();
     try {
-      for (const path of ["/", "/leistungen", "/luxusfahrzeuge", "/preise"]) {
+      for (const path of ["/", "/leistungen", "/luxusfahrzeuge", "/preise", "/agb", "/datenschutz", "/galerie"]) {
         await page.setViewportSize({ width: 1440, height: 930 });
         await page.goto(qaBase + path, { waitUntil: "networkidle" });
         const reject = page.getByRole("button", { name: "Ablehnen", exact: true });
@@ -757,14 +758,57 @@ try {
         for (const width of [1440, 390, 320]) {
           await page.setViewportSize({ width, height: width === 1440 ? 930 : 844 });
           for (const scale of [1, 2]) {
-            const size = await page.evaluate(async (factor) => {
+            await page.evaluate((factor) => {
               document.documentElement.style.fontSize = (factor * 100) + "%";
               window.scrollTo({ top: 0, behavior: "instant" });
+            }, scale);
+            // Even the reduced-motion transitions can span several layout
+            // frames as the root, rem values and container queries update.
+            // Font loading alone doesn't tell us which scale is on screen.
+            await page.waitForFunction((factor) => {
+              const root = getComputedStyle(document.documentElement);
+              return root.fontSize === 16 * factor + "px" && document.fonts.status === "loaded" &&
+                !document.getAnimations().some((a) => a instanceof CSSTransition && a.playState === "running");
+            }, scale);
+            const size = await page.evaluate(async (factor) => {
               await document.fonts.ready;
               const h1 = document.querySelector("main h1");
               const title = h1.getBoundingClientRect();
+              // A word can end in a single orphan letter without overflowing
+              // the page. Check actual line boxes, including headings with
+              // empty inline markers between parts of a German compound.
+              const brokenWords = [];
+              const targets = [
+                ".tabs button", ".quick-pills button", ".customer-photo-filters button",
+                ".gallery-crumbs a", ".gallery-crumbs [aria-current]",
+              ];
+              if (factor === 1) targets.push("main h1", ".prow__d", ".prow__act a");
+              for (const el of document.querySelectorAll(targets.join(","))) {
+                const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+                const nodes = [];
+                while (walker.nextNode()) nodes.push(walker.currentNode);
+                // At 200% a German compound can wrap at an explicit soft
+                // hyphen. Each individual part still has to fit on its line.
+                const segments = factor > 1 ? nodes.map((node) => [node]) : [nodes];
+                for (const segment of segments) {
+                  const points = [];
+                  for (const node of segment) {
+                    for (let i = 0; i < node.length; i++) points.push([node, i]);
+                  }
+                  const text = segment.map((node) => node.data).join("");
+                  for (const match of text.matchAll(/\p{L}{4,}[.?]?/gu)) {
+                    const word = document.createRange();
+                    word.setStart(...points[match.index]);
+                    const [last, offset] = points[match.index + match[0].length - 1];
+                    word.setEnd(last, offset + 1);
+                    const boxes = [...word.getClientRects()].filter((r) => r.width > .5);
+                    if (boxes.length && Math.abs(boxes[0].top - boxes.at(-1).top) > 3)
+                      brokenWords.push(match[0]);
+                  }
+                }
+              }
               return {
-                title: title.toJSON(), root: getComputedStyle(document.documentElement).fontSize,
+                title: title.toJSON(), brokenWords, root: getComputedStyle(document.documentElement).fontSize,
                 font: getComputedStyle(h1).fontSize,
                 overflow: document.documentElement.scrollWidth - innerWidth,
                 clippedPackages: [...document.querySelectorAll(".prow__act .btn")].filter(
@@ -773,6 +817,10 @@ try {
               };
             }, scale);
             const reference = { path, width, scale, ...size };
+            const dimensions = width + "-" + scale;
+            if (path === "/") referenceSizes.set(dimensions, size.font);
+            if (size.root !== 16 * scale + "px" || size.font !== referenceSizes.get(dimensions) || size.brokenWords.length)
+              failures.push("Heading scale or split word: " + JSON.stringify(reference));
             results.push(reference);
             await page.screenshot({ path: `.qa-output/reference-${path.slice(1) || "home"}-${width}-${scale}x.jpg` });
             if (size.title.width < 1 || size.title.left < -2 || size.title.right > width + 2 || size.overflow > 2 || size.clippedPackages.length)

@@ -4,6 +4,7 @@ import type { ShotName } from "./media";
 import { cn } from "@/lib/utils";
 import { heroAvifSrcSet, heroWebpSrcSet } from "@/data/media-src";
 import { pageHeroSizes } from "@/lib/seo";
+import { heroText } from "@/components/hero-text";
 
 export function PageCrumbs({ items }: { items: { label: string; to?: string }[] }) {
   // Dark Edition: Brotkrumen wie in der Vorlage (.crumbs).
@@ -14,10 +15,10 @@ export function PageCrumbs({ items }: { items: { label: string; to?: string }[] 
           {i > 0 ? <i aria-hidden="true">/</i> : null}
           {item.to ? (
             <Link to={item.to as never} preload={false}>
-              {item.label}
+              {heroText(item.label)}
             </Link>
           ) : (
-            <span aria-current={i === items.length - 1 ? "page" : undefined}>{item.label}</span>
+            <span aria-current={i === items.length - 1 ? "page" : undefined}>{heroText(item.label)}</span>
           )}
         </span>
       ))}
@@ -185,8 +186,8 @@ export function PageHero({
       <div className="wrap phero__in phero__in--fig">
         <div className="phero__copy">
           {crumbs ? <PageCrumbs items={crumbs} /> : null}
-          {kicker ? <p className="kicker">{kicker}</p> : null}
-          <h1 className="phero__title chrome">{title}</h1>
+          {kicker ? <p className="kicker">{heroText(kicker)}</p> : null}
+          <h1 className="phero__title chrome">{heroText(title)}</h1>
           {lead ? <p className="hero__lead">{lead}</p> : null}
           {actions ? <div className="hero__actions">{actions}</div> : null}
           {children}

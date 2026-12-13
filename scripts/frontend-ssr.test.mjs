@@ -47,6 +47,12 @@ test("public entry points ship indexable semantic HTML even before hydration", a
     assert.ok(main.replace(/<[^>]*>/g, "").trim().length > 250, path);
     if (path === "/" || path === "/qualitaet") assert.ok(main.includes("Warum White-Gloss Detailing in Horb am Neckar?"), path);
     if (path === "/" || path === "/freudenstadt-lossburg" || path === "/preise") assert.ok(main.includes('id="buchung"'), path);
+    if (path === "/" || path === "/freudenstadt-lossburg") {
+      const locations = main.match(/<section[^>]*id="standorte"[^>]*>([\s\S]*?)<\/section>/)?.[1];
+      assert.ok(locations, path);
+      assert.equal((locations.match(/Neueröffnung/g) ?? []).length, 1, path);
+      assert.match(main, /Unser Lackierpartner bessert Kratzer und Steinschläge aus/, path);
+    }
     assert.ok(html.match(/<footer\b[\s\S]*?<\/footer>/)?.[0].includes(workshopCopy.notice), path);
     if (path === "/faq" || path === "/abholservice/freudenstadt") {
       const schemas = [...html.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)]
@@ -134,7 +140,8 @@ test("paint thickness measurement renders as advice, not a standalone booking", 
   assert.match(html, /name="robots" content="index,follow/);
   const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1];
   assert.ok(main);
-  assert.match(main, /<h1[^>]*>Lackdickenmessung in Horb vor jeder Politur/);
+  const heading = main.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/)?.[1].replace(/<[^>]*>/g, "");
+  assert.equal(heading, "Lackdickenmessung in Horb vor jeder Politur");
   assert.match(main, /Bei allen Polierarbeiten gehört die Lackdickenmessung bei uns zum Service/);
   assert.match(main, /nicht einzeln buchbar/);
   assert.equal([...main.matchAll(/href="\/kontakt#nachricht"/g)].length, 2);
@@ -171,8 +178,15 @@ test("all published service/city combinations render their own route", async () 
           ? service.slug === "geruchsneutralisation"
             ? "Ozonbehandlung mit Abholung in Horb am Neckar"
             : `${service.seoNav} mit Abholung in ${city.name}`
-          : `${service.seoNav} für Fahrzeuge aus ${city.name}`;
+          : service.slug === "fahrzeugaufbereitung"
+            ? `Fahrzeugaufbereitung mit Abholung aus ${city.name}`
+            : `${service.seoNav} für Fahrzeuge aus ${city.name}`;
       assert.equal(h1, expectedHeading, path);
+      if (service.slug === "fahrzeugaufbereitung") {
+        const description = html.match(/<meta[^>]*name="description"[^>]*content="([^"]+)"/)?.[1];
+        assert.ok(description?.includes(city.name), path);
+        assert.doesNotMatch(description, /Fahrzeugaufbereitung für Fahrzeuge/, path);
+      }
       assert.deepEqual(canonicalLinks(html), [`https://white-gloss.de${path}`], path);
     }
   }
