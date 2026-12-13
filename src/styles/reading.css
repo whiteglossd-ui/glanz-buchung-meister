@@ -33,6 +33,10 @@
   letter-spacing: -.01em;
   font-weight: 400;
   line-height: 1.08;
+  /* Ein passendes Wort bleibt auch mit aktivem Trennwörterbuch ganz. */
+  hyphens: manual;
+  word-break: normal;
+  overflow-wrap: break-word;
 }
 [data-shell="public"] .wgt main :is(h2, .h2) {
   font-size: var(--section-size);
@@ -126,7 +130,9 @@
 /* Große Schrift auf engem Raum. Nur bei Platzmangel greifen die
    Trennhilfen, auch wenn der Browser kein deutsches Wörterbuch hat. */
 .wgt-page .phero__copy, .wgt .reel__ch--0 { container: hero-copy / inline-size; }
+.wgt main h1 .wg-break { display: none; }
 @container hero-copy (width < 16rem) or ((width >= 320px) and (width < 19rem)) {
+  .wgt main h1 .wg-break { display: inline; }
   .wg-break::after { content: "\00ad"; }
 }
 .wgt main { container: page-copy / inline-size; }
