@@ -92,11 +92,11 @@ function FaqPage() {
         <div className="grid items-start gap-10 py-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.3fr)] lg:gap-16 lg:py-20">
           <nav aria-label="FAQ-Themen" className="border-t border-line pt-5">
             <p className="kicker">Direkt zur Antwort</p>
-            <ul className="mt-3 grid grid-cols-2 gap-x-5 border-b border-line pb-3 lg:grid-cols-1">
+            <ul className="mt-3 grid grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))] gap-x-4 border-b border-line pb-3 lg:grid-cols-1">
               {groups.map((group) => (
                 <li key={group.id}>
                   <a
-                    className="inline-flex min-h-11 items-center py-1.5 text-sm text-muted hover:text-fg hover:underline underline-offset-4"
+                    className="inline-flex min-h-11 items-center py-1.5 hyphens-auto text-muted underline-offset-4 [overflow-wrap:anywhere] hover:text-fg hover:underline"
                     href={`#${group.id}`}
                   >
                     {group.title}
@@ -107,7 +107,7 @@ function FaqPage() {
           </nav>
           <div className="min-w-0">
             {groups.map((g) => (
-              <section key={g.id} id={g.id} className="mb-12 scroll-mt-28">
+              <section key={g.id} id={g.id} className="mb-12 scroll-mt-28 [overflow-wrap:anywhere]">
                 <h2 className="font-display text-3xl sm:text-4xl">{g.title}</h2>
                 <div className="mt-5 divide-y divide-line border-y border-line">
                   {g.items.map((f) => (
@@ -121,7 +121,7 @@ function FaqPage() {
                           +
                         </span>
                       </summary>
-                      <p className="mb-4 mt-2 max-w-[65ch] leading-relaxed text-muted">{f.a}</p>
+                      <p className="mb-4 mt-2 max-w-[65ch] whitespace-pre-line leading-relaxed text-muted">{f.a}</p>
                       {f.link ? (
                         <Link
                           to={f.link.path as never}
@@ -135,15 +135,15 @@ function FaqPage() {
                 </div>
               </section>
             ))}
-            <p className="mt-12 text-sm text-muted">
-              Du möchtest genauer nachlesen? Im{" "}
+            <p className="mt-8 text-muted">
+              Im{" "}
               <Link to="/ratgeber" className="underline underline-offset-4 hover:text-fg">
-                Blog &amp; Ratgeber
+                Ratgeber
               </Link>{" "}
               erklären wir, was du selbst machen kannst und wann sich Aufbereitung lohnt.
             </p>
-            <p className="mt-12 text-sm text-muted">
-              Deine Frage war nicht dabei? Persönlich:{" "}
+            <p className="mt-8 text-muted">
+              Deine Frage fehlt? Ruf uns an unter{" "}
               <a href={site.phoneHref} className="underline hover:text-fg">
                 {site.phoneDisplay}
               </a>

@@ -1,10 +1,11 @@
 import { serializeJsonLd } from "@/lib/json-ld";
 import { Link } from "@tanstack/react-router";
-import { useEffect } from "react";
+import { BOOKING_JUMP } from "@/lib/booking-anchor-focus";
 import { PageHero } from "@/components/page-hero";
 import { ctaGhost, ctaPrimary } from "@/components/ui";
 import { cityJsonLd, whatsappForCity } from "@/lib/city-seo";
 import {
+  cityPickupFee,
   packages,
   packageServiceSlug,
   pickupKeramikNote,
@@ -17,7 +18,8 @@ import { workshopCopy } from "@/data/workshop-hours";
 import { money } from "@/lib/utils";
 import { IconMessage } from "@/components/icons";
 import { isConsolidatedService, serviceAreaLink } from "@/lib/seo-policy";
-import { cityJourneyText, citySeoCopy } from "@/lib/city-copy";
+import { ServiceDetail } from "@/components/service-detail";
+import { citySeoCopy } from "@/lib/city-copy";
 import { cityPlanningText, cityLogisticsFaq } from "@/lib/city-logistics";
 import { serviceBookingSelection } from "@/lib/booking-selection";
 import { localProofFor } from "@/lib/local-proof";
@@ -26,7 +28,7 @@ import { PartnerCityLinks } from "@/components/partner-city-links";
 import { CityLocalProofSection } from "@/components/city-local-proof";
 import { WebsiteStudioContent } from "@/components/website-studio-content";
 import { studioHero, type PublishedStudioDocument } from "@/lib/studio-public";
-import { lossburgLocation } from "@/data/home-location";
+import { CityQuestions } from "@/components/city-questions";
 
 export function CityLanding({ city, serviceSlug, editorial }: { city: City; serviceSlug?: string; editorial?: PublishedStudioDocument | null }) {
   const regional = city.slug === "lossburg" || city.slug === "freudenstadt";
@@ -40,15 +42,13 @@ export function CityLanding({ city, serviceSlug, editorial }: { city: City; serv
   const proof = localProofFor(city.slug);
   const hero = studioHero(editorial);
 
-  useEffect(() => {
-    document.body.dataset.cityWa = "1";
-    return () => {
-      delete document.body.dataset.cityWa;
-    };
-  }, []);
+  const questions = [
+    ...(logisticsFaq ? [{ q: logisticsFaq.question, a: logisticsFaq.answer }] : []),
+    ...(proof?.faqs ?? []).map(({ question, answer }) => ({ q: question, a: answer })),
+  ];
 
   return (
-    <main id="main-content" className="pb-28 lg:pb-0" tabIndex={-1}>
+    <main id="main-content" data-pickup-city={city.slug} tabIndex={-1}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
@@ -65,28 +65,25 @@ export function CityLanding({ city, serviceSlug, editorial }: { city: City; serv
         ]}
         kicker="Mit Hol- und Bringservice"
         title={editorial?.content.title.trim() || copy.heading}
-        lead={`${editorial?.content.lead.trim() || city.blurb}${regional || city.km === 0 ? "" : ` Innenraumreinigung, Lackpflege oder Keramikversiegelung machen wir in unserer Werkstatt in ${site.city}. Hol- und Bringservice: ${pickup}.`}`}
+        lead={editorial?.content.lead.trim() || city.blurb}
         actions={<>
-          <Link to={request.leistung ? "/fahrzeug-zustand" : "/"} hash="buchung" search={request} className={ctaPrimary}>
+          <Link to={request.leistung ? "/fahrzeug-zustand" : "/"} hash="buchung" hashScrollIntoView={BOOKING_JUMP} search={request} className={ctaPrimary}>
             Termin anfragen
           </Link>
-          <a href={wa} className={ctaGhost} target="_blank" rel="noopener noreferrer">
+          <a data-city-whatsapp href={wa} className={ctaGhost} target="_blank" rel="noopener noreferrer">
             <IconMessage className="size-4" aria-hidden />
             Beratung per WhatsApp
           </a>
         </>}
       >
-        <p className="mt-5 max-w-2xl text-sm leading-relaxed text-muted">{workshopCopy.pickup}</p>
         {selectedService && (
           <p className="mt-4 text-sm text-muted">
             Deine Auswahl: {selectedService.nav}. Die Leistung ist für deine Anfrage vorgemerkt.
           </p>
         )}
-        {!regional && <ul className="mt-7 flex flex-wrap gap-x-5 gap-y-2 border-t border-line pt-5 text-sm text-muted">
-          <li>Preise inkl. MwSt.</li>
-          <li>Hol- und Bringservice {pickup}</li>
-          <li>Werkstatt {site.city}</li>
-        </ul>}
+        <p className="mt-5 max-w-2xl text-muted">
+          Abholung mit Classic oder Signature {pickup}{(cityPickupFee(city, "basis") ?? 0) > 0 ? ` ${site.vatNote}` : "."}
+        </p>
       </PageHero>
 
       {editorial && (editorial.content.sections.length > 0 || editorial.content.faqs.length > 0 || editorial.content.images.some((image) => image.assetId !== editorial.content.heroAssetId)) && (
@@ -95,6 +92,10 @@ export function CityLanding({ city, serviceSlug, editorial }: { city: City; serv
         </section>
       )}
 
+      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
+        <p className="max-w-3xl leading-relaxed text-muted">{workshopCopy.pickup}</p>
+      </div>
+
       {proof ? <CityLocalProofSection city={city} proof={proof} /> : null}
 
       {regional ? <CityRegionalService city={city} body={editorial?.content.body.trim()} faqs={proof?.faqs} /> : <>
@@ -102,10 +103,8 @@ export function CityLanding({ city, serviceSlug, editorial }: { city: City; serv
         <div className="section mx-auto max-w-7xl px-4 sm:px-6">
           <h2 className="heading-2">Pakete für {city.name}</h2>
           <p className="mt-4 max-w-xl text-muted">
-            {city.slug === "horb-am-neckar"
-              ? "Unsere drei Aufbereitungspakete am Standort Horb."
-              : `White-Gloss Classic, Signature und Ceramic für Fahrzeuge aus ${city.name}.`}{" "}
-            Abholung {pickup}. {pickupKeramikNote()}
+            Die Einstiegspreise gelten für die Kompaktklasse. {pickupKeramikNote()}.{" "}
+            <Link to="/preise" className="underline">Alle Fahrzeugklassen und Preise</Link>
           </p>
           <ol className="mt-12 divide-y divide-line border-y border-line">
             {packages.map((p, i) => (
@@ -124,9 +123,10 @@ export function CityLanding({ city, serviceSlug, editorial }: { city: City; serv
                   <span className="block text-xs text-subtle">{site.vatNote}</span>
                   <Link
                     {...serviceAreaLink(packageServiceSlug[p.id], city.slug)}
+                    aria-label={`Paketdetails für ${p.name} mit Abholung in ${city.name}`}
                     className="mt-3 inline-flex min-h-11 items-center text-sm text-fg hover:underline"
                   >
-                    Paketdetails für {city.name}
+                    Paketdetails
                   </Link>
                 </p>
               </li>
@@ -140,28 +140,18 @@ export function CityLanding({ city, serviceSlug, editorial }: { city: City; serv
           <h2 className="heading-2">
             {city.km === 0 ? `Direkte Fahrzeugabgabe in ${site.city}` : `Abholung in ${city.name}: Strecke und Übergabe`}
           </h2>
-          <p className="mt-5 max-w-2xl text-muted leading-relaxed">
-            {editorial?.content.body.trim() || cityPlanningText(city)}
+          <p className="mt-5 max-w-2xl text-muted">
+            Wir bereiten dein Fahrzeug in unserer Werkstatt in {site.city} auf.{" "}
+            <Link to="/kontakt" className="underline">{site.street}, {site.postalCode} {site.city}</Link>
           </p>
-          <p className="mt-4 max-w-2xl text-muted">
-            Unsere Werkstatt: {site.street}, {site.postalCode} {site.city}. Bis zur Neueröffnung in
-            Loßburg ({lossburgLocation.opening}) bereiten wir alle Fahrzeuge dort auf.{" "}
-            {city.slug === "horb-am-neckar"
-              ? "Die direkte Fahrzeugabgabe ist nach Terminvereinbarung möglich."
-              : `${city.name} ist ein Abholgebiet, keine weitere Niederlassung.`}
-          </p>
-          <p className="mt-5 max-w-2xl text-muted leading-relaxed">
-            {city.km === 0
-              ? "Am Standort entfällt die Anfahrt."
-              : `Von ${city.name} zur Werkstatt in ${site.city}: ${cityJourneyText(city).replace(/Min\.$/, "Minuten")} als Richtwert.`}{" "}
-            {city.pickupFlat !== undefined
-              ? ` Mit White-Gloss Classic oder White-Gloss Signature gilt in ${city.name} ein Festpreis von ${pickup}.`
-              : null}{" "}
-            <Link to="/abholservice" className="underline">
-              Abholorte und Konditionen im Überblick
+          <ServiceDetail title={`So planst du die Übergabe in ${city.name}`}>
+            <p className="mb-4 whitespace-pre-line leading-relaxed text-muted">
+              {editorial?.content.body.trim() || cityPlanningText(city)}
+            </p>
+            <Link to="/ratgeber/$slug" params={{ slug: "hol-und-bringservice" }} className="mb-3 inline-flex min-h-11 items-center underline">
+              Abholung und Rückgabe Schritt für Schritt
             </Link>
-            .
-          </p>
+          </ServiceDetail>
           <dl className="mt-10 grid gap-4 sm:grid-cols-3">
             {city.km === 0 ? (
               <div className="border border-line p-5">
@@ -187,7 +177,7 @@ export function CityLanding({ city, serviceSlug, editorial }: { city: City; serv
               </div>
             ) : null}
             <div className="border border-line p-5">
-              <dt className="text-xs uppercase tracking-[0.16em] text-subtle">Abholung</dt>
+              <dt className="text-xs uppercase tracking-[0.16em] text-subtle">Abholung mit Classic oder Signature</dt>
               <dd className="mt-2 font-display text-3xl">{pickup}</dd>
             </div>
           </dl>
@@ -206,7 +196,7 @@ export function CityLanding({ city, serviceSlug, editorial }: { city: City; serv
                     {...serviceAreaLink(s.slug, city.slug)}
                     className="flex min-h-11 items-center text-sm text-muted hover:text-fg"
                   >
-                    {s.nav} – Leistungsumfang
+                    {s.nav}
                   </Link>
                 </li>
               ))}
@@ -215,7 +205,7 @@ export function CityLanding({ city, serviceSlug, editorial }: { city: City; serv
           <div className="mt-12 flex flex-wrap gap-3">
             <Link
               to={request.leistung ? "/fahrzeug-zustand" : "/"}
-              hash="buchung"
+              hash="buchung" hashScrollIntoView={BOOKING_JUMP}
               search={request}
               className={ctaPrimary}
             >
@@ -235,42 +225,15 @@ export function CityLanding({ city, serviceSlug, editorial }: { city: City; serv
         </div>
       </section>
 
-      {(logisticsFaq || proof?.faqs?.length) && (
+      {questions.length > 0 && (
         <section className="cv-auto border-t border-line bg-surface">
           <div className="section mx-auto max-w-7xl px-4 sm:px-6">
             <h2 className="heading-2">Fragen zur Abholung in {city.name}</h2>
-            <dl className="mt-8 max-w-3xl space-y-8">
-              {logisticsFaq ? (
-                <div>
-                  <dt className="heading-3">{logisticsFaq.question}</dt>
-                  <dd className="mt-3 text-muted">{logisticsFaq.answer}</dd>
-                </div>
-              ) : null}
-              {proof?.faqs?.map((faq) => (
-                <div key={faq.question}>
-                  <dt className="heading-3">{faq.question}</dt>
-                  <dd className="mt-3 text-muted">{faq.answer}</dd>
-                </div>
-              ))}
-            </dl>
+            <CityQuestions questions={questions} />
           </div>
         </section>
       )}
       </>}
-
-      <a
-        href={wa}
-        className="city-wa-bar fixed inset-x-3 bottom-[max(0.65rem,env(safe-area-inset-bottom))] z-40 flex min-h-14 items-center justify-between gap-3 rounded-full border border-white/15 bg-elevated px-5 text-left shadow-[0_16px_40px_rgb(0_0_0_/_0.45)] lg:hidden"
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        <span>
-          <span className="block text-sm font-medium text-fg">Preisschätzung per WhatsApp</span>
-          <span className="block text-xs text-subtle">Anliegen kurz beschreiben</span>
-        </span>
-        <IconMessage className="size-5 shrink-0" aria-hidden />
-      </a>
     </main>
   );
 }
-

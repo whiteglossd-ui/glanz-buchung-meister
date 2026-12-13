@@ -1,7 +1,8 @@
+import { ServiceDetail } from "@/components/service-detail";
 import { EditorialLayout } from "@/components/editorial-layout";
 import { serializeJsonLd } from "@/lib/json-ld";
 import { b2bPageJsonLd } from "@/lib/page-schema";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageHero } from "@/components/page-hero";
 import { ctaGhost, ctaPrimary } from "@/components/ui";
 import { site } from "@/data/site";
@@ -11,9 +12,9 @@ export const Route = createFileRoute("/b2b")({
   component: B2bPage,
   head: () =>
     pageHead({
-      title: `B2B Fahrzeugaufbereitung Flotten | ${site.name}`,
+      title: `Fahrzeugaufbereitung für Firmen in Horb | ${site.name}`,
       description:
-        "Leasingrückläufer, Fuhrpark, Autohäuser: individuelle Kalkulation statt Pauschalpreis. White-Gloss Detailing in Horb am Neckar.",
+        "Wir planen die Aufbereitung deiner Firmenwagen, Leasingrückläufer oder Verkaufsfahrzeuge in Horb am Neckar. Mit Abholung und Rückgabe nach Absprache.",
       path: "/b2b",
       preloadShot: "atelier",
     }),
@@ -22,22 +23,22 @@ export const Route = createFileRoute("/b2b")({
 const segments = [
   [
     "Leasingrückläufer",
-    "Vor der Leasingrückgabe behandeln wir relevante Gebrauchsspuren im vereinbarten Umfang.",
+    "Zeig uns den Rückgabekatalog und die Gebrauchsspuren. Wir besprechen, welche Arbeiten sich bis zur Rückgabe lohnen.",
     "leasingruecklaeufer",
   ],
   [
     "Flotten- & Fuhrparkreinigung",
-    "Ein Poolwagen steht nur freitags zur Verfügung? Nenne uns die Zeitfenster deiner Fahrzeuge. Danach richten wir das Angebot für die einmalige oder regelmäßige Reinigung aus.",
+    "Für die einmalige oder regelmäßige Reinigung planen wir mit den Zeitfenstern, in denen deine Fahrzeuge frei sind.",
     "fuhrpark",
   ],
   [
     "Autohäuser & Fahrzeughandel",
-    "Für die Standfläche, die Inseratfotos oder die Übergabe an den Käufer können unterschiedliche Arbeiten sinnvoll sein. Wir besprechen am Fahrzeug, was du für den jeweiligen Termin brauchst.",
+    "Ob Inseratfotos, Ausstellung oder Übergabe an den Käufer, wir stimmen die Aufbereitung auf deinen Verkaufstermin ab.",
     "autohaeuser",
   ],
   [
     "Firmen- & Poolfahrzeuge",
-    "Reinigung und Pflege von Innenraum und Außenflächen für den täglichen Einsatz.",
+    "Wir reinigen die Kontaktflächen im Cockpit, Sitze und Fußräume und pflegen das Auto außen nach Bedarf.",
     "firmenfahrzeuge",
   ],
 ];
@@ -51,7 +52,7 @@ function B2bPage() {
       />
       <PageHero
         shot="atelier"
-        alt="Werkstatt mit LED-Licht"
+        alt="Schwarzer BMW in Seitenansicht vor einem Holztor"
         kicker="Geschäftskunden"
         title="Firmenkunden, Flotten, Autohäuser."
         lead="Für Firmenkunden bereiten wir Poolfahrzeuge, Leasingrückläufer und Autos für den Verkauf auf. Sag uns, welches Fahrzeug wann wieder einsatzbereit sein muss."
@@ -74,7 +75,9 @@ function B2bPage() {
         ]}
       >
         <p className="text-lg text-muted">
-          Welche Fahrzeuge müssen zuerst wieder auf die Straße? Bei einem Poolwagen interessiert uns, wann der nächste Fahrer ihn braucht. Bei einem Leasingrückläufer planen wir vom Rückgabetermin aus. Für ein Verkaufsfahrzeug ist oft der Fototermin entscheidend. Nenn uns diesen Termin und sag dazu, ob wir das Auto abholen sollen. So können wir die Arbeit sinnvoll einplanen.
+          Auf Wunsch holen wir die Fahrzeuge ab und bringen sie zurück. Du hast einen
+          Ansprechpartner für die Planung und bekommst eine Rechnung für die vereinbarten Arbeiten.{" "}
+          <Link to="/abholservice" className="underline underline-offset-4">Abholorte und Kosten</Link>
         </p>
         <div className="mt-8 grid gap-x-6 gap-y-4 sm:grid-cols-2">
           {segments.map(([t, d, id]) => (
@@ -102,19 +105,27 @@ function B2bPage() {
             Fuhrparkliste oder Ausschreibung senden
           </h2>
           <p className="mt-3 text-sm text-muted leading-relaxed">
-            Sende uns deine Fahrzeugliste, den gewünschten Leistungsumfang und deine Terminvorgaben
-            per E-Mail. Wir kalkulieren nach Anzahl und Zustand der Fahrzeuge und stimmen Abholung
-            und Rückgabe mit dir ab. Eine kurze Liste reicht für den Anfang. Schreib je Fahrzeug das Modell, den Standort und die auffälligen Stellen dazu. Wenn ein Wagen nur an einem bestimmten Tag verfügbar ist, vermerk das direkt. Du brauchst den Zustand vorher nicht selbst zu bewerten. Ein Beispiel: Der Kombi muss am Montag zum Kunden, der Kleinwagen erst am Donnerstag zur Leasingrückgabe. Wenn wir das wissen, können wir die Reihenfolge mit dir planen, bevor eines der Fahrzeuge fehlt.
+            Schick uns deine Liste per E-Mail. Wir kalkulieren nach Anzahl, Zustand und
+            gewünschter Pflege der Fahrzeuge.
           </p>
+          <ServiceDetail title="Was gehört auf die Fahrzeugliste?">
+            <ul className="list-disc space-y-2 pl-5">
+              <li>Modell, Standort und gewünschte Arbeiten pro Fahrzeug</li>
+              <li>Auffällige Stellen wie Flecken, Kratzer oder Dellen</li>
+              <li>Mögliche Abholzeiten und nächster Einsatz oder Rückgabetermin</li>
+            </ul>
+            <p>Muss der Kombi Montag zum Kunden, der Kleinwagen aber erst Donnerstag zur
+              Leasingrückgabe, können wir den Kombi zuerst einplanen.</p>
+          </ServiceDetail>
           <div className="mt-6 flex flex-wrap gap-3">
             <a
               href={`mailto:${site.email}?subject=B2B-Anfrage%20Fahrzeugaufbereitung`}
               className={ctaPrimary}
             >
-              E-Mail mit Fuhrparkliste senden
+              Fuhrparkliste per E-Mail schicken
             </a>
             <a href={site.phoneHref} className={ctaGhost}>
-              Direkter Ansprechpartner: {site.phoneDisplay}
+              Anrufen · {site.phoneDisplay}
             </a>
           </div>
         </section>

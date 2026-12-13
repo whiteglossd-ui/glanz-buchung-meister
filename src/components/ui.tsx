@@ -109,18 +109,20 @@ export function Field({
 }
 
 export function PriceLine({
+  id,
   name,
   hint,
   price,
   note,
 }: {
+  id?: string;
   name: string;
   hint?: string;
   price: number;
   note?: string;
 }) {
   return (
-    <li className="py-4">
+    <li id={id} className="scroll-mt-4 py-4 target:border-l-2 target:border-fg target:pl-4">
       <div className="flex items-baseline gap-3">
         <span className="min-w-0 break-words hyphens-auto text-fg">{name}</span>
         <span

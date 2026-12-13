@@ -24,7 +24,7 @@ function AccessibilityPage() {
         alt={`Werkstatt von White-Gloss Detailing in ${site.city}`}
         kicker="Rechtliches"
         title="Barrierefreiheit."
-        lead="Informationen zur Bedienbarkeit der Website, zu bekannten Einschränkungen und zu Ihren Kontaktmöglichkeiten."
+        lead="Hier erfährst du, wie du die Website bedienen und uns Barrieren melden kannst."
         crumbs={[
           { label: "Startseite", to: "/" },
           { label: "Barrierefreiheit" },
@@ -53,17 +53,17 @@ function AccessibilityPage() {
         <section>
           <h2>Bekannte Grenzen</h2>
           <p>
-            Einzelne Bildstrecken und das Video im Kopfbereich können für Menschen mit
-            eingeschränktem Sehvermögen oder Empfindlichkeit gegenüber Bewegung anstrengend sein.
-            Das Video startet nicht, wenn auf dem Gerät eine reduzierte Bewegung eingestellt ist. PDF-Belege und eingebettete Karten nach Klick sind
-            nicht vollständig barrierefrei.
+            Bildstrecken und Videos können bei eingeschränktem Sehvermögen oder Empfindlichkeit
+            gegenüber Bewegung schwer nutzbar sein. Wenn du auf deinem Gerät reduzierte Bewegung
+            einstellst, entfallen beim Scrollen die Animationen von Text und Hintergrund.
+            PDF-Belege und Karten, die du per Klick lädst, sind nicht vollständig barrierefrei.
           </p>
         </section>
         <section>
           <h2>Kontakt</h2>
           <p>
-            Bitte melden Sie Barrieren an{" "}
-            <a href={`mailto:${site.email}`}>{site.email}</a> oder{" "}
+            Melde uns Barrieren bitte per E-Mail an{" "}
+            <a href={`mailto:${site.email}`}>{site.email}</a> oder telefonisch unter{" "}
             <a href={site.phoneHref}>{site.phoneDisplay}</a>. Wir antworten in der Regel innerhalb
             von fünf Werktagen.
           </p>
@@ -71,7 +71,7 @@ function AccessibilityPage() {
             Für Produkte und Dienstleistungen, die unter das Barrierefreiheitsstärkungsgesetz
             (BFSG) fallen, ist die Marktüberwachungsstelle der Länder für die Barrierefreiheit
             von Produkten und Dienstleistungen (MLBF) zuständig. Informationen und Meldewege
-            finden Sie auf <a href="https://mlbf-barrierefrei.de/">mlbf-barrierefrei.de</a>.
+            findest du auf <a href="https://mlbf-barrierefrei.de/">mlbf-barrierefrei.de</a>.
           </p>
           <p>
             Ob die Dienstleistungspflichten des BFSG auf einen privaten Betrieb anwendbar sind,
@@ -86,7 +86,7 @@ function AccessibilityPage() {
           {" · "}
           <Link to="/datenschutz">Datenschutz</Link>
         </p>
-        <p className="text-xs text-subtle">Stand: 25. September 2026</p>
+        <p className="text-xs text-subtle">Stand: 13. Dezember 2026</p>
       </LegalDocument>
     </main>
   );

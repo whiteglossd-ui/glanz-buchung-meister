@@ -46,7 +46,7 @@ export const seoIntents: Record<string, SearchIntent> = {
   "/freudenstadt-lossburg": {
     cluster: "werkstatt lossburg freudenstadt",
     intent: "local",
-    purpose: `Standort Loßburg (Neueröffnung ${lossburgLocation.opening}) kennenlernen, Termin vorab sichern und Abholung im Raum Freudenstadt anfragen`,
+    purpose: `Standort Loßburg (Neueröffnung ${lossburgLocation.opening}) kennenlernen, Termin vorab anfragen oder Abholung im Raum Freudenstadt klären`,
   },
   "/leistungen": {
     cluster: "autopflege leistungen übersicht",
@@ -189,7 +189,7 @@ export const seoIntents: Record<string, SearchIntent> = {
       {
         cluster: citySeoCopy(c).cluster,
         intent: "local" as const,
-        purpose: `Fahrzeugaufbereitung für ${c.name}: Leistungen, Preise, Abholung und Übergabe; Werkstatt ausschließlich Horb`,
+        purpose: `Aufbereitung in Horb für Fahrzeuge aus ${c.name} mit Abholpreis und Übergabeort`,
       },
     ]),
   ),

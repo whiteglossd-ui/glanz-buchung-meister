@@ -28,7 +28,7 @@ Benötigt werden Git, npm und Node.js `24` (wie in CI).
 ```sh
 git clone https://github.com/whiteglossd-ui/glanz-buchung-meister.git
 cd glanz-buchung-meister
-npm ci
+npm ci --ignore-scripts
 npm run typecheck
 npm run build
 ```
@@ -79,6 +79,10 @@ Browser-Bundle.
 ```sh
 npm run lint
 npm run typecheck
+npm run typecheck:functions
+npm run check:design-content
+node --test src/lib/seo-policy.test.ts src/lib/seo-intents.test.ts
+npx vitest run src/lib/city-seo.test.ts
 npm test
 npm run build
 ```
@@ -100,6 +104,31 @@ npm run audit:domain-migration
 npm run lighthouse:mobile
 npm run lighthouse:desktop
 ```
+
+## Öffentliche Seiten und Medien
+
+Die Lesegrößen, Kontraste und Abstände der öffentlichen Seiten stehen in
+`src/styles/reading.css`. `src/lib/page-motion.ts` beobachtet nur Text und
+dekorative Bildflächen. Texte sind schon im HTML sichtbar. Ohne JavaScript
+oder bei reduzierter Bewegung bleiben Bild und Text ruhig. Die mobile
+Schnellnavigation öffnet das bestehende Menü und das Kontaktfenster.
+`Rundum-Service (Weiß ich noch nicht)` hat keine eigene Preisstufe.
+
+Die Startseite verwendet die vorhandenen Studio-Standbilder aus
+`public/media/scroll-film/studio-journey`. Das Bild auf
+`/luxusfahrzeuge` ist die im Projekt dokumentierte schwarze Mercedes S-Klasse
+(`own-11`, siehe [Bildnachweis](docs/onpage-fahrzeugaufbereitung-2026-11-30.md)).
+Die Fotoübersicht nutzt nur die bereits veröffentlichten Zuordnungen in
+`src/data/customer-photos.ts` und freigegebene Studioeinträge. Die Zuordnung
+zu BMW und Mercedes erfolgt anhand der bekannten Aufnahmeserien.
+Unbekannte Serien behalten die redaktionellen Bildangaben. Neue Medien
+benötigen einen eigenen Nutzungsnachweis. Die Ergebnisfotos und der Vergleich
+zeigen die Aufnahmen ohne nachträgliche Farbfilter oder Verzerrung.
+
+Die optionalen Zugangsdaten des früheren Vorschau-Brokers werden ausschließlich
+serverseitig über `GROK_PREVIEW_CLIENT_SECRET` gelesen. Dieser Fallback bleibt
+in Produktion deaktiviert. Ein früher in Git gespeicherter Wert gilt als
+offengelegt und muss vor einer weiteren Verwendung beim Anbieter ersetzt werden.
 
 ## Deployment
 

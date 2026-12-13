@@ -2,7 +2,9 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import editorial from "../data/editorial-guides.json" with { type: "json" };
 import { existsSync } from "node:fs";
-import { faqs, packages, services } from "../data/site.ts";
+import { extraPages, luxuryPhoto, partnerPages, supplemental } from "../data/service-directory.ts";
+import { partnerInquiries } from "./rundum-service.ts";
+import { extras, faqs, packages, services } from "../data/site.ts";
 import { seoIntents } from "./seo-intents.ts";
 
 // OnPage audit of /leistungen/fahrzeugaufbereitung (30.11.2026): docs/onpage-fahrzeugaufbereitung-2026-11-30.md
@@ -74,4 +76,40 @@ test("paint measurement copy distinguishes measurement, interpretation and advic
   assert.match(page.imageAlt, /schwarzen BMW/);
   assert.equal(seoIntents["/leistungen/lackdickenmessung"].cluster, "lackdickenmessung horb");
   assert.ok(page.relatedServices?.every((slug) => seoIntents[`/leistungen/${slug}`]));
+});
+
+test("each active extra has exactly one service or price destination", () => {
+  const routed = [...Object.keys(extraPages), ...supplemental.map((extra) => extra.id)].sort();
+  const active = extras.filter((extra) => extra.requestable !== false && !extra.retired);
+  assert.deepEqual(routed, active.map((extra) => extra.id).sort());
+  for (const slug of Object.values(extraPages)) {
+    assert.ok(services.some((service) => service.slug === slug && !service.pendingApproval));
+    assert.ok(seoIntents[`/leistungen/${slug}`]);
+  }
+});
+
+test("partner links target the dedicated pages and preserve the inspection request", () => {
+  const ids = partnerPages.map((page) => page.id);
+  assert.deepEqual([...ids, "scheinwerferpruefung"].sort(), Object.keys(partnerInquiries).sort());
+  for (const partner of partnerPages) {
+    assert.equal(partner.to, `/${partner.id}`);
+    assert.ok(seoIntents[partner.to]);
+  }
+  const inspection = services.find((s) => s.slug === "scheinwerferaufbereitung");
+  assert.ok(inspection?.pendingApproval);
+  assert.equal(inspection.fromPrice, undefined);
+  assert.equal(extras.find((extra) => extra.id === "scheinwerfer")?.requestable, false);
+  assert.match(inspection.honestNote ?? "", /Ausstellungsobjekte ohne Teilnahme am öffentlichen Straßenverkehr/);
+  assert.match(inspection.body.join(" "), /kein Schleifen, Polieren oder Versiegeln/);
+  assert.equal(partnerInquiries.scheinwerferpruefung, "Scheinwerferprüfung durch Meisterpartner");
+});
+
+test("all approved responsive S-Class crops are available for the luxury hero", () => {
+  assert.equal(luxuryPhoto.src, "/media/dark/customer-selection/own-11-full.webp");
+  assert.ok(luxuryPhoto.srcSet.includes(luxuryPhoto.preload));
+  for (const [width, descriptor] of [["480", "480w"], ["800", "800w"], ["full", "1064w"]]) {
+    const crop = luxuryPhoto.src.replace("-full.webp", `-${width}.webp`);
+    assert.ok(luxuryPhoto.srcSet.includes(`${crop} ${descriptor}`));
+    assert.ok(existsSync(new URL(`../../public${crop}`, import.meta.url)), crop);
+  }
 });

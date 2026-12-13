@@ -1,14 +1,16 @@
 import { BOOKING_JUMP } from "@/lib/booking-anchor-focus";
 import { EditorialLayout } from "@/components/editorial-layout";
+import { ServiceDetail } from "@/components/service-detail";
 import { ServiceQuestions, ServiceSteps } from "@/components/service-sections";
 import { serializeJsonLd } from "@/lib/json-ld";
 import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-router";
 import { PageHero } from "@/components/page-hero";
 import { ctaPrimary } from "@/components/ui";
-import { cities, packages, cityPickupFee, cityPickupPriceText, pickupKeramikNote, services, site } from "@/data/site";
+import { cities, packages, cityPickupPriceText, pickupKeramikNote, services, site } from "@/data/site";
 import { workshopCopy } from "@/data/workshop-hours";
 import { serviceBookingSelection } from "@/lib/booking-selection";
 import { serviceCityHeading, serviceCityTitle } from "@/lib/city-seo";
+import { businessProfile } from "@/lib/page-schema";
 import { pageHead } from "@/lib/seo";
 import { eur } from "@/lib/utils";
 import { ServicePriceNote } from "@/components/service-price-note";
@@ -29,7 +31,7 @@ export const Route = createFileRoute("/leistungen/$slug/$city")({
     if (!service || !city) return {};
     return pageHead({
       title: serviceCityTitle(service.seoNav, city),
-      description: service.pendingApproval ? service.description : `${service.seoNav} mit Hol- und Bringservice aus ${city.name}. Ausführung in der Werkstatt in Horb am Neckar. ${cityPickupPriceText(city)}.`,
+      description: service.pendingApproval ? service.description : `${service.seoNav} für Fahrzeuge aus ${city.name} in unserer Werkstatt in Horb am Neckar. Abholung mit Classic oder Signature ${cityPickupPriceText(city)}.`,
       path: `/leistungen/${service.slug}/${city.slug}`,
     });
   },
@@ -50,19 +52,10 @@ function ServiceCityPage() {
         "@id": `${site.origin}/leistungen/${service.slug}/${city.slug}#service`,
         name: `${service.seoNav} ${city.name}`,
         url: `${site.origin}/leistungen/${service.slug}/${city.slug}`,
-        ...(!service.pendingApproval ? { provider: {
-          "@type": "AutoRepair",
-          "@id": `${site.origin}/#betrieb`,
-          name: site.legalName,
-          address: {
-            "@type": "PostalAddress",
-            streetAddress: site.street,
-            postalCode: site.postalCode,
-            addressLocality: site.city,
-            addressCountry: "DE",
-          },
-        },
-        areaServed: { "@type": "City", name: city.name } } : {}),
+        ...(!service.pendingApproval ? {
+          provider: businessProfile(),
+          areaServed: { "@type": "City", name: city.name },
+        } : {}),
         description: service.description,
       },
       {
@@ -101,7 +94,7 @@ function ServiceCityPage() {
       <PageHero
         src={service.image}
         alt={service.imageAlt}
-        kicker={`${city.name} · ${city.km === null ? "Abholung nach Vereinbarung" : `${city.km} km`}`}
+        kicker={`${city.name} · ${city.km === null ? "Abholung nach Vereinbarung" : city.km === 0 ? "Werkstatt" : `ca. ${city.km} km`}`}
         title={serviceCityHeading(service.seoNav, city)}
         lead={service.teaser}
         crumbs={[
@@ -132,27 +125,38 @@ function ServiceCityPage() {
             Diese Leistung bieten wir derzeit nicht an, auch nicht mit Hol- und Bringservice aus {city.name}. Für Fragen nutze bitte das Kontaktformular.
           </p>
         ) : (
-          <>
-        <section id="abholung" aria-label={`Anfahrt und Abholung aus ${city.name}`} className="mb-8 space-y-4">
-          <h2 className="font-display text-2xl">{city.slug === "horb-am-neckar" ? "Direkt zur Werkstatt in Horb" : `Abholung aus ${city.name} planen`}</h2>
-          <p className="text-muted">{city.pickupNote ?? `${city.blurb} Entfernungen und Fahrzeiten sind Richtwerte; die genaue Übergabeadresse stimmen wir vorab ab.`}</p>
-          <p className="text-sm text-muted">{city.slug === "horb-am-neckar"
-            ? `Du kannst das Fahrzeug nach Terminvereinbarung direkt zu ${site.street} bringen. Die Uhrzeit der Anfrage bezeichnet die Fahrzeugabgabe.`
-            : cityPickupFee(city, "basis") === null
-              ? `Für ${city.name} ist die Abholung bei White-Gloss Classic und White-Gloss Signature nur nach individueller Preisabsprache möglich. Der Rechner zeigt diese Zusatzkosten ausdrücklich als offen an.`
-              : `Bei White-Gloss Classic und White-Gloss Signature beträgt der Hol- und Bringservice aus ${city.name} ${cityPickupPriceText(city)}. Für White-Gloss Ceramic ist die Abholung bis 60 km enthalten.`}</p>
-          <p className="text-sm text-muted">{workshopCopy.pickup} Den Abholort bestätigen wir dir persönlich. Aktuell bereiten wir dein Fahrzeug in {site.city} auf.</p>
-          <Link to="/abholservice/$city" params={{ city: city.slug }} className="inline-flex min-h-11 items-center text-sm underline">Abholbedingungen für {city.name}</Link>
-          {evidence && serviceCitySeo(service.slug, city.slug).status === "index" ? <div className="space-y-3">
-            {evidence.facts.map((fact) => <p key={fact.text} className="text-muted">{fact.text}</p>)}
-            <a href={evidence.proof.url} className="underline">{evidence.proof.label}</a>
-          </div> : null}
-        </section>
-        <p className="rounded-card border border-line bg-surface p-4 text-sm">
-          Hol- und Bringservice aus {city.name}: {pickup}. {pickupKeramikNote()}. Die Aufbereitung
-          erfolgt in unserer Werkstatt: {site.street}, {site.postalCode} {site.city}.
-        </p>
-          </>
+          <section id="abholung" aria-label={`Anfahrt und Abholung aus ${city.name}`} className="mb-8 space-y-4">
+            <h2 className="font-display text-2xl">
+              {city.km === 0 ? "Direkt zur Werkstatt in Horb" : `Abholung aus ${city.name} planen`}
+            </h2>
+            <p className="text-muted">{city.blurb}</p>
+            <p className="text-muted">
+              Abholung mit Classic oder Signature {pickup}. {pickupKeramikNote()}.
+              Den Preis für deine Adresse bestätigen wir vorab.
+            </p>
+            <ServiceDetail title="Übergabe, Fahrzeit und Adresse">
+              {city.pickupNote && <p>{city.pickupNote}</p>}
+              <p>
+                {city.km === 0
+                  ? "Bei Selbstanlieferung ist deine Wunschzeit die Zeit der Fahrzeugabgabe."
+                  : city.minutes === null
+                    ? "Die Fahrzeit hängt von deiner Abholadresse ab."
+                    : `Die Fahrt von ${city.name} nach Horb dauert etwa ${city.minutes} Minuten.`}{" "}
+                {workshopCopy.pickup}
+              </p>
+              <p>
+                Wir bereiten dein Fahrzeug in unserer Werkstatt in {site.city} auf.{" "}
+                <Link to="/kontakt" className="underline">{site.street}, {site.postalCode} {site.city}</Link>
+              </p>
+            </ServiceDetail>
+            <Link to="/abholservice/$city" params={{ city: city.slug }} search={{ leistung: service.slug }} className="inline-flex min-h-11 items-center underline">
+              Abholbedingungen für {city.name}
+            </Link>
+            {evidence && serviceCitySeo(service.slug, city.slug).status === "index" ? <div className="space-y-3">
+              {evidence.facts.map((fact) => <p key={fact.text} className="text-muted">{fact.text}</p>)}
+              <a href={evidence.proof.url} className="underline">{evidence.proof.label}</a>
+            </div> : null}
+          </section>
         )}
         <h2 id="umfang" className="mt-10 font-display text-2xl">Leistungsumfang</h2>
         <ul className="mt-5 space-y-3">
@@ -162,25 +166,18 @@ function ServiceCityPage() {
             </li>
           ))}
         </ul>
-        <div className="mt-8 space-y-4 leading-relaxed text-muted">
-          {service.body.map((p) => (
-            <p key={p}>{p}</p>
-          ))}
-          {service.pendingApproval ? null : (
-            <p>
-              {city.minutes === null ? "Fahrzeit und Übergabetermin stimmen wir anhand deiner Adresse ab." : `Aus ${city.name} beträgt die Fahrt rund ${city.minutes} Minuten.`} Du übergibst das
-              Fahrzeug an der vereinbarten Adresse; die Rückgabe erfolgt nach der Kontrolle unter
-              Werkstattlicht.
-            </p>
-          )}
-        </div>
+        {service.body.length > 0 && (
+          <ServiceDetail title={`Mehr zu ${service.nav}`}>
+            {service.body.map((p) => <p key={p}>{p}</p>)}
+          </ServiceDetail>
+        )}
         {service.honestNote ? <p className="mt-6 border border-line p-4 text-sm">{service.honestNote}</p> : null}
         <ServicePriceNote service={service} />
         <ServiceSteps service={service} />
         <ServiceQuestions service={service} />
         {service.slug === "keramikversiegelung" ? (
           <p className="mt-8 text-sm">
-            Paket White-Gloss Ceramic ab {eur(packages[2].price)} {site.vatNote} {pickupKeramikNote()}.
+            Paket White-Gloss Ceramic ab {eur(packages[2].price)} {site.vatNote}
           </p>
         ) : null}
         {service.pendingApproval ? null : <Link
@@ -192,7 +189,7 @@ function ServiceCityPage() {
           Abholung aus {city.name} anfragen
         </Link>}
         <h2 id="leistungen" className="mt-16 font-display text-2xl">Weitere Leistungen für {city.name}</h2>
-        <ul className="mt-4 grid grid-cols-2 gap-2 text-sm text-muted">
+        <ul className="mt-4 grid gap-2 text-muted sm:grid-cols-2">
           {otherServices.map((s) => (
             <li key={s.slug}>
               <Link

@@ -246,17 +246,6 @@ html.lenis,html.lenis body{height:auto}
 .wgt .foot__base a:hover{color:var(--ink)}
 .wgt .fab{position:fixed;right:22px;bottom:22px;z-index:40;width:52px;height:52px;border-radius:50%;background:var(--cream);color:var(--on-cream);display:grid;place-items:center;box-shadow:0 10px 30px rgba(0,0,0,.4);transition:transform .5s var(--ease)}
 .wgt .fab:hover{transform:translateY(-3px)}
-.wgt.js [data-reveal]{opacity:0;transform:translateY(26px);transition:opacity 1.1s var(--ease),transform 1.1s var(--ease)}
-.wgt.js [data-reveal].is-in{opacity:1;transform:none}
-.wgt.js [data-hero]{opacity:0;transform:translateY(18px);transition:opacity 1.3s var(--ease),transform 1.3s var(--ease)}
-.wgt.js.is-ready [data-hero]{opacity:1;transform:none}
-.wgt.js.is-ready [data-hero]:nth-child(2){transition-delay:.1s}
-.wgt.js.is-ready [data-hero]:nth-child(3){transition-delay:.22s}
-.wgt.js.is-ready [data-hero]:nth-child(4){transition-delay:.34s}
-.wgt.js.is-ready [data-hero]:nth-child(5){transition-delay:.46s}
-.wgt.js .reel [data-hero]{opacity:1;transform:none;transition:none}
-.wgt.js .hero__video{transition:transform 2.6s var(--ease)}
-.wgt.js:not(.is-ready) .hero__video{transform:scale(1.12)}
 @media (max-width:1100px){.wgt .hdr__links{display:none}
 .wgt .hdr{grid-template-columns:auto 1fr;padding:0 20px}
 .wgt .hdr__logo{justify-self:start}
@@ -289,7 +278,6 @@ html.lenis,html.lenis body{height:auto}
 .wgt .opt__p{grid-column:2}
 }
 @media (prefers-reduced-motion:reduce){.wgt *,.wgt *::before,.wgt *::after{animation:none!important;transition-duration:.01ms!important}
-.wgt.js [data-reveal],.wgt.js [data-hero]{opacity:1;transform:none}
 .wgt .film{height:auto}
 .wgt .film__sticky{position:relative;height:80vh}
 .wgt .film__img{clip-path:none}
@@ -400,7 +388,6 @@ html.lenis,html.lenis body{height:auto}
 .wgt .phero{position:relative;min-height:min(88vh,860px);display:flex;align-items:flex-end;overflow:hidden;padding:calc(var(--hdr) + 60px) 0 clamp(56px,8vw,110px)}
 .wgt .phero__bg{position:absolute;inset:0;margin:0}
 .wgt .phero__bg img{width:100%;height:100%;object-fit:cover;transform:scale(1.08);transition:transform 2.8s var(--ease)}
-.wgt.js.is-ready .phero__bg img{transform:scale(1)}
 .wgt .phero__shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(9,10,13,.72) 0%,rgba(9,10,13,.35) 35%,rgba(9,10,13,.78) 72%,var(--bg) 100%),linear-gradient(90deg,rgba(9,10,13,.75),rgba(9,10,13,.1) 70%)}
 .wgt .phero__in{position:relative}
 .wgt .phero__title{font:400 clamp(44px,6vw,92px)/1.02 var(--serif);letter-spacing:-.03em;margin:0 0 26px;max-width:15ch;text-wrap:balance;filter:drop-shadow(0 2px 18px rgba(0,0,0,.35))}
@@ -415,8 +402,6 @@ html.lenis,html.lenis body{height:auto}
 .wgt .chips{list-style:none;padding:0;margin:30px 0 0;display:flex;flex-wrap:wrap;gap:8px}
 .wgt .chips li{padding:9px 14px;border:1px solid var(--line-2);border-radius:999px;font:400 12px/1.2 var(--ui);color:var(--ink-2);background:rgba(9,10,13,.35);backdrop-filter:blur(6px)}
 .wgt .phero__cap{margin-top:26px;color:var(--ink-3)}
-.wgt.js.is-ready .phero [data-hero]:nth-child(6){transition-delay:.58s}
-.wgt.js.is-ready .phero [data-hero]:nth-child(7){transition-delay:.68s}
 .wgt .blk{padding:clamp(64px,8vw,120px) 0;border-top:1px solid var(--line);position:relative}
 .wgt .phero + .blk{border-top:0;padding-top:clamp(40px,5vw,70px)}
 .wgt .doc{display:block}
@@ -653,84 +638,41 @@ html.lenis,html.lenis body{height:auto}
 .wgt .prow__act .tlink{align-self:center;font-size:11px}
 .wgt .packs-foot{display:flex;justify-content:flex-end;margin-top:26px}
 .wgt .pin{position:relative}
-.wgt .pin__stick{position:relative;height:clamp(320px,70svh,900px);overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr);place-items:center}
+.wgt .pin__stick{position:relative;min-height:clamp(320px,70svh,900px);overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr);place-items:center}
 .wgt .pin__img{position:absolute;inset:0;margin:0;pointer-events:none}
 .wgt .pin__img img{width:100%;height:100%;object-fit:cover}
-.wgt .pin__img::before,.wgt .pin__img::after{content:"";position:absolute;inset:0}
-.wgt .pin__img::before {
-  background: radial-gradient(ellipse 52% 25% at 50% 49%, rgb(208 234 255 / .26), rgb(146 196 240 / .09) 48%, transparent);
-  opacity: var(--headlight-glow, 0);
-}
-.wgt .pin__img::after{background:linear-gradient(180deg,var(--bg),transparent 26%,transparent 53%,rgb(9 10 13 / .45) 76%,var(--bg))}
+.wgt .pin__img::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,var(--bg),transparent 26%,transparent 53%,rgb(9 10 13 / .45) 76%,var(--bg))}
 .wgt .ribbon {
   position: relative;
   width: 100%;
   min-width: 0;
-  overflow: hidden;
-  padding: .3em 0;
+  padding: .5em 3vw;
   color: #f4f3ed;
-  font: 800 clamp(54px, 9vw, 150px)/1.06 var(--serif);
+  font: 800 clamp(2rem, 9.5vw, 9.375rem)/1.06 var(--serif);
   letter-spacing: -.025em;
   text-shadow: 0 .04em .18em rgb(0 0 0 / .8);
-  pointer-events: none;
+  text-align: center;
+  overflow-wrap: anywhere;
 }
-.wgt .ribbon strong { font-weight: inherit; }
-@media (prefers-reduced-motion: no-preference) {
-  .wgt .ribbon {
-    align-self: end;
-    margin-bottom: clamp(32px, 9svh, 110px);
-    mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
-  }
-  /* Beide Hälften enthalten auch den Abstand am Ende. Kein Sprung am Übergang. */
-  .wgt .ribbon__track {
-    display: flex;
-    width: max-content;
-    animation: wg-ribbon-loop 20s linear infinite;
-  }
-  .wgt .ribbon__copy {
-    display: flex;
-    align-items: center;
-    justify-content: space-around;
-    gap: .24em;
-    flex: none;
-    min-width: 100vw;
-    white-space: nowrap;
-  }
-  .wgt .ribbon__copy strong:last-child {
-    background: var(--chrome);
-    background-clip: text;
-    -webkit-background-clip: text;
-    color: transparent;
-    text-shadow: none;
-  }
-  .wgt .ribbon__copy::after {
-    content: "";
-    width: .15em;
-    height: .15em;
-    border-radius: 50%;
-    background: var(--chrome);
-    margin: 0 .42em 0 .18em;
+.wgt .ribbon strong {
+  display: block;
+  font-weight: inherit;
+  text-wrap: balance;
+}
+.wgt .ribbon strong:last-child {
+  font-size: .82em;
+  letter-spacing: .035em;
+}
+@supports (background-clip: text) {
+  @media (forced-colors: none) {
+    .wgt .ribbon strong:last-child {
+      background: var(--chrome);
+      background-clip: text;
+      color: transparent;
+      text-shadow: none;
+    }
   }
 }
-@keyframes wg-ribbon-loop { to { transform: translate3d(-50%, 0, 0); } }
-@media (prefers-reduced-motion: reduce) {
-  .wgt .pin__img::before, .wgt .ribbon__copy + .ribbon__copy { display: none; }
-  .wgt .ribbon { font-size: clamp(32px, 9.5vw, 136px); text-align: center; padding-inline: 3vw; }
-  .wgt .ribbon strong { display: block; text-wrap: balance; }
-  .wgt .ribbon strong:last-child { font-size: .73em; letter-spacing: .035em; }
-}
-.wgt .w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.08em;margin-bottom:-.08em}
-.wgt .w > span{display:inline-block}
-.wgt.js .w > span{transform:translateY(108%);transition:transform 1.15s var(--ease);transition-delay:calc(var(--i,0) * 55ms)}
-.wgt .chrome .w > span{background:var(--chrome);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
-.wgt .is-in .w > span,.wgt.js.is-ready [data-hero] .w > span,.wgt .split-done.is-in .w > span{transform:none}
-.wgt.js .reel [data-hero] .w > span{transform:none;transition:none}
-.wgt.js [data-reveal].split-done{opacity:1;transform:none}
-.wgt.js .clip{clip-path:inset(0 0 100% 0 round var(--r));transition:clip-path 1.5s var(--ease)}
-.wgt.js .clip.is-in{clip-path:inset(0 0 0 0 round var(--r))}
-.wgt .clip img{transform:scale(1.15);transition:transform 2.2s var(--ease)}
-.wgt .clip.is-in img{transform:scale(1)}
-.wgt .progress{position:fixed;left:0;top:0;height:1px;width:100%;z-index:70;transform-origin:left;transform:scaleX(var(--sp,0));background:linear-gradient(90deg,rgba(255,255,255,.2),#fff 60%,#b9c1cb);pointer-events:none}
 .wgt .phero{min-height:min(92vh,900px);align-items:center}
 .wgt .phero__bg img{opacity:.75}
 .wgt .phero__shade{background:linear-gradient(180deg,rgba(5,6,10,.75) 0%,rgba(5,6,10,.25) 40%,rgba(5,6,10,.7) 80%,var(--bg) 100%),linear-gradient(90deg,rgba(5,6,10,.85),rgba(5,6,10,.2) 70%)}
@@ -768,9 +710,6 @@ html.lenis,html.lenis body{height:auto}
 .wgt .phero__frame{aspect-ratio:16/11}
 .wgt .atmo img{width:120vw;opacity:.4}
 .wgt .btn{letter-spacing:.16em}
-}
-@media (prefers-reduced-motion:reduce){.wgt .w > span{transform:none!important}
-.wgt.js .clip{clip-path:none}
 }
 .wgt .phero__bg{-webkit-mask-image:linear-gradient(180deg,#000 55%,transparent 98%);mask-image:linear-gradient(180deg,#000 55%,transparent 98%)}
 .wgt .phero__shade{background:linear-gradient(180deg,rgba(5,6,10,.75) 0%,rgba(5,6,10,.25) 40%,rgba(5,6,10,.55) 80%,transparent 100%),linear-gradient(90deg,rgba(5,6,10,.85),rgba(5,6,10,.2) 70%)}
@@ -883,13 +822,6 @@ html:has(#wgt-menu[open]),body:has(#wgt-menu[open]){overflow:hidden}
 /* Vergleichsregler: sichtbarer Tastaturfokus (Range-Input ist transparent). */
 /* Buchung: Zusage und Formular erst ab 1080px nebeneinander, darunter gestapelt (volle Formularbreite). */
 @media (max-width:1079px){.wgt .book{grid-template-columns:1fr}}
-/* Ein per Sprungziel fokussiertes Element ist immer sichtbar, auch vor der Einblendung. */
-.wgt.js [data-reveal]:focus{opacity:1;transform:none}
-.wgt [data-reveal]:focus .w > span{transform:none}
-/* 25.11.2026 Fix: Überschriften mit Wort-Einblendung (.w) bekommen den Chrom-Verlauf nur auf den
-   einzelnen Wörtern. Der zusätzliche Text-Clip samt Filter am Elternelement malte auf Android-Chrome
-   die Zeilen 2 und 3 nochmals in Zeile 1 („Dein Auto.“ überlagert, Abschnitt 08). */
-.wgt .chrome:has(> .w){background:none;filter:none}
 /* 25.11.2026 Terminbuchung: beide Formulare (Paket + Rundum-Service) mit denselben Feldern, Karten und
    Häkchen. ID-Bereich, damit die älteren Formular-Regeln (booking-editorial, .wgt input) nicht greifen. */
 .wgt :is(#buchung,.booking-flow){--field-r:10px}

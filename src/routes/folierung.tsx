@@ -14,16 +14,16 @@ const config: PartnerLandingConfig = {
   description:
     "Autofolierung über White-Gloss in Horb anfragen. Vom Dach bis zum kompletten Farbwechsel koordinieren wir die Folierung mit dem Partnerbetrieb.",
   crumb: "Autofolierung",
-  heroImage: "profile-wide",
+  heroImage: atmosphere("profile-wide", 1600, 681),
   kicker: "Autofolierung · Car Wrapping",
-  title: "Autofolierung in Horb anfragen.",
+  title: "Autofolierung in Horb",
   lead:
-    "Du möchtest ein schwarzes Dach oder einen kompletten Farbwechsel? Nenne uns Fahrzeug, Bauteile und Wunschfarbe. White-Gloss in Horb koordiniert die Prüfung mit dem Folierer und meldet sich mit Angebot und möglichem Termin.",
+    "Ein schwarzes Dach oder eine neue Farbe für das ganze Auto? Nenn uns Modell und Wunschfarbe. Wir stimmen die Folierung mit unserem Partner ab.",
   primaryCta: "Folierung anfragen",
   introLabel: "Auto folieren lassen",
-  introTitle: "Neue Farbe. Originallack bleibt.",
+  introTitle: "Farbe und Oberfläche wählen",
   intro:
-    "Eine Autofolierung verändert die Optik deines Fahrzeugs, ohne dass neu lackiert wird. Ob kompletter Farbwechsel in Grün, Mattschwarz oder Satin, oder nur ein schwarzes Dach und dunkle Zierleisten: Der Folierer setzt es um, wir koordinieren alles für dich. Vor der Folierung prüfen wir den Lack, auch mit Lackdickenmessung.",
+    "Mit dem Folierer wählst du die Farbe und das Finish am Muster aus. Zuvor prüfen wir den Lack und messen die Schichtdicke an geeigneten Stellen.",
   options: [
     {
       id: "vollfolierung",
@@ -75,7 +75,7 @@ const config: PartnerLandingConfig = {
       label: "Luxusfahrzeuge",
       title: "Folierung für Luxus- und Sportwagen",
       text:
-        "Bei hochwertigen Fahrzeugen zählt jedes Detail. Kanten, Spaltmaße und Anbauteile brauchen besondere Sorgfalt. Deshalb arbeiten wir hier mit einem Folierer, der solche Fahrzeuge kennt.",
+        "Der Folierer prüft Kanten, Spaltmaße und Anbauteile am Fahrzeug. So lässt sich vorab klären, wie die Folie an den Übergängen abschließt.",
       points: [
         "Luxus-, Sport- und Sammlerfahrzeuge",
         "Sorgfältige Arbeit an Kanten und Übergängen",
@@ -89,10 +89,9 @@ const config: PartnerLandingConfig = {
   guides: [
     {
       id: "folienarten",
-      label: "Folienarten",
       title: "Welche Folie passt zu deinem Auto?",
       intro:
-        "Folie ist nicht gleich Folie. Material, Oberfläche und Farbe entscheiden, wie das Ergebnis aussieht und wie lange es hält. Hier die wichtigsten Unterschiede, einfach erklärt.",
+        "Die Form des Bauteils bestimmt mit, welche Folie sich sauber verlegen lässt.",
       items: [
         {
           title: "Gegossene Folie",
@@ -116,13 +115,12 @@ const config: PartnerLandingConfig = {
         },
         {
           title: "Chrom und Spiegeleffekt",
-          text: "Großflächige Chrom- oder Spiegelfolie ist im Straßenverkehr nicht erlaubt, weil sie andere blenden kann. Für kleine Akzente wird sie meist toleriert.",
+          text: "Spiegelnde Flächen können andere Verkehrsteilnehmer blenden. Kläre vorab mit einer Prüfstelle, ob das gewünschte Motiv und die Fläche zulässig sind.",
         },
       ],
     },
     {
       id: "haltbarkeit",
-      label: "Haltbarkeit",
       title: "Wie lange eine Folierung hält.",
       intro:
         "Eine gute Folierung hält mehrere Jahre. Wie viele genau, hängt von drei Dingen ab: der Folie, der Fläche und der Pflege.",
@@ -141,11 +139,10 @@ const config: PartnerLandingConfig = {
         },
       ],
       note:
-        "Beispiel einer Herstellerangabe: 3M nennt für die Wrap-Film-Serie 2080 eine Garantie von bis zu 7 Jahren an senkrechten und 2 Jahren an waagerechten Flächen. Welche Folie bei deinem Auto verwendet wird und was dafür gilt, erfährst du vor der Zusage.",
+        "Vor deiner Zusage besprechen wir die gewählte Folie und die Herstellerangaben zur Haltbarkeit für die jeweiligen Bauteile.",
     },
     {
       id: "pflege",
-      label: "Pflege",
       title: "So pflegst du ein foliertes Auto.",
       intro:
         "Mit der richtigen Pflege bleibt die Folie lange schön. Die wichtigsten Regeln passen auf einen Blick. Die genauen Hinweise für deine Folie bekommst du bei der Übergabe.",
@@ -178,7 +175,6 @@ const config: PartnerLandingConfig = {
     },
     {
       id: "erlaubt",
-      label: "Erlaubt",
       title: "Was beim Folieren erlaubt ist.",
       intro:
         "Fast jede Farbe ist möglich. Ein paar Regeln aus der Straßenverkehrs-Zulassungs-Ordnung gelten trotzdem. Darauf achten wir schon bei der Beratung.",
@@ -189,7 +185,7 @@ const config: PartnerLandingConfig = {
         },
         {
           title: "Spiegelnde und leuchtende Folien",
-          text: "Großflächige Chrom- und Spiegelfolien sind nicht erlaubt, ebenso reflektierende Warn- und Signalfarben. Kleine Chrom-Akzente sind meist kein Problem.",
+          text: "Lass reflektierende Folien und Signalmarkierungen vorab von einer Prüfstelle beurteilen. Auch bei kleinen Flächen kommt es auf die Wirkung im Verkehr an.",
         },
         {
           title: "Schriftzüge und Motive",
@@ -243,7 +239,7 @@ const config: PartnerLandingConfig = {
     },
     {
       q: "Ist Chromfolie erlaubt?",
-      a: "Großflächige Chrom- oder Spiegelfolie ist im Straßenverkehr nicht erlaubt, weil sie andere Verkehrsteilnehmer blenden kann. Kleine Akzente, etwa an Spiegelkappen oder Zierleisten, werden meist toleriert. Kennzeichen, Scheinwerfer und Leuchten dürfen grundsätzlich nicht foliert werden.",
+      a: "Chromfolie kann blenden. Kläre die konkrete Fläche und das Material vorab mit einer Prüfstelle. Kennzeichen und Leuchten bleiben frei.",
     },
     {
       q: "Muss ich einen Farbwechsel melden?",
@@ -259,7 +255,7 @@ const config: PartnerLandingConfig = {
     },
     {
       q: "Foliert ihr auch Luxus- und Sportwagen?",
-      a: "Ja, vom Alltagsauto bis zur Luxuskarosserie. Gerade bei hochwertigen Fahrzeugen prüfen wir den Lack vorher besonders genau.",
+      a: "Ja. Unser Partner prüft vorab, wie sich die Folie an den Kanten, Übergängen und Anbauteilen deines Fahrzeugs verlegen lässt.",
     },
     {
       q: "Wer foliert mein Auto?",

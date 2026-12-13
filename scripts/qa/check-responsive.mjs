@@ -8,6 +8,7 @@ import { qaBase } from "./ports.mjs";
 import { qaClientHeaders } from "./client-identity.mjs";
 import { scrollHeroWithWheel } from "./hero-diagnostics.mjs";
 import { cities, services } from "../../src/data/site.ts";
+import { verifyMobileContact } from "./rundum-ui.mjs";
 
 const responsiveStarted = Date.now();
 const browser = await chromium.launch({ headless: true });
@@ -223,8 +224,9 @@ async function verifyBookingActivation(page, width, reducedMotion) {
   const mobileBottomBar = width <= 639;
   const headerCta = page.locator("[data-site-header] [data-header-cta]");
   const heroCta = page.locator("[data-hero-cta=booking]");
-  await headerCta.click();
-  await assertBookingArrival(page, `${width}px ${reducedMotion}, first header click`);
+  const mobileCta = page.locator("[data-mobile-cta=booking]");
+  await (mobileBottomBar ? mobileCta : headerCta).click();
+  await assertBookingArrival(page, `${width}px ${reducedMotion}, first booking click`);
   await page.locator(".quick-card .quick-whatsapp").waitFor();
   const bookingLayout = { samples: [] };
   // Measure the card before expanding the optional classic form.
@@ -261,7 +263,7 @@ async function verifyBookingActivation(page, width, reducedMotion) {
   }));
   const draft = await readDraft();
   const sources = mobileBottomBar
-    ? [["mobile-header", headerCta], ["mobile-bar", page.locator('[data-mobile-cta="booking"]')]]
+    ? [["mobile-bar", mobileCta], ["mobile-menu", page.locator('#wgt-menu a[href="/#buchung"]')]]
     : [["header", headerCta], ["hero", heroCta]];
   for (const [source, link] of sources) {
     for (const activation of ["mouse", "Enter"]) {
@@ -287,6 +289,7 @@ async function verifyBookingActivation(page, width, reducedMotion) {
         await page.evaluate(() => {
           if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
         });
+        if (source === "mobile-menu") await page.locator("[data-mobile-menu-toggle]").click();
         await link.waitFor({ state: "visible", timeout: 5_000 });
       }
       await link.focus();
@@ -319,6 +322,7 @@ const paths = [
     "/freudenstadt-lossburg",
     "/preise",
     "/leistungen",
+    "/luxusfahrzeuge",
     "/leistungen/keramikversiegelung",
     "/leistungen/keramikversiegelung/nagold",
     "/abholservice",
@@ -392,7 +396,7 @@ try {
           };
         });
         results.push({ path, width, ...state });
-        if (["/", "/abholservice/nagold", "/leistungen/keramikversiegelung/nagold"].includes(path)) {
+        if (["/", "/leistungen", "/luxusfahrzeuge", "/abholservice/nagold", "/leistungen/keramikversiegelung/nagold"].includes(path)) {
           await page.screenshot({
             path: `.qa-output/mobile-${width}-${path.replace(/\W+/g, "-") || "home"}.png`,
             fullPage: false,
@@ -424,12 +428,23 @@ try {
       progress = { stage: "city-consent-overlay", path: "/abholservice/nagold", width: 390, completed: results.length, updatedAt: new Date().toISOString() };
       await page.goto(qaBase + "/abholservice/nagold", { waitUntil: "networkidle" });
       const consent = page.getByRole("dialog", { name: "Cookie-Einstellungen", exact: true });
-      const cityCta = page.locator(".city-wa-bar");
+      const cityCta = page.locator("[data-city-whatsapp]");
+      const bar = page.locator(".mobile-contact");
+      const checkConsentClearance = async () => {
+        const [bannerBounds, barBounds] = await Promise.all([consent.boundingBox(), bar.boundingBox()]);
+        assert.ok(bannerBounds && barBounds && bannerBounds.y + bannerBounds.height <= barBounds.y + 1,
+          "The city page keeps the consent controls above the mobile navigation.");
+      };
       await consent.waitFor({ state: "visible" });
       await page.locator('body[data-consent-banner="open"]').waitFor({ state: "attached" });
-      assert.equal(await cityCta.count(), 1, "The city CTA exists before testing its consent-dependent visibility.");
+      assert.equal(await cityCta.count(), 1);
+      assert.equal(await page.locator(".city-wa-bar").count(), 0, "One bottom bar, including on city pages.");
+      assert.notEqual(await cityCta.evaluate((link) => getComputedStyle(link).position), "fixed");
+      const destination = new URL(await cityCta.getAttribute("href"));
+      assert.equal(destination.searchParams.get("phone"), "4915233540284");
+      assert.ok(destination.searchParams.get("text").includes("Nagold"));
       assert.equal(await page.evaluate(() => localStorage.getItem("wg-consent")), null, "Use a genuine first visit.");
-      await cityCta.waitFor({ state: "hidden" });
+      await checkConsentClearance();
       await scrollAndRender(page, 0);
       const heading = await page.locator("main h1").boundingBox();
       const banner = await consent.boundingBox();
@@ -440,22 +455,22 @@ try {
       await consent.getByRole("button", { name: "Ablehnen", exact: true }).click();
       await consent.waitFor({ state: "hidden" });
       await cityCta.waitFor({ state: "visible" });
+      await verifyMobileContact(page, "city-nagold", destination.href);
       assert.equal(await page.evaluate(() => localStorage.getItem("wg-consent")), "rejected");
 
       // The footer button is rendered by CookieSettingsButton with this name.
       await page.getByRole("button", { name: "Cookie-Einstellungen", exact: true }).click();
       await consent.waitFor({ state: "visible" });
-      await cityCta.waitFor({ state: "hidden" });
+      await checkConsentClearance();
       assert.equal(await page.evaluate(() => localStorage.getItem("wg-consent")), "rejected",
         "Reopening settings must not change the stored decision.");
-      results.push({ path: "/abholservice/nagold", width: 390, firstVisit: true, cityCtaHiddenDuringConsent: true, cityCtaVisibleAfterRejection: true, cityCtaHiddenAfterReopen: true });
+      results.push({ path: "/abholservice/nagold", width: 390, firstVisit: true, cityContactPreserved: true, consentClearanceBeforeAndAfter: true });
     } finally {
       await context.close();
     }
   }
-  // The homepage has one booking CTA in its header. Its desktop navigation
-  // also links to the pickup service at the 959/960px navigation boundary.
-  const headerCases = [320, 390, 768, 900, 959, 960, 1024, 1440]
+  // Check both sides of the mobile and desktop navigation breakpoints.
+  const headerCases = [320, 390, 412, 639, 640, 768, 900, 959, 960, 1024, 1100, 1101, 1440]
     .map((width) => ({ width, reducedMotion: "reduce" }));
   headerCases.push(...[390, 1440].map((width) => ({ width, reducedMotion: "no-preference" })));
   for (const { width, reducedMotion } of headerCases) {
@@ -474,7 +489,8 @@ try {
       const header = page.locator("[data-site-header]");
       const booking = header.locator("[data-header-cta]");
       assert.equal(await booking.count(), 1, `${width}px: retain the header CTA in DOM.`);
-      assert.equal(await booking.isVisible(), true, `${width}px: header CTA visible at all widths.`);
+      assert.equal(await booking.isVisible(), !mobileBottomBar, `${width}px: hide the duplicate mobile header CTA.`);
+      assert.equal(await page.locator(".mobile-contact").isVisible(), mobileBottomBar);
       assert.equal(await booking.getAttribute("href"), "/#buchung");
       assert.equal(await header.locator('a[href="/#buchung"]').count(), 1);
       if (!mobileBottomBar) {
@@ -501,13 +517,7 @@ try {
         `${width}px: keep two hero actions in DOM.`);
       assert.equal(await heroBooking.isVisible(), !mobileBottomBar,
         `${width}px: hero CTA visible only when the mobile bottom bar is inactive.`);
-      if (mobileBottomBar) {
-        assert.equal(await booking.isVisible(), true, `${width}px: mobile header booking link is visible.`);
-        assert.equal(await booking.getAttribute("href"), "/#buchung");
-        const mobileBounds = await booking.boundingBox();
-        assert.ok(mobileBounds && mobileBounds.height >= 44 && mobileBounds.width >= 44 && mobileBounds.x >= 0 && mobileBounds.x + mobileBounds.width <= width,
-          `${width}px: the mobile header booking link must retain its visible touch target.`);
-      } else {
+      if (!mobileBottomBar) {
         assert.equal(await page.locator(".reel").getByRole("link", { name: bookingCtaName, exact: true }).count(), 1,
           `${width}px: the hero booking link has its visible accessible name.`);
         const bounds = await booking.boundingBox();
@@ -525,15 +535,18 @@ try {
         const barControls = await page.locator(".mobile-contact > *").evaluateAll((elements) => elements
           .map((element) => ({ name: element.getAttribute("aria-label") || element.textContent.trim(),
             overflow: element.scrollWidth - element.clientWidth, ...element.getBoundingClientRect().toJSON() })));
-        assert.equal(barControls.length, 5, `${width}px: bottom bar contains five actions.`);
+        assert.equal(barControls.length, 3, `${width}px: bottom bar contains exactly three actions.`);
         const bar = page.locator(".mobile-contact");
-        const home = bar.locator('a[href="/#top"]');
-        assert.equal(await home.locator("span").first().innerText(), "START");
-        assert.match(await home.innerText(), /white-gloss detailing/i, "The start link also describes its destination.");
-        assert.deepEqual(await bar.locator(":scope > :not(:first-child)").allTextContents(), ["Preise", "Termin", "Menü", "WhatsApp"]);
+        assert.deepEqual(await bar.locator(":scope > *").allTextContents(), ["Menü", "Termin", "Kontakt"]);
+        assert.ok(barControls[0].left < barControls[1].left && barControls[1].left < barControls[2].left);
         assert.equal(await bar.getByRole("link", { name: "Termin anfragen", exact: true }).getAttribute("href"), "/#buchung");
-        assert.equal(await bar.locator("a").nth(1).getAttribute("href"), "/preise");
-        assert.equal(await bar.locator("a").last().getAttribute("href"), await page.locator(".quick-whatsapp").getAttribute("href"));
+        assert.equal(await page.locator("[data-wa-float]").isVisible(), false);
+        await mobileToggle.focus();
+        await page.keyboard.press("Tab");
+        assert.ok(await bar.locator("[data-mobile-cta=booking]").evaluate((link) => link === document.activeElement));
+        await page.keyboard.press("Tab");
+        assert.ok(await bar.getByRole("button", { name: "Kontakt" }).evaluate((button) => button === document.activeElement));
+        await verifyMobileContact(page, `${width}-${reducedMotion}`, await page.locator(".quick-whatsapp").getAttribute("href"));
         for (const [index, control] of barControls.entries()) {
           assert.ok(control.overflow <= 0 && Math.abs(control.top - barControls[0].top) < 1,
             `${width}px: bottom bar labels fit on one row: ${JSON.stringify(control)}`);
@@ -570,6 +583,9 @@ try {
       await toggle.press("Enter");
       const menu = page.getByRole("dialog", { name: "Hauptnavigation", exact: true });
       await menu.waitFor({ state: "visible" });
+      assert.equal(await menu.locator(".menu__nav > a").first().getAttribute("href"), "/#top");
+      assert.equal(await menu.getByRole("link", { name: "Startseite", exact: true }).getAttribute("href"), "/#top");
+      assert.equal(await menu.getByRole("link", { name: "Preise & Pakete", exact: true }).getAttribute("href"), "/preise");
       assert.equal(await menu.getByRole("link", { name: "Hol- und Bringservice", exact: true }).getAttribute("href"), "/abholservice");
       assert.equal(await menu.locator('a[href="/#buchung"]').count(), 1, "The menu offers a single booking action.");
       // CSS can expose the portal before React's showModal/focus effect runs.
@@ -586,8 +602,12 @@ try {
       assert.equal(await toggle.evaluate((element) => element === document.activeElement), true,
         `${width}px: closing the menu restores focus to its trigger.`);
       if (reducedMotion === "reduce") await header.screenshot({ path: `.qa-output/review-header-${width}.png` });
-      const activation = await verifyBookingActivation(page, width, reducedMotion);
-      results.push({ path: "/", width, reducedMotion, primaryHeaderBookingLinks: mobileBottomBar ? 0 : 1, desktopPickupVisible: width >= 960, menuKeyboardFocusReturned: true, ...activation });
+      // On the four additional breakpoint edges, record the navigation
+      // geometry. Full form reactivation runs at all representative widths.
+      const activation = [639, 640, 1100, 1101].includes(width)
+        ? { navigationOnly: true }
+        : await verifyBookingActivation(page, width, reducedMotion);
+      results.push({ path: "/", width, reducedMotion, primaryHeaderBookingLinks: mobileBottomBar ? 0 : 1, desktopPickupVisible: width > 1100, menuKeyboardFocusReturned: true, ...activation });
       console.log("RESPONSIVE_CASE_DONE:" + JSON.stringify({ width, reducedMotion, elapsedMs: Date.now() - responsiveStarted, durationMs: Date.now() - caseStarted }));
     } finally {
       await context.close();
@@ -669,6 +689,12 @@ try {
           }, undefined, { timeout: 5000 });
         }
       }
+      if (mobileBottomBar && regional) {
+        const quote = new URL(await page.locator(".quick-whatsapp").getAttribute("href"));
+        assert.equal(quote.origin + quote.pathname, "https://wa.me/4915233540284");
+        assert.ok(quote.searchParams.get("text").includes("Standort: Loßburg"));
+        await verifyMobileContact(page, "regional", quote.href);
+      }
       const requestLink = page.locator(mobileBottomBar ? "[data-mobile-cta=booking]" : "[data-hero-cta=booking]");
       assert.equal(await requestLink.getAttribute("href"), path + "#buchung");
       await requestLink.click();
@@ -716,6 +742,45 @@ try {
       await context.close();
     }
   }
+  // Compare the three reference pages and retain first-screen evidence in
+  // the existing isolated artifact. Increase the root text size independently
+  // of the CSS viewport, which also exercises the rem-based header breakpoints.
+  {
+    const { context, page } = await openPage({ width: 1440, height: 930 });
+    try {
+      for (const path of ["/", "/leistungen", "/luxusfahrzeuge"]) {
+        await page.setViewportSize({ width: 1440, height: 930 });
+        await page.goto(qaBase + path, { waitUntil: "networkidle" });
+        const reject = page.getByRole("button", { name: "Ablehnen", exact: true });
+        if (await reject.isVisible()) await reject.click();
+        await page.locator(".consent-banner").waitFor({ state: "hidden" });
+        for (const width of [1440, 390, 320]) {
+          await page.setViewportSize({ width, height: width === 1440 ? 930 : 844 });
+          for (const scale of [1, 2]) {
+            const size = await page.evaluate(async (factor) => {
+              document.documentElement.style.fontSize = (factor * 100) + "%";
+              window.scrollTo({ top: 0, behavior: "instant" });
+              await document.fonts.ready;
+              const h1 = document.querySelector("main h1");
+              const title = h1.getBoundingClientRect();
+              return {
+                title: title.toJSON(), root: getComputedStyle(document.documentElement).fontSize,
+                font: getComputedStyle(h1).fontSize,
+                overflow: document.documentElement.scrollWidth - innerWidth,
+              };
+            }, scale);
+            const reference = { path, width, scale, ...size };
+            results.push(reference);
+            await page.screenshot({ path: `.qa-output/reference-${path.slice(1) || "home"}-${width}-${scale}x.jpg` });
+            if (size.title.width < 1 || size.title.left < -2 || size.title.right > width + 2 || size.overflow > 2)
+              failures.push("Reference page reflow: " + JSON.stringify(reference));
+          }
+        }
+      }
+    } finally {
+      await context.close();
+    }
+  }
   const noJavaScriptContext = await browser.newContext({
     javaScriptEnabled: false,
     reducedMotion: "reduce",
@@ -730,6 +795,14 @@ try {
     });
     const noJavaScriptPage = await noJavaScriptContext.newPage();
     await noJavaScriptPage.goto(qaBase + "/", { waitUntil: "networkidle" });
+    const staticNav = noJavaScriptPage.getByRole("navigation", { name: "Schnellnavigation" });
+    assert.deepEqual(await staticNav.getByRole("link").allTextContents(), ["Menü", "Termin", "Kontakt"]);
+    assert.equal(await noJavaScriptPage.locator(".consent-banner").isVisible(), false);
+    await staticNav.getByText("Menü", { exact: true }).click();
+    await noJavaScriptPage.locator("#seitenmenue").waitFor();
+    assert.equal(new URL(noJavaScriptPage.url()).hash, "#seitenmenue");
+    assert.equal(await staticNav.getByText("Kontakt", { exact: true }).getAttribute("href"), "/kontakt");
+    await staticNav.getByText("Termin", { exact: true }).click();
     const booking = noJavaScriptPage.locator("#buchung");
     await booking.scrollIntoViewIfNeeded();
     const phoneFallback = booking.locator('.quick-phone a[href="tel:+4915233540284"]');
@@ -737,6 +810,22 @@ try {
     const loading = booking.getByRole("status", { name: "Buchungsformular wird geladen", exact: true });
     assert.equal(await loading.isVisible(), false, "Do not leave a permanent loading placeholder without JavaScript.");
     await booking.screenshot({ path: ".qa-output/review-request-no-javascript.png" });
+    // Test a wide viewport without Reduced Motion as well: neither mobile CSS
+    // nor accessibility overrides should be necessary to read server HTML.
+    await noJavaScriptPage.emulateMedia({ reducedMotion: "no-preference" });
+    await noJavaScriptPage.setViewportSize({ width: 1440, height: 900 });
+    for (const selector of ["#preise-h", "#ablauf-h", "#ablauf-h + p", "#leistungen-h"]) {
+      const block = noJavaScriptPage.locator(selector);
+      await block.scrollIntoViewIfNeeded();
+      assert.equal(await block.isVisible(), true);
+      assert.equal(await block.evaluate((el) => {
+        for (let node = el; node; node = node.parentElement) {
+          const style = getComputedStyle(node);
+          if (Number(style.opacity) === 0 || style.clipPath !== "none") return false;
+        }
+        return Boolean(el.textContent.trim());
+      }), true, `${selector}: a missing script cannot mask text or its parent`);
+    }
     results.push({
       path: "/",
       width: 390,

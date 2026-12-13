@@ -1,3 +1,4 @@
+import { ConsultationLabel } from "@/components/consultation-label";
 import { WorkshopFacts } from "@/components/workshop-facts";
 import { Link, useRouter } from "@tanstack/react-router";
 import { Fragment, useCallback, useEffect, useRef, useState, useSyncExternalStore, type MouseEvent, type ReactNode } from "react";
@@ -34,29 +35,6 @@ import "./home-partner.css";
 import { initDarkHome, tweenNumber } from "@/lib/dark-motion";
 
 const IMG = "/media/dark/gen";
-
-/** Überschrift Wort für Wort maskiert (Einblendung wie in der Vorlage). */
-function Words({ text }: { text: string }) {
-  let i = 0;
-  const lines = text.split("\n");
-  return (
-    <>
-      {lines.map((line, l) => (
-        <Fragment key={l}>
-          {l > 0 && <br />}
-          {line.split(/\s+/).filter(Boolean).map((word, w) => (
-            <Fragment key={w}>
-              {(w > 0 || l > 0) && " "}
-              <span className="w">
-                <span style={{ ["--i" as string]: i++ }}>{word}</span>
-              </span>
-            </Fragment>
-          ))}
-        </Fragment>
-      ))}
-    </>
-  );
-}
 
 function Lines({ text }: { text: string }) {
   return (
@@ -96,7 +74,6 @@ function atmo(name: keyof typeof atmosphereSubjects) {
         height="900"
         loading="lazy"
         decoding="async"
-        data-par="0.18"
       />
     </div>
   );
@@ -132,7 +109,7 @@ function Packages({ homePath }: { homePath: "/" | "/freudenstadt-lossburg" }) {
           <div>
             <p className="label label--rule" data-reveal>02 / Pakete &amp; Preise</p>
             <h2 className="h2 chrome" id="preise-h" data-reveal>
-              <Words
+              <Lines
                 text={
                   regional
                     ? "Pakete & Festpreise\nfür Loßburg & Freudenstadt"
@@ -180,7 +157,7 @@ function Packages({ homePath }: { homePath: "/" | "/freudenstadt-lossburg" }) {
               <div className="prow__main">
                 <div className="prow__eyebrow">
                   <span className="prow__n">0{i + 1}</span>
-                  {p.featured && <span className="prow__badge">Beliebteste Wahl</span>}
+                  {p.featured && <span className="prow__badge">Unsere Empfehlung</span>}
                 </div>
                 <h3 className="prow__t">{p.name}</h3>
                 <p className="prow__d">{p.kicker}</p>
@@ -287,8 +264,8 @@ function Showcase() {
           onError={() => { setPlaying(false); setFailed(true); }}
         />
         <span className={playing ? "showcase__pause" : "showcase__play"} aria-hidden="true" />
-        <span className="showcase__time" aria-hidden="true">{timeLabel(time)} / {timeLabel(duration)}</span>
       </button>
+      <span className="showcase__time" aria-hidden="true">{timeLabel(time)} / {timeLabel(duration)}</span>
       <input
         type="range"
         aria-label="Wiedergabeposition"
@@ -341,10 +318,10 @@ const gallery = [
 });
 
 const steps = [
-  ["Persönliche Beratung & Festpreis", "Du schickst uns deine Anfrage. Wir besprechen den Zustand deines Autos und klären Pflegeumfang, Preis und Termin verbindlich. Erst wenn du zusagst, ist der Termin fest."],
-  ["Hol- & Bringservice. Zeit für dich.", "Kein Hin- und Herfahren: Wir holen dein Fahrzeug nach Absprache bei dir zu Hause oder am Arbeitsplatz ab und bringen es aufbereitet wieder zurück. Ort, Uhrzeit und Abholkosten stehen vorher fest."],
-  ["Ein fester Ansprechpartner für alles", "Vom ersten Foto bei der Übergabe bis zum letzten Finish: Lars betreut dein Auto persönlich, stimmt alle Arbeiten mit dir ab und kümmert sich um jedes Detail."],
-  ["Rückgabe und Pflegetipps", "Bei der Rückgabe schauen wir uns die bearbeiteten Stellen zusammen an. Wir zeigen dir, worauf du bei der nächsten Wäsche oder bei der Pflege der Sitze achten kannst."],
+  ["Persönliche Beratung & Festpreis", "Schick uns deine Wünsche und gern ein Foto. Wir besprechen mit dir, welche Arbeiten sinnvoll sind und was sie kosten. Deinen Termin bestätigen wir persönlich."],
+  ["Abholung vereinbaren", "Du sagst uns, wo dein Auto steht. Wir vereinbaren die Uhrzeit und nennen dir den Abholpreis, bevor du zusagst."],
+  ["Arbeiten abstimmen", "Lars dokumentiert den Zustand bei der Übergabe und koordiniert auch die vereinbarten Arbeiten der Partnerbetriebe."],
+  ["Rückgabe und Pflegetipps", "Wir bringen dein Auto zurück, zeigen dir das Ergebnis und geben dir Tipps für die nächste Wäsche oder die Pflege der Sitze."],
 ];
 
 const regionalSteps = [
@@ -429,13 +406,13 @@ function DarkBooking({
           <p className="book__lead">
             {regional
               ? "Wähle dein Paket für Loßburg. Bis zur Eröffnung übernehmen wir die Aufbereitung in Horb."
-              : "Wähle Paket und Fahrzeugklasse für deinen Startpreis. Deine Anfrage bleibt unverbindlich."}
+              : "Wähle ein Paket und deine Fahrzeugklasse, um den Einstiegspreis zu sehen. Deine Anfrage ist unverbindlich."}
           </p>
-          <p className="small book__note">{workshopCopy.booking}</p>
           <details className="book__details">
-            <summary>So laufen Angebot und Abholung ab</summary>
+            <summary>Angebot, Abholung und Werkstattzeiten</summary>
             <div className="book__facts">
               <strong>Pflege und Reparatur aus einer Hand</strong>
+              <p className="small book__note">{workshopCopy.booking}</p>
               <p className="muted small">Du kennst Leistungen und Festpreis, bevor du zusagst. Wir bestätigen deinen Termin persönlich.</p>
               <p className="muted small">Dein Servicegebiet: {serviceArea}. Den Abholpreis klären wir vor deiner Zusage.</p>
             </div>
@@ -446,7 +423,7 @@ function DarkBooking({
           <h2 className="h3 h3--lg" id="buchung-heading" tabIndex={-1}>Jetzt Termin anfragen</h2>
           <p className="quick-pickup">
             <strong>Abholung gewünscht?</strong>{" "}
-            Wir holen dein Auto nach Absprache zu Hause oder am Arbeitsplatz ab und bringen es aufbereitet zurück.
+            Wir holen dein Auto zu Hause oder am Arbeitsplatz ab. Ort, Zeit und Kosten stimmen wir vorab mit dir ab.
           </p>
           <fieldset className="quick-options">
             <legend>Paket</legend>
@@ -458,7 +435,9 @@ function DarkBooking({
                 </button>
               ))}
               <button type="button" aria-pressed={!packageId}
-                onClick={() => chooseOnCard({ packageId: undefined })}>Weiß ich noch nicht</button>
+                onClick={() => chooseOnCard({ packageId: undefined })}>
+                <ConsultationLabel />
+              </button>
             </div>
           </fieldset>
           <fieldset className="quick-options">
@@ -496,6 +475,10 @@ function DarkBooking({
               Rundum-Service ohne Paketwahl
             </a>
           </nav>
+          <noscript>
+            <p>Für die Paketauswahl brauchst du JavaScript. Du kannst deinen Termin auch telefonisch
+              oder per <a href={site.whatsapp} className="underline">WhatsApp</a> anfragen.</p>
+          </noscript>
           <p className="quick-phone">Oder direkt anrufen: <a href={site.phoneHref}>{site.phoneDisplay}</a></p>
           <div id="paket-formular" ref={classic} tabIndex={-1} hidden={rundum || !classicOpen}>
             {classicOpen && <LazyConfigurator eager initialCity={initialCity} />}
@@ -589,7 +572,7 @@ export function DarkHome({
               </p>
             )}
             <a id="bewertungen" className="hero__rating" href={googleProfile.url} target="_blank" rel="noopener noreferrer"
-              aria-label="4,9 von 5 Sternen aus 21 Google-Bewertungen – Google-Unternehmensprofil öffnen">
+              aria-label="4,9 von 5 · 21 Google-Bewertungen – Google-Unternehmensprofil öffnen">
               <span aria-hidden="true">★★★★★</span> 4,9 von 5 · 21 Google-Bewertungen
             </a>
             <p className="kicker" data-hero>Hol- und Bringservice · {regional ? "Loßburg (Kreis Freudenstadt)" : site.city}</p>
@@ -609,8 +592,8 @@ export function DarkHome({
               )}
             </div>
             <div className="hero__trust" data-hero data-hero-trust>
-              <p><strong>Dein Fahrzeug in guten Händen</strong></p>
-              <span>Persönliche Fahrzeugannahme · Ein fester Ansprechpartner · Transparente Festpreise</span>
+              <p><strong>Abholung und Rückgabe nach Absprache</strong></p>
+              <span>Wir klären Umfang, Festpreis und Termin vor deiner Zusage.</span>
             </div>
             <nav className="hero__loc" data-hero aria-label="Standort wählen">
               <span className="hero__loc-l">Dein Standort</span>
@@ -630,15 +613,14 @@ export function DarkHome({
 
         <Packages homePath={homePath} />
 
-        {/* Die Laufschrift bewegt sich unabhängig vom Scrollen. */}
-        <section className="pin" aria-hidden="true">
+        <div className="pin">
           <div className="pin__stick">
-            <figure className="pin__img">
+            <figure className="pin__img" aria-hidden="true">
               <img
                 src={`${IMG}/headlight-wide-1600.webp`}
                 srcSet={`${IMG}/headlight-wide-800.webp 800w, ${IMG}/headlight-wide-1600.webp 1600w`}
                 sizes="100vw"
-                alt={atmosphereSubjects["headlight-wide"]}
+                alt=""
                 width="1600"
                 height="900"
                 loading="lazy"
@@ -647,16 +629,14 @@ export function DarkHome({
             </figure>
             <div className="ribbon" lang="en">
               <div className="ribbon__track">
-                {[0, 1].map((copy) => (
-                  <span className="ribbon__copy" key={copy}>
-                    <strong>NO COMPROMISE.</strong>
-                    <strong>ONLY RESULTS.</strong>
-                  </span>
-                ))}
+                <span className="ribbon__copy">
+                  <strong>NO COMPROMISE.</strong>{" "}
+                  <strong>ONLY RESULTS.</strong>
+                </span>
               </div>
             </div>
           </div>
-        </section>
+        </div>
 
         <section className="sec" id="ergebnisse" aria-labelledby="ergebnisse-h">
           <div className="wrap">
@@ -664,7 +644,7 @@ export function DarkHome({
               <div>
                 <p className="label label--rule" data-reveal>03 / Kundenfahrzeuge</p>
                 <h2 className="h2 chrome" id="ergebnisse-h" data-reveal>
-                  <Words text={regional ? "Ergebnisse aus\nunserer Werkstatt." : "So sieht unsere\nArbeit aus."} />
+                  <Lines text={regional ? "Ergebnisse aus\nunserer Werkstatt." : "So sieht unsere\nArbeit aus."} />
                 </h2>
               </div>
               <Link className="tlink" to="/galerie" data-reveal>Alle Ergebnisse <span aria-hidden="true">→</span></Link>
@@ -680,7 +660,7 @@ export function DarkHome({
                 />
                 <div className="work__body">
                   <h3 className="h3">Lackaufbereitung im Vergleich</h3>
-                  <p className="muted">Zieh den Griff nach links oder rechts: Vergleiche den Lack vor der Politur unter Prüflicht und danach im Tageslicht.</p>
+                  <p className="muted">Verschiebe den Regler und vergleiche den Lack vor der Politur unter Prüflicht und danach bei Tageslicht.</p>
                 </div>
               </article>
               <Showcase />
@@ -710,12 +690,12 @@ export function DarkHome({
               <div className="process__stick">
                 <p className="label label--rule" data-reveal>04 / Dein Hol- und Bringservice</p>
                 <h2 className="h2 chrome" id="ablauf-h" data-reveal>
-                  <Words text={regional ? "So läuft deine\nAnfrage für Loßburg." : "Ein Ansprechpartner.\nAlles für dein Auto."} />
+                  <Lines text={regional ? "So läuft deine\nAnfrage für Loßburg." : "Von der Abholung\nbis zur Rückgabe"} />
                 </h2>
                 <p className="muted" data-reveal>
                   {regional
-                    ? "Du bist in Loßburg oder Freudenstadt? Sag uns, wo wir dein Auto übernehmen können. Bis zur Eröffnung der Werkstatt in Loßburg übernehmen wir die Aufbereitung in Horb und bringen dir das Auto danach zurück."
-                    : "Du gibst uns den Schlüssel zu Hause oder am Arbeitsplatz. Wir kümmern uns um die Abholung und den Rest. Von der ersten Frage bis zur Rückgabe hast du bei uns einen festen Ansprechpartner."}
+                    ? "Bis zur Eröffnung in Loßburg bereiten wir dein Auto in Horb auf. Für die Abholung in Loßburg oder Freudenstadt vereinbaren wir einen Treffpunkt."
+                    : "Du übergibst uns den Schlüssel. Wir übernehmen die vereinbarten Arbeiten und bringen dir dein Auto zurück."}
                 </p>
                 <p className="small" data-reveal>Dein Servicegebiet: {serviceArea}.</p>
                 <figure className="process__img clip" data-reveal>
@@ -746,30 +726,26 @@ export function DarkHome({
               <div>
                 <p className="label label--rule" data-reveal>05 / Detailing</p>
                 <h2 className="h2 chrome" id="leistungen-h" data-reveal>
-                  <Words text={regional ? "Fahrzeugaufbereitung für\nLoßburg und Freudenstadt" : `Fahrzeugaufbereitung\nin ${site.city}`} />
+                  <Lines text={regional ? "Fahrzeugaufbereitung für\nLoßburg und Freudenstadt" : `Fahrzeugaufbereitung\nin ${site.city}`} />
                 </h2>
               </div>
               <p className="muted lead-r" data-reveal>
-                {regional ? "Für deinen Termin in Loßburg kannst du dieselben Leistungen wie in Horb anfragen, von der" : "Autopflege passend zu deinem Fahrzeug: von der"}{" "}
+                {regional ? "Auch in Loßburg kannst du alle Leistungen anfragen, von der" : "Unsere Leistungen reichen von der"}{" "}
                 <Link to="/leistungen/$slug" params={{ slug: "innenraumreinigung" }}>Innenraumreinigung</Link> über{" "}
-                <Link to="/leistungen/$slug" params={{ slug: "lackkorrektur" }}>Lackaufbereitung</Link> und{" "}
+                <Link to="/leistungen/$slug" params={{ slug: "lackkorrektur" }}>Lackaufbereitung</Link> bis zur{" "}
                 <Link to="/leistungen/$slug" params={{ slug: "keramikversiegelung" }}>Keramikversiegelung</Link>.{" "}
                 {regional
                   ? "Sind Dellen oder beschädigter Lack dabei, arbeiten wir mit unseren Meisterpartnern zusammen. Vor der Politur gehört die Lackdickenmessung bei uns dazu."
                   : "Dellenziehen und Lackierarbeiten koordinieren wir mit Meisterpartnern. Vor jeder Politur prüfen wir den Lack mit einer Lackdickenmessung."}
               </p>
             </div>
+            <Link className="tlink" to="/leistungen">Alle Leistungen im Überblick <span aria-hidden="true">→</span></Link>
             <details className="home-disclosure">
-              <summary>Dienstleistungen im Überblick</summary>
+              <summary>Pflege, Schutz und weitere Angebote</summary>
               <ul className="svc svc--wide">
                 {services.filter((s) => !isConsolidatedService(s.slug)).map((s) => (
                   <li key={s.slug}><Link to="/leistungen/$slug" params={{ slug: s.slug }}>{s.nav}</Link></li>
                 ))}
-                <li><Link to="/folierung">Autofolierung und Farbwechsel</Link></li>
-                <li><Link to="/lackierarbeiten">Lackierarbeiten</Link></li>
-                <li><Link to="/dellen-druecken">Dellen drücken und Hagelschäden</Link></li>
-                <li><Link to="/smart-repair">Smart Repair</Link></li>
-                <li><Link to="/folierung-smart-repair">Folierung, Lack und Smart Repair</Link></li>
                 <li><Link to="/luxusfahrzeuge">Luxusfahrzeuge</Link></li>
                 <li><Link to="/b2b">Firmen, Flotten und Autohäuser</Link></li>
                 <li><Link to="/ratgeber">Ratgeber</Link></li>
@@ -874,8 +850,8 @@ export function DarkHome({
                 </p>
                 <p className="muted">
                   {regional
-                    ? "Du kannst deinen Wunschtermin für Loßburg schon jetzt nennen. Für die Auswahl gelten dieselben Pakete und Preise wie in Horb. Wo und wann wir uns zur Übergabe treffen, klären wir mit dir persönlich."
-                    : "Gleiche Pakete, Preise und Zusatzleistungen wie in Horb. Termine für Loßburg kannst du schon jetzt vorab anfragen. Bis zur Eröffnung holen wir dein Auto in Loßburg, Freudenstadt und im Landkreis Freudenstadt ab und bereiten es in Horb am Neckar auf."}
+                    ? "In Loßburg gelten dieselben Pakete und Preise wie in Horb. Den Übergabetermin vereinbaren wir persönlich."
+                    : "Du kannst deinen Termin vorab anfragen. Bis zur Eröffnung holen wir dein Auto nach Absprache im Kreis Freudenstadt ab und bereiten es in Horb auf."}
                 </p>
                 <div className="loc__links">
                   {regional ? (
@@ -897,12 +873,12 @@ export function DarkHome({
             <div className="pickup__intro">
               <p className="label label--rule" data-reveal>07 / Abholung</p>
               <h2 className="h2 chrome" id="abholung-h" data-reveal>
-                <Words text={regional ? "Hol- & Bringservice\nim Kreis Freudenstadt" : "Hol- & Bringservice\nfür dein Fahrzeug"} />
+                <Lines text={regional ? "Hol- & Bringservice\nim Kreis Freudenstadt" : "Hol- & Bringservice\nfür dein Fahrzeug"} />
               </h2>
               <p className="muted" data-reveal>
                 {regional
                   ? "Steht dein Auto tagsüber am Arbeitsplatz in Freudenstadt oder zu Hause in Loßburg? Für die Abholung zählt der tatsächliche Stellplatz. Nenn uns die Adresse, dann sprechen wir Kosten und Rückgabe mit dir ab."
-                  : "Keine Zeit, dein Fahrzeug selbst vorbeizubringen? Auf Wunsch holen wir es bei dir ab und bringen es nach der Aufbereitung wieder zurück. Die Kosten richten sich nach deinem Standort. Für Orte außerhalb der Übersicht prüfen wir die Abholung individuell."}
+                  : "Die Abholkosten richten sich nach dem Stellplatz deines Autos. Dein Ort fehlt in der Liste? Wir prüfen die Abholung für deine Adresse."}
               </p>
               <p className="muted" data-reveal>{workshopCopy.pickup}</p>
               <p className="muted small" data-reveal>

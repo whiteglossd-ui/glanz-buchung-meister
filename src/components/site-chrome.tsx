@@ -333,78 +333,6 @@ function FilmMenu({
   );
 }
 
-function FilmScroll() {
-  const pathname = useRouterState({ select: (s) => s.location.pathname });
-
-  useEffect(() => {
-    // The homepage owns its reveals after its lazy route has hydrated.
-    if (pathname === "/" || pathname === "/freudenstadt-lossburg") return;
-    const root = document.documentElement;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    const reveals = [...document.querySelectorAll<HTMLElement>("[data-reveal]")];
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) entry.target.classList.add("is-in");
-        }
-      },
-      { threshold: 0.06, rootMargin: "22% 0px -6% 0px" },
-    );
-
-    const start = window.requestAnimationFrame(() => {
-      reveals.forEach((el) => io.observe(el));
-      if (reduce) reveals.forEach((el) => el.classList.add("is-in"));
-    });
-
-    const skipParallax =
-      reduce ||
-      window.matchMedia("(max-width: 767px), (hover: none)").matches ||
-      (typeof CSS !== "undefined" && CSS.supports("animation-timeline: scroll()"));
-
-    if (skipParallax) {
-      root.style.removeProperty("--scroll-p");
-      return () => {
-        window.cancelAnimationFrame(start);
-        io.disconnect();
-      };
-    }
-
-    let frame = 0;
-    let current = 0;
-    const tick = () => {
-      const vh = window.innerHeight || 1;
-      const target = Math.min(1, Math.max(0, window.scrollY / vh));
-      current += (target - current) * 0.12;
-      if (Math.abs(target - current) < 0.0007) current = target;
-      const p = current * current * (3 - 2 * current);
-      root.style.setProperty("--scroll-p", p.toFixed(4));
-      if (current !== target) {
-        frame = window.requestAnimationFrame(tick);
-      } else {
-        frame = 0;
-      }
-    };
-    const onScroll = () => {
-      if (frame) return;
-      frame = window.requestAnimationFrame(tick);
-    };
-    tick();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll, { passive: true });
-    return () => {
-      window.cancelAnimationFrame(start);
-      io.disconnect();
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-      if (frame) window.cancelAnimationFrame(frame);
-      root.style.removeProperty("--scroll-p");
-    };
-  }, [pathname]);
-
-  return null;
-}
-
 export function SiteFooter() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const homePath = pathname === "/freudenstadt-lossburg" ? "/freudenstadt-lossburg" : "/";
@@ -639,7 +567,6 @@ export function Shell() {
       <SmoothScroll />
       {/* Dark Edition (Inhaberauftrag 25.11.2026): Kopf- und Fußzeile der Vorlage. */}
       <DarkHeader />
-      <FilmScroll />
       {/* Phase 2 (25.11.2026): Unterseiten tragen den Vorlagen-Look (.wgt). Die Hülle
           bleibt auf jeder Seite dieselbe, nur die Klasse wechselt. Ein wechselnder
           Elternknoten würde React die Seite neu aufbauen lassen und dabei laufende

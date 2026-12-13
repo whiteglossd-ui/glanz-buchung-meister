@@ -183,3 +183,137 @@ test("failed tool downloads leave the page static and clean up listeners", async
   h.media(true);
   assert.equal(h.counts.loads, 1);
 });
+
+// Exercise the active public shell's one-shot observer independently of the
+// optional GSAP components above. The page itself is never served or started.
+const pageMotion = ts.transpileModule(
+  readFileSync(new URL("../src/lib/page-motion.ts", import.meta.url), "utf8"),
+  { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS } },
+).outputText;
+
+function pageHarness({ width = 390, reduce = false } = {}) {
+  const policies = Object.assign(new EventTarget(), { matches: reduce });
+  const window = Object.assign(new EventTarget(), {
+    matchMedia: (query) => query.includes("prefers-reduced-motion") ? policies : { matches: width <= 820 },
+    innerHeight: 840, innerWidth: width, scrollY: 0,
+  });
+  const observers = [];
+  const animations = [];
+  class Block {
+    constructor(tag, flags = {}) {
+      this.tag = tag;
+      this.flags = flags;
+    }
+    matches(selector) { return selector === this.tag || (selector === ":focus-within" && this.flags.focus); }
+    closest(selector) { return selector === ":target" ? this.flags.hash : this.flags.excluded; }
+    querySelector() { return this.flags.interactive; }
+    animate(frames, options) {
+      if (this.flags.failure) throw new Error("Missing keyframe support");
+      const action = { node: this, frames, options, cancelled: false, cancel() { this.cancelled = true; } };
+      animations.push(action);
+      return action;
+    }
+  }
+  const nodes = {
+    heading: new Block("h2"), paragraph: new Block("p"), lead: new Block("p"),
+    direct: new Block("h2", { hash: true }), focused: new Block("h3", { focus: true }),
+    form: new Block("p", { excluded: true }), linked: new Block("h3", { interactive: true }),
+    failed: new Block("h2", { failure: true }),
+  };
+  const exports = {};
+  runInNewContext(pageMotion, {
+    exports, Element: Block, HTMLElement: Block, window, AbortController,
+    document: Object.assign(new EventTarget(), {
+      createElement: () => ({ setAttribute() {}, remove() {} }), body: { appendChild() {} },
+    }),
+    requestAnimationFrame: () => 1,
+    cancelAnimationFrame() {},
+    MutationObserver: class { observe() {} disconnect() {} },
+    IntersectionObserver: class {
+      watched = new Set();
+      constructor(callback) {
+        this.callback = callback;
+        observers.push(this);
+      }
+      observe(item) { this.watched.add(item); }
+      unobserve(item) { this.watched.delete(item); }
+      disconnect() { this.watched.clear(); }
+    },
+  });
+  const dispose = exports.observePageMotion({
+    querySelectorAll: (selector) => selector.includes("h2") ? Object.values(nodes) : [],
+  });
+  const move = (item, top) => {
+    const target = nodes[item];
+    if (observers[0].watched.has(target)) observers[0].callback([{
+      target, isIntersecting: top < window.innerHeight && top >= 0, boundingClientRect: { top },
+    }]);
+  };
+  const enter = (item, top = 820) => { move(item, 1000); move(item, top); };
+  return { window, policies, enter, move, animations, dispose, layerOffset: exports.layerOffset };
+}
+
+for (const [width, rise, duration] of [[390, 8, 470], [1440, 12, 550]]) {
+  test(`only fresh text blocks unfold at ${width}px, in reading order`, () => {
+    const h = pageHarness({ width });
+    h.move("lead", 300);
+    h.enter("heading");
+    h.enter("paragraph");
+    h.enter("heading");
+    h.enter("lead");
+    assert.equal(h.animations.length, 2);
+    const [heading, text] = h.animations;
+    assert.equal(heading.frames[0].transform, `translateY(${rise}px)`);
+    assert.ok(heading.frames[0].clipPath);
+    assert.equal(text.frames[0].clipPath, undefined);
+    assert.equal(heading.options.duration, duration);
+    assert.equal(text.options.delay - heading.options.delay, 80);
+    assert.equal(text.options.fill, "backwards", "No persistent styles once finished");
+    h.window.dispatchEvent(new Event("focusin"));
+    assert.ok(h.animations.every((animation) => animation.cancelled));
+    h.dispose();
+  });
+}
+
+test("anchor, focus, form, interactive content and fast jumps remain immediately readable", () => {
+  const h = pageHarness();
+  for (const name of ["direct", "focused", "form", "linked", "failed"]) h.enter(name);
+  h.enter("lead", 15);
+  assert.equal(h.animations.length, 0);
+  h.enter("paragraph");
+  assert.equal(h.animations.length, 1, "An unsupported keyframe did not break later entries");
+  h.dispose();
+  h.enter("heading");
+  assert.equal(h.animations.length, 1);
+  assert.ok(h.animations[0].cancelled);
+});
+
+test("reduced motion is live and prevents later entries replaying visited text", () => {
+  const h = pageHarness({ reduce: true });
+  h.enter("heading");
+  h.policies.matches = false;
+  h.policies.dispatchEvent(new Event("change"));
+  h.enter("heading");
+  assert.equal(h.animations.length, 0);
+  h.enter("paragraph");
+  h.policies.matches = true;
+  h.policies.dispatchEvent(new Event("change"));
+  assert.equal(h.animations.length, 1);
+  assert.ok(h.animations[0].cancelled);
+  h.dispose();
+});
+
+test("the full travel of each background stays within its reserved edges", () => {
+  const { layerOffset, dispose } = pageHarness();
+  for (const height of [150, 500, 3000]) {
+    const values = [2400, 840, 480, 0, -height, -4200].map((top) => layerOffset(top, height, 840));
+    assert.equal(values[0], -1);
+    assert.equal(values.at(-1), 1);
+    assert.deepEqual(values, values.toSorted((a, b) => a - b));
+  }
+  const css = readFileSync(new URL("../src/styles/page-motion.css", import.meta.url), "utf8");
+  const halves = [...css.matchAll(/--wg-half-travel:\s*(\d+)px/g)].map((match) => Number(match[1]));
+  assert.equal(halves.length, 2);
+  assert.ok(halves[0] * 2 <= 36 && halves[1] * 2 <= 20);
+  dispose();
+});

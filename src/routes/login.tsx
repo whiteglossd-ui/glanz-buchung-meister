@@ -35,10 +35,14 @@ function Login() {
         password,
         callbackURL: "/admin",
       });
-      if (err) throw new Error(err.message);
+      if (err) {
+        setError("Anmeldung fehlgeschlagen. Prüfe deine E-Mail-Adresse und dein Passwort.");
+        setPending(false);
+        return;
+      }
       window.location.href = "/admin";
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Anmeldung fehlgeschlagen.");
+    } catch {
+      setError("Anmeldung zurzeit nicht möglich. Bitte versuche es später erneut.");
       setPending(false);
     }
   }
@@ -48,12 +52,8 @@ function Login() {
     setPending(true);
     try {
       await signInWithGoogle({ callbackURL: "/admin", errorCallbackURL: "/login" });
-    } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Google-Anmeldung fehlgeschlagen. Nutzen Sie die Betriebs-E-Mail.",
-      );
+    } catch {
+      setError("Google-Anmeldung fehlgeschlagen. Verwende ein freigeschaltetes Konto und versuche es erneut.");
       setPending(false);
     }
   }

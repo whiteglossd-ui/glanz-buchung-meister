@@ -4,6 +4,7 @@ import { IconArrowRight } from "@/components/icons";
 import { MediaTile, PageHero } from "@/components/page-hero";
 import { WhatsAppPhotoCta } from "@/components/whatsapp-photo-cta";
 import { ctaPrimary } from "@/components/ui";
+import { partnerPages, supplemental } from "@/data/service-directory";
 import { cities, services, site } from "@/data/site";
 import { lossburgLocation } from "@/data/home-location";
 import { listPublishedCms } from "@/lib/cms.functions";
@@ -25,7 +26,7 @@ export const Route = createFileRoute("/leistungen/")({
     pageHead({
       title: `Leistungen der Fahrzeugaufbereitung | ${site.name}`,
       description:
-        "Innenraumreinigung, Lackkorrektur, Keramikversiegelung und Leasingaufbereitung in Horb am Neckar. Leistungen mit Hol- und Bringservice im Überblick.",
+        "Autopflege in Horb am Neckar mit Hol- und Bringservice. Vergleiche Innenraumreinigung, Lackkorrektur, Keramikversiegelung und Leasingaufbereitung.",
       path: "/leistungen",
       preloadShot: "lack",
     }),
@@ -58,10 +59,10 @@ function LeistungenIndex() {
       />
       <PageHero
         shot="lack"
-        alt="Poliermaschine auf dem Lack in der Werkstatt Horb"
-        kicker="Leistungsspektrum"
-        title="Leistungen der Fahrzeugaufbereitung."
-        lead="Autoaufbereitung in unserer Werkstatt in Horb am Neckar: Innenraumreinigung, Lackpflege, Keramikversiegelung und Reparaturen."
+        alt="Frontpartie und Vorderrad eines schwarzen BMW"
+        kicker="White-Gloss Detailing · Horb am Neckar"
+        title="Leistungen der Fahrzeugaufbereitung"
+        lead="Du gibst uns den Schlüssel. Wir kümmern uns um die vereinbarten Arbeiten und bringen dein Fahrzeug auf Wunsch zurück. Du hast einen Ansprechpartner und bekommst eine Rechnung."
         crumbs={[
           { label: "Startseite", to: "/" },
           { label: "Leistungen" },
@@ -72,21 +73,32 @@ function LeistungenIndex() {
             <IconArrowRight className="size-4" />
           </Link>
         }
-      />
+      >
+        <nav className="mt-5 flex flex-wrap gap-x-6 text-muted" aria-label="Leistungsbereiche">
+          {[
+            ["pflege", "Pflege und Lackschutz"],
+            ["ergaenzungen", "Reparatur und Rückgabe"],
+            ["zusatzleistungen", "Zusatzleistungen"],
+            ["partner", "Partnerbetriebe"],
+            ["beratung", "Luxusfahrzeuge und Firmenwagen"],
+            ["abholung", "Hol- und Bringservice"],
+          ].map(([id, label]) => (
+            <a key={id} href={`#${id}`} className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-fg">
+              {label}
+            </a>
+          ))}
+        </nav>
+      </PageHero>
 
-      <section className="border-t border-line">
+      <section id="pflege" className="border-t border-line">
         <div className="section mx-auto max-w-7xl px-4 sm:px-6 pt-16 pb-4">
-          <p className="kicker">Fahrzeugpflege</p>
-          <h2 className="heading-2 mt-4 max-w-xl">Fahrzeugpflege, Politur und Schutz</h2>
+          <h2 className="heading-2 mt-4">Innenraum, Lack und Schutz</h2>
           <p className="mt-4 max-w-2xl text-muted leading-relaxed">
-            Von der regelmäßigen Autopflege bis zur Keramikversiegelung: Auf jeder Leistungsseite
-            erfährst du, was wir am Fahrzeug machen, für welche Ausgangslage die Leistung geeignet ist
-            und welche Angaben wir für eine erste Einschätzung benötigen. Für die Kfz-Pflege von
-            Firmenfahrzeugen und Flotten erstellen wir ein{" "}
-            <Link to="/b2b" className="underline underline-offset-4 hover:text-fg">
-              individuelles Angebot
-            </Link>
-            .
+            Die Einstiegspreise gelten für die Kompaktklasse. Vergleiche die{" "}
+            <Link to="/preise" className="underline underline-offset-4 hover:text-fg">
+              Pakete und Fahrzeugklassen
+            </Link>{" "}
+            oder wähle eine Leistung aus.
           </p>
         </div>
         <div className="wrap mt-8 mb-14 grid gap-x-10 gap-y-12 md:grid-cols-2">
@@ -96,7 +108,7 @@ function LeistungenIndex() {
               className="group relative min-w-0 border-b border-line pb-4"
             >
               <MediaTile src={s.image} alt={s.imageAlt}>
-                <h3 className="heading-2 max-w-md">
+                <h3 className="heading-3 max-w-md">
                   <Link
                     to="/leistungen/$slug"
                     params={{ slug: s.slug }}
@@ -125,60 +137,29 @@ function LeistungenIndex() {
               key={row.id}
               className="min-w-0 border-b border-line px-1 py-8"
             >
-              <h3 className="heading-2">{row.title}</h3>
+              <h3 className="heading-3">{row.title}</h3>
               <p className="mt-3 max-w-md whitespace-pre-wrap text-sm leading-relaxed text-muted">
                 {row.body}
               </p>
+              <Link to="/kontakt" hash="nachricht" className="mt-3 inline-flex min-h-11 items-center underline underline-offset-4">
+                {row.title} anfragen
+              </Link>
             </article>
           ))}
-          <article className="group relative min-w-0 border-b border-line pb-4">
-            <MediaTile shot="private" alt="Freigegebenes Kundenfahrzeug nach der Aufbereitung bei White-Gloss Detailing">
-              <p className="kicker">Luxusfahrzeuge</p>
-              <h3 className="heading-2 mt-3 max-w-md">
-                <Link
-                  to="/luxusfahrzeuge"
-                  className="after:absolute after:inset-0 hover:underline"
-                >
-                  Luxusfahrzeuge ab ca. 80.000&nbsp;€
-                </Link>
-              </h3>
-              <p className="mt-3 max-w-sm text-sm leading-relaxed text-muted">
-                Telefonische Beratung und anschließende Begutachtung vor Ort.
-              </p>
-            </MediaTile>
-          </article>
-          <article className="group relative min-w-0 border-b border-line pb-4">
-            <MediaTile shot="keramik" alt="Spiegelung auf dunklem Fahrzeuglack">
-              <p className="kicker">Partnerleistungen</p>
-              <h3 className="heading-2 mt-3 max-w-md">
-                <Link
-                  to="/folierung-smart-repair"
-                  className="after:absolute after:inset-0 hover:underline"
-                >
-                  Folierung, Dellen, Lack und Smart Repair
-                </Link>
-              </h3>
-              <p className="mt-3 max-w-sm text-sm leading-relaxed text-muted">
-                Farbwechsel bis zur Luxuskarosserie, Dellen drücken ohne Lackieren, Lackierarbeiten
-                und Smart Repair mit erfahrenen Partnerbetrieben.
-              </p>
-            </MediaTile>
-          </article>
         </div>
       </section>
 
-      <section className="section mx-auto max-w-7xl px-4 sm:px-6">
-        <p className="kicker">Nacharbeit</p>
-        <h2 className="heading-2 mt-4 max-w-xl">Reparaturen und weitere Pflegeleistungen</h2>
+      <section id="ergaenzungen" className="section mx-auto max-w-7xl px-4 sm:px-6">
+        <h2 className="heading-2">Reparaturen, Gerüche und Leasingrückgabe</h2>
         <ol className="mt-12 divide-y divide-line border-y border-line">
           {finish.map((s, i) => (
             <li key={s.slug}>
-              <div className="lift group relative gd-pack py-8">
+              <div className="group relative gd-pack py-8">
                 <span className="ga-num font-display text-sm text-subtle tabular-nums">
                   {String(i + 1).padStart(2, "0")}.
                 </span>
-                <span className="ga-pack-copy">
-                  <span className="font-display text-3xl tracking-tight sm:text-4xl">
+                <div className="ga-pack-copy min-w-0">
+                  <h3 className="heading-3">
                     <Link
                       to="/leistungen/$slug"
                       params={{ slug: s.slug }}
@@ -186,11 +167,11 @@ function LeistungenIndex() {
                     >
                       {s.nav}
                     </Link>
-                  </span>
-                  <span className="mt-2 block max-w-lg text-sm leading-relaxed text-muted">
+                  </h3>
+                  <p className="mt-2 max-w-lg leading-relaxed text-muted">
                     {s.teaser}
-                  </span>
-                </span>
+                  </p>
+                </div>
                 <span className="ga-price">
                   {s.fromPrice ? (
                     <span className="flex items-baseline gap-2 sm:justify-end">
@@ -203,7 +184,7 @@ function LeistungenIndex() {
                   ) : (
                     <span className="text-sm text-subtle">nach Prüfung</span>
                   )}
-                  <span className="mt-1 block text-xs text-subtle">{site.vatNote}</span>
+                  {s.fromPrice ? <span className="mt-1 block text-xs text-subtle">{site.vatNote}</span> : null}
                 </span>
               </div>
             </li>
@@ -211,17 +192,75 @@ function LeistungenIndex() {
         </ol>
       </section>
 
+      <section id="zusatzleistungen" className="section mx-auto max-w-7xl px-4 sm:px-6">
+        <h2 className="heading-2">Zusatzleistungen zur Fahrzeugpflege</h2>
+        <p className="mt-4 max-w-2xl text-muted">
+          Wähle eine Zusatzleistung aus, um den Preis und die Bedingungen anzusehen.
+        </p>
+        <ul className="mt-8 grid gap-x-10 md:grid-cols-2">
+          {supplemental.map((extra) => (
+            <li key={extra.id} className="min-w-0 border-t border-line">
+              <Link to="/preise" hash={`zusatz-${extra.id}`} className="block py-6 hover:underline">
+                <h3 className="heading-3">{extra.name}</h3>
+                <p className="mt-2 text-muted">{extra.hint}</p>
+                <span className="mt-3 inline-flex items-center gap-2">
+                  Zum Preis <IconArrowRight aria-hidden="true" className="size-4" />
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section id="partner" className="section mx-auto max-w-7xl px-4 sm:px-6">
+        <h2 className="heading-2">Arbeiten mit Partnerbetrieben</h2>
+        <p className="mt-4 max-w-2xl text-muted">
+          Wir klären den Aufwand mit dem passenden Fachbetrieb. Den Preis erfährst du vor
+          deiner Zusage.{" "}
+          <Link to="/folierung-smart-repair" className="underline underline-offset-4 hover:text-fg">
+            So läuft die Zusammenarbeit ab
+          </Link>
+        </p>
+        <ul className="mt-8 grid gap-x-10 md:grid-cols-2">
+          {partnerPages.map(({ to, label, teaser }) => (
+            <li key={to} className="min-w-0 border-t border-line">
+              <Link to={to} className="block py-6 hover:underline">
+                <h3 className="heading-3">{label} <IconArrowRight aria-hidden="true" className="inline size-5" /></h3>
+                <p className="mt-2 text-muted">{teaser}</p>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section id="beratung" className="section mx-auto max-w-7xl px-4 sm:px-6">
+        <h2 className="heading-2">Persönliche Beratung</h2>
+        <div className="mt-8 grid gap-8 md:grid-cols-2">
+          <Link to="/luxusfahrzeuge" className="border-t border-line pt-5 hover:underline">
+            <h3 className="heading-3">Luxus- und Sammlerfahrzeuge</h3>
+            <p className="mt-2 text-muted">
+              Für Fahrzeuge ab etwa 80.000&nbsp;€ vereinbaren wir eine persönliche Besichtigung.
+            </p>
+          </Link>
+          <Link to="/b2b" className="border-t border-line pt-5 hover:underline">
+            <h3 className="heading-3">Firmenwagen, Flotten und Autohäuser</h3>
+            <p className="mt-2 text-muted">
+              Wir planen die Kfz-Pflege passend zu deinen Einsatzzeiten und Rückgabeterminen.
+            </p>
+          </Link>
+        </div>
+      </section>
+
       <section className="mx-auto max-w-7xl px-4 sm:px-6 pt-4 pb-8">
         <WhatsAppPhotoCta />
       </section>
 
-      <section className="section mx-auto max-w-7xl px-4 sm:px-6">
+      <section id="abholung" className="section mx-auto max-w-7xl px-4 sm:px-6">
         <p className="kicker">{cities.length} Abholorte</p>
-        <h2 className="heading-2 mt-4">Leistungen nach Stadt</h2>
+        <h2 className="heading-2 mt-4">Hol- und Bringservice nach Ort</h2>
         <p className="mt-4 max-w-2xl text-muted">
-          Wähle deinen Ort und informiere dich über unsere Leistungen sowie die verfügbaren
-          Möglichkeiten für die Fahrzeugabholung. Bis zur Neueröffnung in Loßburg ({lossburgLocation.opening})
-          bereiten wir alle Fahrzeuge in unserer Werkstatt in {site.city} auf.{" "}
+          Wähle deinen Ort. Die Abholung und die Kosten stimmen wir für deine Adresse ab.
+          Die Eröffnung in Loßburg ist für den {lossburgLocation.opening} geplant. Bis dahin arbeiten wir in {site.city}.{" "}
           <Link to="/abholservice" className="underline underline-offset-4 hover:text-fg">
             Alle Abholorte und Preise
           </Link>

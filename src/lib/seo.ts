@@ -5,7 +5,7 @@ import {
   logoJsonLdHref,
 } from "@/data/media-src";
 import { cities, site } from "@/data/site";
-import { lossburgFaqs, lossburgHandoverNote, lossburgHome, lossburgLocation, lossburgServiceCities } from "@/data/home-location";
+import { lossburgFaqs, lossburgHandoverNote, lossburgHome, lossburgLocation } from "@/data/home-location";
 import { businessId, businessProfile, packagesOfferCatalog, websiteId } from "@/lib/page-schema";
 import { seoRobots } from "@/lib/seo-policy";
 
@@ -200,7 +200,7 @@ export function localBusinessJsonLd(location: "horb" | "lossburg" = "horb") {
                 addressRegion: lossburgLocation.region,
                 addressCountry: "DE",
               },
-              description: `Neueröffnung am ${lossburgLocation.opening}. ${lossburgHandoverNote}`,
+              description: `Neueröffnung für den ${lossburgLocation.opening} geplant. ${lossburgHandoverNote}`,
               telephone: business.telephone,
               email: site.email,
             },
@@ -210,10 +210,8 @@ export function localBusinessJsonLd(location: "horb" | "lossburg" = "horb") {
               name: "Fahrzeugaufbereitung Loßburg & Kreis Freudenstadt",
               description: `Zweite Werkstatt von ${site.legalName} in Loßburg (Kreis Freudenstadt), Neueröffnung am ${lossburgLocation.opening}. Vorab-Terminanfrage und Hol- und Bringservice nach Horb am Neckar.`,
               provider: { "@id": `${pageUrl}#betrieb` },
-              areaServed: lossburgServiceCities.map((name) => ({
-                "@type": "City",
-                name,
-              })),
+              // The catchment of a future workshop is not a list of confirmed pickup addresses.
+              areaServed: { "@type": "City", name: lossburgLocation.name },
             },
             {
               "@type": "FAQPage",

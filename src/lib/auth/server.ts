@@ -14,7 +14,7 @@
  * Tri-mode:
  *   - Deployed: the deployer injects a per-app `GROK_AUTH_*` + `BETTER_AUTH_URL`
  *     + `DATABASE_URL`, so real federated auth is persisted in Postgres.
- *   - Sandbox live preview: no injection -> falls back to the shared **preview
+ *   - Sandbox live preview: GROK_PREVIEW_CLIENT_SECRET enables the **preview
  *     client** (`./preview`) and derives the preview's `https://*.grok-sandbox.com`
  *     origin from the request, so real sign-in works (no demo users). Sessions
  *     and identities persist in the embedded PGLite DB (same DB as app data);
@@ -54,7 +54,6 @@ import {
   GROK_ISSUER_DEFAULT,
   PREVIEW_ALLOWED_HOSTS,
   PREVIEW_CLIENT_ID,
-  PREVIEW_CLIENT_SECRET,
 } from "./preview";
 
 // Kick (and share) PGLite bootstrap as soon as the auth server module loads.
@@ -86,13 +85,13 @@ const authDisabled = env("VITE_AUTH_ENABLED") === "false";
 // Broker federation creds: the deployer injects a per-app client when deployed.
 // Preview (development) falls back to the shared live-preview client, which the
 // broker accepts for any `*.grok-sandbox.com` callback (see `./preview`).
-// Production (IONOS) must NOT fall back to that client: it would mint
+// Production (Hostinger) must NOT fall back to that client: it would mint
 // redirect_uri=http://localhost:8080 and client_id=grok_preview on white-gloss.de.
 const grokIssuer = env("GROK_AUTH_ISSUER") ?? GROK_ISSUER_DEFAULT;
 const usePreviewOAuth = previewOAuthFallbackAllowed(process.env.NODE_ENV ?? "development");
 const grokClientId = env("GROK_AUTH_CLIENT_ID") ?? (usePreviewOAuth ? PREVIEW_CLIENT_ID : undefined);
 const grokClientSecret =
-  env("GROK_AUTH_CLIENT_SECRET") ?? (usePreviewOAuth ? PREVIEW_CLIENT_SECRET : undefined);
+  env("GROK_AUTH_CLIENT_SECRET") ?? (usePreviewOAuth ? env("GROK_PREVIEW_CLIENT_SECRET") : undefined);
 
 const googleOAuth = googleOAuthCredentials();
 const authConfiguration = resolveAuthConfiguration({

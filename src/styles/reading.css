@@ -1,0 +1,145 @@
+/* Horb, Loßburg und öffentliche Unterseiten teilen dieselben Barlow-Schnitte.
+   rem lässt die Textgröße der Benutzer mitwirken, auch bei schmalen Fenstern. */
+[data-shell="public"] .wgt {
+  --copy-size: clamp(1.0625rem, 1rem + .24vw, 1.1875rem);
+  --note-size: clamp(.9375rem, .875rem + .18vw, 1.0625rem);
+  --title-size: clamp(2rem, 1.45rem + 3.3vw, 4.375rem);
+  --section-size: clamp(1.75rem, 1.3rem + 2.45vw, 3.5rem);
+  --subtitle-size: clamp(1.375rem, 1.2rem + .74vw, 1.875rem);
+  --ink-2: #d3d5da;
+  --ink-3: #b6bcc5;
+  --color-muted: var(--ink-2);
+  --color-subtle: var(--ink-3);
+  --chrome: linear-gradient(172deg, #fff, #e8ebee 44%, #cbd1d9 62%, #f6f7fa);
+  --silver: linear-gradient(166deg, #fff, #d6dae0 54%, #f0f2f5);
+  --steel: var(--silver);
+  --line-2: rgb(222 227 234 / 30%);
+  --card-inset: clamp(1.125rem, 2.35vw, 2rem);
+  font-size: var(--copy-size);
+  line-height: 1.6;
+}
+
+[data-shell="public"] .wgt main :is(h1, h2, h3, .h2, .h3) {
+  font-family: var(--serif);
+  letter-spacing: -.01em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+[data-shell="public"] .wgt main h1,
+[data-shell="public"] .wgt main .phero .phero__title,
+[data-shell="public"] .wgt main .reel__ch .hero__title {
+  font-size: var(--title-size);
+  font-weight: 400;
+  line-height: 1.08;
+}
+[data-shell="public"] .wgt main :is(h2, .h2) {
+  font-size: var(--section-size);
+  font-weight: 400;
+  line-height: 1.12;
+}
+[data-shell="public"] .wgt main :is(h3, .h3) {
+  font-size: var(--subtitle-size);
+  font-weight: 500;
+  line-height: 1.22;
+}
+[data-shell="public"] .wgt main :is(p, li, dd, figcaption, a, button, summary) {
+  overflow-wrap: anywhere;
+}
+[data-shell="public"] .wgt main :is(.text-base, .prow__d, .steps p, .hero__lead),
+[data-shell="public"] .wgt main .reel__ch--0 .hero__lead {
+  font-size: var(--copy-size);
+  line-height: 1.52;
+}
+[data-shell="public"] .wgt main :is(.text-sm, .small, .prow__meta, .hero__trust span, .quick-pickup, .quick-phone, figcaption),
+[data-shell="public"] .wgt main :is(.book__details, .home-disclosure) summary,
+[data-shell="public"] .wgt .foot__grid > nav > :is(a, button) {
+  font-size: var(--note-size);
+  line-height: 1.5;
+}
+[data-shell="public"] .wgt main :is(.label, .kicker, .text-xs, .crumbs, .loc__status, .hero__loc-l) {
+  font-size: .8125rem;
+  line-height: 1.45;
+  letter-spacing: .12em;
+}
+[data-shell="public"] .wgt main :is(.label, .kicker, .loc__status) {
+  letter-spacing: .18em;
+}
+[data-shell="public"] .wgt main :is(.pack__body, .work__body, .quick-card, .hpart__card) {
+  padding: var(--card-inset);
+  min-inline-size: 0;
+}
+[data-shell="public"] .wgt .pack__body > .muted:first-of-type { min-height: 0; }
+[data-shell="public"] .wgt .sec { padding-block: clamp(3.5rem, 7.5vw, 7rem); }
+[data-shell="public"] .wgt :is(.services, .locs, .packs-head, .sec__head, .prow, .steps) > * { min-inline-size: 0; }
+[data-shell="public"] .wgt main :is(.tlink, .tabs button, .btn, summary) {
+  min-height: 44px;
+  max-width: 100%;
+  line-height: 1.35;
+}
+[data-shell="public"] .wgt main :is(.tlink, .tabs button) {
+  font-size: var(--note-size);
+  padding-block: .5rem;
+}
+[data-shell="public"] .wgt main :is(.btn, .tabs button) {
+  white-space: normal;
+  text-align: center;
+}
+[data-shell="public"] .wgt main .btn--sm {
+  font-size: .875rem;
+  letter-spacing: .08em;
+}
+[data-shell="public"] .wgt main .hero__loc a {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  max-width: 100%;
+  background-color: rgb(5 6 10 / 65%);
+  font-size: .9375rem;
+  gap: .125rem .5rem;
+}
+[data-shell="public"] .wgt main .hero__loc small { margin: 0; font-size: .8125rem; }
+[data-shell="public"] .wgt main .hero__loc a[aria-current] { border-color: var(--ink-2); }
+[data-shell="public"] .wgt main .hero__loc a:hover { background-color: var(--cream); }
+[data-shell="public"] .wgt main .hero__trust strong { font-size: var(--copy-size); }
+[data-shell="public"] .wgt main .reel__shade::after { background: rgb(5 6 8 / 47%); }
+[data-shell="public"] .wgt main .phero__frame::after {
+  background: linear-gradient(152deg, rgb(5 6 10 / 9%), rgb(5 6 10 / 28%));
+}
+[data-shell="public"] .wgt .btn.btn--solid { box-shadow: inset 0 1px 0 #fff9; }
+[data-shell="public"] .wgt main :is(.btn:hover, .work:hover .work__img img, .pack:hover .pack__img img) {
+  transform: none;
+}
+[data-shell="public"] .wgt main .paint-comparison img[data-paint] { transform: none; filter: none; }
+[data-shell="public"] .wgt main :is(.lead-r, .hero__lead, .book__lead) a {
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+[data-shell="public"] .wgt :is(a, button, input, summary, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px #090a0d;
+}
+@media (max-width: 639px) {
+  [data-shell="public"] .wgt main .hero__loc { gap: .375rem; }
+  [data-shell="public"] .wgt main .reel__ch .hero__title { text-wrap: balance; }
+  [data-shell="public"] .wgt main .hero__rating { flex-wrap: wrap; font-size: .8125rem; }
+  [data-shell="public"] .wgt main .reel__ch--0 .hero__lead { line-height: 1.4; }
+  [data-shell="public"] .wgt main .reel__shade::after { background: rgb(5 6 8 / 54%); }
+}
+@media (max-height: 800px) and (min-width: 640px) {
+  [data-shell="public"] .wgt { --title-size: clamp(2.25rem, 6.7svh, 3.375rem); }
+}
+@media (max-height: 560px) {
+  [data-shell="public"] .wgt { --title-size: clamp(1.5rem, 3.2vw, 1.875rem); --section-size: 1.4375rem; }
+}
+@media (forced-colors: active), print {
+  [data-shell="public"] .wgt :is(.chrome, .prow__price > span, .ribbon strong) {
+    background: none;
+    color: CanvasText;
+    -webkit-text-fill-color: currentColor;
+    filter: none;
+  }
+}

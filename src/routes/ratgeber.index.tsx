@@ -4,7 +4,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { IconArrowRight } from "@/components/icons";
 import { MediaTile, PageHero } from "@/components/page-hero";
 import { ctaPrimary } from "@/components/ui";
-import { articles } from "@/data/ratgeber";
+import { articles, type Article } from "@/data/ratgeber";
 import editorial from "@/data/editorial-guides.json";
 import editorialHead from "@/data/editorial-head.json";
 import { listPublishedCms } from "@/lib/cms.functions";
@@ -29,6 +29,50 @@ export const Route = createFileRoute("/ratgeber/")({
     }),
 });
 
+const topics = Array.from(
+  new Set(articles.map((a) => a.category ?? "Weitere Themen")),
+  (category, index) => ({
+    category,
+    id: `thema-${index + 1}`,
+    entries: articles.filter((a) => (a.category ?? "Weitere Themen") === category),
+  }),
+);
+
+function GuideCard({ article }: { article: Article }) {
+  return (
+    <article className="relative min-w-0 border-b border-line pb-4">
+      <MediaTile src={article.image} alt={article.imageAlt ?? ""}>
+        <p className="kicker">
+          <time dateTime={article.date}>
+            {new Date(article.date).toLocaleDateString("de-DE", {
+              day: "2-digit",
+              month: "long",
+              year: "numeric",
+              timeZone: "UTC",
+            })}
+          </time>
+        </p>
+        <h3 className="heading-3 mt-3 max-w-md">
+          <Link
+            to="/ratgeber/$slug"
+            params={{ slug: article.slug }}
+            className="after:absolute after:inset-0 hover:underline"
+          >
+            {article.title}
+          </Link>
+        </h3>
+        <p className="mt-3 max-w-sm leading-relaxed text-muted">
+          {article.cardText ?? article.excerpt}
+        </p>
+        <span className="mt-3 inline-flex min-h-11 items-center gap-2 text-fg" aria-hidden="true">
+          Lesen
+          <IconArrowRight className="link-arrow size-4" />
+        </span>
+      </MediaTile>
+    </article>
+  );
+}
+
 function RatgeberIndex() {
   const { extra } = Route.useLoaderData();
   const slugs = new Set(articles.map((article) => article.slug));
@@ -45,9 +89,10 @@ function RatgeberIndex() {
         name: "Ratgeber Fahrzeugpflege | White-Gloss Detailing",
         url: `${site.origin}/ratgeber`,
         blogPost: [
-          ...articles.map((article) => ({ "@id": `${site.origin}/ratgeber/${article.slug}#article` })),
-          ...cmsOnly
-            .map((row) => ({ "@id": `${site.origin}/ratgeber/${row.slug}#article` })),
+          ...articles.map((article) => ({
+            "@id": `${site.origin}/ratgeber/${article.slug}#article`,
+          })),
+          ...cmsOnly.map((row) => ({ "@id": `${site.origin}/ratgeber/${row.slug}#article` })),
         ],
       },
       {
@@ -70,84 +115,91 @@ function RatgeberIndex() {
         shot="keramik"
         alt="Keramikversiegelung von Hand auf dem Lack"
         kicker="Wissen aus der Werkstatt"
-        title="Blog & Ratgeber zur Fahrzeugpflege"
+        title="Ratgeber zur Fahrzeugpflege"
         lead={editorial.blog.lead}
-        crumbs={[
-          { label: "Startseite", to: "/" },
-          { label: "Ratgeber" },
-        ]}
+        crumbs={[{ label: "Startseite", to: "/" }, { label: "Ratgeber" }]}
         actions={
           <Link to="/" hash="buchung" hashScrollIntoView={BOOKING_JUMP} className={ctaPrimary}>
             Termin anfragen
           </Link>
         }
       />
-      <section className="border-t border-line">
-        <div className="wrap my-12 grid gap-x-10 gap-y-12 md:my-20 md:grid-cols-2">
-          {articles.map((a) => (
-            <article
-              key={a.slug}
-              className="group relative min-w-0 border-b border-line pb-4"
+      <div className="wrap">
+        <nav
+          className="flex flex-wrap gap-x-6 border-b border-line py-6"
+          aria-label="Ratgeber nach Thema"
+        >
+          {topics.map(({ category, id }) => (
+            <a
+              key={id}
+              href={`#${id}`}
+              className="inline-flex min-h-11 items-center underline underline-offset-4"
             >
-              <MediaTile src={a.image} alt={a.imageAlt ?? `Titelbild: ${a.title}`}>
-                <p className="kicker">
-                  {a.category ? `${a.category} · ` : null}
-                  <time dateTime={a.date}>{new Date(a.date).toLocaleDateString("de-DE", {
-                    day: "2-digit",
-                    month: "long",
-                    year: "numeric",
-                    timeZone: "UTC",
-                  })}</time>{" "}
-                  · {a.minutes} Min.
-                </p>
-                <h2 className="heading-2 mt-3 max-w-md">
-                  <Link
-                    to="/ratgeber/$slug"
-                    params={{ slug: a.slug }}
-                    className="after:absolute after:inset-0 hover:underline"
-                  >
-                    {a.title}
-                  </Link>
-                </h2>
-                <p className="mt-3 max-w-sm text-sm leading-relaxed text-muted">{a.cardText ?? a.excerpt}</p>
-                <span className="mt-5 inline-flex min-h-11 items-center gap-2 text-sm text-fg" aria-hidden="true">
-                  Lesen
-                  <IconArrowRight className="link-arrow size-4" />
-                </span>
-              </MediaTile>
-            </article>
+              {category}
+            </a>
           ))}
-          {cmsOnly.map((r) => {
-              let excerpt = r.body.slice(0, 160);
-              try {
-                excerpt = (JSON.parse(r.extra) as { note?: string }).note || excerpt;
-              } catch {
-                /* ignore */
-              }
-              return (
-                <article
-                  key={r.id}
-                  className="group relative min-w-0 border-b border-line bg-surface p-6 sm:p-8"
-                >
-                  <p className="kicker">Aktuell</p>
-                  <h2 className="heading-2 mt-3">
-                    <Link
-                      to="/ratgeber/$slug"
-                      params={{ slug: r.slug as string }}
-                      className="after:absolute after:inset-0 hover:underline"
-                    >
-                      {r.title}
-                    </Link>
-                  </h2>
-                  <p className="mt-3 max-w-md text-sm leading-relaxed text-muted">{excerpt}</p>
-                </article>
-              );
-            })}
-        </div>
-      </section>
-      <p className="mx-auto max-w-3xl px-4 py-10 text-sm text-muted sm:px-6">
+          {cmsOnly.length > 0 && (
+            <a
+              href="#aktuell"
+              className="inline-flex min-h-11 items-center underline underline-offset-4"
+            >
+              Aktuell
+            </a>
+          )}
+        </nav>
+        {topics.map(({ category, id, entries }) => (
+          <section key={id} aria-labelledby={id} className="mt-12 md:mt-20">
+            <h2 id={id} className="heading-2 mb-7 scroll-mt-28">
+              {category}
+            </h2>
+            <div className="grid gap-x-10 gap-y-10 md:grid-cols-2 lg:grid-cols-3">
+              {entries.map((article) => (
+                <GuideCard key={article.slug} article={article} />
+              ))}
+            </div>
+          </section>
+        ))}
+        {cmsOnly.length > 0 && (
+          <section aria-labelledby="aktuell" className="mt-12 md:mt-20">
+            <h2 id="aktuell" className="heading-2 mb-7 scroll-mt-28">
+              Aktuell
+            </h2>
+            <div className="grid gap-x-10 gap-y-10 md:grid-cols-2 lg:grid-cols-3">
+              {cmsOnly.map((r) => {
+                let excerpt = r.body.slice(0, 160);
+                try {
+                  excerpt = (JSON.parse(r.extra) as { note?: string }).note || excerpt;
+                } catch {
+                  /* ignore */
+                }
+                return (
+                  <article
+                    key={r.id}
+                    className="group relative min-w-0 border-b border-line bg-surface p-6 sm:p-8"
+                  >
+                    <h3 className="heading-3">
+                      <Link
+                        to="/ratgeber/$slug"
+                        params={{ slug: r.slug as string }}
+                        className="after:absolute after:inset-0 hover:underline"
+                      >
+                        {r.title}
+                      </Link>
+                    </h3>
+                    <p className="mt-3 max-w-md text-sm leading-relaxed text-muted">{excerpt}</p>
+                  </article>
+                );
+              })}
+            </div>
+          </section>
+        )}
+      </div>
+      <p className="mx-auto max-w-3xl px-4 py-10 text-muted sm:px-6">
         Du suchst eine schnelle Antwort zu Preis, Dauer oder Abholung? Schau in unsere{" "}
-        <Link to="/faq" className="underline underline-offset-4 hover:text-fg">häufigen Fragen zur Fahrzeugaufbereitung</Link>.
+        <Link to="/faq" className="underline underline-offset-4 hover:text-fg">
+          häufigen Fragen zur Fahrzeugaufbereitung
+        </Link>
+        .
       </p>
     </main>
   );

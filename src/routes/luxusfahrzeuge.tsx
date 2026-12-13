@@ -1,11 +1,12 @@
 import { businessProfile } from "@/lib/page-schema";
 import { EditorialLayout } from "@/components/editorial-layout";
 import { serializeJsonLd } from "@/lib/json-ld";
-import { createFileRoute } from "@tanstack/react-router";
-import { PhotoNote } from "@/components/media";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { ServiceDetail } from "@/components/service-detail";
 import { PageHero } from "@/components/page-hero";
 import { ctaGhost, ctaPrimary } from "@/components/ui";
 import { site } from "@/data/site";
+import { luxuryPhoto } from "@/data/service-directory";
 import { absUrl, pageHead, pageHeroSizes } from "@/lib/seo";
 
 /**
@@ -16,21 +17,21 @@ const luxuryPhotos = [
   {
     id: "own-01",
     width: 999,
-    title: "Mercedes S-Klasse: Lackfinish nach der Außenaufbereitung",
+    title: "Lack nach der Außenaufbereitung",
     alt: "Schwarze Mercedes S-Klasse schräg von vorn mit spiegelndem Lack in der Werkstatt",
     position: "50% 45%",
   },
   {
     id: "own-03",
     width: 1148,
-    title: "Mercedes S-Klasse: Innenraum und Ledersitz",
+    title: "Fahrersitz und Fußraum",
     alt: "Heller Fahrersitz, Lenkrad und Fußraum einer Mercedes S-Klasse bei geöffneter Tür",
     position: "50% 50%",
   },
   {
     id: "own-07",
     width: 1148,
-    title: "Mercedes S-Klasse Coupé: Lederpflege",
+    title: "Lederpflege beim S-Klasse Coupé",
     alt: "Heller gesteppter Ledersitz und Türverkleidung im Mercedes S-Klasse Coupé",
     position: "50% 50%",
   },
@@ -45,7 +46,7 @@ const luxuryPhotos = [
 });
 
 const DESCRIPTION =
-  "Aufbereitung für Luxus-, Sport- und Sammlerfahrzeuge ab ca. 80.000 € in Horb am Neckar. Erst anrufen, dann anschauen – nicht über den Online-Konfigurator.";
+  "Aufbereitung für Luxus-, Sport- und Sammlerfahrzeuge ab ca. 80.000 € in Horb am Neckar. Persönliche Beratung und Angebot nach Begutachtung.";
 
 export const Route = createFileRoute("/luxusfahrzeuge")({
   component: LuxuryPage,
@@ -54,7 +55,11 @@ export const Route = createFileRoute("/luxusfahrzeuge")({
       title: `Aufbereitung für Luxusfahrzeuge | ${site.name}`,
       description: DESCRIPTION,
       path: "/luxusfahrzeuge",
-      preloadHero: true, preloadSizes: pageHeroSizes,
+      image: luxuryPhoto.src,
+      preloadImage: luxuryPhoto.preload,
+      preloadType: "image/webp",
+      preloadSrcSet: luxuryPhoto.srcSet,
+      preloadSizes: pageHeroSizes,
     }),
 });
 
@@ -65,8 +70,7 @@ function LuxuryPage() {
     name: "Individuelle Aufbereitung für Luxusfahrzeuge",
     description: DESCRIPTION,
     url: absUrl("/luxusfahrzeuge"),
-    areaServed: "Baden-Württemberg",
-    image: absUrl("/media/hero-1080.webp"),
+    image: absUrl(luxuryPhoto.src),
     provider: businessProfile(),
   };
 
@@ -77,8 +81,8 @@ function LuxuryPage() {
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
       <PageHero
-        shot="hero"
-        alt="Schwarzer Klassiker im White-Gloss Detailing Atelier in Horb am Neckar"
+        src={luxuryPhoto.src}
+        alt="Schwarze Mercedes S-Klasse mit spiegelnder Lackfläche und gereinigten Felgen"
         kicker="Luxusfahrzeuge"
         title="Aufbereitung für Luxus- und Sammlerfahrzeuge"
         lead="Wir besprechen deine Wünsche am Telefon und erstellen nach der Begutachtung ein individuelles Angebot für Fahrzeuge ab etwa 80.000 €."
@@ -92,7 +96,7 @@ function LuxuryPage() {
               Persönlich anrufen
             </a>
             <a href={site.whatsapp} className={ctaGhost} target="_blank" rel="noopener noreferrer">
-              Vertraulich per WhatsApp
+              Per WhatsApp schreiben
             </a>
           </div>
         }
@@ -107,19 +111,19 @@ function LuxuryPage() {
           {[
             [
               "Anrufen oder schreiben",
-              "Am Telefon oder per WhatsApp besprechen wir dein Fahrzeug, seine Nutzung und deine Wünsche. Die Aufbereitung von Luxus- und Sammlerfahrzeugen erfolgt ausschließlich nach persönlicher Abstimmung.",
+              "Erzähl uns, wie du dein Fahrzeug nutzt und welche Stellen dir besonders wichtig sind.",
             ],
             [
               "Fahrzeug begutachten",
-              "Lack, Karosserie, Leder und die empfindlichen Stellen schauen wir uns gemeinsam in der Werkstatt in Horb an. Erst dann ist klar, was wirklich nötig ist.",
+              "Wir prüfen Lack, Karosserie und Leder mit dir in Horb oder nach Absprache bei dir vor Ort.",
             ],
             [
               "Umfang festlegen",
-              "Nach der Begutachtung besprechen wir die geeigneten Verfahren, den Schutz und den Zeitrahmen. Du erhältst ein individuelles Angebot mit dem vereinbarten Leistungsumfang.",
+              "Wir erklären, was sich schonend bearbeiten lässt. Anschließend bekommst du ein Angebot mit Festpreis und Zeitrahmen.",
             ],
             [
-              "Umsetzen",
-              "Jede Maßnahme richtet sich nach Material und Werterhalt. Premium-Wachse wie Swissvax nehmen wir nur, wenn sie wirklich zum Lack passen.",
+              "Fahrzeug pflegen",
+              "Wir reinigen und schützen die Oberflächen passend zum Material und besprechen anschließend die weitere Pflege mit dir.",
             ],
           ].map(([t, d], i) => (
             <li key={t} className="border-t border-line pt-8">
@@ -132,17 +136,14 @@ function LuxuryPage() {
           ))}
         </ol>
         <h2 id="diskretion" className="mt-14 font-display text-2xl">Persönliche Abstimmung</h2>
-        <ul className="mt-5 list-disc space-y-3 pl-5 leading-relaxed text-muted">
-          <li>Erstgespräch persönlich am Telefon oder vertraulich via WhatsApp</li>
-          <li>Begutachtung des Fahrzeugs in unserer Werkstatt in Horb oder vor Ort</li>
-          <li>Hol- und Bringservice nach persönlicher Abstimmung</li>
-          <li>Absolute Diskretion – Veröffentlichung nur mit ausdrücklicher Zustimmung und ohne sichtbares Kennzeichen</li>
-          <li>Leistungsumfang und Festpreis-Angebot erst nach individueller Begutachtung</li>
-          <li>Keine anonyme Online-Buchung, kein Standardpaket</li>
-        </ul>
-        <p className="mt-8 text-xs text-subtle">
-          Swissvax nennen wir als mögliche Produktwahl, nicht als Partnerschaft.
+        <p className="mt-5 text-muted">
+          Diese Aufbereitung vereinbaren wir ausschließlich persönlich. Im Online-Konfigurator findest du dafür kein Standardpaket. Auf Wunsch stimmen wir auch den{" "}
+          <Link className="underline underline-offset-4" to="/abholservice">Hol- und Bringservice</Link>{" "}
+          und die Fahrtkosten mit dir ab.
         </p>
+        <ServiceDetail title="Welche Pflegeprodukte kommen infrage?">
+          <p>Je nach Lack und Nutzung kommt zum Beispiel ein Wachs von Swissvax infrage. Welche Pflege der gewählte Schutz braucht, zeigen wir dir bei der Übergabe.</p>
+        </ServiceDetail>
         <a href={site.phoneHref} className={`${ctaPrimary} mt-10`}>
           Persönlich anrufen · {site.phoneDisplay}
         </a>
@@ -152,11 +153,10 @@ function LuxuryPage() {
         <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6">
           <p className="kicker">Aus der Werkstatt</p>
           <h2 className="mt-4 max-w-2xl font-display text-4xl tracking-tight sm:text-5xl">
-            So sieht die Arbeit aus.
+            Lack und Leder der Mercedes S-Klasse
           </h2>
           <p className="mt-5 max-w-xl text-muted">
-            Die gezeigten Kundenfahrzeuge veröffentlichen wir mit ausdrücklicher Freigabe.
-            Das Kennzeichen ist in den verwendeten Motiven nicht sichtbar.
+            Fotos zeigen wir nur mit ausdrücklicher Freigabe und ohne sichtbares Kennzeichen.
           </p>
           <div className="mt-12 grid grid-cols-2 gap-3 sm:grid-cols-3">
             {luxuryPhotos.map((photo, index) => (
@@ -177,10 +177,7 @@ function LuxuryPage() {
               </figure>
             ))}
           </div>
-          <PhotoNote className="mt-4" />
-          <a href={site.phoneHref} className={`${ctaPrimary} mt-8`}>
-            Persönliche Beratung · {site.phoneDisplay}
-          </a>
+          <Link to="/galerie" className={`${ctaGhost} mt-8`}>Weitere Ergebnisse ansehen</Link>
         </div>
       </section>
     </main>

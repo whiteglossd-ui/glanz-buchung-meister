@@ -38,7 +38,7 @@ try {
         await context.addInitScript((intent) => {
           document.addEventListener("readystatechange", () => {
             if (document.readyState !== "interactive") return;
-            const link = document.querySelector("[data-site-header] [data-header-cta]") ?? document.querySelector("[data-hero-cta=booking]");
+            const link = document.querySelector("[data-mobile-cta=booking]");
             if (!link) return;
             const selector = 'head script[type="module"][src]';
             const before = document.querySelectorAll(selector).length;
@@ -93,7 +93,10 @@ try {
         const geometry = await page.locator(".reel .hero__loc").evaluate((element) => ({
           link: element.getBoundingClientRect().toJSON(),
           banner: document.querySelector(".consent-banner").getBoundingClientRect().toJSON(),
+          bar: document.querySelector(".mobile-contact").getBoundingClientRect().toJSON(),
         }));
+        assert.ok(geometry.banner.bottom <= geometry.bar.top + 1 && geometry.bar.height >= 44,
+          "The consent dialog must leave the mobile booking link available before hydration");
         assert.ok(geometry.link.bottom <= geometry.banner.top + 1, "The initial consent dialog must not cover the mobile hero location pills");
       }
       await page.screenshot({ path: output + "/" + scenario + "-before-hydration.png" });

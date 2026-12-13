@@ -1,8 +1,8 @@
 # White-Gloss Detailing
 
-Fahrzeugaufbereitung in Horb am Neckar (Baden-Württemberg): Innenraumreinigung, Lackkorrektur, Keramikversiegelung, Lederpflege und Aufbereitung vor der Leasingrückgabe. Werkstatt von Lars Hägele, Arnistal 27, 72160 Horb am Neckar. Zweiter Standort: Loßburg (Landkreis Freudenstadt), Neueröffnung 1. Januar 2027, gleiche Leistungen, Preise und Werkstattzeiten. Fahrzeugannahme nach bestätigtem Termin: Hauptstraße 45, 72290 Loßburg, Tiefgarage unter dem Kasino. Hol- und Bringservice für die Orte der Abholübersicht; bis zur Eröffnung in Loßburg wird in der Werkstatt in Horb ausgeführt.
+Fahrzeugaufbereitung in Horb am Neckar (Baden-Württemberg): Innenraumreinigung, Lackkorrektur, Keramikversiegelung, Lederpflege und Aufbereitung vor der Leasingrückgabe. Werkstatt von Lars Hägele, Arnistal 27, 72160 Horb am Neckar. Angekündigter zweiter Standort: Loßburg (Landkreis Freudenstadt), Neueröffnung 1. Januar 2027, gleiche Leistungen, Preise und Werkstattzeiten. Fahrzeugannahme nach bestätigtem Termin: Hauptstraße 45, 72290 Loßburg, Tiefgarage unter dem Kasino. Hol- und Bringservice für die Orte der Abholübersicht; bis zur Eröffnung in Loßburg wird in der Werkstatt in Horb ausgeführt.
 
-## Kontakt & Buchung
+## Kontakt und Terminanfrage
 
 - Reguläre Werkstattzeiten: Mo–Fr: 09:00–17:00 Uhr · Sa & So: Geschlossen
 - Termine sowie Fahrzeugabholungen und -rückgaben über unseren Hol- und Bringservice sind nach vorheriger Absprache auch außerhalb der regulären Werkstattzeiten sowie am Wochenende möglich.
@@ -12,7 +12,7 @@ Fahrzeugaufbereitung in Horb am Neckar (Baden-Württemberg): Innenraumreinigung,
 - [Werkstatt und Qualitätskontrolle](https://white-gloss.de/qualitaet)
 - [Startseite](https://white-gloss.de/): Überblick und Termin anfragen
 - [Preise & Pakete](https://white-gloss.de/preise): White-Gloss Classic, White-Gloss Signature, White-Gloss Ceramic
-- [Online-Buchung](https://white-gloss.de/#buchung): Unverbindliche Terminanfrage mit Preisrechner
+- [Termin anfragen](https://white-gloss.de/#buchung): Unverbindliche Terminanfrage mit Preisrechner
 - [Standort Loßburg / Freudenstadt](https://white-gloss.de/freudenstadt-lossburg): Neueröffnung 1. Januar 2027, Termin vorab anfragen
 - [Kontakt](https://white-gloss.de/kontakt): Adresse, Telefon, WhatsApp, Karte
 - E-Mail: info@white-gloss.de · Telefon: +49 152 33540284
@@ -22,11 +22,14 @@ Fahrzeugaufbereitung in Horb am Neckar (Baden-Württemberg): Innenraumreinigung,
 - [Leistungsübersicht](https://white-gloss.de/leistungen)
 - [Fahrzeugaufbereitung](https://white-gloss.de/leistungen/fahrzeugaufbereitung)
 - [Innenraumreinigung](https://white-gloss.de/leistungen/innenraumreinigung)
+- [Lackdickenmessung vor der Politur](https://white-gloss.de/leistungen/lackdickenmessung)
 - [Lackkorrektur](https://white-gloss.de/leistungen/lackkorrektur)
 - [Keramikversiegelung](https://white-gloss.de/leistungen/keramikversiegelung)
 - [Leasingaufbereitung](https://white-gloss.de/leistungen/leasingrueckgabe)
 - [Lederpflege](https://white-gloss.de/leistungen/lederpflege)
 - [Lederreparatur](https://white-gloss.de/leistungen/lederreparatur)
+- [Geruchsneutralisation](https://white-gloss.de/leistungen/geruchsneutralisation)
+- [Scheinwerferprüfung und möglicher Austausch über einen Meisterpartner](https://white-gloss.de/leistungen/scheinwerferaufbereitung)
 - [Autofolierung, Car Wrapping und Farbwechsel mit Partner-Folierer](https://white-gloss.de/folierung)
 - [Lackierarbeiten: Kratzer, Steinschläge und Bauteillackierung mit Partner-Lackierbetrieb](https://white-gloss.de/lackierarbeiten)
 - [Dellen drücken und Hagelschäden ohne Lackieren, Foto-Begutachtung](https://white-gloss.de/dellen-druecken)
@@ -39,6 +42,10 @@ Fahrzeugaufbereitung in Horb am Neckar (Baden-Württemberg): Innenraumreinigung,
 
 - [Abholservice Übersicht](https://white-gloss.de/abholservice)
 - 20 Abholorte nach Absprache: Horb am Neckar, Empfingen, Schopfloch, Vöhringen, Sulz am Neckar, Dornhan, Dornstetten, Nagold, Freudenstadt, Loßburg, Oberndorf am Neckar, Rottenburg am Neckar, Herrenberg, Tübingen, Balingen, Rottweil, Böblingen, Sindelfingen, Calw und Reutlingen.
+- [Abholung in Horb am Neckar](https://white-gloss.de/abholservice/horb-am-neckar)
+- [Abholung in Loßburg auf Anfrage](https://white-gloss.de/abholservice/lossburg)
+- [Abholung in Sulz am Neckar](https://white-gloss.de/abholservice/sulz-am-neckar)
+- [Abholung in Oberndorf am Neckar](https://white-gloss.de/abholservice/oberndorf-am-neckar)
 - [Abholung in Freudenstadt](https://white-gloss.de/abholservice/freudenstadt)
 
 ## Weitere Seiten

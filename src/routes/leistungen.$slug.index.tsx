@@ -19,6 +19,8 @@ import { pageHead } from "@/lib/seo";
 import { eur, money } from "@/lib/utils";
 import { ResultsTeaser } from "@/components/results-teaser";
 import { serializeJsonLd } from "@/lib/json-ld";
+import { businessId } from "@/lib/page-schema";
+import { ServiceDetail } from "@/components/service-detail";
 import { ServicePriceNote } from "@/components/service-price-note";
 import { consolidatedServices, pickupAreaLink } from "@/lib/seo-policy";
 import { articleNavigation } from "@/lib/article-navigation";
@@ -60,6 +62,7 @@ export const Route = createFileRoute("/leistungen/$slug/")({
         description: loaderData?.service.description ?? "",
       }),
       path: `/leistungen/${loaderData?.service.slug ?? ""}`,
+      image: studioHero(loaderData?.document)?.src ?? loaderData?.service.image,
       ...(studioHero(loaderData?.document)
         ? { preloadImage: studioHero(loaderData?.document)?.src }
         : {}),
@@ -108,11 +111,7 @@ function ServicePage() {
                 ...(!s.pendingApproval && !s.advisoryOnly
                   ? {
                       serviceType: s.seoNav,
-                      provider: {
-                        "@type": "AutoRepair",
-                        "@id": `${site.origin}/#betrieb`,
-                        name: site.legalName,
-                      },
+                      provider: { "@id": businessId },
                       areaServed: cities.map((city) => ({ "@type": "City", name: city.name })),
                       ...(s.fromPrice
                         ? {
@@ -229,7 +228,7 @@ function ServicePage() {
           </p>
         ) : (
           <p className="text-sm uppercase tracking-[0.16em] text-subtle">
-            {s.pendingApproval ? "Aufbereitung derzeit nicht buchbar" : "Preis nach Prüfung"}
+            {s.pendingApproval ? "Für den Straßenverkehr ist eine Aufbereitung nicht buchbar" : "Preis nach Prüfung"}
           </p>
         )}
         {!s.advisoryOnly && <ServicePriceNote service={s} />}
@@ -240,8 +239,8 @@ function ServicePage() {
             </li>
           ))}
         </ul>
-        <div className="mt-8 space-y-4 text-muted leading-relaxed">
-          {document ? (
+        {document ? (
+          <div className="mt-8 space-y-4 text-muted leading-relaxed">
             <WebsiteStudioContent
               content={document.content}
               assets={document.assets}
@@ -249,10 +248,22 @@ function ServicePage() {
               showIntro={false}
               showHero={false}
             />
-          ) : (
-            s.body.map((p) => <p key={p}>{p}</p>)
-          )}
-        </div>
+          </div>
+        ) : (
+          <ServiceDetail title={s.pendingApproval ? "Was unterscheidet Reinigung und Aufbereitung?" : `${s.nav} im Detail`}>
+            {s.body.map((p) => <p key={p}>{p}</p>)}
+            {s.pendingApproval && (
+              <p>
+                <a className="underline underline-offset-4" href="https://www.gesetze-im-internet.de/stvzo_2012/__22a.html">
+                  § 22a Abs. 1 Nr. 7 StVZO zur Bauartgenehmigung
+                </a>{" · "}
+                <a className="underline underline-offset-4" href="https://www.adac.de/rund-ums-fahrzeug/ausstattung-technik-zubehoer/licht-und-beleuchtung/scheinwerfer-polieren/">
+                  ADAC zu matten Scheinwerfern
+                </a>
+              </p>
+            )}
+          </ServiceDetail>
+        )}
         {s.comparison ? (
           <section className="mt-12" aria-labelledby="service-comparison-heading">
             <h2 id="service-comparison-heading" className="font-display text-2xl tracking-tight">
@@ -289,27 +300,15 @@ function ServicePage() {
             </ul>
           </section>
         ) : null}
-        {s.suitedFor ? (
-          <section className="mt-12" aria-labelledby="service-suited-heading">
-            <h2 id="service-suited-heading" className="font-display text-2xl tracking-tight">
-              Geeignet für
-            </h2>
-            <ul className="mt-4 space-y-3">
-              {s.suitedFor.map((item) => (
-                <li key={item} className="border-l border-line pl-4 text-sm text-fg">
-                  {item}
-                </li>
-              ))}
-            </ul>
-          </section>
-        ) : null}
-        {s.outcome ? (
-          <section className="mt-12" aria-labelledby="service-outcome-heading">
-            <h2 id="service-outcome-heading" className="font-display text-2xl tracking-tight">
-              Was realistisch erreichbar ist
-            </h2>
-            <p className="mt-4 leading-relaxed text-muted">{s.outcome}</p>
-          </section>
+        {s.suitedFor || s.outcome ? (
+          <ServiceDetail title="Für wen lohnt sich die Leistung und was ist möglich?">
+            {s.suitedFor && (
+              <ul className="list-disc space-y-2 pl-5">
+                {s.suitedFor.map((item) => <li key={item}>{item}</li>)}
+              </ul>
+            )}
+            {s.outcome && <p>{s.outcome}</p>}
+          </ServiceDetail>
         ) : null}
         {s.honestNote ? (
           <p className="mt-8 border border-line bg-surface p-5 text-sm leading-relaxed text-fg">
@@ -325,18 +324,15 @@ function ServicePage() {
         ) : null}
         <ServiceSteps service={s} />
         {s.beforeBooking ? (
-          <section className="mt-12" aria-labelledby="service-before-heading">
-            <h2 id="service-before-heading" className="font-display text-2xl tracking-tight">
-              Gut zu wissen vor dem Termin
-            </h2>
-            <ul className="mt-4 space-y-3 text-sm leading-relaxed text-muted">
+          <ServiceDetail title="Wie bereitest du den Termin vor?">
+            <ul className="space-y-3">
               {s.beforeBooking.map((item) => (
                 <li key={item} className="border-l border-line pl-4">
                   {item}
                 </li>
               ))}
             </ul>
-          </section>
+          </ServiceDetail>
         ) : null}
         {!s.advisoryOnly && <ServiceQuestions service={s} />}
         {!s.advisoryOnly && pack ? (
@@ -355,8 +351,8 @@ function ServicePage() {
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-muted">
               {s.advisoryOnly
-                ? "Wenn du eine Politur planst, beschreib uns kurz, was dir am Lack auffällt. Diese Angaben helfen uns bei der ersten Einschätzung."
-                : "Fotos ergänzt du nach der Anfrage im geschützten Kundenbereich. Hilfreich sind diese Angaben:"}
+                ? "Für eine erste Einschätzung helfen uns diese Angaben."
+                : "Beschreib uns kurz dein Fahrzeug und deine Wünsche. Fotos kannst du nach der Anfrage im geschützten Kundenbereich ergänzen."}
             </p>
             <ul className="mt-4 space-y-2">
               {(s.requestDetails ?? defaultRequestDetails).map((item) => (
@@ -407,7 +403,7 @@ function ServicePage() {
         {guides.length ? (
           <section className="mt-12" aria-labelledby="service-guides-heading">
             <h2 id="service-guides-heading" className="font-display text-2xl tracking-tight">
-              Passende Ratgeber zur {s.seoNav}
+              Passende Ratgeber
             </h2>
             <ul className="mt-4 space-y-3 text-sm text-muted">
               {guides.map((article) => (
@@ -427,14 +423,21 @@ function ServicePage() {
         <h2 id="abholorte" className="mt-16 font-display text-3xl tracking-tight">
           Hol- und Bringservice nach Stadt
         </h2>
+        <p className="mt-4 max-w-prose text-muted">
+          Auf Wunsch holen wir dein Auto ab und bringen es zurück. Die Fahrtkosten stimmen wir
+          anhand deiner Adresse mit dir ab.{" "}
+          <Link to="/abholservice" className="underline underline-offset-4">Abholbedingungen ansehen</Link>
+        </p>
         <ul className="mt-6 grid grid-cols-1 gap-x-8 text-sm text-muted sm:grid-cols-2">
           {cities.map((c) => (
             <li key={c.slug}>
               <Link
-                {...pickupAreaLink(s.slug, c.slug)}
+                {...(s.pendingApproval
+                  ? { to: "/abholservice/$city" as const, params: { city: c.slug } }
+                  : pickupAreaLink(s.slug, c.slug))}
                 className="inline-flex min-h-11 max-w-full items-center hover:text-fg"
               >
-                {s.advisoryOnly ? `Abholung aus ${c.name}` : `${s.seoNav} für ${c.name}`}
+                {s.advisoryOnly || s.pendingApproval ? `Abholung aus ${c.name}` : `${s.seoNav} für ${c.name}`}
               </Link>
             </li>
           ))}

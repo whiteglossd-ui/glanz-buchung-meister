@@ -5,6 +5,8 @@ import { Link } from "@tanstack/react-router";
 import { ctaGhost, ctaPrimary } from "@/components/ui";
 import { detailingFaqs, packages, pickupKeramikNote, services, site, type City } from "@/data/site";
 import { cityPlanningText } from "@/lib/city-logistics";
+import { CityQuestions } from "@/components/city-questions";
+import { BOOKING_JUMP } from "@/lib/booking-anchor-focus";
 import { PartnerCityLinks } from "@/components/partner-city-links";
 import { isConsolidatedService, serviceAreaLink } from "@/lib/seo-policy";
 import type { CityLocalProof } from "@/data/local-proof";
@@ -40,12 +42,13 @@ export function CityRegionalService({
               {body || cityPlanningText(city)}
             </p>
             <p className="mt-4 max-w-xl text-sm text-muted">
-              <strong>Werkstatt Loßburg: {lossburgAddressLabel}</strong><br />
+              <strong>Ab Eröffnung in Loßburg</strong><br />
+              {lossburgAddressLabel}<br />
               {lossburgHandoverNote}
             </p>
             <div className="mt-6 flex flex-wrap gap-x-6 gap-y-3">
               <Link to="/freudenstadt-lossburg" className="atelier-text-link">
-                Zur Werkstatt Loßburg · Neueröffnung {lossburgLocation.opening}
+                Neueröffnung am {lossburgLocation.opening} in Loßburg
               </Link>
               <Link to="/abholservice/$city" params={{ city: inLossburg ? "freudenstadt" : "lossburg" }} className="atelier-text-link">
                 Hol- und Bringservice in {inLossburg ? "Freudenstadt" : "Loßburg"}
@@ -73,10 +76,8 @@ export function CityRegionalService({
           Welche Pflege passt zu deinem Auto?
         </h2>
         <p className="mt-4 max-w-2xl leading-relaxed text-muted">
-          {inLossburg
-            ? "Du fragst für Loßburg an? Die Paketpreise unten beziehen sich auf die Kompaktklasse."
-            : "Für die Abholung in Freudenstadt besprechen wir zuerst Paket und Übergabe. Die Tabelle zeigt die Einstiegspreise für die Kompaktklasse."}{" "}
-          Alle Beträge {site.vatNote} {pickupKeramikNote()}.
+          Die Einstiegspreise gelten für die Kompaktklasse {site.vatNote} {pickupKeramikNote()}.{" "}
+          <Link to="/preise" className="underline">Alle Fahrzeugklassen und Preise</Link>
         </p>
         <ul className="mt-8 divide-y divide-line border-y border-line">
           {packages.map((item) => (
@@ -84,7 +85,7 @@ export function CityRegionalService({
               <Link
                 to="/"
                 search={{ paket: item.id, ort: city.slug }}
-                hash="buchung"
+                hash="buchung" hashScrollIntoView={BOOKING_JUMP}
                 className="group grid gap-2 py-5 md:grid-cols-[1fr_2fr_auto] md:items-center md:gap-6"
               >
                 <h3 className="font-display text-xl group-hover:underline">{item.name}</h3>
@@ -125,14 +126,7 @@ export function CityRegionalService({
           <h2 id="region-faq" className="heading-2">
             Deine Fragen zur Abholung
           </h2>
-          <dl className="mt-8 max-w-2xl space-y-6">
-            {faqs.map(({ q, a }) => (
-              <div key={q}>
-                <dt className="heading-3">{q}</dt>
-                <dd className="mt-2 text-muted">{a}</dd>
-              </div>
-            ))}
-          </dl>
+          <CityQuestions questions={faqs} />
         </section>
       ) : null}
 
@@ -143,11 +137,11 @@ export function CityRegionalService({
           </h2>
           <p className="mt-4 max-w-2xl leading-relaxed text-muted">
             {inLossburg
-              ? "Deine Anfrage geht direkt an mich. Möchtest du dein Fahrzeug selbst bringen, vereinbaren wir die Übergabe in Horb."
-              : "Sag mir bei der Anfrage, ob die Rückgabe vor dem nächsten Arbeitstag oder vor einem Leasingtermin liegen soll. Ich melde mich mit einem passenden Angebot."}
+              ? "Du möchtest dein Auto selbst bringen? Bis zur Eröffnung in Loßburg vereinbaren wir dafür einen Termin in Horb."
+              : "Sag uns, ob du das Auto vor dem nächsten Arbeitstag oder einem Leasingtermin zurückbrauchst. Wir stimmen die Zeiten vorab mit dir ab."}
           </p>
           <div className="mt-7 flex flex-wrap gap-3">
-            <Link to="/" search={{ ort: city.slug }} hash="buchung" className={ctaPrimary}>
+            <Link to="/" search={{ ort: city.slug }} hash="buchung" hashScrollIntoView={BOOKING_JUMP} className={ctaPrimary}>
               Termin anfragen
             </Link>
             <Link to="/galerie" className={ctaGhost}>
