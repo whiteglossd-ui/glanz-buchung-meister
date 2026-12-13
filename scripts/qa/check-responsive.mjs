@@ -778,7 +778,10 @@ try {
               // the page. Check actual line boxes, including headings with
               // empty inline markers between parts of a German compound.
               const brokenWords = [];
-              const targets = [".tabs button", ".quick-pills button", ".customer-photo-filters button"];
+              const targets = [
+                ".tabs button", ".quick-pills button", ".customer-photo-filters button",
+                ".gallery-crumbs a", ".gallery-crumbs [aria-current]",
+              ];
               if (factor === 1) targets.push("main h1", ".prow__d", ".prow__act a");
               for (const el of document.querySelectorAll(targets.join(","))) {
                 const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
