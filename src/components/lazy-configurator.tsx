@@ -14,7 +14,7 @@ function Skeleton() {
       <span className="sr-only">Buchungsformular wird geladen.</span>
       <div className="ga-fields flex flex-col justify-between gap-4 rounded-card border border-line bg-surface p-6">
         <div className="space-y-3">
-          <div className="h-4 w-36 rounded bg-white/10" />
+          <div className="h-4 w-36 max-w-full rounded bg-white/10" />
           <div className="h-10 w-full rounded bg-white/5" />
           <div className="h-10 w-full rounded bg-white/5" />
         </div>
@@ -31,8 +31,8 @@ function Skeleton() {
         </p>
       </div>
       <div className="ga-quote h-fit min-h-48 rounded-card border border-line bg-elevated p-6">
-        <div className="h-4 w-28 rounded bg-white/10" />
-        <div className="mt-4 h-8 w-32 rounded bg-white/10" />
+        <div className="h-4 w-28 max-w-full rounded bg-white/10" />
+        <div className="mt-4 h-8 w-32 max-w-full rounded bg-white/10" />
       </div>
     </div>
   );

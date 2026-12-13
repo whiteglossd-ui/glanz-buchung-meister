@@ -122,7 +122,22 @@
   outline-offset: 3px;
   box-shadow: 0 0 0 3px #090a0d;
 }
+/* Der Übergang zwischen Bild und Text darf bei langen deutschen
+   Überschriften keine einzelne Endsilbe in eine neue Zeile drücken. */
+@media (min-width: 640px) {
+  [data-shell="public"] .wgt {
+    --title-size: clamp(2.25rem, .35rem + 3.75vw, 3.75rem);
+    --section-size: clamp(1.95rem, .42rem + 3.15vw, 3.125rem);
+  }
+}
 @media (max-width: 639px) {
+  [data-shell="public"] .wgt .prow__act {
+    flex-direction: column;
+    align-items: stretch;
+    gap: .25rem;
+  }
+  [data-shell="public"] .wgt .prow__act .btn { flex: auto; padding: .625rem .75rem; }
+  [data-shell="public"] .wgt .prow__act .tlink { justify-content: center; text-align: center; }
   [data-shell="public"] .wgt main .hero__loc { gap: .375rem; }
   [data-shell="public"] .wgt main .reel__ch .hero__title { text-wrap: balance; }
   [data-shell="public"] .wgt main .hero__rating { flex-wrap: wrap; font-size: .8125rem; }
@@ -130,7 +145,10 @@
   [data-shell="public"] .wgt main .reel__shade::after { background: rgb(5 6 8 / 54%); }
 }
 @media (max-height: 800px) and (min-width: 640px) {
-  [data-shell="public"] .wgt { --title-size: clamp(2.25rem, 6.7svh, 3.375rem); }
+  [data-shell="public"] .wgt {
+    --title-size: clamp(2.25rem, min(.35rem + 3.75vw, 6.7svh), 3.375rem);
+    --section-size: clamp(1.95rem, min(.42rem + 3.15vw, 5.6svh), 2.875rem);
+  }
 }
 @media (max-height: 560px) {
   [data-shell="public"] .wgt { --title-size: clamp(1.5rem, 3.2vw, 1.875rem); --section-size: 1.4375rem; }
