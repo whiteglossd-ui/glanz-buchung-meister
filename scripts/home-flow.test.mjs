@@ -264,6 +264,7 @@ function loadDarkHome({ hash = "", hydrated = false } = {}) {
       }),
     },
     "@/components/booking-choice": evaluate("components/booking-choice.ts", { "@/data/site": siteData }),
+    "@/components/consultation-label": evaluate("components/consultation-label.tsx", {}),
     "@/components/before-after-slider": { BeforeAfterSlider: () => React.createElement("div", { role: "slider" }) },
     "@/data/google-profile": googleData,
     "@/lib/utils": utils,
@@ -277,6 +278,93 @@ function routeHref(to, params, hash) {
   const path = to.replace(/\$(\w+)/g, (placeholder, key) => params?.[key] ?? placeholder);
   return hash ? `${path}#${hash}` : path;
 }
+
+test("Rundum-Service stays a consultation with the existing WhatsApp handover, never a fourth price", () => {
+  const { quickQuote } = evaluate("components/booking-choice.ts", { "@/data/site": siteData });
+  assert.equal(siteData.packages.length, 3);
+  assert.deepEqual(bookingSelection.parseBookingSelection({ paket: "Rundum-Service" }), {});
+  for (const regional of [false, true]) {
+    const html = render(loadDarkHome().DarkHome, { location: regional ? "lossburg" : "horb" });
+    const picker = html.match(/<div class="quick-pills">(.*?)<\/div>/s)?.[1];
+    assert.ok(picker);
+    const buttons = Array.from(picker.matchAll(/<button[^>]*>(.*?)<\/button>/gs), (match) => text(match[1]));
+    assert.deepEqual(buttons, ["Classic", "Signature", "Ceramic", "Rundum-Service (Weiß ich noch nicht)"]);
+    for (const vehicle of siteData.vehicleClasses) {
+      const quote = quickQuote({ packageId: undefined, classId: vehicle.id }, regional);
+      assert.equal(quote.price, undefined);
+      const target = new URL(quote.whatsapp);
+      assert.equal(target.origin + target.pathname, "https://wa.me/4915233540284");
+      const message = target.searchParams.get("text");
+      assert.ok(message.includes(`Paket: Weiß ich noch nicht\nFahrzeugklasse: ${vehicle.label}\n`));
+      assert.ok(message.includes(`Standort: ${regional ? "Loßburg" : "Horb am Neckar"}\n`));
+    }
+  }
+});
+
+test("prices expose every available extra and complete package details in the initial HTML", () => {
+  const router = {
+    createFileRoute: () => (options) => ({ ...options, useSearch: () => ({}) }),
+    Link: ({ to, hash, children }) => React.createElement("a", { href: routeHref(to, {}, hash) }, children),
+  };
+  const { Route } = evaluate("routes/preise.tsx", {
+    "@tanstack/react-router": router,
+    "@/components/lazy-configurator": { LazyConfigurator: () => null },
+    "@/components/whatsapp-photo-cta": { WhatsAppPhotoCta: () => null },
+    "@/components/page-hero": { PageHero: () => null },
+    "@/components/ui": evaluate("components/ui.tsx", { "@tanstack/react-router": router, "@/lib/utils": utils }),
+    "@/data/site": siteData,
+    "@/data/workshop-hours": workshopHours,
+    "@/data/home-location": homeLocation,
+    "@/lib/seo": seo,
+    "@/lib/page-schema": pageSchema,
+    "@/lib/json-ld": jsonLd,
+    "@/lib/booking-selection": bookingSelection,
+    "@/lib/utils": utils,
+    "@/lib/booking-anchor-focus": { BOOKING_JUMP: false, focusBookingHeading: () => {} },
+  });
+  assert.equal(Route.head().links.find((link) => link.rel === "canonical").href, siteData.site.origin + "/preise");
+  const html = render(Route.component);
+  assert.match(html, /href="\/#rundum-anfrage"/);
+  assert.doesNotMatch(html, /<details[^>]*\bopen=/);
+  const disclosures = [...html.matchAll(/<details class="pack__det">(.*?)<\/details>/gs)];
+  assert.equal(disclosures.length, siteData.packages.length);
+  for (const [index, pack] of siteData.packages.entries()) {
+    for (const item of pack.items) assert.ok(text(disclosures[index][1]).includes(item), item);
+  }
+  for (const extra of siteData.extras) {
+    const matches = html.split(`id="zusatz-${extra.id}"`).length - 1;
+    assert.equal(matches, extra.requestable === false ? 0 : 1, extra.id);
+  }
+});
+
+test("the contact form needs JavaScript to send and keeps direct contact links without it", () => {
+  for (const hydrated of [false, true]) {
+    const router = {
+      Link: ({ to, children }) => React.createElement("a", { href: to }, children),
+      useHydrated: () => hydrated,
+    };
+    const { PhotoInquiry } = evaluate("components/photo-inquiry.tsx", {
+      "@tanstack/react-router": router,
+      "@/data/site": siteData,
+      "@/lib/bookings.functions": {},
+      "@/lib/public-form-validation": {},
+      "@/lib/googleTag": {},
+      "@/lib/booking-request-id": { createBookingRequestIdStore: () => ({}) },
+      "./public-form-feedback": evaluate("components/public-form-feedback.tsx", {}),
+      "./inquiry-confirmation": {},
+      "./booking-draft": { useBookingDraft: (_key, value) => React.useState(value) },
+      "./ui": evaluate("components/ui.tsx", { "@tanstack/react-router": router, "@/lib/utils": utils }),
+    });
+    const html = render(PhotoInquiry, { title: "Kontakt", contact: true, hint: "Anfrage" });
+    assert.match(html, /<form[^>]*method="post"/);
+    const submit = html.match(/<button[^>]*type="submit"[^>]*>/)?.[0];
+    assert.ok(submit);
+    assert.equal(submit.includes(' disabled=""'), !hydrated);
+    assert.ok(html.includes(`href="${siteData.site.phoneHref}"`));
+    assert.ok(html.includes(`href="mailto:${siteData.site.email}"`));
+    assert.ok(html.includes('href="/datenschutz"'));
+  }
+});
 
 test("the native classic form link also works before the page is interactive", () => {
   const initial = render(loadDarkHome().DarkHome, {});
@@ -449,4 +537,46 @@ test("Loßburg keeps the confirmed public opening and does not change Horb reque
   const publicCopy = readFileSync(new URL("../public/llms.txt", import.meta.url), "utf8");
   assert.equal((publicCopy.match(/Neueröffnung 1\. Januar 2027/g) ?? []).length, 2);
   assert.doesNotMatch(publicCopy, /Mitte Januar 2027/);
+});
+
+test("mobile navigation and the closed contact dialog preserve booking and contact targets in SSR", () => {
+  const choice = evaluate("components/booking-choice.ts", { "@/data/site": siteData });
+  const citySeo = evaluate("lib/city-seo.ts", {
+    "@/data/site": siteData, "@/lib/page-schema": pageSchema, "@/lib/seo": seo,
+  });
+  for (const [pathname, destination, whatsapp] of [
+    ["/", "/", choice.quickQuote({ packageId: "premium", classId: "kompakt" }, false).whatsapp],
+    ["/freudenstadt-lossburg", "/freudenstadt-lossburg", choice.quickQuote({ packageId: "premium", classId: "kompakt" }, true).whatsapp],
+    ["/abholservice/nagold", "/", citySeo.whatsappForCity("Nagold")],
+    ["/preise", "/", siteData.site.whatsapp],
+  ]) {
+    const { WhatsAppFloat } = evaluate("components/whatsapp-float.tsx", {
+      "@tanstack/react-router": {
+        useRouterState: ({ select }) => select({ location: { pathname } }),
+        Link: ({ to, hash, hashScrollIntoView: _scroll, activeOptions: _options, ...props }) =>
+          React.createElement("a", { ...props, href: routeHref(to, undefined, hash) }),
+      },
+      "@/data/site": siteData,
+      "@/lib/city-seo": citySeo,
+      "@/lib/booking-anchor-focus": { BOOKING_JUMP: false, focusBookingHeading: () => {} },
+      "./booking-choice": choice,
+      "./icons": evaluate("components/icons.tsx", {}),
+    });
+    const html = render(WhatsAppFloat);
+    const bar = html.match(/<nav class="mobile-contact"[^>]*>(.*?)<\/nav>/s)?.[1];
+    assert.ok(bar);
+    assert.deepEqual(Array.from(bar.matchAll(/<(button|a)\b[^>]*>(.*?)<\/\1>/gs), (match) => text(match[2])),
+      ["Menü", "Termin", "Kontakt"]);
+    assert.ok(bar.includes(`href="${destination}#buchung"`));
+    assert.match(bar, /aria-controls="wgt-menu"/);
+    assert.match(bar, /aria-controls="mobile-contact-options"/);
+    const contact = html.match(/<dialog id="mobile-contact-options"[^>]*>.*?<\/dialog>/s)?.[0];
+    assert.ok(contact);
+    assert.doesNotMatch(contact, /<dialog[^>]*\sopen\b/);
+    for (const label of ["White-Gloss Detailing", "Lars Hägele", "Anrufen", "0152 33540284", "WhatsApp"]) {
+      assert.ok(text(contact).includes(label), label);
+    }
+    assert.deepEqual(Array.from(contact.matchAll(/href="([^"]+)"/g), (match) => match[1].replaceAll("&amp;", "&")),
+      ["tel:+4915233540284", whatsapp]);
+  }
 });

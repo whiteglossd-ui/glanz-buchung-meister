@@ -62,11 +62,40 @@ export function verifyOriginalIconHead(documentHtml, label) {
 
 // Read-only controls and layout checks. The CI runner supplies the browser;
 // these actions never submit a request, upload a file or open WhatsApp.
+export async function verifyMobileContact(page, label, expectedWhatsapp, screenshot) {
+  const bar = page.getByRole("navigation", { name: "Schnellnavigation", exact: true });
+  const button = bar.getByRole("button", { name: "Kontakt", exact: true });
+  const contact = page.getByRole("dialog", { name: "White-Gloss Detailing", exact: true });
+  await button.press("Enter");
+  await contact.waitFor({ state: "visible" });
+  assert.ok(await contact.evaluate((element) => element.matches(":modal") && element.contains(document.activeElement)),
+    `${label}: native contact dialog takes focus`);
+  assert.equal(await contact.getByText("Lars Hägele", { exact: true }).isVisible(), true);
+  assert.equal(await contact.getByText("0152 33540284", { exact: true }).isVisible(), true);
+  const links = contact.getByRole("link");
+  assert.equal(await links.count(), 2);
+  assert.equal(await contact.getByRole("link", { name: /^Anrufen/ }).getAttribute("href"), "tel:+4915233540284");
+  const whatsapp = contact.getByRole("link", { name: /^WhatsApp/ });
+  assert.equal(await whatsapp.getAttribute("href"), expectedWhatsapp, `${label}: preserve the current WhatsApp message`);
+  assert.equal(await whatsapp.getAttribute("target"), "_blank");
+  const controls = await contact.locator("a, button").evaluateAll((buttons) => buttons.map((node) =>
+    node.getBoundingClientRect().toJSON()));
+  assert.ok(controls.every(({ width, height }) => width >= 44 && height >= 44), `${label}: contact touch targets`);
+  if (screenshot) await screenshot(`contact-${label}.png`);
+  await page.keyboard.press("Escape");
+  await contact.waitFor({ state: "hidden" });
+  await page.waitForFunction(() => document.activeElement?.getAttribute("aria-controls") === "mobile-contact-options");
+  await button.click();
+  await contact.getByRole("button", { name: "Kontakt schließen", exact: true }).click();
+  await contact.waitFor({ state: "hidden" });
+  await page.waitForFunction(() => document.activeElement?.getAttribute("aria-controls") === "mobile-contact-options");
+}
+
 export async function verifyInitialRundumHero(page, { label, screenshot, documentHtml }) {
   const mobileBottomBar = await page.evaluate(() => matchMedia("(max-width: 639px)").matches);
   const link = page.locator("[data-hero-cta=booking]");
   const secondary = page.locator("[data-hero-cta=pickup]");
-  const mobileBooking = page.locator("[data-site-header] [data-header-cta]");
+  const mobileBooking = page.locator("[data-mobile-cta=booking]");
   assert.equal(await page.locator("[data-hero-actions] a").count(), 2, `${label}: the hero keeps its two DOM actions for desktop`);
   assert.equal(await page.locator(".scroll-film-rundum").count(), 0, `${label}: the hero keeps one primary and one secondary action`);
   if (!mobileBottomBar) await link.waitFor({ state: "visible" });
@@ -106,25 +135,25 @@ export async function verifyInitialRundumHero(page, { label, screenshot, documen
   assert.equal(serviceTarget.pathname, "/");
   assert.equal(serviceTarget.hash, "#ablauf");
   assert.equal((await secondary.textContent()).trim(), "Hol- & Bringservice entdecken");
-  assert.equal((await page.locator("[data-hero-trust] p").textContent()).trim(), "Dein Fahrzeug in guten Händen");
+  assert.equal((await page.locator("[data-hero-trust] p").textContent()).trim(), "Abholung und Rückgabe nach Absprache");
+  assert.equal((await page.locator("[data-hero-trust] span").textContent()).trim(), "Wir klären Umfang, Festpreis und Termin vor deiner Zusage.");
   const measure = (action) => action.evaluate((element) => {
     const rect = element.getBoundingClientRect(), header = document.querySelector("[data-site-header]")?.getBoundingClientRect(), consent = document.querySelector(".consent-banner")?.getBoundingClientRect();
     const atCenter = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
     return { top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right, height: rect.height, layoutHeight: element.offsetHeight,
       headerBottom: Math.max(0, header?.bottom ?? 0), availableBottom: consent && consent.height > 0 ? consent.top : innerHeight,
-      width: innerWidth, heightOfViewport: innerHeight, unobscured: element.contains(atCenter), scrollY };
+      consentBottom: consent?.bottom ?? 0, width: innerWidth, heightOfViewport: innerHeight, unobscured: element.contains(atCenter), scrollY };
   });
   const verify = async (state) => {
     if (mobileBottomBar) {
       assert.equal(await link.isVisible(), false, `${label} ${state}: mobile hero hides duplicate booking button`);
-      assert.equal(await page.locator("[data-site-header] [data-header-cta]").isVisible(), true, `${label} ${state}: mobile header offers booking`);
-      if (state === "consent-dismissed") {
-        await mobileBooking.waitFor({ state: "visible" });
-        const geometry = await measure(mobileBooking);
-        assert.ok(geometry.scrollY <= 1 && geometry.top >= 0 && geometry.bottom <= geometry.headerBottom + 1
-          && geometry.left >= 0 && geometry.right <= geometry.width && geometry.layoutHeight >= 44 && geometry.height >= 44 - 0.01 && geometry.unobscured,
-          `${label} ${state}: mobile header booking link visible and usable: ${JSON.stringify(geometry)}`);
-      }
+      assert.equal(await page.locator("[data-site-header] [data-header-cta]").isVisible(), false, `${label} ${state}: no duplicate header booking link`);
+      await mobileBooking.waitFor({ state: "visible" });
+      const geometry = await measure(mobileBooking);
+      assert.ok(geometry.scrollY <= 1 && geometry.top >= Math.max(geometry.headerBottom, geometry.consentBottom) - 1
+        && geometry.bottom <= geometry.heightOfViewport + 1 && geometry.left >= 0 && geometry.right <= geometry.width
+        && geometry.layoutHeight >= 44 && geometry.height >= 44 - 0.01 && geometry.unobscured,
+        `${label} ${state}: bottom booking link visible and clear of consent: ${JSON.stringify(geometry)}`);
       await screenshot(`${label}-rundum-initial-${state}.png`);
       return;
     }
@@ -149,6 +178,9 @@ export async function verifyInitialRundumHero(page, { label, screenshot, documen
     await page.locator(".consent-banner").waitFor({ state: "hidden" });
   }
   await verify("consent-dismissed");
+  if (mobileBottomBar) {
+    await verifyMobileContact(page, label, await page.locator(".quick-whatsapp").getAttribute("href"), screenshot);
+  }
   return `${label}: initial hero offers one primary booking action, clear of header and cookie bar`;
 }
 
@@ -159,9 +191,9 @@ export async function verifyRundumUi(page, { label, screenshot }) {
   const mobileBottomBar = await page.evaluate(() => matchMedia("(max-width: 639px)").matches);
   if (mobileBottomBar) {
     await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
-    await page.locator("[data-site-header] [data-header-cta]").waitFor({ state: "visible" });
+    await page.locator("[data-mobile-cta=booking]").waitFor({ state: "visible" });
   }
-  await page.locator(mobileBottomBar ? "[data-site-header] [data-header-cta]" : "[data-hero-cta=booking]").click();
+  await page.locator(mobileBottomBar ? "[data-mobile-cta=booking]" : "[data-hero-cta=booking]").click();
   await page.waitForFunction(() => location.hash === "#buchung");
   await intro.waitFor({ state: "visible" });
   await page.evaluate(() => document.fonts.ready);
@@ -300,9 +332,9 @@ export async function verifyRundumIntentLoading(page, { label, base }) {
   const mobileBottomBar = await page.evaluate(() => matchMedia("(max-width: 639px)").matches);
   if (mobileBottomBar) {
     await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
-    await page.locator("[data-site-header] [data-header-cta]").waitFor({ state: "visible" });
+    await page.locator("[data-mobile-cta=booking]").waitFor({ state: "visible" });
   }
-  await page.locator(mobileBottomBar ? "[data-site-header] [data-header-cta]" : "[data-hero-cta=booking]").click();
+  await page.locator(mobileBottomBar ? "[data-mobile-cta=booking]" : "[data-hero-cta=booking]").click();
   await page.waitForFunction(() => location.hash === "#buchung");
   await page.getByRole("navigation", { name: "Art der Anfrage" }).getByRole("link", { name: rundumModeName }).click();
   await form.waitFor({ state: "visible", timeout: 5000 });

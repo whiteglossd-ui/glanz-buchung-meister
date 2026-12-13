@@ -56,7 +56,9 @@ export function DarkHeader() {
     const dialog = menuRef.current;
     if (!dialog) return;
     if (open) {
+      closeMode.current = "dismiss";
       if (!dialog.open) dialog.showModal();
+      dialog.scrollTop = 0;
       setUp(false);
       // Erst der Schließen-Knopf: ein fokussierter Link würde seine Zielseite
       // schon beim Öffnen vorladen. Tab führt direkt zu den Menüpunkten.
@@ -164,7 +166,6 @@ export function DarkHeader() {
         </nav>
         {logo()}
         <div className="hdr__right">
-          {/* Inhaberentscheidung 25.11.2026: Termin-Button auch am Handy sichtbar. */}
           <Link
             to={homePath}
             hash="buchung" hashScrollIntoView={BOOKING_JUMP}
@@ -224,33 +225,30 @@ export function DarkHeader() {
         <figure className="menu__fig" aria-hidden="true" />
         <div className="menu__inner">
           <nav className="menu__nav" aria-label="Menü">
-            <Link to="/leistungen" onClick={close}><span aria-hidden="true">01</span>Leistungen</Link>
-            <Link to="/folierung-smart-repair" onClick={close}><span aria-hidden="true">02</span>Folierung &amp; Karosserie</Link>
+            <Link to="/" hash="top" activeOptions={{ exact: true, includeHash: true }} onClick={close}><span aria-hidden="true">01</span>Startseite</Link>
+            <Link to="/leistungen" onClick={close}><span aria-hidden="true">02</span>Leistungen</Link>
+            <Link to="/folierung-smart-repair" onClick={close}><span aria-hidden="true">03</span>Folierung &amp; Karosserie</Link>
             <div className="menu__sub" role="group" aria-label="Folierung und Karosserie">
               <Link to="/folierung" onClick={close}>Autofolierung</Link>
               <Link to="/lackierarbeiten" onClick={close}>Lackierarbeiten</Link>
               <Link to="/dellen-druecken" onClick={close}>Dellen drücken</Link>
               <Link to="/smart-repair" onClick={close}>Smart Repair</Link>
             </div>
-            <Link to="/preise" onClick={close}><span aria-hidden="true">03</span>Preise &amp; Pakete</Link>
-            <Link to="/galerie" onClick={close}><span aria-hidden="true">04</span>Ergebnisse</Link>
-            <Link to={homePath} hash="standorte" onClick={close}><span aria-hidden="true">05</span>Standorte</Link>
+            <Link to="/preise" onClick={close}><span aria-hidden="true">04</span>Preise &amp; Pakete</Link>
+            <Link to="/galerie" onClick={close}><span aria-hidden="true">05</span>Ergebnisse</Link>
+            <Link to={homePath} hash="standorte" onClick={close}><span aria-hidden="true">06</span>Standorte</Link>
             <div className="menu__sub" role="group" aria-label="Standorte">
               <Link to="/" onClick={close}>Horb am Neckar</Link>
               <Link to="/freudenstadt-lossburg" onClick={close}>Loßburg · Neueröffnung {lossburgLocation.opening}</Link>
             </div>
-            <Link to="/abholservice" onClick={close}><span aria-hidden="true">06</span>Hol- und Bringservice</Link>
+            <Link to="/abholservice" onClick={close}><span aria-hidden="true">07</span>Hol- und Bringservice</Link>
             <Link to={homePath} hash="buchung" hashScrollIntoView={BOOKING_JUMP} onClick={(e) => { close(); focusBookingHeading(e); }}>
-              <span aria-hidden="true">07</span>Jetzt Termin anfragen
+              <span aria-hidden="true">08</span>Jetzt Termin anfragen
             </Link>
-            <Link to="/luxusfahrzeuge" onClick={close}><span aria-hidden="true">08</span>Luxusfahrzeuge</Link>
+            <Link to="/luxusfahrzeuge" onClick={close}><span aria-hidden="true">09</span>Luxusfahrzeuge</Link>
           </nav>
           <div className="menu__aside">
-            <p className="label">Dein Standort</p>
-            <Link to="/" onClick={close}>Horb am Neckar</Link>
-            <Link to="/freudenstadt-lossburg" onClick={close}>Loßburg (Kreis Freudenstadt)</Link>
-            <p className="muted small">Loßburg: Neueröffnung {lossburgLocation.opening}</p>
-            <p className="label menu__gap" id="wgt-menu-business">Business · Geschäftskunden</p>
+            <p className="label" id="wgt-menu-business">Business · Geschäftskunden</p>
             <nav className="menu__svc" aria-labelledby="wgt-menu-business">
               <Link to="/b2b" onClick={close}>B2B im Überblick</Link>
               <Link to="/b2b" hash="firmenfahrzeuge" onClick={close}>Firmen- &amp; Poolfahrzeuge</Link>
@@ -269,8 +267,8 @@ export function DarkHeader() {
               <Link to="/qualitaet" onClick={close}>Arbeitsweise</Link>
               <Link to="/fahrzeug-zustand" onClick={close}>Individuelles Angebot</Link>
               <Link to={homePath} hash="bewertungen" onClick={close}>Google-Bewertungen</Link>
-              <Link to="/ratgeber" onClick={close}>Blog &amp; Ratgeber</Link>
-              <Link to="/faq" onClick={close}>FAQ · Häufige Fragen</Link>
+              <Link to="/ratgeber" onClick={close}>Ratgeber</Link>
+              <Link to="/faq" onClick={close}>Häufige Fragen</Link>
               <Link to="/kontakt" onClick={close}>Kontakt</Link>
             </nav>
             <p className="label menu__gap">Kontakt</p>
@@ -278,8 +276,6 @@ export function DarkHeader() {
             <a href={`mailto:${site.email}`}>{site.email}</a>
             <p className="muted">
               {site.street} · {site.postalCode} {site.city}
-              <br />
-              Loßburg · Neueröffnung {lossburgLocation.opening}
               <br />
               Werkstattzeiten {workshopCopy.compact}
             </p>
@@ -309,9 +305,8 @@ export function DarkFooter() {
               loading="lazy"
             />
             <p className="muted small">
-              Innenraumreinigung, Lackkorrektur und Keramikversiegelung in {site.city} und ab {lossburgLocation.opening}{" "}
-              in Loßburg. Auf Wunsch hole ich dein Auto ab und bringe es dir frisch
-              aufbereitet zurück.
+              Innenraumreinigung, Lackkorrektur und Keramikversiegelung in {site.city}.
+              Auf Wunsch holen wir dein Auto ab und bringen es nach der Aufbereitung zurück.
             </p>
           </div>
           <div className="foot__addr small">

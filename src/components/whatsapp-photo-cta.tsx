@@ -1,4 +1,6 @@
 import { site } from "@/data/site";
+import { IconMessage } from "./icons";
+import { ctaPrimary } from "./ui";
 
 interface WhatsAppPhotoCtaProps {
   className?: string;
@@ -6,57 +8,43 @@ interface WhatsAppPhotoCtaProps {
   children?: string;
 }
 
-export function WhatsAppPhotoCta({ className = "", headingLevel = 2, children }: WhatsAppPhotoCtaProps) {
-  const Heading = headingLevel === 3 ? "h3" : "h2";
-  const whatsappPhotoUrl = `${site.whatsappHref}&text=${encodeURIComponent("Hallo White-Gloss Detailing, ich möchte eine erste Einschätzung per Foto für mein Fahrzeug.")}`;
+const whatsappPhotoUrl = `${site.whatsappHref}&text=${encodeURIComponent(
+  "Hallo White-Gloss Detailing, ich möchte eine erste Einschätzung per Foto für mein Fahrzeug.",
+)}`;
 
+export function WhatsAppPhotoCta({
+  className = "",
+  headingLevel = 2,
+  children,
+}: WhatsAppPhotoCtaProps) {
+  const Heading = headingLevel === 3 ? "h3" : "h2";
   return (
     <div
-      className={`rounded-card border border-line bg-surface p-6 sm:p-8 relative overflow-hidden ${className}`}
+      className={`flex flex-wrap items-center justify-between gap-6 rounded-card border border-line bg-surface p-5 sm:p-8 ${className}`}
     >
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-        <div className="max-w-2xl">
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-emerald-400">
-            Persönliche Beratung
-          </div>
-          <Heading className="heading-3 mt-3 text-xl sm:text-2xl">
-            Erste Einschätzung per Foto
-          </Heading>
-          <p className="mt-3 text-sm sm:text-base text-muted leading-relaxed">
-            {children ?? "Zeig uns das Bauteil und die Stelle aus der Nähe. Den Preis klären wir nach der Prüfung am Auto."}
-          </p>
-          <div className="mt-4 flex flex-wrap gap-y-2 gap-x-6 text-xs text-subtle">
-            <span>✓ Persönlicher Ansprechpartner</span>
-            <span>✓ Unverbindliche erste Einschätzung</span>
-            <span>✓ Empfehlung passend zum Fahrzeug</span>
-          </div>
-        </div>
-
-        <div className="shrink-0 flex flex-col sm:flex-row md:flex-col gap-3">
-          <a
-            href={whatsappPhotoUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn bg-emerald-700 hover:bg-emerald-600 text-white font-medium px-6 py-3.5 rounded-sm inline-flex items-center justify-center gap-2 shadow-lg transition-colors"
-          >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="size-5"
-              aria-hidden="true"
-            >
-              <path d="M7.9 20A9 9 0 1 0 4 16.1L3 21z" />
-            </svg>
-            <span>Beratung per WhatsApp</span>
-          </a>
-          <span className="text-center text-xs text-subtle">
-            Direkter Kontakt: {site.phoneDisplay}
-          </span>
-        </div>
+      <div className="min-w-0 max-w-2xl flex-[1_1_24rem]">
+        <Heading className="heading-3">Erste Einschätzung per Foto</Heading>
+        <p className="mt-3 text-muted">
+          {children ??
+            "Zeig uns das ganze Bauteil und die Stelle aus der Nähe. Den Preis klären wir nach der Prüfung am Auto."}
+        </p>
+      </div>
+      <div className="flex min-w-0 max-w-full flex-col">
+        <a
+          href={whatsappPhotoUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={ctaPrimary}
+        >
+          <IconMessage className="size-5 shrink-0" aria-hidden="true" />
+          <span>Beratung per WhatsApp</span>
+        </a>
+        <a
+          href={site.phoneHref}
+          className="inline-flex min-h-11 flex-wrap items-center justify-center gap-x-1 text-sm text-muted underline underline-offset-4"
+        >
+          Anrufen <span>{site.phoneDisplay}</span>
+        </a>
       </div>
     </div>
   );

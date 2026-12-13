@@ -14,16 +14,16 @@ const config: PartnerLandingConfig = {
   description:
     "Kratzer oder Steinschlag im Lack? Wir schauen uns den Schaden in Horb an und stimmen die Lackierarbeiten mit unserem Partnerbetrieb ab.",
   crumb: "Lackierarbeiten",
-  heroImage: "hood-wide",
+  heroImage: atmosphere("hood-wide", 1600, 800),
   kicker: "Lackierarbeiten · Partner-Lackierbetrieb",
-  title: "Lackierarbeiten in Horb anfragen.",
+  title: "Lackierarbeiten in Horb",
   lead:
-    "Ein tiefer Kratzer in der Tür oder abgeplatzter Lack am Stoßfänger? Beschreibe uns das Bauteil und die Größe der Stelle. White-Gloss in Horb klärt den Umfang mit dem Partner-Lackierbetrieb. Du erhältst nach der Prüfung ein Angebot und einen Terminvorschlag.",
+    "Ein Kratzer in der Tür oder abgeplatzter Lack am Stoßfänger? Zeig uns den Schaden. Wir stimmen die Reparatur mit dem Lackierbetrieb ab.",
   primaryCta: "Lackschaden anfragen",
   introLabel: "Auto lackieren lassen",
-  introTitle: "Erst prüfen. Dann lackieren.",
+  introTitle: "Reicht eine Politur?",
   intro:
-    "Nicht jeder Kratzer braucht neuen Lack. Feine Waschkratzer behandeln wir oft schon mit einer Politur bei uns. Geht der Schaden tiefer, prüft der Lackierbetrieb, ob eine kleine Ausbesserung reicht oder ein Bauteil neu lackiert wird. So bekommst du die Reparatur, die zum Schaden passt.",
+    "Feine Waschspuren können wir oft wegpolieren. Bei tieferen Kratzern prüft der Lackierbetrieb, ob er die Stelle ausbessern kann oder das ganze Teil lackieren muss.",
   options: [
     {
       id: "kratzer",
@@ -89,7 +89,6 @@ const config: PartnerLandingConfig = {
   guides: [
     {
       id: "lackaufbau",
-      label: "Wissen",
       title: "Wie tief geht der Schaden?",
       intro:
         "Autolack besteht aus mehreren Schichten. Ob eine Politur reicht oder lackiert werden muss, hängt davon ab, welche Schicht beschädigt ist.",
@@ -134,7 +133,7 @@ const config: PartnerLandingConfig = {
     },
     {
       q: "Reicht bei meinem Kratzer eine Politur?",
-      a: "Feine Kratzer im Klarlack lassen sich oft polieren. Geht der Kratzer bis in die Farbe oder Grundierung, hilft Politur nicht mehr. Wir prüfen das am Fahrzeug und sagen dir ehrlich, was sinnvoll ist.",
+      a: "Feine Kratzer im Klarlack lassen sich oft polieren. Geht der Kratzer bis in die Farbe oder Grundierung, hilft Politur nicht mehr. Wir prüfen die Stelle am Fahrzeug.",
     },
     {
       q: "Passt der neue Lack zum Rest des Autos?",
@@ -166,7 +165,7 @@ const config: PartnerLandingConfig = {
     "Schreib kurz, wo der Schaden sitzt und wie er entstanden ist. Fotos ergänzt du nach der Anfrage in deinem Kundenbereich.",
   articles: [
     { slug: "folieren-oder-lackieren", label: "Folieren oder Lackieren" },
-    { slug: "smart-repair-oder-lackkorrektur", label: "Dellenentfernung oder Lackkorrektur" },
+    { slug: "smart-repair-oder-lackkorrektur", label: "Smart Repair oder Lackkorrektur" },
   ],
 };
 

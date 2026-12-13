@@ -18,7 +18,8 @@ import {
 import { createPublicBooking } from "@/lib/bookings.functions";
 import { eur } from "@/lib/utils";
 import { bookingFormErrors } from "@/lib/public-form-validation";
-import { isCalendarDate } from "@/lib/calendar-date";
+import { berlinCalendarDate, isCalendarDate } from "@/lib/calendar-date";
+import { ConsultationLabel } from "./consultation-label";
 import { queueBookingConversion } from "@/lib/googleTag";
 import { bookingRequestId } from "@/lib/booking-request-id";
 import { applyBookingSelection } from "@/lib/booking-selection";
@@ -154,9 +155,7 @@ export function Configurator({
   useEffect(() => {
     if (!contactVisited) return;
     const controller = new AbortController();
-    const from = isCalendarDate(date)
-      ? date
-      : new Date().toLocaleDateString("en-CA", { timeZone: "Europe/Berlin" });
+    const from = isCalendarDate(date) ? date : berlinCalendarDate();
     const until = new Date(`${from}T12:00:00Z`);
     until.setUTCDate(until.getUTCDate() + 60);
     const to = until.toISOString().slice(0, 10);
@@ -243,7 +242,7 @@ export function Configurator({
       await finishSavedRequest(saved.current);
     } catch {
       setError(
-        `deine Anfrage ${saved.current.reference} ist bereits gespeichert. Die Bestätigungsseite konnte nicht geöffnet werden. Bitte versuch es erneut.`,
+        `Deine Anfrage ${saved.current.reference} ist gespeichert. Bitte öffne die Bestätigungsseite erneut.`,
       );
     } finally {
       submitting.current = false;
@@ -259,7 +258,7 @@ export function Configurator({
       return;
     }
     setError("");
-    const today = new Date().toLocaleDateString("en-CA", { timeZone: "Europe/Berlin" });
+    const today = berlinCalendarDate();
     const errors = saved.current
       ? {}
       : bookingFormErrors(
@@ -273,7 +272,7 @@ export function Configurator({
       errors.date = "Bitte gib ein vollständiges Datum an oder lass das Feld leer.";
     }
     if (!saved.current && slot && (blockedSlots.includes(slot) || availabilityState !== "ready"))
-      errors.date =
+      errors.slot =
         "Bitte wähle eine verfügbare Abgabezeit oder frage ohne feste Uhrzeit an.";
     showErrors(errors, e.currentTarget);
     if (Object.keys(errors).length) {
@@ -319,8 +318,8 @@ export function Configurator({
     } catch {
       setError(
         saved.current
-          ? `deine Anfrage ${saved.current.reference} ist bereits gespeichert. Die Bestätigungsseite konnte nicht geöffnet werden. Bitte versuch es erneut.`
-          : "Wir konnten den Eingang deiner Anfrage nicht bestätigen. Du kannst dieselbe Anfrage erneut senden oder uns telefonisch bzw. per WhatsApp kontaktieren.",
+          ? `Deine Anfrage ${saved.current.reference} ist gespeichert. Bitte öffne die Bestätigungsseite erneut.`
+          : "Wir konnten den Eingang deiner Anfrage nicht bestätigen. Sende die Anfrage erneut, ruf uns an oder schreib uns per WhatsApp.",
       );
       submitting.current = false;
       setPending(false);
@@ -354,11 +353,11 @@ export function Configurator({
       </nav>
       <div className="booking-price" aria-live="polite" aria-atomic="true">
         <span>
-          Voraussichtlicher Gesamtpreis
+          {quote ? "Voraussichtlicher Gesamtpreis" : "Rundum-Service"}
           {quote?.pickupOnRequest ? " zzgl. Abholung nach Absprache" : ""}
-          <small> {site.vatNote}</small>
+          {quote && <small> {site.vatNote}</small>}
         </span>
-        <strong>{quote ? `ab ${eur(quote.total)}` : "Bitte Paket wählen"}</strong>
+        <strong>{quote ? `ab ${eur(quote.total)}` : "Nach Beratung"}</strong>
       </div>
       <h3
         ref={stepHeading}
@@ -406,13 +405,15 @@ export function Configurator({
                 <input type="radio" name="paket" value="offen" className="mt-1"
                   disabled={pending || savedReference !== null}
                   checked={!packageId} onChange={() => selectPackage(undefined)} />
-                <span>Weiß ich noch nicht</span>
+                <ConsultationLabel />
               </label>
             )}
           </div>
           {!packageId && !isCalculator && (
-            <p className="mt-3 text-sm">Wähle ein Paket für die Preisberechnung oder nutze den{" "}
+            <p className="mt-3 text-sm">
+              Du brauchst noch kein Paket. Beschreibe uns dein Anliegen im{" "}
               <a className="underline" href="#rundum-anfrage">Rundum-Service ohne Paketwahl</a>.
+              Für eine Preisberechnung wähle eines der drei Pakete.
             </p>
           )}
         </fieldset>
@@ -525,8 +526,8 @@ export function Configurator({
             </Field>
             {workshop === "lossburg" && (
               <p className="text-sm text-muted" aria-live="polite">
-                Gleiche Pakete, Preise und Zusatzleistungen wie in Horb. Termine in Loßburg sind ab
-                der Eröffnung {lossburgLocation.opening} möglich. Wir bestätigen deinen Wunschtermin persönlich.
+                Die Neueröffnung in Loßburg ist für den {lossburgLocation.opening} geplant.
+                Für frühere Termine stimmen wir die Abholung zur Aufbereitung in Horb mit dir ab.
               </p>
             )}
 
@@ -567,10 +568,8 @@ export function Configurator({
                     : ""}
             </p>
             <p className="text-xs text-subtle">
-              Voraussichtlicher Preis {site.vatNote} Der angezeigte Preis basiert auf deiner aktuellen
-              Auswahl. Zusätzliche Arbeiten oder ein außergewöhnlicher Fahrzeugzustand können den
-              endgültigen Preis beeinflussen. Sollte sich nach Prüfung deiner Angaben etwas ändern,
-              stimmen wir das vor Beginn der Arbeiten mit dir ab.{" "}
+              Voraussichtlicher Preis {site.vatNote} Falls dein Auto mehr Arbeit braucht,
+              klären wir den Aufpreis vorab mit dir.{" "}
               {paymentNote}
             </p>
             <div className="booking-contact-fields">
@@ -721,7 +720,7 @@ export function Configurator({
                 type="date"
                 {...fieldProps("date")}
                 className={inputLine}
-                min={new Date().toLocaleDateString("en-CA", { timeZone: "Europe/Berlin" })}
+                min={berlinCalendarDate()}
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
               />
@@ -742,8 +741,9 @@ export function Configurator({
             ) : null}
             <Field tone="public" id="slot" label="Gewünschte Abgabezeit (optional)">
               <select
-                disabled={pending || savedReference !== null || availabilityState !== "ready"}
+                disabled={pending || savedReference !== null || (!slot && availabilityState !== "ready")}
                 id="slot"
+                {...fieldProps("slot")}
                 className={inputLine}
                 value={slot}
                 onChange={(e) => setSlot(e.target.value)}
@@ -754,27 +754,25 @@ export function Configurator({
                     date && availabilityState === "ready" && blockedSlots.includes(s),
                   );
                   return (
-                    <option key={s} value={s} disabled={isBlocked}>
+                    <option key={s} value={s} disabled={isBlocked || availabilityState !== "ready"}>
                       {s} Uhr{isBlocked ? " - belegt" : ""}
                     </option>
                   );
                 })}
               </select>
+              {fieldError("slot")}
               <p className="text-xs text-muted">
                 {requestOnly && availabilityState === "ready"
-                  ? "Datum und Uhrzeit sind Wünsche. Deinen verbindlichen Termin wählst und unterschreibst du später im persönlichen Angebot."
+                  ? "Datum und Uhrzeit sind Wünsche. Deinen Termin wählst du später im persönlichen Angebot und bestätigst ihn mit deiner Unterschrift."
                   : availabilityState === "loading"
                     ? "Freie Zeiträume werden geprüft …"
-                    : "Die Auswahl berücksichtigt die vorläufige Paketdauer. Die endgültige Arbeitszeit und Terminbestätigung folgen nach unserer Prüfung."}
+                    : "Wir prüfen die benötigte Zeit und bestätigen deinen Termin persönlich."}
               </p>
             </Field>
             <Field tone="public" id="note" label="Wie ist der Zustand deines Fahrzeugs? (optional)">
               <p id="note-hint" className="text-xs text-muted">
-                Beschreibe kurz, worauf wir besonders achten sollen. Du kannst uns beispielsweise auf
-                starke Verschmutzungen, Flecken, Kratzer, Gerüche oder andere Auffälligkeiten hinweisen.
-                Fotos helfen uns dabei, den Zustand vorab besser einzuschätzen.
-                Passt keine der Abgabezeiten? Lass die Uhrzeit offen und nenne uns hier deine Wunschzeit,
-                auch für einen Termin am Wochenende.
+                Beschreibe Flecken, Kratzer oder Gerüche. Passt keine Abgabezeit? Lass das Feld
+                oben frei und nenne uns hier deine Wunschzeit, auch am Wochenende.
               </p>
               <textarea
                 disabled={pending || savedReference !== null}
@@ -849,9 +847,8 @@ export function Configurator({
               </dl>
             </section>
             <p className="text-sm text-muted">
-              So geht es weiter: Wir prüfen deine Angaben, Leistungen und den Wunschtermin. Erst nach
-              unserer Prüfung stimmen wir den verbindlichen Preis und Termin mit dir ab. Die Rechnung
-              folgt nach erbrachter Leistung.
+              Deine Anfrage ist unverbindlich. Wir prüfen den Aufwand und stimmen Preis und Termin
+              persönlich mit dir ab. Die Rechnung bekommst du nach Abschluss der Arbeiten.
             </p>
             <label htmlFor="privacy" className="flex items-start gap-2 text-sm text-muted">
               <input
@@ -942,7 +939,7 @@ export function Configurator({
                 ? "Wird gesendet …"
                 : savedReference
                   ? "Zur Eingangsbestätigung"
-                  : "Unverbindliche Anfrage prüfen"}
+                  : "Unverbindliche Anfrage senden"}
             </Button>
             <a
               href={site.whatsapp}

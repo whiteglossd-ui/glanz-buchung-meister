@@ -1,9 +1,9 @@
 import { BOOKING_JUMP } from "@/lib/booking-anchor-focus";
-import { EditorialLayout } from "@/components/editorial-layout";
 import { serializeJsonLd } from "@/lib/json-ld";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { PageHero } from "@/components/page-hero";
 import { ctaPrimary } from "@/components/ui";
+import { GuideSections } from "@/components/guide-sections";
 import type { Article } from "@/data/ratgeber";
 import { listPublishedCms } from "@/lib/cms.functions";
 import { cmsPublishedDate } from "@/lib/cms-date";
@@ -40,14 +40,14 @@ async function loadCmsArticle(slug: string): Promise<PublishedArticle> {
     date: cmsPublishedDate(row.created_at),
     image: "/media/hero.webp",
     minutes: 4,
-    sections: [{ heading: row.title, paragraphs: [row.body] }],
+    sections: [{ heading: "Beitrag lesen", paragraphs: [row.body] }],
   };
 }
 
 export const Route = createFileRoute("/ratgeber/$slug")({
   loader: async ({ params }) => {
     const { articles, getArticle } = await import("@/data/ratgeber");
-    const article = getArticle(params.slug) ?? await loadCmsArticle(params.slug);
+    const article = getArticle(params.slug) ?? (await loadCmsArticle(params.slug));
     const related = article.related ?? articleNavigation[article.slug]?.related;
     const matches = related
       ? related.flatMap((slug) => articles.filter((entry) => entry.slug === slug))
@@ -56,7 +56,10 @@ export const Route = createFileRoute("/ratgeber/$slug")({
   },
   head: ({ loaderData }) =>
     pageHead({
-      title: loaderData?.seoTitle ?? articleNavigation[loaderData?.slug ?? ""]?.title ?? `${loaderData?.title ?? "Ratgeber"} | ${site.name}`,
+      title:
+        loaderData?.seoTitle ??
+        articleNavigation[loaderData?.slug ?? ""]?.title ??
+        `${loaderData?.title ?? "Ratgeber"} | ${site.name}`,
       description: loaderData?.seoExcerpt ?? loaderData?.excerpt ?? "",
       path: `/ratgeber/${loaderData?.slug ?? ""}`,
       image: loaderData?.image,
@@ -69,6 +72,9 @@ function ArticlePage() {
   const guide = articleNavigation[a.slug];
   const request = articleBookingSelection(a.slug);
   const service = services.find((s) => s.slug === guide?.service);
+  const showsPrices =
+    a.slug !== "hol-und-bringservice" &&
+    a.sections.some(({ paragraphs }) => paragraphs.some((text) => text.includes("€")));
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
@@ -98,14 +104,19 @@ function ArticlePage() {
         itemListElement: [
           { "@type": "ListItem", position: 1, name: "Startseite", item: site.origin },
           { "@type": "ListItem", position: 2, name: "Ratgeber", item: `${site.origin}/ratgeber` },
-          { "@type": "ListItem", position: 3, name: a.title, item: `${site.origin}/ratgeber/${a.slug}` },
+          {
+            "@type": "ListItem",
+            position: 3,
+            name: a.title,
+            item: `${site.origin}/ratgeber/${a.slug}`,
+          },
         ],
       },
     ],
   };
 
   return (
-    <main id="main-content" tabIndex={-1}>
+    <main id="main-content" tabIndex={-1} key={a.slug}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
@@ -122,85 +133,139 @@ function ArticlePage() {
           { label: a.title },
         ]}
         actions={
-          <Link to={request.leistung ? "/fahrzeug-zustand" : "/"} search={request} hash="buchung" hashScrollIntoView={BOOKING_JUMP} className={ctaPrimary}>
+          <Link
+            to={request.leistung ? "/fahrzeug-zustand" : "/"}
+            search={request}
+            hash="buchung"
+            hashScrollIntoView={BOOKING_JUMP}
+            className={ctaPrimary}
+          >
             Termin anfragen
           </Link>
         }
       />
-      <EditorialLayout links={[
-        ...a.sections.map((section, i) => ({ id: `abschnitt-${i + 1}`, label: section.heading })),
-        { id: "weitere-beitraege", label: "Weitere Beiträge" },
-      ]}>
-        <article>
-        {guide ? <p className="mb-6 text-lg text-fg">{guide.question}</p> : null}
-        {a.category && a.date ? (
-          <p className="kicker">
-            White-Gloss Detailing · <time dateTime={a.date}>{new Date(a.date).toLocaleDateString("de-DE", { dateStyle: "long", timeZone: "UTC" })}</time> · {a.minutes} Min.
-          </p>
-        ) : (
-          <p className="text-sm text-muted">Ab-Preise für die Kompaktklasse, {site.vatNote} Festpreis nach Prüfung.</p>
-        )}
-        {a.sections.map((s, i) => (
-          <section id={`abschnitt-${i + 1}`} key={i} className="mt-9 border-t border-line pt-7">
-            <h2 className="font-display text-2xl">{s.heading}</h2>
-            {s.paragraphs.map((p) => (
-              <p key={p} className="mt-3 leading-relaxed text-muted">
-                {p}
-              </p>
-            ))}
-          </section>
-        ))}
-        {a.sources?.length ? (
-          <aside aria-label="Weiterführende Quellen" className="mt-8 border-l border-line pl-4 text-sm text-muted">
-            {a.sources.map((source) => <a key={source.url} className="inline-flex min-h-11 items-center underline underline-offset-4" href={source.url}>{source.label}</a>)}
-          </aside>
-        ) : null}
-        {a.link ? (
-          <p className="mt-8 flex flex-wrap gap-x-6 text-sm">
-            <Link to={a.link.path as never} className="inline-flex min-h-11 items-center underline underline-offset-4">{a.link.label}</Link>
-            <Link to="/faq" className="inline-flex min-h-11 items-center underline underline-offset-4">Häufige Fragen</Link>
-            <Link to="/ratgeber" className="inline-flex min-h-11 items-center underline underline-offset-4">Alle Beiträge</Link>
-          </p>
-        ) : null}
-        {service ? <p className="mt-8 leading-relaxed text-muted">
-          Leistung: {Object.hasOwn(consolidatedServices, service.slug)
-            ? <Link to={consolidatedServices[service.slug] as never} className="underline underline-offset-4">{service.nav}</Link>
-            : <Link to="/leistungen/$slug" params={{ slug: service.slug }} className="underline underline-offset-4">{service.nav}</Link>}.
-          {" "}{request.paket || request.leistung ? "Deine Auswahl ist vorbelegt." : "Paket und Ort sind frei wählbar."}
-          {pickupGuideSlugs.has(a.slug) ? (
-            <>
-              {" "}Orte und Preise:{" "}
-              <Link to="/abholservice" className="underline underline-offset-4">
-                Abholübersicht
-              </Link>
-              .
-            </>
+      <div className="wrap">
+        <article className="mx-auto max-w-[68ch] py-12 md:py-20">
+          {a.date ? (
+            <p className="mb-6 text-muted">
+              White-Gloss Detailing ·{" "}
+              <time dateTime={a.date}>
+                {new Date(a.date).toLocaleDateString("de-DE", {
+                  dateStyle: "long",
+                  timeZone: "UTC",
+                })}
+              </time>
+            </p>
           ) : null}
-        </p> : null}
-        <Link
-          to={request.leistung ? "/fahrzeug-zustand" : "/"}
-          search={request}
-          hash="buchung" hashScrollIntoView={BOOKING_JUMP}
-          className={`${ctaPrimary} mt-12`}
-        >
-          Termin anfragen
-        </Link>
-        <h2 id="weitere-beitraege" className="mt-16 font-display text-2xl">Weitere Beiträge</h2>
-        <ul className="mt-4 space-y-2">
-          {a.others.map((o) => (
-            <li key={o.slug}>
+          {showsPrices ? (
+            <p className="mb-6 text-muted">
+              Die Einstiegspreise gelten für die Kompaktklasse {site.vatNote} Den verbindlichen
+              Preis vereinbaren wir nach der Prüfung mit dir.
+            </p>
+          ) : null}
+          <GuideSections sections={a.sections} />
+          {a.sources?.length ? (
+            <aside
+              aria-label="Weiterführende Quellen"
+              className="mt-8 flex flex-col items-start border-l border-line pl-4 text-muted"
+            >
+              {a.sources.map((source) => (
+                <a
+                  key={source.url}
+                  className="inline-flex min-h-11 items-center underline underline-offset-4"
+                  href={source.url}
+                >
+                  {source.label}
+                </a>
+              ))}
+            </aside>
+          ) : null}
+          {a.link ? (
+            <p className="mt-8 flex flex-wrap gap-x-6">
               <Link
-                to="/ratgeber/$slug"
-                params={{ slug: o.slug }}
-                className="inline-flex min-h-11 items-center text-sm text-muted underline-offset-4 hover:text-fg hover:underline"
+                to={a.link.path as never}
+                className="inline-flex min-h-11 items-center underline underline-offset-4"
               >
-                {o.title}
+                {a.link.label}
               </Link>
-            </li>
-          ))}
-        </ul>
+            </p>
+          ) : null}
+          {service ? (
+            <p className="mt-8 leading-relaxed text-muted">
+              Mehr zur Leistung{" "}
+              {Object.hasOwn(consolidatedServices, service.slug) ? (
+                <Link
+                  to={consolidatedServices[service.slug] as never}
+                  className="underline underline-offset-4"
+                >
+                  {service.nav}
+                </Link>
+              ) : (
+                <Link
+                  to="/leistungen/$slug"
+                  params={{ slug: service.slug }}
+                  className="underline underline-offset-4"
+                >
+                  {service.nav}
+                </Link>
+              )}
+              .{" "}
+              {request.paket || request.leistung
+                ? "Deine Auswahl ist vorbelegt."
+                : "Paket und Ort sind frei wählbar."}
+              {pickupGuideSlugs.has(a.slug) ? (
+                <>
+                  {" "}
+                  Orte und Preise findest du in der{" "}
+                  <Link to="/abholservice" className="underline underline-offset-4">
+                    Abholübersicht
+                  </Link>
+                  .
+                </>
+              ) : null}
+            </p>
+          ) : null}
+          <Link
+            to={request.leistung ? "/fahrzeug-zustand" : "/"}
+            search={request}
+            hash="buchung"
+            hashScrollIntoView={BOOKING_JUMP}
+            className={`${ctaPrimary} mt-12`}
+          >
+            Termin anfragen
+          </Link>
+          <h2 id="weitere-beitraege" className="mt-16 scroll-mt-28 font-display text-2xl">
+            Weitere Beiträge
+          </h2>
+          <ul className="mt-4 space-y-2">
+            {a.others.map((o) => (
+              <li key={o.slug}>
+                <Link
+                  to="/ratgeber/$slug"
+                  params={{ slug: o.slug }}
+                  className="inline-flex min-h-11 items-center text-muted underline-offset-4 hover:text-fg hover:underline"
+                >
+                  {o.title}
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-6 flex flex-wrap gap-x-6">
+            <Link
+              to="/ratgeber"
+              className="inline-flex min-h-11 items-center underline underline-offset-4"
+            >
+              Alle Beiträge
+            </Link>
+            <Link
+              to="/faq"
+              className="inline-flex min-h-11 items-center underline underline-offset-4"
+            >
+              Häufige Fragen
+            </Link>
+          </p>
         </article>
-      </EditorialLayout>
+      </div>
     </main>
   );
 }

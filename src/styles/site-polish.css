@@ -300,57 +300,196 @@ html:has(.wgt .quick-links:focus-within) { overflow-anchor: none; }
   }
 }
 
-/* Mobile Schnellnavigation und dauerhaft erreichbarer Terminlink im Header. */
+/* Kopfzeile und Menü. Unterhalb der verfügbaren Textbreite übernimmt das Menü,
+   auch wenn die Standardschrift im Browser vergrößert wurde. */
+.wgt [data-site-header] {
+  container: wg-header / inline-size;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+}
+.wgt .hdr__logo { grid-column: 2; }
+.wgt .hdr__right { grid-column: 3; }
+.wgt .hdr__links { gap: clamp(10px, 1.2vw, 21px); }
+.wgt .hdr__links a, .wgt .hdr__menu, .wgt .hdr__right .hdr__cta {
+  min-height: 44px;
+  font-size: .875rem;
+  letter-spacing: .08em;
+}
+@container wg-header (max-width: 64rem) {
+  .wgt .hdr__links { display: none; }
+}
+@container wg-header (max-width: 44rem) {
+  .wgt .hdr__cta-long, .wgt .hdr__menu-label { display: none; }
+  .wgt .hdr__cta-short { display: inline; }
+}
+@media (min-width: 640px) and (max-width: 820px) {
+  .wgt [data-site-header] .hdr__right { display: flex; gap: 12px; }
+}
+.wgt dialog.menu {
+  transform: translateX(min(6vw, 32px));
+  transition: transform .28s var(--ease), opacity .2s ease-out;
+}
+.wgt dialog.menu.is-open { transform: none; }
+.wgt dialog.menu .menu__inner {
+  align-items: start;
+  padding-bottom: max(48px, env(safe-area-inset-bottom));
+}
+.wgt dialog.menu .menu__nav a, .wgt dialog.menu .menu__fig::before {
+  transform: none;
+  transition: none;
+}
+.wgt dialog.menu .menu__nav a {
+  opacity: 1;
+  padding-left: 0;
+  overflow-wrap: anywhere;
+}
+.wgt dialog.menu .menu__fig::before { opacity: .16; }
+.wgt dialog.menu .menu__aside a,
+.wgt .foot__grid > nav > :is(a, button),
+.wgt .foot__locs a, .wgt .foot__big {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.wgt .menu__aside, .wgt .menu__nav, .wgt .foot__grid > nav,
+.wgt .foot__top > div { min-width: 0; }
+.wgt .menu__svc, .wgt .foot__grid > nav { row-gap: 2px; }
+.wgt dialog.menu .menu__aside a { font-size: 1rem; }
+.wgt .foot__btns, .wgt .foot__insta { flex-wrap: wrap; }
+@media (max-width: 440px) {
+  .wgt .foot__grid { grid-template-columns: minmax(0, 1fr) !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wgt dialog.menu, .wgt .hdr__menu-icon i { transition: none; transform: none; }
+}
+
+/* Die Cookie-Auswahl und die Schnellnavigation teilen sich den freien Rand.
+   Beim Fokussieren von Eingabefeldern bleibt Platz für die Bildschirmtastatur. */
+html:has([data-shell="public"]) {
+  --bottom-bar: 0px;
+  --bottom-clearance: calc(var(--bottom-bar) + var(--consent-banner-height, 0px) + 10px);
+  scroll-padding-bottom: var(--bottom-clearance);
+}
+[data-shell="public"] { padding-bottom: var(--bottom-clearance); }
+[data-shell="public"] .consent-banner {
+  bottom: var(--bottom-bar);
+  max-height: 48dvh;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+}
+.consent-banner .btn {
+  min-height: 44px;
+  max-width: 100%;
+  white-space: normal;
+  padding: .6rem .75rem;
+}
+.consent-banner > div > :last-child { flex-wrap: wrap; }
+.mobile-contact { display: none; }
 @media (max-width: 639px) {
-  html:has(.wgt) {
-    scroll-padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+  html:has([data-shell="public"]) {
+    --bottom-bar: calc(max(44px, 1.375rem) + 17px + env(safe-area-inset-bottom, 0px));
   }
-  .wgt.wgt-root .reel__ch--0 .hero__actions {
-    display: none;
-  }
-  /* Menü-Öffner wandert mobil in die untere Aktionsleiste; der Kopfzeilen-Schalter
-     bleibt nur als Fallback sichtbar, wenn die untere Leiste ausgeblendet ist. */
-  html:not([data-consent-initial-open="true"]) body:not([data-consent-banner="open"]):not([data-city-wa]):not([data-nav="open"]):has(.mobile-contact:not([hidden])):not(:has(dialog[open], input:focus, textarea:focus, select:focus)) [data-site-header] .hdr__menu {
-    display: none;
-  }
-  [data-shell="public"] {
-    padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px));
-  }
-  .mobile-contact:not([hidden]) {
-    grid-template-columns: 1fr 1.08fr 1.2fr 1fr 1.5fr;
-    align-items: center;
+  .wgt.wgt-root .reel__ch--0 .hero__actions,
+  .wgt [data-site-header] .hdr__right .btn.hdr__cta,
+  .wgt [data-site-header] .hdr__menu,
+  [data-shell="public"] [data-wa-float] { display: none; }
+  .mobile-contact {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 40;
+    display: grid;
+    grid-template-columns: .86fr 1fr 1.14fr;
     gap: clamp(4px, 1.6vw, 10px);
-    padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px));
+    padding: 8px max(10px, env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
     background: #090a0d;
+    border-top: 1px solid #494d56;
   }
   .mobile-contact :is(a, button) {
     display: grid;
     place-items: center;
-    min-width: 0;
-    min-height: 44px;
-    padding: 0 3px;
-    font: 600 clamp(10px, 2.85vw, 13px)/1.1 Barlow, sans-serif;
-    letter-spacing: .045em;
-    text-transform: uppercase;
-    white-space: nowrap;
+    min-width: 44px;
+    min-height: max(44px, 1.375rem);
+    padding: 0 2px;
+    font: 500 .9375rem/1.2 "WG Public Display", "WG Subpage Display Fallback", sans-serif;
+    letter-spacing: .02em;
+    overflow-wrap: anywhere;
     border-radius: 999px;
     border: 1px solid #494d56;
     background: #14161b;
     color: #f4f3ed;
     cursor: pointer;
   }
-  .mobile-contact a[data-mobile-cta="booking"],
-  .mobile-contact a:last-child,
-  .mobile-contact a[aria-current="page"] {
+  .mobile-contact a[data-mobile-cta="booking"] {
     color: #090a0d;
-    background: linear-gradient(170deg, #fff 0%, #d7dce2 44%, #aeb5bd 61%, #f6f7f9 100%);
+    background: linear-gradient(170deg, #fff, #c0c6ce 62%, #eef0f3);
     border-color: #dce1e8;
-    border-radius: 999px;
   }
   .mobile-contact :is(a, button):focus-visible {
     outline: 2px solid currentColor;
-    outline-offset: -4px;
+    outline-offset: -5px;
   }
+  body:has(dialog[open]) .mobile-contact { visibility: hidden; }
+  body:has(main :is(input:not([type="checkbox"], [type="radio"], [type="range"]), textarea, select, [contenteditable]):focus) {
+    .mobile-contact { visibility: hidden; }
+    .consent-banner { position: static; }
+  }
+}
+
+/* Natives modales Kontaktfenster. Links und Nummern stammen aus derselben
+   Quelle wie die bisherigen Kontaktwege. */
+html:has(.contact-options[open]), body:has(.contact-options[open]) { overflow: hidden; }
+.contact-options {
+  position: fixed;
+  inset: auto 0 max(12px, env(safe-area-inset-bottom)) 0;
+  margin: auto;
+  width: min(23rem, 100% - 24px);
+  max-height: calc(100dvh - 24px - env(safe-area-inset-bottom) - env(safe-area-inset-top));
+  padding: 16px;
+  border: 1px solid #535761;
+  border-radius: 16px;
+  background: #101114;
+  color: #f4f3ed;
+  overflow-wrap: anywhere;
+  overscroll-behavior: contain;
+}
+.contact-options::backdrop { background: rgb(0 0 0 / .64); }
+.contact-options__heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.contact-options h2 {
+  font: 500 1.375rem/1.25 "WG Public Display", sans-serif;
+}
+.contact-options p { color: #d6dae1; }
+.contact-options button {
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+  font: 400 1.75rem/1 var(--font-sans);
+}
+.contact-options a {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  min-height: 48px;
+  padding-block: 8px;
+  border-top: 1px solid #444850;
+  font-weight: 500;
+  font-size: 1.0625rem;
+}
+.contact-options a span span {
+  display: inline-block;
+  margin-inline-start: .25em;
+  font-weight: 400;
+}
+.contact-options :is(a, button):focus-visible, .wgt .hdr :focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
 }
 @media (max-width: 639px) and (min-height: 561px) {
   .wgt.wgt-root .reel__ch--0 {
@@ -429,8 +568,8 @@ html:has(.wgt .quick-links:focus-within) { overflow-anchor: none; }
 [data-shell="public"] .inquiry-privacy:focus-visible { outline: 2px solid #f4f3ed; outline-offset: 3px; }
 [data-shell="public"] .inquiry-privacy[aria-invalid="true"] { border-color: #ff998d; }
 
-/* These two workshop photos share the same 1200×904 frame. Crop around
-   the hood crease and keep both full layers fixed as the mask moves. */
+/* These two workshop photos share the same 1200×904 frame. Keep both
+   originals fixed and undistorted as the divider moves. */
 .paint-comparison { isolation: isolate; aspect-ratio: 1200 / 904; }
 .paint-comparison img[data-paint] {
   position: absolute;
@@ -439,16 +578,10 @@ html:has(.wgt .quick-links:focus-within) { overflow-anchor: none; }
   height: 100%;
   object-fit: cover;
   object-position: center;
-  transform: scale(1.48);
-  transform-origin: 50% 91%;
+  transform: none;
   transition: none;
   pointer-events: none;
 }
-.paint-comparison img[data-paint="compare-after"] {
-  /* The crease rises slightly more steeply in the daylight photo. */
-  transform: translateY(.45%) skewY(.8deg) scale(1.48);
-}
-
 /* Direct request card, shared by Horb and Loßburg. */
 .wgt {
   --ink: #f4f3ed;

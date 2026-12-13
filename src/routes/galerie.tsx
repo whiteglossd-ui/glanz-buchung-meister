@@ -64,8 +64,8 @@ function GaleriePage() {
       <section className="gallery-intro mx-auto max-w-7xl px-4 sm:px-6">
         <nav aria-label="Brotkrumen" className="gallery-crumbs"><Link to="/">Startseite</Link><span aria-hidden>/</span><span aria-current="page">Ergebnisse</span></nav>
         <div className="gallery-intro-heading">
-          <div><p className="kicker">White-Gloss Detailing · Kundenauftrag</p><h1 className="heading-page">{document?.content.title.trim() || "Echte Ergebnisse aus unserer Werkstatt."}</h1></div>
-          <div><p>{document?.content.lead.trim() || "Lack, Leder, Felgen. Entdecke unsere Arbeit an einem echten Kundenfahrzeug – in Bildern und kurzen Filmen."}</p><Link to="/" hash="buchung" hashScrollIntoView={BOOKING_JUMP} className={ctaPrimary}>Termin anfragen</Link></div>
+          <div><p className="kicker">White-Gloss Detailing · Kundenfahrzeuge</p><h1 className="heading-page">{document?.content.title.trim() || "Ergebnisse aus unserer Werkstatt"}</h1></div>
+          <div><p>{document?.content.lead.trim() || "Vergleiche den Lack vor und nach der Politur oder schau dir an, wie Sitze, Felgen und Karosserie nach der Aufbereitung aussehen."}</p><Link to="/" hash="buchung" hashScrollIntoView={BOOKING_JUMP} className={ctaPrimary}>Termin anfragen</Link></div>
         </div>
         <figure className="gallery-cover">
           {hero ? (
@@ -91,7 +91,7 @@ function GaleriePage() {
         <div className="gallery-comparison-copy">
           <p className="kicker">Lackkorrektur</p>
           <h2 id="lackvergleich-heading" className="heading-2">Vor und nach der Politur.</h2>
-          <p>Die Bilder aus unserer Fahrzeugpflege in Horb zeigen denselben Lack vor und nach der Politur. Links und rechts vom Schieber siehst du die feinen Waschkratzer im Prüflicht und die Spiegelung der Holzfassade im Tageslicht.</p>
+          <p>Links siehst du die Waschkratzer im Prüflicht. Rechts spiegelt sich nach der Politur die Holzfassade im Lack. Die Aufnahmen zeigen denselben Lack bei unterschiedlichem Licht.</p>
           <Link to="/leistungen/$slug" params={{ slug: "lackkorrektur" }} className="underline underline-offset-4">
             So läuft die Lackkorrektur ab
           </Link>
@@ -105,18 +105,18 @@ function GaleriePage() {
       </section>
       <CustomerProjectStory />
       <section id="kundenbilder" className="section mx-auto max-w-7xl px-4 sm:px-6" aria-labelledby="kundenbilder-heading">
-        <p className="kicker">Aus echten Kundenaufträgen</p>
-        <h2 id="kundenbilder-heading" className="heading-2 mt-4">Unsere Arbeit in Bildern.</h2>
+        <p className="kicker">Kundenaufträge</p>
+        <h2 id="kundenbilder-heading" className="heading-2 mt-4">Fotos nach Fahrzeug und Arbeit</h2>
         <p className="mt-5 max-w-2xl text-muted">
-          Ausgewählte Perspektiven auf{" "}
+          Wähle ein Fahrzeug oder sieh dir die Aufnahmen zu{" "}
           <Link to="/leistungen/$slug" params={{ slug: "lackkorrektur" }} className="underline underline-offset-4">
-            Lackfinish
+            Lackkorrektur
           </Link>
-          ,{" "}
+          {" "}und{" "}
           <Link to="/leistungen/$slug" params={{ slug: "innenraumreinigung" }} className="underline underline-offset-4">
-            Innenraum
+            Innenraumreinigung
           </Link>{" "}
-          und das fertige Fahrzeug.
+          an.
         </p>
         {document && <div className="my-8"><WebsiteStudioContent content={document.content} assets={document.assets} headingLevel={1} showIntro={false} showHero={false} showImages={false} /></div>}
         <CustomerPhotoGallery key={document ? `${document.revisionId}:${photos?.map((photo) => photo.id).join(",")}` : "catalog"} photos={photos} />
@@ -124,11 +124,10 @@ function GaleriePage() {
       </section>
       <section id="kundenbeispiele" className="border-t border-line bg-surface">
         <div className="section mx-auto max-w-7xl px-4 sm:px-6">
-          <p className="kicker">Kundenbeispiele in Bewegung</p>
-          <h2 className="heading-2 mt-4 max-w-2xl">Details, die auf Fotos kaum sichtbar werden.</h2>
+          <p className="kicker">Kundenvideos</p>
+          <h2 className="heading-2 mt-4 max-w-2xl">Glas, Lack und Innenraum im Film</h2>
           <p className="mt-5 max-w-xl leading-relaxed text-muted">
-            Wasser auf versiegeltem Glas, geschützter Lack und ein Blick in den Innenraum.
-            Vier kurze Filme zeigen das Ergebnis in Bewegung. Mehr dazu findest du bei der{" "}
+            Im Film erkennst du, wie Wasser nach der Versiegelung abperlt. Mehr erfährst du bei der{" "}
             <Link to="/leistungen/$slug" params={{ slug: "keramikversiegelung" }} className="underline underline-offset-4">
               Keramikversiegelung
             </Link>{" "}

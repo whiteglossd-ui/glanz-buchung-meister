@@ -1,10 +1,10 @@
 import { businessProfile } from "@/lib/page-schema";
 import { Link } from "@tanstack/react-router";
-import { useEffect, useState, type KeyboardEvent } from "react";
+import { ServiceDetail } from "@/components/service-detail";
 import type { LucideIcon } from "lucide-react";
 import { PageCrumbs } from "@/components/page-hero";
 import { WhatsAppPhotoCta } from "@/components/whatsapp-photo-cta";
-import { atmosphereSubjects } from "@/data/partner-photos";
+import { partnerPages } from "@/data/service-directory";
 import { cities, site } from "@/data/site";
 import { serializeJsonLd } from "@/lib/json-ld";
 import type { PartnerInquiry } from "@/lib/rundum-service";
@@ -42,8 +42,7 @@ export type PartnerLandingConfig = {
   alternateNames: string[];
   description: string;
   crumb: string;
-  /** Atmosphere image under /media/dark/gen/ (needs -800 and -1600 webp). */
-  heroImage: keyof typeof atmosphereSubjects;
+  heroImage: SlotPhoto;
   kicker: string;
   title: string;
   lead: string;
@@ -65,7 +64,6 @@ export type PartnerLandingConfig = {
 
 export type LandingGuide = {
   id: string;
-  label: string;
   title: string;
   intro?: string;
   items: { title: string; text: string }[];
@@ -80,45 +78,12 @@ const photoHints: Record<PartnerPageId, string> = {
   "smart-repair": "Ist die Felge, der Sitz oder ein lackiertes Teil betroffen? Zeig uns den Schaden und etwas von der Umgebung. So sehen wir, ob er auf einer Fläche oder an einer Kante sitzt.",
 };
 
-/** Cross-links between the four partner pages. */
-const partnerPages: { id: PartnerPageId; to: string; label: string; teaser: string }[] = [
-  {
-    id: "folierung",
-    to: "/folierung",
-    label: "Autofolierung",
-    teaser: "Farbwechsel, Voll- und Teilfolierung bis zur Luxuskarosserie.",
-  },
-  {
-    id: "lackierarbeiten",
-    to: "/lackierarbeiten",
-    label: "Lackierarbeiten",
-    teaser: "Kratzer, Steinschläge und Bauteile vom Lackierbetrieb.",
-  },
-  {
-    id: "dellen-druecken",
-    to: "/dellen-druecken",
-    label: "Dellen drücken",
-    teaser: "Parkdellen und Hagel ohne Lackieren, wenn Lack und Blech es zulassen.",
-  },
-  {
-    id: "smart-repair",
-    to: "/smart-repair",
-    label: "Smart Repair",
-    teaser: "Kleine Schäden an Lack, Felgen und Innenraum gezielt reparieren.",
-  },
-];
-
 const facts = [
-  ["Ein Ansprechpartner", "White-Gloss koordiniert alles, von der Anfrage bis zur Übergabe."],
-  ["Preis vor Zusage", "Umfang und Preis erfährst du nach der Begutachtung, bevor du zusagst."],
+  ["Ein Ansprechpartner", "Wir koordinieren die Arbeiten und fassen sie auf einer Rechnung zusammen."],
+  ["Preis vor Zusage", "Nach der Begutachtung erhältst du ein Angebot mit dem genauen Umfang."],
   ["Erfahrene Partner", "Spezialisierte Fachbetriebe, teils Meisterbetriebe."],
-  ["Hol- und Bringservice", "Auf Wunsch holen wir dein Auto ab und bringen es zurück."],
+  ["Hol- und Bringservice", "Abholung, Rückgabe und Fahrtkosten stimmen wir mit dir ab."],
 ] as const;
-
-
-
-/** Questions shown open; the rest sit behind one "more" toggle so the page stays calm. */
-const FAQ_VISIBLE = 6;
 
 function FaqItem({ faq }: { faq: { q: string; a: string } }) {
   return (
@@ -132,73 +97,31 @@ function FaqItem({ faq }: { faq: { q: string; a: string } }) {
   );
 }
 
-/**
- * Knowledge blocks as tabs: one topic visible at a time keeps the page calm.
- * The server renders every panel open and without tabs; only after hydration
- * do the tabs appear, so readers without JavaScript still see all texts.
- */
-function GuideTabs({ guides }: { guides: LandingGuide[] }) {
-  const [active, setActive] = useState(0);
-  const [enhanced, setEnhanced] = useState(false);
-  useEffect(() => setEnhanced(true), []);
-  const asList = guides.length === 1 || !enhanced;
-  const move = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
-    const step = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
-    if (!step) return;
-    event.preventDefault();
-    const next = (index + step + guides.length) % guides.length;
-    setActive(next);
-    document.getElementById(`wissen-tab-${guides[next].id}`)?.focus();
-  };
+function PartnerGuides({ guides }: { guides: LandingGuide[] }) {
   return (
     <section className="psvc-sec" aria-labelledby="wissen">
       <div className="wrap">
-        <p className="label label--rule">Wissen</p>
-        <h2 className="h2 chrome" id="wissen">
-          {guides.length === 1 ? guides[0].title : "Gut zu wissen."}
-        </h2>
-        {asList ? null : (
-          <div className="pl-tabs" role="tablist" aria-label="Themen">
-            {guides.map((guide, index) => (
-              <button
-                key={guide.id}
-                type="button"
-                role="tab"
-                id={`wissen-tab-${guide.id}`}
-                aria-selected={index === active}
-                aria-controls={`wissen-panel-${guide.id}`}
-                tabIndex={index === active ? 0 : -1}
-                className="pl-tabs__tab"
-                onClick={() => setActive(index)}
-                onKeyDown={(event) => move(event, index)}
-              >
-                {guide.label}
-              </button>
-            ))}
-          </div>
-        )}
-        {guides.map((guide, index) => (
-          <div
-            key={guide.id}
-            id={asList ? undefined : `wissen-panel-${guide.id}`}
-            role={asList ? undefined : "tabpanel"}
-            aria-labelledby={asList ? undefined : `wissen-tab-${guide.id}`}
-            hidden={!asList && index !== active}
-            className="pl-tabs__panel"
-          >
-            {guides.length === 1 ? null : <h3 className="h3 pl-tabs__title">{guide.title}</h3>}
-            {guide.intro ? <p className="muted pl-split__text">{guide.intro}</p> : null}
-            <ul className="pl-guide">
-              {guide.items.map((item) => (
-                <li key={item.title}>
-                  <div className="h3">{item.title}</div>
-                  <p className="muted">{item.text}</p>
-                </li>
-              ))}
-            </ul>
-            {guide.note ? <p className="muted pl-guide__note">{guide.note}</p> : null}
-          </div>
-        ))}
+        <h2 className="h2 chrome" id="wissen">Gut zu wissen</h2>
+        <div className="pl-faq mt-8">
+          {guides.map((guide) => (
+            <details key={guide.id} id={`wissen-panel-${guide.id}`}>
+              <summary>
+                {guide.title}
+                <span className="pl-faq__plus" aria-hidden="true">+</span>
+              </summary>
+              {guide.intro ? <p className="muted pl-split__text">{guide.intro}</p> : null}
+              <ul className="pl-guide">
+                {guide.items.map((item) => (
+                  <li key={item.title}>
+                    <h3 className="h3">{item.title}</h3>
+                    <p className="muted">{item.text}</p>
+                  </li>
+                ))}
+              </ul>
+              {guide.note ? <p className="muted pl-guide__note">{guide.note}</p> : null}
+            </details>
+          ))}
+        </div>
       </div>
     </section>
   );
@@ -271,10 +194,8 @@ export function PartnerLanding({ config }: { config: PartnerLandingConfig }) {
     ],
   };
   const others = partnerPages.filter((page) => page.id !== config.id);
-  const visibleFaqs = config.faqs.slice(0, FAQ_VISIBLE);
-  const moreFaqs = config.faqs.slice(FAQ_VISIBLE);
   const hasPhotos = config.options.some((option) => option.photo);
-  const img = `/media/dark/gen/${config.heroImage}`;
+  const img = config.heroImage;
 
   return (
     <main id="main-content" tabIndex={-1} className="pl">
@@ -289,10 +210,13 @@ export function PartnerLanding({ config }: { config: PartnerLandingConfig }) {
       <section className="pl-hero" aria-labelledby="pl-title">
         <div className="pl-hero__bg" aria-hidden="true">
           <img
-            src={`${img}-1600.webp`}
-            srcSet={`${img}-800.webp 800w, ${img}-1600.webp 1600w`}
+            src={img.src}
+            srcSet={img.srcSet}
+            width={img.width}
+            height={img.height}
             sizes="100vw"
-            alt={atmosphereSubjects[config.heroImage]}
+            alt=""
+            loading="eager"
             fetchPriority="high"
             decoding="async"
           />
@@ -368,11 +292,13 @@ export function PartnerLanding({ config }: { config: PartnerLandingConfig }) {
                   </p>
                   <h3 className="h3">{option.title}</h3>
                   <p className="muted">{option.text}</p>
-                  <ul className="psvc__points">
-                    {option.points.map((point) => (
-                      <li key={point}>{point}</li>
-                    ))}
-                  </ul>
+                  <ServiceDetail title={`Details zu „${option.label}“`}>
+                    <ul className="psvc__points">
+                      {option.points.map((point) => (
+                        <li key={point}>{point}</li>
+                      ))}
+                    </ul>
+                  </ServiceDetail>
                 </div>
               </li>
             ))}
@@ -381,7 +307,7 @@ export function PartnerLanding({ config }: { config: PartnerLandingConfig }) {
         </div>
       </section>
 
-      {config.guides?.length ? <GuideTabs guides={config.guides} /> : null}
+      {config.guides?.length ? <PartnerGuides guides={config.guides} /> : null}
 
       <section className="psvc-sec" aria-labelledby="ablauf">
         <div className="wrap">
@@ -413,7 +339,7 @@ export function PartnerLanding({ config }: { config: PartnerLandingConfig }) {
           </div>
           <div>
             <p className="muted pl-split__text">
-              <Link to="/kontakt">Werkstatt {site.city}</Link> · <Link to="/freudenstadt-lossburg">Werkstatt in Loßburg</Link> ab {lossburgLocation.opening} · <Link to="/abholservice/$city" params={{ city: "freudenstadt" }}>Abholung in Freudenstadt</Link>
+              <Link to="/kontakt">Werkstatt {site.city}</Link> · <Link to="/freudenstadt-lossburg">Loßburg</Link> · Eröffnung für den {lossburgLocation.opening} geplant · <Link to="/abholservice/$city" params={{ city: "freudenstadt" }}>Abholung in Freudenstadt</Link>
             </p>
             <ul className="pl-towns">
               {cities.map((city) => (
@@ -431,26 +357,14 @@ export function PartnerLanding({ config }: { config: PartnerLandingConfig }) {
       <section className="psvc-sec" aria-labelledby="fragen">
         <div className="wrap pl-split">
           <div>
-            <p className="label label--rule">Fragen</p>
             <h2 className="h2 chrome" id="fragen">
               Häufige Fragen.
             </h2>
           </div>
           <div className="pl-faq">
-            {visibleFaqs.map((faq) => (
+            {config.faqs.map((faq) => (
               <FaqItem key={faq.q} faq={faq} />
             ))}
-            {moreFaqs.length ? (
-              <details className="pl-faq__more">
-                <summary>
-                  <span>Weitere {moreFaqs.length} Fragen anzeigen</span>
-                  <span className="pl-faq__plus" aria-hidden="true">+</span>
-                </summary>
-                {moreFaqs.map((faq) => (
-                  <FaqItem key={faq.q} faq={faq} />
-                ))}
-              </details>
-            ) : null}
           </div>
         </div>
       </section>
@@ -464,7 +378,7 @@ export function PartnerLanding({ config }: { config: PartnerLandingConfig }) {
           <ul className="hpart__grid pl-more">
             {others.map((page, index) => (
               <li key={page.id}>
-                <Link to={page.to as never} className="hpart__card">
+                <Link to={page.to} className="hpart__card">
                   <span className="hpart__num" aria-hidden="true">
                     {String(index + 1).padStart(2, "0")}
                   </span>
@@ -494,7 +408,7 @@ export function PartnerLanding({ config }: { config: PartnerLandingConfig }) {
         <div className="wrap pl-inquiry__in">
           <p className="label label--rule">Anfrage</p>
           <h2 className="h2 chrome" id="pl-inquiry-h">
-            Schreib uns. Wir melden uns.
+            {config.serviceName} anfragen
           </h2>
           <div className="pl-inquiry__wa">
             <WhatsAppPhotoCta>{photoHints[config.id]}</WhatsAppPhotoCta>

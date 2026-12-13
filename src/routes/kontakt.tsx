@@ -18,7 +18,7 @@ export const Route = createFileRoute("/kontakt")({
   head: () =>
     pageHead({
       title: `Kontakt & Anfahrt: Horb und Loßburg | ${site.name}`,
-      description: `White-Gloss Detailing: ${site.street} in Horb und ${lossburgAddressLabel}. Fahrzeugannahme nach bestätigtem Termin.`,
+      description: `White-Gloss Detailing in Horb, ${site.street}. Neueröffnung in Loßburg am ${lossburgLocation.opening}, ${lossburgLocation.street}. Fahrzeugannahme nach Termin.`,
       path: "/kontakt",
       preloadShot: "atelier",
     }),
@@ -34,9 +34,9 @@ function KontaktPage() {
       <PageHero
         shot="atelier"
         alt={`Werkstatt von White-Gloss Detailing in ${site.city}`}
-        kicker={`Werkstatt ${site.city}`}
+        kicker={site.name}
         title="Kontakt & Anfahrt: Horb und Loßburg"
-        lead="Du hast eine Frage zur Aufbereitung oder zur Anfahrt? Ruf mich an oder schreib mir per WhatsApp oder E-Mail. Wenn du mit dem Auto vorbeikommen möchtest, vereinbaren wir vorher einen Termin in der Werkstatt. So haben wir Zeit, uns den Lack oder den Innenraum gemeinsam anzusehen. Für eine kurze Rückfrage zu einem bestehenden Termin sag mir bitte gleich, um welches Fahrzeug es geht."
+        lead="Ruf uns an oder schreib uns. Für die Fahrzeugannahme vereinbaren wir vorab einen Termin. Auf Wunsch holen wir dein Auto ab und bringen es zurück."
         crumbs={[{ label: "Startseite", to: "/" }, { label: "Kontakt" }]}
         actions={
           <>
@@ -51,9 +51,9 @@ function KontaktPage() {
       />
       <section aria-label="Kontakt zur Werkstatt" className="wrap">
         <div className="grid items-start gap-9 py-12 md:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] md:gap-14 md:py-20">
-          <dl className="divide-y divide-line border-y border-line">
+          <dl className="min-w-0 divide-y divide-line border-y border-line">
             <div className="py-5">
-              <dt className="kicker">Telefon</dt>
+              <dt className="kicker">Telefon · {site.owner}</dt>
               <dd className="mt-4">
                 <a
                   href={site.phoneHref}
@@ -87,7 +87,9 @@ function KontaktPage() {
                 >
                   {site.email}
                 </a>
-                <p className="mt-2 text-sm text-muted">Antwort in der Regel am selben Werktag. Für eine erste Einschätzung helfen Modell, gewünschte Arbeit und der Termin, bis zu dem du dein Auto brauchst. Wenn du es abholen lassen möchtest, nenn uns bitte auch den Ort.</p>
+                <p className="mt-2 text-sm text-muted">
+                  Bei Fragen zu einem bestehenden Termin nenne uns bitte das Fahrzeug und das Datum.
+                </p>
               </dd>
             </div>
             <div className="py-5">
@@ -113,10 +115,11 @@ function KontaktPage() {
               <dt className="kicker">Reguläre Werkstattzeiten</dt>
               <dd className="mt-3">
                 <p className="font-display text-2xl tabular-nums">{workshopCopy.regular}</p>
-                <div className="glass mt-4 space-y-3 p-4 leading-relaxed sm:p-5">
-                  <p>{workshopCopy.notice}</p>
-                  <p className="text-sm text-muted">{workshopCopy.policy}</p>
-                </div>
+                <details className="home-disclosure mt-4">
+                  <summary>Abgabe oder Abholung außerhalb der Öffnungszeiten</summary>
+                  <p className="muted small">{workshopCopy.notice}</p>
+                  <p className="muted small">{workshopCopy.policy}</p>
+                </details>
               </dd>
             </div>
           </dl>
@@ -124,11 +127,13 @@ function KontaktPage() {
             <PhotoInquiry
               contact
               title="Nachricht an die Werkstatt"
-              hint="Was möchtest du zur Aufbereitung deines Fahrzeugs wissen?"
+              hint="Welches Auto fährst du und was sollen wir uns ansehen? Für den Hol- und Bringservice nenne uns bitte auch den Abholort und deinen Wunschtermin."
             />
           </div>
         </div>
-        <WhatsAppPhotoCta className="mt-12">Du kannst mir die Stelle auch direkt per WhatsApp zeigen. Fotografiere sie einmal aus der Nähe und einmal mit etwas Abstand, damit ich sie am Fahrzeug einordnen kann.</WhatsAppPhotoCta>
+        <WhatsAppPhotoCta className="mt-12">
+          Fotografiere die Stelle einmal aus der Nähe und einmal mit etwas Abstand. So können wir sie am Fahrzeug einordnen.
+        </WhatsAppPhotoCta>
         <div className="mt-12 mb-16">
           <h2 className="mb-4 font-display text-2xl">Karte zur Werkstatt Horb</h2>
           <WorkshopMap />

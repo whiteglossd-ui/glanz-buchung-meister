@@ -3,6 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Layers, Paintbrush, ScanSearch, Wrench, type LucideIcon } from "lucide-react";
 import { EditorialLayout } from "@/components/editorial-layout";
 import { PageHero } from "@/components/page-hero";
+import { ServiceDetail } from "@/components/service-detail";
 import { PhotoInquiry } from "@/components/photo-inquiry";
 import { WhatsAppPhotoCta } from "@/components/whatsapp-photo-cta";
 import { ctaGhost, ctaPrimary } from "@/components/ui";
@@ -40,7 +41,7 @@ const partnerServices: PartnerService[] = [
     label: "Folierung",
     title: "Folierung und Farbwechsel",
     text:
-      "Neue Farbe ohne Neulackierung: Vom Alltagsauto bis zur Luxuskarosserie folieren unsere Partner dein Fahrzeug ganz oder in Teilen. Ob Grün, Mattschwarz oder Satin, Farbton und Finish suchst du gemeinsam mit dem Folierer aus.",
+      "Ob schwarzes Dach oder kompletter Farbwechsel, du wählst Farbton und Oberfläche zusammen mit dem Folierer.",
     points: [
       "Vollfolierung und kompletter Farbwechsel",
       "Teilfolierung, zum Beispiel Dach, Spiegel oder Zierleisten",
@@ -55,7 +56,7 @@ const partnerServices: PartnerService[] = [
     label: "Dellen drücken",
     title: "Dellen drücken ohne Lackieren",
     text:
-      "Parkdellen, Türkantendellen oder Hagelschäden drückt der Partner von innen heraus. Das klappt, wenn Lack und Blech es zulassen. Sonst sagen wir dir vorher ehrlich, welche Reparatur nötig ist.",
+      "Ist der Lack in Ordnung, kann unser Partner viele Park- und Hageldellen durch Drücken oder Ziehen entfernen.",
     points: [
       "Parkdellen und Türkantendellen",
       "Kleinere Karosseriedellen an zugänglichen Bauteilen",
@@ -85,7 +86,7 @@ const partnerServices: PartnerService[] = [
     label: "Smart Repair",
     title: "Smart Repair",
     text:
-      "Kleine Schäden gezielt an der betroffenen Stelle reparieren statt ganze Teile zu tauschen. Das gilt außen am Lack und an den Felgen genauso wie im Innenraum.",
+      "Der Fachbetrieb prüft, ob sich eine kleine Stelle an Lack, Felge oder im Innenraum gezielt ausbessern lässt.",
     points: [
       "Kleine Lackschäden und Kratzer",
       "Felgen mit Bordsteinschäden",
@@ -112,7 +113,7 @@ const steps = [
   ],
   [
     "Übergeben",
-    "Wir schauen uns das Ergebnis gemeinsam an. Wenn du möchtest, bekommt dein Auto danach noch Aufbereitung oder Versiegelung bei uns.",
+    "Bei der Übergabe zeigen wir dir das Ergebnis. Auf Wunsch planen wir die anschließende Aufbereitung oder Versiegelung mit dir.",
   ],
 ] as const;
 
@@ -158,14 +159,13 @@ function PartnerServicesPage() {
     name: "Folierung, Dellen drücken, Lackierarbeiten und Smart Repair",
     description: DESCRIPTION,
     url: absUrl(PATH),
-    areaServed: "Baden-Württemberg",
-    provider: businessProfile(),
+    broker: businessProfile(),
     hasOfferCatalog: {
       "@type": "OfferCatalog",
       name: "Partnerleistungen",
       itemListElement: partnerServices.map((service) => ({
         "@type": "Offer",
-        itemOffered: { "@type": "Service", name: service.title },
+        itemOffered: { "@type": "Service", name: service.title, url: absUrl(service.page) },
       })),
     },
   };
@@ -180,8 +180,8 @@ function PartnerServicesPage() {
         shot="keramik"
         alt="Spiegelung auf dunklem Fahrzeuglack"
         kicker="Partnerleistungen"
-        title="Folierung, Lack und Smart Repair."
-        lead="Farbwechsel bis zur Luxuskarosserie, Dellen drücken ohne Lackieren, Lackierarbeiten und Smart Repair. Dafür arbeiten wir mit erfahrenen Partnerbetrieben zusammen. Dein Ansprechpartner bleibt White-Gloss."
+        title="Folierung, Dellen, Lack und Smart Repair"
+        lead="Du hast bei White-Gloss einen Ansprechpartner. Wir koordinieren die Arbeiten mit den Fachbetrieben und stellen dir eine gemeinsame Rechnung."
         crumbs={[
           { label: "Startseite", to: "/" },
           { label: "Leistungen", to: "/leistungen" },
@@ -209,14 +209,13 @@ function PartnerServicesPage() {
 
       <section className="psvc-sec" aria-labelledby="psvc-overview">
         <div className="wrap">
-          <p className="label label--rule">Vier Gewerke · ein Ansprechpartner</p>
+          <p className="label label--rule">Unsere Partnerleistungen</p>
           <h2 className="h2 chrome" id="psvc-overview">
-            Alles rund um Karosserie und Optik.
+            Welche Arbeit passt zu deinem Fahrzeug?
           </h2>
           <p className="muted psvc-intro">
-            Jede dieser Arbeiten übernimmt ein Partner, der genau darauf spezialisiert ist. Teils
-            sind es Meisterbetriebe, teils Fachbetriebe mit langjähriger Erfahrung. Alle sind
-            absolute Profis in ihrem Bereich. Wir koordinieren für dich und behalten den Überblick.
+            Bei einer Delle mit unbeschädigtem Lack kommt oft lackfreies Ausbeulen
+            infrage. Ist der Lack gerissen, beziehen wir einen Lackierbetrieb ein.
           </p>
           <ol className="psvc-grid">
             {partnerServices.map((service, index) => (
@@ -228,11 +227,13 @@ function PartnerServicesPage() {
                   </p>
                   <h3 className="h3">{service.title}</h3>
                   <p className="muted">{service.text}</p>
-                  <ul className="psvc__points">
-                    {service.points.map((point) => (
-                      <li key={point}>{point}</li>
-                    ))}
-                  </ul>
+                  <ServiceDetail title={`Details zu „${service.label}“`}>
+                    <ul className="psvc__points">
+                      {service.points.map((point) => (
+                        <li key={point}>{point}</li>
+                      ))}
+                    </ul>
+                  </ServiceDetail>
                   <Link to={service.page} className="golink">
                     Mehr zu {service.label} <span aria-hidden="true">→</span>
                   </Link>
@@ -264,16 +265,15 @@ function PartnerServicesPage() {
         </ol>
 
         <h2 id="partner" className="mt-14 font-display text-2xl">Unsere Partnerbetriebe</h2>
-        <ul className="mt-5 list-disc space-y-3 pl-5 leading-relaxed text-muted">
-          <li>Externe Partner, jeder spezialisiert auf sein Gewerk</li>
-          <li>Teils Meisterbetriebe, teils langjährige Fachbetriebe</li>
-          <li>Du hast einen festen Ansprechpartner bei White-Gloss, von der Anfrage bis zur Übergabe</li>
-          <li>Preis nach Begutachtung, abgestimmt mit dem Partnerbetrieb, bevor du zusagst</li>
-          <li>Auf Wunsch Hol- und Bringservice über White-Gloss</li>
-        </ul>
+        <p className="mt-5 leading-relaxed text-muted">
+          Je nach Arbeit beziehen wir einen spezialisierten Fach- oder Meisterbetrieb ein.
+          Die Kosten für den{" "}
+          <Link to="/abholservice" className="underline underline-offset-4">Hol- und Bringservice</Link>{" "}
+          klären wir vorab anhand deiner Adresse.
+        </p>
 
         <div className="mt-12">
-          <WhatsAppPhotoCta>Schick uns ein Bild der betroffenen Stelle und eins vom ganzen Bauteil. So sehen wir, ob wir für die erste Einschätzung den Folierer, Lackierer oder Dellentechniker hinzuziehen sollten.</WhatsAppPhotoCta>
+          <WhatsAppPhotoCta>Zeig uns die betroffene Stelle aus der Nähe und das ganze Bauteil. So wissen wir, welchen Fachbetrieb wir einbeziehen.</WhatsAppPhotoCta>
         </div>
         <div id="anfrage" className="mt-12">
           <PhotoInquiry

@@ -1,5 +1,6 @@
 import { useRef, useState, type FormEvent } from "react";
-import { Link } from "@tanstack/react-router";
+import { Link, useHydrated } from "@tanstack/react-router";
+import { site } from "@/data/site";
 import { createPublicPhotoInquiry } from "@/lib/bookings.functions";
 import { photoInquiryErrors } from "@/lib/public-form-validation";
 import { usePublicFormErrors } from "./public-form-feedback";
@@ -18,6 +19,7 @@ export function PhotoInquiry({
   hint: string;
   contact?: boolean;
 }) {
+  const hydrated = useHydrated();
   const draft = contact ? "contact." : "photo.";
   const [text, setText] = useBookingDraft(draft + "text", "");
   const [name, setName] = useBookingDraft(draft + "name", "");
@@ -76,7 +78,7 @@ export function PhotoInquiry({
       requestIds.clear();
     } catch {
       setError(
-        "Wir konnten den Eingang deiner Anfrage nicht bestätigen. Du kannst dieselbe Anfrage erneut senden oder uns telefonisch bzw. per WhatsApp kontaktieren.",
+        "Wir konnten den Eingang deiner Anfrage nicht bestätigen. Sende die Anfrage erneut, ruf uns an oder schreib uns per WhatsApp.",
       );
       submitting.current = false;
       setPending(false);
@@ -88,6 +90,7 @@ export function PhotoInquiry({
   return (
     <form
       onSubmit={onSubmit}
+      method="post"
       noValidate
       data-hide-whatsapp
       aria-label={title}
@@ -95,6 +98,12 @@ export function PhotoInquiry({
     >
       <h2 className="font-display text-2xl">{title}</h2>
       <p className="text-sm text-muted">{hint}</p>
+      <noscript>
+        <p>Ohne JavaScript erreichst du uns unter{" "}
+          <a href={site.phoneHref} className="underline">{site.phoneDisplay}</a> oder per{" "}
+          <a href={`mailto:${site.email}`} className="underline">E-Mail</a>.
+        </p>
+      </noscript>
       {!contact && (
         <p className="text-xs text-subtle">
           Die Anfrage ist unverbindlich. Den Preis und einen Termin stimmen wir nach der
@@ -103,10 +112,10 @@ export function PhotoInquiry({
       )}
       <p className="text-sm text-muted">
         {contact
-          ? "Nach deiner Anfrage erhältst du per E-Mail Zugang zu deinem Kundenbereich."
+          ? "Den Zugang zu deinem Kundenbereich erhältst du nach der Anfrage per E-Mail."
           : "Fotos kannst du nach deiner Anfrage in deinem Kundenbereich ergänzen."}
       </p>
-      <Field tone="public" id="desc" label={contact ? "Nachricht" : "Beschreibung"}>
+      <Field tone="public" id="desc" label={contact ? "Nachricht (Pflichtfeld)" : "Beschreibung (Pflichtfeld)"}>
         <textarea
           id="desc"
           name="message"
@@ -120,7 +129,7 @@ export function PhotoInquiry({
         {fieldError("text")}
       </Field>
       <div className="grid items-start gap-4 sm:grid-cols-2">
-        <Field tone="public" id="iname" label="Name">
+        <Field tone="public" id="iname" label="Name (Pflichtfeld)">
           <input
             id="iname"
             className={inputLine}
@@ -152,7 +161,7 @@ export function PhotoInquiry({
           {fieldError("phone")}
         </Field>
       </div>
-      <Field tone="public" id="iemail" label="E-Mail für das Kundenkonto">
+      <Field tone="public" id="iemail" label="E-Mail für das Kundenkonto (Pflichtfeld)">
         <input
           id="iemail"
           name="email"
@@ -203,12 +212,12 @@ export function PhotoInquiry({
           aria-required="true"
         />
         <span className="min-w-0">
-          Name, Kontaktdaten und Beschreibung werden zur Bearbeitung deiner Anfrage geschützt
-          übermittelt. Siehe{" "}
+          Ich habe die{" "}
           <Link to="/datenschutz" className="underline hover:text-fg">
             Datenschutzerklärung
-          </Link>
-          .
+          </Link>{" "}
+          zur Kenntnis genommen (Pflichtfeld). Name, Kontaktdaten und Beschreibung werden zur
+          Bearbeitung meiner Anfrage geschützt übermittelt.
         </span>
       </label>
       {submitted && fieldError("privacy")}
@@ -217,7 +226,7 @@ export function PhotoInquiry({
           {error}
         </p>
       ) : null}
-      <Button tone="public" type="submit" disabled={pending} aria-busy={pending}>
+      <Button tone="public" type="submit" disabled={!hydrated || pending} aria-busy={pending}>
         {pending ? "Wird gesendet …" : "Anfrage senden"}
       </Button>
     </form>

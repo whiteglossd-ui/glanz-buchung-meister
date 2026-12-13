@@ -4,6 +4,7 @@ import { WhatsAppPhotoCta } from "@/components/whatsapp-photo-cta";
 import { PageHero } from "@/components/page-hero";
 import {
   cities,
+  cityPickupFee,
   extras,
   packageAnchor,
   packages,
@@ -30,25 +31,29 @@ const packagePhotos = {
 
 const packageImageSizes = "auto, (max-width: 820px) 90vw, (max-width: 1100px) 42vw, 380px";
 
-const flatPickupCities = cities
-  .filter((c) => c.pickupFlat !== undefined && c.pickupFlat > 0)
-  .map((c) => c.name);
+const flatPickupCities = new Map<number, string[]>();
+for (const city of cities) {
+  const price = city.pickupFlat;
+  if (price && cityPickupFee(city, "basis") === price) {
+    flatPickupCities.set(price, [...(flatPickupCities.get(price) ?? []), city.name]);
+  }
+}
 
 const pricingFaqs = [
   {
     question: "Warum sind die Paketpreise als „ab“-Preise angegeben?",
     answer:
-      "Die Einstiegspreise gelten für die Kompaktklasse (bis 4,30 m) inkl. 19 % MwSt. Für größere Fahrzeuge (SUV / Limousine ×1,25, Transporter ×1,55) oder bei starker Verschmutzung passen wir den Aufwand transparent vor Beginn mit dir ab.",
+      "Ein größerer Innenraum oder hartnäckige Verschmutzungen können mehr Zeit erfordern. Der Rechner berücksichtigt die Fahrzeugklasse und deine Extras. Den endgültigen Preis stimmen wir vor Beginn mit dir ab.",
   },
   {
     question: "Wann bezahle ich meine Aufbereitung?",
     answer:
-      `Deine Anfrage ist komplett unverbindlich und ohne Anzahlung. Du zahlst erst nach erbrachter Leistung bei der Fahrzeugübergabe. Neben Barzahlung und Überweisung sind folgende Zahlungsarten möglich: ${site.paymentAccepted}.`,
+      `Du zahlst bei der Fahrzeugübergabe nach der Aufbereitung. Eine Anzahlung ist nicht nötig. Neben Barzahlung und Überweisung bieten wir diese Zahlungsarten an: ${site.paymentAccepted}.`,
   },
   {
-    question: "Gilt der Fahrzeuggrößenfaktor auch für den Hol- und Bringservice?",
+    question: "Kostet die Abholung für ein größeres Auto mehr?",
     answer:
-      "Nein. Der Faktor der Fahrzeugklasse gilt nur für Pakete und Zusatzleistungen. Die Abholkosten richten sich ausschließlich nach der Entfernung bzw. der jeweiligen Ortspauschale – im Paket White-Gloss Ceramic ist die Abholung bis 60 km sogar inklusive.",
+      `Nein. Für die Abholung gilt die Entfernung oder eine vereinbarte Ortspauschale. ${pickupKeramikNote()}.`,
   },
 ] as const;
 
@@ -80,7 +85,7 @@ function PreisePage() {
         alt="Spiegelnde Motorhaube eines Kundenfahrzeugs nach der Aufbereitung"
         kicker="Preisübersicht"
         title="Was kostet eine Fahrzeugaufbereitung in Horb?"
-        lead={`Alle Pakete, Fahrzeugklassen und Abholkonditionen im Überblick. Die Einstiegspreise gelten für die Kompaktklasse inkl. 19\u00a0% MwSt. – gültig in Horb am Neckar sowie in Loßburg (Neueröffnung ${lossburgLocation.opening}).`}
+        lead={`Vergleiche die drei Pakete oder berechne den Preis für dein Auto. Die Einstiegspreise gelten für die Kompaktklasse ${site.vatNote}`}
         crumbs={[
           { label: "Startseite", to: "/" },
           { label: "Preise & Pakete" },
@@ -91,7 +96,7 @@ function PreisePage() {
               Preis direkt berechnen
             </a>
             <Link to="/freudenstadt-lossburg" hash="buchung" hashScrollIntoView={BOOKING_JUMP} className={ctaGhost}>
-              Termin in Loßburg anfragen
+              Termin für Loßburg anfragen
             </Link>
           </>
         }
@@ -125,7 +130,7 @@ function PreisePage() {
                     decoding="async"
                     alt={alt}
                   />
-                  {p.featured && <span className="pack__tag">Beliebteste Wahl</span>}
+                  {p.featured && <span className="pack__tag">Unsere Empfehlung</span>}
                 </picture>
                 <div className="pack__body gap-3">
                   <p className="label">{p.kicker}</p>
@@ -133,7 +138,7 @@ function PreisePage() {
                   <p className="pack__price"><small>ab</small> {eur(p.price)}</p>
                   <p className="text-sm text-muted">
                     {site.vatNote} · {p.duration}
-                    {p.includesPickup ? " · Hol- & Bringservice bis 60 km inkl." : ""}
+                    {p.includesPickup ? ` · Hol- und Bringservice bis ${pickupPricing.freeUpToKm} km inklusive` : ""}
                   </p>
                   <Link
                     to="/"
@@ -152,17 +157,23 @@ function PreisePage() {
                     hashScrollIntoView={BOOKING_JUMP}
                     onClick={focusBookingHeading}
                     className="tlink"
+                    aria-label={`${p.name} im Preisrechner öffnen`}
                   >
-                    Direkt im Preisrechner öffnen <span aria-hidden="true">→</span>
+                    Im Preisrechner öffnen <span aria-hidden="true">→</span>
                   </Link>
                   <details className="pack__det">
-                    <summary className="min-h-11 items-center">
+                    <summary className="min-h-11 items-center" aria-label={`Leistungsumfang von ${p.name}`}>
                       Leistungsumfang <span aria-hidden="true">›</span>
                     </summary>
-                    <p className="mt-4 text-sm leading-relaxed text-muted">{p.body}</p>
-                    <ul>
+                    <ul className="mt-4">
                       {p.items.map((item) => <li key={item}>{item}</li>)}
                     </ul>
+                    {p.id === "basis" && <p className="mt-3 text-sm text-muted">Eine Lackpolitur ist erst ab Signature enthalten.</p>}
+                    {p.id === "keramik" && (
+                      <p className="mt-3 text-sm text-muted">
+                        Wie lange die Versiegelung hält, hängt von der Beschichtung, der Nutzung und der Pflege ab.
+                      </p>
+                    )}
                   </details>
                 </div>
               </li>
@@ -174,9 +185,8 @@ function PreisePage() {
           <div>
             <p className="label">Zweiter Standort · Neueröffnung {lossburgLocation.opening}</p>
             <p className="text-sm leading-relaxed text-muted">
-              Alle Pakete und Festpreise gelten identisch auch für unsere neue Werkstatt in Loßburg
-              (Kreis Freudenstadt). Wunschtermine ab {lossburgLocation.opening} kannst du schon
-              jetzt vorab anfragen.
+              In Loßburg gelten die gleichen Pakete und Preise wie in Horb.
+              Deinen Wunschtermin ab der Eröffnung kannst du vorab anfragen.
             </p>
           </div>
           <Link
@@ -185,25 +195,19 @@ function PreisePage() {
             hashScrollIntoView={BOOKING_JUMP}
             className="tlink shrink-0"
           >
-            Standort Loßburg &amp; Vorab-Termin <span aria-hidden="true">→</span>
+            Zur Werkstatt Loßburg <span aria-hidden="true">→</span>
           </Link>
         </div>
 
-        <aside className="my-8 max-w-3xl border-l border-line-strong pl-5">
-          <p className="font-display text-xl">Hinweis zu den Preisen</p>
-          <p className="mt-2 text-sm leading-relaxed text-muted">
-            Die angegebenen Einstiegspreise gelten für die Kompaktklasse und enthalten 19&nbsp;%
-            Mehrwertsteuer. Fahrzeugklasse, Fahrzeugzustand und gewählte Zusatzleistungen können
-            den endgültigen Preis beeinflussen. Sollte zusätzlicher Aufwand entstehen, stimmen wir
-            diesen vor Beginn der Arbeiten mit dir ab.
-          </p>
-        </aside>
-
         <h2 className="heading-2 mt-20">Fahrzeuggröße &amp; Beispielpreise</h2>
-        <div className="facts mt-8 grid gap-4 md:grid-cols-3">
+        <p className="mt-4 max-w-2xl text-muted">
+          Die Fahrzeugklasse bestimmt den Preis für dein Paket und die Extras.
+          Falls zusätzliche Arbeit nötig ist, besprechen wir die Kosten vorab mit dir.
+        </p>
+        <div className="facts mt-8 grid grid-cols-[repeat(auto-fit,minmax(min(100%,16rem),1fr))] gap-4">
           {vehicleClasses.map((c) => (
             <div key={c.id} className="border border-line bg-surface/60 p-6">
-              <div className="flex items-baseline justify-between gap-3">
+              <div className="flex flex-wrap items-baseline justify-between gap-3">
                 <h3 className="font-display text-2xl tracking-wide">{c.label}</h3>
                 <span className="text-xs uppercase tracking-[0.16em] text-subtle">
                   {c.factor === 1 ? "Basispreis" : `×${c.factor.toString().replace(".", ",")}`}
@@ -212,7 +216,7 @@ function PreisePage() {
               <p className="mt-2 text-sm text-muted">{c.hint}</p>
               <dl className="class-prices mt-5">
                 {packages.map((p) => (
-                  <div key={p.id}>
+                  <div key={p.id} className="flex-wrap">
                     <dt>{p.name.replace(/^White-Gloss /, "")}</dt>
                     <dd>ab {eur(p.price * c.factor)}</dd>
                   </div>
@@ -222,11 +226,10 @@ function PreisePage() {
           ))}
         </div>
 
-        <h2 className="heading-2 mt-20">Zusatzleistungen</h2>
+        <h2 id="zusatzleistungen" className="heading-2 mt-20">Zusatzleistungen</h2>
         <p className="mt-4 max-w-2xl text-sm text-muted">
-          Alle Einstiegspreise gelten für die Kompaktklasse und verstehen sich {site.vatNote}{" "}
-          Der Fahrzeuggrößenfaktor gilt für Paket und Zusatzleistungen, nicht für die Abholung.
-          Bei Positionen mit Hinweis prüfen wir Material und Zustand vor Beginn direkt am Fahrzeug.
+          Preise für die Kompaktklasse {site.vatNote} Bei gekennzeichneten Arbeiten prüfen
+          wir zuerst Material und Zustand am Fahrzeug.
         </p>
         {(["pflege", "reparatur"] as const).map((group) => (
           <div key={group}>
@@ -239,6 +242,7 @@ function PreisePage() {
                 .map((e) => (
                   <PriceLine
                     key={e.id}
+                    id={`zusatz-${e.id}`}
                     name={e.name}
                     hint={e.hint}
                     price={e.price}
@@ -252,11 +256,12 @@ function PreisePage() {
         <h2 className="heading-2 mt-20">Hol- und Bringservice</h2>
         <p className="mt-4 max-w-2xl">{workshopCopy.pickup}</p>
         <p className="mt-4 max-w-2xl text-sm text-muted">
-          {pickupKeramikNote()}. Alle Beträge verstehen sich {site.vatNote} – bei starker
-          Verschmutzung oder besonderem Lackzustand stimmen wir Mehraufwand immer vorher mit dir ab.
+          {pickupKeramikNote()}. Alle Preise {site.vatNote}{" "}
+          <Link to="/abholservice" className="underline underline-offset-4">Abholung an deinem Ort prüfen</Link>
         </p>
-        <div className="pickup-table mt-6" role="region" aria-label="Abholservice-Konditionen">
+        <div className="pickup-table mt-6" role="region" tabIndex={0} aria-label="Kosten für Abholung und Rückgabe">
           <table>
+            <caption className="sr-only">Abholkosten je Paket und Entfernung von Horb am Neckar</caption>
             <thead>
               <tr>
                 <th scope="col">Entfernung / Regelung</th>
@@ -270,21 +275,21 @@ function PreisePage() {
                 const rangeLabel = index === 0 ? `Bis ${tier.maxKm} km um Horb` : `${prev + 1}–${tier.maxKm} km`;
                 return (
                   <tr key={tier.maxKm}>
-                    <td>{rangeLabel}</td>
+                    <th scope="row">{rangeLabel}</th>
                     <td>{tier.amount === 0 ? "Kostenlos" : eur(tier.amount)}</td>
                     <td>Inklusive (bis {pickupPricing.freeUpToKm} km)</td>
                   </tr>
                 );
               })}
-              {flatPickupCities.length > 0 && (
-                <tr>
-                  <td>Sonderpauschale ({new Intl.ListFormat("de-DE").format(flatPickupCities)})</td>
-                  <td>{eur(30)} pauschal</td>
+              {Array.from(flatPickupCities, ([price, names]) => (
+                <tr key={price}>
+                  <th scope="row">Sonderpauschale ({new Intl.ListFormat("de-DE").format(names)})</th>
+                  <td>{eur(price)} pauschal</td>
                   <td>Inklusive (bis {pickupPricing.freeUpToKm} km)</td>
                 </tr>
-              )}
+              ))}
               <tr>
-                <td>Über {sortedTiers.at(-1)?.maxKm ?? 50} km</td>
+                <th scope="row">Über {sortedTiers.at(-1)?.maxKm} km</th>
                 <td>Auf Anfrage</td>
                 <td>Bis {pickupPricing.freeUpToKm} km inkl., darüber auf Anfrage</td>
               </tr>
@@ -293,17 +298,28 @@ function PreisePage() {
         </div>
 
         <div id="buchung" className="mt-16">
-          <h2 id="buchung-heading" className="mb-8 font-display text-3xl">
+          <h2 id="buchung-heading" tabIndex={-1} className="mb-8 font-display text-3xl">
             Preis berechnen
           </h2>
-          <WhatsAppPhotoCta className="mb-10" headingLevel={3}>Du schwankst zwischen Classic und Signature? Zeig uns den Innenraum oder die Stellen im Lack, die dir wichtig sind. Wir erklären dir, welche Arbeiten in deinem Fall sinnvoll sind. Den endgültigen Preis bekommst du nach der Prüfung.</WhatsAppPhotoCta>
-          <p className="mb-6 max-w-2xl text-sm leading-relaxed text-muted">{workshopCopy.booking}</p>
+          <p className="mb-6 max-w-2xl text-muted">
+            Noch unsicher, was dein Auto braucht?{" "}
+            <Link to="/" hash="rundum-anfrage" hashScrollIntoView={BOOKING_JUMP} className="underline underline-offset-4">
+              Rundum-Service ohne Paketwahl anfragen
+            </Link>
+          </p>
           <LazyConfigurator
             eager={Boolean(paket || ort)}
             initialPackage={paket}
             initialCity={ort}
           />
+          <details className="home-disclosure mt-6">
+            <summary>Wann kann ich mein Auto abgeben?</summary>
+            <p className="muted small">{workshopCopy.booking}</p>
+          </details>
         </div>
+        <WhatsAppPhotoCta className="mt-10">
+          Du schwankst zwischen Classic und Signature? Zeig uns den Innenraum oder die Stelle im Lack, die dir wichtig ist. Wir erklären dir, welche Arbeiten sich lohnen.
+        </WhatsAppPhotoCta>
 
         <section className="mt-20" aria-labelledby="preise-faq-h">
           <h2 id="preise-faq-h" className="heading-2">Häufige Fragen zu Preisen</h2>

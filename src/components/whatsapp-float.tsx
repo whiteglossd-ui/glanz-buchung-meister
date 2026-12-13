@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react";
-import { IconMessage } from "./icons";
-import { site } from "@/data/site";
+import { useEffect, useRef, useState } from "react";
+import { IconMessage, IconPhone } from "./icons";
+import { cities, site } from "@/data/site";
+import { whatsappForCity } from "@/lib/city-seo";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { quickQuote, useBookingChoice } from "./booking-choice";
 import { BOOKING_JUMP, focusBookingHeading } from "@/lib/booking-anchor-focus";
@@ -8,10 +9,20 @@ import { BOOKING_JUMP, focusBookingHeading } from "@/lib/booking-anchor-focus";
 export function WhatsAppFloat() {
   const [hidden, setHidden] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const contact = useRef<HTMLDialogElement>(null);
+  const contactTrigger = useRef<HTMLButtonElement>(null);
   const path = useRouterState({ select: (state) => state.location.pathname });
   const regional = path === "/freudenstadt-lossburg";
   const choice = useBookingChoice();
-  const whatsapp = path === "/" || regional ? quickQuote(choice, regional).whatsapp : site.whatsapp;
+  const city = cities.find(({ slug }) => path === `/abholservice/${slug}`);
+  const whatsapp = path === "/" || regional
+    ? quickQuote(choice, regional).whatsapp
+    : city ? whatsappForCity(city.name) : site.whatsapp;
+
+  useEffect(() => {
+    // Also leave the native modal when navigating with browser history.
+    if (contact.current?.open) contact.current.close();
+  }, [path]);
 
   useEffect(() => {
     const onMenuState = (event: Event) => {
@@ -76,21 +87,6 @@ export function WhatsAppFloat() {
         <IconMessage className="size-6" />
       </a>
       <nav className="mobile-contact" aria-label="Schnellnavigation">
-        <Link to="/" hash="top" activeOptions={{ exact: true, includeHash: true }}>
-          <span>Start</span><span className="sr-only"> – White-Gloss Detailing</span>
-        </Link>
-        <Link to="/preise">Preise</Link>
-        <Link
-          to={regional ? "/freudenstadt-lossburg" : "/"}
-          hash="buchung"
-          hashScrollIntoView={BOOKING_JUMP}
-          activeOptions={{ exact: true, includeHash: true }}
-          data-mobile-cta="booking"
-          aria-label="Termin anfragen"
-          onClick={focusBookingHeading}
-        >
-          Termin
-        </Link>
         <button
           type="button"
           className="mobile-contact__menu"
@@ -107,15 +103,54 @@ export function WhatsAppFloat() {
         >
           Menü
         </button>
-        <a
-          href={whatsapp}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="WhatsApp öffnen (neuer Tab, externer Dienst)"
+        <Link
+          to={regional ? "/freudenstadt-lossburg" : "/"}
+          hash="buchung"
+          hashScrollIntoView={BOOKING_JUMP}
+          activeOptions={{ exact: true, includeHash: true }}
+          data-mobile-cta="booking"
+          aria-label="Termin anfragen"
+          onClick={focusBookingHeading}
         >
-          WhatsApp
-        </a>
+          Termin
+        </Link>
+        <button
+          ref={contactTrigger}
+          type="button"
+          aria-haspopup="dialog"
+          aria-controls="mobile-contact-options"
+          onClick={() => contact.current?.showModal()}
+        >
+          Kontakt
+        </button>
       </nav>
+      <dialog
+        ref={contact}
+        id="mobile-contact-options"
+        className="contact-options"
+        aria-labelledby="contact-title"
+        aria-describedby="contact-person"
+        onClose={() => contactTrigger.current?.focus({ preventScroll: true })}
+      >
+        <div className="contact-options__heading">
+          <div>
+            <h2 id="contact-title">{site.name}</h2>
+            <p id="contact-person">{site.owner}</p>
+          </div>
+          <button type="button" aria-label="Kontakt schließen" onClick={() => contact.current?.close()}>
+            <span aria-hidden="true">×</span>
+          </button>
+        </div>
+        <a href={site.phoneHref}>
+          <IconPhone className="size-5 shrink-0" />
+          <span>Anrufen <span>{site.phoneDisplay}</span></span>
+        </a>
+        <a href={whatsapp} target="_blank" rel="noopener noreferrer">
+          <IconMessage className="size-5 shrink-0" />
+          WhatsApp
+          <span className="sr-only"> öffnet in einem neuen Tab und überträgt Daten an Meta.</span>
+        </a>
+      </dialog>
     </>
   );
 }

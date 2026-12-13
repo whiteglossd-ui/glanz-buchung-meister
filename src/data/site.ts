@@ -330,8 +330,7 @@ export const cities: City[] = [
     name: "Horb am Neckar",
     km: 0,
     minutes: 10,
-    blurb:
-      "Du suchst eine professionelle Fahrzeugaufbereitung direkt in Horb am Neckar? An unserem Standort kümmern wir uns persönlich um dein Fahrzeug und stimmen den gewünschten Umfang vor Beginn mit dir ab. Von der gründlichen Innenraumreinigung über die Lackkorrektur bis zur Keramikversiegelung kannst du verschiedene Leistungen passend zum Zustand deines Fahrzeugs kombinieren.",
+    blurb: "Bring dein Auto nach Terminvereinbarung zu uns ins Arnistal oder lass es in Horb abholen. Wir stimmen die Pflege vorab mit dir ab.",
   },
   {
     slug: "sulz-am-neckar",
@@ -339,16 +338,16 @@ export const cities: City[] = [
     km: 12,
     minutes: 13,
     pickupFlat: 30,
-    blurb: "Aus Sulz am Neckar zur Aufbereitung nach Horb: Abholung und Rückgabe stimmen wir anhand deiner Adresse ab.",
-    pickupNote: "Bitte nenne bei der Anfrage auch den Teilort, zum Beispiel Fischingen, Glatt oder Holzhausen. Für die Kernstadt und die Teilorte von Sulz lässt sich die Abholung erst mit der vollständigen Adresse planen. Den Preis bestätigen wir vor dem Termin. Die Entfernung bezieht sich auf die Ortsmitte; bei Teilorten kann sie abweichen.",
+    blurb: "Wir holen dein Auto in Sulz am Neckar ab und bringen es nach der Aufbereitung in Horb zurück. Nenne uns dazu bitte auch deinen Teilort.",
+    pickupNote: "Bitte gib Straße, Hausnummer und Teilort an, etwa Fischingen, Glatt oder Holzhausen. Die Strecke ab der Ortsmitte dient als Richtwert. Wir bestätigen den Preis für deine Adresse vor dem Termin.",
   },
   {
     slug: "empfingen",
     name: "Empfingen",
     km: 10,
     minutes: 12,
-    blurb: "Für Fahrzeuge aus Empfingen verbinden wir die Aufbereitung in Horb mit einer persönlich abgestimmten Abholung.",
-    pickupNote: "Wähle Empfingen als Abholort und nenne die vollständige Übergabeadresse. Liegt diese in Wiesenstetten oder Dommelsberg, gib den Ortsteil bitte dazu an. Abholpreis und Rückgabezeit bestätigen wir passend zum vereinbarten Arbeitsumfang. Die Entfernung bezieht sich auf die Ortsmitte; bei Teilorten kann sie abweichen.",
+    blurb: "Wir holen dein Auto in Empfingen ab, bereiten es in Horb auf und bringen es zum vereinbarten Zeitpunkt zurück.",
+    pickupNote: "In Wiesenstetten oder Dommelsberg kann der Weg länger sein als ab der Ortsmitte von Empfingen. Nenne uns den Ortsteil und die genaue Adresse. So können wir dir den Abholpreis vorab bestätigen.",
   },
   {
     slug: "voehringen",
@@ -356,24 +355,24 @@ export const cities: City[] = [
     km: 17,
     minutes: 19,
     pickupFlat: 30,
-    blurb: "Unser Abholgebiet Vöhringen liegt in Baden-Württemberg. Die Fahrzeugpflege führen wir in unserer Horber Werkstatt aus.",
-    pickupNote: "Gemeint ist Vöhringen im Landkreis Rottweil mit Wittershausen. Bitte gib Ortsteil, Straße und Hausnummer für die Übergabe an. So können wir die Abholung eindeutig zuordnen und den Preis vorab bestätigen. Die Entfernung bezieht sich auf die Ortsmitte; bei Teilorten kann sie abweichen.",
+    blurb: "Wir holen dein Fahrzeug in Vöhringen im Landkreis Rottweil ab. Die Aufbereitung übernehmen wir in unserer Werkstatt in Horb.",
+    pickupNote: "Gib für die Übergabe in Vöhringen oder Wittershausen bitte Straße, Hausnummer und Ortsteil an. Die Entfernung ab Ortsmitte kann abweichen. Wir bestätigen den Preis vorab.",
   },
   {
     slug: "dornhan",
     name: "Dornhan",
     km: 20,
     minutes: 23,
-    blurb: "Für die Aufbereitung deines Fahrzeugs aus Dornhan vereinbaren wir Übergabe und Rückgabe persönlich. Gearbeitet wird in Horb.",
-    pickupNote: "Bei einer Adresse etwa in Leinstetten, Bettenhausen oder Marschalkenzimmern nenne bitte den Stadtteil mit. Die Angabe Dornhan allein ersetzt die genaue Abholadresse nicht. Strecke, Abholpreis und Übergabezeit klären wir vor der Zusage. Die Entfernung bezieht sich auf die Ortsmitte; bei Teilorten kann sie abweichen.",
+    blurb: "Die Abholung in Dornhan und die Rückgabe planen wir passend zu deinem Alltag. Dein Fahrzeug bereiten wir in Horb auf.",
+    pickupNote: "Für Leinstetten, Bettenhausen oder Marschalkenzimmern gib bitte den Stadtteil mit an. Die Strecke ab der Ortsmitte ist ein Richtwert. Preis und Uhrzeit stimmen wir anhand deiner Adresse mit dir ab.",
   },
   {
     slug: "dornstetten",
     name: "Dornstetten",
     km: 19,
     minutes: 19,
-    blurb: "Fahrzeugaufbereitung für Dornstetten: Du kannst das Auto nach Horb bringen oder eine Abholung an deiner Adresse anfragen.",
-    pickupNote: "Ob Dornstetten, Aach oder Hallwangen: Teile uns den Ortsteil und die genaue Übergabeadresse mit. Für die Planung zählen diese Adresse und die gewählte Aufbereitung. Abholung, Preis und Rückgabe werden persönlich bestätigt. Die Entfernung bezieht sich auf die Ortsmitte; bei Teilorten kann sie abweichen.",
+    blurb: "Du kannst dein Auto zur Aufbereitung nach Horb bringen oder es in Dornstetten, Aach oder Hallwangen abholen lassen.",
+    pickupNote: "Gib bei der Anfrage Straße, Hausnummer und Ortsteil an. Für Aach und Hallwangen kann die Strecke von der Angabe ab Ortsmitte abweichen. Den Preis bestätigen wir vorab.",
   },
   {
     slug: "schopfloch",
@@ -381,110 +380,99 @@ export const cities: City[] = [
     km: 11,
     minutes: 11,
     pickupFlat: 30,
-    blurb: "Aus Schopfloch im Landkreis Freudenstadt bereiten wir Fahrzeuge in Horb auf. Den Hol- und Bringservice planen wir nach deiner Adresse.",
-    pickupNote: "Nenne bei deiner Anfrage Schopfloch, Oberiflingen oder Unteriflingen zusammen mit Straße und Hausnummer. Damit lässt sich die Übergabe konkret abstimmen. Einen festen Abholpreis sagen wir erst nach Prüfung dieser Adresse zu. Die Entfernung bezieht sich auf die Ortsmitte; bei Teilorten kann sie abweichen.",
+    blurb: "Wir holen dein Auto in Schopfloch im Landkreis Freudenstadt ab und bringen es nach der Aufbereitung in Horb zurück.",
+    pickupNote: "Nenne uns Schopfloch, Oberiflingen oder Unteriflingen sowie Straße und Hausnummer. Die Entfernung ab Ortsmitte ist ein Richtwert. Wir prüfen die Adresse und bestätigen den Abholpreis vor dem Termin.",
   },
   {
     slug: "nagold",
     name: "Nagold",
     km: 20,
     minutes: 25,
-    blurb: "Aus Nagold holen wir über die B28 ab – rund 25 Minuten bis zur Werkstatt.",
+    blurb: "Von Nagold fahren wir über die B28 zur Werkstatt in Horb. Wir vereinbaren mit dir, wann wir dein Auto holen und zurückbringen.",
   },
   {
     slug: "rottenburg-am-neckar",
     name: "Rottenburg am Neckar",
     km: 25,
     minutes: 30,
-    blurb:
-      "Rottenburg liegt am Neckar Richtung Tübingen. Die Fahrt zur Werkstatt in Horb dauert etwa 30 Minuten.",
+    blurb: "Wir holen dein Auto in Rottenburg am Neckar ab. Nach der Pflege in unserer Horber Werkstatt bringen wir es dir zurück.",
   },
   {
     slug: "freudenstadt",
     name: "Freudenstadt",
     km: 30,
     minutes: 35,
-    blurb:
-      `Wir holen dein Auto nach Absprache in Freudenstadt ab und bringen es nach der Aufbereitung zurück. Bis zur angekündigten Neueröffnung in Loßburg (${lossburgLocation.opening}) arbeiten wir in unserer Werkstatt in Horb am Neckar. Die Abholkosten für deine Adresse bestätigen wir vor deiner Zusage.`,
+    blurb: "Wir holen dein Auto in Freudenstadt ab und bringen es nach der Aufbereitung zurück. Bis zur Eröffnung in Loßburg arbeiten wir in Horb am Neckar.",
   },
   {
     slug: "lossburg",
     name: "Loßburg",
     km: null,
     minutes: null,
-    blurb:
-      `White-Gloss Detailing eröffnet ${lossburgLocation.opening} einen weiteren Standort in Loßburg. Termine kannst du schon jetzt vorab anfragen. Bis zur Eröffnung kannst du dein Fahrzeug weiterhin in unserer Werkstatt in Horb am Neckar aufbereiten lassen und je nach Adresse den Hol- und Bringservice anfragen.`,
+    blurb: `Bis zur Eröffnung unserer Werkstatt in Loßburg am ${lossburgLocation.opening} bereiten wir dein Auto in Horb auf. Frag die Abholung für deine Adresse an.`,
   },
   {
     slug: "oberndorf-am-neckar",
     name: "Oberndorf am Neckar",
     km: 30,
     minutes: 35,
-    blurb:
-      "Oberndorf am Neckar erreichen wir in etwa 35 Minuten. Abholung und Rückgabe erfolgen an der vereinbarten Adresse. Zuvor kontrollieren wir das Ergebnis in unserer Werkstatt.",
+    blurb: "Du übergibst uns den Schlüssel in Oberndorf am Neckar. Nach der Aufbereitung und Endkontrolle in Horb bringen wir dein Fahrzeug zurück.",
   },
   {
     slug: "herrenberg",
     name: "Herrenberg",
     km: 35,
     minutes: 40,
-    blurb:
-      "Herrenberg liegt an der A81. Die Fahrzeit für die Abholung beträgt ca. 40 Min. Abholung und Rückgabe stimmen wir passend zur Dauer der Aufbereitung mit dir ab.",
+    blurb: "Wir holen dein Auto in Herrenberg ab und bringen es nach der Aufbereitung in Horb zurück. Die Rückgabe stimmen wir vorab mit dir ab.",
   },
   {
     slug: "tuebingen",
     name: "Tübingen",
     km: 35,
     minutes: 40,
-    blurb:
-      "Aus Tübingen holen wir in etwa 40 Minuten ab. Die Ausführung bleibt in Horb – dort haben wir gleichmäßiges Licht, Wasseraufbereitung und keine Straßenverschmutzung.",
+    blurb: "Wir holen dein Auto in Tübingen ab. Für die Aufbereitung bringen wir es nach Horb, wo wir den Lack unter gleichmäßigem Licht prüfen können.",
   },
   {
     slug: "calw",
     name: "Calw",
     km: 40,
     minutes: 45,
-    blurb: "Calw liegt rund 45 Minuten von der Werkstatt entfernt.",
+    blurb: "Du kannst dein Fahrzeug selbst zur Werkstatt in Horb bringen oder den Hol- und Bringservice für Calw nutzen.",
   },
   {
     slug: "balingen",
     name: "Balingen",
     km: 45,
     minutes: 50,
-    blurb:
-      "Die Fahrzeit für die Abholung aus Balingen auf der Zollernalb beträgt ca. 50 Min. Vor einem Verkauf oder einer Leasingrückgabe stimmen wir die nötigen Arbeiten mit dir ab.",
+    blurb: "Steht der Verkauf oder die Leasingrückgabe an? Wir holen dein Auto in Balingen ab und klären vorab, welche Arbeiten in Horb sinnvoll sind.",
   },
   {
     slug: "rottweil",
     name: "Rottweil",
     km: 45,
     minutes: 50,
-    blurb:
-      "Rottweil erreichen wir in etwa 50 Minuten. Ausführung ausschließlich in der Horber Werkstatt.",
+    blurb: "Wir holen dein Auto in Rottweil ab, pflegen es in unserer Werkstatt in Horb und bringen es zur vereinbarten Adresse zurück.",
   },
   {
     slug: "boeblingen",
     name: "Böblingen",
     km: 50,
     minutes: 55,
-    blurb:
-      "Böblingen liegt an der Grenze des regelmäßigen Abholradius. Die Fahrt dauert rund 55 Minuten.",
+    blurb: "Böblingen liegt am Rand unseres festen Abholgebiets. Gib uns deine genaue Adresse, damit wir die Fahrt nach Horb und zurück planen können.",
   },
   {
     slug: "reutlingen",
     name: "Reutlingen",
     km: 50,
     minutes: 55,
-    blurb:
-      "Die Fahrzeit für die Abholung aus Reutlingen beträgt ca. 55 Min. Lackkorrektur und Innenraumreinigung erfolgen in unserer Werkstatt in Horb.",
+    blurb: "Wir holen dein Auto in Reutlingen ab und bringen es nach der Lackpflege oder Innenraumreinigung in unserer Werkstatt in Horb zurück.",
   },
   {
     slug: "sindelfingen",
     name: "Sindelfingen",
     km: 52,
     minutes: 60,
-    blurb:
-      "Sindelfingen liegt knapp außerhalb des festen Abholradius. Die Ausführung bleibt in Horb.",
+    blurb: "Für Sindelfingen hängt der Abholpreis vom Paket und deiner Adresse ab. Die Aufbereitung erfolgt in unserer Werkstatt in Horb.",
   },
 ];
 
@@ -656,7 +644,7 @@ export const services: ServicePage[] = [
     metaTitle: `Autoaufbereitung Horb ab ${eur(packageById("basis").price)} | White-Gloss Detailing`,
     description: `Autoaufbereitung in Horb am Neckar ab ${eur(packageById("basis").price)}: Handwäsche, Innenraum und Lackpflege. Verbindlicher Preis nach Prüfung, keine Anzahlung. Termin anfragen.`,
     teaser: "Handwäsche, Innenraumreinigung und Lackpflege passend zu deinem Fahrzeug.",
-    intro: `Autoaufbereitung bei White-Gloss heißt: Handwäsche, Innenraumreinigung und Lackpflege in unserer Werkstatt in Horb, abgestimmt auf den Zustand deines Fahrzeugs. Die Pakete beginnen bei ${eur(packageById("basis").price)} (${packageById("basis").duration}) und reichen bis zur Keramikversiegelung ab ${eur(packageById("keramik").price)}. Den verbindlichen Preis nennen wir nach der Prüfung, vor Beginn der Arbeiten.`,
+    intro: `Autoaufbereitung in Horb ab ${eur(packageById("basis").price)} für die Kompaktklasse. Wir waschen dein Auto von Hand, reinigen den Innenraum und stimmen die Lackpflege auf den Zustand ab.`,
     group: "atelier",
     fromPrice: 149,
     image: "/media/dark/customer-selection/own-11-full.webp",
@@ -670,7 +658,7 @@ export const services: ServicePage[] = [
     body: [
       "Ob regelmäßige Pflege, Fahrzeugverkauf, Leasingrückgabe oder umfangreiche Aufbereitung: Gemeinsam wählen wir die Leistungen, die für dein Fahrzeug sinnvoll sind.",
       "Fahrzeugaufbereitung, oft auch Detailing genannt, umfasst bei uns drei Bereiche: außen die Handwäsche mit Felgen, Reifen und Scheiben, innen die Reinigung von Fußräumen, Sitzen und Verkleidungen und am Lack die Politur mit anschließendem Schutz durch Sprühversiegelung, Wachs oder Keramik. Motorraumreinigung, Ozonbehandlung und Lederpflege sind als Zusatzleistungen möglich.",
-      "Die Arbeit bleibt in Horb. In den aufgeführten Abholgebieten holen wir das Auto nach Vereinbarung ab und bringen es wieder.",
+      "Auf Wunsch holen wir das Auto ab und bringen es nach der Aufbereitung zurück.",
     ],
     suitedFor: [
       "Alltagsfahrzeuge, die innen und außen gründlich gereinigt werden sollen",
@@ -745,23 +733,23 @@ export const services: ServicePage[] = [
     nav: "Innenraumreinigung",
     metaTitle: "Innenraumreinigung Auto Horb | White-Gloss Detailing",
     description:
-      "Innenraumreinigung in Horb: Sitze, Teppiche, Kunststoffe. Gegen Gerüche optional Ozon. Materialgerechte Reinigung und Pflege.",
-    teaser: "Innenraumreinigung im Paket White-Gloss Classic; textile Tiefenreinigung im Paket White-Gloss Signature.",
+      "Innenraumreinigung in Horb für Sitze, Teppiche und Kunststoffe. Wir prüfen Flecken und Gerüche und stimmen die Pflege auf das Material ab.",
+    teaser: "Saugen und Oberflächenpflege mit Classic, textile Tiefenreinigung mit Signature.",
     intro:
-      "Wir reinigen den Innenraum deines Autos in unserer Werkstatt in Horb am Neckar: Sitze, Teppiche, Kunststoffflächen und schwer erreichbare Stellen. Mit unserem Hol- und Bringservice holen wir dein Auto auf Wunsch ab und bringen es nach der Reinigung zurück.",
+      "In Horb reinigen wir Sitze, Teppiche und Verkleidungen bis in die Fugen. Auf Wunsch holen wir dein Auto ab und bringen es zurück.",
     group: "atelier",
     fromPrice: 149,
     image: "/media/leder.webp",
-    imageAlt: "Ledersitze nach der Innenraumreinigung",
+    imageAlt: "Gereinigte Mittelkonsole mit Schaltknauf und Lederarmlehne",
     bullets: [
       "White-Gloss Classic: Innenraum saugen und Oberflächen abwischen",
       "Kunststoff und Verkleidungen passend zum Material",
-      "Textile Tiefenreinigung im Paket White-Gloss Signature ab 349 €",
-      "Prüfung der Geruchsursache; Ozonbehandlung optional ab 99 €",
+      `Textile Tiefenreinigung im Paket White-Gloss Signature ab ${eur(packageById("premium").price)}`,
+      `Prüfung der Geruchsursache und bei Bedarf Ozonbehandlung ab ${extraPrice("ozon")}`,
     ],
     body: [
       "Die Auto-Innenreinigung umfasst Fußräume und Teppiche, Sitze, Armaturen, Mittelkonsole und Verkleidungen sowie die Scheiben von innen. Dachhimmel, Alcantara- und Lederflächen sowie die Entfernung von Tierhaaren bieten wir als Zusatzleistungen an.",
-      "Das Paket White-Gloss Classic ab 149 € umfasst das Saugen des Innenraums und Abwischen der Oberflächen. Die textile Tiefenreinigung von Sitzen und Teppichen gehört zum Paket White-Gloss Signature ab 349 €. Beide Einstiegspreise gelten für die Kompaktklasse inklusive Mehrwertsteuer.",
+      "Zur textilen Tiefenreinigung im Paket White-Gloss Signature gehören Sitze und Teppiche. Für beide Pakete gilt der Einstiegspreis für die Kompaktklasse inklusive Mehrwertsteuer.",
       "Bei Gerüchen behandeln wir zuerst die Ursache. Falls nötig, kann eine zusätzliche Ozonbehandlung geruchsbildende Moleküle abbauen.",
     ],
     suitedFor: [
@@ -814,7 +802,7 @@ export const services: ServicePage[] = [
       "Lackaufbereitung in Horb: Auto polieren lassen mit Lackdickenmessung, materialschonender Politur und klarer Beratung zu Waschkratzern.",
     teaser: "Lackpolitur zur Reduzierung feiner Kratzer und für gleichmäßigen Glanz.",
     intro:
-      "Waschanlagen, ungeeignete Wäsche und der Alltag hinterlassen mit der Zeit sichtbare Spuren im Lack. Mit einer professionellen Lackkorrektur bearbeiten wir geeignete Lackdefekte gezielt und verbessern Glanz und Gesamtbild. Vor Beginn beurteilen wir den Lackzustand und stimmen den sinnvollen Umfang mit dir ab.",
+      "Feine Waschkratzer lassen sich oft durch Polieren mildern. In Horb prüfen wir den Lack unter Werkstattlicht und zeigen dir, was möglich ist.",
     group: "atelier",
     fromPrice: 349,
     image: "/media/lack.webp",
@@ -877,7 +865,7 @@ export const services: ServicePage[] = [
       "Lackdickenmessung in Horb am Neckar: Bei allen Polierarbeiten im Service enthalten. Erfahre, was wir messen und wie wir die Werte einordnen.",
     teaser: "Bei allen Polierarbeiten im Service enthalten.",
     intro:
-      "Bei allen Polierarbeiten gehört die Lackdickenmessung bei uns zum Service. Bevor wir polieren, messen wir die Schichtdicke an mehreren geeigneten Stellen. Das hilft uns, Bereiche zu erkennen, an denen wir vorsichtiger arbeiten sollten.",
+      "Bei allen Polierarbeiten gehört die Lackdickenmessung bei uns zum Service. Wir vergleichen mehrere Stellen am Fahrzeug, bevor wir die Politur wählen.",
     group: "atelier",
     advisoryOnly: true,
     image: "/media/lack.webp",
@@ -1009,7 +997,7 @@ export const services: ServicePage[] = [
     group: "atelier",
     fromPrice: 149,
     image: "/media/leder.webp",
-    imageAlt: "Leder nach der Pflege",
+    imageAlt: "Gepflegte Mittelkonsole mit Lederarmlehne",
     bullets: [
       "Beanspruchtes Leder sauber bekommen, ohne es anzugreifen",
       "Glanzstellen durch Schmutz reduzieren",
@@ -1051,8 +1039,8 @@ export const services: ServicePage[] = [
     nav: "Leasingaufbereitung",
     metaTitle: "Aufbereitung vor der Leasingrückgabe in Horb | White-Gloss Detailing",
     description:
-      "Leasingrückläufer reinigen und aufbereiten in Horb: Innenreinigung, Lackpflege und punktuelle Nacharbeit vor der Rückgabe – ehrlich priorisiert.",
-    teaser: "Gezielte Aufbereitung vor der Leasingrückgabe.",
+      "Leasingrückläufer in Horb reinigen und aufbereiten lassen. Vor der Rückgabe prüfen wir, wo Lackpflege und kleine Reparaturen sinnvoll sind.",
+    teaser: "Wir prüfen Gebrauchsspuren und planen die Pflege passend zu deinem Rückgabetermin.",
     group: "finish",
     fromPrice: 349,
     image: "/media/hero.webp",
@@ -1099,11 +1087,11 @@ export const services: ServicePage[] = [
       "Lederreparatur in Horb am Neckar: Brandlöcher, Risse, kleine Löcher. Nach Materialprüfung, mit individueller Einschätzung und Angebot.",
     teaser: "Reparatur von Brandlöchern und Rissen nach Materialprüfung.",
     intro:
-      "Ein Riss in der Sitzwange oder ein Brandloch fällt bei jedem Einsteigen auf. Ob eine Lederreparatur an deinen Autositzen sinnvoll ist, hängt vom Material und von der Tiefe des Schadens ab. Zeig uns die Stelle. Wir sagen dir, was sich ausbessern lässt.",
+      "Zeig uns den Riss oder das Brandloch im Ledersitz. Wir prüfen, ob sich die Stelle dauerhaft ausbessern lässt.",
     group: "finish",
     fromPrice: 139,
     image: "/media/leder.webp",
-    imageAlt: "Ledersitz nach der Pflege in der Werkstatt Horb",
+    imageAlt: "Lederarmlehne an der Mittelkonsole eines Fahrzeugs",
     bullets: [
       "Brandlöcher, kleine Löcher, Risse und offene Nähte",
       "Reparatur nur bei geeignetem Materialzustand",
@@ -1147,14 +1135,14 @@ export const services: ServicePage[] = [
     nav: "Geruchsbehandlung mit Ozon",
     metaTitle: "Geruchsneutralisation Auto Ozon Horb | White-Gloss Detailing",
     description:
-      "Ozonbehandlung gegen Nikotin, Tier- und Feuchtigkeitsgeruch in Horb am Neckar ab 99 €. Erst Ursache, dann Ozon – kein Duftspray.",
+      "Geruchsbehandlung in Horb am Neckar ab 99 €. Wir suchen die Ursache und besprechen mit dir, ob sich Ozon für dein Auto eignet.",
     teaser: "Geruchsursache behandeln und bei Bedarf mit Ozon nacharbeiten.",
     intro:
-      "Riecht es im Auto nach Rauch oder nach einem nassen Teppich? Für die Geruchsneutralisation suchen wir zuerst die Quelle. Nach der Reinigung prüfen wir, ob eine Behandlung mit Ozon sinnvoll ist.",
+      "Riecht es im Auto nach Rauch oder Feuchtigkeit? Wir suchen die Ursache und prüfen nach der Reinigung, ob Ozon helfen kann.",
     group: "finish",
     fromPrice: 99,
     image: "/media/atelier.webp",
-    imageAlt: "Werkstattinnenraum von White-Gloss Detailing in Horb",
+    imageAlt: "Schwarzer BMW in Seitenansicht vor einem Holztor",
     bullets: [
       "Zuerst die Ursache: Schmutz, Nässe, Filter, Polster",
       "Ozon baut geruchsbildende Moleküle ab",
@@ -1163,8 +1151,7 @@ export const services: ServicePage[] = [
     ],
     body: [
       "Ozon baut geruchsbildende Moleküle ab. Die Behandlung setzt einen sauberen, trockenen Innenraum voraus. Bleibt die Ursache bestehen, kann der Geruch zurückkehren.",
-      "Bei starkem Nikotin- oder Schimmelgeruch können eine Innenraumreinigung und mehrere Ozonbehandlungen nötig sein. Den voraussichtlichen Aufwand besprechen wir vor Beginn mit dir.",
-      "Vor der Behandlung sehen wir uns den Zustand des Fahrzeugs an und besprechen mit dir, welche Maßnahmen sinnvoll sind.",
+      "Bei starkem Nikotin- oder Schimmelgeruch klären wir mit dir, welche Reinigung nötig ist und ob weitere Schritte infrage kommen.",
     ],
     suitedFor: [
       "hartnäckige Gerüche im Innenraum",
@@ -1180,20 +1167,20 @@ export const services: ServicePage[] = [
     nav: "Scheinwerferprüfung",
     metaTitle: "Scheinwerfer prüfen lassen in Horb | White-Gloss Detailing",
     description: "Ist dein Scheinwerfer matt oder beschädigt? In Horb klären wir mit unserem Meisterpartner, welche Möglichkeiten bei deinem Fahrzeug zulässig sind.",
-    teaser: "Wenn du matte Scheinwerfer prüfen lassen möchtest, beschreib uns die betroffene Seite und was dir auffällt. Wir stimmen die Prüfung mit unserem Meisterpartner ab. Umfang, Dauer und Preis klären wir am Fahrzeug.",
+    teaser: "Unser Meisterpartner prüft matte oder beschädigte Scheinwerfer und klärt, ob ein Austausch nötig ist.",
     group: "finish",
     pendingApproval: true,
-    image: "/media/finish.webp",
-    imageAlt: "Lack und Licht unter Prüflicht nach der Aufbereitung",
+    image: "/media/lack.webp",
+    imageAlt: "Frontscheinwerfer und Kotflügel eines schwarzen BMW",
     bullets: [
-      "Scheinwerfer-Abdeckscheiben gehören zum bauartgenehmigten Bauteil",
-      "Schleifen, Polieren und Versiegeln können die Genehmigung und Betriebserlaubnis betreffen",
-      "Keine Zusage einer zulässigen Instandsetzung ohne fahrzeug- und verfahrensbezogenen Nachweis",
+      "Sichtprüfung und Einschätzung durch den Meisterpartner",
+      "Bei Bedarf Austausch nach deiner Zustimmung",
+      "Umfang, Preis und Termin nach Prüfung am Fahrzeug",
     ],
-    honestNote: "Bei matten oder beschädigten Scheinwerfern beziehen wir auf Wunsch einen Meister-Partner ein. Er prüft die zulässigen Möglichkeiten am Fahrzeug. Schleifen, Polieren oder Versiegeln der bauartgenehmigten Abdeckscheibe bieten wir nicht als buchbare Aufbereitung an.",
+    honestNote: "Eine zusätzliche Bearbeitung kommt ausschließlich für reine Ausstellungsobjekte ohne Teilnahme am öffentlichen Straßenverkehr infrage. Das gilt auch für Modell- und Sammlerfahrzeuge. Art und Umfang klären wir vorab mit dir. Daraus ergibt sich keine Freigabe für den Straßenverkehr.",
     body: [
-      "Eine optische Verbesserung allein belegt weder eine zulässige Reparatur noch die vorgeschriebene Lichtverteilung. Auch eine Materialprüfung ersetzt keinen Genehmigungsnachweis.",
-      "Bis Verfahren und gegebenenfalls erforderliche Genehmigung fachlich geklärt sind, ist die Scheinwerferaufbereitung aus der Preisauswahl und dem Anfragerechner ausgesetzt. Diese Informationsseite bleibt erreichbar.",
+      "Bei der äußeren Reinigung wird loser Schmutz entfernt. Schleifen oder Polieren kann dagegen die Abdeckscheibe und ihre Schutzschicht verändern. Die Scheibe gehört zur genehmigten Bauart des Scheinwerfers.",
+      "Für Fahrzeuge im Straßenverkehr bieten wir kein Schleifen, Polieren oder Versiegeln der Abdeckscheibe an. Auch bei einem Oldtimer ist die Bezeichnung als Sammlerfahrzeug keine Ausnahme.",
     ],
   },
 ];

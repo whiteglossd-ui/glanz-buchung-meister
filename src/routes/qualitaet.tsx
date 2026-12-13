@@ -23,7 +23,7 @@ export const Route = createFileRoute("/qualitaet")({
     pageHead({
       title: `Ablauf der Aufbereitung in Horb | ${site.name}`,
       description:
-        "Ablauf der Fahrzeugaufbereitung in Horb: anschauen, vorbereiten, arbeiten, abgeben. So viel wie nötig, so schonend wie möglich.",
+        "Vom ersten Blick auf den Lack bis zur Übergabe in Horb am Neckar. Erfahre, wie wir die Aufbereitung planen, Materialien prüfen und das Ergebnis kontrollieren.",
       path: "/qualitaet",
       preloadShot: "finish",
     }),
@@ -40,8 +40,8 @@ function QualityPage() {
         shot="finish"
         alt="Lack unter Prüflicht"
         kicker="Ablauf"
-        title="Wie wir arbeiten: Ablauf der Aufbereitung"
-        lead="Zeig mir bei der Übergabe die Stelle, die dich am meisten stört. Bei einem Kratzer schaue ich mir den Lack im Prüflicht an. Bei einem Fleck im Sitz kommt es auf das Material an. Wir besprechen, was sich machen lässt, bevor ich mit der Arbeit anfange."
+        title="Wie wir arbeiten"
+        lead="Zeig uns die Stelle, die dich am meisten stört. Gemeinsam schauen wir uns dein Auto an und klären vorab, welche Arbeiten sich lohnen und was sie kosten."
         crumbs={[{ label: "Startseite", to: "/" }, { label: "Arbeitsweise" }]}
         actions={
           <Link to="/" hash="buchung" hashScrollIntoView={BOOKING_JUMP} className={ctaPrimary}>
@@ -60,7 +60,7 @@ function QualityPage() {
                 <h2 className="mt-4 font-display text-3xl tracking-tight">{s.title}</h2>
                 <p className="mt-3 leading-relaxed text-muted">{s.text}</p>
                 {photo ? (
-                  <div className="group mt-8 aspect-[16/9] w-full overflow-hidden outline outline-1 -outline-offset-1 outline-white/10">
+                  <div className="mt-8 aspect-[16/9] w-full overflow-hidden outline outline-1 -outline-offset-1 outline-white/10">
                     <img
                       src={photo.src}
                       srcSet={photo.srcSet}
@@ -69,7 +69,7 @@ function QualityPage() {
                       height={photo.height}
                       alt={photo.alt}
                       style={{ objectPosition: image.position }}
-                      className="size-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.035] motion-reduce:transform-none motion-reduce:transition-none"
+                      className="size-full object-cover"
                       loading="lazy"
                       decoding="async"
                     />
@@ -86,31 +86,35 @@ function QualityPage() {
             );
           })}
         </ol>
-        <p className="mt-4 text-xs leading-relaxed text-subtle">
-          Die Bilder zeigen ein freigegebenes Kundenfahrzeug während und nach der Aufbereitung.{" "}
+        <p className="mt-5 text-sm leading-relaxed text-muted">
           {atelierPhotos.invite}
         </p>
-        <h2 className="mt-20 font-display text-4xl tracking-tight">Was du erwarten darfst</h2>
-        <ul className="mt-7 grid max-w-4xl gap-x-10 gap-y-5 leading-relaxed text-muted sm:grid-cols-2">
-          <li>
-            <strong className="text-fg">Sorgfältige Begutachtung.</strong> Erzähl mir, wo der Fleck sitzt und ob du schon versucht hast, ihn zu entfernen. Bei Leder macht es einen Unterschied, ob sich Schmutz abgesetzt hat oder die Farbe an der Sitzwange abgerieben ist. Erst wenn wir das gesehen haben, legen wir die Arbeit fest.
-          </li>
-          <li>
-            <strong className="text-fg">Passendes Verfahren.</strong> Werkzeug und Reinigungsmittel
-            stimmen wir auf Lack, Leder und weitere Materialien ab.
-          </li>
-          <li>
-            <strong className="text-fg">Realistische Einschätzung.</strong> Grenzen sagen wir
-            vorher, bevor unnötig Lack abgetragen wird.
-          </li>
-          <li>
-            <strong className="text-fg">Kontrolle vor der Übergabe.</strong> Vor der Rückgabe schauen wir uns die vereinbarten Stellen noch einmal an. Eine tiefe Schramme kann nach der Politur weniger auffallen und trotzdem sichtbar bleiben. Bei der Übergabe zeige ich dir die Stelle im Licht. Du siehst selbst, was sich verändert hat, und kannst direkt nachfragen.
-          </li>
-        </ul>
+        <h2 className="mt-16 font-display text-4xl tracking-tight">Was lässt sich verbessern?</h2>
+        <div className="mt-6 max-w-[68ch]">
+          <details className="faq">
+            <summary>Fleck oder abgenutztes Leder?</summary>
+            <p>
+              Sag uns, ob du den Fleck schon behandelt hast und womit. An einer Sitzwange kann
+              Schmutz sitzen oder die Lederfarbe abgerieben sein. Wir prüfen das Material und
+              erklären dir, ob eine Reinigung reicht oder eine Reparatur sinnvoll ist.
+            </p>
+            <Link to="/leistungen/$slug" params={{ slug: "lederreparatur" }} className="inline-flex min-h-11 items-center underline underline-offset-4">
+              Mehr zur Lederreparatur
+            </Link>
+          </details>
+          <details className="faq">
+            <summary>Wie viel bringt eine Politur bei Kratzern?</summary>
+            <p>
+              Feine Waschspuren können wir oft mildern. Bei einer tiefen Schramme würde
+              weiteres Polieren zu viel Klarlack abtragen. Wir erklären dir diese Grenze vorab
+              und zeigen dir die Stelle bei der Übergabe im Prüflicht.
+            </p>
+            <Link to="/galerie" className="inline-flex min-h-11 items-center underline underline-offset-4">
+              Lack vor und nach der Politur vergleichen
+            </Link>
+          </details>
+        </div>
         <div className="mt-14"><WorkshopFacts /></div>
-        <blockquote className="mt-14 max-w-xl font-display text-3xl leading-snug tracking-tight">
-          So viel wie nötig. So schonend wie möglich.
-        </blockquote>
         <Link
           to="/"
           hash="buchung" hashScrollIntoView={BOOKING_JUMP}

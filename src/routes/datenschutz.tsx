@@ -100,8 +100,8 @@ function PrivacyPage() {
             bzw. Instagram. Für sensible Inhalte nutzen Sie Telefon oder E-Mail.
           </p>
           <p>
-            Der schwebende WhatsApp-Button ist ebenfalls nur ein Link. Er lädt kein Widget und setzt
-            kein Cookie.
+            Auch im Kontaktfenster und beim schwebenden WhatsApp-Button verwenden wir nur einen
+            Link. Er lädt kein Widget und setzt kein Cookie.
           </p>
           <p>
             Wenn die WhatsApp-Anbindung im Betrieb aktiviert ist, übermittelt unser Server
@@ -301,7 +301,7 @@ function PrivacyPage() {
         <p>
           <CookieSettingsButton />
         </p>
-        <p className="text-xs text-subtle">Stand: 26. November 2026</p>
+        <p className="text-xs text-subtle">Stand: 13. Dezember 2026</p>
       </LegalDocument>
     </main>
   );

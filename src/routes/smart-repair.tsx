@@ -14,16 +14,16 @@ const config: PartnerLandingConfig = {
   description:
     "Kratzer im Lack, Schramme an der Felge oder Brandloch im Sitz? In Horb prüfen wir mit unseren Partnern, ob Smart Repair für dein Auto passt.",
   crumb: "Smart Repair",
-  heroImage: "taillight",
+  heroImage: atmosphere("taillight", 1600, 800),
   kicker: "Smart Repair · Kleine Schäden",
   title: "Smart Repair für Lack, Felgen und Innenraum",
   lead:
-    "Nicht jeder Schaden erfordert eine umfangreiche Reparatur. Kleinere Beschädigungen lassen sich je nach Art, Größe und Position gezielt instand setzen. Sende uns Fotos des Schadens oder zeige uns dein Fahrzeug vor Ort. Wir prüfen anschließend, welche Lösung infrage kommt.",
+    "Schick uns ein Foto vom Kratzer, der Bordsteinschramme oder dem Brandloch. Wir prüfen mit dem passenden Fachbetrieb, ob eine kleine Reparatur reicht.",
   primaryCta: "Smart Repair anfragen",
   introLabel: "Smart Repair",
-  introTitle: "Klein reparieren statt groß tauschen.",
+  introTitle: "Welche Schäden eignen sich?",
   intro:
-    "Smart Repair heißt: Nur die beschädigte Stelle wird repariert. Das spart oft das Lackieren ganzer Bauteile oder den Tausch teurer Teile. Was bei deinem Schaden möglich ist, klären wir vorab am Fahrzeug und mit dem passenden Partnerbetrieb.",
+    "Bei Smart Repair bearbeitet der Partner nur die beschädigte Stelle. Größe, Lage und Material entscheiden, ob sich ein Bauteil so erhalten lässt.",
   options: [
     {
       id: "lack",
@@ -73,7 +73,7 @@ const config: PartnerLandingConfig = {
     {
       id: "pruefung",
       label: "Prüfung",
-      title: "Ehrliche Prüfung vorab",
+      title: "Grenzen der Reparatur",
       text:
         "Nicht jeder Schaden eignet sich für Smart Repair. Wir schauen uns die Stelle an und sagen dir vorher, ob eine punktuelle Reparatur sinnvoll ist oder eine andere Lösung besser passt.",
       points: [
@@ -89,7 +89,6 @@ const config: PartnerLandingConfig = {
   guides: [
     {
       id: "eignung",
-      label: "Wissen",
       title: "Wann Smart Repair passt und wann nicht.",
       intro:
         "Smart Repair lohnt sich bei kleinen, klar begrenzten Schäden. Hier siehst du, was gut geht, wo die Grenzen sind und worauf wir achten.",
@@ -142,7 +141,7 @@ const config: PartnerLandingConfig = {
     },
     {
       q: "Sieht man die Reparatur danach noch?",
-      a: "Das hängt vom Schaden und vom Material ab. Wir sagen dir vorher ehrlich, welches Ergebnis realistisch ist.",
+      a: "Das hängt vom Schaden und vom Material ab. Wir besprechen mit dir, ob Farbunterschiede oder Übergänge sichtbar bleiben können.",
     },
     {
       q: "Kann man eine gerissene Felge mit Smart Repair reparieren?",
@@ -160,7 +159,7 @@ const config: PartnerLandingConfig = {
   inquiryTitle: "Smart Repair anfragen",
   inquiryHint:
     "Schreib kurz, um welchen Schaden es geht und wo er sitzt. Fotos ergänzt du nach der Anfrage in deinem Kundenbereich.",
-  articles: [{ slug: "smart-repair-oder-lackkorrektur", label: "Dellenentfernung oder Lackkorrektur" }],
+  articles: [{ slug: "smart-repair-oder-lackkorrektur", label: "Smart Repair oder Lackkorrektur" }],
 };
 
 export const Route = createFileRoute("/smart-repair")({

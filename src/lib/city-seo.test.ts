@@ -1,12 +1,13 @@
 import assert from "node:assert/strict";
-import { describe, it } from "vitest";
+import { describe, it, vi } from "vitest";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createMemoryHistory, createRootRoute, createRoute, createRouter, RouterProvider } from "@tanstack/react-router";
 import { CityLanding } from "@/components/city-landing";
 import { cities, detailingFaqs, faqs, site } from "@/data/site";
 import { googleProfile } from "@/data/google-profile";
-import { localBusinessJsonLd } from "./seo.ts";
+import { localBusinessJsonLd, pageHead } from "./seo.ts";
+import { citySeoCopy } from "./city-copy.ts";
 import { cityJsonLd, serviceCityHeading, serviceCityTitle, whatsappForCity } from "./city-seo.ts";
 
 describe("city landing SEO", () => {
@@ -41,6 +42,26 @@ describe("city landing SEO", () => {
       assert.equal(business.address?.streetAddress, "Arnistal 27");
       assert.equal(business.address?.postalCode, "72160");
       assert.equal(business.address?.addressLocality, "Horb am Neckar");
+    }
+  });
+
+  it("lässt die angekündigte Annahme auch nach dem Jahreswechsel in Berlin unbestätigt", () => {
+    vi.useFakeTimers();
+    try {
+      for (const utc of ["2026-12-31T22:59:59Z", "2026-12-31T23:00:00Z", "2027-01-02T12:00:00Z"]) {
+        vi.setSystemTime(new Date(utc));
+        const graph = localBusinessJsonLd("lossburg")["@graph"];
+        const branch = graph.find((item) => item["@id"]?.endsWith("/freudenstadt-lossburg#betrieb"));
+        assert.ok(branch && "address" in branch && branch.address && branch.description);
+        assert.equal(branch.address.streetAddress, "Hauptstraße 45");
+        assert.match(branch.description, /1\. Januar 2027/);
+        assert.match(branch.description, /nach bestätigtem Termin.*Tiefgarage unter dem Kasino/);
+        assert.doesNotMatch(branch.description, /jetzt geöffnet|ab sofort/i);
+        assert.ok(!("openingHoursSpecification" in branch));
+        assert.equal(graph.filter((item) => "openingHoursSpecification" in item).length, 1);
+      }
+    } finally {
+      vi.useRealTimers();
     }
   });
 
@@ -109,6 +130,12 @@ describe("city landing SEO", () => {
       const html = renderToStaticMarkup(createElement(RouterProvider, { router }));
       assert.match(html, /Abholung und Rückgabe.*nach vorheriger Absprache.*außerhalb der Werkstattzeiten und am Wochenende/i, slug);
       assert.equal((html.match(/<h1[ >]/g) ?? []).length, 1);
+      assert.equal((html.match(/data-city-whatsapp/g) ?? []).length, 1, slug);
+      assert.ok(html.includes(whatsappForCity(city.name).replaceAll("&", "&amp;")), slug);
+      assert.doesNotMatch(html, /city-wa-bar|<details[^>]* open[ =>]/, slug);
+      const head = pageHead({ ...citySeoCopy(city), path });
+      assert.deepEqual(head.links.filter((link) => link.rel === "canonical").map((link) => link.href),
+        [site.origin + path], slug);
       if (slug === "freudenstadt") {
         assert.equal(detailingFaqs.length, 4);
         const schemas = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
@@ -117,7 +144,7 @@ describe("city landing SEO", () => {
         for (const [i, { q, a }] of detailingFaqs.entries()) {
           assert.equal(schemas[0].mainEntity[i].name, q);
           assert.equal(schemas[0].mainEntity[i].acceptedAnswer.text, a);
-          assert.ok(html.includes(`>${q}</dt>`) && html.includes(`>${a}</dd>`));
+          assert.ok(html.includes(`<summary>${q}`) && html.includes(`>${a}</p>`));
           assert.ok(faqs.some((faq) => faq.q === q && faq.a === a));
         }
       }

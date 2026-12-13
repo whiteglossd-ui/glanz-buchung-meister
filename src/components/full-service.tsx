@@ -5,21 +5,21 @@ import { BOOKING_JUMP, focusBookingHeading } from "@/lib/booking-anchor-focus";
 const steps = [
   {
     icon: ClipboardCheck,
-    title: "Besichtigung & Abstimmung",
+    title: "Schaden einschätzen",
     regionalText: "Sag uns, ob du die Aufbereitung noch vor der Eröffnung brauchst. Bis dahin sehen wir uns dein Auto in Horb an.",
-    text: "Wir schauen uns den Zustand deines Autos an und besprechen mit dir, welche Arbeiten du dir wünschst.",
+    text: "Zeig uns die Stelle am Fahrzeug oder schick uns ein Foto. Wir klären, was sich reparieren lässt.",
   },
   {
     icon: KeyRound,
-    title: "Abholung & Reparatur",
+    title: "Angebot abstimmen",
     regionalText: "Für die Abholung vereinbaren wir einen Treffpunkt in Loßburg oder Freudenstadt. Um die Abstimmung mit dem Partnerbetrieb kümmern wir uns.",
-    text: "Du übergibst uns den Schlüssel. Wir holen dein Auto ab und stimmen die vereinbarten Arbeiten mit unseren Partnerbetrieben ab.",
+    text: "Wir holen das Angebot des Partnerbetriebs ein und stimmen mit dir ab, welche Arbeiten wir beauftragen.",
   },
   {
     icon: CarFront,
-    title: "Rückgabe & Übergabe",
-    regionalText: "Bei der Rückgabe gehen wir mit dir um das Auto. Du kannst direkt nachfragen, wenn dir an einer bearbeiteten Stelle etwas auffällt.",
-    text: "Wir bringen dir dein Fahrzeug frisch aufbereitet zurück. Gemeinsam schauen wir uns das Ergebnis an – für das Gefühl, wieder in ein neues Auto zu steigen.",
+    title: "Eine Rechnung",
+    regionalText: "Wir zeigen dir die bearbeiteten Stellen. Für die über uns beauftragten Arbeiten erhältst du eine gemeinsame Rechnung.",
+    text: "Bei der Rückgabe sehen wir uns das Ergebnis gemeinsam an. Für die über uns beauftragten Arbeiten bekommst du eine Rechnung.",
   },
 ];
 
@@ -31,7 +31,7 @@ export function FullService({ homePath = "/" }: { homePath?: "/" | "/freudenstad
         <div className="grid items-end gap-x-16 gap-y-4 lg:grid-cols-[1.2fr_1fr]" data-reveal>
           <div>
             <p className="label label--rule">Hol- &amp; Bringservice</p>
-            <h2 className="h2 chrome" id="full-service-heading">Full-Service für dein Fahrzeug.</h2>
+            <h2 className="h2 chrome" id="full-service-heading">Aufbereitung und Reparatur</h2>
           </div>
           <p className="muted max-w-prose pb-5">
             {regional
@@ -59,7 +59,7 @@ export function FullService({ homePath = "/" }: { homePath?: "/" | "/freudenstad
             Folierung, Lack &amp; Smart Repair <span aria-hidden="true">→</span>
           </Link>
           <p className="muted small max-w-prose">
-            Preise nach Absprache, nach Besichtigung und Abstimmung mit den Partnerbetrieben.
+            Den Preis klären wir nach der Besichtigung mit dem Partnerbetrieb und mit dir.
           </p>
         </div>
       </div>

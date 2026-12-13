@@ -10,6 +10,7 @@ export type PublicFormField =
   | "postalCode"
   | "town"
   | "date"
+  | "slot"
   | "note"
   | "privacy"
   | "services"

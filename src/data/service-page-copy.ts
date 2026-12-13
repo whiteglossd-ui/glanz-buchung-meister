@@ -30,7 +30,7 @@ export const servicePageCopy: Partial<Record<string, ServiceCopy>> = {
   },
   keramikversiegelung: {
     photoHint: "Wie sieht der Lack vor der Versiegelung aus? Aufnahmen der Motorhaube und der Türen im Tageslicht helfen beim ersten Gespräch über die Vorbereitung.",
-    intro: "Bevor die Keramikversiegelung auf deinen Autolack kommt, prüfen und polieren wir die Oberfläche in unserer Werkstatt in Horb am Neckar. Sie schützt den Lack und erleichtert die Pflege. Ob vorher eine Lackkorrektur nötig ist, klären wir am Fahrzeug. Der Hol- und Bringservice ist beim Paket White-Gloss Ceramic bis 60 km enthalten.",
+    intro: "Vor der Keramikversiegelung prüfen und polieren wir den Lack in Horb. Auf der versiegelten Oberfläche perlt Wasser ab und der Wagen lässt sich leichter waschen.",
     questions: [
       { q: "Verschwinden Kratzer durch die Keramik?", a: "Vor dem Beschichten bereiten wir den Lack auf. Die Korrektur von Waschspuren passiert bei der Politur. Eine tiefe Schramme wird durch die Versiegelung nicht aufgefüllt." },
       { q: "Wann kann ich mein Auto wieder waschen?", a: "Bei der Übergabe bekommst du die Pflegehinweise für die verwendete Beschichtung. Darin ist auch geklärt, wann die erste Wäsche ansteht. Halte dich für die Aushärtung an diese Angaben." },
@@ -38,7 +38,7 @@ export const servicePageCopy: Partial<Record<string, ServiceCopy>> = {
   },
   lederpflege: {
     photoHint: "Zeig uns die Sitzfläche und die äußere Wange. Eine Nahaufnahme bei Tageslicht hilft uns, Glanz, Verfärbungen und mögliche Abriebstellen zu unterscheiden.",
-    intro: "Du suchst Lederpflege fürs Auto in Horb? Zeig uns deine Autositze und die Stelle, die dich stört. Gerade die äußere Sitzwange und die Sitzfläche werden oft speckig. Wir lösen den Schmutz und stimmen die Pflege auf das Leder ab.",
+    intro: "Glänzt die Sitzwange vom Einsteigen? Wir prüfen, ob Schmutz oder Abrieb dahintersteckt, und stimmen die Pflege auf dein Leder ab.",
     steps: [
       { title: "Leder ansehen", text: "Wir prüfen Nähte, Sitzwangen und die Oberfläche. So lässt sich Verschmutzung von einem echten Abrieb unterscheiden." },
       { title: "Sitze reinigen", text: "Die Reinigung richtet sich nach dem Material. Häufig genutzte Kontaktflächen nehmen wir besonders genau in den Blick." },
@@ -83,6 +83,7 @@ export const servicePageCopy: Partial<Record<string, ServiceCopy>> = {
     ],
   },
   scheinwerferaufbereitung: {
-    intro: "Wenn du matte Scheinwerfer prüfen lassen möchtest, beschreib uns die betroffene Seite und was dir auffällt. Wir stimmen die Prüfung mit unserem Meisterpartner ab. Bei der Anfrage helfen ein Bild von vorn und eine Nahaufnahme der betroffenen Stelle. Umfang, Dauer und Preis klären wir am Fahrzeug.",
+    photoHint: "Schick uns ein Bild der Fahrzeugfront und eine Nahaufnahme. Schreib dazu, auf welcher Seite dir die Veränderung aufgefallen ist.",
+    intro: "Ist die Abdeckscheibe matt oder beschädigt? Für Fahrzeuge im Straßenverkehr koordinieren wir die Prüfung und bei Bedarf den Austausch über unseren Meisterpartner.",
   },
 };

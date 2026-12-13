@@ -1,6 +1,7 @@
 import { BOOKING_JUMP } from "@/lib/booking-anchor-focus";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { IconArrowRight } from "@/components/icons";
+import { ServiceDetail } from "@/components/service-detail";
 import { PageHero } from "@/components/page-hero";
 import { ctaPrimary } from "@/components/ui";
 import { cities, cityPickupPriceText, pickupTierSummary, pickupKeramikNote, site } from "@/data/site";
@@ -33,7 +34,7 @@ function AbholIndex() {
         alt={`Werkstatt von White-Gloss Detailing in ${site.city}`}
         kicker={`${cities.length} Abholorte`}
         title="Hol- und Bringservice."
-        lead="Wir holen dein Auto bei dir ab und bringen es nach der Aufbereitung zurück. Sag uns bei der Anfrage, wo wir den Schlüssel übernehmen können und wann du dein Auto wieder brauchst. Die Arbeit am Fahrzeug machen wir in Horb am Neckar."
+        lead="Wir holen dein Auto ab und bringen es nach der Aufbereitung in Horb zurück. Du hast einen Ansprechpartner für die vereinbarten Arbeiten und bekommst eine Rechnung."
         crumbs={[{ label: "Startseite", to: "/" }, { label: "Hol- und Bringservice" }]}
         actions={
           <Link to="/" hash="buchung" hashScrollIntoView={BOOKING_JUMP} className={ctaPrimary}>
@@ -43,12 +44,21 @@ function AbholIndex() {
       />
       <section className="section mx-auto max-w-7xl px-4 sm:px-6">
         <h2 className="heading-2">Abholorte und Kosten</h2>
-        <p className="mt-5 max-w-2xl leading-relaxed">{workshopCopy.pickup}</p>
-        <p className="mt-4 mb-8 max-w-2xl text-muted">
-          {pickupTierSummary()}. Alle Beträge {site.vatNote} {pickupKeramikNote()}. Entfernungen und
-          Fahrzeiten sind Richtwerte ab Horb. Abholort und Preis bestätigen wir dir persönlich.
+        <p className="mt-5 max-w-2xl leading-relaxed">
+          Die Liste zeigt die Abholpreise für Classic und Signature {site.vatNote} {pickupKeramikNote()}.
+          Entfernungen und Fahrzeiten sind Richtwerte ab Horb.
         </p>
-        <ul className="grid gap-x-10 md:grid-cols-2">
+        <ServiceDetail title="Wie berechnet sich der Abholpreis?">
+          <p className="mt-2 leading-relaxed text-muted">{pickupTierSummary()}.</p>
+          <p className="mt-3 leading-relaxed text-muted">
+            Nenne uns deine Übergabeadresse und sag uns, wann du das Auto wieder brauchst.
+            Den Preis bestätigen wir vorab. {workshopCopy.pickup}
+          </p>
+          <Link to="/ratgeber/$slug" params={{ slug: "hol-und-bringservice" }} className="mt-3 inline-flex min-h-11 items-center underline">
+            So läuft der Hol- und Bringservice ab
+          </Link>
+        </ServiceDetail>
+        <ul className="mt-6 grid gap-x-10 md:grid-cols-2">
           {cities.map((c) => (
             <li key={c.slug} className="border-t border-line">
               <Link
@@ -70,6 +80,13 @@ function AbholIndex() {
             </li>
           ))}
         </ul>
+        <p className="mt-8 max-w-2xl text-muted">
+          Du kommst aus Alpirsbach oder einem anderen Ort, der hier fehlt?{" "}
+          <Link to="/kontakt" hash="nachricht" className="underline">Frag mit deiner Adresse nach</Link>.
+          Wir prüfen, ob eine Abholung möglich ist. Für die{" "}
+          <Link to="/freudenstadt-lossburg" hash="eroeffnung" className="underline">Fahrzeugannahme in Loßburg</Link>{" "}
+          kannst du schon jetzt einen Termin ab der Eröffnung anfragen.
+        </p>
       </section>
     </main>
   );

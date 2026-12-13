@@ -1,0 +1,47 @@
+/* One full row for advice, distinct from the three priced packages. */
+.wgt .quick-card .quick-pills:not(.quick-pills--vehicle) button:last-child {
+  grid-column: 1 / -1;
+}
+.wgt .quick-card .quick-pills button {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: clamp(.9375rem, 1.2vw, 1rem);
+}
+.wgt .quick-card .consultation-label {
+  display: block;
+  line-height: 1.35;
+  color: inherit;
+}
+.wgt .quick-card .quick-pills--vehicle button:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+.wgt .quick-card .quick-total {
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+}
+.wgt .quick-card .quick-total strong {
+  max-width: 100%;
+  margin-inline-start: auto;
+}
+.wgt .quick-card .quick-options legend,
+.wgt #buchung label.uppercase,
+.wgt #rundum-formular .rundum-services legend {
+  font-size: .875rem;
+  letter-spacing: .08em;
+}
+.wgt #rundum-formular .rundum-services label {
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+.wgt .quick-card :is(.quick-links, .quick-phone) a {
+  min-height: 44px;
+  font-size: 1rem;
+}
+.wgt .quick-card .quick-whatsapp {
+  padding: .75rem 1rem;
+  font-size: .9375rem;
+  line-height: 1.35;
+  letter-spacing: .05em;
+  overflow-wrap: anywhere;
+}

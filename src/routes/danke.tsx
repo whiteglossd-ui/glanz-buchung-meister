@@ -1,3 +1,4 @@
+import { WithdrawalNotice } from "@/components/withdrawal-notice";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageHero } from "@/components/page-hero";
 import { ctaGhost, ctaPrimary } from "@/components/ui";
@@ -46,23 +47,23 @@ function ThanksPage() {
   const steps = [
     [
       "01",
-      "Anfrage eingegangen",
-      "Nach dem Eingang prüfen wir deine Angaben. Preis und Wunschtermin sind noch nicht verbindlich bestätigt.",
+      "Deine Anfrage",
+      "Preis und Wunschtermin sind noch offen. Bei Rückfragen melden wir uns bei dir.",
     ],
     [
       "02",
       "Angaben, Preis und Termin prüfen",
-      "Wir klären die Leistungen, den vollständigen Endpreis und den Termin. Fotos kannst du im geschützten Kundenbereich ergänzen. Bei Rückfragen melden wir uns bei dir.",
+      "Wir prüfen, welche Arbeiten nötig sind, und stimmen den Endpreis sowie den Termin mit dir ab.",
     ],
     [
       "03",
       "Angebot und Termin bestätigen",
-      "Du erhältst dein persönliches Angebot mit Leistungen, Preis und Termin. Mit deiner Unterschrift bestätigst du das Angebot und den darin genannten Termin gemeinsam.",
+      "Im Kundenbereich prüfst du dein persönliches Angebot. Mit deiner Unterschrift bestätigst du das Angebot und den darin genannten Termin.",
     ],
     [
       "04",
       "Aufbereitung und Rechnung",
-      "Wir führen die vereinbarten Arbeiten aus. Die Rechnung erhältst du nach erbrachter Leistung; dann wird die Zahlung fällig.",
+      "Nach den vereinbarten Arbeiten erhältst du die Rechnung. Dann wird die Zahlung fällig.",
     ],
   ];
 
@@ -71,9 +72,9 @@ function ThanksPage() {
       <PageHero
         shot="atelier"
         alt="Werkstatt von White-Gloss Detailing in Horb am Neckar"
-        kicker="Anfrage eingegangen"
-        title="Danke. Anfrage erhalten."
-        lead="Vielen Dank für deine Anfrage. Wir prüfen deine Angaben und stimmen Angebot, Preis und Termin persönlich mit dir ab. Die Anfrage ist unverbindlich."
+        kicker="Terminanfrage"
+        title={vorgang ? "Danke für deine Anfrage." : "So geht es nach der Anfrage weiter"}
+        lead="Die Anfrage ist unverbindlich. Wir stimmen Leistungen, Preis und Termin persönlich mit dir ab."
         crumbs={[{ label: "Startseite", to: "/" }, { label: "Danke" }]}
         actions={
           <>
@@ -135,12 +136,19 @@ function ThanksPage() {
           </div>
         </dl>
 
-        <p className="mt-14 border-t border-line pt-8 text-sm text-muted">
-          Hinweise zu deinem Widerrufsrecht findest du in der{" "}
+        <details className="group mt-12 border-y border-line">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-5 py-5">
+            Widerrufsbelehrung und Musterformular
+            <span className="shrink-0 group-open:rotate-45" aria-hidden="true">+</span>
+          </summary>
+          <div className="prose-legal pb-6 [overflow-wrap:anywhere]">
+            <WithdrawalNotice />
+          </div>
+        </details>
+        <p className="mt-4 text-muted">
           <Link to="/widerruf" className="underline hover:text-fg">
-            Widerrufsbelehrung
+            Widerrufsbelehrung separat öffnen
           </Link>
-          .
         </p>
       </section>
     </main>

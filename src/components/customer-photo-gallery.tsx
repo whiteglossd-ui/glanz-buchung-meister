@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type TouchEvent } from "react";
-import { customerPhotos, featuredPhotoIds } from "@/data/customer-photos";
+import { customerPhotos } from "@/data/customer-photos";
+import { gallerySelection, galleryVehicle } from "@/lib/gallery-order";
 import type { GalleryPhoto } from "@/lib/studio-public";
 import "@/styles/customer-photos.css";
 
@@ -11,10 +12,7 @@ export function CustomerPhotoGallery({ photos }: { photos?: readonly GalleryPhot
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const swipeStart = useRef<{ x: number; y: number } | null>(null);
   const headingId = useId();
-  const categories = ["Auswahl", "Alle", ...new Set(allPhotos.map((photo) => photo.category))];
-  const visible = category === "Auswahl"
-    ? photos ? allPhotos.slice(0, 6) : featuredPhotoIds.map((id) => customerPhotos.find((item) => item.id === id)!)
-    : allPhotos.filter((photo) => category === "Alle" || photo.category === category);
+  const { filters, visible } = gallerySelection(category, photos);
   // The viewer pages through the photos currently shown, in their displayed order.
   const photo = active === null ? null : (visible[active] ?? null);
 
@@ -55,7 +53,7 @@ export function CustomerPhotoGallery({ photos }: { photos?: readonly GalleryPhot
   return (
     <>
       <div className="customer-photo-filters" role="group" aria-label="Kundenbilder filtern">
-        {categories.map((value) => (
+        {filters.map((value) => (
           <button key={value} type="button" aria-pressed={category === value} onClick={() => setCategory(value)}>
             {value}
           </button>
@@ -64,6 +62,7 @@ export function CustomerPhotoGallery({ photos }: { photos?: readonly GalleryPhot
       <p className="customer-photo-count" role="status">{visible.length === 0 ? "Aktuell sind hier keine Bilder veröffentlicht." : `${category === "Auswahl" ? `${visible.length} ausgewählte Motive` : `${visible.length} Kundenbilder`} · Zum Vergrößern auswählen`}</p>
       <ul className="customer-photo-grid">
         {visible.map((item, index) => {
+          const vehicle = galleryVehicle(item.id);
           const wide = category === "Auswahl" && (index % 4 === 0 || index % 4 === 3);
           const desktop = wide
             ? "(min-width: 1280px) 814px, (min-width: 1024px) 63vw"
@@ -73,7 +72,7 @@ export function CustomerPhotoGallery({ photos }: { photos?: readonly GalleryPhot
               <button
                 type="button"
                 className="customer-photo-trigger"
-                aria-label={`${item.title} – Bild vergrößern`}
+                aria-label={`${vehicle && !item.title.includes(vehicle) ? vehicle + " · " : ""}${item.title} – Bild vergrößern`}
                 aria-haspopup="dialog"
                 onClick={(event) => {
                   triggerRef.current = event.currentTarget;
@@ -93,13 +92,13 @@ export function CustomerPhotoGallery({ photos }: { photos?: readonly GalleryPhot
                 />
                 <span className="customer-photo-enlarge" aria-hidden="true">Vergrößern ↗</span>
               </button>
-              <p className="customer-photo-category">{item.category}</p>
+              <p className="customer-photo-category">{vehicle && !item.title.includes(vehicle) && `${vehicle} · `}{item.category}</p>
               <h3 className="heading-3">{item.title}</h3>
             </li>
           );
         })}
       </ul>
-      {category === "Auswahl" && allPhotos.length > 0 && <button type="button" className="customer-photo-all" onClick={() => setCategory("Alle")}>Alle {allPhotos.length} Bilder ansehen <span aria-hidden>↗</span></button>}
+      {category === "Auswahl" && allPhotos.length > visible.length && <button type="button" className="customer-photo-all" onClick={() => setCategory("Alle")}>Alle {allPhotos.length} Bilder ansehen <span aria-hidden>↗</span></button>}
       <dialog
         ref={dialogRef}
         className="customer-photo-dialog"
@@ -140,7 +139,7 @@ export function CustomerPhotoGallery({ photos }: { photos?: readonly GalleryPhot
             />
             <div className="customer-photo-viewer-controls">
               <button type="button" onClick={() => move(-1)} disabled={visible.length < 2} aria-label="Vorheriges Kundenbild">← Zurück</button>
-              <p>{photo.category}</p>
+              <p>{galleryVehicle(photo.id) ?? photo.category}</p>
               <button type="button" onClick={() => move(1)} disabled={visible.length < 2} aria-label="Nächstes Kundenbild">Weiter →</button>
             </div>
           </div>

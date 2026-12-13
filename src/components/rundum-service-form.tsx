@@ -85,7 +85,7 @@ export function RundumServiceForm({ inquiry }: { inquiry?: PartnerInquiry }) {
     if (submitting.current) return;
     const errors = rundumInquiryErrors({ ...values, services, privacy }, berlinCalendarDate());
     if (event.currentTarget.querySelector<HTMLInputElement>("#rundum-date")?.validity.badInput)
-      errors.date = "Bitte gib ein vollständiges Datum an oder lasse das Feld leer.";
+      errors.date = "Bitte gib ein vollständiges Datum an oder lass das Feld leer.";
     const serviceErrors: PublicFormErrors = {};
     for (const key of ["services", "vehicleMake", "vehicleModel", "text", "date"] as const) {
       if (errors[key]) serviceErrors[key] = errors[key];
@@ -137,7 +137,12 @@ export function RundumServiceForm({ inquiry }: { inquiry?: PartnerInquiry }) {
 
   function renderField(field: (typeof contactFields | typeof vehicleFields)[number]) {
     return (
-      <Field key={field.key} tone="public" id={`rundum-${field.key}`} label={field.label}>
+      <Field
+        key={field.key}
+        tone="public"
+        id={`rundum-${field.key}`}
+        label={"optional" in field ? field.label : `${field.label} (Pflichtfeld)`}
+      >
         <input
           id={`rundum-${field.key}`}
           name={field.key}
@@ -182,7 +187,7 @@ export function RundumServiceForm({ inquiry }: { inquiry?: PartnerInquiry }) {
       <div hidden={step !== 1} className="space-y-4">
         <fieldset {...fieldProps("services")} tabIndex={-1} className="rundum-services">
           <legend className="mb-3 text-sm font-medium text-muted">
-            Wobei können wir helfen? Mehrfachauswahl möglich.
+            Wobei können wir helfen? Wähle eine oder mehrere Leistungen.
           </legend>
           <div className="grid gap-x-6 sm:grid-cols-2">
             {RUNDUM_SERVICES.map((service) => (
@@ -208,7 +213,7 @@ export function RundumServiceForm({ inquiry }: { inquiry?: PartnerInquiry }) {
           {fieldError("services")}
         </fieldset>
         <div className="grid gap-3 sm:grid-cols-2">{vehicleFields.map(renderField)}</div>
-        <Field tone="public" id="rundum-text" label="Dein Anliegen">
+        <Field tone="public" id="rundum-text" label="Dein Anliegen (Pflichtfeld)">
           <textarea
             id="rundum-text"
             name="text"
@@ -243,7 +248,7 @@ export function RundumServiceForm({ inquiry }: { inquiry?: PartnerInquiry }) {
             disabled={pending}
             onChange={(event) => setPickupRequested(event.target.checked)}
           />
-          <span>Ich wünsche Hol- und Bringservice. Konditionen nach Absprache.</span>
+          <span>Ich wünsche den Hol- und Bringservice. Abholung und Kosten klären wir vorab.</span>
         </label>
         <Field tone="public" id="rundum-date" label="Wunschtermin (optional)">
           <input
@@ -251,6 +256,7 @@ export function RundumServiceForm({ inquiry }: { inquiry?: PartnerInquiry }) {
             name="date"
             type="date"
             {...fieldProps("date")}
+            aria-describedby={[fieldProps("date")["aria-describedby"], "rundum-date-hint"].filter(Boolean).join(" ")}
             className={inputLine}
             min={berlinCalendarDate()}
             disabled={pending}
@@ -258,15 +264,21 @@ export function RundumServiceForm({ inquiry }: { inquiry?: PartnerInquiry }) {
             onChange={(event) => update("date", event.target.value)}
           />
           {fieldError("date")}
-          <p className="text-xs text-muted">Dein Wunschtermin ist noch kein bestätigter Termin.</p>
+          <p className="text-sm text-muted" id="rundum-date-hint">
+            Dein Wunschtermin ist unverbindlich. Wir bestätigen ihn persönlich.
+            {workshop === "lossburg" && (
+              <> Bis zur geplanten Neueröffnung am {lossburgLocation.opening} bieten wir
+                die Abholung zur Aufbereitung in Horb an.</>
+            )}
+          </p>
         </Field>
       </div>
       <div hidden={step !== 2} className="space-y-4">
         <div className="grid gap-3 sm:grid-cols-2">{contactFields.map(renderField)}</div>
         <p className="text-sm leading-relaxed text-muted">
-          Du erhältst nach Begutachtung und Abstimmung mit unseren Partnerbetrieben ein
-          individuelles Angebot. Erst nach deiner Freigabe werden die vereinbarten Arbeiten
-          ausgeführt.
+          Wir sehen uns dein Fahrzeug an und stimmen bei Bedarf einzelne Arbeiten mit unseren
+          Partnerbetrieben ab. Du bekommst ein gemeinsames Angebot.
+          Erst nach deiner Freigabe werden die vereinbarten Arbeiten ausgeführt.
         </p>
         <p className="text-sm text-muted">
           Fotos kannst du nach deiner Anfrage in deinem Kundenbereich ergänzen.
@@ -299,7 +311,7 @@ export function RundumServiceForm({ inquiry }: { inquiry?: PartnerInquiry }) {
             <Link to="/datenschutz" className="underline hover:text-fg">
               Datenschutzerklärung
             </Link>{" "}
-            zur Kenntnis genommen. Meine Anfrage ist unverbindlich.
+            zur Kenntnis genommen (Pflichtfeld). Meine Anfrage ist unverbindlich.
           </span>
         </label>
         {fieldError("privacy")}

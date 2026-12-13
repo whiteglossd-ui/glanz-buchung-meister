@@ -21,16 +21,16 @@ const config: PartnerLandingConfig = {
   description:
     "Parkdelle oder Hagelschaden in Horb beurteilen lassen. White-Gloss koordiniert das Ausbeulen mit dem Meisterpartner. Preis und Dauer nach Begutachtung.",
   crumb: "Dellen drücken",
-  heroImage: "inspection",
+  heroImage: atmosphere("inspection", 1024, 1536),
   kicker: "Dellen drücken · Hagelschaden · Ausbeulen ohne Lackieren",
-  title: "Dellenentfernung bei Parkdellen und Hagel.",
+  title: "Dellenentfernung bei Parkdellen und Hagel",
   lead:
-    "Eine Parkdelle in der Tür oder mehrere Hageldellen im Dach? Beschreibe uns die betroffenen Stellen. White-Gloss in Horb klärt mit dem Meisterpartner, ob sich die Dellen ohne Lackieren entfernen lassen. Preis und Termin stimmen wir nach der Prüfung mit dir ab.",
+    "Zeig uns die Delle in der Tür oder die Hagelspuren auf dem Dach. Unser Meisterpartner prüft, ob sich das Blech ohne Lackieren richten lässt.",
   primaryCta: "Dellenentfernung anfragen",
   introLabel: "Ausbeulen ohne Lackieren",
-  introTitle: "Blech zurück in Form. Lack bleibt original.",
+  introTitle: "Wann bleibt der Originallack erhalten?",
   intro:
-    "Bei einer Parkdelle schaut sich unser Partner zuerst die Stelle im Licht an. Ist der Lack intakt und kommt er von hinten ans Blech, kann er die Delle Stück für Stück herausdrücken. So bleibt der Originallack erhalten. Ob das bei deinem Auto geht, klären wir vor dem Termin.",
+    "Unter Streiflicht prüft der Partner den Lack und die Form der Delle. Ist der Lack intakt, kann er das Blech je nach Zugang von innen drücken oder von außen ziehen.",
   options: [
     {
       id: "parkdellen",
@@ -80,7 +80,7 @@ const config: PartnerLandingConfig = {
     {
       id: "pruefung",
       label: "Prüfung",
-      title: "Ehrliche Prüfung vorab",
+      title: "Grenzen der Reparatur",
       text:
         "Nicht jede Delle lässt sich drücken. Ist der Lack gerissen oder die Stelle nicht erreichbar, sagen wir dir das vorher und zeigen dir, welche Reparatur stattdessen sinnvoll ist.",
       points: [
@@ -96,7 +96,6 @@ const config: PartnerLandingConfig = {
   guides: [
     {
       id: "technik",
-      label: "Wissen",
       title: "So funktioniert Ausbeulen ohne Lackieren.",
       intro:
         "Manche Dellen lassen sich von innen drücken, andere von außen ziehen. Welche Technik passt, hängt davon ab, wo die Delle sitzt und wie das Blech verformt ist.",
@@ -115,7 +114,7 @@ const config: PartnerLandingConfig = {
         },
         {
           title: "Wann es nicht geht",
-          text: "Bei gerissenem Lack, scharfen Knicken oder sehr großen Dellen ist meist eine andere Reparatur nötig. Das sagen wir dir vorher ehrlich.",
+          text: "Bei gerissenem Lack, scharfen Knicken oder sehr großen Dellen ist meist eine andere Reparatur nötig. Wir erklären dir vorab die Alternativen.",
         },
         {
           title: "Hagel und Versicherung",
@@ -145,7 +144,7 @@ const config: PartnerLandingConfig = {
     },
     {
       q: "Geht das bei jeder Delle?",
-      a: "Nein. Die Stelle muss von innen erreichbar sein und der Lack darf nicht gerissen sein. Bei scharfen Knicken, an Kanten oder bei beschädigtem Lack ist oft eine andere Reparatur nötig. Das sagen wir dir vorher.",
+      a: "Nein. Bei scharfen Knicken, an Kanten oder bei beschädigtem Lack ist oft eine andere Reparatur nötig. Ist die Rückseite nicht erreichbar, prüft der Partner, ob er die Delle von außen ziehen kann.",
     },
     {
       q: "Was mache ich nach einem Hagelschaden?",
@@ -173,7 +172,7 @@ const config: PartnerLandingConfig = {
     },
     {
       q: "Gibt es Dellen drücken auch in Dornhan, Loßburg und Freudenstadt?",
-      a: `Ja. Unsere Werkstatt ist in ${site.city}. Aus Dornhan sind es rund 20 Kilometer, in Loßburg eröffnet ${lossburgLocation.opening} unser zweiter Standort. Auf Wunsch holen wir dein Auto in Dornhan, Loßburg, Freudenstadt, Sulz, Nagold und weiteren Orten ab und bringen es zurück. Den Abholpreis bestätigen wir vorher anhand deiner Adresse.`,
+      a: `Ja. Unsere Werkstatt ist in ${site.city}. Aus Dornhan sind es rund 20 Kilometer, die Eröffnung in Loßburg ist für den ${lossburgLocation.opening} geplant. Auf Wunsch holen wir dein Auto in Dornhan, Loßburg, Freudenstadt, Sulz, Nagold und weiteren Orten ab und bringen es zurück. Den Abholpreis bestätigen wir vorher anhand deiner Adresse.`,
     },
   ],
   inquiryTitle: "Delle oder Hagelschaden prüfen lassen",
@@ -181,7 +180,7 @@ const config: PartnerLandingConfig = {
     "Schreib kurz, wo die Delle sitzt und wie groß sie ungefähr ist. Fotos ergänzt du nach der Anfrage in deinem Kundenbereich.",
   articles: [
     { slug: "hagelschaden-was-tun", label: "Hagelschaden: Was tun?" },
-    { slug: "smart-repair-oder-lackkorrektur", label: "Dellenentfernung oder Lackkorrektur" },
+    { slug: "smart-repair-oder-lackkorrektur", label: "Smart Repair oder Lackkorrektur" },
   ],
 };
 

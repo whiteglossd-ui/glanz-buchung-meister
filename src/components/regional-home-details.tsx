@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { cities, cityPickupPriceText, pickupKeramikNote, site } from "@/data/site";
 import { workshopCopy } from "@/data/workshop-hours";
-import { lossburgAddressLabel, lossburgFaqs, lossburgHandoverNote, lossburgLocation, lossburgServiceCities } from "@/data/home-location";
+import { lossburgAddressLabel, lossburgFaqs, lossburgLocation, lossburgServiceCities } from "@/data/home-location";
 import { BOOKING_JUMP, focusBookingHeading } from "@/lib/booking-anchor-focus";
 
 function regionalCity(slug: "freudenstadt" | "lossburg") {
@@ -27,24 +27,22 @@ export function RegionalHomeDetails() {
               Neueröffnung · {lossburgLocation.district}
             </p>
             <h2 className="h2 chrome" id="eroeffnung-h" data-reveal>
-              Loßburg öffnet{" "}
+              Loßburg öffnet am{" "}
               <br />
               {lossburgLocation.opening}.
             </h2>
           </div>
           <p className="muted lead-r" data-reveal>
-            Unsere zweite Werkstatt entsteht in Loßburg im Landkreis Freudenstadt. Dich erwarten
-            dieselben Pakete, Festpreise und Zusatzleistungen wie in Horb am Neckar, von der
-            Innenraumreinigung bis zur Keramikversiegelung. Du kannst deinen Termin schon jetzt
-            vorab anfragen.
+            Die Fahrzeugannahme ist in der {lossburgLocation.handover}.{" "}
+            <strong>{lossburgAddressLabel}</strong>. Bitte komm erst nach unserer Terminbestätigung.
           </p>
         </div>
         <div className="locs locs--3">
           <article className="loc" data-reveal>
-            <p className="h3">Termin ab der Eröffnung</p>
+            <h3 className="h3">Termin ab der Eröffnung</h3>
             <p className="muted">
-              Loßburg ist im Formular schon ausgewählt. Schick uns deinen Wunschtermin für die Zeit
-              ab der Eröffnung {lossburgLocation.opening}. Wir bestätigen ihn dir persönlich.
+              Im Formular ist Loßburg vorausgewählt. Nenne uns deinen Wunschtermin.
+              Wir stimmen die Pflege und die Übergabe persönlich mit dir ab.
             </p>
             <Link
               className="btn btn--solid btn--sm"
@@ -57,23 +55,20 @@ export function RegionalHomeDetails() {
             </Link>
           </article>
           <article className="loc" data-reveal>
-            <p className="h3">Abholung in Freudenstadt</p>
+            <h3 className="h3">Abholung in Freudenstadt</h3>
             <p className="muted">
-              Bis zur Eröffnung holen wir den Wagen nach Absprache ab, bereiten ihn in Horb auf und
-              bringen ihn zurück. Für die Ortsmitte nennt unsere aktuelle Abholtabelle{" "}
-              {cityPickupPriceText(freudenstadt)}; bei einer anderen Adresse prüfen wir den Betrag
-              vor deiner Zusage.
+              Für die Ortsmitte kostet der Hol- und Bringservice mit Classic oder Signature{" "}
+              {cityPickupPriceText(freudenstadt)}. Für andere Adressen prüfen wir den Preis vorab.
             </p>
             <Link className="tlink min-h-11" to="/abholservice/$city" params={{ city: "freudenstadt" }}>
               Abholung in Freudenstadt <span aria-hidden="true">→</span>
             </Link>
           </article>
           <article className="loc" data-reveal>
-            <p className="h3">Abholung in Loßburg</p>
+            <h3 className="h3">Abholung in Loßburg</h3>
             <p className="muted">
-              Du brauchst die Aufbereitung schon vorher? Nach Absprache holen wir dein Auto in
-              Loßburg ab, bereiten es in Horb auf und bringen es zurück. Die Abholung ist{" "}
-              {cityPickupPriceText(lossburg)} möglich. Den Preis klären wir anhand deiner Adresse.
+              Wir holen dein Auto in Loßburg ab, bereiten es in Horb auf und bringen es zurück.
+              Den Preis für die Abholung nennen wir dir {cityPickupPriceText(lossburg)} anhand deiner Adresse.
             </p>
             <Link className="tlink min-h-11" to="/abholservice/$city" params={{ city: "lossburg" }}>
               Abholung vor Eröffnung anfragen <span aria-hidden="true">→</span>
@@ -84,20 +79,17 @@ export function RegionalHomeDetails() {
           {pickupKeramikNote()}. Alle Beträge {site.vatNote} Telefon und E-Mail bleiben
           dieselben wie in Horb. Du erreichst uns unter {site.phoneDisplay}.
         </p>
-        <p className="muted small" data-reveal>
-          <strong>{lossburgAddressLabel}</strong><br />{lossburgHandoverNote}
-        </p>
         <p className="muted small" data-reveal>Werkstattzeiten ab Eröffnung {workshopCopy.compact}</p>
 
         <div className="lossburg-local" data-reveal>
           <div className="lossburg-local__area">
             <h3 className="h3">Einzugsgebiet im Kreis Freudenstadt</h3>
             <p className="muted">
-              Mit der neuen Werkstatt in Loßburg verkürzt sich dein Weg aus dem gesamten
-              Nordschwarzwald deutlich – unter anderem aus{" "}
-              {lossburgServiceCities.join(", ")}. Bis zur Eröffnung am{" "}
-              {lossburgLocation.opening} überbrücken wir die Strecke zuverlässig mit unserem
-              Hol- und Bringservice nach Horb am Neckar.
+              Du kommst aus {lossburgServiceCities.slice(0, -1).join(", ")} oder{" "}
+              {lossburgServiceCities.at(-1)}? Ab der Eröffnung kannst du dein Auto nach
+              Terminvereinbarung direkt in Loßburg abgeben. Ob wir dein Auto abholen können und was
+              die Fahrt kostet, hängt von der Adresse ab.{" "}
+              <Link to="/abholservice" className="underline">Abholorte und Preise ansehen</Link>
             </p>
           </div>
           <div className="lossburg-local__faq" id="lossburg-fragen">

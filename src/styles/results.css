@@ -90,20 +90,10 @@
   width: 100%;
   aspect-ratio: 9 / 16;
   object-fit: cover;
-  filter: saturate(0.76) contrast(1.06);
-  transition:
-    transform 500ms var(--ease-out-quart),
-    filter 400ms var(--ease-out-quart);
 }
 
 .wg-video-card--featured .wg-video-poster {
   aspect-ratio: 16 / 9;
-}
-
-.wg-video-trigger:hover .wg-video-poster,
-.wg-video-trigger:focus-visible .wg-video-poster {
-  transform: scale(1.035);
-  filter: saturate(1) contrast(1.04);
 }
 
 .wg-video-play {
@@ -304,16 +294,5 @@
 
   .wg-trust-strip {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .wg-video-poster {
-    transition: none;
-  }
-
-  .wg-video-trigger:hover .wg-video-poster,
-  .wg-video-trigger:focus-visible .wg-video-poster {
-    transform: none;
   }
 }

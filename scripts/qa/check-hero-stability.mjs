@@ -71,9 +71,9 @@ async function geometry(page) {
     const reel = document.querySelector(".reel");
     const poster = document.querySelector(".reel__poster");
     const actions = [...document.querySelectorAll("[data-hero-actions] a[href]")];
-    const mobilePrices = document.querySelector('.mobile-contact a[href="/preise"]');
-    const mobileBarVisible = mobilePrices && getComputedStyle(mobilePrices.closest(".mobile-contact")).display !== "none" && mobilePrices.getBoundingClientRect().height > 0;
-    const mobilePricesRect = mobileBarVisible ? rect(mobilePrices) : null;
+    const mobileBooking = document.querySelector('.mobile-contact a[data-mobile-cta="booking"]');
+    const mobileBarVisible = mobileBooking && getComputedStyle(mobileBooking.closest(".mobile-contact")).display !== "none" && mobileBooking.getBoundingClientRect().height > 0;
+    const mobileBookingRect = mobileBarVisible ? rect(mobileBooking) : null;
     let storedConsent = null;
     try { storedConsent = localStorage.getItem("wg-consent"); } catch { storedConsent = "unavailable"; }
     return {
@@ -92,12 +92,15 @@ async function geometry(page) {
       actions: actions.map((link) => ({ ...rect(link), inert: Boolean(link.closest("[inert]")) || link.inert,
         visible: getComputedStyle(link.closest("[data-hero-actions]")).display !== "none" && rect(link).height > 0,
         unobscured: link.contains(document.elementFromPoint(rect(link).left + rect(link).width / 2, rect(link).top + rect(link).height / 2)) })),
-      mobilePrices: mobilePricesRect ? {
-        ...mobilePricesRect,
-        unobscured: mobilePrices.contains(document.elementFromPoint(mobilePricesRect.left + mobilePricesRect.width / 2, mobilePricesRect.top + mobilePricesRect.height / 2)),
+      mobileBooking: mobileBookingRect ? {
+        ...mobileBookingRect,
+        unobscured: mobileBooking.contains(document.elementFromPoint(mobileBookingRect.left + mobileBookingRect.width / 2, mobileBookingRect.top + mobileBookingRect.height / 2)),
       } : null,
       poster: poster ? {
         complete: poster.complete, width: poster.naturalWidth,
+        depth: new DOMMatrixReadOnly(getComputedStyle(poster).transform === "none"
+          ? undefined : getComputedStyle(poster).transform).m42,
+        coversReel: rect(poster).top <= rect(reel).top + 1 && rect(poster).bottom >= rect(reel).bottom - 1,
         preloaded: [...document.querySelectorAll('link[rel="preload"][as="image"]')].some(
           (link) => (!link.media || matchMedia(link.media).matches) && link.href === poster.currentSrc,
         ),
@@ -121,14 +124,11 @@ function actionsReachable(snapshot, label) {
   if (snapshot.mobileBottomBar) {
     assert.ok(snapshot.actions.every((action) => !action.visible),
       `${label}: mobile hero hides duplicate pill buttons in favor of the bottom bar`);
-    if (snapshot.banner) {
-      assert.equal(snapshot.mobilePrices, null, `${label}: bottom bar stays hidden while the consent banner is open`);
-    } else {
-      const m = snapshot.mobilePrices;
-      assert.ok(m && m.top >= headerBottom - 1 && m.bottom <= snapshot.viewport.height + 1
-        && m.left >= 0 && m.right <= snapshot.viewport.width + 1 && m.height >= 44 - 0.01 && m.unobscured,
-      `${label}: mobile bottom bar prices link must be visible and usable: ${JSON.stringify(m)}`);
-    }
+    const m = snapshot.mobileBooking;
+    assert.ok(m && m.top >= Math.max(headerBottom, snapshot.banner?.bottom ?? 0) - 1
+      && m.bottom <= snapshot.viewport.height + 1 && m.left >= 0 && m.right <= snapshot.viewport.width + 1
+      && m.height >= 44 - 0.01 && m.width >= 44 - 0.01 && m.unobscured,
+    `${label}: mobile booking action stays available below consent: ${JSON.stringify(m)}`);
     return;
   }
   for (const action of snapshot.actions) {
@@ -136,6 +136,46 @@ function actionsReachable(snapshot, label) {
       && action.right <= snapshot.viewport.width + 1 && action.height >= 44 - 0.01 && !action.inert && action.unobscured,
     `${label}: hero action must be visible below the header and above the consent dialog: ${JSON.stringify({ action, headerBottom, limit })}`);
   }
+}
+
+// Exercise the real observer, including a return trip to the same heading.
+// Observe native Web Animations without replacing the browser's implementation.
+async function verifyUnfold(page, reduced) {
+  const result = await page.evaluate(async () => {
+    const title = document.querySelector("#preise-h");
+    const states = () => [...document.querySelectorAll("main details")].map((el) => el.open);
+    const initial = states();
+    const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+    const starts = new Set();
+    const sample = async (count) => {
+      for (let i = 0; i < count; i++) {
+        await nextFrame();
+        for (const animation of title.getAnimations()) {
+          if (animation.id === "wg-unfold") starts.add(animation);
+        }
+      }
+    };
+    const position = title.getBoundingClientRect().top + scrollY - innerHeight * 0.78;
+    window.scrollTo({ top: position, behavior: "instant" });
+    await sample(8);
+    await Promise.all([...starts].map((animation) => animation.finished));
+    const first = starts.size;
+    window.scrollTo({ top: 0, behavior: "instant" });
+    await sample(4);
+    window.scrollTo({ top: position, behavior: "instant" });
+    await sample(8);
+    const style = getComputedStyle(title);
+    const stable = style.clipPath === "none" && style.opacity === "1" && style.transform === "none";
+    const depth = getComputedStyle(document.querySelector(".reel__poster")).transform;
+    window.scrollTo({ top: 0, behavior: "instant" });
+    return { first, count: starts.size, stable, initial, final: states(), depth };
+  });
+  assert.equal(result.first, reduced ? 0 : 1, "First viewport entry respects motion preferences");
+  assert.equal(result.count, result.first, "Re-entering the viewport never replays text motion");
+  assert.ok(result.stable, "The returned heading stays completely visible without a mask");
+  assert.deepEqual(result.final, result.initial, "Scroll never opens or closes disclosure panels");
+  if (reduced) assert.equal(result.depth, "none");
+  return result;
 }
 
 // Model a cached HTML document whose external route CSS is no longer available.
@@ -283,6 +323,7 @@ try {
           await menu.waitFor({ state: "hidden" });
           await page.waitForFunction(() =>
             document.querySelector("[data-menu-toggle]")?.ariaExpanded === "false" &&
+            document.querySelector("[data-mobile-menu-toggle]")?.ariaExpanded === "false" &&
             [document.documentElement, document.body].every((n) => getComputedStyle(n).overflowY === "auto"));
         }
         const film = page.locator(".reel video");
@@ -294,33 +335,24 @@ try {
         assert.ok(Math.abs(result.midway.headingRect.y - result.afterRejection.headingRect.y + result.midway.scrollY) <= 2,
           "The introduction must move with the very first wheel gesture");
         assert.equal(result.midway.reelHeight, result.afterRejection.reelHeight, "No extra scroll distance");
-        if (viewport.height <= 560) {
-          assert.equal(await film.count(), 0, "Short landscape windows keep the poster");
-        } else {
-          await page.waitForFunction(() => {
-            const v = document.querySelector(".reel video.is-live");
-            return v && !v.seeking && v.currentTime > 1.25 && getComputedStyle(v).opacity === "1";
-          });
-          result.cockpit = await film.evaluate((v) => ({
-            duration: v.duration, width: v.videoWidth, paused: v.paused, muted: v.muted, inline: v.playsInline,
-          }));
-          assert.deepEqual(result.cockpit, {
-            duration: 3, width: viewport.width <= 767 ? 540 : 1280, paused: true, muted: true, inline: true,
-          });
-          await page.screenshot({ path: `${output}/${viewport.name}-cockpit.png` });
-          await page.mouse.wheel(0, -200);
-          await page.waitForFunction(() => {
-            const v = document.querySelector(".reel video.is-live");
-            return v && !v.seeking && v.currentTime > 0 && v.currentTime < 0.75;
-          });
-          await page.screenshot({ path: `${output}/${viewport.name}-exterior.png` });
-        }
+        await page.waitForFunction((initial) => {
+          const transform = getComputedStyle(document.querySelector(".reel__poster")).transform;
+          return transform !== "none" && new DOMMatrixReadOnly(transform).m42 > initial + 0.1;
+        }, result.afterRejection.poster.depth);
+        result.midway = await geometry(page);
+        const limit = viewport.width <= 820 || viewport.height <= 560 ? 20 : 36;
+        assert.ok(result.midway.poster.coversReel && result.afterRejection.poster.coversReel);
+        assert.ok(Math.abs(result.midway.poster.depth - result.afterRejection.poster.depth) <= limit);
+        assert.equal(await film.count(), 0, "Scrolling uses a still image and never downloads a film");
+        await page.screenshot({ path: `${output}/${viewport.name}-depth.png` });
         await page.mouse.wheel(0, -600);
         await page.waitForFunction(() => scrollY === 0);
-        await page.waitForFunction(() => !document.querySelector(".reel video.is-live"));
         result.restored = await geometry(page);
         actionsReachable(result.restored, `${viewport.name} restored`);
       });
+      if (viewport.name === "desktop" || viewport.name === "mobile") {
+        result.unfold = await phase.run("unfold", () => verifyUnfold(page, false));
+      }
       await phase.run("reduced-motion", async () => {
         await page.emulateMedia({ reducedMotion: "reduce" });
         await page.locator(".reel video").waitFor({ state: "detached" });
@@ -339,6 +371,10 @@ try {
         actionsReachable(result.reduced, `${viewport.name} reduced motion`);
         assert.equal(await landing.locator("video").count(), 1, "Only the inline film remains on the page.");
         await landing.screenshot({ path: `${output}/${viewport.name}-reduced.png` });
+        assert.equal(result.reduced.poster.depth, 0);
+        if (viewport.name === "desktop" || viewport.name === "mobile") {
+          result.reducedUnfold = await verifyUnfold(landing, true);
+        }
       });
       if (result.pageErrors.length) report.failures.push(`${viewport.name}: ${result.pageErrors.join("; ")}`);
     } catch (error) {
