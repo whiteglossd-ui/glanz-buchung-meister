@@ -30,10 +30,23 @@ export const servicePageCopy: Partial<Record<string, ServiceCopy>> = {
   },
   keramikversiegelung: {
     photoHint: "Wie sieht der Lack vor der Versiegelung aus? Aufnahmen der Motorhaube und der Türen im Tageslicht helfen beim ersten Gespräch über die Vorbereitung.",
-    intro: "Vor der Keramikversiegelung prüfen und polieren wir den Lack in Horb. Auf der versiegelten Oberfläche perlt Wasser ab und der Wagen lässt sich leichter waschen.",
     questions: [
-      { q: "Verschwinden Kratzer durch die Keramik?", a: "Vor dem Beschichten bereiten wir den Lack auf. Die Korrektur von Waschspuren passiert bei der Politur. Eine tiefe Schramme wird durch die Versiegelung nicht aufgefüllt." },
-      { q: "Wann kann ich mein Auto wieder waschen?", a: "Bei der Übergabe bekommst du die Pflegehinweise für die verwendete Beschichtung. Darin ist auch geklärt, wann die erste Wäsche ansteht. Halte dich für die Aushärtung an diese Angaben." },
+      {
+        q: "Ist die Politur vor der Keramikversiegelung inklusive?",
+        a: "Ja, mehrstufige Politur und Lackkorrektur nach Lackdickenmessung sind im Ceramic-Paket ab 899 € enthalten.",
+      },
+      {
+        q: "Was kostet Keramikversiegelung bei White-Gloss?",
+        a: "White-Gloss Ceramic kostet ab 899 € inkl. 19 % MwSt. für die Kompaktklasse. Für SUV/Limousine gilt der Faktor 1,25, für Transporter der Faktor 1,55. Den verbindlichen Preis nennen wir nach Prüfung deines Fahrzeugs vor Arbeitsbeginn.",
+      },
+      {
+        q: "Verschwinden Kratzer durch die Keramik?",
+        a: "Bei der Politur können wir feine Waschspuren reduzieren. Die Versiegelung füllt tiefe Kratzer nicht auf.",
+      },
+      {
+        q: "Wann kann ich mein Auto wieder waschen?",
+        a: "Die erste Wäsche hängt von der Aushärtezeit der Beschichtung ab. Bei der Übergabe sagen wir dir, wann du dein Auto wieder waschen kannst.",
+      },
     ],
   },
   lederpflege: {

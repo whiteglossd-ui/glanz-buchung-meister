@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import editorial from "../data/editorial-guides.json" with { type: "json" };
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { extraPages, luxuryPhoto, partnerPages, supplemental } from "../data/service-directory.ts";
 import { servicePageCopy } from "../data/service-page-copy.ts";
 import { partnerInquiries } from "./rundum-service.ts";
-import { extras, faqs, packages, services } from "../data/site.ts";
+import { extras, faqs, packages, pickupPricing, services, vehicleClasses } from "../data/site.ts";
 import { seoIntents } from "./seo-intents.ts";
 
 // OnPage audit of /leistungen/fahrzeugaufbereitung (30.11.2026): docs/onpage-fahrzeugaufbereitung-2026-11-30.md
@@ -124,4 +124,46 @@ test("all approved responsive S-Class crops are available for the luxury hero", 
     assert.ok(luxuryPhoto.srcSet.includes(`${crop} ${descriptor}`));
     assert.ok(existsSync(new URL(`../../public${crop}`, import.meta.url)), crop);
   }
+});
+
+test("White-Gloss Ceramic keeps the quoted starting price, treatment order and AI summary consistent", () => {
+  const page = services.find((s) => s.slug === "keramikversiegelung");
+  const pack = packages.find((p) => p.id === "keramik");
+  assert.ok(page && pack);
+  assert.equal(pack.name, "White-Gloss Ceramic");
+  assert.equal(page.fromPrice, pack.price);
+  assert.equal(pack.price, 899);
+  assert.equal(pack.duration, "ca. 2 Tage");
+  assert.equal(pickupPricing.freeUpToKm, 60);
+  assert.deepEqual(vehicleClasses.map((v) => v.factor), [1, 1.25, 1.55]);
+  const copy = servicePageCopy[page.slug];
+  const lead = copy?.intro ?? page.intro ?? "";
+  const summary = readFileSync(new URL("../../public/llms.txt", import.meta.url), "utf8")
+    .split("](https://white-gloss.de/leistungen/keramikversiegelung)")[1]?.split(/\n(?:-|#)/)[0] ?? "";
+  for (const text of [lead, summary]) {
+    assert.match(text, /ab 899\s€ inkl\. 19 % MwSt\./);
+    assert.ok(text.includes("Kompaktklasse") && text.includes(pack.duration));
+    assert.match(text, /Hol- und Bringservice bis 60 km inklusive/);
+  }
+  assert.match(lead, /Politur vor der Versiegelung/);
+  assert.match(summary, /Lackdicke messen.*mehrstufige Politur und Lackkorrektur.*erst danach Keramikversiegelung/);
+  assert.match(page.description, /Keramikversiegelung in Horb und ab 1\.1\.2027 in Loßburg/);
+  assert.match(page.description, /ab 899\s€.*Politur vorher inklusive.*Hol- und Bringservice bis 60 km inklusive/i);
+  assert.ok(page.description.length <= 155);
+  const steps = copy?.steps ?? page.steps;
+  assert.deepEqual(steps?.map((s) => s.title), [
+    "Lackdicke messen",
+    "Mehrstufige Politur und Lackkorrektur",
+    "Keramikversiegelung",
+    "Kontrolle unter Werkstattlicht",
+    "Gemeinsame Übergabe",
+  ]);
+  assert.ok(steps?.some((s) => s.text === "So viel wie nötig. So schonend wie möglich."));
+  const questions = copy?.questions ?? [];
+  const answer = (q: string) => questions.find((item) => item.q === q)?.a ?? "";
+  assert.equal(answer("Ist die Politur vor der Keramikversiegelung inklusive?"),
+    "Ja, mehrstufige Politur und Lackkorrektur nach Lackdickenmessung sind im Ceramic-Paket ab 899 € enthalten.");
+  assert.match(answer("Was kostet Keramikversiegelung bei White-Gloss?"),
+    /ab 899\s€.*Kompaktklasse.*SUV\/Limousine.*1,25.*Transporter.*1,55.*Prüfung.*vor Arbeitsbeginn/);
+  assert.doesNotMatch(JSON.stringify({ page, copy, summary }), /garantie|\d+\s*Jahr|(?:1[.\s]?800|3[.\s]?000)\s*€/i);
 });

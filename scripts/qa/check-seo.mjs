@@ -170,6 +170,7 @@ await Promise.all(
           check(schemas.length > 0, `${path}: missing JSON-LD`);
         const home = path === "/" || path === "/freudenstadt-lossburg";
         const service = path === "/leistungen/fahrzeugaufbereitung";
+        const ceramic = path === "/leistungen/keramikversiegelung";
         const nodes = schemas.flatMap((schema) => schema["@graph"] ?? [schema]);
         let ratings = 0;
         const walk = (node) => {
@@ -201,14 +202,37 @@ await Promise.all(
         check(ratings === (home ? 1 : 0), `${path}: unexpected number of ratings`);
         if (home || service || path === "/preise") {
           check(text.includes("★★★★★ 4,9 von 5 · 21 Google-Bewertungen"), `${path}: visible Google rating missing`);
+        }
+        if (home || service || ceramic || path === "/preise") {
           const faqs = nodes.filter((node) => node["@type"] === "FAQPage");
-          const count = path === "/freudenstadt-lossburg" ? 4 : service ? 2 : 3;
+          const count = path === "/freudenstadt-lossburg" || ceramic ? 4 : service ? 2 : 3;
           check(faqs.length === 1 && faqs[0].mainEntity.length === count, `${path}: incomplete FAQPage`);
           for (const q of faqs[0]?.mainEntity ?? []) {
             check(q["@type"] === "Question" && q.acceptedAnswer?.["@type"] === "Answer" &&
               text.includes(q.name) && text.includes(q.acceptedAnswer.text.replace(/\s+/g, " ")),
               `${path}: FAQ does not match the page: ${q.name}`);
           }
+        }
+        if (ceramic) {
+          const services = nodes.filter((node) => node["@type"] === "Service");
+          const [coating] = services;
+          const offer = coating?.offers;
+          const price = offer?.priceSpecification;
+          const towns = coating?.areaServed?.map((area) => area.name) ?? [];
+          check(services.length === 1 && coating.provider?.name === site.legalName &&
+            towns.includes(site.city) && towns.includes("Loßburg"), `${path}: provider or locations missing`);
+          check(offer?.["@type"] === "Offer" && offer.name === "White-Gloss Ceramic" &&
+            offer.price === 899 && offer.priceCurrency === "EUR" && price?.minPrice === 899 &&
+            price.priceCurrency === "EUR" && price.valueAddedTaxIncluded === true,
+            `${path}: incorrect Ceramic starting price`);
+          const lead = plain(/<p class="hero__lead">([\s\S]*?)<\/p>/.exec(html)?.[1] ?? "");
+          check(lead.includes("ab 899 € inkl. 19 % MwSt.") && lead.includes("ca. 2 Tage") &&
+            lead.includes("Politur vor der Versiegelung") && lead.includes("Hol- und Bringservice bis 60 km inklusive") &&
+            lead === offer?.description?.replace(/\s+/g, " "), `${path}: Ceramic intro and offer must match`);
+          check(text.includes("No Compromise. Only Results.") &&
+            text.includes("So viel wie nötig. So schonend wie möglich."), `${path}: missing Ceramic copy`);
+          check(!/garantie|warranty|\d+\s*Jahr|(?:1[.\s]?800|3[.\s]?000)\s*€/i.test(
+            [text, meta("description")[0], JSON.stringify(nodes)].join(" ")), `${path}: unapproved claim`);
         }
         if (path === "/freudenstadt-lossburg") {
           const shops = nodes.filter((n) => n["@type"] === "AutomotiveBusiness");

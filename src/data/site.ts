@@ -909,54 +909,33 @@ export const services: ServicePage[] = [
     nav: "Keramikversiegelung",
     metaTitle: "Keramikversiegelung Auto Horb | White-Gloss Detailing",
     description:
-      "Keramikversiegelung in Horb am Neckar ab 899 €: inkl. MwSt. für die Kompaktklasse, mit Lackkorrektur und Pflegeberatung.",
+      `Keramikversiegelung in Horb und ab 1.1.2027 in Loßburg. Ab ${eur(packageById("keramik").price)} inkl. MwSt. Politur vorher inklusive. Hol- und Bringservice bis ${pickupPricing.freeUpToKm} km inklusive.`,
     teaser: "Lackkorrektur und anschließende Keramikversiegelung.",
     intro:
-      "In unserer Werkstatt in Horb am Neckar bereiten wir den Lack vor und tragen die Keramikversiegelung auf. Sie schützt den Lack und erleichtert die Pflege. Ob vorher eine Lackkorrektur nötig ist, klären wir am Fahrzeug. Der Hol- und Bringservice ist beim Paket White-Gloss Ceramic bis 60 km enthalten.",
+      `Kompaktklasse ab ${eur(packageById("keramik").price)} ${site.vatNote}, Dauer ${packageById("keramik").duration} – Politur vor der Versiegelung und Hol- und Bringservice bis ${pickupPricing.freeUpToKm} km inklusive.`,
     group: "atelier",
-    fromPrice: 899,
+    fromPrice: packageById("keramik").price,
     image: "/media/keramik.webp",
     imageAlt: "Spiegelnde Motorhaube eines Kundenfahrzeugs nach der Lackaufbereitung",
     bullets: [
-      "Wasserabweisende Oberfläche für eine leichtere Fahrzeugwäsche",
-      "Gleichmäßiger Glanz durch sorgfältige Lackvorbereitung",
-      "Keramikbeschichtung als zusätzlicher Oberflächenschutz; Verschmutzungen weiterhin zeitnah entfernen",
-      "Pflegehinweise passend zur verwendeten Beschichtung",
+      "Alles aus White-Gloss Signature",
+      "Lackdickenmessung, mehrstufige Politur und Lackkorrektur",
+      "Keramikversiegelung, Glas- und Felgenversiegelung",
+      "Lederpflege",
     ],
     body: [
-      "Eine Keramikversiegelung braucht einen sorgfältig vorbereiteten Lack. Wir reinigen die Oberfläche, reduzieren behandelbare Waschkratzer durch mehrstufige Politur und entfetten den Lack vor dem Auftrag der Beschichtung.",
-      "Die Beschichtung ergänzt den Oberflächenschutz und erleichtert die Pflege. Aushärtezeit, erster Kontakt mit Wasser und erste Wäsche richten sich nach den Vorgaben des verwendeten Produkts. Bei der Übergabe erhältst du die passenden Pflegehinweise.",
-      "Plane ca. 2 Tage ein. Glas- und Felgenversiegelung, Lederpflege sowie der Hol- und Bringservice bis 60 km sind im Paket enthalten.",
+      "Bei White-Gloss Ceramic messen wir zuerst die Lackdicke. Dann polieren und korrigieren wir den Lack in mehreren Schritten. Diese Arbeiten sind im Preis enthalten.",
+      "Erst danach tragen wir die Keramikversiegelung auf. Sie ersetzt das Wachs aus Signature. Auch Glas und Felgen werden versiegelt.",
     ],
-    comparison: {
-      heading: "Lackversiegelung im Vergleich",
-      items: [
-        {
-          name: "Sprühversiegelung",
-          text: `Im Paket ${packageFrom("basis")}: schneller Lackschutz nach der Handwäsche, ohne Politur. Haltbarkeit ca. 3 Monate.`,
-        },
-        {
-          name: "Wachs",
-          text: `Im Paket ${packageFrom("premium")}: nach einstufiger Politur für gleichmäßigen Glanz. Haltbarkeit ca. 6 Monate.`,
-        },
-        {
-          name: "Keramikversiegelung",
-          text: `Im Paket ${packageFrom("keramik")}: nach mehrstufiger Lackkorrektur, mit Glas- und Felgenversiegelung. Die Standzeit hängt von Beschichtung, Nutzung und Pflege ab.`,
-        },
-      ],
-    },
     suitedFor: [
       "Neuwagen und gepflegte Gebrauchtwagen, die du noch länger fahren möchtest",
       "Lack mit ausreichender Schichtstärke für die vorbereitende Politur",
-      "Halter, die sich eine leichtere Fahrzeugwäsche und Abperleffekt wünschen",
     ],
     outcome:
-      "Eine Keramikversiegelung macht den Lack nicht kratzfest und ersetzt keine regelmäßige Wäsche. Sie lässt Wasser abperlen, erleichtert die Pflege und ergänzt den Schutz vor Umwelteinflüssen. Wie lange die Wirkung anhält, hängt von Beschichtung, Fahrleistung, Witterung und Pflege ab; eine pauschale Laufzeit sagen wir nicht zu.",
+      "Die Lackversiegelung lässt Wasser abperlen und erleichtert die Wäsche. Kratzfest wird der Lack dadurch nicht. Wie lange die Beschichtung hält, hängt von der Nutzung und Pflege deines Autos ab.",
     beforeBooking: [
-      "Steht ein Verkauf oder eine Leasingrückgabe bald an, reicht oft das Paket White-Gloss Signature.",
-      "Die Beschichtung muss nach dem Auftrag geschützt aushärten. Wann die erste Wäsche möglich ist, erklären wir bei der Übergabe.",
-      "Bürstenwaschanlagen können feine Kratzer verursachen. Wir empfehlen Handwäsche mit pH-neutralem Shampoo oder eine berührungslose Anlage.",
-      "Den verbindlichen Preis nennen wir nach der Prüfung von Fahrzeugklasse und Lackzustand.",
+      "Den verbindlichen Preis erfährst du nach der Prüfung deines Fahrzeugs und vor Arbeitsbeginn.",
+      "Plane ca. 2 Tage ein. Die Beschichtung braucht Zeit zum Aushärten.",
     ],
     requestDetails: [
       "Fahrzeugmarke, Modell, Baujahr und ungefähre Laufleistung",
@@ -966,20 +945,24 @@ export const services: ServicePage[] = [
     ],
     steps: [
       {
-        title: "Vorreinigung",
-        text: "Wir reinigen Lack und Felgen gründlich und entfernen haftende Ablagerungen auch an schwer zugänglichen Stellen.",
+        title: "Lackdicke messen",
+        text: "Die Messung hilft uns, die Politur auf deinen Lack abzustimmen.",
       },
       {
-        title: "Lack vorbereiten",
-        text: "Wir polieren den Lack entsprechend seinem Zustand und entfetten ihn anschließend rückstandsfrei.",
+        title: "Mehrstufige Politur und Lackkorrektur",
+        text: "So viel wie nötig. So schonend wie möglich.",
       },
       {
-        title: "Keramik auftragen",
-        text: "Wir tragen die Beschichtung gleichmäßig auf und kontrollieren das Ablüften vor dem nächsten Arbeitsschritt.",
+        title: "Keramikversiegelung",
+        text: "Erst nach der Politur versiegeln wir den Lack.",
       },
       {
-        title: "Aushärten",
-        text: "Die Beschichtung härtet geschützt aus. Anschließend kontrollieren wir das Ergebnis und übergeben dir das Fahrzeug.",
+        title: "Kontrolle unter Werkstattlicht",
+        text: "Wir prüfen, ob der Lack gleichmäßig versiegelt ist.",
+      },
+      {
+        title: "Gemeinsame Übergabe",
+        text: "Wir sehen uns dein Auto gemeinsam an und besprechen die erste Wäsche.",
       },
     ],
   },

@@ -12,6 +12,7 @@ import {
   defaultRequestDetails,
   packageServiceSlug,
   packages,
+  pickupPricing,
   services,
   site,
 } from "@/data/site";
@@ -28,7 +29,7 @@ import { articleNavigation } from "@/lib/article-navigation";
 import { WebsiteStudioContent } from "@/components/website-studio-content";
 import { loadPublicStudioDocument } from "@/lib/studio-public.functions";
 import { studioHero, studioMetadata } from "@/lib/studio-public";
-import { lossburgLocation } from "@/data/home-location";
+import { lossburgAddressLabel, lossburgLocation } from "@/data/home-location";
 
 export const Route = createFileRoute("/leistungen/$slug/")({
   component: ServicePage,
@@ -73,7 +74,8 @@ export const Route = createFileRoute("/leistungen/$slug/")({
 function ServicePage() {
   const { service: s, document, guides } = Route.useLoaderData();
   const isDetailing = s.slug === "fahrzeugaufbereitung";
-  const detailingFaqs = isDetailing ? servicePageCopy[s.slug]?.questions : undefined;
+  const isCeramic = s.slug === "keramikversiegelung";
+  const pageFaqs = isDetailing || isCeramic ? servicePageCopy[s.slug]?.questions : undefined;
   const hero = studioHero(document);
   const title = document?.content.title.trim() || s.title;
   const lead = document?.content.lead.trim() || servicePageCopy[s.slug]?.intro || s.intro || s.teaser;
@@ -88,14 +90,13 @@ function ServicePage() {
   const relatedServices = (s.relatedServices ?? []).flatMap((slug) =>
     services.filter((item) => item.slug === slug && !item.pendingApproval),
   );
-  const resultService =
-    s.slug === "keramikversiegelung"
-      ? "White-Gloss Ceramic"
-      : s.slug === "innenraumreinigung" || s.slug === "lederpflege"
-        ? "Innenraum"
-        : s.slug === "lackkorrektur"
-          ? "Lackkorrektur"
-          : null;
+  const resultService = isCeramic
+    ? "White-Gloss Ceramic"
+    : s.slug === "innenraumreinigung" || s.slug === "lederpflege"
+      ? "Innenraum"
+      : s.slug === "lackkorrektur"
+        ? "Lackkorrektur"
+        : null;
 
   return (
     <main id="main-content" tabIndex={-1}>
@@ -114,12 +115,19 @@ function ServicePage() {
                 ...(!s.pendingApproval && !s.advisoryOnly
                   ? {
                       serviceType: s.seoNav,
-                      provider: { "@id": businessId },
-                      areaServed: cities.map((city) => ({ "@type": "City", name: city.name })),
+                      provider: isCeramic
+                        ? { "@type": "AutomotiveBusiness", "@id": businessId, name: site.legalName }
+                        : { "@id": businessId },
+                      areaServed: isCeramic
+                        ? [site.city, lossburgLocation.name].map((name) => ({ "@type": "City", name }))
+                        : cities.map((city) => ({ "@type": "City", name: city.name })),
                       ...(s.fromPrice
                         ? {
                             offers: {
                               "@type": "Offer",
+                              ...(isCeramic && pack
+                                ? { name: pack.name, description: lead, price: pack.price }
+                                : {}),
                               url: `${site.origin}/leistungen/${s.slug}`,
                               priceCurrency: "EUR",
                               priceSpecification: {
@@ -156,14 +164,14 @@ function ServicePage() {
           }),
         }}
       />
-      {detailingFaqs?.length ? (
+      {pageFaqs?.length ? (
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: serializeJsonLd(faqPageJsonLd(detailingFaqs)) }}
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(faqPageJsonLd(pageFaqs)) }}
         />
       ) : null}
       <PageHero
-        showSlogan={isDetailing}
+        showSlogan={isDetailing || isCeramic}
         src={s.image}
         alt={hero?.alt ?? s.imageAlt}
         media={
@@ -180,7 +188,7 @@ function ServicePage() {
             />
           ) : undefined
         }
-        kicker="Leistung"
+        kicker={isCeramic && pack ? pack.name : "Leistung"}
         title={title}
         lead={lead}
         crumbs={[
@@ -375,7 +383,14 @@ function ServicePage() {
             </ul>
             {!s.advisoryOnly && (
               <p className="mt-4 text-sm text-muted" data-location-choice>
-                Horb am Neckar · Loßburg ab {lossburgLocation.opening}. Gleiche Leistungen, Pakete und Preise.
+                {isCeramic ? (
+                  <>
+                    Fahrzeugannahme in {site.city} und ab {lossburgLocation.opening} auch in Loßburg
+                    ({lossburgAddressLabel}). Ab dann ist die Werkstatt in Loßburg. Das Büro bleibt in Horb.
+                  </>
+                ) : (
+                  <>Horb am Neckar · Loßburg ab {lossburgLocation.opening}. Gleiche Leistungen, Pakete und Preise.</>
+                )}
               </p>
             )}
             <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
@@ -436,8 +451,9 @@ function ServicePage() {
           Hol- und Bringservice nach Stadt
         </h2>
         <p className="mt-4 max-w-prose text-muted">
-          Auf Wunsch holen wir dein Auto ab und bringen es zurück. Die Fahrtkosten stimmen wir
-          anhand deiner Adresse mit dir ab.{" "}
+          {isCeramic
+            ? `Bei White-Gloss Ceramic ist der Hol- und Bringservice bis ${pickupPricing.freeUpToKm} km inklusive.`
+            : "Auf Wunsch holen wir dein Auto ab und bringen es zurück. Die Fahrtkosten stimmen wir anhand deiner Adresse mit dir ab."}{" "}
           <Link to="/abholservice" className="underline underline-offset-4">Abholbedingungen ansehen</Link>
         </p>
         <ul className="mt-6 grid grid-cols-1 gap-x-8 text-sm text-muted sm:grid-cols-2">
