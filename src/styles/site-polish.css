@@ -730,7 +730,7 @@ html:has(.contact-options[open]), body:has(.contact-options[open]) { overflow: h
 @media (scripting: none) {
   [data-shell="public"] :is(.consent-banner, .mobile-contact:not(.mobile-fallback), button.hdr__menu,
     .foot__grid button, .quick-options, .quick-total, .quick-links, .quick-card .quick-whatsapp,
-    .packs-head__r, .showcase button, .showcase input) {
+    .packs-head__r, .showcase button, .showcase__time, .showcase input) {
     display: none;
   }
   [data-shell="public"] form:has(noscript) > :not(h2, noscript) { display: none; }

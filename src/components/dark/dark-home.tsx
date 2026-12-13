@@ -264,8 +264,8 @@ function Showcase() {
           onError={() => { setPlaying(false); setFailed(true); }}
         />
         <span className={playing ? "showcase__pause" : "showcase__play"} aria-hidden="true" />
-        <span className="showcase__time" aria-hidden="true">{timeLabel(time)} / {timeLabel(duration)}</span>
       </button>
+      <span className="showcase__time" aria-hidden="true">{timeLabel(time)} / {timeLabel(duration)}</span>
       <input
         type="range"
         aria-label="Wiedergabeposition"

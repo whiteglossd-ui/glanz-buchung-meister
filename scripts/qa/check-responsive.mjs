@@ -322,6 +322,7 @@ const paths = [
     "/freudenstadt-lossburg",
     "/preise",
     "/leistungen",
+    "/luxusfahrzeuge",
     "/leistungen/keramikversiegelung",
     "/leistungen/keramikversiegelung/nagold",
     "/abholservice",
@@ -395,7 +396,7 @@ try {
           };
         });
         results.push({ path, width, ...state });
-        if (["/", "/abholservice/nagold", "/leistungen/keramikversiegelung/nagold"].includes(path)) {
+        if (["/", "/leistungen", "/luxusfahrzeuge", "/abholservice/nagold", "/leistungen/keramikversiegelung/nagold"].includes(path)) {
           await page.screenshot({
             path: `.qa-output/mobile-${width}-${path.replace(/\W+/g, "-") || "home"}.png`,
             fullPage: false,
@@ -737,6 +738,45 @@ try {
       await page.evaluate(() => window.scrollTo(0, 0));
       await page.screenshot({ path: `.qa-output/review-${routeLabel}-${width}.png`, fullPage: true });
       results.push({ path, width, review: true, ...order, videoKeyboardFocusRetained: !regional });
+    } finally {
+      await context.close();
+    }
+  }
+  // Compare the three reference pages and retain first-screen evidence in
+  // the existing isolated artifact. Increase the root text size independently
+  // of the CSS viewport, which also exercises the rem-based header breakpoints.
+  {
+    const { context, page } = await openPage({ width: 1440, height: 930 });
+    try {
+      for (const path of ["/", "/leistungen", "/luxusfahrzeuge"]) {
+        await page.setViewportSize({ width: 1440, height: 930 });
+        await page.goto(qaBase + path, { waitUntil: "networkidle" });
+        const reject = page.getByRole("button", { name: "Ablehnen", exact: true });
+        if (await reject.isVisible()) await reject.click();
+        await page.locator(".consent-banner").waitFor({ state: "hidden" });
+        for (const width of [1440, 390, 320]) {
+          await page.setViewportSize({ width, height: width === 1440 ? 930 : 844 });
+          for (const scale of [1, 2]) {
+            const size = await page.evaluate(async (factor) => {
+              document.documentElement.style.fontSize = (factor * 100) + "%";
+              window.scrollTo({ top: 0, behavior: "instant" });
+              await document.fonts.ready;
+              const h1 = document.querySelector("main h1");
+              const title = h1.getBoundingClientRect();
+              return {
+                title: title.toJSON(), root: getComputedStyle(document.documentElement).fontSize,
+                font: getComputedStyle(h1).fontSize,
+                overflow: document.documentElement.scrollWidth - innerWidth,
+              };
+            }, scale);
+            const reference = { path, width, scale, ...size };
+            results.push(reference);
+            await page.screenshot({ path: `.qa-output/reference-${path.slice(1) || "home"}-${width}-${scale}x.jpg` });
+            if (size.title.width < 1 || size.title.left < -2 || size.title.right > width + 2 || size.overflow > 2)
+              failures.push("Reference page reflow: " + JSON.stringify(reference));
+          }
+        }
+      }
     } finally {
       await context.close();
     }

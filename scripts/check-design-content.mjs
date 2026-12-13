@@ -590,7 +590,7 @@ const DECEMBER_SITE_REVIEW_BLOBS = Object.freeze({
   "src/components/consultation-label.tsx": "28afb881001fa9d9b1c1e60957f5f62ed492bbf3",
   "src/components/customer-photo-gallery.tsx": "757800d59880e0abcf0cd8ba55a2b4532f1d3df6",
   "src/components/dark/dark-chrome.tsx": "c8649354e3a8ef1bf05bd4de815e86f75fbf2a9e",
-  "src/components/dark/dark-home.tsx": "851d832800dfd0064b69a262a93f986fe7a5d51c",
+  "src/components/dark/dark-home.tsx": "cc0da89805894020c30786f1276f52a1e990e93c",
   "src/components/full-service.tsx": "8157e070018a46c8038a84d949be3c4bbd886ebf",
   "src/components/guide-sections.tsx": "fe5c7de6e83c766534d766358f4cde462f0ee1f5",
   "src/components/partner-landing.tsx": "bf3adbe929268174bd89a56890172aa633bc5e9e",
