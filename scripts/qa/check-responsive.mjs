@@ -758,9 +758,19 @@ try {
         for (const width of [1440, 390, 320]) {
           await page.setViewportSize({ width, height: width === 1440 ? 930 : 844 });
           for (const scale of [1, 2]) {
-            const size = await page.evaluate(async (factor) => {
+            await page.evaluate((factor) => {
               document.documentElement.style.fontSize = (factor * 100) + "%";
               window.scrollTo({ top: 0, behavior: "instant" });
+            }, scale);
+            // Even the reduced-motion transitions can span several layout
+            // frames as the root, rem values and container queries update.
+            // Font loading alone doesn't tell us which scale is on screen.
+            await page.waitForFunction((factor) => {
+              const root = getComputedStyle(document.documentElement);
+              return root.fontSize === 16 * factor + "px" && document.fonts.status === "loaded" &&
+                !document.getAnimations().some((a) => a instanceof CSSTransition && a.playState === "running");
+            }, scale);
+            const size = await page.evaluate(async (factor) => {
               await document.fonts.ready;
               const h1 = document.querySelector("main h1");
               const title = h1.getBoundingClientRect();
@@ -806,7 +816,7 @@ try {
             const reference = { path, width, scale, ...size };
             const dimensions = width + "-" + scale;
             if (path === "/") referenceSizes.set(dimensions, size.font);
-            if (size.font !== referenceSizes.get(dimensions) || size.brokenWords.length)
+            if (size.root !== 16 * scale + "px" || size.font !== referenceSizes.get(dimensions) || size.brokenWords.length)
               failures.push("Heading scale or split word: " + JSON.stringify(reference));
             results.push(reference);
             await page.screenshot({ path: `.qa-output/reference-${path.slice(1) || "home"}-${width}-${scale}x.jpg` });
