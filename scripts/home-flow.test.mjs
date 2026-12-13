@@ -240,6 +240,7 @@ function loadDarkHome({ hash = "", hydrated = false } = {}) {
       React.createElement("a", { ...props, href: routeHref(to, params, hash) }, children),
   };
   return evaluate("components/dark/dark-home.tsx", {
+    "@/components/hero-text": evaluate("components/hero-text.tsx", {}),
     "./headlight-slogan": evaluate("components/dark/headlight-slogan.tsx", { react: React }),
     "@/components/workshop-facts": evaluate("components/workshop-facts.tsx", {}),
     react: {
@@ -340,6 +341,38 @@ test("prices expose every available extra and complete package details in the in
     const matches = html.split(`id="zusatz-${extra.id}"`).length - 1;
     assert.equal(matches, extra.requestable === false ? 0 : 1, extra.id);
   }
+});
+
+function legalSections(page) {
+  const { Route } = evaluate(`routes/${page}.tsx`, {
+    "@tanstack/react-router": {
+      createFileRoute: () => (options) => options,
+      Link: ({ to, children }) => React.createElement("a", { href: to }, children),
+    },
+    "@/components/legal-document": { LegalDocument: ({ children }) => children },
+    "@/components/page-hero": { PageHero: () => null },
+    "@/components/consent-banner": { CookieSettingsButton: () => null },
+    "@/data/site": siteData,
+    "@/data/home-location": homeLocation,
+    "@/lib/seo": seo,
+  });
+  return new Map([...render(Route.component).matchAll(/<section><h2>(\d+[a-z]?)\..*?<\/h2>(.*?)<\/section>/gs)]
+    .map(([, number, body]) => [number, text(body)]));
+}
+
+test("the pickup terms include the same city exceptions and Ceramic allowance as the quote", () => {
+  const pickup = legalSections("agb").get("4");
+  assert.ok(pickup.includes(siteData.pickupTierSummary()));
+  assert.ok(pickup.includes(siteData.pickupKeramikNote()));
+});
+
+test("privacy distinguishes public forms, account uploads and sending photos via WhatsApp", () => {
+  const privacy = legalSections("datenschutz");
+  assert.match(privacy.get("6"), /öffentlichen .*formulare .*keinen Foto-Upload/);
+  assert.match(privacy.get("6"), /Fotos im geschützten Kundenbereich .*Abschnitt 7/);
+  assert.match(privacy.get("6"), /Fotos per WhatsApp .*Abschnitten 4 und 5/);
+  assert.match(privacy.get("7"), /keinen Foto-Upload/);
+  assert.match(privacy.get("9"), /Fahrzeugfotos, die Sie im geschützten White-Gloss-Kundenbereich hochladen/);
 });
 
 test("the contact form needs JavaScript to send and keeps direct contact links without it", () => {
@@ -591,4 +624,20 @@ test("mobile navigation and the closed contact dialog preserve booking and conta
     assert.deepEqual(Array.from(contact.matchAll(/href="([^"]+)"/g), (match) => match[1].replaceAll("&amp;", "&")),
       ["tel:+4915233540284", whatsapp]);
   }
+});
+
+test("Trennstellen in Titeln verändern weder Text noch Suchbegriffe", () => {
+  const { heroText } = evaluate("components/hero-text.tsx", {});
+  for (const title of [
+    "Fahrzeugaufbereitung mit Abholung in Freudenstadt",
+    "Allgemeine Geschäftsbedingungen.",
+    "Lackdickenmessung in Horb vor jeder Politur",
+    "Geruchsneutralisation mit Ozon",
+  ]) {
+    const html = renderToStaticMarkup(React.createElement("h1", null, heroText(title)));
+    assert.match(html, /<span class="wg-break" aria-hidden="true"><\/span>/);
+    assert.equal(text(html), title);
+    assert.ok(!html.includes("\u00ad"));
+  }
+  assert.equal(heroText("Der Lack im Streiflicht."), "Der Lack im Streiflicht.");
 });

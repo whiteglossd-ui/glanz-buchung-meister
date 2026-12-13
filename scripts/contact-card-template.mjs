@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs";
+
+const headingScale = readFileSync(new URL("../src/styles/heading-scale.css", import.meta.url), "utf8");
 const utf8 = new TextEncoder();
 
 function text(value) {
@@ -162,6 +165,7 @@ export function renderContactCard(contact) {
   <link rel="canonical" href="${h(c.cardUrl)}">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <style>
+    ${headingScale}
     @font-face{font-family:Barlow;font-style:normal;font-weight:400;font-display:swap;src:url('/fonts/de-v1/barlow-400.woff2') format('woff2')}
     @font-face{font-family:Barlow;font-style:normal;font-weight:500;font-display:swap;src:url('/fonts/de-v1/barlow-500.woff2') format('woff2')}
     @font-face{font-family:"WG Display";font-style:normal;font-weight:400;font-display:swap;src:url('/fonts/de-v1/bsc-300.woff2') format('woff2')}
@@ -211,7 +215,7 @@ export function renderContactCard(contact) {
     .theme-option:has(input:checked){background:var(--raised);color:var(--ink)}
     .theme-option:has(input:focus-visible){outline:2px solid var(--ink);outline-offset:3px}
     .eyebrow{margin:0 0 8px;font-size:11px;font-weight:500;line-height:1.4;letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
-    h1{margin:0;font:400 clamp(36px,9vw,52px)/1.05 var(--display);letter-spacing:-.005em;overflow-wrap:anywhere;text-wrap:balance}
+    h1{margin:0;font:400 var(--title-size)/1.08 var(--display);letter-spacing:-.01em;overflow-wrap:anywhere;text-wrap:balance}
     .tagline{max-width:38ch;margin:10px 0 0;font-size:17px;line-height:1.5;color:var(--muted);overflow-wrap:anywhere}
     .owner{margin:8px 0 0;font-size:15px;color:var(--ink);overflow-wrap:anywhere}
     .actions{display:grid;gap:12px}

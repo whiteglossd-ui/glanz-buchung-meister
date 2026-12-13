@@ -1,0 +1,25 @@
+/* Gleicher Maßstab für die Website, die Anmeldung und die statische Visitenkarte. */
+:root {
+  --title-size: clamp(1.8125rem, .875rem + 5.1vw, 2.75rem);
+  --section-size: clamp(1.5625rem, 1rem + 3vw, 2.375rem);
+  --subtitle-size: clamp(1.375rem, 1.2rem + .74vw, 1.875rem);
+}
+@media (min-width: 640px) {
+  :root {
+    --title-size: clamp(2.25rem, .35rem + 3.75vw, 3.75rem);
+    --section-size: clamp(1.95rem, .42rem + 3.15vw, 3.125rem);
+  }
+}
+@media (max-height: 800px) and (min-width: 640px) {
+  :root {
+    --title-size: clamp(2.25rem, min(.35rem + 3.75vw, 6.7svh), 3.375rem);
+    --section-size: clamp(1.95rem, min(.42rem + 3.15vw, 5.6svh), 2.875rem);
+  }
+}
+@media (max-height: 560px) {
+  :root {
+    --title-size: clamp(1.5rem, 3.2vw, 1.875rem);
+    --section-size: 1.4375rem;
+    --subtitle-size: 1.25rem;
+  }
+}

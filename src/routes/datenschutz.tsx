@@ -156,7 +156,11 @@ function PrivacyPage() {
           <p>
             Technisch notwendige Speicherung kann im geschützten Betriebspanel zur Anmeldung und
             Sicherheit verwendet werden (Sitzung). Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO.
-            Fotos werden ausschließlich im geschützten Kundenbereich ergänzt; siehe Abschnitt 7.
+          </p>
+          <p>
+            Die öffentlichen Anfrage- und Buchungsformulare bieten keinen Foto-Upload. Nach Ihrer
+            Anfrage können Sie Fotos im geschützten Kundenbereich hochladen (Abschnitt 7). Wenn Sie
+            uns Fotos per WhatsApp senden, gelten die Hinweise in den Abschnitten 4 und 5.
           </p>
           <p>
             Die Standortkarte zeigt zuerst ein eigenes Kartenbild. Erst wenn Sie „Google Maps laden
@@ -244,10 +248,10 @@ function PrivacyPage() {
           </p>
           <p>
             Hostinger International Limited stellt das Hosting bereit. Anfragen und Termine werden
-            von White-Gloss Detailing bearbeitet. Nachgereichte Fahrzeugaufnahmen werden im
-            geschützten White-Gloss-Kundenbereich gespeichert. Soweit ältere Fahrzeugfotos noch
-            aus dem früheren Website-Upload gespeichert sind, können sie im damaligen privaten
-            Supabase-Speicher liegen. Wenn der E-Mail-Versand eingerichtet ist, werden
+            von White-Gloss Detailing bearbeitet. Fahrzeugfotos, die Sie im geschützten
+            White-Gloss-Kundenbereich hochladen, werden dort gespeichert. Soweit ältere
+            Fahrzeugfotos noch aus dem früheren Website-Upload gespeichert sind, können sie im
+            damaligen privaten Supabase-Speicher liegen. Wenn der E-Mail-Versand eingerichtet ist, werden
             Benachrichtigungen über Resend versendet; dabei werden Empfängeradresse, Betreff und
             Nachrichteninhalt an den Versanddienst übermittelt. Wenn die WhatsApp-Anbindung im
             Betrieb aktiviert ist, erhält Meta zusätzlich die in Abschnitt 5 beschriebenen

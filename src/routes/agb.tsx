@@ -89,9 +89,15 @@ function TermsPage() {
           <p>
             Ein Hol- und Bringservice wird nur nach vorheriger Bestätigung erbracht. Abholort,
             Übergabezeit und Preis richten sich nach der vereinbarten Entfernung und dem
-            Fahrzeugzustand ({pickupTierSummary({ includeCityExceptions: false })}. {pickupKeramikNote()}). Bei der Übergabe
-            dokumentieren die Parteien erkennbare Vorschäden, soweit dies angemessen möglich ist.
-            Bis zur Neueröffnung in Loßburg erfolgt die Aufbereitung in der Werkstatt in {site.city}.
+            Fahrzeugzustand.
+          </p>
+          <p>
+            {pickupTierSummary()}. {pickupKeramikNote()}.
+          </p>
+          <p>
+            Bei der Übergabe dokumentieren die Parteien erkennbare Vorschäden, soweit dies
+            angemessen möglich ist. Bis zur Neueröffnung in Loßburg erfolgt die Aufbereitung in der
+            Werkstatt in {site.city}.
             Danach stimmen wir die ausführende Werkstatt bei der Terminbestätigung ab. Die
             Fahrzeugannahme in Loßburg erfolgt nach bestätigtem Termin in der{" "}
             {lossburgLocation.handover} ({lossburgAddressLabel}).
@@ -157,7 +163,7 @@ function TermsPage() {
           </p>
         </section>
 
-        <p className="text-xs text-subtle">Stand: 7. September 2026</p>
+        <p className="text-xs text-subtle">Stand: 13. Dezember 2026</p>
       </LegalDocument>
     </main>
   );

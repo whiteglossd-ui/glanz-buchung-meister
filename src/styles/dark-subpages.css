@@ -232,9 +232,6 @@
   border-radius: var(--r);
   box-shadow: 0 30px 80px -45px #000;
 }
-.wgt.wgt-page .gallery-intro-heading .heading-page {
-  font-size: clamp(2.55rem, 5vw, 4.7rem);
-}
 .wgt.wgt-page :is(.btn-primary, .btn-secondary) {
   max-inline-size: 100%;
   min-height: 44px;
@@ -259,7 +256,6 @@
   padding-bottom: clamp(1.75rem, 5vw, 4rem);
 }
 .wgt.wgt-page .phero:has(+ .prose-legal) .phero__title {
-  font-size: clamp(2.3rem, 5vw, 4rem);
   max-width: 24ch;
   filter: none;
 }
@@ -271,15 +267,6 @@
   .wgt.wgt-page main > .film-chapter .film-chapter-media { aspect-ratio: 16 / 10; }
   .wgt.wgt-page main > .film-chapter { row-gap: 1.75rem; }
   .wgt.wgt-page main > .film-chapter .film-chapter-media { grid-row: 2; }
-  .wgt.wgt-page .phero__in--fig .phero__title {
-    font-size: clamp(2.35rem, 9vw, 3.75rem);
-  }
-}
-/* Keep Fahrzeugaufbereitung on one line in the two overview titles on small phones. */
-@media (max-width: 420px) {
-  .wgt.wgt-page .long-title-page .phero__in--fig .phero__title {
-    font-size: clamp(1.8rem, 8.8vw, 2.35rem);
-  }
 }
 
 @media (forced-colors: active) {

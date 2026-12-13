@@ -1147,10 +1147,10 @@ export const services: ServicePage[] = [
       "Zuerst die Ursache: Schmutz, Nässe, Filter, Polster",
       "Ozon baut geruchsbildende Moleküle ab",
       "Behandlung von Nikotin-, Tier- und Feuchtigkeitsgerüchen, häufig ergänzend zur Innenraumreinigung",
-      "Ab 99 €, bei starker Belastung nach Absprache",
+      "Bei starker Geruchsbelastung stimmen wir den Aufwand vorab mit dir ab",
     ],
     body: [
-      "Ozon baut geruchsbildende Moleküle ab. Die Behandlung setzt einen sauberen, trockenen Innenraum voraus. Bleibt die Ursache bestehen, kann der Geruch zurückkehren.",
+      "Die Behandlung setzt einen sauberen, trockenen Innenraum voraus. Bleibt die Ursache bestehen, kann der Geruch zurückkehren.",
       "Bei starkem Nikotin- oder Schimmelgeruch klären wir mit dir, welche Reinigung nötig ist und ob weitere Schritte infrage kommen.",
     ],
     suitedFor: [

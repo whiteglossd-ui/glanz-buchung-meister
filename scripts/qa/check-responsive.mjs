@@ -747,8 +747,9 @@ try {
   // of the CSS viewport, which also exercises the rem-based header breakpoints.
   {
     const { context, page } = await openPage({ width: 1440, height: 930 });
+    const referenceSizes = new Map();
     try {
-      for (const path of ["/", "/leistungen", "/luxusfahrzeuge", "/preise"]) {
+      for (const path of ["/", "/leistungen", "/luxusfahrzeuge", "/preise", "/agb", "/datenschutz", "/galerie"]) {
         await page.setViewportSize({ width: 1440, height: 930 });
         await page.goto(qaBase + path, { waitUntil: "networkidle" });
         const reject = page.getByRole("button", { name: "Ablehnen", exact: true });
@@ -763,8 +764,31 @@ try {
               await document.fonts.ready;
               const h1 = document.querySelector("main h1");
               const title = h1.getBoundingClientRect();
+              // A word can end in a single orphan letter without overflowing
+              // the page. Check actual line boxes, including headings with
+              // empty inline markers between parts of a German compound.
+              const brokenWords = [];
+              const targets = [".tabs button", ".quick-pills button"];
+              if (factor === 1) targets.push("main h1", ".prow__d", ".prow__act a");
+              for (const el of document.querySelectorAll(targets.join(","))) {
+                const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+                const points = [];
+                let node;
+                while ((node = walker.nextNode())) {
+                  for (let i = 0; i < node.length; i++) points.push([node, i]);
+                }
+                for (const match of el.textContent.matchAll(/\p{L}{4,}[.?]?/gu)) {
+                  const word = document.createRange();
+                  word.setStart(...points[match.index]);
+                  const [last, offset] = points[match.index + match[0].length - 1];
+                  word.setEnd(last, offset + 1);
+                  const boxes = [...word.getClientRects()].filter((r) => r.width > .5);
+                  if (boxes.length && Math.abs(boxes[0].top - boxes.at(-1).top) > 3)
+                    brokenWords.push(match[0]);
+                }
+              }
               return {
-                title: title.toJSON(), root: getComputedStyle(document.documentElement).fontSize,
+                title: title.toJSON(), brokenWords, root: getComputedStyle(document.documentElement).fontSize,
                 font: getComputedStyle(h1).fontSize,
                 overflow: document.documentElement.scrollWidth - innerWidth,
                 clippedPackages: [...document.querySelectorAll(".prow__act .btn")].filter(
@@ -773,6 +797,10 @@ try {
               };
             }, scale);
             const reference = { path, width, scale, ...size };
+            const dimensions = width + "-" + scale;
+            if (path === "/") referenceSizes.set(dimensions, size.font);
+            if (size.font !== referenceSizes.get(dimensions) || size.brokenWords.length)
+              failures.push("Heading scale or split word: " + JSON.stringify(reference));
             results.push(reference);
             await page.screenshot({ path: `.qa-output/reference-${path.slice(1) || "home"}-${width}-${scale}x.jpg` });
             if (size.title.width < 1 || size.title.left < -2 || size.title.right > width + 2 || size.overflow > 2 || size.clippedPackages.length)

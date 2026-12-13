@@ -89,10 +89,10 @@ function FaqPage() {
         }
       />
       <div className="wrap">
-        <div className="grid items-start gap-10 py-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.3fr)] lg:gap-16 lg:py-20">
+        <div className="grid items-start gap-10 py-12 lg:grid-cols-[minmax(12rem,1fr)_minmax(0,2.3fr)] lg:gap-16 lg:py-20">
           <nav aria-label="FAQ-Themen" className="border-t border-line pt-5">
             <p className="kicker">Direkt zur Antwort</p>
-            <ul className="mt-3 grid grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))] gap-x-4 border-b border-line pb-3 lg:grid-cols-1">
+            <ul className="mt-3 grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] gap-x-4 border-b border-line pb-3 lg:grid-cols-1">
               {groups.map((group) => (
                 <li key={group.id}>
                   <a

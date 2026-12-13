@@ -20,9 +20,9 @@ export function serviceCityTitle(serviceName: string, city: City) {
 }
 
 export function serviceCityHeading(serviceName: string, city: City) {
-  return city.slug === "horb-am-neckar"
-    ? `${serviceName} mit Abholung in ${city.name}`
-    : `${serviceName} für Fahrzeuge aus ${city.name}`;
+  if (city.slug === "horb-am-neckar") return `${serviceName} mit Abholung in ${city.name}`;
+  if (serviceName === "Fahrzeugaufbereitung") return `${serviceName} mit Abholung aus ${city.name}`;
+  return `${serviceName} für Fahrzeuge aus ${city.name}`;
 }
 
 export function cityJsonLd(city: City) {

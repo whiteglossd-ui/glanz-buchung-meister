@@ -112,6 +112,14 @@ describe("city landing SEO", () => {
     assert.deepEqual(service.areaServed, { "@type": "City", name: "Nagold" });
   });
 
+  it("nennt den Abholort ohne die Doppelung Fahrzeugaufbereitung für Fahrzeuge", () => {
+    for (const city of cities.filter((entry) => entry.km !== 0)) {
+      const heading = serviceCityHeading("Fahrzeugaufbereitung", city);
+      assert.equal(heading, `Fahrzeugaufbereitung mit Abholung aus ${city.name}`);
+      assert.notEqual(heading, citySeoCopy(city).heading);
+    }
+  });
+
   it("zeigt in allen Abholorten die Zeitabsprache und erhält die lokalen Einstiege", async () => {
     for (const city of cities) {
       const { slug } = city;

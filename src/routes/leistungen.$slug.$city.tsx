@@ -29,9 +29,15 @@ export const Route = createFileRoute("/leistungen/$slug/$city")({
     const service = loaderData?.service;
     const city = loaderData?.city;
     if (!service || !city) return {};
+    const pickup = cityPickupPriceText(city);
+    const pickupLocation = city.km === 0 ? "vor Ort" : `in ${city.name}`;
     return pageHead({
       title: serviceCityTitle(service.seoNav, city),
-      description: service.pendingApproval ? service.description : `${service.seoNav} für Fahrzeuge aus ${city.name} in unserer Werkstatt in Horb am Neckar. Abholung mit Classic oder Signature ${cityPickupPriceText(city)}.`,
+      description: service.pendingApproval
+        ? service.description
+        : service.slug === "fahrzeugaufbereitung"
+          ? `${service.seoNav} in ${site.city}. Abholung ${pickupLocation} mit Classic oder Signature ${pickup}.`
+          : `${service.seoNav} für Fahrzeuge aus ${city.name} in unserer Werkstatt in ${site.city}. Abholung mit Classic oder Signature ${pickup}.`,
       path: `/leistungen/${service.slug}/${city.slug}`,
     });
   },

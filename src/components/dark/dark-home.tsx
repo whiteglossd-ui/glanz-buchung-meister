@@ -30,6 +30,7 @@ import { BeforeAfterSlider } from "@/components/before-after-slider";
 import { chooseOnCard, quickQuote, useBookingChoice } from "@/components/booking-choice";
 import { googleProfile } from "@/data/google-profile";
 import { eur } from "@/lib/utils";
+import { heroText } from "@/components/hero-text";
 import { HeadlightSlogan } from "./headlight-slogan";
 import "./dark-hero.css";
 import "./home-partner.css";
@@ -44,7 +45,7 @@ function Lines({ text }: { text: string }) {
         <Fragment key={i}>
           {/* The space keeps words apart where mobile CSS hides the break. */}
           {i > 0 && <>{" "}<br /></>}
-          {line}
+          {heroText(line)}
         </Fragment>
       ))}
     </>
@@ -763,7 +764,7 @@ export function DarkHome({
                     <Link to="/lackierarbeiten" className="hpart__card">
                       <span className="hpart__num" aria-hidden="true">02</span>
                       <span className="hpart__name">Lackierarbeiten</span>
-                      <span className="muted">Kratzer, Steinschläge und Bauteile, ausgeführt vom Lackierbetrieb.</span>
+                      <span className="muted">Unser Lackierpartner bessert Kratzer und Steinschläge aus und lackiert ganze Bauteile.</span>
                     </Link>
                   </li>
                   <li>
@@ -832,7 +833,6 @@ export function DarkHome({
               <article className="loc" data-reveal>
                 <figure className="loc__img clip">
                   <img src="/media/atmosphere/paint-1440.webp" alt="Lackoberfläche unter Prüflicht" width="1440" height="900" loading="lazy" decoding="async" />
-                  <span className="pack__tag">Neueröffnung {lossburgLocation.opening}</span>
                 </figure>
                 <h2 className="h2 h2--md chrome"><Lines text={"Werkstatt in\nLoßburg (Kreis Freudenstadt)"} /></h2>
                 <p className="loc__status">Neueröffnung {lossburgLocation.opening}</p>
