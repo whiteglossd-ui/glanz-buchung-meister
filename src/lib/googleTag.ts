@@ -277,3 +277,40 @@ export function trackCtaInteraction(
     return false;
   }
 }
+
+export type ContactChannel = "phone" | "whatsapp" | "email";
+
+const CONTACT_EVENT_NAMES: Record<ContactChannel, string> = {
+  phone: "phone_click",
+  whatsapp: "whatsapp_click",
+  email: "email_click",
+};
+
+/**
+ * Kontaktabsicht als eigenes GA4-Schlüsselereignis (13.12.2026, Inhaberfreigabe):
+ * phone_click, whatsapp_click und email_click ergänzen cta_click, ersetzen es
+ * aber nicht, damit die bisherige Messung vergleichbar bleibt. Wie bei
+ * cta_click werden keine Kontaktdaten und keine Ziel-URLs gesendet, nur Kanal,
+ * Platzierung und Seitenpfad. Ohne Einwilligung oder GA4-Ziel passiert nichts;
+ * der Link selbst wird nie verändert oder verzögert.
+ */
+export function trackContactClick(
+  channel: ContactChannel,
+  placement: "header" | "footer" | "content",
+  ga4Id = import.meta.env?.VITE_GA4_MEASUREMENT_ID,
+): boolean {
+  if (typeof window === "undefined" || getStoredConsent() !== "accepted") return false;
+  const measurementId = resolveGa4MeasurementId(ga4Id);
+  if (!measurementId || typeof window.gtag !== "function") return false;
+  try {
+    window.gtag("event", CONTACT_EVENT_NAMES[channel], {
+      send_to: measurementId,
+      channel,
+      placement,
+      page_path: window.location.pathname,
+    });
+    return true;
+  } catch {
+    return false;
+  }
+}

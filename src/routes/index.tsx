@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { HomePage } from "@/components/home-page";
-import { cities, site } from "@/data/site";
+import { site } from "@/data/site";
 import { pageHead } from "@/lib/seo";
 import { parseBookingSelection } from "@/lib/booking-selection";
 import { scrollFilmPreloads } from "@/data/scroll-film";
@@ -22,7 +22,8 @@ export const Route = createFileRoute("/")({
     const head = pageHead({
       ...studioMetadata(loaderData?.document, {
         title: `Fahrzeugaufbereitung in ${site.city} | ${site.legalName}`,
-        description: `Fahrzeugaufbereitung in Horb am Neckar: Innenraumreinigung, Lackkorrektur und Keramikversiegelung. Hol- und Bringservice für ${cities.length} Abholorte.`,
+        description:
+          "Fahrzeugaufbereitung Horb am Neckar mit Hol- und Bringservice: Pakete ab 149 €, 4,9 von 5 Sternen (21 Google-Bewertungen). Annahme Horb & Loßburg.",
       }),
       path: "/",
       ...(hero ? { preloadImage: hero.src, image: hero.src } : {}),

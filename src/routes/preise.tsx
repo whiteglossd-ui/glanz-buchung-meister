@@ -64,7 +64,7 @@ export const Route = createFileRoute("/preise")({
     pageHead({
       title: `Preise für Fahrzeugaufbereitung in Horb | ${site.name}`,
       description:
-        `Fahrzeugaufbereitung in Horb: ${packages.map((p) => `${p.name} ab ${money(p.price)}\u00a0€`).join(", ")} inkl. MwSt. für die Kompaktklasse.`,
+        `Preise Fahrzeugaufbereitung: ${packages.map((p) => `${p.name.replace("White-Gloss ", "")} ab ${money(p.price)}\u00a0€`).join(", ")} inkl. MwSt. 4,9 Sterne (21 Bewertungen), Hol- und Bringservice.`,
       path: "/preise",
       preloadShot: "keramik",
     }),

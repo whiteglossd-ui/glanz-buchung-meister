@@ -642,7 +642,7 @@ export const services: ServicePage[] = [
     title: "Autoaufbereitung in Horb: innen, außen und Lack",
     nav: "Fahrzeugaufbereitung",
     metaTitle: `Autoaufbereitung Horb ab ${eur(packageById("basis").price)} | White-Gloss Detailing`,
-    description: `Autoaufbereitung in Horb am Neckar ab ${eur(packageById("basis").price)}: Handwäsche, Innenraum und Lackpflege. Verbindlicher Preis nach Prüfung, keine Anzahlung. Termin anfragen.`,
+    description: `Autoaufbereitung in Horb am Neckar ab ${eur(packageById("basis").price)}: Handwäsche, Innenraum & Lackpflege, Hol- und Bringservice. 4,9 Sterne. Preis nach Prüfung, keine Anzahlung.`,
     teaser: "Handwäsche, Innenraumreinigung und Lackpflege passend zu deinem Fahrzeug.",
     intro: `Autoaufbereitung in Horb ab ${eur(packageById("basis").price)} für die Kompaktklasse. Wir waschen dein Auto von Hand, reinigen den Innenraum und stimmen die Lackpflege auf den Zustand ab.`,
     group: "atelier",

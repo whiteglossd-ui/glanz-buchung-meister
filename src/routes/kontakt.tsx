@@ -18,7 +18,8 @@ export const Route = createFileRoute("/kontakt")({
   head: () =>
     pageHead({
       title: `Kontakt & Anfahrt: Horb und Loßburg | ${site.name}`,
-      description: `White-Gloss Detailing in Horb, ${site.street}. Neueröffnung in Loßburg am ${lossburgLocation.opening}, ${lossburgLocation.street}. Fahrzeugannahme nach Termin.`,
+      description:
+        "Kontakt & Annahme in Horb und Loßburg: Werkstatt Loßburg ab 1.1.2027, Hauptstraße 45. Hol- und Bringservice, Pakete ab 149 €, 4,9 Sterne. Termin anfragen.",
       path: "/kontakt",
       preloadShot: "atelier",
     }),
