@@ -1,15 +1,15 @@
 import { workshopCopy } from "./workshop-hours.ts";
 
 /**
- * Loßburg: second workshop, opening 1 January 2027 (owner confirmation 08.12.2026).
- * Hours, phone, e-mail and prices are identical to Horb (owner confirmation).
- * The owner confirmed the vehicle handover address on 12 December 2026.
+ * Ab 1. Januar 2027 liegt die Werkstatt in Loßburg. Büro und Annahme
+ * bleiben in Horb, die Fahrzeugannahme ist auch in Loßburg möglich.
  */
 export const lossburgLocation = {
   name: "Loßburg",
   district: "Landkreis Freudenstadt",
   region: "Baden-Württemberg",
   opening: "1. Januar 2027",
+  openingIso: "2027-01-01",
   street: "Hauptstraße 45",
   postalCode: "72290",
   handover: "Tiefgarage unter dem Kasino",

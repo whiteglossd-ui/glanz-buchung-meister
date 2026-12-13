@@ -11,54 +11,65 @@ import { citySeoCopy } from "./city-copy.ts";
 import { cityJsonLd, serviceCityHeading, serviceCityTitle, whatsappForCity } from "./city-seo.ts";
 
 describe("city landing SEO", () => {
-  it("beschränkt die regulären Werkstattzeiten in beiden Startseiten auf Montag bis Freitag", () => {
-    for (const location of ["horb", "lossburg"] as const) {
-      const graph = localBusinessJsonLd(location)["@graph"];
-      const businesses = graph.filter((item) => "openingHoursSpecification" in item);
-      assert.equal(businesses.length, 1);
-      const business = businesses[0];
-      assert.deepEqual(business.openingHoursSpecification, [{
-        "@type": "OpeningHoursSpecification",
-        dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
-        opens: "09:00",
-        closes: "17:00",
-      }]);
-      assert.equal(business.name, googleProfile.name);
-      assert.equal(business.telephone, "+49 152 33540284");
-      assert.equal(business.url, "https://white-gloss.de/");
-      assert.equal(business.founder.name, "Lars Hägele");
-      assert.equal(business.founder.jobTitle, "Inhaber");
-      assert.equal(business.priceRange, "€€");
-      assert.match(business.description, /ab 149 € inkl\. MwSt\./);
-      assert.equal(business.paymentAccepted, "EC-Karte, Debitkarte, Kreditkarte (Visa, Mastercard, American Express), NFC-Zahlung");
-      assert.deepEqual(business.sameAs, [googleProfile.url, site.instagram]);
-      assert.equal(business.areaServed.length, 20);
-      assert.deepEqual(business.areaServed.map(({ name }) => name).sort(), [
-        "Horb am Neckar", "Empfingen", "Schopfloch", "Vöhringen", "Sulz am Neckar", "Dornhan",
-        "Dornstetten", "Nagold", "Freudenstadt", "Loßburg", "Oberndorf am Neckar", "Rottenburg am Neckar",
-        "Herrenberg", "Tübingen", "Balingen", "Rottweil", "Böblingen", "Sindelfingen", "Calw", "Reutlingen",
-      ].sort());
-      assert.equal(business.email, "info@white-gloss.de");
-      assert.equal(business.address?.streetAddress, "Arnistal 27");
-      assert.equal(business.address?.postalCode, "72160");
-      assert.equal(business.address?.addressLocality, "Horb am Neckar");
-    }
+  const regularHours = {
+    "@type": "OpeningHoursSpecification",
+    dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+    opens: "09:00",
+    closes: "17:00",
+  };
+
+  it("führt das Horber Betriebsprofil mit den bestätigten Werkstattzeiten und Kontaktdaten", () => {
+    const graph = localBusinessJsonLd("horb")["@graph"];
+    const businesses = graph.filter((item) => "openingHoursSpecification" in item);
+    assert.equal(businesses.length, 1);
+    const business = businesses[0];
+    assert.ok("geo" in business && business.geo);
+    assert.equal(business["@id"], `${site.origin}/#betrieb`);
+    assert.deepEqual(business.openingHoursSpecification, [regularHours]);
+    assert.equal(business.name, googleProfile.name);
+    assert.equal(business.telephone, "+49 152 33540284");
+    assert.equal(business.url, "https://white-gloss.de/");
+    assert.equal(business.founder.name, "Lars Hägele");
+    assert.equal(business.founder.jobTitle, "Inhaber");
+    assert.equal(business.priceRange, "€€");
+    assert.match(business.description, /ab 149 € inkl\. MwSt\./);
+    assert.equal(business.paymentAccepted, "EC-Karte, Debitkarte, Kreditkarte (Visa, Mastercard, American Express), NFC-Zahlung");
+    assert.deepEqual(business.sameAs, [googleProfile.url, site.instagram]);
+    assert.equal(business.areaServed.length, 20);
+    assert.deepEqual(business.areaServed.map(({ name }) => name).sort(), [
+      "Horb am Neckar", "Empfingen", "Schopfloch", "Vöhringen", "Sulz am Neckar", "Dornhan",
+      "Dornstetten", "Nagold", "Freudenstadt", "Loßburg", "Oberndorf am Neckar", "Rottenburg am Neckar",
+      "Herrenberg", "Tübingen", "Balingen", "Rottweil", "Böblingen", "Sindelfingen", "Calw", "Reutlingen",
+    ].sort());
+    assert.equal(business.email, "info@white-gloss.de");
+    assert.equal(business.address?.streetAddress, "Arnistal 27");
+    assert.equal(business.address?.postalCode, "72160");
+    assert.equal(business.address?.addressLocality, "Horb am Neckar");
   });
 
-  it("lässt die angekündigte Annahme auch nach dem Jahreswechsel in Berlin unbestätigt", () => {
+  it("beschreibt die regulären Zeiten in Loßburg ab 1. Januar ohne Feiertags- oder Terminzusage", () => {
     vi.useFakeTimers();
     try {
       for (const utc of ["2026-12-31T22:59:59Z", "2026-12-31T23:00:00Z", "2027-01-02T12:00:00Z"]) {
         vi.setSystemTime(new Date(utc));
         const graph = localBusinessJsonLd("lossburg")["@graph"];
-        const branch = graph.find((item) => item["@id"]?.endsWith("/freudenstadt-lossburg#betrieb"));
-        assert.ok(branch && "address" in branch && branch.address && branch.description);
+        const branch = graph.find((item) => item["@id"] === `${site.origin}/freudenstadt-lossburg#betrieb`);
+        assert.ok(branch && "branchOf" in branch && branch.branchOf);
+        assert.equal(branch["@type"], "AutomotiveBusiness");
+        assert.equal(branch.telephone, "+49 152 33540284");
+        assert.equal(branch.email, "info@white-gloss.de");
         assert.equal(branch.address.streetAddress, "Hauptstraße 45");
-        assert.match(branch.description, /1\. Januar 2027/);
+        assert.equal(branch.address.postalCode, "72290");
+        assert.equal(branch.address.addressLocality, "Loßburg");
+        assert.equal(branch.branchOf["@id"], `${site.origin}/#betrieb`);
+        assert.match(branch.description, /Fahrzeugaufbereitung in Loßburg ab 1\. Januar 2027/);
+        assert.match(branch.description, /Büro bleibt in Horb am Neckar/);
         assert.match(branch.description, /nach bestätigtem Termin.*Tiefgarage unter dem Kasino/);
         assert.doesNotMatch(branch.description, /jetzt geöffnet|ab sofort/i);
-        assert.ok(!("openingHoursSpecification" in branch));
+        assert.ok(!("geo" in branch));
+        assert.deepEqual(branch.openingHoursSpecification, [{ ...regularHours, validFrom: "2027-01-01" }]);
         assert.equal(graph.filter((item) => "openingHoursSpecification" in item).length, 1);
+        assert.ok(graph.every((item) => !("specialOpeningHoursSpecification" in item)));
       }
     } finally {
       vi.useRealTimers();

@@ -59,6 +59,7 @@ function LeistungenIndex() {
         }}
       />
       <PageHero
+        showSlogan
         shot="lack"
         alt="Frontpartie und Vorderrad eines schwarzen BMW"
         kicker="White-Gloss Detailing · Horb am Neckar"

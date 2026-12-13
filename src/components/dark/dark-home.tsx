@@ -28,7 +28,7 @@ import { pickupCardDistance, pickupCardLabel, pickupCardPrice } from "@/lib/city
 import { isConsolidatedService } from "@/lib/seo-policy";
 import { BeforeAfterSlider } from "@/components/before-after-slider";
 import { chooseOnCard, quickQuote, useBookingChoice } from "@/components/booking-choice";
-import { googleProfile } from "@/data/google-profile";
+import { GoogleRating } from "@/components/google-rating";
 import { eur } from "@/lib/utils";
 import { heroText } from "@/components/hero-text";
 import { HeadlightSlogan } from "./headlight-slogan";
@@ -575,10 +575,7 @@ export function DarkHome({
                 <span aria-hidden="true" />Neueröffnung {lossburgLocation.opening}
               </p>
             )}
-            <a id="bewertungen" className="hero__rating" href={googleProfile.url} target="_blank" rel="noopener noreferrer"
-              aria-label="4,9 von 5 · 21 Google-Bewertungen – Google-Unternehmensprofil öffnen">
-              <span aria-hidden="true">★★★★★</span> 4,9 von 5 · 21 Google-Bewertungen
-            </a>
+            <GoogleRating />
             <p className="kicker" data-hero>Hol- und Bringservice · {regional ? "Loßburg (Kreis Freudenstadt)" : site.city}</p>
             <h1 className="hero__title chrome" data-hero><Lines text={heroTitle} /></h1>
             <p className="hero__lead" data-hero>{lead}</p>
@@ -726,7 +723,7 @@ export function DarkHome({
                 </h2>
               </div>
               <p className="muted lead-r" data-reveal>
-                {regional ? "Auch in Loßburg kannst du alle Leistungen anfragen, von der" : "Unsere Leistungen reichen von der"}{" "}
+                {regional ? "Auch in Loßburg kannst du alle Leistungen anfragen, von der" : "Unsere Autoaufbereitung in Horb reicht von der"}{" "}
                 <Link to="/leistungen/$slug" params={{ slug: "innenraumreinigung" }}>{heroText("Innenraumreinigung")}</Link> über{" "}
                 <Link to="/leistungen/$slug" params={{ slug: "lackkorrektur" }}>Lackaufbereitung</Link> bis zur{" "}
                 <Link to="/leistungen/$slug" params={{ slug: "keramikversiegelung" }}>{heroText("Keramikversiegelung")}</Link>.{" "}

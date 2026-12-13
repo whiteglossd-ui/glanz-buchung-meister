@@ -436,3 +436,41 @@ test("Node serves compressed build assets and revalidates mutable media", async 
     await response.arrayBuffer();
   }
 });
+
+test("the legacy Horb URL goes directly to the canonical service with HTTP 301", async () => {
+  const target = "/leistungen/fahrzeugaufbereitung";
+  for (const suffix of ["", "/?utm_source=archiv"]) {
+    for (const method of ["GET", "HEAD"]) {
+      const url = new URL("/autoaufbereitung-horb-am-neckar" + suffix, base);
+      const response = await fetch(url, { method, redirect: "manual", signal: AbortSignal.timeout(15000) });
+      assert.equal(response.status, 301, method + " " + url.pathname);
+      assert.equal(new URL(response.headers.get("location"), base).href, new URL(target, base).href);
+      await response.body?.cancel();
+    }
+  }
+  assert.equal((await get(target)).response.status, 200);
+});
+
+test("in-page contact, Google profile and slogan are available before hydration", async () => {
+  for (const path of ["/preise", "/leistungen/fahrzeugaufbereitung", "/leistungen", "/kontakt"]) {
+    const { response, html } = await get(path);
+    assert.equal(response.status, 200, path);
+    const main = html.match(/<main\b[^>]*>([\s\S]+?)<\/main>/)?.[1]?.replace(/<!--.*?-->/gs, "") ?? "";
+    assert.match(main, /<figcaption lang="en">No Compromise\. Only Results\.<\/figcaption>/, path);
+    if (path === "/preise" || path === "/leistungen/fahrzeugaufbereitung") {
+      const rating = main.match(/<a\b[^>]*class="hero__rating"[^>]*>[\s\S]*?<\/a>/g) ?? [];
+      assert.equal(rating.length, 1, path);
+      assert.ok(rating[0].includes('href="https://www.google.com/maps?cid=6247539959424569458"'), path);
+      assert.equal(rating[0].replace(/<[^>]*>/g, "").trim(), "★★★★★ 4,9 von 5 · 21 Google-Bewertungen");
+    }
+    if (path !== "/preise") {
+      const actions = main.match(/<a\b[^>]*href="\/#buchung"[^>]*>[\s\S]*?<\/a>/g) ?? [];
+      assert.ok(actions.some((link) => link.replace(/<[^>]*>/g, "").trim() === "Termin anfragen"), path);
+    }
+    if (path === "/kontakt") {
+      assert.match(main, /href="#nachricht"/);
+      assert.match(main, /id="nachricht"[\s\S]*?<form\b/);
+      assert.ok(main.replace(/<[^>]*>/g, "").includes("Arnistal 27, 72160 Horb am Neckar"));
+    }
+  }
+});

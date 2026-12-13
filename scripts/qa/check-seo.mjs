@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { resolve } from "node:path";
 import { assertIsolatedGithubCi } from "../hosting-policy.mjs";
-import { publicSeo, filterIndexableSitemap } from "../../src/lib/seo-policy.ts";
+import { googleProfile, googleRating } from "../../src/data/google-profile.ts";
+import { consolidatedPaths, publicSeo, filterIndexableSitemap } from "../../src/lib/seo-policy.ts";
 import { resolveSeoIntent } from "../../src/lib/seo-intents.ts";
 import { cities, site } from "../../src/data/site.ts";
 import { citySeoCopy } from "../../src/lib/city-copy.ts";
@@ -18,7 +19,7 @@ const inventory = await readFile(
   "utf8",
 );
 const locations = (xml) => [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-const paths = locations(inventory).map((url) => new URL(url).pathname);
+const paths = [...new Set([...locations(inventory).map((url) => new URL(url).pathname), ...Object.keys(consolidatedPaths)])];
 const expectedSitemap = new Set(locations(filterIndexableSitemap(inventory)));
 const failures = [];
 const pages = [];
@@ -167,10 +168,13 @@ await Promise.all(
         );
         if (path === "/" || /^\/(leistungen|abholservice|ratgeber)\//.test(path))
           check(schemas.length > 0, `${path}: missing JSON-LD`);
+        const home = path === "/" || path === "/freudenstadt-lossburg";
+        const service = path === "/leistungen/fahrzeugaufbereitung";
+        const nodes = schemas.flatMap((schema) => schema["@graph"] ?? [schema]);
+        let ratings = 0;
         const walk = (node) => {
           if (!node || typeof node !== "object") return;
-          // Second workshop Loßburg (owner request 28.11.2026): only its own
-          // business node may name Loßburg.
+          // Only the Loßburg workshop may use the future address.
           const lossburgNode = node["@id"] === `${site.origin}/freudenstadt-lossburg#betrieb`;
           if (node.address?.addressLocality)
             check(
@@ -179,12 +183,42 @@ await Promise.all(
                 : node.address.addressLocality === site.city,
               `${path}: non-Horb business address`,
             );
-          check(!node.aggregateRating, `${path}: unverified aggregate rating`);
+          // No ratings for individual services, partner businesses or the future workshop.
+          if ("aggregateRating" in node) {
+            ratings++;
+            const rating = node.aggregateRating;
+            check(home && node["@id"] === site.origin + "/#betrieb" &&
+              node["@type"] === (path === "/" ? "AutomotiveBusiness" : "Organization") &&
+              rating?.["@type"] === "AggregateRating" && rating.url === googleProfile.url &&
+              rating.ratingValue === googleRating.ratingValue && rating.bestRating === googleRating.bestRating &&
+              rating.reviewCount === googleRating.reviewCount, `${path}: unverified aggregate rating`);
+          }
           for (const child of Object.values(node))
             if (child && typeof child === "object") walk(child);
         };
         schemas.forEach(walk);
         const text = plain(/<main\b[^>]*>([\s\S]*?)<\/main>/.exec(html)?.[1] || "");
+        check(ratings === (home ? 1 : 0), `${path}: unexpected number of ratings`);
+        if (home || service || path === "/preise") {
+          check(text.includes("★★★★★ 4,9 von 5 · 21 Google-Bewertungen"), `${path}: visible Google rating missing`);
+          const faqs = nodes.filter((node) => node["@type"] === "FAQPage");
+          const count = path === "/freudenstadt-lossburg" ? 4 : service ? 2 : 3;
+          check(faqs.length === 1 && faqs[0].mainEntity.length === count, `${path}: incomplete FAQPage`);
+          for (const q of faqs[0]?.mainEntity ?? []) {
+            check(q["@type"] === "Question" && q.acceptedAnswer?.["@type"] === "Answer" &&
+              text.includes(q.name) && text.includes(q.acceptedAnswer.text.replace(/\s+/g, " ")),
+              `${path}: FAQ does not match the page: ${q.name}`);
+          }
+        }
+        if (path === "/freudenstadt-lossburg") {
+          const shops = nodes.filter((n) => n["@type"] === "AutomotiveBusiness");
+          const [shop] = shops;
+          check(shops.length === 1 && shop["@id"] === site.origin + path + "#betrieb" &&
+            shop.address?.streetAddress === "Hauptstraße 45" && shop.address.postalCode === "72290" &&
+            shop.openingHoursSpecification?.[0]?.validFrom === "2027-01-01" &&
+            nodes.some((n) => n["@type"] === "WebPage" && n.mainEntity?.["@id"] === shop["@id"]),
+            "Loßburg: workshop and mainEntity must match the announced opening");
+        }
         pages.push({
           path,
           status: response.status,

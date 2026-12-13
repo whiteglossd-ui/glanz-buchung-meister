@@ -4,6 +4,7 @@ import { EditorialLayout } from "@/components/editorial-layout";
 import { ServiceQuestions, ServiceSteps } from "@/components/service-sections";
 import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-router";
 import { PageHero } from "@/components/page-hero";
+import { GoogleRating } from "@/components/google-rating";
 import { WhatsAppPhotoCta } from "@/components/whatsapp-photo-cta";
 import { ctaGhost, ctaPrimary, PriceLine } from "@/components/ui";
 import {
@@ -19,7 +20,7 @@ import { pageHead } from "@/lib/seo";
 import { eur, money } from "@/lib/utils";
 import { ResultsTeaser } from "@/components/results-teaser";
 import { serializeJsonLd } from "@/lib/json-ld";
-import { businessId } from "@/lib/page-schema";
+import { businessId, faqPageJsonLd } from "@/lib/page-schema";
 import { ServiceDetail } from "@/components/service-detail";
 import { ServicePriceNote } from "@/components/service-price-note";
 import { consolidatedServices, pickupAreaLink } from "@/lib/seo-policy";
@@ -71,6 +72,8 @@ export const Route = createFileRoute("/leistungen/$slug/")({
 
 function ServicePage() {
   const { service: s, document, guides } = Route.useLoaderData();
+  const isDetailing = s.slug === "fahrzeugaufbereitung";
+  const detailingFaqs = isDetailing ? servicePageCopy[s.slug]?.questions : undefined;
   const hero = studioHero(document);
   const title = document?.content.title.trim() || s.title;
   const lead = document?.content.lead.trim() || servicePageCopy[s.slug]?.intro || s.intro || s.teaser;
@@ -153,7 +156,14 @@ function ServicePage() {
           }),
         }}
       />
+      {detailingFaqs?.length ? (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(faqPageJsonLd(detailingFaqs)) }}
+        />
+      ) : null}
       <PageHero
+        showSlogan={isDetailing}
         src={s.image}
         alt={hero?.alt ?? s.imageAlt}
         media={
@@ -191,7 +201,7 @@ function ServicePage() {
                 search={request}
                 className={ctaPrimary}
               >
-                {request.leistung ? "Termin anfragen" : "Termin in Horb anfragen"}
+                {request.leistung || isDetailing ? "Termin anfragen" : "Termin in Horb anfragen"}
               </Link>
               {!request.leistung && (
                 <Link
@@ -206,7 +216,9 @@ function ServicePage() {
             </>
           )
         }
-      />
+      >
+        {isDetailing && <GoogleRating />}
+      </PageHero>
       <EditorialLayout links={[
         { id: "umfang", label: "Leistungsumfang" },
         ...(!s.pendingApproval ? [

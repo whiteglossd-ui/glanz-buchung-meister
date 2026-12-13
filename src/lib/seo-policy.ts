@@ -37,12 +37,12 @@ export const helperPaths = new Set([
   "/auftragsstatus",
 ]);
 
-/**
- * Pages merged into one stronger page (owner decision 27.11.2026: the three
- * dent pages become /dellen-druecken). Each old URL answers with a 301.
- */
+export const legacyHorbPath = "/autoaufbereitung-horb-am-neckar";
+
+/** Consolidated URLs return a permanent redirect to an indexable page. */
 export const consolidatedPaths: Readonly<Record<string, string>> = {
   "/dellen-hagelschaden": "/dellen-druecken",
+  [legacyHorbPath]: "/leistungen/fahrzeugaufbereitung",
 };
 /** Catalog services whose public page moved; booking keeps the slug. */
 export const consolidatedServices: Readonly<Record<string, string>> = {

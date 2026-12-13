@@ -164,6 +164,7 @@ export function PageHero({
   alt,
   priority = true,
   actions,
+  showSlogan = false,
   crumbs,
   media,
   children,
@@ -176,6 +177,7 @@ export function PageHero({
   alt: string;
   priority?: boolean;
   actions?: ReactNode;
+  showSlogan?: boolean;
   crumbs?: { label: string; to?: string }[];
   media?: ReactNode;
   children?: ReactNode;
@@ -196,6 +198,7 @@ export function PageHero({
           <div className="phero__frame">
             {media ?? <PagePhoto shot={shot} src={src} alt={alt} priority={priority} />}
           </div>
+          {showSlogan && <figcaption lang="en">No Compromise. Only Results.</figcaption>}
         </figure>
       </div>
     </section>

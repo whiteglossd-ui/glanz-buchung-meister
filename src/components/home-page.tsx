@@ -1,6 +1,7 @@
 import { serializeJsonLd } from "@/lib/json-ld";
+import { faqPageJsonLd } from "@/lib/page-schema";
 import { localBusinessJsonLd } from "@/lib/seo";
-import { homeCopy, homeText } from "@/data/home-copy";
+import { homeCopy, homeText, workshopFaqs } from "@/data/home-copy";
 import { DarkHome } from "@/components/dark/dark-home";
 import { WebsiteStudioContent } from "@/components/website-studio-content";
 import type { PublishedStudioDocument } from "@/lib/studio-public";
@@ -46,7 +47,17 @@ export function HomePage({
       lead={regional ? lossburgHome.lead : homeText("lead", document?.content.lead.trim() || undefined)}
       initialPackage={initialPackage}
       initialCity={initialCity ?? (regional ? "lossburg" : undefined)}
-      jsonLd={<script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />}
+      jsonLd={
+        <>
+          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />
+          {!regional && (
+            <script
+              type="application/ld+json"
+              dangerouslySetInnerHTML={{ __html: serializeJsonLd(faqPageJsonLd(workshopFaqs)) }}
+            />
+          )}
+        </>
+      }
       studio={
         <>
           {regional && <RegionalHomeDetails />}

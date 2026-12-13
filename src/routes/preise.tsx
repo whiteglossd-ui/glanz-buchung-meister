@@ -3,6 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { LazyConfigurator } from "@/components/lazy-configurator";
 import { WhatsAppPhotoCta } from "@/components/whatsapp-photo-cta";
 import { PageHero } from "@/components/page-hero";
+import { GoogleRating } from "@/components/google-rating";
 import {
   cities,
   cityPickupFee,
@@ -16,7 +17,7 @@ import {
 } from "@/data/site";
 import { workshopCopy } from "@/data/workshop-hours";
 import { pageHead } from "@/lib/seo";
-import { pricePageJsonLd } from "@/lib/page-schema";
+import { faqPageJsonLd, pricePageJsonLd } from "@/lib/page-schema";
 import { serializeJsonLd } from "@/lib/json-ld";
 import { parseBookingSelection } from "@/lib/booking-selection";
 import { eur, money } from "@/lib/utils";
@@ -81,7 +82,14 @@ function PreisePage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(pricePageJsonLd()) }}
       />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: serializeJsonLd(faqPageJsonLd(pricingFaqs.map(({ question, answer }) => ({ q: question, a: answer })))),
+        }}
+      />
       <PageHero
+        showSlogan
         shot="keramik"
         alt="Spiegelnde Motorhaube eines Kundenfahrzeugs nach der Aufbereitung"
         kicker="Preisübersicht"
@@ -101,7 +109,9 @@ function PreisePage() {
             </Link>
           </>
         }
-      />
+      >
+        <GoogleRating />
+      </PageHero>
       <div className="wrap section">
         <ol id="paketkatalog" className="packs list-none p-0" aria-label="Aufbereitungspakete">
           {packages.map((p) => {

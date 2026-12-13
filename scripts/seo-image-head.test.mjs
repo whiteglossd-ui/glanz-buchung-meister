@@ -65,7 +65,7 @@ test("pageHead preserves ordinary JPEG, WebP and default image metadata", () => 
   }
 });
 
-test("Horb and Loßburg homepages have distinct WebPage schema but keep the same existing business", () => {
+test("Jede Startseite beschreibt genau die lokale Werkstatt und bewertet ausschließlich den gemeinsamen Betrieb", () => {
   for (const [location, path, title] of [
     ["horb", "/", "Fahrzeugaufbereitung in Horb am Neckar | White-Gloss Detailing"],
     ["lossburg", "/freudenstadt-lossburg", homeLocation.lossburgHome.title],
@@ -78,8 +78,61 @@ test("Horb and Loßburg homepages have distinct WebPage schema but keep the same
     assert.equal(pages[0].url, url);
     assert.equal(pages[0].name, title);
     assert.equal(pages[0].publisher["@id"], `${site.site.origin}/#betrieb`);
-    const business = graph.find((item) => item["@type"] === "AutomotiveBusiness");
-    assert.equal(business.address.addressLocality, "Horb am Neckar");
+    const workshops = graph.filter((item) => item["@type"] === "AutomotiveBusiness");
+    assert.equal(workshops.length, 1);
+    const [workshop] = workshops;
+    assert.equal(workshop["@id"], `${url}#betrieb`);
+    assert.equal(pages[0].mainEntity["@id"], workshop["@id"]);
+    assert.equal(workshop.address.addressLocality, location === "lossburg" ? "Loßburg" : "Horb am Neckar");
+    const rated = graph.filter((item) => item.aggregateRating);
+    assert.equal(rated.length, 1);
+    const [publisher] = rated;
+    assert.equal(publisher["@id"], pageSchema.businessId);
+    assert.equal(publisher.name, profile.googleProfile.name);
+    assert.deepEqual(publisher.aggregateRating, {
+      "@type": "AggregateRating",
+      ratingValue: 4.9,
+      reviewCount: 21,
+      bestRating: 5,
+      url: profile.googleProfile.url,
+    });
     assert.equal(pages[0].description.includes("Neueröffnung"), location === "lossburg");
+    if (location === "lossburg") {
+      assert.equal(publisher["@type"], "Organization");
+      assert.equal(publisher.department["@id"], workshop["@id"]);
+      assert.equal(workshop.branchOf["@id"], publisher["@id"]);
+      assert.equal(workshop.aggregateRating, undefined);
+      assert.equal(workshop.geo, undefined);
+      assert.equal(graph.find((item) => item["@type"] === "Service").provider["@id"], workshop["@id"]);
+      assert.doesNotMatch(JSON.stringify(graph), /Arnistal 27|Fahrzeugaufbereitung in Horb am Neckar:/);
+      assert.deepEqual(workshop.openingHoursSpecification, [{
+        "@type": "OpeningHoursSpecification",
+        dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+        opens: "09:00",
+        closes: "17:00",
+        validFrom: "2027-01-01",
+      }]);
+      assert.equal(workshop.specialOpeningHoursSpecification, undefined);
+    } else {
+      assert.equal(publisher, workshop);
+      assert.equal(workshop.address.streetAddress, "Arnistal 27");
+      assert.deepEqual(workshop.hasOfferCatalog, pageSchema.packagesOfferCatalog());
+    }
   }
+});
+
+test("Loßburg verknüpft die vier sichtbaren Standortfragen samt Antworten mit der Seite", () => {
+  const graph = exports.localBusinessJsonLd("lossburg")["@graph"];
+  const faqs = graph.filter((item) => item["@type"] === "FAQPage");
+  assert.equal(faqs.length, 1);
+  const [faq] = faqs;
+  const url = site.site.origin + homeLocation.lossburgHome.path;
+  assert.equal(faq.isPartOf["@id"], `${url}#webpage`);
+  assert.equal(faq.url, `${url}#lossburg-fragen`);
+  assert.equal(faq.mainEntity.length, 4);
+  assert.deepEqual(faq.mainEntity, homeLocation.lossburgFaqs.map(({ question, answer }) => ({
+    "@type": "Question",
+    name: question,
+    acceptedAnswer: { "@type": "Answer", text: answer },
+  })));
 });

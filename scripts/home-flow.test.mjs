@@ -242,7 +242,8 @@ function loadDarkHome({ hash = "", hydrated = false } = {}) {
   };
   return evaluate("components/dark/dark-home.tsx", {
     "./headlight-slogan": evaluate("components/dark/headlight-slogan.tsx", { react: React }),
-    "@/components/workshop-facts": evaluate("components/workshop-facts.tsx", {}),
+    "@/components/workshop-facts": evaluate("components/workshop-facts.tsx", { "@/data/home-copy": homeCopy }),
+    "@/components/google-rating": evaluate("components/google-rating.tsx", { "@/data/google-profile": googleData }),
     react: {
       ...React,
       useSyncExternalStore: (_subscribe, getSnapshot, getServerSnapshot) =>
@@ -316,7 +317,10 @@ test("prices expose every available extra and complete package details in the in
     "@tanstack/react-router": router,
     "@/components/lazy-configurator": { LazyConfigurator: () => null },
     "@/components/whatsapp-photo-cta": { WhatsAppPhotoCta: () => null },
-    "@/components/page-hero": { PageHero: () => null },
+    "@/components/page-hero": evaluate("components/page-hero.tsx", {
+      "@tanstack/react-router": router, "@/lib/utils": utils, "@/data/media-src": mediaData, "@/lib/seo": seo,
+    }),
+    "@/components/google-rating": evaluate("components/google-rating.tsx", { "@/data/google-profile": googleData }),
     "@/components/ui": evaluate("components/ui.tsx", { "@tanstack/react-router": router, "@/lib/utils": utils }),
     "@/data/site": siteData,
     "@/data/workshop-hours": workshopHours,
@@ -330,6 +334,13 @@ test("prices expose every available extra and complete package details in the in
   });
   assert.equal(Route.head().links.find((link) => link.rel === "canonical").href, siteData.site.origin + "/preise");
   const html = render(Route.component);
+  assert.match(text(html), /★★★★★ 4,9 von 5 · 21 Google-Bewertungen/);
+  assert.ok(html.includes(`href="${googleData.googleProfile.url}"`));
+  assert.ok(html.includes('<figcaption lang="en">No Compromise. Only Results.</figcaption>'));
+  const questions = [...html.matchAll(/<script type="application\/ld\+json">([^<]+)<\/script>/g)]
+    .map(([, value]) => JSON.parse(value)).filter((schema) => schema["@type"] === "FAQPage");
+  assert.equal(questions.length, 1);
+  assert.equal(questions[0].mainEntity.length, 3);
   assert.match(html, /href="\/#rundum-anfrage"/);
   assert.doesNotMatch(html, /<details[^>]*\bopen=/);
   const disclosures = [...html.matchAll(/<details class="pack__det">(.*?)<\/details>/gs)];
@@ -461,6 +472,7 @@ test("both home variants render one conversion flow and an accessible location c
     "@/lib/booking-anchor-focus": { BOOKING_JUMP: {}, focusBookingHeading: () => {} },
   });
   const { HomePage } = evaluate("components/home-page.tsx", {
+    "@/lib/page-schema": pageSchema,
     "@/lib/json-ld": jsonLd,
     "@/lib/seo": seo,
     "@/data/home-copy": homeCopy,
@@ -536,21 +548,52 @@ test("both home variants render one conversion flow and an accessible location c
     }
     const business = JSON.parse(/<script type="application\/ld\+json">([^<]+)<\/script>/.exec(html)?.[1]);
     const locations = business["@graph"].filter((item) => item["@type"] === "AutomotiveBusiness");
-    assert.equal(locations.length, location === "lossburg" ? 2 : 1);
+    assert.equal(locations.length, 1);
+    const publishers = business["@graph"].filter((item) => item["@id"] === pageSchema.businessId);
+    assert.equal(publishers.length, 1);
+    const [publisher] = publishers;
+    assert.deepEqual({ ...publisher.aggregateRating }, {
+      "@type": "AggregateRating", ratingValue: 4.9, bestRating: 5, reviewCount: 21, url: googleData.googleProfile.url,
+    });
     assert.match(text(html), /Hauptstraße 45, 72290 Loßburg/);
     assert.match(text(html), /Tiefgarage unter dem Kasino/);
     if (location === "lossburg") {
-      const branch = locations[1];
+      const branch = locations[0];
+      assert.equal(publisher["@type"], "Organization");
+      assert.equal(publisher.department["@id"], branch["@id"]);
+      assert.equal(branch.aggregateRating, undefined);
       assert.equal(branch["@id"], `${siteData.site.origin}/freudenstadt-lossburg#betrieb`);
       assert.equal(branch.address.streetAddress, "Hauptstraße 45");
       assert.equal(branch.address.postalCode, "72290");
       assert.equal(branch.address.addressLocality, "Loßburg");
-      assert.equal(branch.branchOf["@id"], locations[0]["@id"]);
+      assert.equal(branch.branchOf["@id"], publisher["@id"]);
       assert.equal(branch.geo, undefined);
-      assert.equal(branch.openingHoursSpecification, undefined);
+      assert.deepEqual(branch.openingHoursSpecification, [{
+        "@type": "OpeningHoursSpecification",
+        dayOfWeek: [...siteData.openingHours.dayOfWeek],
+        opens: "09:00", closes: "17:00", validFrom: "2027-01-01",
+      }]);
+      assert.match(branch.description, /Das Büro bleibt in Horb am Neckar/);
       assert.equal(business["@graph"].find((item) => item["@type"] === "Service").provider["@id"], branch["@id"]);
+    } else {
+      assert.equal(locations[0].address.addressLocality, "Horb am Neckar");
+      assert.equal(locations[0]["@id"], publisher["@id"]);
+      assert.equal((text(html).match(/Autoaufbereitung/g) ?? []).length, 1);
+      assert.match(text(html), /Autoaufbereitung in Horb/);
+      const section = /<section[^>]*id="standorte"[^>]*>([\s\S]*?)<\/section>/.exec(html)[1];
+      assert.match(section, /href="\/freudenstadt-lossburg">Standort Loßburg/);
+      assert.match(section, /href="\/kontakt">Kontakt &amp; Anfahrt/);
     }
-    assert.equal(locations[0].address.addressLocality, "Horb am Neckar");
+    const schemas = [...html.matchAll(/<script type="application\/ld\+json">([^<]+)<\/script>/g)]
+      .flatMap(([, value]) => { const obj = JSON.parse(value); return obj["@graph"] ?? [obj]; });
+    const faq = schemas.filter((s) => s["@type"] === "FAQPage");
+    assert.equal(faq.length, 1);
+    assert.equal(faq[0].mainEntity.length, location === "lossburg" ? 4 : 3);
+    const visible = text(html.replace(/<script[^>]*>[\s\S]*?<\/script>/g, ""));
+    for (const question of faq[0].mainEntity) {
+      assert.ok(visible.includes(question.name));
+      assert.ok(visible.includes(question.acceptedAnswer.text));
+    }
     const pages = business["@graph"].filter((item) => item["@type"] === "WebPage");
     assert.equal(pages.length, 1, `${location}: one WebPage for the rendered location`);
     const [page] = pages;
@@ -569,7 +612,7 @@ test("both home variants render one conversion flow and an accessible location c
       assert.match(page.description, /4,9 von 5 Sternen/);
       assert.doesNotMatch(page.description, /Neueröffnung|Mitte Januar/);
     }
-    assert.equal(page.publisher["@id"], locations[0]["@id"]);
+    assert.equal(page.publisher["@id"], publisher["@id"]);
   }
 });
 
@@ -581,7 +624,13 @@ test("Loßburg keeps the confirmed public opening and does not change Horb reque
   assert.match(homeLocation.lossburgHandoverNote, /nach bestätigtem Termin: Tiefgarage unter dem Kasino/);
   const publicCopy = readFileSync(new URL("../public/llms.txt", import.meta.url), "utf8");
   assert.equal((publicCopy.match(/Neueröffnung 1\. Januar 2027/g) ?? []).length, 2);
-  assert.doesNotMatch(publicCopy, /Mitte Januar 2027/);
+  assert.doesNotMatch(publicCopy, /Mitte Januar 2027|zweiter Standort/i);
+  assert.match(publicCopy, /No Compromise\. Only Results\./);
+  assert.match(publicCopy, /4,9 von 5 Sternen bei 21 Google-Bewertungen/);
+  assert.match(publicCopy, /Hauptstraße 45, 72290 Loßburg/);
+  assert.match(publicCopy, /Das Büro bleibt in Horb am Neckar/);
+  assert.match(publicCopy, /Fahrzeugannahme .* in Horb und Loßburg möglich/);
+  assert.match(publicCopy, /Hol- und Bringservice bleibt bestehen/);
 });
 
 test("mobile navigation and the closed contact dialog preserve booking and contact targets in SSR", () => {

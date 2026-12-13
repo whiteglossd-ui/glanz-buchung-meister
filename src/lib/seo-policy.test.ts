@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import redirectLegacyHorb from "../../server/middleware/seo-redirects.ts";
 import { cities, services } from "../data/site.ts";
 import { serviceBookingSelection } from "./booking-selection.ts";
 import {
@@ -115,6 +116,32 @@ test("all service-city combinations have one decision; unavailable services redi
     assert.deepEqual(publicSeo(from), { status: "redirect", target: to, reason: "page-consolidated" });
     assert.equal(publicSeo(to).status, "index");
   }
+});
+
+test("the legacy Horb URL goes directly to the canonical service page in one 301", () => {
+  const from = "/autoaufbereitung-horb-am-neckar";
+  const target = "/leistungen/fahrzeugaufbereitung";
+  const request = (path: string, method: string) =>
+    redirectLegacyHorb(
+      { url: new URL(path, "https://white-gloss.de"), req: { method } },
+      () => undefined,
+    );
+  assert.deepEqual(publicSeo(from), { status: "redirect", target, reason: "page-consolidated" });
+  assert.equal(publicSeo(target).status, "index");
+  const sitemap = filterIndexableSitemap(inventory);
+  assert.ok(!sitemap.includes(from));
+  assert.ok(sitemap.includes(`https://white-gloss.de${target}</loc>`));
+  for (const method of ["GET", "HEAD"]) {
+    for (const suffix of ["", "/", "?utm_source=test", "/?next=/kontakt"]) {
+      const response = request(from + suffix, method);
+      assert.ok(response instanceof Response);
+      assert.equal(response.status, 301);
+      assert.equal(response.headers.get("location"), target);
+    }
+    for (const path of [target, from + "/details", from + "-alt", "/"])
+      assert.equal(request(path, method), undefined);
+  }
+  assert.equal(request(from, "POST"), undefined);
 });
 
 test("index requires demand AND two distinct facts AND public proof AND availability", () => {

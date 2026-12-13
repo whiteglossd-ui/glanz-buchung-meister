@@ -5,8 +5,9 @@ import {
   logoJsonLdHref,
 } from "@/data/media-src";
 import { site } from "@/data/site";
+import { googleProfile, googleRating } from "@/data/google-profile";
 import { lossburgFaqs, lossburgHandoverNote, lossburgHome, lossburgLocation } from "@/data/home-location";
-import { businessId, businessProfile, packagesOfferCatalog, websiteId } from "@/lib/page-schema";
+import { businessId, businessProfile, packageCatalogId, packagesOfferCatalog, websiteId } from "@/lib/page-schema";
 import { seoRobots } from "@/lib/seo-policy";
 
 export function absUrl(path: string) {
@@ -146,6 +147,31 @@ export function localBusinessJsonLd(location: "horb" | "lossburg" = "horb") {
   const page = regional ? lossburgHome : horbHomeMetadata;
   const pageUrl = absUrl(page.path);
   const business = businessProfile();
+  const workshopId = `${pageUrl}#betrieb`;
+  // Das Google-Profil gehört dem Gesamtbetrieb. Auf der Loßburg-Seite
+  // wird nur die Werkstatt vor Ort mit Adresse und Öffnungszeiten geführt.
+  const publisher = regional
+    ? {
+        "@type": "Organization",
+        "@id": businessId,
+        name: business.name,
+        url: business.url,
+        telephone: business.telephone,
+        email: business.email,
+        founder: business.founder,
+        sameAs: business.sameAs,
+        department: { "@id": workshopId },
+        hasOfferCatalog: { "@id": packageCatalogId },
+      }
+    : {
+        ...business,
+        geo: {
+          "@type": "GeoCoordinates",
+          latitude: site.lat,
+          longitude: site.lng,
+        },
+        hasOfferCatalog: packagesOfferCatalog(),
+      };
   return {
     "@context": "https://schema.org",
     "@graph": [
@@ -158,7 +184,7 @@ export function localBusinessJsonLd(location: "horb" | "lossburg" = "horb") {
         publisher: { "@id": businessId },
       },
       {
-        ...business,
+        ...publisher,
         alternateName: site.shortName,
         image: absUrl("/media/hero-1080.webp"),
         logo: {
@@ -167,10 +193,10 @@ export function localBusinessJsonLd(location: "horb" | "lossburg" = "horb") {
           width: 760,
           height: 437,
         },
-        geo: {
-          "@type": "GeoCoordinates",
-          latitude: site.lat,
-          longitude: site.lng,
+        aggregateRating: {
+          "@type": "AggregateRating",
+          ...googleRating,
+          url: googleProfile.url,
         },
         knowsLanguage: "de-DE",
         // Ein ausgewiesener Kontaktweg macht aus Nummer und Adresse eine
@@ -183,13 +209,12 @@ export function localBusinessJsonLd(location: "horb" | "lossburg" = "horb") {
           areaServed: "DE",
           availableLanguage: "German",
         },
-        hasOfferCatalog: packagesOfferCatalog(),
       },
       ...(regional
         ? [
             {
               "@type": "AutomotiveBusiness",
-              "@id": `${pageUrl}#betrieb`,
+              "@id": workshopId,
               name: `${site.legalName} · Loßburg`,
               url: pageUrl,
               branchOf: { "@id": businessId },
@@ -201,22 +226,29 @@ export function localBusinessJsonLd(location: "horb" | "lossburg" = "horb") {
                 addressRegion: lossburgLocation.region,
                 addressCountry: "DE",
               },
-              description: `Neueröffnung für den ${lossburgLocation.opening} geplant. ${lossburgHandoverNote}`,
+              description: `Fahrzeugaufbereitung in ${lossburgLocation.name} ab ${lossburgLocation.opening}. Das Büro bleibt in ${site.city}. Die Fahrzeugannahme ist in Horb und Loßburg möglich. Der Hol- und Bringservice bleibt bestehen. ${lossburgHandoverNote}`,
               telephone: business.telephone,
               email: site.email,
+              // Gültigkeitsbeginn der regulären Woche, keine Feiertagszusage.
+              openingHoursSpecification: business.openingHoursSpecification.map((hours) => ({
+                ...hours,
+                validFrom: lossburgLocation.openingIso,
+              })),
             },
             {
               "@type": "Service",
               "@id": `${pageUrl}#service`,
               name: "Fahrzeugaufbereitung Loßburg & Kreis Freudenstadt",
               description: `Werkstatt von ${site.legalName} in Loßburg (Kreis Freudenstadt) ab ${lossburgLocation.opening}, ${lossburgLocation.street}, ${lossburgLocation.postalCode} ${lossburgLocation.name}. Fahrzeugannahme in Loßburg und Horb, Hol- und Bringservice bleibt bestehen.`,
-              provider: { "@id": `${pageUrl}#betrieb` },
+              provider: { "@id": workshopId },
               // The catchment of a future workshop is not a list of confirmed pickup addresses.
               areaServed: { "@type": "City", name: lossburgLocation.name },
             },
             {
               "@type": "FAQPage",
               "@id": `${pageUrl}#faq`,
+              url: `${pageUrl}#lossburg-fragen`,
+              isPartOf: { "@id": `${pageUrl}#webpage` },
               mainEntity: lossburgFaqs.map((item) => ({
                 "@type": "Question",
                 name: item.question,
@@ -235,7 +267,7 @@ export function localBusinessJsonLd(location: "horb" | "lossburg" = "horb") {
         name: page.title,
         description: page.description,
         publisher: { "@id": businessId },
-        ...(regional ? { mainEntity: { "@id": `${pageUrl}#service` } } : {}),
+        mainEntity: { "@id": workshopId },
       },
     ],
   };

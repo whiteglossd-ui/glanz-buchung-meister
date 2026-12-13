@@ -33,6 +33,7 @@ function KontaktPage() {
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(contactPageJsonLd()) }}
       />
       <PageHero
+        showSlogan
         shot="atelier"
         alt={`Werkstatt von White-Gloss Detailing in ${site.city}`}
         kicker={site.name}
@@ -96,7 +97,7 @@ function KontaktPage() {
             <div className="py-5">
               <dt className="kicker">Werkstatt Horb am Neckar</dt>
               <dd className="mt-4 font-display text-3xl tracking-tight">
-                {site.street}
+                {site.street},{" "}
                 <span className="mt-1 block text-lg text-muted">
                   {site.postalCode} {site.city}
                 </span>

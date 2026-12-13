@@ -29,3 +29,25 @@ export function homeText(field: keyof typeof homeCopy, saved = homeCopy[field]) 
   const normalized = saved.trim().replace(/\r\n/g, "\n");
   return previousDefaults[field].includes(normalized) ? homeCopy[field] : saved;
 }
+
+// Der sichtbare Wortlaut ist zugleich die Quelle für das FAQPage-Markup.
+export const workshopFaqs = [
+  {
+    q: "Welche Arbeiten übernehmen wir selbst?",
+    a: "Wir reinigen den Innenraum, je nach Material auch mit Dampf, und pflegen das Leder. Vor einer Politur messen wir die Lackdicke. Je nach Zustand und Paket kommen eine mehrstufige Lackkorrektur und eine Keramikversiegelung infrage.",
+    href: "/preise",
+    label: "Pakete und Preise vergleichen",
+  },
+  {
+    q: "Wann kommt ein Partnerbetrieb dazu?",
+    a: "Dellenentfernung, Folierung, Lackierarbeiten und Smart Repair stimmen wir mit spezialisierten Partnerbetrieben ab. Bei matten Scheinwerfern organisieren wir die Prüfung und bei Bedarf den Austausch über einen Meisterbetrieb. An Fahrzeugen im Straßenverkehr schleifen, polieren oder versiegeln wir keine Scheinwerferabdeckungen.",
+    href: "/leistungen",
+    label: "Alle Leistungen ansehen",
+  },
+  {
+    q: "Wo und wann können wir dein Fahrzeug abholen?",
+    a: "Wir vereinbaren Ort, Kosten und Uhrzeit der Übergabe mit dir. Nach vorheriger Absprache sind Termine und Abholungen auch außerhalb der Werkstattzeiten und am Wochenende möglich.",
+    href: "/abholservice",
+    label: "Abholorte und Kosten prüfen",
+  },
+] as const;

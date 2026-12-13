@@ -1,3 +1,5 @@
+import { workshopFaqs } from "@/data/home-copy";
+
 export function WorkshopFacts() {
   return (
     <section className="grid gap-8 border-t border-white/15 py-12 lg:grid-cols-[2fr_3fr] lg:gap-16 lg:py-16">
@@ -10,40 +12,15 @@ export function WorkshopFacts() {
           Auf Wunsch holen wir dein Auto ab und bringen es zurück. In unserer Werkstatt im
           Arnistal 27 in Horb am Neckar prüfen wir jedes Fahrzeug einzeln unter Prüflicht.
         </p>
-        <details className="faq">
-          <summary>Welche Arbeiten übernehmen wir selbst?</summary>
-          <p>
-            Wir reinigen den Innenraum, je nach Material auch mit Dampf, und pflegen das Leder.
-            Vor einer Politur messen wir die Lackdicke. Je nach Zustand und Paket kommen eine
-            mehrstufige Lackkorrektur und eine Keramikversiegelung infrage.
-          </p>
-          <a className="inline-flex min-h-11 items-center underline underline-offset-4" href="/preise">
-            Pakete und Preise vergleichen
-          </a>
-        </details>
-        <details className="faq">
-          <summary>Wann kommt ein Partnerbetrieb dazu?</summary>
-          <p>
-            Dellenentfernung, Folierung, Lackierarbeiten und Smart Repair stimmen wir mit
-            spezialisierten Partnerbetrieben ab. Bei matten Scheinwerfern organisieren wir die
-            Prüfung und bei Bedarf den Austausch über einen Meisterbetrieb. An Fahrzeugen im
-            Straßenverkehr schleifen, polieren oder versiegeln wir keine Scheinwerferabdeckungen.
-          </p>
-          <a className="inline-flex min-h-11 items-center underline underline-offset-4" href="/leistungen">
-            Alle Leistungen ansehen
-          </a>
-        </details>
-        <details className="faq">
-          <summary>Wo und wann können wir dein Fahrzeug abholen?</summary>
-          <p>
-            Wir vereinbaren Ort, Kosten und Uhrzeit der Übergabe mit dir. Nach vorheriger
-            Absprache sind Termine und Abholungen auch außerhalb der Werkstattzeiten und am
-            Wochenende möglich.
-          </p>
-          <a className="inline-flex min-h-11 items-center underline underline-offset-4" href="/abholservice">
-            Abholorte und Kosten prüfen
-          </a>
-        </details>
+        {workshopFaqs.map(({ q, a, href, label }) => (
+          <details className="faq" key={q}>
+            <summary>{q}</summary>
+            <p>{a}</p>
+            <a className="inline-flex min-h-11 items-center underline underline-offset-4" href={href}>
+              {label}
+            </a>
+          </details>
+        ))}
       </div>
     </section>
   );
