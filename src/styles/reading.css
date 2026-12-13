@@ -123,13 +123,39 @@
   outline-offset: 3px;
   box-shadow: 0 0 0 3px #090a0d;
 }
-/* Bei großer Schrift gibt es für deutsche Komposita auch ohne
-   browserseitiges Wörterbuch passende Trennstellen. */
+/* Große Schrift auf engem Raum. Nur bei Platzmangel greifen die
+   Trennhilfen, auch wenn der Browser kein deutsches Wörterbuch hat. */
 .wgt-page .phero__copy, .wgt .reel__ch--0 { container: hero-copy / inline-size; }
-/* Schmale Mobilspalten bieten bei normaler Schrift schon ab 16 rem
-   genügend Platz. Im zweispaltigen Layout ist die Überschrift größer. */
 @container hero-copy (width < 16rem) or ((width >= 320px) and (width < 19rem)) {
   .wg-break::after { content: "\00ad"; }
+}
+.wgt main { container: page-copy / inline-size; }
+@container page-copy (width < 20rem) {
+  .wgt main :is(h2,h3,p,a,summary,.customer-photo-filters,.wg-video-meta) .wg-break::after {
+    content: "\00ad";
+  }
+  [data-shell="public"] .wgt main :is(.label,.kicker,.tlink) {
+    letter-spacing: .02em;
+    text-transform: none;
+  }
+  [data-shell="public"] .wgt main :is(.quick-links a,.quick-whatsapp,.tlink) {
+    font-family: var(--serif);
+    letter-spacing: normal;
+    gap: .125em;
+  }
+  [data-shell="public"] .wgt main :is(.quick-whatsapp,.photo-advice-action) {
+    padding-inline: .25em;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .wgt main .customer-photo-filters button { padding-inline: .5em; font-family: var(--serif); }
+  [data-shell="public"] .wgt main .photo-advice-action {
+    text-transform: none;
+    letter-spacing: normal;
+    font-family: var(--serif);
+  }
+  .wgt main .reel__chapter .kicker { gap: .6em; }
+  .wgt main .reel__chapter .kicker::before { width: 1.6em; }
 }
 [data-shell="public"] .wgt .city__row { flex-wrap: wrap; line-height: 1.3; }
 [data-shell="public"] .wgt .city__p { flex: none; }
@@ -174,7 +200,19 @@
   .wgt .packs-head__r { container: class-picker / inline-size; }
   [data-shell="public"] .wgt main .tabs button { padding-inline: .25em; }
   .wgt .tabs { grid-template-columns: 1.18fr 1fr 1fr; }
-  .wgt .prows { container: packages / inline-size; }
+}
+.wgt .prows { container: packages / inline-size; }
+@media (min-width: 1101px) {
+  .wgt .prows .prow { grid-template-columns: 132px minmax(0, 1fr) auto clamp(210px, 13rem, 36%); }
+}
+.wgt main .tlink span:has(.wg-break) { transform: none; }
+.wgt .pack__body { container: package-copy / inline-size; }
+@container package-copy (width < 14rem) {
+  [data-shell="public"] .wgt main .pack__body :is(.label,.tlink) {
+    text-transform: none;
+    letter-spacing: .015em;
+  }
+  .pack__body .label .wg-break::after { content: "\00ad"; }
 }
 @container class-picker (width < 19rem) {
   .wgt .tabs { grid-template-columns: minmax(0, 1fr); }

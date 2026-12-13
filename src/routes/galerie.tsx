@@ -1,3 +1,4 @@
+import { heroText } from "@/components/hero-text";
 import { BOOKING_JUMP } from "@/lib/booking-anchor-focus";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { CustomerPhotoGallery } from "@/components/customer-photo-gallery";
@@ -114,7 +115,7 @@ function GaleriePage() {
           </Link>
           {" "}und{" "}
           <Link to="/leistungen/$slug" params={{ slug: "innenraumreinigung" }} className="underline underline-offset-4">
-            Innenraumreinigung
+            {heroText("Innenraumreinigung")}
           </Link>{" "}
           an.
         </p>
@@ -129,11 +130,11 @@ function GaleriePage() {
           <p className="mt-5 max-w-xl leading-relaxed text-muted">
             Im Film erkennst du, wie Wasser nach der Versiegelung abperlt. Mehr erfährst du bei der{" "}
             <Link to="/leistungen/$slug" params={{ slug: "keramikversiegelung" }} className="underline underline-offset-4">
-              Keramikversiegelung
+              {heroText("Keramikversiegelung")}
             </Link>{" "}
             und der{" "}
             <Link to="/leistungen/$slug" params={{ slug: "innenraumreinigung" }} className="underline underline-offset-4">
-              Innenraumreinigung
+              {heroText("Innenraumreinigung")}
             </Link>.
           </p>
           <div className="mt-12"><CustomerVideoGallery videos={customerVideos} /></div>

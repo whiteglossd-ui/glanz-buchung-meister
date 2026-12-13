@@ -1,3 +1,4 @@
+import { heroText } from "@/components/hero-text";
 import { BOOKING_JUMP } from "@/lib/booking-anchor-focus";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { IconArrowRight } from "@/components/icons";
@@ -114,7 +115,7 @@ function LeistungenIndex() {
                     params={{ slug: s.slug }}
                     className="after:absolute after:inset-0 hover:underline"
                   >
-                    {s.nav}
+                    {heroText(s.nav)}
                   </Link>
                 </h3>
                 <p className="mt-3 max-w-sm text-sm leading-relaxed text-muted">
@@ -150,7 +151,7 @@ function LeistungenIndex() {
       </section>
 
       <section id="ergaenzungen" className="section mx-auto max-w-7xl px-4 sm:px-6">
-        <h2 className="heading-2">Reparaturen, Gerüche und Leasingrückgabe</h2>
+        <h2 className="heading-2">{heroText("Reparaturen, Gerüche und Leasingrückgabe")}</h2>
         <ol className="mt-12 divide-y divide-line border-y border-line">
           {finish.map((s, i) => (
             <li key={s.slug}>
@@ -165,7 +166,7 @@ function LeistungenIndex() {
                       params={{ slug: s.slug }}
                       className="after:absolute after:inset-0 hover:underline"
                     >
-                      {s.nav}
+                      {heroText(s.nav)}
                     </Link>
                   </h3>
                   <p className="mt-2 max-w-lg leading-relaxed text-muted">
@@ -193,7 +194,7 @@ function LeistungenIndex() {
       </section>
 
       <section id="zusatzleistungen" className="section mx-auto max-w-7xl px-4 sm:px-6">
-        <h2 className="heading-2">Zusatzleistungen zur Fahrzeugpflege</h2>
+        <h2 className="heading-2">{heroText("Zusatzleistungen zur Fahrzeugpflege")}</h2>
         <p className="mt-4 max-w-2xl text-muted">
           Wähle eine Zusatzleistung aus, um den Preis und die Bedingungen anzusehen.
         </p>
@@ -201,8 +202,8 @@ function LeistungenIndex() {
           {supplemental.map((extra) => (
             <li key={extra.id} className="min-w-0 border-t border-line">
               <Link to="/preise" hash={`zusatz-${extra.id}`} className="block py-6 hover:underline">
-                <h3 className="heading-3">{extra.name}</h3>
-                <p className="mt-2 text-muted">{extra.hint}</p>
+                <h3 className="heading-3">{heroText(extra.name)}</h3>
+                <p className="mt-2 text-muted">{heroText(extra.hint)}</p>
                 <span className="mt-3 inline-flex items-center gap-2">
                   Zum Preis <IconArrowRight aria-hidden="true" className="size-4" />
                 </span>
@@ -213,7 +214,7 @@ function LeistungenIndex() {
       </section>
 
       <section id="partner" className="section mx-auto max-w-7xl px-4 sm:px-6">
-        <h2 className="heading-2">Arbeiten mit Partnerbetrieben</h2>
+        <h2 className="heading-2">{heroText("Arbeiten mit Partnerbetrieben")}</h2>
         <p className="mt-4 max-w-2xl text-muted">
           Wir klären den Aufwand mit dem passenden Fachbetrieb. Den Preis erfährst du vor
           deiner Zusage.{" "}
@@ -225,7 +226,7 @@ function LeistungenIndex() {
           {partnerPages.map(({ to, label, teaser }) => (
             <li key={to} className="min-w-0 border-t border-line">
               <Link to={to} className="block py-6 hover:underline">
-                <h3 className="heading-3">{label} <IconArrowRight aria-hidden="true" className="inline size-5" /></h3>
+                <h3 className="heading-3">{heroText(label)} <IconArrowRight aria-hidden="true" className="inline size-5" /></h3>
                 <p className="mt-2 text-muted">{teaser}</p>
               </Link>
             </li>
@@ -237,7 +238,7 @@ function LeistungenIndex() {
         <h2 className="heading-2">Persönliche Beratung</h2>
         <div className="mt-8 grid gap-8 md:grid-cols-2">
           <Link to="/luxusfahrzeuge" className="border-t border-line pt-5 hover:underline">
-            <h3 className="heading-3">Luxus- und Sammlerfahrzeuge</h3>
+            <h3 className="heading-3">{heroText("Luxus- und Sammlerfahrzeuge")}</h3>
             <p className="mt-2 text-muted">
               Für Fahrzeuge ab etwa 80.000&nbsp;€ vereinbaren wir eine persönliche Besichtigung.
             </p>
@@ -245,7 +246,7 @@ function LeistungenIndex() {
           <Link to="/b2b" className="border-t border-line pt-5 hover:underline">
             <h3 className="heading-3">Firmenwagen, Flotten und Autohäuser</h3>
             <p className="mt-2 text-muted">
-              Wir planen die Kfz-Pflege passend zu deinen Einsatzzeiten und Rückgabeterminen.
+              {heroText("Wir planen die Kfz-Pflege passend zu deinen Einsatzzeiten und Rückgabeterminen.")}
             </p>
           </Link>
         </div>
@@ -257,7 +258,7 @@ function LeistungenIndex() {
 
       <section id="abholung" className="section mx-auto max-w-7xl px-4 sm:px-6">
         <p className="kicker">{cities.length} Abholorte</p>
-        <h2 className="heading-2 mt-4">Hol- und Bringservice nach Ort</h2>
+        <h2 className="heading-2 mt-4">{heroText("Hol- und Bringservice nach Ort")}</h2>
         <p className="mt-4 max-w-2xl text-muted">
           Wähle deinen Ort. Die Abholung und die Kosten stimmen wir für deine Adresse ab.
           Die Eröffnung in Loßburg ist für den {lossburgLocation.opening} geplant. Bis dahin arbeiten wir in {site.city}.{" "}

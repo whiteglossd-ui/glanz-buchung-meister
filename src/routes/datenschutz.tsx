@@ -1,3 +1,4 @@
+import { heroText } from "@/components/hero-text";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { CookieSettingsButton } from "@/components/consent-banner";
 import { LegalDocument } from "@/components/legal-document";
@@ -29,7 +30,7 @@ function PrivacyPage() {
       />
       <LegalDocument>
         <section>
-          <h2>1. Verantwortlicher</h2>
+          <h2>{heroText("1. Verantwortlicher")}</h2>
           <address className="not-italic">
             <strong className="text-fg">{site.legalName}</strong>
             <br />
@@ -64,7 +65,7 @@ function PrivacyPage() {
         </section>
 
         <section>
-          <h2>3. Termin- und Buchungsanfragen</h2>
+          <h2>{heroText("3. Termin- und Buchungsanfragen")}</h2>
           <p>
             Wenn Sie den Online-Konfigurator nutzen, verarbeiten wir die von Ihnen eingegebenen
             Angaben. Dazu können Name, Telefonnummer, E-Mail-Adresse, Wunschtermin, Zeitfenster,
@@ -174,7 +175,7 @@ function PrivacyPage() {
         </section>
 
         <section>
-          <h2>6a. Freiwillige OpenAI-Anzeigenmessung</h2>
+          <h2>{heroText("6a. Freiwillige OpenAI-Anzeigenmessung")}</h2>
           <p>
             Wenn Sie das gesonderte, freiwillige Häkchen in der Terminanfrage setzen, darf unser
             Server die erfolgreich gespeicherte Anfrage zur Erfolgsmessung unserer Anzeigen an
@@ -192,12 +193,12 @@ function PrivacyPage() {
             Sie uns über die oben genannten Kontaktdaten. Die Rechtmäßigkeit der Verarbeitung vor
             dem Widerruf bleibt unberührt. Informationen zur Verarbeitung durch OpenAI finden Sie in
             der{" "}
-            <a href="https://openai.com/policies/privacy-policy/">OpenAI-Datenschutzerklärung</a>.
+            <a href="https://openai.com/policies/privacy-policy/">{heroText("OpenAI-Datenschutzerklärung")}</a>.
           </p>
         </section>
 
         <section>
-          <h2>7. Fahrzeugfotos und Zustandsmeldungen</h2>
+          <h2>{heroText("7. Fahrzeugfotos und Zustandsmeldungen")}</h2>
           <p>
             Die öffentlichen Anfrage- und Buchungsformulare übermitteln Ihre Kontaktdaten,
             Fahrzeugangaben und Beschreibung an unser White-Gloss-Panel. Sie enthalten keinen

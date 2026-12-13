@@ -24,7 +24,7 @@ const pageChecks = [
   { path: "/", markers: ["Fahrzeugaufbereitung", "White Gloss"] },
   { path: "/freudenstadt-lossburg", markers: ["Loßburg", "Freudenstadt", "Neueröffnung", "buchung"] },
   { path: "/preise", markers: ["Pakete", "Preise"] },
-  { path: "/leistungen", markers: ["Leistungen der Fahrzeugaufbereitung", "Zusatzleistungen zur Fahrzeugpflege", "Arbeiten mit Partnerbetrieben", "/preise#zusatz-motor", "/leistungen/scheinwerferaufbereitung"] },
+  { path: "/leistungen", heading: "Leistungen der Fahrzeugaufbereitung", markers: ["Zusatzleistungen zur Fahrzeugpflege", "Arbeiten mit Partnerbetrieben", "/preise#zusatz-motor", "/leistungen/scheinwerferaufbereitung"] },
   { path: "/abholservice", markers: ["Hol", "Bringservice"] },
   { path: "/faq", markers: ["Häufige Fragen"] },
   { path: "/kontakt", markers: ["Kontakt", "Arnistal"] },
@@ -42,7 +42,7 @@ const pageChecks = [
   { path: "/folierung", markers: ["Autofolierung in Horb", "anliegen=folierung#rundum-anfrage", "Farbe und Oberfläche wählen", "Welche Folie passt zu deinem Auto?", "So pflegst du ein foliertes Auto."] },
   { path: "/lackierarbeiten", markers: ["Lackierarbeiten in Horb", "anliegen=lackierarbeiten#rundum-anfrage", "Reicht eine Politur?"] },
   { path: "/dellen-druecken", markers: ["Dellenentfernung bei Parkdellen und Hagel", "anliegen=dellen-druecken#rundum-anfrage", "Grenzen der Reparatur"] },
-  { path: "/leistungen/scheinwerferaufbereitung", markers: ["Matte Scheinwerfer prüfen lassen", "Für den Straßenverkehr ist eine Aufbereitung nicht buchbar", "reine Ausstellungsobjekte ohne Teilnahme am öffentlichen Straßenverkehr", "anliegen=scheinwerferpruefung#rundum-anfrage"] },
+  { path: "/leistungen/scheinwerferaufbereitung", heading: "Matte Scheinwerfer prüfen lassen", markers: ["Für den Straßenverkehr ist eine Aufbereitung nicht buchbar", "reine Ausstellungsobjekte ohne Teilnahme am öffentlichen Straßenverkehr", "anliegen=scheinwerferpruefung#rundum-anfrage"] },
   { path: "/smart-repair", markers: ["Smart Repair für Lack, Felgen und Innenraum", "Welche Schäden eignen sich?", "anliegen=smart-repair#rundum-anfrage"] },
   { path: "/folierung-smart-repair", markers: ["Folierung, Dellen, Lack und Smart Repair", "Dellen drücken ohne Lackieren"] },
 ];
@@ -159,8 +159,17 @@ for (const check of pageChecks) {
     if (body.trim().length < 200) {
       fail(label, "Antwort ist unerwartet kurz");
     }
+    // Empty discretionary hyphens leave both the DOM text and the
+    // accessible name unchanged. Check headings in the actual page body.
+    const markup = body.replace(/<span class="wg-break" aria-hidden="true"><\/span>/g, "");
+    if (check.heading) {
+      const main = markup.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)?.[1] ?? "";
+      const headings = [...main.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/gi)];
+      if (headings.length !== 1 || decodeXmlText(headings[0][1].replace(/<[^>]*>/g, "")).trim() !== check.heading)
+        fail(label, `Hauptüberschrift fehlt oder weicht ab: ${check.heading}`);
+    }
     for (const marker of check.markers) {
-      if (!body.toLowerCase().includes(marker.toLowerCase())) {
+      if (!markup.toLowerCase().includes(marker.toLowerCase())) {
         fail(label, `erwarteter Inhalt fehlt: ${marker}`);
       }
     }

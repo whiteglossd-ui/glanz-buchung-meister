@@ -1,3 +1,4 @@
+import { heroText } from "@/components/hero-text";
 import { useEffect, useState } from "react";
 import { site } from "@/data/site";
 import { isChristmasVoucherActive } from "@/lib/christmas-voucher-period";
@@ -13,7 +14,7 @@ export function ChristmasVoucher() {
   return (
     <aside className="mt-8 border-t border-line pt-6" aria-label="Weihnachtsgutschein">
       <p className="label">Zu Weihnachten</p>
-      <h3 className="h3 mt-2">Verschenke eine Fahrzeugaufbereitung.</h3>
+      <h3 className="h3 mt-2">{heroText("Verschenke eine Fahrzeugaufbereitung.")}</h3>
       <p className="muted my-3">
         Frag Lars nach einem Gutschein. Betrag und Übergabe klärt ihr persönlich.
       </p>

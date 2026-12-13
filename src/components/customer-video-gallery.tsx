@@ -1,3 +1,4 @@
+import { heroText } from "@/components/hero-text";
 import { useEffect, useId, useRef, useState } from "react";
 import type { CustomerVideo } from "@/data/customer-videos";
 import { MediaRail, type MediaRailItem } from "./media-rail";
@@ -70,12 +71,12 @@ export function CustomerVideoGallery({
             <span />
           </span>
           <span id={`${titleId}-preview-${index}`} className="wg-video-meta">
-            <span>{video.category}</span> <span>{video.duration}</span>
+            <span>{heroText(video.category)}</span> <span>{video.duration}</span>
           </span>
         </button>
         <div className={swipeable ? "wg-rail-copy" : "wg-video-copy"}>
           <h3 id={`${titleId}-title-${index}`} className="heading-3">
-            {video.title}
+            {heroText(video.title)}
           </h3>
           {!compact && <p id={`${titleId}-description-${index}`}>{video.description}</p>}
         </div>

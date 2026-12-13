@@ -1,3 +1,4 @@
+import { heroText } from "@/components/hero-text";
 import { useEffect, useId, useRef, useState, type TouchEvent } from "react";
 import { customerPhotos } from "@/data/customer-photos";
 import { gallerySelection, galleryVehicle } from "@/lib/gallery-order";
@@ -55,7 +56,7 @@ export function CustomerPhotoGallery({ photos }: { photos?: readonly GalleryPhot
       <div className="customer-photo-filters" role="group" aria-label="Kundenbilder filtern">
         {filters.map((value) => (
           <button key={value} type="button" aria-pressed={category === value} onClick={() => setCategory(value)}>
-            {value}
+            {heroText(value)}
           </button>
         ))}
       </div>
@@ -93,7 +94,7 @@ export function CustomerPhotoGallery({ photos }: { photos?: readonly GalleryPhot
                 <span className="customer-photo-enlarge" aria-hidden="true">Vergrößern ↗</span>
               </button>
               <p className="customer-photo-category">{vehicle && !item.title.includes(vehicle) && `${vehicle} · `}{item.category}</p>
-              <h3 className="heading-3">{item.title}</h3>
+              <h3 className="heading-3">{heroText(item.title)}</h3>
             </li>
           );
         })}

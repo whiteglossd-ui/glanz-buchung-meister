@@ -182,6 +182,7 @@ function evaluate(relativePath, dependencies, globals = {}) {
     exports: module.exports,
     require(name) {
       if (name in dependencies) return dependencies[name];
+      if (name === "@/components/hero-text") return evaluate("components/hero-text.tsx", {});
       if (name === "react") return React;
       if (name === "react/jsx-runtime") return jsxRuntime;
       if (name.endsWith(".css")) return {};
@@ -240,7 +241,6 @@ function loadDarkHome({ hash = "", hydrated = false } = {}) {
       React.createElement("a", { ...props, href: routeHref(to, params, hash) }, children),
   };
   return evaluate("components/dark/dark-home.tsx", {
-    "@/components/hero-text": evaluate("components/hero-text.tsx", {}),
     "./headlight-slogan": evaluate("components/dark/headlight-slogan.tsx", { react: React }),
     "@/components/workshop-facts": evaluate("components/workshop-facts.tsx", {}),
     react: {

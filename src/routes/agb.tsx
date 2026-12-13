@@ -1,3 +1,4 @@
+import { heroText } from "@/components/hero-text";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { LegalDocument } from "@/components/legal-document";
 import { PageHero } from "@/components/page-hero";
@@ -35,7 +36,7 @@ function TermsPage() {
         </p>
 
         <section>
-          <h2>1. Anfrage, Angebot und Vertragsschluss</h2>
+          <h2>{heroText("1. Anfrage, Angebot und Vertragsschluss")}</h2>
           <p>
             Die über die Website übermittelte Konfiguration und Terminanfrage ist unverbindlich. Sie
             stellt noch keinen verbindlichen Auftrag und keine verbindliche Preiszusage dar.
@@ -51,7 +52,7 @@ function TermsPage() {
         </section>
 
         <section>
-          <h2>2. Preise und Fahrzeugzustand</h2>
+          <h2>{heroText("2. Preise und Fahrzeugzustand")}</h2>
           <p>
             Die auf der Website angezeigten Preise sind Orientierungspreise für die gewählte
             Fahrzeugklasse, das Paket und die Zusatzleistungen. Der tatsächliche Aufwand hängt
@@ -142,7 +143,7 @@ function TermsPage() {
         </section>
 
         <section>
-          <h2>8. Widerrufsrecht für Verbraucher</h2>
+          <h2>{heroText("8. Widerrufsrecht für Verbraucher")}</h2>
           <p>
             Verbraucher erhalten bei Fernabsatz- oder außerhalb von Geschäftsräumen geschlossenen
             Verträgen die gesetzlich erforderliche Widerrufsbelehrung. Sie finden diese unter{" "}
@@ -154,7 +155,7 @@ function TermsPage() {
         </section>
 
         <section>
-          <h2>9. Schlussbestimmungen</h2>
+          <h2>{heroText("9. Schlussbestimmungen")}</h2>
           <p>
             Es gilt deutsches Recht. Gegenüber Verbrauchern gilt dies nur, soweit dadurch kein
             zwingender gesetzlicher Schutz des Staates des gewöhnlichen Aufenthalts entzogen wird.

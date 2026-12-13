@@ -768,23 +768,30 @@ try {
               // the page. Check actual line boxes, including headings with
               // empty inline markers between parts of a German compound.
               const brokenWords = [];
-              const targets = [".tabs button", ".quick-pills button"];
+              const targets = [".tabs button", ".quick-pills button", ".customer-photo-filters button"];
               if (factor === 1) targets.push("main h1", ".prow__d", ".prow__act a");
               for (const el of document.querySelectorAll(targets.join(","))) {
                 const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
-                const points = [];
-                let node;
-                while ((node = walker.nextNode())) {
-                  for (let i = 0; i < node.length; i++) points.push([node, i]);
-                }
-                for (const match of el.textContent.matchAll(/\p{L}{4,}[.?]?/gu)) {
-                  const word = document.createRange();
-                  word.setStart(...points[match.index]);
-                  const [last, offset] = points[match.index + match[0].length - 1];
-                  word.setEnd(last, offset + 1);
-                  const boxes = [...word.getClientRects()].filter((r) => r.width > .5);
-                  if (boxes.length && Math.abs(boxes[0].top - boxes.at(-1).top) > 3)
-                    brokenWords.push(match[0]);
+                const nodes = [];
+                while (walker.nextNode()) nodes.push(walker.currentNode);
+                // At 200% a German compound can wrap at an explicit soft
+                // hyphen. Each individual part still has to fit on its line.
+                const segments = factor > 1 ? nodes.map((node) => [node]) : [nodes];
+                for (const segment of segments) {
+                  const points = [];
+                  for (const node of segment) {
+                    for (let i = 0; i < node.length; i++) points.push([node, i]);
+                  }
+                  const text = segment.map((node) => node.data).join("");
+                  for (const match of text.matchAll(/\p{L}{4,}[.?]?/gu)) {
+                    const word = document.createRange();
+                    word.setStart(...points[match.index]);
+                    const [last, offset] = points[match.index + match[0].length - 1];
+                    word.setEnd(last, offset + 1);
+                    const boxes = [...word.getClientRects()].filter((r) => r.width > .5);
+                    if (boxes.length && Math.abs(boxes[0].top - boxes.at(-1).top) > 3)
+                      brokenWords.push(match[0]);
+                  }
                 }
               }
               return {
