@@ -236,8 +236,8 @@ export function RundumServiceForm({ inquiry }: { inquiry?: PartnerInquiry }) {
             value={workshop}
             onChange={(event) => setWorkshop(event.target.value === "lossburg" ? "lossburg" : "horb")}
           >
-            <option value="horb">Horb am Neckar · Werkstatt</option>
-            <option value="lossburg">Loßburg · Neueröffnung {lossburgLocation.opening}</option>
+            <option value="horb">Horb am Neckar</option>
+            <option value="lossburg">Loßburg · Voranfrage</option>
           </select>
         </Field>
         <label className="flex min-h-11 items-center gap-3 text-sm">

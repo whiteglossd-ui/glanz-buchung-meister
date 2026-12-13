@@ -143,7 +143,7 @@ export const packages: Package[] = [
   },
   {
     id: "keramik",
-    kicker: "Alle Leistungen aus Signature inklusive mehrstufiger Lackkorrektur & Keramikversiegelung",
+    kicker: "Tiefenreinigung, mehrstufige Lackkorrektur & Keramikversiegelung",
     name: "White-Gloss Ceramic",
     searchLabel: "Lackkorrektur und Versiegelung",
     seoName: "White-Gloss Ceramic – Keramikversiegelung inkl. Lackkorrektur in Horb",
@@ -430,7 +430,7 @@ export const cities: City[] = [
     name: "Tübingen",
     km: 35,
     minutes: 40,
-    blurb: "Wir holen dein Auto in Tübingen ab. Für die Aufbereitung bringen wir es nach Horb, wo wir den Lack unter gleichmäßigem Licht prüfen können.",
+    blurb: "Wir holen dein Auto in Tübingen ab und bringen es zur Aufbereitung in unsere Werkstatt in Horb. Den Treffpunkt für die Rückgabe vereinbaren wir mit dir.",
   },
   {
     slug: "calw",
@@ -465,7 +465,7 @@ export const cities: City[] = [
     name: "Reutlingen",
     km: 50,
     minutes: 55,
-    blurb: "Wir holen dein Auto in Reutlingen ab und bringen es nach der Lackpflege oder Innenraumreinigung in unserer Werkstatt in Horb zurück.",
+    blurb: "Wir holen dein Auto in Reutlingen ab, bereiten es in Horb auf und bringen es zum vereinbarten Treffpunkt zurück.",
   },
   {
     slug: "sindelfingen",
@@ -657,7 +657,7 @@ export const services: ServicePage[] = [
     ],
     body: [
       "Ob regelmäßige Pflege, Fahrzeugverkauf, Leasingrückgabe oder umfangreiche Aufbereitung: Gemeinsam wählen wir die Leistungen, die für dein Fahrzeug sinnvoll sind.",
-      "Fahrzeugaufbereitung, oft auch Detailing genannt, umfasst bei uns drei Bereiche: außen die Handwäsche mit Felgen, Reifen und Scheiben, innen die Reinigung von Fußräumen, Sitzen und Verkleidungen und am Lack die Politur mit anschließendem Schutz durch Sprühversiegelung, Wachs oder Keramik. Motorraumreinigung, Ozonbehandlung und Lederpflege sind als Zusatzleistungen möglich.",
+      "Zum Detailing gehören die Handwäsche mit Felgen, Reifen und Scheiben sowie die Reinigung von Fußräumen, Sitzen und Verkleidungen. Bei Classic schützen wir den Lack mit einer Sprühversiegelung ohne vorherige Politur. Bei Signature polieren wir den Lack und tragen Wachs auf. Ceramic verbindet die mehrstufige Lackkorrektur mit einer Keramikversiegelung. Je nach Paket kannst du Motorraumreinigung, Ozonbehandlung oder Lederpflege ergänzen.",
       "Auf Wunsch holen wir das Auto ab und bringen es nach der Aufbereitung zurück.",
     ],
     suitedFor: [
@@ -784,7 +784,7 @@ export const services: ServicePage[] = [
       },
       {
         title: "Pflegen",
-        text: "Nach der Reinigung pflegen wir Kunststoff- und Lederflächen passend zum Material.",
+        text: "Welche Kunststoff- und Lederflächen wir zusätzlich pflegen, vereinbaren wir vorab. Im Paket Ceramic ist die Lederpflege enthalten.",
       },
       {
         title: "Geruch",
@@ -819,12 +819,12 @@ export const services: ServicePage[] = [
     ],
     suitedFor: [
       "Lack mit feinen Waschkratzern, Hologrammen oder Polierschleiern",
-      "Stumpfe, matte Lackflächen ohne Tiefenglanz",
+      "Verwitterter Glanzlack, der stumpf geworden ist",
       "Leichte Kratzer, die nur in der Klarlackschicht liegen",
       "Fahrzeuge, deren Lack anschließend Wachs oder eine Keramikversiegelung erhalten soll",
     ],
     outcome:
-      "Polieren trägt eine dünne Klarlackschicht ab. Feine Kratzer lassen sich deshalb oft deutlich reduzieren, aber nicht immer vollständig entfernen. Bleibt der Fingernagel in einem Kratzer hängen, reicht er meist zu tief. Steinschläge, Lackabplatzer und Rost behebt eine Politur nicht; dafür ist eine Lackiererei zuständig. Wie viel Spielraum der Lack bietet, zeigt die Lackdickenmessung vor Beginn.",
+      "Beim Polieren tragen wir etwas Klarlack ab. Feine Waschspuren lassen sich so oft deutlich mildern. Bleibt der Fingernagel in einem Kratzer hängen, reicht er meist zu tief für eine Politur. Bei Steinschlägen, abgeplatztem Lack oder Rost ist ein Lackierbetrieb gefragt. Wie weit wir polieren können, beurteilen wir anhand des Lackbilds und der gemessenen Schichtdicke.",
     beforeBooking: [
       `Plane ${packageById("premium").duration} (${packageById("premium").name}) bis ${packageById("keramik").duration} (${packageById("keramik").name}) ein.`,
       "Wurden Bauteile nachlackiert oder schon einmal poliert, sag es uns bitte vorab. Das beeinflusst, wie stark wir polieren können.",
@@ -885,7 +885,7 @@ export const services: ServicePage[] = [
       "Bereits polierte oder nachlackierte Fahrzeuge und Fahrzeuge mit unbekannter Lackhistorie",
     ],
     outcome:
-      "Wir erklären dir, welche Stellen auffallen und wo wir bei einer Politur zurückhaltend arbeiten würden. Eine Messung liefert keinen pauschal sicheren Abtrag und ersetzt kein Unfallgutachten.",
+      "Wir zeigen dir, wo wir beim Polieren vorsichtig sein müssen. Aus der Schichtdicke allein lässt sich nicht ableiten, wie viel Klarlack wir abtragen können. Die Messung ersetzt kein Unfallgutachten.",
     beforeBooking: [
       "Für vergleichbare Messwerte muss die Oberfläche an den Messstellen sauber und trocken sein.",
       "Wenn du von einer früheren Politur oder Nachlackierung weißt, sag uns bitte Bescheid.",

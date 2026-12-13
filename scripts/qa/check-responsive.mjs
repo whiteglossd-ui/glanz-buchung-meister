@@ -742,13 +742,13 @@ try {
       await context.close();
     }
   }
-  // Compare the three reference pages and retain first-screen evidence in
+  // Compare the reference pages and price calculator. Retain evidence in
   // the existing isolated artifact. Increase the root text size independently
   // of the CSS viewport, which also exercises the rem-based header breakpoints.
   {
     const { context, page } = await openPage({ width: 1440, height: 930 });
     try {
-      for (const path of ["/", "/leistungen", "/luxusfahrzeuge"]) {
+      for (const path of ["/", "/leistungen", "/luxusfahrzeuge", "/preise"]) {
         await page.setViewportSize({ width: 1440, height: 930 });
         await page.goto(qaBase + path, { waitUntil: "networkidle" });
         const reject = page.getByRole("button", { name: "Ablehnen", exact: true });
@@ -767,12 +767,15 @@ try {
                 title: title.toJSON(), root: getComputedStyle(document.documentElement).fontSize,
                 font: getComputedStyle(h1).fontSize,
                 overflow: document.documentElement.scrollWidth - innerWidth,
+                clippedPackages: [...document.querySelectorAll(".prow__act .btn")].filter(
+                  (button) => button.scrollWidth > button.clientWidth + 1 || button.scrollHeight > button.clientHeight + 1,
+                ).map((button) => button.textContent.trim()),
               };
             }, scale);
             const reference = { path, width, scale, ...size };
             results.push(reference);
             await page.screenshot({ path: `.qa-output/reference-${path.slice(1) || "home"}-${width}-${scale}x.jpg` });
-            if (size.title.width < 1 || size.title.left < -2 || size.title.right > width + 2 || size.overflow > 2)
+            if (size.title.width < 1 || size.title.left < -2 || size.title.right > width + 2 || size.overflow > 2 || size.clippedPackages.length)
               failures.push("Reference page reflow: " + JSON.stringify(reference));
           }
         }

@@ -199,6 +199,19 @@
   white-space: normal;
 }
 
+/* Die Preisaktionen behalten während des Schriftwechsels ihre Zeile.
+   Die verfügbare Breite entscheidet, ob beide nebeneinander passen. */
+.wgt.wgt-page main:has(#paketkatalog) .phero .hero__actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16.25rem), 1fr));
+  gap: .75rem;
+}
+.wgt.wgt-page main:has(#paketkatalog) .phero .hero__actions .btn {
+  padding: .625rem .75rem;
+  font-size: .8125rem;
+  letter-spacing: .1em;
+}
+
 /* Location pages and Results have their own hero markup, not PageHero. */
 .wgt.wgt-page main > .film-chapter {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);

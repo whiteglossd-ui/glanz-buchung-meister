@@ -1,8 +1,11 @@
-/** Die Startseite und die Unterseiten teilen sich die Bewegung in page-motion.
- * Hier bleibt ausschließlich die Bildvorschau der Leistungslinks. */
+import { homeScrollFilm } from "@/lib/home-scroll-film";
+
+/** Allgemeine Text- und Bildbewegung liegt in page-motion. */
 export function initDarkHome(root: HTMLElement): () => void {
   root.classList.add("is-ready");
   const ac = new AbortController();
+  const reel = root.querySelector<HTMLElement>(".reel");
+  if (reel) homeScrollFilm(reel, ac.signal);
   const on = { passive: true, signal: ac.signal } as const;
   const layer = document.createElement("div");
   layer.className = "wgt wgt-layer";

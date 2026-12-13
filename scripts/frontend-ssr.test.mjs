@@ -168,7 +168,9 @@ test("all published service/city combinations render their own route", async () 
       const h1 = html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/)?.[1].replace(/<[^>]*>/g, "");
       const expectedHeading =
         city.slug === "horb-am-neckar"
-          ? `${service.seoNav} mit Abholung in ${city.name}`
+          ? service.slug === "geruchsneutralisation"
+            ? "Ozonbehandlung mit Abholung in Horb am Neckar"
+            : `${service.seoNav} mit Abholung in ${city.name}`
           : `${service.seoNav} für Fahrzeuge aus ${city.name}`;
       assert.equal(h1, expectedHeading, path);
       assert.deepEqual(canonicalLinks(html), [`https://white-gloss.de${path}`], path);

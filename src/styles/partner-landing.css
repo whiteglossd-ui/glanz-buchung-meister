@@ -31,6 +31,12 @@
     linear-gradient(180deg, rgba(5, 6, 8, 0.55) 0%, rgba(5, 6, 8, 0.15) 35%, rgba(5, 6, 8, 0.85) 78%, var(--bg, #050608) 100%),
     linear-gradient(90deg, rgba(5, 6, 8, 0.75) 0%, rgba(5, 6, 8, 0) 65%);
 }
+/* Auf schmalen Bildschirmen liegen auch helle Lackreflexe hinter dem Text. */
+@media (max-width: 760px) {
+  .wgt-page .pl-hero__bg::after {
+    background: linear-gradient(180deg, rgb(5 6 8 / 50%), rgb(5 6 8 / 72%) 24%, rgb(5 6 8 / 72%) 58%, var(--bg, #050608) 100%);
+  }
+}
 .wgt-page .pl-hero__in {
   position: relative;
 }

@@ -240,6 +240,7 @@ function loadDarkHome({ hash = "", hydrated = false } = {}) {
       React.createElement("a", { ...props, href: routeHref(to, params, hash) }, children),
   };
   return evaluate("components/dark/dark-home.tsx", {
+    "./headlight-slogan": evaluate("components/dark/headlight-slogan.tsx", { react: React }),
     "@/components/workshop-facts": evaluate("components/workshop-facts.tsx", {}),
     react: {
       ...React,
@@ -445,6 +446,9 @@ test("both home variants render one conversion flow and an accessible location c
     assert.ok(text(html).includes(workshopHours.workshopCopy.pickup));
     assert.doesNotMatch(html, /class="loc__status">Geöffnet</);
     assert.equal((html.match(/<h1(?:\s|>)/g) ?? []).length, 1);
+    assert.equal((html.match(/<div class="reel__chapter/g) ?? []).length, 2);
+    assert.equal((html.match(/NO COMPROMISE[.]/g) ?? []).length, 1, "The server renders a single readable slogan");
+    assert.match(html, /data-ribbon="static"/);
     const videos = html.match(/<video\b[^>]*>/gi) ?? [];
     assert.equal(videos.length, 1, "Die Startseite enthält nur den Kundenfilm.");
     assert.match(videos[0], /src="\/videos\/white-gloss-showcase\.mp4"/);

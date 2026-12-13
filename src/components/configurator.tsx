@@ -520,8 +520,8 @@ export function Configurator({
                 value={workshop}
                 onChange={(e) => setWorkshop(e.target.value === "lossburg" ? "lossburg" : "horb")}
               >
-                <option value="horb">Horb am Neckar · Werkstatt</option>
-                <option value="lossburg">Loßburg · Neueröffnung {lossburgLocation.opening}</option>
+                <option value="horb">Horb am Neckar</option>
+                <option value="lossburg">Loßburg · Voranfrage</option>
               </select>
             </Field>
             {workshop === "lossburg" && (

@@ -114,8 +114,15 @@ oder bei reduzierter Bewegung bleiben Bild und Text ruhig. Die mobile
 Schnellnavigation öffnet das bestehende Menü und das Kontaktfenster.
 `Rundum-Service (Weiß ich noch nicht)` hat keine eigene Preisstufe.
 
-Die Startseite verwendet die vorhandenen Studio-Standbilder aus
-`public/media/scroll-film/studio-journey`. Das Bild auf
+Die Startseite zeigt zuerst das passende Studio-Standbild. Erst beim Scrollen
+wird die freigegebene achtsekündige Fahrt vom Lack ins Cockpit geladen
+([Herkunft und Schnitt](public/media/scroll-film/studio-journey/HERKUNFT.md)).
+Nur die Bildebene bleibt während der beiden Kapitel im Blick. Die Wiedergabe
+folgt der Scrollposition, auch rückwärts. Bei geringer Bildschirmhöhe, langsamer
+Verbindung, Datensparmodus oder reduzierter Bewegung bleibt das Standbild.
+Der Schriftzug vor dem Scheinwerfer läuft nur im Sichtbereich und lässt sich
+per Tastatur oder Schaltfläche pausieren. Ohne JavaScript oder bei reduzierter
+Bewegung bleibt der vollständige Schriftzug statisch. Das Bild auf
 `/luxusfahrzeuge` ist die im Projekt dokumentierte schwarze Mercedes S-Klasse
 (`own-11`, siehe [Bildnachweis](docs/onpage-fahrzeugaufbereitung-2026-11-30.md)).
 Die Fotoübersicht nutzt nur die bereits veröffentlichten Zuordnungen in
