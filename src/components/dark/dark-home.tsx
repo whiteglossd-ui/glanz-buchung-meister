@@ -475,6 +475,10 @@ function DarkBooking({
               Rundum-Service ohne Paketwahl
             </a>
           </nav>
+          <noscript>
+            <p>Für die Paketauswahl brauchst du JavaScript. Du kannst deinen Termin auch telefonisch
+              oder per <a href={site.whatsapp} className="underline">WhatsApp</a> anfragen.</p>
+          </noscript>
           <p className="quick-phone">Oder direkt anrufen: <a href={site.phoneHref}>{site.phoneDisplay}</a></p>
           <div id="paket-formular" ref={classic} tabIndex={-1} hidden={rundum || !classicOpen}>
             {classicOpen && <LazyConfigurator eager initialCity={initialCity} />}

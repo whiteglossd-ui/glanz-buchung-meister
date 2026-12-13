@@ -177,6 +177,7 @@ export function DarkHeader() {
             <span className="hdr__cta-long">Jetzt Termin anfragen</span>
             <span className="hdr__cta-short" aria-hidden="true">Termin</span>
           </Link>
+          <noscript><a className="hdr__menu" href="#seitenmenue">Menü</a></noscript>
           <button
             ref={toggleRef}
             className="hdr__menu"
@@ -353,7 +354,7 @@ export function DarkFooter() {
             <span className="sr-only"> auf Instagram, öffnet in neuem Tab</span>
           </a>
         </div>
-        <div className="wrap foot__grid">
+        <div id="seitenmenue" className="wrap foot__grid" tabIndex={-1}>
           <nav aria-label="Leistungen">
             <p className="label">Leistungen</p>
             <Link to="/leistungen" activeOptions={{ exact: true }}>Alle Leistungen</Link>
@@ -372,6 +373,7 @@ export function DarkFooter() {
           </nav>
           <nav aria-label="Informationen">
             <p className="label">Informationen</p>
+            <noscript><a href="/">Startseite</a></noscript>
             <Link to="/abholservice">Hol- und Bringservice</Link>
             <Link to="/freudenstadt-lossburg">Fahrzeugaufbereitung Loßburg</Link>
             <Link to="/abholservice/$city" params={{ city: "freudenstadt" }}>Abholservice Freudenstadt</Link>

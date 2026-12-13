@@ -755,6 +755,14 @@ try {
     });
     const noJavaScriptPage = await noJavaScriptContext.newPage();
     await noJavaScriptPage.goto(qaBase + "/", { waitUntil: "networkidle" });
+    const staticNav = noJavaScriptPage.getByRole("navigation", { name: "Schnellnavigation" });
+    assert.deepEqual(await staticNav.getByRole("link").allTextContents(), ["Menü", "Termin", "Kontakt"]);
+    assert.equal(await noJavaScriptPage.locator(".consent-banner").isVisible(), false);
+    await staticNav.getByText("Menü", { exact: true }).click();
+    await noJavaScriptPage.locator("#seitenmenue").waitFor();
+    assert.equal(new URL(noJavaScriptPage.url()).hash, "#seitenmenue");
+    assert.equal(await staticNav.getByText("Kontakt", { exact: true }).getAttribute("href"), "/kontakt");
+    await staticNav.getByText("Termin", { exact: true }).click();
     const booking = noJavaScriptPage.locator("#buchung");
     await booking.scrollIntoViewIfNeeded();
     const phoneFallback = booking.locator('.quick-phone a[href="tel:+4915233540284"]');

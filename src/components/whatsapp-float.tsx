@@ -124,13 +124,31 @@ export function WhatsAppFloat() {
           Kontakt
         </button>
       </nav>
+      <noscript>
+        <nav className="mobile-contact mobile-fallback" aria-label="Schnellnavigation">
+          <a href="#seitenmenue">Menü</a>
+          <a href={regional ? "/freudenstadt-lossburg#buchung" : "/#buchung"} data-mobile-cta="booking">Termin</a>
+          <a href="/kontakt">Kontakt</a>
+        </nav>
+      </noscript>
       <dialog
         ref={contact}
         id="mobile-contact-options"
         className="contact-options"
         aria-labelledby="contact-title"
         aria-describedby="contact-person"
-        onClose={() => contactTrigger.current?.focus({ preventScroll: true })}
+        onCancel={(event) => {
+          event.preventDefault();
+          event.currentTarget.close();
+        }}
+        onClose={() => {
+          // Auf die Freigabe des modalen Hintergrunds warten, auch bei Escape.
+          requestAnimationFrame(() => {
+            if (!contact.current?.open && !document.querySelector("dialog[open]")) {
+              contactTrigger.current?.focus({ preventScroll: true });
+            }
+          });
+        }}
       >
         <div className="contact-options__heading">
           <div>

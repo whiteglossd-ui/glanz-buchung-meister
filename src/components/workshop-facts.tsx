@@ -26,8 +26,8 @@ export function WorkshopFacts() {
           <p>
             Dellenentfernung, Folierung, Lackierarbeiten und Smart Repair stimmen wir mit
             spezialisierten Partnerbetrieben ab. Bei matten Scheinwerfern organisieren wir die
-            Prüfung und bei Bedarf den Austausch über einen Meisterbetrieb. Wir schleifen,
-            polieren und versiegeln keine Scheinwerferabdeckungen.
+            Prüfung und bei Bedarf den Austausch über einen Meisterbetrieb. An Fahrzeugen im
+            Straßenverkehr schleifen, polieren oder versiegeln wir keine Scheinwerferabdeckungen.
           </p>
           <a className="inline-flex min-h-11 items-center underline underline-offset-4" href="/leistungen">
             Alle Leistungen ansehen

@@ -1205,7 +1205,7 @@ export const detailingFaqs = [
   {
     group: "Allgemein",
     q: "Bietet ihr auch Dellenentfernung, Autofolierung, Lackierarbeiten oder Scheinwerfer-Service an?",
-    a: "Ja, als koordinierte Partner- und Meisterleistungen: Wir prüfen das Anliegen vorab und organisieren die fachgerechte Umsetzung über erfahrene Partner- und Meisterbetriebe. Beim Scheinwerfer-Service prüfen wir die Scheinwerfer und koordinieren bei Bestätigung den Austausch über einen Meisterpartner – ein Polieren, Schleifen oder Versiegeln von Abdeckscheiben bieten wir nicht an.",
+    a: "Ja. Wir koordinieren die Arbeiten mit spezialisierten Partnerbetrieben. Bei Fahrzeugen im Straßenverkehr prüft ein Meisterpartner die Scheinwerfer und tauscht sie bei Bedarf nach deiner Zustimmung aus. Eine zusätzliche Bearbeitung kommt nur für reine Ausstellungsobjekte ohne Teilnahme am öffentlichen Straßenverkehr infrage.",
   },
 ];
 

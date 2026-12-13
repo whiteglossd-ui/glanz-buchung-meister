@@ -241,6 +241,9 @@ try {
       viewport: { width: viewport.width, height: viewport.height },
       reducedMotion: "no-preference",
       locale: "de-DE",
+      ...(["mobile", "desktop"].includes(viewport.name) ? {
+        recordVideo: { dir: output + "/motion-" + viewport.name, size: { width: viewport.width, height: viewport.height } },
+      } : {}),
       extraHTTPHeaders: { "x-forwarded-host": "white-gloss.de", ...qaClientHeaders("hero-stability", viewport.name) },
     });
     try {

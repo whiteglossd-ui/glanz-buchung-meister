@@ -430,7 +430,9 @@ html:has([data-shell="public"]) {
     outline: 2px solid currentColor;
     outline-offset: -5px;
   }
-  body:has(dialog[open]) .mobile-contact { visibility: hidden; }
+  /* showModal macht die Seite inert. Das auslösende Element muss beim
+     Schließen für die native Fokusrückgabe im Layout bleiben. */
+  body:has(dialog[open]) .mobile-contact { opacity: 0; pointer-events: none; }
   body:has(main :is(input:not([type="checkbox"], [type="radio"], [type="range"]), textarea, select, [contenteditable]):focus) {
     .mobile-contact { visibility: hidden; }
     .consent-banner { position: static; }
@@ -721,4 +723,15 @@ html:has(.contact-options[open]), body:has(.contact-options[open]) { overflow: h
   }
   .wgt .quick-pills button { font-size: 13px; padding-inline: 3px; }
   .wgt .quick-whatsapp { font-size: 12px; letter-spacing: .06em; gap: 6px; }
+}
+
+/* Statische Links und native Details funktionieren auch ohne Hydrierung.
+   Ohne JavaScript wird weder ein Einwilligungsdialog noch Tracking benötigt. */
+@media (scripting: none) {
+  [data-shell="public"] :is(.consent-banner, .mobile-contact:not(.mobile-fallback), button.hdr__menu,
+    .foot__grid button, .quick-options, .quick-total, .quick-links, .quick-card .quick-whatsapp,
+    .packs-head__r, .showcase button, .showcase input) {
+    display: none;
+  }
+  [data-shell="public"] form:has(noscript) > :not(h2, noscript) { display: none; }
 }

@@ -66,6 +66,18 @@ export async function verifyMobileContact(page, label, expectedWhatsapp, screens
   const bar = page.getByRole("navigation", { name: "Schnellnavigation", exact: true });
   const button = bar.getByRole("button", { name: "Kontakt", exact: true });
   const contact = page.getByRole("dialog", { name: "White-Gloss Detailing", exact: true });
+  const verifyReturnFocus = async () => {
+    await button.evaluate(async (trigger) => {
+      // The native close event and focus restoration run after the dialog disappears.
+      for (let frame = 0; frame < 60 && document.activeElement !== trigger; frame++) {
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+      }
+      if (document.activeElement !== trigger) {
+        const active = document.activeElement;
+        throw new Error(`Kontakt: Fokus nach Schließen auf ${active?.tagName} #${active?.id} .${active?.className}`);
+      }
+    });
+  };
   await button.press("Enter");
   await contact.waitFor({ state: "visible" });
   assert.ok(await contact.evaluate((element) => element.matches(":modal") && element.contains(document.activeElement)),
@@ -84,11 +96,11 @@ export async function verifyMobileContact(page, label, expectedWhatsapp, screens
   if (screenshot) await screenshot(`contact-${label}.png`);
   await page.keyboard.press("Escape");
   await contact.waitFor({ state: "hidden" });
-  await page.waitForFunction(() => document.activeElement?.getAttribute("aria-controls") === "mobile-contact-options");
+  await verifyReturnFocus();
   await button.click();
   await contact.getByRole("button", { name: "Kontakt schließen", exact: true }).click();
   await contact.waitFor({ state: "hidden" });
-  await page.waitForFunction(() => document.activeElement?.getAttribute("aria-controls") === "mobile-contact-options");
+  await verifyReturnFocus();
 }
 
 export async function verifyInitialRundumHero(page, { label, screenshot, documentHtml }) {
@@ -374,7 +386,7 @@ export async function verifyRundumIntentLoading(page, { label, base }) {
   if (!mobileBottomBar) {
     await page.locator("[data-hero-cta=pickup]").click();
     await page.waitForURL((url) => url.pathname === "/" && url.hash === "#ablauf");
-    await page.locator("#ablauf").getByRole("heading", { name: "Ein Ansprechpartner. Alles für dein Auto.", exact: true }).waitFor();
+    await page.locator("#ablauf").getByRole("heading", { name: "Von der Abholung bis zur Rückgabe", exact: true }).waitFor();
     await page.goBack();
     await form.waitFor({ state: "visible" });
     assert.equal(await form.locator("#rundum-name").inputValue(), draft, `${label}: service anchor and back keep unsent input`);

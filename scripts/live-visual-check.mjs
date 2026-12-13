@@ -4,6 +4,7 @@
 import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
 import { chromium } from "playwright";
+import { verifyMobileContact } from "./qa/rundum-ui.mjs";
 import { assertBrowserDiagnostics, createBrowserDiagnostics } from "./browser-diagnostics.mjs";
 
 const base = "https://white-gloss.de";
@@ -109,8 +110,22 @@ try {
   ]) {
     const { context, page, assets } = await openContext(viewport, mobile);
     await visit(page, "/#buchung");
+    if (mobile) {
+      const bar = page.getByRole("navigation", { name: "Schnellnavigation", exact: true });
+      assert.deepEqual(await bar.locator(":scope > *").allTextContents(), ["Menü", "Termin", "Kontakt"]);
+      assert.equal(await bar.getByRole("link").getAttribute("href"), "/#buchung");
+      await verifyMobileContact(page, name, await page.locator(".quick-whatsapp").getAttribute("href"),
+        (filename) => page.screenshot({ path: `${output}/${filename}` }));
+      await bar.getByRole("button", { name: "Menü öffnen" }).click();
+      const menu = page.getByRole("dialog", { name: "Hauptnavigation" });
+      await menu.waitFor({ state: "visible" });
+      assert.equal(await menu.locator(".menu__nav > a").first().getAttribute("href"), "/#top");
+      await page.keyboard.press("Escape");
+      await menu.waitFor({ state: "hidden" });
+    }
+    const classic = page.locator('.quick-links a[aria-controls="paket-formular"][aria-expanded="false"]');
+    if (await classic.count()) await classic.click();
     await page.locator("form.booking-flow").waitFor({ timeout: 20_000 });
-    const extras = await page.locator('input[type=checkbox][id^="extra-"]').count();
     const steps = page.locator(".booking-steps button");
     const sel = ".booking-price strong";
     await page.locator('input[name="klasse"][value="kompakt"]').check();
@@ -119,6 +134,7 @@ try {
     const extrasBox = page.locator("details.booking-extras");
     if (!(await extrasBox.evaluate((details) => details.open)))
       await extrasBox.locator("summary").click();
+    const extras = await extrasBox.locator('input[type=checkbox][id^="extra-"]').count();
     await page.locator("#extra-felgen").check();
     const kompakt = await total(page, sel, "468 €");
     await page.screenshot({ path: `${output}/${name}-buchung-extras.png` });
