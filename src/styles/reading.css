@@ -130,9 +130,10 @@
 /* Große Schrift auf engem Raum. Nur bei Platzmangel greifen die
    Trennhilfen, auch wenn der Browser kein deutsches Wörterbuch hat. */
 .wgt-page .phero__copy, .wgt .reel__ch--0 { container: hero-copy / inline-size; }
-.wgt main h1 .wg-break { display: none; }
+/* Leere Trennhilfen bleiben inline. Andernfalls entstehen im zugänglichen
+   Namen Leerzeichen mitten im Wort, etwa in „Firmenkunden“. */
+.wgt main h1 .wg-break { display: inline; }
 @container hero-copy (width < 16rem) or ((width >= 320px) and (width < 19rem)) {
-  .wgt main h1 .wg-break { display: inline; }
   .wg-break::after { content: "\00ad"; }
 }
 .wgt main { container: page-copy / inline-size; }
