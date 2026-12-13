@@ -4,7 +4,7 @@ import {
   heroPreloadWide,
   logoJsonLdHref,
 } from "@/data/media-src";
-import { cities, site } from "@/data/site";
+import { site } from "@/data/site";
 import { lossburgFaqs, lossburgHandoverNote, lossburgHome, lossburgLocation } from "@/data/home-location";
 import { businessId, businessProfile, packagesOfferCatalog, websiteId } from "@/lib/page-schema";
 import { seoRobots } from "@/lib/seo-policy";
@@ -137,7 +137,8 @@ export function pageHead(opts: {
 const horbHomeMetadata = {
   path: "/",
   title: `Fahrzeugaufbereitung in ${site.city} | ${site.legalName}`,
-  description: `Fahrzeugaufbereitung in Horb am Neckar: Innenraumreinigung, Lackkorrektur und Keramikversiegelung. Hol- und Bringservice für ${cities.length} Abholorte.`,
+  description:
+    "Fahrzeugaufbereitung Horb am Neckar mit Hol- und Bringservice: Pakete ab 149 €, 4,9 von 5 Sternen (21 Google-Bewertungen). Annahme Horb & Loßburg.",
 };
 
 export function localBusinessJsonLd(location: "horb" | "lossburg" = "horb") {
@@ -208,7 +209,7 @@ export function localBusinessJsonLd(location: "horb" | "lossburg" = "horb") {
               "@type": "Service",
               "@id": `${pageUrl}#service`,
               name: "Fahrzeugaufbereitung Loßburg & Kreis Freudenstadt",
-              description: `Zweite Werkstatt von ${site.legalName} in Loßburg (Kreis Freudenstadt), Neueröffnung am ${lossburgLocation.opening}. Vorab-Terminanfrage und Hol- und Bringservice nach Horb am Neckar.`,
+              description: `Werkstatt von ${site.legalName} in Loßburg (Kreis Freudenstadt) ab ${lossburgLocation.opening}, ${lossburgLocation.street}, ${lossburgLocation.postalCode} ${lossburgLocation.name}. Fahrzeugannahme in Loßburg und Horb, Hol- und Bringservice bleibt bestehen.`,
               provider: { "@id": `${pageUrl}#betrieb` },
               // The catchment of a future workshop is not a list of confirmed pickup addresses.
               areaServed: { "@type": "City", name: lossburgLocation.name },

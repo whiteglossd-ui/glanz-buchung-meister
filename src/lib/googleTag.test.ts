@@ -9,6 +9,7 @@ import {
   resolveGa4MeasurementId,
   resolveGoogleAdsId,
   trackGoogleAdsConversion,
+  trackContactClick,
   trackCtaInteraction,
   stopGoogleTag,
 } from "./googleTag.ts";
@@ -41,7 +42,7 @@ function installFakeBrowser() {
 
   const storage = new Map<string, string>([["wg-consent", "accepted"]]);
   const fakeWindow = {
-    location: { hostname: "white-gloss.de" },
+    location: { hostname: "white-gloss.de", pathname: "/" },
     localStorage: { getItem: (key: string) => storage.get(key) ?? null },
     dataLayer: undefined as unknown[] | undefined,
     gtag: undefined as ((...args: unknown[]) => void) | undefined,
@@ -87,6 +88,44 @@ describe("CTA intent tracking", () => {
     const { fakeWindow } = installFakeBrowser();
     fakeWindow.gtag = () => { throw new Error("tracking unavailable"); };
     assert.equal(trackCtaInteraction("booking", "content", "G-TEST123"), false);
+  });
+});
+
+describe("contact click key events", () => {
+  afterEach(uninstallFakeBrowser);
+
+  it("sends phone_click, whatsapp_click and email_click without contact data", () => {
+    const { fakeWindow } = installFakeBrowser();
+    fakeWindow.location = { hostname: "white-gloss.de", pathname: "/kontakt" };
+    const events: unknown[][] = [];
+    fakeWindow.gtag = (...args) => { events.push(args); };
+    assert.equal(trackContactClick("phone", "header", "G-TEST123"), true);
+    assert.equal(trackContactClick("whatsapp", "content", "G-TEST123"), true);
+    assert.equal(trackContactClick("email", "footer", "G-TEST123"), true);
+    assert.deepEqual(events, [
+      ["event", "phone_click", { send_to: "G-TEST123", channel: "phone", placement: "header", page_path: "/kontakt" }],
+      ["event", "whatsapp_click", { send_to: "G-TEST123", channel: "whatsapp", placement: "content", page_path: "/kontakt" }],
+      ["event", "email_click", { send_to: "G-TEST123", channel: "email", placement: "footer", page_path: "/kontakt" }],
+    ]);
+  });
+
+  it("does not track contact clicks without consent or a GA4 destination", () => {
+    const { fakeWindow, storage } = installFakeBrowser();
+    fakeWindow.location = { hostname: "white-gloss.de", pathname: "/" };
+    fakeWindow.gtag = () => assert.fail("No event expected");
+    storage.delete("wg-consent");
+    assert.equal(trackContactClick("phone", "header", "G-TEST123"), false);
+    storage.set("wg-consent", "rejected");
+    assert.equal(trackContactClick("email", "footer", "G-TEST123"), false);
+    storage.set("wg-consent", "accepted");
+    assert.equal(trackContactClick("whatsapp", "content", ""), false);
+  });
+
+  it("never interrupts the contact link when the tracker throws", () => {
+    const { fakeWindow } = installFakeBrowser();
+    fakeWindow.location = { hostname: "white-gloss.de", pathname: "/preise" };
+    fakeWindow.gtag = () => { throw new Error("tracking unavailable"); };
+    assert.equal(trackContactClick("phone", "content", "G-TEST123"), false);
   });
 });
 

@@ -10,7 +10,7 @@ import { ctaGhost, ctaPrimary } from "./ui";
 import { WhatsAppFloat } from "./whatsapp-float";
 import { RouteFocus } from "./route-focus";
 import { InstagramBadge } from "./instagram-badge";
-import { trackCtaInteraction } from "@/lib/googleTag";
+import { trackContactClick, trackCtaInteraction } from "@/lib/googleTag";
 import { useMagnetic } from "@/lib/studio-motion";
 import { SmoothScroll } from "./smooth-scroll";
 import { focusBookingHeading } from "@/lib/booking-anchor-focus";
@@ -544,9 +544,17 @@ export function Shell() {
       : url.hostname === "www.instagram.com" ? "instagram"
       : url.origin === window.location.origin && url.hash === "#buchung" ? "booking"
       : null;
+    const placement = link.closest("header") ? "header" : link.closest("footer") ? "footer" : "content";
     if (channel) {
-      const placement = link.closest("header") ? "header" : link.closest("footer") ? "footer" : "content";
       trackCtaInteraction(channel, placement);
+    }
+    // GA4-Schlüsselereignisse phone_click/whatsapp_click/email_click für alle
+    // Kontaktlinks der öffentlichen Seiten (Kopf, Inhalt, Fuß, Sticky-Leiste).
+    // cta_click bleibt unverändert; E-Mail war dort bisher nicht enthalten.
+    if (channel === "phone" || channel === "whatsapp") {
+      trackContactClick(channel, placement);
+    } else if (url.protocol === "mailto:") {
+      trackContactClick("email", placement);
     }
   }
 

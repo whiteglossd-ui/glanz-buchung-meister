@@ -221,10 +221,14 @@ test("the Loßburg route has its own canonical and truthful local metadata", () 
     "https://white-gloss.de/freudenstadt-lossburg");
   assert.match(head.meta.find((tag) => tag.title)?.title, /Loßburg.*Freudenstadt/);
   const description = head.meta.find((tag) => tag.name === "description")?.content;
-  assert.match(description, /Loßburg \(Kreis Freudenstadt\)/);
-  assert.match(description, /Neueröffnung 1\. Januar 2027/);
-  assert.match(description, /vorab/);
+  assert.match(description, /Fahrzeugaufbereitung Loßburg/);
+  assert.match(description, /Neueröffnung 1\.1\.2027/);
+  assert.match(description, /Hauptstraße 45/);
+  assert.match(description, /Annahme Loßburg & Horb/);
   assert.match(description, /Hol- und Bringservice/);
+  assert.match(description, /ab 149 €/);
+  assert.match(description, /4,9 Sterne/);
+  assert.doesNotMatch(description, /Mitte Januar/);
   assert.equal(head.meta.some((tag) => ["geo.position", "ICBM"].includes(tag.name)), false);
   assert.deepEqual(Route.validateSearch({ ort: "lossburg" }), { ort: "lossburg" });
 });
@@ -522,11 +526,15 @@ test("both home variants render one conversion flow and an accessible location c
     assert.equal(page.url, canonical);
     if (location === "lossburg") {
       assert.match(page.name, /Loßburg/);
-      assert.match(page.description, /Neueröffnung 1\. Januar 2027/);
+      assert.match(page.description, /Neueröffnung 1\.1\.2027/);
+      assert.doesNotMatch(page.description, /Mitte Januar/);
     } else {
       assert.match(page.name, /Horb am Neckar/);
-      assert.match(page.description, /Fahrzeugaufbereitung in Horb am Neckar/);
-      assert.doesNotMatch(page.description, /Neueröffnung|Loßburg/);
+      assert.match(page.description, /Fahrzeugaufbereitung Horb am Neckar/);
+      assert.match(page.description, /Hol- und Bringservice/);
+      assert.match(page.description, /ab 149 €/);
+      assert.match(page.description, /4,9 von 5 Sternen/);
+      assert.doesNotMatch(page.description, /Neueröffnung|Mitte Januar/);
     }
     assert.equal(page.publisher["@id"], locations[0]["@id"]);
   }

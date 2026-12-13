@@ -26,7 +26,7 @@ export const Route = createFileRoute("/leistungen/")({
     pageHead({
       title: `Leistungen der Fahrzeugaufbereitung | ${site.name}`,
       description:
-        "Autopflege in Horb am Neckar mit Hol- und Bringservice. Vergleiche Innenraumreinigung, Lackkorrektur, Keramikversiegelung und Leasingaufbereitung.",
+        "Autopflege & Leistungen aus einer Hand: Innenraum, Lackkorrektur, Keramik, Leasing. Pakete ab 149 €, 4,9 Sterne, Hol- und Bringservice in Horb.",
       path: "/leistungen",
       preloadShot: "lack",
     }),

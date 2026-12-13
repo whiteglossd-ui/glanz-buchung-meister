@@ -636,6 +636,28 @@ const DECEMBER_SITE_REVIEW_BLOBS = Object.freeze({
   "src/routes/widerruf.tsx": "426b16a94ee672eff6c5d217661085dae8fa75eb",
 });
 
+// 13.12.2026 – Inhaberfreigabe Paket 1+2: Meta-Descriptions der Hauptseiten
+// (Loßburg ab 1.1.2027, Hol- und Bringservice, Pakete ab 149 €, 4,9 Sterne)
+// und GA4-Kontakt-Schlüsselereignisse phone_click/whatsapp_click/email_click
+// im zentralen Link-Handler. Sichtbare Texte und Design bleiben unverändert.
+const DECEMBER_META_TRACKING_BLOBS = Object.freeze({
+  "src/components/site-chrome.tsx": "f96ae7ec31b6b6188b197e5124fc5c2f39d9e5a8",
+  "src/data/home-location.ts": "cb0ef4e6974739b8fb326d1a141ac28c6eea7510",
+  "src/data/site.ts": "c537e01575799146b28cd3e08b01f0dfc9eed862",
+  "src/lib/seo.ts": "e042c69c953b8eaaeaf065b4f121ec7d0de308d1",
+  "src/routes/index.tsx": "695a03c81084f94813a173aa6085c396a0de6382",
+  "src/routes/kontakt.tsx": "850e63d67f89a36717a0bb0efa1ee0fb89243065",
+  "src/routes/leistungen.index.tsx": "02ffae1960ebfd17ac5c5aec8c1eb96cd9eb9786",
+  "src/routes/preise.tsx": "2b04000a5fff0aeaba49cc5fca0ca64128b34fa6",
+});
+
+// Bei der Integration der aktuellen Meta-Texte in die geprüften Paket-
+// und Zahlungshinweise ändern sich die gemeinsamen Dateiprüfsummen.
+const DECEMBER_COMBINED_BLOBS = Object.freeze({
+  "src/data/site.ts": "04cc3c32fc48a0a62c9cc862db8da7c14c896279",
+  "src/routes/preise.tsx": "97b277c20d60523100aaf525fbe2cb3af8d2a186",
+});
+
 function sourceBlobId(source) {
   const bytes = Buffer.from(source.replace(/\r\n/g, "\n"), "utf8");
   return createHash("sha1").update(`blob ${bytes.length}\0`).update(bytes).digest("hex");
@@ -946,7 +968,7 @@ export function inspectDesignContent({
       throw new Error(`Invalid approved protected Rundum source: ${name}`);
   }
   const homeBlobs = approvedHomeBlobs ?? (commit === DESIGN_BASE
-    ? { ...APPROVED_HOME_BLOBS, ...APPROVED_SITE_AUDIT_BLOBS, ...APPROVED_SUBPAGE_BLOBS, ...APPROVED_PARTNER_SERVICES_BLOBS, ...APPROVED_LOSSBURG_BLOBS, ...APPROVED_HEADING_SPACE_BLOBS, ...APPROVED_GESAMTPRUEFUNG_BLOBS, ...APPROVED_LUXURY_PHOTOS_BLOBS, ...APPROVED_ONPAGE_FAHRZEUGAUFBEREITUNG_BLOBS, ...LOCAL_INQUIRY_CONTENT_BLOBS, ...GALLERY_BOOKING_BLOBS, ...LOCAL_SERVICE_CLARITY_BLOBS, ...HORB_HOMEPAGE_SCHEMA_BLOBS, ...APPROVED_LACKDICKENMESSUNG_BLOBS, ...HOME_SEOCHECK_BLOBS, ...SEOBILITY_DECEMBER_BLOBS, ...SEOBILITY_FOLLOWUP_BLOBS, ...GOOGLE_PROFILE_INQUIRY_BLOBS, ...APPROVED_LOSSBURG_JANUARY_FIRST_BLOBS, ...APPROVED_HERO_VIDEO_SEO_OPTIK_BLOBS, ...DECEMBER_CONTACT_BLOBS, ...DECEMBER_MERGED_BLOBS, ...APPROVED_DEC10_AUDIT_BLOBS, ...WORKSHOP_HOURS_BLOBS, ...APPROVED_SHOWCASE_BLOBS, ...APPROVED_SEO_WORKSHOP_BLOBS, ...APPROVED_LOSSBURG_HANDOVER_BLOBS, ...APPROVED_RATING_BLOBS, ...APPROVED_QUICK_BOOKING_BLOBS, ...APPROVED_LOSSBURG_RESTORED_DATE_BLOBS, ...DECEMBER_SITE_REVIEW_BLOBS }
+    ? { ...APPROVED_HOME_BLOBS, ...APPROVED_SITE_AUDIT_BLOBS, ...APPROVED_SUBPAGE_BLOBS, ...APPROVED_PARTNER_SERVICES_BLOBS, ...APPROVED_LOSSBURG_BLOBS, ...APPROVED_HEADING_SPACE_BLOBS, ...APPROVED_GESAMTPRUEFUNG_BLOBS, ...APPROVED_LUXURY_PHOTOS_BLOBS, ...APPROVED_ONPAGE_FAHRZEUGAUFBEREITUNG_BLOBS, ...LOCAL_INQUIRY_CONTENT_BLOBS, ...GALLERY_BOOKING_BLOBS, ...LOCAL_SERVICE_CLARITY_BLOBS, ...HORB_HOMEPAGE_SCHEMA_BLOBS, ...APPROVED_LACKDICKENMESSUNG_BLOBS, ...HOME_SEOCHECK_BLOBS, ...SEOBILITY_DECEMBER_BLOBS, ...SEOBILITY_FOLLOWUP_BLOBS, ...GOOGLE_PROFILE_INQUIRY_BLOBS, ...APPROVED_LOSSBURG_JANUARY_FIRST_BLOBS, ...APPROVED_HERO_VIDEO_SEO_OPTIK_BLOBS, ...DECEMBER_CONTACT_BLOBS, ...DECEMBER_MERGED_BLOBS, ...APPROVED_DEC10_AUDIT_BLOBS, ...WORKSHOP_HOURS_BLOBS, ...APPROVED_SHOWCASE_BLOBS, ...APPROVED_SEO_WORKSHOP_BLOBS, ...APPROVED_LOSSBURG_HANDOVER_BLOBS, ...APPROVED_RATING_BLOBS, ...APPROVED_QUICK_BOOKING_BLOBS, ...APPROVED_LOSSBURG_RESTORED_DATE_BLOBS, ...DECEMBER_SITE_REVIEW_BLOBS, ...DECEMBER_META_TRACKING_BLOBS, ...DECEMBER_COMBINED_BLOBS }
     : {});
   const failures = [];
   for (const [name, blobId] of Object.entries(homeBlobs)) {
