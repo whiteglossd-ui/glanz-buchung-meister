@@ -22,7 +22,7 @@ type JsonLdNode = {
     item?: string;
     itemOffered?: { url?: string; provider?: { "@id": string } };
     priceSpecification?: {
-      price?: string;
+      minPrice?: number;
       priceCurrency?: string;
       valueAddedTaxIncluded?: boolean;
     };
@@ -46,14 +46,19 @@ test("Der Preis-Katalog bleibt eine stabile Entität mit verankerten Paketpreise
     .map((offer) => offer.itemOffered?.url)
     .filter((url): url is string => Boolean(url));
   assert.equal(new Set(serviceUrls).size, serviceUrls.length);
-  for (const offer of offers) {
+  const priced = offers.filter((offer) => offer.priceSpecification);
+  assert.deepEqual(priced.map((offer) => offer.priceSpecification?.minPrice), [149, 349, 899, 349]);
+  assert.equal(priced.at(-1)?.name, "Leasingaufbereitung ab 349 €");
+  for (const offer of priced) {
     const spec = offer.priceSpecification;
     if (!spec) continue;
     assert.equal(spec.priceCurrency, "EUR");
     assert.equal(spec.valueAddedTaxIncluded, true);
-    assert.ok(Number(spec.price) > 0);
+    assert.equal("price" in spec || "price" in offer, false);
+    assert.ok(offer.name?.endsWith(`ab ${spec.minPrice} €`));
     assert.equal(offer.itemOffered?.provider?.["@id"], businessId);
-    assert.ok(offer.url?.startsWith(`${site.origin}/preise#paket-`));
+    if (offer === priced.at(-1)) assert.equal(offer.url, `${site.origin}/leistungen/leasingrueckgabe`);
+    else assert.ok(offer.url?.startsWith(`${site.origin}/preise#paket-`));
   }
 });
 

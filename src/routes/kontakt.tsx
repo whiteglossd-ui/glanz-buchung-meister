@@ -95,7 +95,7 @@ function KontaktPage() {
               </dd>
             </div>
             <div className="py-5">
-              <dt className="kicker">Werkstatt Horb am Neckar</dt>
+              <dt className="kicker">Büro und Fahrzeugannahme in Horb am Neckar</dt>
               <dd className="mt-4 font-display text-3xl tracking-tight">
                 {site.street},{" "}
                 <span className="mt-1 block text-lg text-muted">

@@ -97,6 +97,16 @@ test("Jede Startseite beschreibt genau die lokale Werkstatt und bewertet ausschl
       url: profile.googleProfile.url,
     });
     assert.equal(pages[0].description.includes("Neueröffnung"), location === "lossburg");
+    const branch = location === "lossburg" ? workshop : publisher.department;
+    assert.equal(branch["@id"], site.site.origin + homeLocation.lossburgHome.path + "#betrieb");
+    assert.equal(branch.address.streetAddress, "Hauptstraße 45");
+    assert.equal(branch.address.postalCode, "72290");
+    assert.equal(branch.address.addressLocality, "Loßburg");
+    assert.equal(branch.openingHoursSpecification[0].validFrom, "2027-01-01");
+    assert.deepEqual(branch.additionalProperty, {
+      "@type": "PropertyValue", name: "openingDate", value: "2027-01-01",
+    });
+    assert.equal(branch.aggregateRating, undefined);
     if (location === "lossburg") {
       assert.equal(publisher["@type"], "Organization");
       assert.equal(publisher.department["@id"], workshop["@id"]);

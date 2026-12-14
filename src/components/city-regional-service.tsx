@@ -137,7 +137,7 @@ export function CityRegionalService({
           </h2>
           <p className="mt-4 max-w-2xl leading-relaxed text-muted">
             {inLossburg
-              ? "Du möchtest dein Auto selbst bringen? Bis zur Eröffnung in Loßburg vereinbaren wir dafür einen Termin in Horb."
+              ? "Du möchtest dein Auto selbst bringen? Die Fahrzeugannahme in Horb bleibt auch nach der Eröffnung in Loßburg möglich."
               : "Sag uns, ob du das Auto vor dem nächsten Arbeitstag oder einem Leasingtermin zurückbrauchst. Wir stimmen die Zeiten vorab mit dir ab."}
           </p>
           <div className="mt-7 flex flex-wrap gap-3">

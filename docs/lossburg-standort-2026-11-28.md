@@ -1,11 +1,10 @@
-# Loßburg als zweiter Standort, Anker-Sprünge, Button-Kontrast (28.11.2026)
+# Werkstatt in Loßburg, Anker-Sprünge, Button-Kontrast (28.11.2026)
 
-Inhaberauftrag von Lars vom 28.11.2026. Bestätigte Fakten (Lars: „ja alles identisch, adresse kommt noch"):
+Inhaberauftrag vom 28.11.2026 mit aktualisierten Standortdaten vom 14.12.2026.
 
 - Öffnungszeiten, Telefon, E-Mail, Pakete, Preise und Abholpreise wie in Horb.
-- Neueröffnung **Mitte Januar 2027**, kein festes Datum.
-- Straße der Werkstatt Loßburg folgt. Bis dahin: `lossburgLocation.street = null` in
-  `src/data/home-location.ts`. Keine Adresse, PLZ oder Koordinaten erfunden.
+- Neueröffnung **1. Januar 2027**, Hauptstraße 45, 72290 Loßburg.
+- Büro und Fahrzeugannahme bleiben in Horb am Neckar, Arnistal 27.
 
 ## 1. Anker-Sprünge
 
@@ -33,14 +32,14 @@ Behobener Fehler: Auf Unterseiten blieb `.btn-primary` beim Hovern hell, bekam a
 - `/freudenstadt-lossburg` hat jetzt dieselbe Sektionsfolge wie die Horb-Startseite
   (Hero, Full-Service, Pakete, Kundenfahrzeuge, Galerie, Bewertungen, Ablauf, Leistungen,
   Standorte, Abholung, Buchung) plus den Abschnitt `#eroeffnung` (Vorab-Termin, Abholung
-  Freudenstadt/Loßburg). Hero mit Hinweis „Neueröffnung Mitte Januar 2027“ und CTA „Termin vorab sichern“.
+  Freudenstadt/Loßburg). Hero mit Hinweis „Neueröffnung 1. Januar 2027“ und CTA „Termin vorab sichern“.
 - Buchung: Feld „Standort“ (Horb / Loßburg) im Paket- und Rundum-Formular; Vorauswahl nach Seite.
-  Server: optionales Feld `workshop`; bei Loßburg steht „Standort: Loßburg (Neueröffnung Mitte Januar 2027)“
+  Server: optionales Feld `workshop`; bei Loßburg steht „Standort: Loßburg (Neueröffnung 1. Januar 2027)“
   in der Notiz der Anfrage (Panel/Posteingang). Keine Datenbankmigration.
 - Leistungsseiten und Preise: Buttons „Termin in Horb anfragen“ / „Termin in Loßburg anfragen“.
 - Menü, Footer, Standortkarten, `llms.txt`, Meta-Tags und JSON-LD (zweites `AutomotiveBusiness`
-  mit `parentOrganization`, nur Ort ohne Straße).
+  mit eigener Anschrift).
 - Sitemap: `/freudenstadt-lossburg` und `/abholservice/lossburg` waren schon enthalten.
   Ort-Leistungs-Seiten bleiben nach `docs/seo-quality-gate.md` noindex.
 
-Offen: Adresse Loßburg eintragen, sobald Lars sie schickt (home-location.ts, dann JSON-LD und Karten).
+Datum und Anschrift stehen in `src/data/home-location.ts`.

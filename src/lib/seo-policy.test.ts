@@ -53,8 +53,14 @@ test("crawler path fixture follows Google's specificity and wildcard examples", 
 });
 
 test("robots allows published Studio images while previews and private APIs remain blocked", () => {
-  // Keep this fixture honest if crawler-specific groups are introduced later.
-  assert.deepEqual([...robots.matchAll(/^User-agent:\s*(\S+)/gim)].map((match) => match[1]), ["*"]);
+  // One group for all crawlers, including the named AI crawlers. Private paths stay private.
+  assert.deepEqual(robots.slice(0, robots.indexOf("Allow: /")).trim().split(/\r?\n/), [
+    "User-agent: *", "User-agent: GPTBot", "User-agent: ClaudeBot",
+    "User-agent: PerplexityBot", "User-agent: Google-Extended",
+  ]);
+  assert.doesNotMatch(robots.slice(robots.indexOf("Allow: /")), /^User-agent:/im);
+  assert.ok(robots.includes("Sitemap: https://white-gloss.de/sitemap.xml"));
+  assert.ok(robots.includes("https://white-gloss.de/llms.txt"));
   const image = "/api/studio-media/12345678-1234-4123-8123-123456789abc";
   for (const [path, allowed] of [
     ["/", true],

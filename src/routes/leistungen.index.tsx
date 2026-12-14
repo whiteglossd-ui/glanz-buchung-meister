@@ -3,11 +3,12 @@ import { BOOKING_JUMP } from "@/lib/booking-anchor-focus";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { IconArrowRight } from "@/components/icons";
 import { MediaTile, PageHero } from "@/components/page-hero";
+import { GoogleRating } from "@/components/google-rating";
 import { WhatsAppPhotoCta } from "@/components/whatsapp-photo-cta";
 import { ctaPrimary } from "@/components/ui";
 import { partnerPages, supplemental } from "@/data/service-directory";
-import { cities, services, site } from "@/data/site";
-import { lossburgLocation } from "@/data/home-location";
+import { cities, packages, services, site } from "@/data/site";
+import { lossburgAddressLabel, lossburgLocation } from "@/data/home-location";
 import { listPublishedCms } from "@/lib/cms.functions";
 import { pageHead } from "@/lib/seo";
 import { serializeJsonLd } from "@/lib/json-ld";
@@ -36,6 +37,7 @@ export const Route = createFileRoute("/leistungen/")({
 function LeistungenIndex() {
   const { extra } = Route.useLoaderData();
   const atelier = services.filter((s) => s.group === "atelier");
+  const ceramic = packages.find((p) => p.id === "keramik");
   const finish = services.filter((s) => s.group === "finish" && !isConsolidatedService(s.slug));
 
   return (
@@ -76,6 +78,7 @@ function LeistungenIndex() {
           </Link>
         }
       >
+        <GoogleRating />
         <nav className="mt-5 flex flex-wrap gap-x-6 text-muted" aria-label="Leistungsbereiche">
           {[
             ["pflege", "Pflege und Lackschutz"],
@@ -121,6 +124,7 @@ function LeistungenIndex() {
                 </h3>
                 <p className="mt-3 max-w-sm text-sm leading-relaxed text-muted">
                   {s.teaser}
+                  {s.slug === "keramikversiegelung" && ceramic && ` ${ceramic.name} dauert ${ceramic.duration}.`}
                 </p>
                 {s.fromPrice ? (
                   <p className="mt-4 font-display text-2xl tracking-tight tabular-nums">
@@ -262,7 +266,9 @@ function LeistungenIndex() {
         <h2 className="heading-2 mt-4">{heroText("Hol- und Bringservice nach Ort")}</h2>
         <p className="mt-4 max-w-2xl text-muted">
           Wähle deinen Ort. Die Abholung und die Kosten stimmen wir für deine Adresse ab.
-          Die Eröffnung in Loßburg ist für den {lossburgLocation.opening} geplant. Bis dahin arbeiten wir in {site.city}.{" "}
+          Ab dem {lossburgLocation.opening} findest du unsere Werkstatt in der {lossburgAddressLabel}.
+          Bis dahin arbeiten wir in Horb. Dort nehmen wir dein Auto auch weiterhin an
+          ({site.street}, {site.postalCode} {site.city}).{" "}
           <Link to="/abholservice" className="underline underline-offset-4 hover:text-fg">
             Alle Abholorte und Preise
           </Link>

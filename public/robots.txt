@@ -1,4 +1,8 @@
 User-agent: *
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: PerplexityBot
+User-agent: Google-Extended
 Allow: /
 Disallow: /admin
 Disallow: /login
@@ -9,4 +13,4 @@ Allow: /api/studio-media/
 Disallow: /api/studio-media/*?
 
 Sitemap: https://white-gloss.de/sitemap.xml
-
+# https://white-gloss.de/llms.txt
