@@ -53,9 +53,12 @@ export function resolveOwnerNotifyRecipients(booking: BookingLite): QueueTarget[
   return targets.filter((target) => target.to !== booking.phone);
 }
 
+/** Empfänger aller Buchungs-Benachrichtigungen an den Betrieb (Geschäftsregel). */
+export const BOOKING_NOTIFY_EMAIL = "Anfrage@white-gloss.de";
+
 /** Booking correspondence is independent of the operator's login email. */
 export function bookingOwnerNotifyTargets() {
-  return { ...ownerNotifyTargets(), email: site.bookingNotifyEmail };
+  return { ...ownerNotifyTargets(), email: BOOKING_NOTIFY_EMAIL };
 }
 
 export function resolveCustomerConfirmRecipients(booking: BookingLite): QueueTarget[] {

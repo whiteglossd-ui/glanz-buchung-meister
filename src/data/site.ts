@@ -31,8 +31,6 @@ export const site = {
   email: "info@white-gloss.de",
   paymentAccepted: "EC-Karte, Debitkarte, Kreditkarte (Visa, Mastercard, American Express), NFC-Zahlung",
   bookingEmail: "buchung@white-gloss.de",
-  /** Empfänger aller Buchungs-Benachrichtigungen an den Betrieb (Geschäftsregel). */
-  bookingNotifyEmail: "Anfrage@white-gloss.de",
   instagram: "https://www.instagram.com/white_gloss.detailing",
   instagramHandle: "white_gloss.detailing",
   whatsapp:
