@@ -14,9 +14,11 @@
 html:has(.wgt) { scroll-padding-top: 100px; }
 /* Native arrival from a search result is immediate. Clicked links request smooth motion explicitly. */
 html:has(.wgt :target) { scroll-behavior: auto; }
-/* While switching forms, keep the focused picker in place. Otherwise the
- * browser may anchor to the packages below it when the old form is hidden. */
-html:has(.wgt :is(.quick-links, .quick-rundum):focus-within) { overflow-anchor: none; }
+/* Keep the selected action in place when switching forms. The package
+ * container takes focus while its short loading state grows into step 1.
+ * Otherwise the browser can pin the next section and skip the form heading. */
+html:has(.wgt :is(.quick-links, .quick-rundum):focus-within),
+html:has(.wgt #paket-formular:focus) { overflow-anchor: none; }
 @media (max-width: 820px) {
   html:has(.wgt) { scroll-padding-top: 80px; }
 }

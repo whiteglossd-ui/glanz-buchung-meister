@@ -560,7 +560,24 @@ try {
       await page.waitForURL(/\/freudenstadt-lossburg.*#buchung$/);
       await page.locator(".quick-pills").getByRole("button", { name: "Classic", exact: true }).click();
       await verifyQuickContacts(page, { pack: "Classic", city: "Loßburg" });
+      // Simulate a slow first load. The real form is taller than its skeleton,
+      // so native scroll anchoring could otherwise jump past the first step.
+      let delayed = false;
+      await page.route("**/assets/configurator-*.js", async (route) => {
+        delayed = true;
+        await new Promise((resolve) => setTimeout(resolve, 900));
+        await route.fallback();
+      }, { times: 1 });
       await openClassic(page);
+      assert.ok(delayed, "The package form was loaded on demand");
+      const firstStep = await page.locator("#paket-formular .booking-step-title").evaluate(async (heading) => {
+        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        const box = heading.getBoundingClientRect();
+        const header = document.querySelector("[data-site-header]").getBoundingClientRect();
+        return { top: box.top, bottom: box.bottom, header: header.bottom, height: innerHeight };
+      });
+      assert.ok(firstStep.top >= firstStep.header - 1 && firstStep.bottom <= firstStep.height,
+        `Step 1 remains visible after the delayed form replaces its skeleton: ${JSON.stringify(firstStep)}`);
       assert.equal(await page.locator('#paket-formular input[name="paket"]:checked').inputValue(), "basis");
       await page.getByRole("button", { name: "Weiter zu Extras & Abholung", exact: true }).click();
       assert.equal(await page.locator("#workshop").inputValue(), "lossburg");
