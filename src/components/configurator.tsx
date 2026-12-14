@@ -353,7 +353,7 @@ export function Configurator({
       </nav>
       <div className="booking-price" aria-live="polite" aria-atomic="true">
         <span>
-          {quote ? "Voraussichtlicher Gesamtpreis" : "Rundum-Service"}
+          {quote ? "Voraussichtlicher Gesamtpreis" : "Beratung"}
           {quote?.pickupOnRequest ? " zzgl. Abholung nach Absprache" : ""}
           {quote && <small> {site.vatNote}</small>}
         </span>

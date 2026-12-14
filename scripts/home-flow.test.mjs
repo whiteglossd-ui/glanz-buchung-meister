@@ -271,7 +271,6 @@ function loadDarkHome({ hash = "", hydrated = false } = {}) {
       }),
     },
     "@/components/booking-choice": evaluate("components/booking-choice.ts", { "@/data/site": siteData }),
-    "@/components/consultation-label": evaluate("components/consultation-label.tsx", {}),
     "@/components/before-after-slider": { BeforeAfterSlider: () => React.createElement("div", { role: "slider" }) },
     "@/data/google-profile": googleData,
     "@/lib/utils": utils,
@@ -286,7 +285,7 @@ function routeHref(to, params, hash) {
   return hash ? `${path}#${hash}` : path;
 }
 
-test("Rundum-Service stays a consultation with the existing WhatsApp handover, never a fourth price", () => {
+test("Rundum opens the service form below three packages, advice uses WhatsApp without a package or price", () => {
   const { quickQuote } = evaluate("components/booking-choice.ts", { "@/data/site": siteData });
   assert.equal(siteData.packages.length, 3);
   assert.deepEqual(bookingSelection.parseBookingSelection({ paket: "Rundum-Service" }), {});
@@ -295,15 +294,30 @@ test("Rundum-Service stays a consultation with the existing WhatsApp handover, n
     const picker = html.match(/<div class="quick-pills">(.*?)<\/div>/s)?.[1];
     assert.ok(picker);
     const buttons = Array.from(picker.matchAll(/<button[^>]*>(.*?)<\/button>/gs), (match) => text(match[1]));
-    assert.deepEqual(buttons, ["Classic", "Signature", "Ceramic", "Rundum-Service (Weiß ich noch nicht)"]);
+    assert.deepEqual(buttons, ["Classic", "Signature", "Ceramic"]);
+    assert.match(picker, /class="quick-rundum" href="#rundum-anfrage"[^>]*>Rundum-Service ohne Paketwahl/);
+    assert.ok(picker.indexOf("Ceramic") < picker.indexOf("Rundum-Service ohne Paketwahl"));
+    assert.doesNotMatch(text(html), /Weiß ich noch nicht/);
     for (const vehicle of siteData.vehicleClasses) {
       const quote = quickQuote({ packageId: undefined, classId: vehicle.id }, regional);
       assert.equal(quote.price, undefined);
       const target = new URL(quote.whatsapp);
       assert.equal(target.origin + target.pathname, "https://wa.me/4915233540284");
       const message = target.searchParams.get("text");
-      assert.ok(message.includes(`Paket: Weiß ich noch nicht\nFahrzeugklasse: ${vehicle.label}\n`));
+      assert.ok(message.includes(`Paket: Beratung\nFahrzeugklasse: ${vehicle.label}\n`));
       assert.ok(message.includes(`Standort: ${regional ? "Loßburg" : "Horb am Neckar"}\n`));
+      const advice = new URL(quote.adviceWhatsapp);
+      assert.equal(advice.origin + advice.pathname, target.origin + target.pathname);
+      assert.equal(advice.searchParams.get("text"), [
+        "Hallo White-Gloss Detailing, ich brauche Beratung zur Fahrzeugaufbereitung.",
+        `Fahrzeugklasse: ${vehicle.label}`,
+        `Standort: ${regional ? "Loßburg" : "Horb am Neckar"}`,
+      ].join("\n"));
+      for (const pack of siteData.packages) {
+        const selected = quickQuote({ packageId: pack.id, classId: vehicle.id }, regional);
+        assert.equal(selected.adviceWhatsapp, advice.href);
+        assert.ok(new URL(selected.whatsapp).searchParams.get("text").includes(`Paket: ${pack.name.replace(/^White-Gloss /, "")}\n`));
+      }
     }
   }
 });
@@ -439,11 +453,17 @@ test("the dark home keeps every conversion anchor in one booking section", () =>
     assert.equal(/<div id="paket-formular"[^>]*>/.exec(html)?.[0].includes('hidden=""'), rundum);
     assert.equal(/<div id="rundum-formular"[^>]*>/.exec(html)?.[0].includes('hidden=""'), !rundum);
     assert.match(html, /data-city="lossburg" data-eager="true"/);
-    assert.match(html, /aria-pressed="true">Ceramic/);
-    assert.match(new URL(/class="quick-whatsapp" href="([^"]+)"/.exec(html)[1]).searchParams.get("text"), /Paket: Ceramic/);
+    assert.ok(html.includes(`aria-pressed="${!rundum}">Ceramic`));
+    assert.ok(html.includes(`aria-expanded="${rundum}" aria-controls="rundum-formular"`));
+    const advice = new URL(/class="quick-whatsapp" href="([^"]+)"/.exec(html)[1]).searchParams.get("text");
+    assert.match(advice, /ich brauche Beratung/);
+    assert.doesNotMatch(advice, /Paket|Ceramic|Termin/);
     const formCard = html.slice(html.indexOf("data-booking-form"), html.indexOf("</section>", html.indexOf("data-booking-form")));
     assert.match(formCard, /href="#rundum-anfrage"[^>]*aria-controls="rundum-formular">Rundum-Service ohne Paketwahl/);
-    assert.match(formCard, /aria-controls="paket-formular">Klassisches Anfrageformular öffnen/);
+    assert.match(formCard, /class="h3 h3--lg chrome" id="buchung-heading"[^>]*>Jetzt Termin anfragen/);
+    assert.match(formCard, /class="quick-request" href="#paket-formular"[^>]*aria-controls="paket-formular">Jetzt Termin anfragen/);
+    assert.match(formCard, /class="quick-whatsapp"[^>]*target="_blank" rel="noopener noreferrer"[^>]*>Brauche Beratung <span>· WhatsApp/);
+    assert.match(formCard, /Rundum-Service ohne Paketwahl.*<legend>Fahrzeugklasse<\/legend>.*class="quick-request".*<\/a><a class="quick-whatsapp"/s);
     const pickup = formCard.indexOf("Abholung gewünscht?");
     assert.ok(pickup >= 0 && pickup < formCard.indexOf('id="paket-formular"'));
     assert.match(text(formCard), /zu Hause oder am Arbeitsplatz/);
