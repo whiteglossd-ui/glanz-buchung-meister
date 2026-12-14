@@ -4,7 +4,7 @@ import { observePageReads } from "./read-completion.mjs";
 
 export const iconPreloadObservations = [];
 export const rundumArrivalObservations = [];
-const packageModeName = /^Klassisches Anfrageformular öffnen$/;
+const packageModeName = /^Jetzt Termin anfragen$/;
 const rundumModeName = /^Rundum-Service ohne Paketwahl$/;
 
 async function assertStableRundumArrival(page, label, reads) {

@@ -422,7 +422,7 @@ function DarkBooking({
         </div>
 
         <div className="cfg wgt-booking quick-card" data-booking-form aria-labelledby="buchung-heading">
-          <h2 className="h3 h3--lg" id="buchung-heading" tabIndex={-1}>Jetzt Termin anfragen</h2>
+          <h2 className="h3 h3--lg chrome" id="buchung-heading" tabIndex={-1}>Jetzt Termin anfragen</h2>
           <p className="quick-pickup">
             <strong>Abholung gewünscht?</strong>{" "}
             Wir holen dein Auto zu Hause oder am Arbeitsplatz ab. Ort, Zeit und Kosten stimmen wir vorab mit dir ab.
@@ -453,30 +453,28 @@ function DarkBooking({
               ))}
             </div>
           </fieldset>
-          <div>
-            <div className="quick-total" aria-live="polite" aria-atomic="true">
-              <span>{quote.label} · {quote.vehicle.label}</span>
-              <strong>{quote.price === undefined ? "Nach Beratung" : `ab ${eur(quote.price)}`}
-                {quote.price !== undefined && <small>{site.vatNote}</small>}
-              </strong>
-            </div>
-            <a className="quick-whatsapp" href={quote.whatsapp} target="_blank" rel="noopener noreferrer">
-              PER WHATSAPP ANFRAGEN <span aria-hidden="true">→</span>
-            </a>
+          <div className="quick-total" aria-live="polite" aria-atomic="true">
+            <span>{quote.label} · {quote.vehicle.label}</span>
+            <strong>{quote.price === undefined ? "Nach Beratung" : `ab ${eur(quote.price)}`}
+              {quote.price !== undefined && <small>{site.vatNote}</small>}
+            </strong>
           </div>
           <nav className="quick-links relative" id="anfrage-heading" tabIndex={-1} aria-label="Art der Anfrage">
             {["service", "rundum-service", "rundum-anfrage"].map((id) => (
               <span key={id} id={id} className="anchor" aria-hidden="true" />
             ))}
-            <a href="#paket-formular" data-keep-scroll onClick={selectMode} aria-current={!rundum ? "location" : undefined}
+            <a className="quick-request" href="#paket-formular" data-keep-scroll onClick={selectMode} aria-current={!rundum ? "location" : undefined}
               aria-expanded={classicOpen && !rundum} aria-controls="paket-formular">
-              Klassisches Anfrageformular öffnen
+              Jetzt Termin anfragen <span aria-hidden="true">→</span>
             </a>
             <a href="#rundum-anfrage" data-keep-scroll onClick={selectMode}
               aria-current={rundum ? "location" : undefined} aria-controls="rundum-formular">
               Rundum-Service ohne Paketwahl
             </a>
           </nav>
+          <a className="quick-whatsapp" href={quote.whatsapp} target="_blank" rel="noopener noreferrer">
+            Per WhatsApp anfragen
+          </a>
           <noscript>
             <p>Für die Paketauswahl brauchst du JavaScript. Du kannst deinen Termin auch telefonisch
               oder per <a href={site.whatsapp} className="underline">WhatsApp</a> anfragen.</p>

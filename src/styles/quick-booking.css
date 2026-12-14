@@ -34,11 +34,11 @@
   overflow-wrap: anywhere;
   hyphens: auto;
 }
-.wgt .quick-card :is(.quick-links, .quick-phone) a {
+.wgt .quick-card :is(.quick-links a:not(.quick-request), .quick-phone a, .quick-whatsapp) {
   min-height: 44px;
   font-size: 1rem;
 }
-.wgt .quick-card .quick-whatsapp {
+.wgt .quick-card .quick-request {
   padding: .75rem 1rem;
   font-size: .9375rem;
   line-height: 1.35;

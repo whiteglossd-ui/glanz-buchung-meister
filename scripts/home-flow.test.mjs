@@ -443,7 +443,10 @@ test("the dark home keeps every conversion anchor in one booking section", () =>
     assert.match(new URL(/class="quick-whatsapp" href="([^"]+)"/.exec(html)[1]).searchParams.get("text"), /Paket: Ceramic/);
     const formCard = html.slice(html.indexOf("data-booking-form"), html.indexOf("</section>", html.indexOf("data-booking-form")));
     assert.match(formCard, /href="#rundum-anfrage"[^>]*aria-controls="rundum-formular">Rundum-Service ohne Paketwahl/);
-    assert.match(formCard, /aria-controls="paket-formular">Klassisches Anfrageformular öffnen/);
+    assert.match(formCard, /class="h3 h3--lg chrome" id="buchung-heading"[^>]*>Jetzt Termin anfragen/);
+    assert.match(formCard, /class="quick-request" href="#paket-formular"[^>]*aria-controls="paket-formular">Jetzt Termin anfragen/);
+    assert.match(formCard, /class="quick-whatsapp"[^>]*>Per WhatsApp anfragen/);
+    assert.ok(formCard.indexOf('class="quick-request"') < formCard.indexOf('class="quick-whatsapp"'));
     const pickup = formCard.indexOf("Abholung gewünscht?");
     assert.ok(pickup >= 0 && pickup < formCard.indexOf('id="paket-formular"'));
     assert.match(text(formCard), /zu Hause oder am Arbeitsplatz/);

@@ -711,6 +711,23 @@ try {
       assert.ok(choice && choice.y >= 0 && choice.y + choice.height <= (width === 390 ? 844 : 1000),
         `${width}px ${path}: both booking paths must fit inside the arrival viewport: ${JSON.stringify(choice)}`);
       assert.equal(await picker.getByRole("link").count(), 2);
+      const primary = picker.getByRole("link", { name: bookingCtaName, exact: true });
+      assert.equal(await primary.getAttribute("href"), "#paket-formular");
+      const appearance = await primary.evaluate((link) => {
+        const card = link.closest(".quick-card");
+        const selected = card.querySelector('.quick-pills button[aria-pressed="true"]');
+        const whatsapp = card.querySelector(".quick-whatsapp");
+        return {
+          primary: getComputedStyle(link).backgroundImage,
+          silver: getComputedStyle(selected).backgroundImage,
+          secondary: getComputedStyle(whatsapp).backgroundImage,
+          aboveWhatsapp: link.getBoundingClientRect().bottom <= whatsapp.getBoundingClientRect().top,
+        };
+      });
+      assert.match(appearance.primary, /linear-gradient/);
+      assert.equal(appearance.primary, appearance.silver);
+      assert.equal(appearance.secondary, "none");
+      assert.ok(appearance.aboveWhatsapp);
       await page.locator("#buchung").screenshot({ path: `.qa-output/review-request-${path === "/" ? "" : "lossburg-"}${width}.png` });
       if (regional) {
         await page.locator("#eroeffnung").screenshot({ path: `.qa-output/review-regional-pickup-${width}.png` });
