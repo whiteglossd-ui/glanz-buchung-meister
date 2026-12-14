@@ -29,3 +29,11 @@ Ergänzt `AGENTS.md` (Betreiberregeln dort haben Vorrang: kein lokales Hosting, 
 - `multi-ai-check`: Perplexity-Recherche oder Gemini/OpenAI-Zweitmeinung.
 - `luxury-webdesign`: edles dunkles Webdesign, Mobile-Performance.
 - `caveman`: extrem knappe Antworten.
+- `headroom`: Kompression von LLM-Kontext (Fremd-Skill von headroomlabs-ai).
+
+## Headroom (lokal, Windows)
+Token-Kompression für Claude Code. Einmalig einrichten:
+- `pip install --only-binary headroom-ai "headroom-ai[all]"`
+- `headroom mcp install`, Claude Code neu starten, Test: `headroom_stats`
+- Optional: `headroom wrap claude` (Proxy). Rückgängig: `headroom mcp uninstall`.
+- Skill `headroom`: nur für Apps, die selbst ein LLM aufrufen.
