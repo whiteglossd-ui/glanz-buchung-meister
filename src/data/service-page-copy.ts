@@ -1,8 +1,15 @@
-import type { ServicePage } from "./site";
+import { lossburgAddressLabel, lossburgLocation } from "./home-location.ts";
+import { leasingFromPrice, site, type ServicePage } from "./site.ts";
 
-type ServiceCopy = Pick<Partial<ServicePage>, "metaTitle" | "intro" | "steps"> & {
+export type ServiceQuestion = {
+  q: string;
+  a: string;
+  link?: { to: "/b2b"; label: string };
+};
+
+type ServiceCopy = Pick<Partial<ServicePage>, "intro" | "steps"> & {
   photoHint?: string;
-  questions?: { q: string; a: string }[];
+  questions?: ServiceQuestion[];
 };
 
 /** Editorial text for the public service pages. Prices and package contents come from the catalog. */
@@ -64,16 +71,46 @@ export const servicePageCopy: Partial<Record<string, ServiceCopy>> = {
   },
   leasingrueckgabe: {
     photoHint: "Fotos von Felgen, Türgriffen und Ladekante sind für die Rückgabe oft hilfreich. Schick uns die Stellen, bei denen du dir unsicher bist, und deinen Rückgabetermin.",
-    metaTitle: "Leasingaufbereitung in Horb | White-Gloss Detailing",
-    intro: "Bei der Leasingaufbereitung in Horb gehen wir vor der Rückgabe mit dir um das Auto. Wir besprechen, welche Spuren sich entfernen lassen und wo sich der Aufwand für dich lohnt.",
     steps: [
-      { title: "Termin und Vorgaben klären", text: "Wir besprechen den Rückgabetermin und schauen uns die Stellen an, die dir Sorgen machen." },
-      { title: "Arbeiten auswählen", text: "Wir trennen Verschmutzungen von Gebrauchsspuren und besprechen, wo Reinigung oder Politur etwas bewirken können." },
-      { title: "Ergebnis durchgehen", text: "Bei der Abholung zeigen wir dir am Auto, welche Stellen bearbeitet wurden und welche Spuren weiterhin sichtbar sind." },
+      {
+        title: "Fotos schicken oder Termin vereinbaren",
+        text: "Schick uns Fotos per WhatsApp oder vereinbare einen Termin vor Ort. Sag uns, wann du dein Leasingauto zurückgeben musst und ob du den Hol- und Bringservice nutzen möchtest.",
+      },
+      {
+        title: "Gemeinsam entscheiden",
+        text: "Wir schauen uns die Spuren am Auto an und sagen dir ehrlich, wo eine Reinigung, Politur oder Reparatur sinnvoll ist. Du entscheidest, welche Arbeiten wir ausführen.",
+      },
+      {
+        title: "Aufbereitung und Reparaturen aus einer Hand",
+        text: "Wir bereiten dein Fahrzeug wie vereinbart auf. Wenn sich eine Delle herausdrücken lässt oder ein Teil lackiert werden soll, koordinieren wir die Arbeit mit unseren Meisterpartnern.",
+      },
+      {
+        title: "Übergabe vor dem Rückgabetermin",
+        text: "Bei der Übergabe zeigen wir dir am Auto, was wir verbessern konnten und welche Spuren geblieben sind.",
+      },
     ],
     questions: [
-      { q: "Was soll ich zur Besichtigung mitbringen?", a: "Am hilfreichsten sind der Rückgabetermin und der Rückgabekatalog deines Leasinggebers. Zeig uns die Stellen, bei denen du unsicher bist. Dann können wir die Arbeiten nach dem tatsächlichen Bedarf einordnen." },
-      { q: "Bewertet White-Gloss die Schäden für den Leasinggeber?", a: "Wir schätzen die Möglichkeiten der Aufbereitung ein. Die Bewertung bei der Rückgabe erfolgt anhand des Vertrags und durch den Leasinggeber oder dessen Gutachter." },
+      {
+        q: "Was kostet die Leasingaufbereitung?",
+        a: `Die Leasingaufbereitung für die Kompaktklasse gibt es ab ${leasingFromPrice} € ${site.vatNote} Der Endpreis hängt vom Fahrzeug und seinem Zustand ab. Wir besprechen ihn mit dir, bevor wir anfangen.`,
+      },
+      {
+        q: "Wann sollte ich vor der Leasingrückgabe kommen?",
+        a: "Am besten 2–4 Wochen vor der Rückgabe. So bleibt Zeit für die Prüfung und mögliche Reparaturen. Wenn du weniger Zeit hast, kannst du auch kurzfristig anfragen.",
+      },
+      {
+        q: "Kann ich Nachzahlungen komplett vermeiden?",
+        a: "Dafür gibt es keine Garantie. Normale Gebrauchsspuren sind etwas anderes als Schäden. Dein Leasinggeber oder sein Gutachter bewertet das Auto nach den Vertragsbedingungen. Unser Ziel ist, unnötige Kosten für dich zu vermeiden.",
+      },
+      {
+        q: "Wo kann ich mein Leasingauto abgeben?",
+        a: `Die Fahrzeugannahme bleibt in Horb (${site.street}, ${site.postalCode} ${site.city}). Ab ${lossburgLocation.opening} kannst du dein Auto auch in unserer Werkstatt in Loßburg abgeben (${lossburgAddressLabel}). Unser Hol- und Bringservice ist auch für Freudenstadt, Nagold und Rottenburg am Neckar möglich.`,
+      },
+      {
+        q: "Was ist der Unterschied zu Leasingrückläufern für Händler?",
+        a: "Beim Privatleasing geht es darum, welche Arbeiten sich für dich vor der Rückgabe lohnen. Für Händler und Fuhrparks planen wir die Aufbereitung nach Anzahl, Zustand und Übergabeterminen der Fahrzeuge.",
+        link: { to: "/b2b", label: "Leasingrückläufer für Händler und Fuhrparks" },
+      },
     ],
   },
   lederreparatur: {

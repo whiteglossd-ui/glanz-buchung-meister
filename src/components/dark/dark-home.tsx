@@ -29,6 +29,7 @@ import { isConsolidatedService } from "@/lib/seo-policy";
 import { BeforeAfterSlider } from "@/components/before-after-slider";
 import { chooseOnCard, quickQuote, useBookingChoice } from "@/components/booking-choice";
 import { GoogleRating } from "@/components/google-rating";
+import { PackageKicker } from "@/components/package-kicker";
 import { eur } from "@/lib/utils";
 import { heroText } from "@/components/hero-text";
 import { HeadlightSlogan } from "./headlight-slogan";
@@ -162,7 +163,7 @@ function Packages({ homePath }: { homePath: "/" | "/freudenstadt-lossburg" }) {
                   {p.featured && <span className="prow__badge">Unsere Empfehlung</span>}
                 </div>
                 <h3 className="prow__t">{p.name}</h3>
-                <p className="prow__d">{heroText(p.kicker)}</p>
+                <p className="prow__d"><PackageKicker text={p.kicker} /></p>
                 <p className="prow__meta">
                   {site.vatNote} · {p.duration}
                   {p.includesPickup ? " · Hol- & Bringservice bis 60 km inklusive" : ""}
@@ -824,6 +825,8 @@ export function DarkHome({
                   {site.street}, {site.postalCode} {site.city}
                   <br />
                   Werkstattzeiten {workshopCopy.compact}
+                  <br />
+                  Büro und Fahrzeugannahme bleiben in Horb.
                 </p>
                 <div className="loc__links">
                   <Link className="tlink" to="/kontakt">Kontakt &amp; Anfahrt <span aria-hidden="true">→</span></Link>

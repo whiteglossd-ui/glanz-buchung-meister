@@ -21,7 +21,7 @@ import { pageHead } from "@/lib/seo";
 import { eur, money } from "@/lib/utils";
 import { ResultsTeaser } from "@/components/results-teaser";
 import { serializeJsonLd } from "@/lib/json-ld";
-import { businessId, faqPageJsonLd } from "@/lib/page-schema";
+import { businessId, faqPageJsonLd, startingPrice } from "@/lib/page-schema";
 import { ServiceDetail } from "@/components/service-detail";
 import { ServicePriceNote } from "@/components/service-price-note";
 import { consolidatedServices, pickupAreaLink } from "@/lib/seo-policy";
@@ -60,7 +60,7 @@ export const Route = createFileRoute("/leistungen/$slug/")({
   head: ({ loaderData }) =>
     pageHead({
       ...studioMetadata(loaderData?.document, {
-        title: (loaderData && servicePageCopy[loaderData.service.slug]?.metaTitle) ?? loaderData?.service.metaTitle ?? site.name,
+        title: loaderData?.service.metaTitle ?? site.name,
         description: loaderData?.service.description ?? "",
       }),
       path: `/leistungen/${loaderData?.service.slug ?? ""}`,
@@ -75,7 +75,8 @@ function ServicePage() {
   const { service: s, document, guides } = Route.useLoaderData();
   const isDetailing = s.slug === "fahrzeugaufbereitung";
   const isCeramic = s.slug === "keramikversiegelung";
-  const pageFaqs = isDetailing || isCeramic ? servicePageCopy[s.slug]?.questions : undefined;
+  const isLeasing = s.slug === "leasingrueckgabe";
+  const pageFaqs = isDetailing || isCeramic || isLeasing ? servicePageCopy[s.slug]?.questions : undefined;
   const hero = studioHero(document);
   const title = document?.content.title.trim() || s.title;
   const lead = document?.content.lead.trim() || servicePageCopy[s.slug]?.intro || s.intro || s.teaser;
@@ -115,27 +116,19 @@ function ServicePage() {
                 ...(!s.pendingApproval && !s.advisoryOnly
                   ? {
                       serviceType: s.seoNav,
-                      provider: isCeramic
+                      provider: isCeramic || isLeasing
                         ? { "@type": "AutomotiveBusiness", "@id": businessId, name: site.legalName }
                         : { "@id": businessId },
-                      areaServed: isCeramic
-                        ? [site.city, lossburgLocation.name].map((name) => ({ "@type": "City", name }))
-                        : cities.map((city) => ({ "@type": "City", name: city.name })),
+                      areaServed: cities.map((city) => ({ "@type": "City", name: city.name })),
                       ...(s.fromPrice
                         ? {
                             offers: {
                               "@type": "Offer",
-                              ...(isCeramic && pack
-                                ? { name: pack.name, description: lead, price: pack.price }
+                              ...(isCeramic || isLeasing
+                                ? { name: pack?.name ?? s.nav, description: lead }
                                 : {}),
                               url: `${site.origin}/leistungen/${s.slug}`,
-                              priceCurrency: "EUR",
-                              priceSpecification: {
-                                "@type": "PriceSpecification",
-                                minPrice: s.fromPrice,
-                                priceCurrency: "EUR",
-                                valueAddedTaxIncluded: true,
-                              },
+                              ...startingPrice(s.fromPrice),
                             },
                           }
                         : {}),
@@ -225,7 +218,7 @@ function ServicePage() {
           )
         }
       >
-        {isDetailing && <GoogleRating />}
+        {(isDetailing || isCeramic) && <GoogleRating />}
       </PageHero>
       <EditorialLayout links={[
         { id: "umfang", label: "Leistungsumfang" },
@@ -236,7 +229,9 @@ function ServicePage() {
         ] : []),
         { id: "abholorte", label: "Abholorte" },
       ]}>
-        <h2 id="umfang" className="mb-5 font-display text-2xl">Leistungsumfang</h2>
+        <h2 id="umfang" className="mb-5 font-display text-2xl">
+          {isLeasing ? "Für private Leasingnehmer" : "Leistungsumfang"}
+        </h2>
         {s.advisoryOnly ? (
           <p className="text-sm uppercase tracking-[0.16em] text-subtle">
             Teil der Lackprüfung · nicht einzeln buchbar
@@ -252,7 +247,19 @@ function ServicePage() {
           </p>
         )}
         {!s.advisoryOnly && <ServicePriceNote service={s} />}
-        <ul className="mt-10 space-y-3">
+        {isLeasing && (
+          <>
+            <p className="mt-5 text-muted">
+              Für{" "}
+              <Link to="/b2b" className="underline underline-offset-4 hover:text-fg">
+                Leasingrückläufer von Händlern und Flotten
+              </Link>{" "}
+              erstellen wir ein individuelles Angebot.
+            </p>
+            <h3 className="mt-10 font-display text-xl">Was wir vor der Rückgabe prüfen</h3>
+          </>
+        )}
+        <ul className={isLeasing ? "mt-5 space-y-3" : "mt-10 space-y-3"}>
           {s.bullets.map((b) => (
             <li key={b} className="border-l border-line pl-4 text-sm text-fg">
               {b}
@@ -383,14 +390,9 @@ function ServicePage() {
             </ul>
             {!s.advisoryOnly && (
               <p className="mt-4 text-sm text-muted" data-location-choice>
-                {isCeramic ? (
-                  <>
-                    Fahrzeugannahme in {site.city} und ab {lossburgLocation.opening} auch in Loßburg
-                    ({lossburgAddressLabel}). Ab dann ist die Werkstatt in Loßburg. Das Büro bleibt in Horb.
-                  </>
-                ) : (
-                  <>Horb am Neckar · Loßburg ab {lossburgLocation.opening}. Gleiche Leistungen, Pakete und Preise.</>
-                )}
+                Büro und Fahrzeugannahme bleiben in Horb ({site.street}, {site.postalCode} {site.city}).
+                Ab {lossburgLocation.opening} kannst du dein Auto auch in unserer Werkstatt in der{" "}
+                {lossburgAddressLabel} abgeben.
               </p>
             )}
             <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">

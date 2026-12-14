@@ -68,7 +68,20 @@ const catalogServices = [
   "lederpflege",
   "lederreparatur",
   "geruchsneutralisation",
+  "leasingrueckgabe",
 ];
+
+export function startingPrice(minPrice: number) {
+  return {
+    priceCurrency: "EUR",
+    priceSpecification: {
+      "@type": "PriceSpecification",
+      minPrice,
+      priceCurrency: "EUR",
+      valueAddedTaxIncluded: true,
+    },
+  };
+}
 
 function breadcrumb(
   entries: Array<{ name: string; path?: string }>,
@@ -104,7 +117,7 @@ export function packagesOfferCatalog() {
     itemListElement: [
       ...packages.map((p) => ({
         "@type": "Offer",
-        name: `${p.searchLabel} ${p.name}`,
+        name: `${p.searchLabel} ${p.name} ab ${p.price} €`,
         itemOffered: {
           "@type": "Service",
           name: p.seoName,
@@ -114,12 +127,7 @@ export function packagesOfferCatalog() {
           areaServed: site.city,
           provider: { "@id": businessId },
         },
-        priceSpecification: {
-          "@type": "UnitPriceSpecification",
-          price: String(p.price),
-          priceCurrency: "EUR",
-          valueAddedTaxIncluded: true,
-        },
+        ...startingPrice(p.price),
         url: `${site.origin}/preise#${packageAnchor(p.id)}`,
       })),
       ...catalogServices
@@ -128,8 +136,14 @@ export function packagesOfferCatalog() {
           const svc = services.find((s) => s.slug === slug);
           return {
             "@type": "Offer",
+            ...(slug === "leasingrueckgabe" && svc?.fromPrice && {
+              name: `${svc.nav} ab ${svc.fromPrice} €`,
+              ...startingPrice(svc.fromPrice),
+            }),
             itemOffered: {
               "@type": "Service",
+              "@id": `${site.origin}/leistungen/${slug}#service`,
+              provider: { "@id": businessId },
               name: svc?.nav ?? slug,
               url: `${site.origin}/leistungen/${slug}`,
             },
@@ -164,7 +178,7 @@ export function pickupServiceJsonLd() {
         serviceType: "Abholung und Rückgabe zur Fahrzeugaufbereitung",
         url: `${site.origin}/abholservice`,
         description:
-          `Wir holen dein Fahrzeug am vereinbarten Ort ab und bereiten es in der Werkstatt in Horb am Neckar auf. ${workshopCopy.pickup}`,
+          `Wir holen dein Fahrzeug am vereinbarten Ort ab und bringen es nach der Aufbereitung zurück. ${workshopCopy.pickup}`,
         provider: businessProfile(),
         areaServed: cities.map((city) => ({ "@type": "City", name: city.name })),
       },

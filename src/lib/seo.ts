@@ -147,7 +147,37 @@ export function localBusinessJsonLd(location: "horb" | "lossburg" = "horb") {
   const page = regional ? lossburgHome : horbHomeMetadata;
   const pageUrl = absUrl(page.path);
   const business = businessProfile();
-  const workshopId = `${pageUrl}#betrieb`;
+  const workshopUrl = absUrl(lossburgHome.path);
+  const workshop = {
+    "@type": "AutomotiveBusiness",
+    "@id": `${workshopUrl}#betrieb`,
+    name: `${site.legalName} · Loßburg`,
+    url: workshopUrl,
+    branchOf: { "@id": businessId },
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: lossburgLocation.street,
+      postalCode: lossburgLocation.postalCode,
+      addressLocality: lossburgLocation.name,
+      addressRegion: lossburgLocation.region,
+      addressCountry: "DE",
+    },
+    description: `Fahrzeugaufbereitung in ${lossburgLocation.name} ab ${lossburgLocation.opening}. Das Büro bleibt in ${site.city}. Die Fahrzeugannahme ist in Horb und Loßburg möglich. Der Hol- und Bringservice bleibt bestehen. ${lossburgHandoverNote}`,
+    telephone: business.telephone,
+    email: site.email,
+    // openingDate ist kein eigenes Schema.org-Feld. Für die Zeiten gilt validFrom.
+    additionalProperty: {
+      "@type": "PropertyValue",
+      name: "openingDate",
+      value: lossburgLocation.openingIso,
+    },
+    // Gültigkeitsbeginn der regulären Woche, keine Feiertagszusage.
+    openingHoursSpecification: business.openingHoursSpecification.map((hours) => ({
+      ...hours,
+      validFrom: lossburgLocation.openingIso,
+    })),
+  };
+  const workshopId = regional ? workshop["@id"] : businessId;
   // Das Google-Profil gehört dem Gesamtbetrieb. Auf der Loßburg-Seite
   // wird nur die Werkstatt vor Ort mit Adresse und Öffnungszeiten geführt.
   const publisher = regional
@@ -165,6 +195,7 @@ export function localBusinessJsonLd(location: "horb" | "lossburg" = "horb") {
       }
     : {
         ...business,
+        department: workshop,
         geo: {
           "@type": "GeoCoordinates",
           latitude: site.lat,
@@ -212,37 +243,14 @@ export function localBusinessJsonLd(location: "horb" | "lossburg" = "horb") {
       },
       ...(regional
         ? [
-            {
-              "@type": "AutomotiveBusiness",
-              "@id": workshopId,
-              name: `${site.legalName} · Loßburg`,
-              url: pageUrl,
-              branchOf: { "@id": businessId },
-              address: {
-                "@type": "PostalAddress",
-                streetAddress: lossburgLocation.street,
-                postalCode: lossburgLocation.postalCode,
-                addressLocality: lossburgLocation.name,
-                addressRegion: lossburgLocation.region,
-                addressCountry: "DE",
-              },
-              description: `Fahrzeugaufbereitung in ${lossburgLocation.name} ab ${lossburgLocation.opening}. Das Büro bleibt in ${site.city}. Die Fahrzeugannahme ist in Horb und Loßburg möglich. Der Hol- und Bringservice bleibt bestehen. ${lossburgHandoverNote}`,
-              telephone: business.telephone,
-              email: site.email,
-              // Gültigkeitsbeginn der regulären Woche, keine Feiertagszusage.
-              openingHoursSpecification: business.openingHoursSpecification.map((hours) => ({
-                ...hours,
-                validFrom: lossburgLocation.openingIso,
-              })),
-            },
+            workshop,
             {
               "@type": "Service",
               "@id": `${pageUrl}#service`,
               name: "Fahrzeugaufbereitung Loßburg & Kreis Freudenstadt",
               description: `Werkstatt von ${site.legalName} in Loßburg (Kreis Freudenstadt) ab ${lossburgLocation.opening}, ${lossburgLocation.street}, ${lossburgLocation.postalCode} ${lossburgLocation.name}. Fahrzeugannahme in Loßburg und Horb, Hol- und Bringservice bleibt bestehen.`,
               provider: { "@id": workshopId },
-              // The catchment of a future workshop is not a list of confirmed pickup addresses.
-              areaServed: { "@type": "City", name: lossburgLocation.name },
+              areaServed: business.areaServed,
             },
             {
               "@type": "FAQPage",
