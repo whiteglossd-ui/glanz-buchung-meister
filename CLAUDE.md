@@ -8,7 +8,7 @@ Ergänzt `AGENTS.md` (Betreiberregeln dort haben Vorrang: kein lokales Hosting, 
 - **Erst prüfen, dann ändern:** Betroffene Dateien vor Änderung vollständig lesen. `Grep` statt ganze Ordner einlesen.
 - **Selbstkontrolle vor Abschluss:** Aufgabe erst als erledigt melden, nachdem vorhandene Builds, Linter oder Typechecks (`npm run lint`, `npm run typecheck`, passende Tests/Build) fehlerfrei gelaufen sind.
 - **Geschäftslogik schützen:** Im Buchungs-/Admin-Panel (`panel.white-gloss.de`) bleiben alle Preis- und Buchungsschritte manuell durch den Admin freigebbar und änderbar. Benachrichtigungen laufen über `Anfrage@white-gloss.de`.
-  - Achtung: Code nutzt aktuell `buchung@white-gloss.de` (`src/data/site.ts`, `bookingEmail`). Abweichung nicht eigenmächtig ändern, nur melden.
+  - Tatsächliche Empfänger-Adresse vor jeder Aussage in `src/data/site.ts` prüfen. Abweichung nur melden, nicht eigenmächtig ändern.
 - **Token-Spar-Modus:** Extrem knapp, kein Smalltalk, Aufgabe nicht wiederholen. Bei Code nur geänderte Stellen/Diffs, keine unveränderten Dateien.
 
 ## Geschäftsdaten (verbindlich)
