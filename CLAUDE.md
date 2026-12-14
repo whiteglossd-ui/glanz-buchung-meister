@@ -29,7 +29,7 @@ Ergänzt `AGENTS.md` (Betreiberregeln dort haben Vorrang: kein lokales Hosting, 
 - `multi-ai-check`: Perplexity-Recherche oder Gemini/OpenAI-Zweitmeinung.
 - `luxury-webdesign`: edles dunkles Webdesign, Mobile-Performance.
 - `caveman`: extrem knappe Antworten.
-- `caveman-commit`, `caveman-review`, `caveman-stats`, `caveman-help`, `ultracave`, `megacave`: Caveman-Zusatzskills (Fremd-Skills).
+- `caveman-commit`, `caveman-review`, `caveman-help`, `ultracave`, `megacave`: Caveman-Zusatzskills (Fremd-Skills).
 - `headroom`: Kompression von LLM-Kontext (Fremd-Skill von headroomlabs-ai).
 
 ## Headroom (lokal, Windows)
