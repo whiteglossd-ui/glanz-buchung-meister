@@ -154,7 +154,7 @@ test("booking notifications persist against all production migrations", async (t
     await t.test(
       "one event sends only the receipt when customer and owner share an email address",
       async () => {
-        const row = await booking(sql, { email: "Buchung@white-gloss.de" });
+        const row = await booking(sql, { email: "anfrage@white-gloss.de" });
         const id = await event(sql, row, "booking.created");
         await sql.transaction(async (tx) => {
           await queueBookingEvent(tx, row, "booking.created", id, "notification-test-owner");
@@ -169,7 +169,7 @@ test("booking notifications persist against all production migrations", async (t
             .filter((m) => m.channel === "email")
             .every(
               (m) =>
-                m.to_addr.toLowerCase() === "buchung@white-gloss.de" &&
+                m.to_addr.toLowerCase() === "anfrage@white-gloss.de" &&
                 m.from_addr === "White-Gloss Detailing <buchung@white-gloss.de>",
             ),
         );
@@ -193,9 +193,9 @@ test("booking notifications persist against all production migrations", async (t
           await sql<Message>`select * from outbound_queue where booking_id=${row.id} and channel='email'`;
         assert.equal(messages.length, 2);
         assert.equal(messages.filter((m) => m.to_addr === row.email).length, 1);
-        assert.equal(messages.filter((m) => m.to_addr === "buchung@white-gloss.de").length, 1);
+        assert.equal(messages.filter((m) => m.to_addr === "Anfrage@white-gloss.de").length, 1);
 
-        const own = await booking(sql, { email: "buchung@white-gloss.de" });
+        const own = await booking(sql, { email: "Anfrage@white-gloss.de" });
         const ownId = await event(sql, own, "booking.created");
         await queueBookingEvent(sql, own, "booking.created", ownId, "notification-test-owner", {
           notifyCustomer: false,
