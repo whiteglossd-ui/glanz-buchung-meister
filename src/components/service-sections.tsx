@@ -1,4 +1,5 @@
-import { servicePageCopy } from "@/data/service-page-copy";
+import { servicePageCopy, type ServiceQuestion } from "@/data/service-page-copy";
+import { Link } from "@tanstack/react-router";
 import { ChevronDown } from "lucide-react";
 import { faqs, processSteps, type ServicePage } from "@/data/site";
 
@@ -25,7 +26,7 @@ export function ServiceSteps({ service }: { service: ServicePage }) {
   return (
     <section id="ablauf" className="mt-12" aria-labelledby="ablauf-heading">
       <h2 id="ablauf-heading" className="font-display text-2xl">
-        Ablauf
+        {service.slug === "leasingrueckgabe" ? "So läuft es" : "Ablauf"}
       </h2>
       <ol className="mt-5 divide-y divide-line">
         {steps.map((step, i) => (
@@ -48,7 +49,7 @@ export function ServiceQuestions({ service }: { service: ServicePage }) {
   if (service.pendingApproval) return null;
   const topic = service.slug === "geruchsneutralisation" ? "Innenraumreinigung" : service.seoNav;
   const matching = faqs.filter((faq) => faq.group === topic);
-  const questions = servicePageCopy[service.slug]?.questions ?? [...matching, ...faqs.filter((faq) => faq.group === "Abholservice")].slice(
+  const questions: ServiceQuestion[] = servicePageCopy[service.slug]?.questions ?? [...matching, ...faqs.filter((faq) => faq.group === "Abholservice")].slice(
     0,
     3,
   );
@@ -58,13 +59,20 @@ export function ServiceQuestions({ service }: { service: ServicePage }) {
         Häufige Fragen
       </h2>
       <div className="mt-5">
-        {questions.map(({ q, a }) => (
+        {questions.map(({ q, a, link }) => (
           <details key={q}>
             <summary>
               {q}
               <ChevronDown className="size-4 shrink-0" aria-hidden="true" />
             </summary>
-            <p className="leading-relaxed text-muted">{a}</p>
+            <p className="leading-relaxed text-muted">
+              {a}
+              {link && (
+                <Link to={link.to} className="mt-2 block underline underline-offset-4 hover:text-fg">
+                  {link.label}
+                </Link>
+              )}
+            </p>
           </details>
         ))}
       </div>

@@ -4,6 +4,7 @@ import { LazyConfigurator } from "@/components/lazy-configurator";
 import { WhatsAppPhotoCta } from "@/components/whatsapp-photo-cta";
 import { PageHero } from "@/components/page-hero";
 import { GoogleRating } from "@/components/google-rating";
+import { PackageKicker } from "@/components/package-kicker";
 import {
   cities,
   cityPickupFee,
@@ -23,7 +24,7 @@ import { parseBookingSelection } from "@/lib/booking-selection";
 import { eur, money } from "@/lib/utils";
 import { BOOKING_JUMP, focusBookingHeading } from "@/lib/booking-anchor-focus";
 import { ctaGhost, ctaPrimary, PriceLine } from "@/components/ui";
-import { lossburgLocation } from "@/data/home-location";
+import { lossburgAddressLabel, lossburgLocation } from "@/data/home-location";
 
 const packagePhotos = {
   basis: ["foam-sq", "Reinigungsschaum auf schwarzem Fahrzeuglack"],
@@ -55,7 +56,7 @@ const pricingFaqs = [
   {
     question: "Kostet die Abholung für ein größeres Auto mehr?",
     answer:
-      `Nein. Für die Abholung gilt die Entfernung oder eine vereinbarte Ortspauschale. ${pickupKeramikNote()}.`,
+      `Nein. Gibt es für deinen Ort einen Festpreis, gilt dieser. Sonst richtet sich der Preis nach der Entfernung. ${pickupKeramikNote()}.`,
   },
 ] as const;
 
@@ -144,7 +145,7 @@ function PreisePage() {
                   {p.featured && <span className="pack__tag">Unsere Empfehlung</span>}
                 </picture>
                 <div className="pack__body gap-3">
-                  <p className="label">{heroText(p.kicker)}</p>
+                  <p className="label"><PackageKicker text={p.kicker} /></p>
                   <h2 className="h3">{p.name}</h2>
                   <p className="pack__price"><small>ab</small> {eur(p.price)}</p>
                   <p className="text-sm text-muted">
@@ -194,9 +195,10 @@ function PreisePage() {
 
         <div className="lossburg-banner mt-8">
           <div>
-            <p className="label">Zweiter Standort · Neueröffnung {lossburgLocation.opening}</p>
+            <p className="label">Werkstatt Loßburg · Neueröffnung {lossburgLocation.opening}</p>
             <p className="text-sm leading-relaxed text-muted">
-              In Loßburg gelten die gleichen Pakete und Preise wie in Horb.
+              In der neuen Werkstatt ({lossburgAddressLabel}) gelten die gleichen Pakete und Preise wie in Horb.
+              Die Fahrzeugannahme bleibt auch in Horb möglich ({site.street}, {site.postalCode} {site.city}).
               Deinen Wunschtermin ab der Eröffnung kannst du vorab anfragen.
             </p>
           </div>
@@ -267,8 +269,9 @@ function PreisePage() {
         <h2 className="heading-2 mt-20">Hol- und Bringservice</h2>
         <p className="mt-4 max-w-2xl">{workshopCopy.pickup}</p>
         <p className="mt-4 max-w-2xl text-sm text-muted">
-          {pickupKeramikNote()}. Alle Preise {site.vatNote}{" "}
-          <Link to="/abholservice" className="underline underline-offset-4">Abholung an deinem Ort prüfen</Link>
+          Die Entfernungsstaffel dient zur Orientierung. Die{" "}
+          <Link to="/abholservice" className="underline underline-offset-4">Festpreise in der Ortsliste</Link>{" "}
+          haben Vorrang. {pickupKeramikNote()}. Alle Preise {site.vatNote}
         </p>
         <div className="pickup-table mt-6" role="region" tabIndex={0} aria-label="Kosten für Abholung und Rückgabe">
           <table>

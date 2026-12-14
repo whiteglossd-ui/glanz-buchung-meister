@@ -4,7 +4,7 @@ import { PartnerLanding, type PartnerLandingConfig } from "@/components/partner-
 import { atmosphere, dentPhoto } from "@/data/partner-photos";
 import { site } from "@/data/site";
 import { pageHead } from "@/lib/seo";
-import { lossburgLocation } from "@/data/home-location";
+import { lossburgAddressLabel, lossburgLocation } from "@/data/home-location";
 
 /** Option images are illustrative atmosphere (caption "Symbolbilder"); swap in released partner photos via `photo`. */
 const config: PartnerLandingConfig = {
@@ -172,7 +172,7 @@ const config: PartnerLandingConfig = {
     },
     {
       q: "Gibt es Dellen drücken auch in Dornhan, Loßburg und Freudenstadt?",
-      a: `Ja. Unsere Werkstatt ist in ${site.city}. Aus Dornhan sind es rund 20 Kilometer, die Eröffnung in Loßburg ist für den ${lossburgLocation.opening} geplant. Auf Wunsch holen wir dein Auto in Dornhan, Loßburg, Freudenstadt, Sulz, Nagold und weiteren Orten ab und bringen es zurück. Den Abholpreis bestätigen wir vorher anhand deiner Adresse.`,
+      a: `Ja. Die Fahrzeugannahme in ${site.city} bleibt bestehen, rund 20 Kilometer von Dornhan entfernt. Ab ${lossburgLocation.opening} ist unsere Werkstatt in der ${lossburgAddressLabel}. Auf Wunsch holen wir dein Auto in Dornhan, Loßburg, Freudenstadt, Sulz, Nagold und weiteren Orten ab und bringen es zurück. Den Abholpreis bestätigen wir vorher anhand deiner Adresse.`,
     },
   ],
   inquiryTitle: "Delle oder Hagelschaden prüfen lassen",

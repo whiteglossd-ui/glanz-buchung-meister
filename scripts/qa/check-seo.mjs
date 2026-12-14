@@ -58,7 +58,11 @@ const get = (path) =>
 
 const sitemapResponse = await get("/sitemap.xml");
 check(sitemapResponse.status === 200, "sitemap status");
-const sitemapUrls = locations(await sitemapResponse.text());
+const sitemapXml = await sitemapResponse.text();
+const sitemapUrls = locations(sitemapXml);
+for (const [, url, lastmod] of filterIndexableSitemap(inventory).matchAll(/<loc>([^<]+)<\/loc><lastmod>([^<]+)<\/lastmod>/g)) {
+  check(sitemapXml.includes(`<loc>${url}</loc><lastmod>${lastmod}</lastmod>`), `missing lastmod for ${url}`);
+}
 check(new Set(sitemapUrls).size === sitemapUrls.length, "duplicate sitemap URLs");
 for (const url of expectedSitemap) check(sitemapUrls.includes(url), `missing sitemap URL: ${url}`);
 for (const url of sitemapUrls) {
@@ -171,6 +175,12 @@ await Promise.all(
         const home = path === "/" || path === "/freudenstadt-lossburg";
         const service = path === "/leistungen/fahrzeugaufbereitung";
         const ceramic = path === "/leistungen/keramikversiegelung";
+        const leasing = path === "/leistungen/leasingrueckgabe";
+        if (home || path === "/leistungen" || path === "/preise" ||
+          path === "/ratgeber/leasingrueckgabe-checkliste" ||
+          path === "/ratgeber/leasingrueckgabe-aufbereitung-vermeiden-mehrkosten") {
+          check(outgoing.includes("/leistungen/leasingrueckgabe"), `${path}: leasing service link missing`);
+        }
         const nodes = schemas.flatMap((schema) => schema["@graph"] ?? [schema]);
         let ratings = 0;
         const walk = (node) => {
@@ -200,12 +210,14 @@ await Promise.all(
         schemas.forEach(walk);
         const text = plain(/<main\b[^>]*>([\s\S]*?)<\/main>/.exec(html)?.[1] || "");
         check(ratings === (home ? 1 : 0), `${path}: unexpected number of ratings`);
-        if (home || service || path === "/preise") {
+        if (path === "/leistungen")
+          check(text.includes("Ceramic dauert ca. 2 Tage"), `${path}: Ceramic duration missing`);
+        if (home || service || ceramic || path === "/leistungen" || path === "/preise") {
           check(text.includes("★★★★★ 4,9 von 5 · 21 Google-Bewertungen"), `${path}: visible Google rating missing`);
         }
-        if (home || service || ceramic || path === "/preise") {
+        if (home || service || ceramic || leasing || path === "/preise") {
           const faqs = nodes.filter((node) => node["@type"] === "FAQPage");
-          const count = path === "/freudenstadt-lossburg" || ceramic ? 4 : service ? 2 : 3;
+          const count = leasing ? 5 : path === "/freudenstadt-lossburg" || ceramic ? 4 : service ? 2 : 3;
           check(faqs.length === 1 && faqs[0].mainEntity.length === count, `${path}: incomplete FAQPage`);
           for (const q of faqs[0]?.mainEntity ?? []) {
             check(q["@type"] === "Question" && q.acceptedAnswer?.["@type"] === "Answer" &&
@@ -213,22 +225,35 @@ await Promise.all(
               `${path}: FAQ does not match the page: ${q.name}`);
           }
         }
-        if (ceramic) {
+        const lead = plain(/<p class="hero__lead">([\s\S]*?)<\/p>/.exec(html)?.[1] ?? "");
+        if (ceramic || leasing) {
           const services = nodes.filter((node) => node["@type"] === "Service");
-          const [coating] = services;
-          const offer = coating?.offers;
+          const [detail] = services;
+          const offer = detail?.offers;
           const price = offer?.priceSpecification;
-          const towns = coating?.areaServed?.map((area) => area.name) ?? [];
-          check(services.length === 1 && coating.provider?.name === site.legalName &&
-            towns.includes(site.city) && towns.includes("Loßburg"), `${path}: provider or locations missing`);
-          check(offer?.["@type"] === "Offer" && offer.name === "White-Gloss Ceramic" &&
-            offer.price === 899 && offer.priceCurrency === "EUR" && price?.minPrice === 899 &&
+          const towns = detail?.areaServed?.map((area) => area.name) ?? [];
+          check(services.length === 1 && detail.provider?.name === site.legalName &&
+            [site.city, "Loßburg", "Freudenstadt", "Nagold", "Rottenburg am Neckar"].every((town) => towns.includes(town)),
+            `${path}: provider or locations missing`);
+          check(offer?.["@type"] === "Offer" && offer.name === (ceramic ? "White-Gloss Ceramic" : "Leasingaufbereitung") &&
+            !("price" in offer) && offer.priceCurrency === "EUR" && price?.minPrice === (ceramic ? 899 : 349) &&
             price.priceCurrency === "EUR" && price.valueAddedTaxIncluded === true,
-            `${path}: incorrect Ceramic starting price`);
-          const lead = plain(/<p class="hero__lead">([\s\S]*?)<\/p>/.exec(html)?.[1] ?? "");
+            `${path}: incorrect starting price`);
+          check(lead === offer?.description?.replace(/\s+/g, " "), `${path}: intro and offer must match`);
+          if (leasing) {
+            check(text.includes("Für private Leasingnehmer") && text.includes("Was wir vor der Rückgabe prüfen") &&
+              text.includes("2–4 Wochen") && text.includes("keine Garantie") && outgoing.includes("/b2b"),
+              `${path}: incomplete private leasing information`);
+            for (const copy of [lead, meta("description")[0] ?? ""]) {
+              check(copy.includes("unnötige Nachzahlungen vermeiden") && copy.includes("ab 349 €") &&
+                copy.includes("Hol- und Bringservice"), `${path}: leasing summary is incomplete`);
+            }
+          }
+        }
+        if (ceramic) {
           check(lead.includes("ab 899 € inkl. 19 % MwSt.") && lead.includes("ca. 2 Tage") &&
-            lead.includes("Politur vor der Versiegelung") && lead.includes("Hol- und Bringservice bis 60 km inklusive") &&
-            lead === offer?.description?.replace(/\s+/g, " "), `${path}: Ceramic intro and offer must match`);
+            lead.includes("Politur vor der Versiegelung") && lead.includes("Hol- und Bringservice bis 60 km inklusive"),
+            `${path}: incomplete Ceramic intro`);
           check(text.includes("No Compromise. Only Results.") &&
             text.includes("So viel wie nötig. So schonend wie möglich."), `${path}: missing Ceramic copy`);
           check(!/garantie|warranty|\d+\s*Jahr|(?:1[.\s]?800|3[.\s]?000)\s*€/i.test(

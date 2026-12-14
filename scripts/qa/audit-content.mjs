@@ -74,9 +74,14 @@ try {
   const sitemap = (await get("/sitemap.xml")).html;
   const inventory = await readFile("src/data/sitemap-static.xml", "utf8");
   assert.equal([...sitemap.matchAll(/<loc>/g)].length, [...filterIndexableSitemap(inventory).matchAll(/<loc>/g)].length);
-  assert.ok(!sitemap.includes("<lastmod>"));
+  const lastmods = (xml) => [...xml.matchAll(/<loc>([^<]+)<\/loc><lastmod>([^<]+)<\/lastmod>/g)]
+    .map(([, location, date]) => [location, date]);
+  const dates = lastmods(sitemap);
+  assert.deepEqual(dates, lastmods(filterIndexableSitemap(inventory)));
+  assert.ok(dates.length > 0 && dates.every(([, date]) => /^\d{4}-\d{2}-\d{2}$/.test(date) &&
+    new Date(date).toISOString().slice(0, 10) === date));
   for (const path of ["barrierefreiheit", "datenloeschung"]) assert.ok(!sitemap.includes(`${site.origin}/${path}</loc>`));
-  ok("Sitemap: indexable URLs only, no unreliable lastmod");
+  ok("Sitemap: indexable URLs only, lastmod follows the reviewed inventory");
   const privacy = text((await get("/datenschutz")).html);
   assert.match(privacy, /Cookie-Einstellungen/);
   assert.ok(!privacy.includes("localStorage-Eintrag"));

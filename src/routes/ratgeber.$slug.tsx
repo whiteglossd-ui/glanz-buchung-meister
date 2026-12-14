@@ -16,6 +16,7 @@ import { articleBookingSelection, articleNavigation } from "@/lib/article-naviga
 const pickupGuideSlugs = new Set([
   "fahrzeugaufbereitung-horb-am-neckar",
   "hol-und-bringservice",
+  "innenraumreinigung-komplettguide-auto",
   "keramikversiegelung-kosten",
   "keramikversiegelung-langzeitschutz",
   "leasingrueckgabe-aufbereitung-vermeiden-mehrkosten",

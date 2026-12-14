@@ -183,6 +183,9 @@ function evaluate(relativePath, dependencies, globals = {}) {
     require(name) {
       if (name in dependencies) return dependencies[name];
       if (name === "@/components/hero-text") return evaluate("components/hero-text.tsx", {});
+      if (name === "@/components/package-kicker") return evaluate("components/package-kicker.tsx", {
+        "@tanstack/react-router": dependencies["@tanstack/react-router"],
+      });
       if (name === "react") return React;
       if (name === "react/jsx-runtime") return jsxRuntime;
       if (name.endsWith(".css")) return {};
@@ -229,7 +232,7 @@ test("the Loßburg route has its own canonical and truthful local metadata", () 
   assert.match(description, /Hol- und Bringservice/);
   assert.match(description, /ab 149 €/);
   assert.match(description, /4,9 Sterne/);
-  assert.doesNotMatch(description, /Mitte Januar/);
+  assert.doesNotMatch(description, /Mitte\s+Januar/);
   assert.equal(head.meta.some((tag) => ["geo.position", "ICBM"].includes(tag.name)), false);
   assert.deepEqual(Route.validateSearch({ ort: "lossburg" }), { ort: "lossburg" });
 });
@@ -322,10 +325,16 @@ test("Rundum opens the service form below three packages, advice uses WhatsApp w
   }
 });
 
+function assertSignatureLink(html) {
+  const links = [...html.matchAll(/<a\b[^>]*href="\/leistungen\/leasingrueckgabe"[^>]*>(.*?)<\/a>/gs)];
+  assert.equal(links.filter(([, label]) => text(label) === "ideal zur Leasingrückgabe").length, 1);
+  assert.ok(text(html).includes(siteData.packages.find((p) => p.id === "premium").kicker));
+}
+
 test("prices expose every available extra and complete package details in the initial HTML", () => {
   const router = {
     createFileRoute: () => (options) => ({ ...options, useSearch: () => ({}) }),
-    Link: ({ to, hash, children }) => React.createElement("a", { href: routeHref(to, {}, hash) }, children),
+    Link: ({ to, params, hash, children }) => React.createElement("a", { href: routeHref(to, params, hash) }, children),
   };
   const { Route } = evaluate("routes/preise.tsx", {
     "@tanstack/react-router": router,
@@ -348,6 +357,7 @@ test("prices expose every available extra and complete package details in the in
   });
   assert.equal(Route.head().links.find((link) => link.rel === "canonical").href, siteData.site.origin + "/preise");
   const html = render(Route.component);
+  assertSignatureLink(html);
   assert.match(text(html), /★★★★★ 4,9 von 5 · 21 Google-Bewertungen/);
   assert.ok(html.includes(`href="${googleData.googleProfile.url}"`));
   assert.ok(html.includes('<figcaption lang="en">No Compromise. Only Results.</figcaption>'));
@@ -384,6 +394,43 @@ function legalSections(page) {
   return new Map([...render(Route.component).matchAll(/<section><h2>(\d+[a-z]?)\..*?<\/h2>(.*?)<\/section>/gs)]
     .map(([, number, body]) => [number, text(body)]));
 }
+
+test("the FAQ publishes the visible answers for Ceramic care, pickup prices and both locations", () => {
+  const { Route } = evaluate("routes/faq.tsx", {
+    "@tanstack/react-router": {
+      createFileRoute: () => (options) => ({ ...options, useLoaderData: () => ({ extra: [] }) }),
+      Link: ({ to, children }) => React.createElement("a", { href: to }, children),
+    },
+    "@/components/page-hero": { PageHero: () => null },
+    "@/components/ui": {},
+    "@/data/editorial-guides.json": { default: JSON.parse(readFileSync(new URL("../src/data/editorial-guides.json", import.meta.url), "utf8")) },
+    "@/data/editorial-head.json": { default: JSON.parse(readFileSync(new URL("../src/data/editorial-head.json", import.meta.url), "utf8")) },
+    "@/data/site": siteData,
+    "@/lib/booking-anchor-focus": { BOOKING_JUMP: false },
+    "@/lib/cms.functions": {},
+    "@/lib/json-ld": jsonLd,
+    "@/lib/page-schema": pageSchema,
+    "@/lib/seo": seo,
+  });
+  const html = render(Route.component);
+  const items = [...html.matchAll(/<details\b[^>]*>(.*?)<\/details>/gs)].map(([, item]) => item);
+  const schema = JSON.parse(html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1]);
+  assert.equal(schema["@type"], "FAQPage");
+  assert.equal(schema.mainEntity.length, items.length);
+  for (const [i, { name, acceptedAnswer }] of schema.mainEntity.entries()) {
+    assert.ok(items[i].includes(render(() => name)), name);
+    assert.ok(items[i].includes(render(() => acceptedAnswer.text)), name);
+  }
+  const care = items.find((item) => item.includes("Wie lange hält die Keramikversiegelung?"));
+  assert.match(care, /Lackzustand/);
+  assert.match(care, /Eine pauschale Garantiezeit versprechen wir nicht/);
+  assert.doesNotMatch(care, /Jahr/i);
+  const pickup = items.find((item) => item.includes("Holt ihr mein Fahrzeug ab?"));
+  assert.ok(pickup.includes(siteData.pickupTierSummary()));
+  assert.match(pickup, /Orientierung.*Festpreis.*href="\/abholservice"/);
+  assert.ok(items.some((item) => item.includes(homeLocation.lossburgAddressLabel) &&
+    item.includes("Fahrzeugannahme bleiben in Horb") && item.includes(siteData.site.street)));
+});
 
 test("the pickup terms include the same city exceptions and Ceramic allowance as the quote", () => {
   const pickup = legalSections("agb").get("4");
@@ -504,6 +551,7 @@ test("both home variants render one conversion flow and an accessible location c
   });
   for (const location of ["horb", "lossburg"]) {
     const html = render(HomePage, { location });
+    assertSignatureLink(html);
     const booking = html.slice(html.indexOf('id="buchung"'), html.indexOf("</section>", html.indexOf('id="buchung"')));
     assert.ok(text(booking).includes(workshopHours.workshopCopy.booking));
     assert.equal(text(html).includes("Warum White-Gloss Detailing in Horb am Neckar?"), location === "horb");
@@ -623,14 +671,14 @@ test("both home variants render one conversion flow and an accessible location c
     if (location === "lossburg") {
       assert.match(page.name, /Loßburg/);
       assert.match(page.description, /Neueröffnung 1\.1\.2027/);
-      assert.doesNotMatch(page.description, /Mitte Januar/);
+      assert.doesNotMatch(page.description, /Mitte\s+Januar/);
     } else {
       assert.match(page.name, /Horb am Neckar/);
       assert.match(page.description, /Fahrzeugaufbereitung Horb am Neckar/);
       assert.match(page.description, /Hol- und Bringservice/);
       assert.match(page.description, /ab 149 €/);
       assert.match(page.description, /4,9 von 5 Sternen/);
-      assert.doesNotMatch(page.description, /Neueröffnung|Mitte Januar/);
+      assert.doesNotMatch(page.description, /Neueröffnung|Mitte\s+Januar/);
     }
     assert.equal(page.publisher["@id"], publisher["@id"]);
   }
@@ -644,7 +692,7 @@ test("Loßburg keeps the confirmed public opening and does not change Horb reque
   assert.match(homeLocation.lossburgHandoverNote, /nach bestätigtem Termin: Tiefgarage unter dem Kasino/);
   const publicCopy = readFileSync(new URL("../public/llms.txt", import.meta.url), "utf8");
   assert.equal((publicCopy.match(/Neueröffnung 1\. Januar 2027/g) ?? []).length, 2);
-  assert.doesNotMatch(publicCopy, /Mitte Januar 2027|zweiter Standort/i);
+  assert.doesNotMatch(publicCopy, /Mitte\s+Januar 2027|zweiter Standort/i);
   assert.match(publicCopy, /No Compromise\. Only Results\./);
   assert.match(publicCopy, /4,9 von 5 Sternen bei 21 Google-Bewertungen/);
   assert.match(publicCopy, /Hauptstraße 45, 72290 Loßburg/);

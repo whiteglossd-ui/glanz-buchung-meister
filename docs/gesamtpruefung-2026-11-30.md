@@ -6,8 +6,8 @@ gesamten White-Gloss-Website“). Ziel: Qualitäts-, Fehler- und Konsistenzkorre
 
 Entscheidungen des Betreibers in diesem Auftrag (Entscheidungskarten im Projekt-Thread):
 
-- Loßburg: „Neueröffnung Mitte Januar 2027“ bleibt. Der Wert steht nur noch zentral in
-  `src/data/home-location.ts` (`lossburgLocation.opening`); alle Seiten lesen ihn von dort.
+- Loßburg (aktualisiert am 14.12.2026) · Neueröffnung 1. Januar 2027, Hauptstraße 45,
+  72290 Loßburg. Büro und Fahrzeugannahme bleiben in Horb am Neckar, Arnistal 27.
 - Fotos per WhatsApp: erlaubt. Die Beratungsbox heißt „Erste Einschätzung per Foto“.
 - Panel verschickt Terminbestätigung, Storno, Erinnerung und Bewertungs-Mail; das
   Bewertungs-Häkchen im Formular bleibt unverändert.
@@ -38,7 +38,7 @@ Entscheidungen des Betreibers in diesem Auftrag (Entscheidungskarten im Projekt-
 | Horb | `src/data/site.ts`, `src/components/city-landing.tsx`, `src/lib/city-logistics.ts` | Einleitung und „Direkte Fahrzeugabgabe in Horb am Neckar“ nach Vorgabe; „einziger Werkstattstandort“ ersetzt durch zentralen Loßburg-Status |
 | Loßburg, Freudenstadt | `src/data/site.ts` | Texte nach Vorgabe, Datum aus zentraler Quelle |
 | Stadtseiten | `src/components/city-landing.tsx`, `src/lib/city-logistics.ts` | „Dieselben drei Pakete wie in Horb.“ (17 Seiten) ortsbezogen ersetzt; „Keramikschutz“ (Rottenburg) → „Keramikversiegelung“ |
-| Loßburg-Datum | `dark-chrome.tsx`, `configurator.tsx`, `rundum-service-form.tsx`, `partner-landing.tsx`, `city-regional-service.tsx`, Partnerseiten-FAQ | Fest eingetragenes „Mitte Januar 2027“ liest jetzt `lossburgLocation.opening` |
+| Loßburg-Datum | `dark-chrome.tsx`, `configurator.tsx`, `rundum-service-form.tsx`, `partner-landing.tsx`, `city-regional-service.tsx`, Partnerseiten-FAQ | Neueröffnung 1. Januar 2027 aus `lossburgLocation.opening` |
 | Tests | `scripts/qa/rundum-ui.mjs`, `scripts/smoke-production.mjs` | Erwartete Überschriften angepasst |
 
 ## Bewusst unverändert

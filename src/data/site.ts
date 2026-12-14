@@ -1,5 +1,5 @@
 import { eur, money } from "../lib/utils.ts";
-import { lossburgLocation } from "./home-location.ts";
+import { lossburgAddressLabel, lossburgLocation } from "./home-location.ts";
 import { openingHours, workshopCopy } from "./workshop-hours.ts";
 
 export { openingHours };
@@ -545,9 +545,9 @@ export function pickupTierSummary({ includeCityExceptions = true } = {}): string
   const cityList = new Intl.ListFormat("de-DE");
   const exceptions = [...fixedPrices].map(
     ([price, names]) =>
-      `Mit Classic oder Signature gilt in ${cityList.format(names)} ein Festpreis von ${eur(price)}`,
+      `Für Classic und Signature gilt in ${cityList.format(names)} der Festpreis von ${eur(price)}`,
   );
-  return [summary, ...exceptions].join(". ");
+  return [summary, "Die Entfernungsstaffel dient zur Orientierung", ...exceptions].join(". ");
 }
 
 export function pickupKeramikNote(): string {
@@ -634,6 +634,7 @@ export const defaultRequestDetails = [
 const packageById = (id: PackageId) => packages.find((p) => p.id === id)!;
 const packageFrom = (id: PackageId) => `${packageById(id).name} ab ${eur(packageById(id).price)}`;
 const extraPrice = (id: string) => eur(extras.find((e) => e.id === id)!.price);
+export const leasingFromPrice = 349;
 
 export const services: ServicePage[] = [
   {
@@ -1020,44 +1021,41 @@ export const services: ServicePage[] = [
     seoNav: "Leasingaufbereitung",
     title: "Aufbereitung vor der Leasingrückgabe in Horb",
     nav: "Leasingaufbereitung",
-    metaTitle: "Aufbereitung vor der Leasingrückgabe in Horb | White-Gloss Detailing",
+    metaTitle: "Leasingrückgabe: Auto aufbereiten in Horb, Loßburg & Freudenstadt | White-Gloss Detailing",
     description:
-      "Leasingrückläufer in Horb reinigen und aufbereiten lassen. Vor der Rückgabe prüfen wir, wo Lackpflege und kleine Reparaturen sinnvoll sind.",
+      `Du möchtest unnötige Nachzahlungen vermeiden? Wir prüfen, reinigen und pflegen deinen Leasingrückläufer ab ${leasingFromPrice} €. Hol- und Bringservice auf Wunsch.`,
     teaser: "Wir prüfen Gebrauchsspuren und planen die Pflege passend zu deinem Rückgabetermin.",
+    intro:
+      `Du musst dein Leasingauto zurückgeben? Wir prüfen es vor der Rückgabe in Horb und ab ${lossburgLocation.opening} auch in Loßburg. Wir zeigen dir, welche Arbeiten sich lohnen, damit du unnötige Nachzahlungen vermeiden kannst. Leasingaufbereitung ab ${leasingFromPrice} €, auf Wunsch mit Hol- und Bringservice.`,
     group: "finish",
-    fromPrice: 349,
+    fromPrice: leasingFromPrice,
     image: "/media/hero.webp",
     imageAlt: "Schwarzes Fahrzeug vor der Übergabe bei White-Gloss Detailing in Horb",
     bullets: [
-      "Gemeinsame Prüfung relevanter Gebrauchsspuren vor der Rückgabe",
-      "Innenraum, Lackpflege und punktuelle Nacharbeit",
-      "Klare Einschätzung, welche Spuren sich behandeln lassen",
-      "Terminabstimmung passend zur geplanten Leasingrückgabe",
+      "Lack auf Kratzer und Waschspuren, Karosserie auf Dellen",
+      "Felgen auf Bordsteinspuren und Scheiben auf Beschädigungen",
+      "Polster, Leder und Kunststoff im Innenraum auf Flecken und Abrieb",
+      "Sitze, Fußraum und Kofferraum auf Tierhaare und unangenehme Gerüche",
     ],
     body: [
-      "Vor der Leasingrückgabe konzentrieren wir uns auf relevante Gebrauchsspuren. Wir besprechen mit dir, welche Arbeiten sinnvoll sind und welche Spuren bleiben.",
       "Je nach Zustand reinigen wir den Innenraum gründlich, entfernen Tierhaare und Gerüche, waschen Fahrzeug und Felgen und polieren feine Kratzer. Parkdellen und kleine Lederschäden lassen sich nach Prüfung punktuell bearbeiten.",
-      "Für Autohäuser und Flotten erstellen wir ein individuelles Angebot nach Fahrzeuganzahl und Zustand.",
     ],
     suitedFor: [
-      "Private und gewerbliche Leasingfahrzeuge vor dem Rückgabetermin",
+      "Privat geleaste Fahrzeuge vor dem Rückgabetermin",
       "Innenräume mit Flecken, Tierhaaren oder Gerüchen",
       "Lack und Felgen mit Gebrauchsspuren, die sich punktuell bearbeiten lassen",
-      "Autohäuser und Flotten mit mehreren Rückläufern",
     ],
     outcome:
       "Wir verbessern den Zustand dort, wo es sich lohnt, und sagen offen, welche Spuren bleiben. Wie Leasinggeber oder Gutachter Gebrauchsspuren bewerten, richtet sich nach deinem Vertrag und deren Prüfung. Dass keine Nachforderung entsteht, können wir nicht zusagen.",
     beforeBooking: [
-      "Frage etwa zwei Wochen vor dem Rückgabetermin an. Dann bleibt Zeit für Prüfung und Nacharbeit.",
-      "Prüfe vorab die Rückgabebedingungen deines Leasinggebers.",
-      "Tiefe Kratzer, Steinschläge oder größere Lackschäden behebt eine Aufbereitung nicht; dafür ist eine Lackiererei zuständig.",
+      "Bring nach Möglichkeit den Rückgabekatalog deines Leasinggebers mit. Dann können wir die Spuren mit seinen Vorgaben abgleichen.",
+      "Zeig uns tiefe Kratzer, Steinschläge oder größere Lackschäden möglichst früh. Wenn Lackierarbeiten nötig sind, planen wir dafür Zeit ein.",
       "Eine Aufbereitung ersetzt keine technische Fahrzeugprüfung.",
     ],
     requestDetails: [
       "Fahrzeugmarke, Modell und geplanter Rückgabetermin",
       "Fotos der Stellen, die dir Sorgen machen: Flecken, Kratzer, Dellen, Felgen oder Lederschäden",
       "Hinweise des Leasinggebers oder ein Vorabgutachten, falls vorhanden",
-      "Bei mehreren Fahrzeugen: Anzahl und gewünschter Zeitraum",
     ],
   },
   {
@@ -1173,7 +1171,7 @@ export const detailingFaqs = [
   {
     group: "Abholservice",
     q: "Bietet White-Gloss Detailing Fahrzeugaufbereitung und Hol- und Bringservice auch für Freudenstadt und Loßburg an?",
-    a: `Ja. Wir holen dein Fahrzeug nach vorheriger Absprache direkt in Freudenstadt, Loßburg, Dornstetten und insgesamt 20 Orten der Region ab, bereiten es in unserer Werkstatt in Horb am Neckar (Arnistal 27) auf und bringen es fertig zurück. Zudem ist ab ${lossburgLocation.opening} unser zweiter Werkstattstandort in Loßburg angekündigt.`,
+    a: `Ja. Wir holen dein Auto nach Absprache in Freudenstadt, Loßburg, Dornstetten und weiteren Orten der Region ab und bringen es nach der Aufbereitung zurück. Ab ${lossburgLocation.opening} findest du unsere Werkstatt in der ${lossburgAddressLabel}. Büro und Fahrzeugannahme bleiben in Horb (${site.street}, ${site.postalCode} ${site.city}).`,
   },
   {
     group: "Werkstatt & Termine",
@@ -1234,7 +1232,7 @@ export const faqs = [
   {
     group: "Keramikversiegelung",
     q: "Wie lange hält die Keramikversiegelung?",
-    a: "Die Standzeit hängt von der verwendeten Beschichtung, der Fahrleistung, den Umwelteinflüssen und der Pflege ab. Wir besprechen mit dir, welche Beschichtung zu deinem Fahrzeug passt und welche Haltbarkeit dafür zu erwarten ist. Eine pauschale Laufzeit für jedes Fahrzeug versprechen wir nicht.",
+    a: "Die Standzeit hängt vom Lackzustand, der Beschichtung und davon ab, wie du dein Auto nutzt und pflegst. Eine pauschale Garantiezeit versprechen wir nicht.",
   },
   {
     group: "Keramikversiegelung",
@@ -1274,7 +1272,8 @@ export const faqs = [
   {
     group: "Abholservice",
     q: "Holt ihr mein Fahrzeug ab?",
-    a: `Ja. Die Aufbereitung erfolgt in unserer Werkstatt in Horb am Neckar. ${pickupTierSummary()}. ${pickupKeramikNote()}.`,
+    a: `Ja. Wir holen dein Auto nach Absprache ab und bringen es nach der Aufbereitung zurück. ${pickupTierSummary()}. ${pickupKeramikNote()}.`,
+    link: { path: "/abholservice", label: "Abholorte und Festpreise ansehen" },
   },
   {
     group: "Abholservice",
@@ -1289,7 +1288,7 @@ export const faqs = [
   {
     group: "Allgemein",
     q: "Wie oft sollte ich mein Auto aufbereiten lassen?",
-    a: "Eine vollständige Aufbereitung ist meist einmal jährlich sinnvoll, ohne Garage eher häufiger. Mit Keramikversiegelung bleiben über Jahre regelmäßige Wäsche und gelegentliche Auffrischung entscheidend.",
+    a: "Eine vollständige Aufbereitung ist meist einmal jährlich sinnvoll, ohne Garage eher häufiger. Bei einer Keramikversiegelung sind regelmäßige Wäsche und gelegentliche Auffrischung wichtig.",
   },
   {
     group: "Werkstatt & Termine",

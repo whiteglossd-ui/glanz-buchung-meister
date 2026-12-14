@@ -12,7 +12,7 @@ import { absUrl } from "@/lib/seo";
 import "@/components/dark/home-partner.css";
 import "@/styles/partner-services.css";
 import "@/styles/partner-landing.css";
-import { lossburgLocation } from "@/data/home-location";
+import { lossburgAddressLabel, lossburgLocation } from "@/data/home-location";
 
 /**
  * Premium landing page for the partner services (Folierung, Lackierarbeiten,
@@ -334,12 +334,15 @@ export function PartnerLanding({ config }: { config: PartnerLandingConfig }) {
           <div>
             <p className="label label--rule">Region</p>
             <h2 className="h2 chrome" id="region">
-              Werkstatt in Horb, Abholung in der Region.
+              Fahrzeugannahme in Horb, Abholung in der Region.
             </h2>
           </div>
           <div>
             <p className="muted pl-split__text">
-              <Link to="/kontakt">Werkstatt {site.city}</Link> · <Link to="/freudenstadt-lossburg">Loßburg</Link> · Eröffnung für den {lossburgLocation.opening} geplant · <Link to="/abholservice/$city" params={{ city: "freudenstadt" }}>Abholung in Freudenstadt</Link>
+              Ab {lossburgLocation.opening} findest du unsere Werkstatt in der{" "}
+              <Link to="/freudenstadt-lossburg">{lossburgAddressLabel}</Link>. Die Fahrzeugannahme in{" "}
+              <Link to="/kontakt">{site.city}</Link> bleibt bestehen.{" "}
+              <Link to="/abholservice/$city" params={{ city: "freudenstadt" }}>Abholung in Freudenstadt</Link>
             </p>
             <ul className="pl-towns">
               {cities.map((city) => (

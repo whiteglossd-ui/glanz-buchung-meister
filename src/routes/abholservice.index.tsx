@@ -45,8 +45,9 @@ function AbholIndex() {
       <section className="section mx-auto max-w-7xl px-4 sm:px-6">
         <h2 className="heading-2">Abholorte und Kosten</h2>
         <p className="mt-5 max-w-2xl leading-relaxed">
-          Die Liste zeigt die Abholpreise für Classic und Signature {site.vatNote} {pickupKeramikNote()}.
-          Entfernungen und Fahrzeiten sind Richtwerte ab Horb.
+          Die Liste zeigt die Abholpreise für Classic und Signature {site.vatNote} Für Orte mit
+          Festpreis gilt dieser unabhängig von der Entfernungsstaffel. Entfernungen und Fahrzeiten
+          sind Richtwerte ab Horb. {pickupKeramikNote()}.
         </p>
         <ServiceDetail title="Wie berechnet sich der Abholpreis?">
           <p className="mt-2 leading-relaxed text-muted">{pickupTierSummary()}.</p>
