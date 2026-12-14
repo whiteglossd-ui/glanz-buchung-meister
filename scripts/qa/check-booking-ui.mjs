@@ -24,7 +24,7 @@ assert.equal(requestable.length, 11, "Eleven bookable extras remain after retiri
 
 const browser = await chromium.launch({ headless: true });
 
-async function openContext(options) {
+async function openContext(options, beforeRead) {
   const context = await browser.newContext({ ...options, serviceWorkers: "block", extraHTTPHeaders: qaClientHeaders("booking-ui", `context-${diagnostics.length}`) });
   const diagnostic = createBrowserDiagnostics({ origin: qaBase, label: `${options.viewport.width}x${options.viewport.height}` });
   const closeContext = context.close.bind(context);
@@ -34,10 +34,12 @@ async function openContext(options) {
   };
   diagnostics.push(diagnostic);
   const assets = [];
-  await context.route("**/*", (route) => {
+  await context.route("**/*", async (route) => {
     const request = route.request();
     if (!diagnostic.allowRequest(request)) return route.abort();
-    assets.push(new URL(request.url()).pathname);
+    const path = new URL(request.url()).pathname;
+    assets.push(path);
+    if (beforeRead) await beforeRead(path);
     return route.continue();
   });
   const page = await context.newPage();
@@ -543,9 +545,17 @@ try {
     results.push("Direct desktop Maps arrival remains aligned below the header after gallery hydration");
   }
   {
+    // Delay the real form through the existing guarded request handler.
+    // The form is taller than its skeleton, so scroll anchoring could skip step 1.
+    let delayed = false;
     const { context, page } = await openContext({
       viewport: { width: 390, height: 844 },
       reducedMotion: "reduce",
+    }, async (path) => {
+      if (!delayed && /^\/assets\/configurator-[^/]+\.js$/.test(path)) {
+        delayed = true;
+        await new Promise((resolve) => setTimeout(resolve, 900));
+      }
     });
     try {
       await page.goto(qaBase + "/freudenstadt-lossburg?utm_source=google&utm_medium=organic&utm_campaign=gbp_horb&utm_content=post_lossburg");
@@ -560,14 +570,7 @@ try {
       await page.waitForURL(/\/freudenstadt-lossburg.*#buchung$/);
       await page.locator(".quick-pills").getByRole("button", { name: "Classic", exact: true }).click();
       await verifyQuickContacts(page, { pack: "Classic", city: "Loßburg" });
-      // Simulate a slow first load. The real form is taller than its skeleton,
-      // so native scroll anchoring could otherwise jump past the first step.
-      let delayed = false;
-      await page.route("**/assets/configurator-*.js", async (route) => {
-        delayed = true;
-        await new Promise((resolve) => setTimeout(resolve, 900));
-        await route.fallback();
-      }, { times: 1 });
+      assert.equal(delayed, false, "The form stays deferred until the request button is used");
       await openClassic(page);
       assert.ok(delayed, "The package form was loaded on demand");
       const firstStep = await page.locator("#paket-formular .booking-step-title").evaluate(async (heading) => {
