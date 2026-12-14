@@ -9,5 +9,29 @@
   },
   "enabledPlugins": {
     "verify@white-gloss": true
+  },
+  "permissions": {
+    "allow": [
+      "Bash(git status*)",
+      "Bash(git diff*)",
+      "Bash(git log*)",
+      "Bash(npx tsc *)",
+      "Bash(npm test)",
+      "Bash(npm run lint)",
+      "Bash(npm run typecheck)",
+      "Bash(npm run typecheck:functions)",
+      "Bash(npm run build)",
+      "Bash(npm ci --ignore-scripts*)"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Edit(./.env)",
+      "Edit(./.env.*)",
+      "Read(./secrets/**)",
+      "Edit(./secrets/**)",
+      "Bash(rm -rf *)",
+      "Bash(git push --force*)"
+    ]
   }
 }
