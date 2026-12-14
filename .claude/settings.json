@@ -15,9 +15,12 @@
       "Bash(git status*)",
       "Bash(git diff*)",
       "Bash(git log*)",
-      "Bash(npm run *)",
       "Bash(npx tsc *)",
-      "Bash(npm test*)",
+      "Bash(npm test)",
+      "Bash(npm run lint)",
+      "Bash(npm run typecheck)",
+      "Bash(npm run typecheck:functions)",
+      "Bash(npm run build)",
       "Bash(npm ci --ignore-scripts*)"
     ],
     "deny": [

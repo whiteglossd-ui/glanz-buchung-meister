@@ -6,7 +6,7 @@ Ergänzt `AGENTS.md` (Betreiberregeln dort haben Vorrang: kein lokales Hosting, 
 
 - **Beweise vor Behauptungen:** Nichts über Dateien, DB-Felder, APIs oder Live-Seiten behaupten ohne vorherige Prüfung per `Read`, `Grep`, `Bash`/`curl`. Nicht prüfbar → exakt: `Nicht verifiziert`.
 - **Erst prüfen, dann ändern:** Betroffene Dateien vor Änderung vollständig lesen. `Grep` statt ganze Ordner einlesen.
-- **Selbstkontrolle vor Abschluss:** Aufgabe erst als erledigt melden, nachdem vorhandene Builds, Linter oder Typechecks (`npm run lint`, `npm run typecheck`, passende Tests/Build) fehlerfrei gelaufen sind.
+- **Selbstkontrolle vor Abschluss:** Aufgabe erst als erledigt melden, nachdem `npm run lint`, `npm run typecheck` und passende Tests/Build fehlerfrei gelaufen sind.
 - **Geschäftslogik schützen:** Im Buchungs-/Admin-Panel (`panel.white-gloss.de`) bleiben alle Preis- und Buchungsschritte manuell durch den Admin freigebbar und änderbar. Benachrichtigungen laufen über `Anfrage@white-gloss.de`.
   - Tatsächliche Empfänger-Adresse vor jeder Aussage in `src/data/site.ts` prüfen. Abweichung nur melden, nicht eigenmächtig ändern.
 - **Token-Spar-Modus:** Extrem knapp, kein Smalltalk, Aufgabe nicht wiederholen. Bei Code nur geänderte Stellen/Diffs, keine unveränderten Dateien.
@@ -41,3 +41,13 @@ Ergänzt `AGENTS.md` (Betreiberregeln dort haben Vorrang: kein lokales Hosting, 
 - `multi-ai-check`: Perplexity-Recherche oder Gemini/OpenAI-Zweitmeinung.
 - `luxury-webdesign`: Edles, dunkles High-End-Design für `white-gloss.de`, Desktop + Mobile.
 - `caveman`: Extrem knappe Antworten, nur Fakten, Befehle, Diffs.
+- `caveman-commit`, `caveman-review`, `caveman-help`, `ultracave`, `megacave`: Caveman-Zusatzskills (Fremd-Skills).
+- `headroom`: Kompression von LLM-Kontext (Fremd-Skill von headroomlabs-ai).
+
+## Headroom (lokal, Windows)
+
+Token-Kompression für Claude Code. Einmalig einrichten:
+- `pip install --only-binary headroom-ai "headroom-ai[all]"`
+- `headroom mcp install`, Claude Code neu starten, Test: `headroom_stats`
+- Optional: `headroom wrap claude` (Proxy). Rückgängig: `headroom mcp uninstall`.
+- Skill `headroom`: nur für Apps, die selbst ein LLM aufrufen.

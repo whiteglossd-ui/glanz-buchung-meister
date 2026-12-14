@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
 import { chromium } from "playwright";
-import { verifyMobileContact } from "./qa/rundum-ui.mjs";
+import { verifyMobileContact, verifyQuickContacts } from "./qa/rundum-ui.mjs";
 import { assertBrowserDiagnostics, createBrowserDiagnostics } from "./browser-diagnostics.mjs";
 
 const base = "https://white-gloss.de";
@@ -110,11 +110,12 @@ try {
   ]) {
     const { context, page, assets } = await openContext(viewport, mobile);
     await visit(page, "/#buchung");
+    const contact = await verifyQuickContacts(page);
     if (mobile) {
       const bar = page.getByRole("navigation", { name: "Schnellnavigation", exact: true });
       assert.deepEqual(await bar.locator(":scope > *").allTextContents(), ["Menü", "Termin", "Kontakt"]);
       assert.equal(await bar.getByRole("link").getAttribute("href"), "/#buchung");
-      await verifyMobileContact(page, name, await page.locator(".quick-whatsapp").getAttribute("href"),
+      await verifyMobileContact(page, name, contact,
         (filename) => page.screenshot({ path: `${output}/${filename}` }));
       await bar.getByRole("button", { name: "Menü öffnen" }).click();
       const menu = page.getByRole("dialog", { name: "Hauptnavigation" });

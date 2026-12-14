@@ -145,12 +145,12 @@
     letter-spacing: .02em;
     text-transform: none;
   }
-  [data-shell="public"] .wgt main :is(.quick-links a,.quick-whatsapp,.tlink) {
+  [data-shell="public"] .wgt main :is(.quick-links a,.quick-rundum,.tlink) {
     font-family: var(--serif);
     letter-spacing: normal;
     gap: .125em;
   }
-  [data-shell="public"] .wgt main :is(.quick-whatsapp,.photo-advice-action) {
+  [data-shell="public"] .wgt main :is(.quick-request,.photo-advice-action) {
     padding-inline: .25em;
     flex-wrap: wrap;
     justify-content: center;
