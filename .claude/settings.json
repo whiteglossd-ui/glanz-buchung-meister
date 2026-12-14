@@ -28,7 +28,8 @@
       "Read(./secrets/**)",
       "Edit(./secrets/**)",
       "Bash(rm -rf *)",
-      "Bash(git push --force*)"
+      "Bash(git push --force*)",
+      "Bash(git push -f*)"
     ]
   }
 }

@@ -3,13 +3,23 @@
 Ergänzt `AGENTS.md` (Betreiberregeln dort haben Vorrang: kein lokales Hosting, Deploy nur via GitHub→Hostinger).
 
 ## Regeln
+
 - **Beweise vor Behauptungen:** Nichts über Dateien, DB-Felder, APIs oder Live-Seiten behaupten ohne vorherige Prüfung per `Read`, `Grep`, `Bash`/`curl`. Nicht prüfbar → exakt: `Nicht verifiziert`.
 - **Erst prüfen, dann ändern:** Betroffene Dateien vor Änderung vollständig lesen. `Grep` statt ganze Ordner einlesen.
-- **Selbstkontrolle vor Abschluss:** Erst "erledigt" melden, wenn `npm run lint`, `npm run typecheck` und passende Tests/Build fehlerfrei liefen.
-- **Geschäftslogik schützen:** Im Buchungs-/Admin-Panel (`panel.white-gloss.de`) bleiben alle Preis- und Buchungsschritte manuell durch den Admin freigebbar und änderbar. E-Mail-Benachrichtigungen laufen über `Anfrage@white-gloss.de`.
+- **Selbstkontrolle vor Abschluss:** Aufgabe erst als erledigt melden, nachdem vorhandene Builds, Linter oder Typechecks (`npm run lint`, `npm run typecheck`, passende Tests/Build) fehlerfrei gelaufen sind.
+- **Geschäftslogik schützen:** Im Buchungs-/Admin-Panel (`panel.white-gloss.de`) bleiben alle Preis- und Buchungsschritte manuell durch den Admin freigebbar und änderbar. Benachrichtigungen laufen über `Anfrage@white-gloss.de`.
+  - Achtung: Code nutzt aktuell `buchung@white-gloss.de` (`src/data/site.ts`, `bookingEmail`). Abweichung nicht eigenmächtig ändern, nur melden.
 - **Token-Spar-Modus:** Extrem knapp, kein Smalltalk, Aufgabe nicht wiederholen. Bei Code nur geänderte Stellen/Diffs, keine unveränderten Dateien.
 
+## Geschäftsdaten (verbindlich)
+
+- **Inhouse:** Innenraumreinigung, Lackkorrektur, Keramikversiegelung, Hol- und Bringservice mit festem Ansprechpartner.
+- **Nur Partnerleistung, nie als eigene darstellen:** Dellenentfernung, Autofolierung, Lackierarbeiten, Scheinwerfer-Service (nur Prüfung & Partner-Austausch; keine Scheinwerfer-Politur, kein Schleifen, keine Versiegelung).
+- **Standorte:** Horb am Neckar (Arnistal 27). Loßburg ab Mitte Januar 2027 (Code sagt aktuell `1. Januar 2027`, `src/data/home-location.ts` – nur melden). Freudenstadt = reines Hol-/Bringgebiet, kein eigenes Standortprofil.
+- **Markenton:** bodenständig, direkt, klar („No compromise, only Resultat“).
+
 ## Befehle (aus `package.json`)
+
 - Lint: `npm run lint` (ESLint, max. 100 Warnungen)
 - Typecheck: `npm run typecheck` (`tsc --noEmit`)
 - Edge Functions: `npm run typecheck:functions`
@@ -19,11 +29,15 @@ Ergänzt `AGENTS.md` (Betreiberregeln dort haben Vorrang: kein lokales Hosting, 
 - Install: `npm ci --ignore-scripts`
 
 ## Verboten
+
 - **Nie** Website lokal starten (`dev`, `preview`, `qa:serve`, Docker, Tunnel). Lokal nur Build, Lint, Typecheck, Tests.
 - `.env` / `secrets/` nicht lesen oder ändern. Geheimnisse nie in Code, Logs oder Commits.
 - Keine CI-Sperren umgehen, keine echten Kundenanfragen/Uploads bei Live-Prüfungen.
 - Veröffentlichung nie behaupten, bevor der Hostinger-Release bestätigt ist.
 
 ## Skills (`.claude/skills/`)
+
 - `whitegloss-live-check`: Live-Prüfung `white-gloss.de` / `panel.white-gloss.de`.
 - `multi-ai-check`: Perplexity-Recherche oder Gemini/OpenAI-Zweitmeinung.
+- `luxury-webdesign`: Edles, dunkles High-End-Design für `white-gloss.de`, Desktop + Mobile.
+- `caveman`: Extrem knappe Antworten, nur Fakten, Befehle, Diffs.
