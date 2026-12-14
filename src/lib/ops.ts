@@ -55,7 +55,7 @@ export function resolveOwnerNotifyRecipients(booking: BookingLite): QueueTarget[
 
 /** Booking correspondence is independent of the operator's login email. */
 export function bookingOwnerNotifyTargets() {
-  return { ...ownerNotifyTargets(), email: site.bookingEmail };
+  return { ...ownerNotifyTargets(), email: site.bookingNotifyEmail };
 }
 
 export function resolveCustomerConfirmRecipients(booking: BookingLite): QueueTarget[] {
