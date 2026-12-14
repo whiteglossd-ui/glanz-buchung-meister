@@ -16,7 +16,7 @@ html:has(.wgt) { scroll-padding-top: 100px; }
 html:has(.wgt :target) { scroll-behavior: auto; }
 /* While switching forms, keep the focused picker in place. Otherwise the
  * browser may anchor to the packages below it when the old form is hidden. */
-html:has(.wgt .quick-links:focus-within) { overflow-anchor: none; }
+html:has(.wgt :is(.quick-links, .quick-rundum):focus-within) { overflow-anchor: none; }
 @media (max-width: 820px) {
   html:has(.wgt) { scroll-padding-top: 80px; }
 }
@@ -631,7 +631,7 @@ html:has(.contact-options[open]), body:has(.contact-options[open]) { overflow: h
   gap: 8px;
 }
 .wgt .quick-pills--vehicle { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.wgt .quick-pills button {
+.wgt .quick-pills button, .wgt .quick-rundum, .wgt .quick-whatsapp {
   min-height: 44px;
   padding: 8px 6px;
   border: 1px solid #565b64;
@@ -641,9 +641,20 @@ html:has(.contact-options[open]), body:has(.contact-options[open]) { overflow: h
   font: 500 15px/1.2 var(--ui);
   cursor: pointer;
 }
-.wgt .quick-pills:not(.quick-pills--vehicle) button:last-child { grid-column: span 2; }
-.wgt .quick-pills button:hover { border-color: #ccd0d5; }
-.wgt .quick-pills button[aria-pressed="true"], .wgt .quick-card .quick-request {
+.wgt .quick-pills #anfrage-heading { grid-column: 1 / -1; }
+.wgt .quick-rundum, .wgt .quick-whatsapp {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.wgt .quick-whatsapp { gap: .3em; flex-wrap: wrap; }
+.wgt .quick-whatsapp span { color: #bdc3cc; }
+.wgt .quick-pills button:hover, .wgt .quick-rundum:hover, .wgt .quick-whatsapp:hover { border-color: #ccd0d5; }
+.wgt .quick-pills button[aria-pressed="true"], .wgt .quick-rundum[aria-expanded="true"], .wgt .quick-card .quick-request {
   background: var(--silver);
   color: #090a0d;
   border-color: #e4e6e9;
@@ -680,7 +691,7 @@ html:has(.contact-options[open]), body:has(.contact-options[open]) { overflow: h
 .wgt .quick-request span { font-size: 21px; line-height: 1; }
 .wgt .quick-request:hover { filter: brightness(1.09); }
 .wgt .quick-links { display: grid; justify-items: center; row-gap: 6px; }
-.wgt .quick-links a:not(.quick-request), .wgt .quick-whatsapp, .wgt .quick-phone a {
+.wgt .quick-phone a {
   display: inline-flex;
   min-height: 36px;
   align-items: center;
@@ -692,8 +703,6 @@ html:has(.contact-options[open]), body:has(.contact-options[open]) { overflow: h
   text-align: center;
   font: 500 14px/1.35 var(--ui);
 }
-.wgt .quick-whatsapp { width: 100%; }
-.wgt .quick-links a:last-of-type { color: #bdc3cc; }
 .wgt .quick-phone { text-align: center; color: #bdc3cc; font-size: 14px; margin: 0; }
 .wgt .quick-card :is(a, button):focus-visible { outline: 2px solid #f4f3ed; outline-offset: 3px; }
 .wgt .quick-card #paket-formular:focus, .wgt .quick-card #buchung-heading:focus { outline: none; }
@@ -727,11 +736,18 @@ html:has(.contact-options[open]), body:has(.contact-options[open]) { overflow: h
   .wgt .quick-request { font-size: 12px; letter-spacing: .06em; gap: 6px; }
 }
 
+/* Keep both actions clear of the fixed navigation on short phones. */
+@media (max-width: 639px) and (max-height: 760px) {
+  .wgt .quick-card .quick-pickup, .wgt .quick-options { margin-bottom: 10px; }
+  .wgt .quick-options legend { margin-bottom: 5px; }
+  .wgt .quick-total { padding-block: 9px; }
+}
+
 /* Statische Links und native Details funktionieren auch ohne Hydrierung.
    Ohne JavaScript wird weder ein Einwilligungsdialog noch Tracking benötigt. */
 @media (scripting: none) {
   [data-shell="public"] :is(.consent-banner, .mobile-contact:not(.mobile-fallback), button.hdr__menu,
-    .foot__grid button, .quick-options, .quick-total, .quick-links, .quick-card .quick-whatsapp,
+    .foot__grid button, .quick-options, .quick-total, .quick-links,
     .packs-head__r, .showcase button, .showcase__time, .showcase input) {
     display: none;
   }

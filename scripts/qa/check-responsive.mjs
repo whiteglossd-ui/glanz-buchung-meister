@@ -8,7 +8,7 @@ import { qaBase } from "./ports.mjs";
 import { qaClientHeaders } from "./client-identity.mjs";
 import { scrollHeroWithWheel } from "./hero-diagnostics.mjs";
 import { cities, services } from "../../src/data/site.ts";
-import { verifyMobileContact } from "./rundum-ui.mjs";
+import { verifyMobileContact, verifyQuickContacts } from "./rundum-ui.mjs";
 
 const responsiveStarted = Date.now();
 const browser = await chromium.launch({ headless: true });
@@ -546,7 +546,7 @@ try {
         assert.ok(await bar.locator("[data-mobile-cta=booking]").evaluate((link) => link === document.activeElement));
         await page.keyboard.press("Tab");
         assert.ok(await bar.getByRole("button", { name: "Kontakt" }).evaluate((button) => button === document.activeElement));
-        await verifyMobileContact(page, `${width}-${reducedMotion}`, await page.locator(".quick-whatsapp").getAttribute("href"));
+        await verifyMobileContact(page, `${width}-${reducedMotion}`, await verifyQuickContacts(page));
         for (const [index, control] of barControls.entries()) {
           assert.ok(control.overflow <= 0 && Math.abs(control.top - barControls[0].top) < 1,
             `${width}px: bottom bar labels fit on one row: ${JSON.stringify(control)}`);
@@ -689,12 +689,8 @@ try {
           }, undefined, { timeout: 5000 });
         }
       }
-      if (mobileBottomBar && regional) {
-        const quote = new URL(await page.locator(".quick-whatsapp").getAttribute("href"));
-        assert.equal(quote.origin + quote.pathname, "https://wa.me/4915233540284");
-        assert.ok(quote.searchParams.get("text").includes("Standort: Loßburg"));
-        await verifyMobileContact(page, "regional", quote.href);
-      }
+      const contact = await verifyQuickContacts(page, { city: regional ? "Loßburg" : "Horb am Neckar" });
+      if (mobileBottomBar && regional) await verifyMobileContact(page, "regional", contact);
       const requestLink = page.locator(mobileBottomBar ? "[data-mobile-cta=booking]" : "[data-hero-cta=booking]");
       assert.equal(await requestLink.getAttribute("href"), path + "#buchung");
       await requestLink.click();
@@ -711,23 +707,33 @@ try {
       assert.ok(choice && choice.y >= 0 && choice.y + choice.height <= (width === 390 ? 844 : 1000),
         `${width}px ${path}: both booking paths must fit inside the arrival viewport: ${JSON.stringify(choice)}`);
       assert.equal(await picker.getByRole("link").count(), 2);
+      assert.equal(await picker.getByRole("link", { name: /^Brauche Beratung/ }).count(), 1);
       const primary = picker.getByRole("link", { name: bookingCtaName, exact: true });
       assert.equal(await primary.getAttribute("href"), "#paket-formular");
       const appearance = await primary.evaluate((link) => {
         const card = link.closest(".quick-card");
         const selected = card.querySelector('.quick-pills button[aria-pressed="true"]');
         const whatsapp = card.querySelector(".quick-whatsapp");
+        const packages = card.querySelectorAll(".quick-pills:not(.quick-pills--vehicle) button");
+        const rundum = card.querySelector('#anfrage-heading a[href="#rundum-anfrage"]').getBoundingClientRect();
+        const vehicles = card.querySelector(".quick-pills--vehicle").getBoundingClientRect();
         return {
           primary: getComputedStyle(link).backgroundImage,
           silver: getComputedStyle(selected).backgroundImage,
           secondary: getComputedStyle(whatsapp).backgroundImage,
+          outlined: parseFloat(getComputedStyle(whatsapp).borderTopWidth) > 0,
           aboveWhatsapp: link.getBoundingClientRect().bottom <= whatsapp.getBoundingClientRect().top,
+          adviceHeight: whatsapp.getBoundingClientRect().height,
+          rundumBelowPackages: packages.length === 3 && [...packages].every((button) => button.getBoundingClientRect().bottom <= rundum.top)
+            && rundum.bottom <= vehicles.top && rundum.height >= 44,
         };
       });
       assert.match(appearance.primary, /linear-gradient/);
       assert.equal(appearance.primary, appearance.silver);
       assert.equal(appearance.secondary, "none");
       assert.ok(appearance.aboveWhatsapp);
+      assert.ok(appearance.outlined && appearance.adviceHeight >= 44, "The consultation link is a full-size outlined button.");
+      assert.ok(appearance.rundumBelowPackages, "Rundum-Service sits between the three packages and the vehicle classes.");
       await page.locator("#buchung").screenshot({ path: `.qa-output/review-request-${path === "/" ? "" : "lossburg-"}${width}.png` });
       if (regional) {
         await page.locator("#eroeffnung").screenshot({ path: `.qa-output/review-regional-pickup-${width}.png` });

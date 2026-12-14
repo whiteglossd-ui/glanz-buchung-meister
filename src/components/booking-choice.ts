@@ -39,21 +39,32 @@ export function useBookingChoice() {
   return useSyncExternalStore(subscribe, () => choice, () => defaults);
 }
 
+function whatsAppLink(lines: string[]) {
+  return `https://wa.me/4915233540284?text=${encodeURIComponent(lines.join("\n"))}`;
+}
+
 export function quickQuote({ packageId, classId }: Pick<Choice, "packageId" | "classId">, regional: boolean) {
   const pack = packages.find((item) => item.id === packageId);
   const vehicle = vehicleClasses.find((item) => item.id === classId)!;
-  const label = pack?.name.replace(/^White-Gloss /, "") ?? "Weiß ich noch nicht";
-  const message = [
-    "Hallo White-Gloss Detailing, ich möchte eine Fahrzeugaufbereitung anfragen.",
-    `Paket: ${label}`,
+  const label = pack?.name.replace(/^White-Gloss /, "") ?? "Beratung";
+  const details = [
     `Fahrzeugklasse: ${vehicle.label}`,
     `Standort: ${regional ? "Loßburg" : "Horb am Neckar"}`,
-    "Wann wäre ein Termin möglich?",
-  ].join("\n");
+  ];
   return {
     label,
     vehicle,
     price: pack ? pack.price * vehicle.factor : undefined,
-    whatsapp: `https://wa.me/4915233540284?text=${encodeURIComponent(message)}`,
+    whatsapp: whatsAppLink([
+      "Hallo White-Gloss Detailing, ich möchte eine Fahrzeugaufbereitung anfragen.",
+      `Paket: ${label}`,
+      ...details,
+      "Wann wäre ein Termin möglich?",
+    ]),
+    // The preselected package is not a request from a customer looking for advice.
+    adviceWhatsapp: whatsAppLink([
+      "Hallo White-Gloss Detailing, ich brauche Beratung zur Fahrzeugaufbereitung.",
+      ...details,
+    ]),
   };
 }

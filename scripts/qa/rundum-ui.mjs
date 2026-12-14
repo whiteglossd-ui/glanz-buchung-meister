@@ -62,6 +62,22 @@ export function verifyOriginalIconHead(documentHtml, label) {
 
 // Read-only controls and layout checks. The CI runner supplies the browser;
 // these actions never submit a request, upload a file or open WhatsApp.
+export async function verifyQuickContacts(page, { pack = "Signature", vehicle = "Kompaktklasse", city = "Horb am Neckar" } = {}) {
+  const contact = new URL(await page.locator("[data-wa-float]").getAttribute("href"));
+  const advice = page.locator(".quick-links .quick-whatsapp");
+  const consultation = new URL(await advice.getAttribute("href"));
+  for (const url of [contact, consultation]) assert.equal(url.origin + url.pathname, "https://wa.me/4915233540284");
+  assert.equal(await page.locator('#mobile-contact-options a[target="_blank"]').getAttribute("href"), contact.href,
+    "The contact menu keeps the package request while the advice button asks for guidance.");
+  assert.equal(await advice.getAttribute("target"), "_blank");
+  assert.match(await advice.textContent(), /Brauche Beratung/);
+  const details = `Fahrzeugklasse: ${vehicle}\nStandort: ${city}`;
+  assert.ok(contact.searchParams.get("text").includes(`Paket: ${pack}\n${details}\n`));
+  assert.equal(consultation.searchParams.get("text"),
+    `Hallo White-Gloss Detailing, ich brauche Beratung zur Fahrzeugaufbereitung.\n${details}`);
+  return contact.href;
+}
+
 export async function verifyMobileContact(page, label, expectedWhatsapp, screenshot) {
   const bar = page.getByRole("navigation", { name: "Schnellnavigation", exact: true });
   const button = bar.getByRole("button", { name: "Kontakt", exact: true });
@@ -191,7 +207,7 @@ export async function verifyInitialRundumHero(page, { label, screenshot, documen
   }
   await verify("consent-dismissed");
   if (mobileBottomBar) {
-    await verifyMobileContact(page, label, await page.locator(".quick-whatsapp").getAttribute("href"), screenshot);
+    await verifyMobileContact(page, label, await verifyQuickContacts(page), screenshot);
   }
   return `${label}: initial hero offers one primary booking action, clear of header and cookie bar`;
 }
@@ -223,15 +239,13 @@ export async function verifyRundumUi(page, { label, screenshot }) {
     `${label}: service promise and form use the intended responsive split/stack: ${JSON.stringify(position)}`);
   assert.match(await intro.textContent(), /Pflege und Reparatur aus einer Hand/);
   assert.match(await intro.textContent(), /Du kennst Leistungen und Festpreis, bevor du zusagst\./);
-  const request = section.getByRole("navigation", { name: "Art der Anfrage" }).getByRole("link", { name: rundumModeName });
+  const request = section.locator("#anfrage-heading").getByRole("link", { name: rundumModeName });
   assert.equal(await request.getAttribute("href"), "#rundum-anfrage");
+  assert.equal(await request.getAttribute("aria-controls"), "rundum-formular");
+  assert.equal(await request.getAttribute("aria-expanded"), "false");
   assert.ok(await formPanel.getByText("Abholung gewünscht?", { exact: true }).isVisible(),
     `${label}: pickup is explained before any package is selected`);
-  const whatsapp = page.locator("[data-wa-float]");
-  const target = new URL(await whatsapp.getAttribute("href"));
-  assert.equal(target.href, await formPanel.locator(".quick-whatsapp").getAttribute("href"));
-  assert.equal(target.origin + target.pathname, "https://wa.me/4915233540284");
-  assert.match(target.searchParams.get("text"), /Paket: Signature\nFahrzeugklasse: Kompaktklasse/);
+  await verifyQuickContacts(page);
   await intro.scrollIntoViewIfNeeded();
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 2));
   await screenshot(`${label}-rundum-intro.png`, intro);
@@ -247,6 +261,10 @@ export async function verifyRundumUi(page, { label, screenshot }) {
   await form.waitFor({ state: "visible", timeout: 5000 });
   await reads.complete(`${label}: in-place switch`);
   assert.equal(await request.getAttribute("aria-current"), "location");
+  assert.equal(await request.getAttribute("aria-expanded"), "true");
+  for (const selector of [".quick-pills--vehicle", ".quick-total", ".quick-links", "#paket-formular"]) {
+    assert.equal(await formPanel.locator(selector).isVisible(), false, `${label}: hide ${selector} for package-free inquiries`);
+  }
   const modeAfter = (await request.boundingBox()).y;
   assert.ok(Math.abs(modeAfter - modeTop) <= 3,
     `${label}: switching the already-visible picker must not return to the section heading: ${JSON.stringify({ modeTop, modeAfter, before: beforeSwitch, after: await layoutState() })}`);
@@ -348,7 +366,8 @@ export async function verifyRundumIntentLoading(page, { label, base }) {
   }
   await page.locator(mobileBottomBar ? "[data-mobile-cta=booking]" : "[data-hero-cta=booking]").click();
   await page.waitForFunction(() => location.hash === "#buchung");
-  await page.getByRole("navigation", { name: "Art der Anfrage" }).getByRole("link", { name: rundumModeName }).click();
+  const rundumLink = page.locator("#anfrage-heading").getByRole("link", { name: rundumModeName });
+  await rundumLink.click();
   await form.waitFor({ state: "visible", timeout: 5000 });
   await assertStableRundumArrival(page, `${label}: hero and shared request mode`, reads);
   assert.ok(await page.evaluate(() => performance.getEntriesByType("resource").some((entry) =>
@@ -356,7 +375,6 @@ export async function verifyRundumIntentLoading(page, { label, base }) {
   const draft = "QA ungesendeter Formularentwurf";
   const modes = page.getByRole("navigation", { name: "Art der Anfrage" });
   const packageLink = modes.getByRole("link", { name: packageModeName });
-  const rundumLink = modes.getByRole("link", { name: rundumModeName });
   const booking = page.locator("#paket-formular .booking-flow");
   await form.locator('input[name="services"]').first().check();
   await form.locator("#rundum-vehicleMake").fill("Prüfmarke");
@@ -364,6 +382,13 @@ export async function verifyRundumIntentLoading(page, { label, base }) {
   await form.locator("#rundum-text").fill("Unversendeter Entwurf zum Holservice.");
   await form.getByRole("button", { name: "Weiter zu Kontakt & Anfrage" }).click();
   await form.locator("#rundum-name").fill(draft);
+  const signature = page.locator(".quick-pills").getByRole("button", { name: "Signature", exact: true });
+  await signature.focus();
+  await signature.press("Enter");
+  await packageLink.waitFor({ state: "visible" });
+  assert.equal(await signature.getAttribute("aria-pressed"), "true");
+  assert.equal(await rundumLink.getAttribute("aria-expanded"), "false");
+  assert.equal(await form.isVisible(), false);
   await packageLink.focus();
   await packageLink.press("Enter");
   await booking.waitFor({ state: "visible" });
@@ -375,6 +400,8 @@ export async function verifyRundumIntentLoading(page, { label, base }) {
   await page.goBack();
   await form.waitFor({ state: "visible" });
   assert.equal(await rundumLink.getAttribute("aria-current"), "location");
+  assert.equal(await rundumLink.getAttribute("aria-expanded"), "true");
+  assert.equal(await packageLink.isVisible(), false);
   assert.equal(await form.locator("#rundum-name").inputValue(), draft);
   await page.goForward();
   await booking.waitFor({ state: "visible" });

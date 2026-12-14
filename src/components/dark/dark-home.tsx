@@ -1,4 +1,4 @@
-import { ConsultationLabel } from "@/components/consultation-label";
+import "@/styles/quick-booking.css";
 import { WorkshopFacts } from "@/components/workshop-facts";
 import { Link, useRouter } from "@tanstack/react-router";
 import { Fragment, useCallback, useEffect, useRef, useState, useSyncExternalStore, type MouseEvent, type ReactNode } from "react";
@@ -379,11 +379,17 @@ function DarkBooking({
   }, [fragment, initialPackage]);
 
   // Keep the public #buchung address for normal in-page navigation.
+  function switchMode(hash: "buchung" | "rundum-anfrage", trigger: HTMLElement) {
+    if (window.location.hash.slice(1) === hash) return;
+    keepScrollOnNextNavigation(trigger);
+    void router.navigate({ to: ".", search: true, hash, resetScroll: false, hashScrollIntoView: false });
+  }
+
   function selectMode(event: MouseEvent<HTMLAnchorElement>) {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
     event.preventDefault();
-    const hash = event.currentTarget.hash === "#paket-formular" ? "buchung" : "rundum-anfrage";
-    if (hash === "buchung") {
+    const isPackageRequest = event.currentTarget.hash === "#paket-formular";
+    if (isPackageRequest) {
       setOpened(true);
       requestAnimationFrame(() => {
         if (!classic.current) return;
@@ -391,10 +397,7 @@ function DarkBooking({
         scrollToAnchor(classic.current);
       });
     }
-    if (window.location.hash.slice(1) !== hash) {
-      keepScrollOnNextNavigation(event.currentTarget);
-      void router.navigate({ to: ".", search: true, hash, resetScroll: false, hashScrollIntoView: false });
-    }
+    switchMode(isPackageRequest || rundum ? "buchung" : "rundum-anfrage", event.currentTarget);
   }
   return (
     <section className="sec" id="buchung" aria-labelledby="buchung-heading">
@@ -431,50 +434,60 @@ function DarkBooking({
             <legend>Paket</legend>
             <div className="quick-pills">
               {packages.map((p) => (
-                <button key={p.id} type="button" aria-pressed={packageId === p.id}
-                  onClick={() => chooseOnCard({ packageId: p.id })}>
+                <button key={p.id} type="button" aria-pressed={!rundum && packageId === p.id}
+                  onClick={(event) => {
+                    chooseOnCard({ packageId: p.id });
+                    if (rundum) switchMode("buchung", event.currentTarget);
+                  }}>
                   {p.name.replace(/^White-Gloss /, "")}
                 </button>
               ))}
-              <button type="button" aria-pressed={!packageId}
-                onClick={() => chooseOnCard({ packageId: undefined })}>
-                <ConsultationLabel />
-              </button>
+              <div id="anfrage-heading" className="relative" tabIndex={-1}>
+                {["service", "rundum-service", "rundum-anfrage"].map((id) => (
+                  <span key={id} id={id} className="anchor" aria-hidden="true" />
+                ))}
+                <a className="quick-rundum" href="#rundum-anfrage" data-keep-scroll onClick={selectMode}
+                  aria-current={rundum ? "location" : undefined} aria-expanded={rundum} aria-controls="rundum-formular">
+                  Rundum-Service ohne Paketwahl
+                </a>
+              </div>
             </div>
           </fieldset>
-          <fieldset className="quick-options">
-            <legend>Fahrzeugklasse</legend>
-            <div className="quick-pills quick-pills--vehicle">
-              {vehicleClasses.map((vehicle) => (
-                <button key={vehicle.id} type="button" aria-pressed={choice.classId === vehicle.id}
-                  onClick={() => chooseOnCard({ classId: vehicle.id })}>
-                  {vehicle.label}
-                </button>
-              ))}
-            </div>
-          </fieldset>
-          <div className="quick-total" aria-live="polite" aria-atomic="true">
-            <span>{quote.label} · {quote.vehicle.label}</span>
-            <strong>{quote.price === undefined ? "Nach Beratung" : `ab ${eur(quote.price)}`}
-              {quote.price !== undefined && <small>{site.vatNote}</small>}
-            </strong>
+          <div id="rundum-formular" hidden={!rundum}>
+            <p className="muted small cfg__intro">
+              Wähle aus, wobei wir helfen dürfen. Du bekommst ein persönliches Angebot, bevor du zusagst.
+            </p>
+            <LazyRundumInquiry />
           </div>
-          <nav className="quick-links relative" id="anfrage-heading" tabIndex={-1} aria-label="Art der Anfrage">
-            {["service", "rundum-service", "rundum-anfrage"].map((id) => (
-              <span key={id} id={id} className="anchor" aria-hidden="true" />
-            ))}
-            <a className="quick-request" href="#paket-formular" data-keep-scroll onClick={selectMode} aria-current={!rundum ? "location" : undefined}
-              aria-expanded={classicOpen && !rundum} aria-controls="paket-formular">
-              Jetzt Termin anfragen <span aria-hidden="true">→</span>
-            </a>
-            <a href="#rundum-anfrage" data-keep-scroll onClick={selectMode}
-              aria-current={rundum ? "location" : undefined} aria-controls="rundum-formular">
-              Rundum-Service ohne Paketwahl
-            </a>
-          </nav>
-          <a className="quick-whatsapp" href={quote.whatsapp} target="_blank" rel="noopener noreferrer">
-            Per WhatsApp anfragen
-          </a>
+          <div hidden={rundum}>
+            <fieldset className="quick-options">
+              <legend>Fahrzeugklasse</legend>
+              <div className="quick-pills quick-pills--vehicle">
+                {vehicleClasses.map((vehicle) => (
+                  <button key={vehicle.id} type="button" aria-pressed={choice.classId === vehicle.id}
+                    onClick={() => chooseOnCard({ classId: vehicle.id })}>
+                    {vehicle.label}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+            <div className="quick-total" aria-live="polite" aria-atomic="true">
+              <span>{quote.label} · {quote.vehicle.label}</span>
+              <strong>{quote.price === undefined ? "Nach Beratung" : `ab ${eur(quote.price)}`}
+                {quote.price !== undefined && <small>{site.vatNote}</small>}
+              </strong>
+            </div>
+            <nav className="quick-links" aria-label="Art der Anfrage">
+              <a className="quick-request" href="#paket-formular" data-keep-scroll onClick={selectMode}
+                aria-current={!rundum ? "location" : undefined} aria-expanded={classicOpen && !rundum} aria-controls="paket-formular">
+                Jetzt Termin anfragen <span aria-hidden="true">→</span>
+              </a>
+              <a className="quick-whatsapp" href={quote.adviceWhatsapp} target="_blank" rel="noopener noreferrer"
+                aria-description="Öffnet WhatsApp in einem neuen Tab. Dabei werden Daten an Meta übertragen.">
+                Brauche Beratung <span>· WhatsApp</span>
+              </a>
+            </nav>
+          </div>
           <noscript>
             <p>Für die Paketauswahl brauchst du JavaScript. Du kannst deinen Termin auch telefonisch
               oder per <a href={site.whatsapp} className="underline">WhatsApp</a> anfragen.</p>
@@ -482,12 +495,6 @@ function DarkBooking({
           <p className="quick-phone">Oder direkt anrufen: <a href={site.phoneHref}>{site.phoneDisplay}</a></p>
           <div id="paket-formular" ref={classic} tabIndex={-1} hidden={rundum || !classicOpen}>
             {classicOpen && <LazyConfigurator eager initialCity={initialCity} />}
-          </div>
-          <div id="rundum-formular" hidden={!rundum}>
-            <p className="muted small cfg__intro">
-              Wähle aus, wobei wir helfen dürfen. Du bekommst ein persönliches Angebot, bevor du zusagst.
-            </p>
-            <LazyRundumInquiry />
           </div>
         </div>
       </div>

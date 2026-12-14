@@ -12,7 +12,7 @@ import { qaBase } from "./ports.mjs";
 import { qaClientHeaders } from "./client-identity.mjs";
 import { prepareBrowserFixture } from "./browser-fixture.mjs";
 import { assertBrowserDiagnostics, createBrowserDiagnostics } from "../browser-diagnostics.mjs";
-import { verifyInitialRundumHero, verifyRundumUi, verifyRundumIntentLoading, iconPreloadObservations, rundumArrivalObservations } from "./rundum-ui.mjs";
+import { verifyQuickContacts, verifyInitialRundumHero, verifyRundumUi, verifyRundumIntentLoading, iconPreloadObservations, rundumArrivalObservations } from "./rundum-ui.mjs";
 import { completeSuccessfulRead, observeReadDuringAction } from "./read-completion.mjs";
 
 const output = ".qa-output/booking-ui";
@@ -84,16 +84,14 @@ async function verifyQuickBooking(page) {
   const card = page.locator(".quick-card");
   const packButtons = card.locator(".quick-pills").first();
   const classButtons = card.locator(".quick-pills--vehicle");
+  assert.equal(await packButtons.getByRole("button").count(), 3);
   for (const pack of [...packages, null]) {
-    const name = pack?.name.replace(/^White-Gloss /, "") ?? "Weiß ich noch nicht";
-    await packButtons.getByRole("button", { name: pack ? name : "Rundum-Service (Weiß ich noch nicht)", exact: true }).click();
+    const name = pack?.name.replace(/^White-Gloss /, "") ?? "Beratung";
+    if (pack) await packButtons.getByRole("button", { name, exact: true }).click();
+    else await card.getByRole("radio", { name: "Brauche Beratung", exact: true }).check();
     for (const vehicle of vehicleClasses) {
       await classButtons.getByRole("button", { name: vehicle.label, exact: true }).click();
-      const quote = new URL(await card.locator(".quick-whatsapp").getAttribute("href"));
-      assert.equal(quote.origin + quote.pathname, "https://wa.me/4915233540284");
-      assert.equal(await page.locator('#mobile-contact-options a[target="_blank"]').getAttribute("href"), quote.href,
-        "The mobile contact option preserves the package and vehicle selection.");
-      assert.ok(quote.searchParams.get("text").includes(`Paket: ${name}\nFahrzeugklasse: ${vehicle.label}\n`));
+      await verifyQuickContacts(page, { pack: name, vehicle: vehicle.label });
       const expected = pack ? "ab " + (pack.price * vehicle.factor).toLocaleString("de-DE", {
         minimumFractionDigits: vehicle.factor === 1 ? 0 : 2, maximumFractionDigits: 2,
       }) + " €" : "Nach Beratung";
@@ -103,7 +101,7 @@ async function verifyQuickBooking(page) {
       assert.equal(await card.locator('input[name="klasse"]:checked').inputValue(), vehicle.id);
     }
   }
-  results.push("All 12 quick booking selections match the classic form, prices and WhatsApp text");
+  results.push("All 12 package and vehicle combinations match the form, prices and both WhatsApp messages");
 }
 
 async function openBooking(page, path = "/") {
@@ -561,6 +559,7 @@ try {
       await advance.click();
       await page.waitForURL(/\/freudenstadt-lossburg.*#buchung$/);
       await page.locator(".quick-pills").getByRole("button", { name: "Classic", exact: true }).click();
+      await verifyQuickContacts(page, { pack: "Classic", city: "Loßburg" });
       await openClassic(page);
       assert.equal(await page.locator('#paket-formular input[name="paket"]:checked').inputValue(), "basis");
       await page.getByRole("button", { name: "Weiter zu Extras & Abholung", exact: true }).click();
@@ -715,7 +714,7 @@ try {
     assert.equal(await page.locator('input[name="paket"]:checked').inputValue(), "premium");
     assert.equal(await page.locator('input[name="klasse"]:checked').inputValue(), "kompakt");
     assert.ok(await page.locator(".booking-steps button").nth(2).isEnabled());
-    await page.locator(".quick-pills").getByRole("button", { name: "Rundum-Service (Weiß ich noch nicht)", exact: true }).click();
+    await page.getByRole("radio", { name: "Brauche Beratung", exact: true }).check();
     assert.equal(await page.locator('input[name="paket"]:checked').inputValue(), "offen");
     assert.ok(await page.locator(".booking-steps button").nth(2).isDisabled());
     await bookingLayout(page, { desktop: false, embedded: true });
