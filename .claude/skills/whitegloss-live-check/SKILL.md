@@ -1,6 +1,6 @@
 ---
 name: whitegloss-live-check
-description: Prüft die Live-Seiten https://white-gloss.de und https://panel.white-gloss.de per curl auf Statuscode, Weiterleitungen, Header und HTML/JSON und gleicht sie mit dem Repo-Code ab. Nutzen bei "Ist die Seite online?", nach Deployments oder bei Abweichungen zwischen Code und Live-Stand.
+description: Prüft white-gloss.de und panel.white-gloss.de live per HTTP-Abfrage auf Status, Fehler, Header und API-Antworten und gleicht sie mit dem Code ab.
 ---
 
 # Live-Check White Gloss

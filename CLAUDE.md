@@ -27,3 +27,5 @@ Ergänzt `AGENTS.md` (Betreiberregeln dort haben Vorrang: kein lokales Hosting, 
 ## Skills (`.claude/skills/`)
 - `whitegloss-live-check`: Live-Prüfung `white-gloss.de` / `panel.white-gloss.de`.
 - `multi-ai-check`: Perplexity-Recherche oder Gemini/OpenAI-Zweitmeinung.
+- `luxury-webdesign`: edles dunkles Webdesign, Mobile-Performance.
+- `caveman`: extrem knappe Antworten.

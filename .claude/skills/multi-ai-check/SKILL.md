@@ -1,6 +1,6 @@
 ---
 name: multi-ai-check
-description: Externe Faktenrecherche per Perplexity (aktuelle Doku/Quellen) oder Zweitmeinung per Gemini bzw. OpenAI. Nur aufrufen, wenn aktuelle externe Doku nötig ist oder der Nutzer ausdrücklich eine Zweitmeinung verlangt.
+description: Holt bei Bedarf aktuelle Web-Fakten mit Quellen über Perplexity oder eine zweite Meinung zu Code und Architektur über Gemini oder ChatGPT ein.
 ---
 
 # Multi-AI-Check
