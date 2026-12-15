@@ -1,7 +1,7 @@
 import "@/styles/quick-booking.css";
 import { WorkshopFacts } from "@/components/workshop-facts";
 import { Link, useRouter } from "@tanstack/react-router";
-import { Fragment, useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type MouseEvent, type ReactNode } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type MouseEvent, type ReactNode, type RefObject } from "react";
 import {
   cities,
   packageServiceSlug,
@@ -490,6 +490,29 @@ const partnerFaqs = [
 ] as const;
 
 /** Startseite im Look der Dark-Edition-Vorlage (Sandbox 25.11.2026). */
+// Leeres 1×1-GIF: gültiges <img> im Server-HTML ohne zusätzliche Anfrage.
+const blankPixel = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+
+/** Das Film-Standbild liegt unter dem Hero-Bild. Es wird erst nach dem Laden der Seite
+ * angefordert, damit Hero-Bild, Schrift und CSS die erste Darstellung allein bekommen. */
+function useDeferredPoster(root: RefObject<HTMLDivElement | null>) {
+  useEffect(() => {
+    const image = root.current?.querySelector<HTMLImageElement>(".reel__poster[data-src]");
+    if (!image) return;
+    const show = () => {
+      const source = image.parentElement?.querySelector<HTMLSourceElement>("source[data-srcset]");
+      if (source?.dataset.srcset) source.srcset = source.dataset.srcset;
+      if (image.dataset.src) image.src = image.dataset.src;
+    };
+    if (document.readyState === "complete") {
+      show();
+      return;
+    }
+    window.addEventListener("load", show, { once: true });
+    return () => window.removeEventListener("load", show);
+  }, [root]);
+}
+
 export function DarkHome({
   location = "horb",
   title = homeCopy.title,
@@ -511,6 +534,7 @@ export function DarkHome({
 }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => (ref.current ? initDarkHome(ref.current) : undefined), []);
+  useDeferredPoster(ref);
   const regional = location === "lossburg";
   const homePath = regional ? "/freudenstadt-lossburg" : "/";
   const serviceArea = regional ? "Loßburg, Freudenstadt und Nordschwarzwald" : "Horb am Neckar und Umgebung";
@@ -536,10 +560,13 @@ export function DarkHome({
         <section className="reel" id="top" aria-label={site.name}>
           <div className="reel__media" aria-hidden="true">
             <picture aria-hidden="true">
-              <source media={scrollFilm.mobileQuery} type="image/webp" srcSet={scrollFilm.mobilePoster} />
+              {/* Standbild der Studiofahrt: liegt unter dem Hero-Bild und lädt erst nach der Seite
+                  (useDeferredPoster). Ohne JavaScript zeigt sandbox-home.css es als Hintergrund. */}
+              <source media={scrollFilm.mobileQuery} type="image/webp" data-srcset={scrollFilm.mobilePoster} />
               <img
                 className="reel__poster"
-                src={scrollFilm.desktopPoster}
+                src={blankPixel}
+                data-src={scrollFilm.desktopPoster}
                 alt=""
                 width={1280}
                 height={720}

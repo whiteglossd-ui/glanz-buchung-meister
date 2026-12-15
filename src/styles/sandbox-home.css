@@ -33,7 +33,8 @@
 [data-shell="public"] .wgt .sh-stmt{position:relative;height:230vh;height:230svh}
 [data-shell="public"] .wgt .sh-stmt__in{position:sticky;top:0;height:100vh;height:100svh;display:flex;flex-direction:column;justify-content:center;padding:0 var(--sb-pad)}
 [data-shell="public"] .wgt .sh-stmt h2{font:300 clamp(38px,6.6vw,112px)/1.02 var(--sb-disp);max-width:19ch;margin:0;color:var(--sb-fg)}
-[data-shell="public"] .wgt .sh-word{display:inline;opacity:.16;transition:opacity .25s linear}
+/* Noch nicht beleuchtete Wörter bleiben mit 3:1 lesbar (große Schrift, WCAG 1.4.3). */
+[data-shell="public"] .wgt .sh-word{display:inline;opacity:.4;transition:opacity .25s linear}
 [data-shell="public"] .wgt .sh-word.on{opacity:1}
 [data-shell="public"] .wgt .sh-stmt__p{margin:34px 0 0;max-width:44ch;color:var(--sb-mute);opacity:0;transform:translateY(12px);transition:opacity .8s var(--sb-ease),transform .8s var(--sb-ease)}
 [data-shell="public"] .wgt .sh-stmt__p.on{opacity:1;transform:none}
@@ -54,7 +55,7 @@
 [data-shell="public"] .wgt .sh-step{display:block;grid-area:1/1;margin:0;padding:0;border:0;opacity:0;transform:translateY(24px);
   transition:opacity .6s var(--sb-ease),transform .8s var(--sb-ease);pointer-events:none}
 [data-shell="public"] .wgt .sh-step.on{opacity:1;transform:none;pointer-events:auto}
-[data-shell="public"] .wgt .sh-step__n{display:block;font:300 clamp(44px,10vw,150px)/1 var(--sb-disp);color:rgba(255,255,255,.14)}
+[data-shell="public"] .wgt .sh-step__n{display:block;font:300 clamp(44px,10vw,150px)/1 var(--sb-disp);color:rgba(255,255,255,.4)}
 [data-shell="public"] .wgt .sh-step__t{font:300 clamp(28px,4vw,56px)/1.05 var(--sb-disp);margin:2px 0 10px;color:var(--sb-fg)}
 [data-shell="public"] .wgt .sh-step p{max-width:40ch;margin:0;color:#d5d6d9}
 [data-shell="public"] .wgt .sh-prog{display:flex;gap:6px;width:min(280px,100%)}
@@ -237,3 +238,13 @@
 
 /* ---------- Buchung einspaltig (unter 1100 px): Karte nicht über die ganze Breite ziehen ---------- */
 @media (max-width:1099px){[data-shell="public"] .wgt .sh-end .quick-card{max-width:720px}}
+
+/* ---------- Film-Standbild ohne JavaScript ----------
+   Das <img> erhält seine Quelle erst nach dem Laden der Seite (es liegt unter dem Hero-Bild
+   und soll nicht mit Hero, Schrift und CSS konkurrieren). Ohne Skript zeigt CSS das Standbild. */
+@media (scripting:none){
+  [data-shell="public"] .wgt .reel__media{background:#07080a url("/media/scroll-film/door-journey/poster-desktop-1280.webp") center/cover no-repeat}
+}
+@media (scripting:none) and (max-width:767px){
+  [data-shell="public"] .wgt .reel__media{background-image:url("/media/scroll-film/door-journey/poster-mobile-540.webp")}
+}

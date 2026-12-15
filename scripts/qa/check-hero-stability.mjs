@@ -71,6 +71,7 @@ async function geometry(page) {
     const reel = document.querySelector(".reel");
     const media = document.querySelector(".reel__media");
     const poster = document.querySelector(".reel__poster");
+    const heroFrame = document.querySelector(".reel .sh-hero__media img");
     const actions = [...document.querySelectorAll("[data-hero-actions] a[href]")];
     const mobileBooking = document.querySelector('.mobile-contact a[data-mobile-cta="booking"]');
     const mobileBarVisible = mobileBooking && getComputedStyle(mobileBooking.closest(".mobile-contact")).display !== "none" && mobileBooking.getBoundingClientRect().height > 0;
@@ -104,6 +105,14 @@ async function geometry(page) {
         mediaTop: rect(media).top,
         preloaded: [...document.querySelectorAll('link[rel="preload"][as="image"]')].some(
           (link) => (!link.media || matchMedia(link.media).matches) && link.href === poster.currentSrc,
+        ),
+      } : null,
+      // Sandbox hero (owner request 15.12.2026): a still image covers the film poster
+      // at the top. That still is the displayed first frame and must be preloaded.
+      heroFrame: heroFrame ? {
+        complete: heroFrame.complete, width: heroFrame.naturalWidth,
+        preloaded: [...document.querySelectorAll('link[rel="preload"][as="image"]')].some(
+          (link) => (!link.media || matchMedia(link.media).matches) && link.href === heroFrame.currentSrc,
         ),
       } : null,
       reelTop: reel?.getBoundingClientRect().top ?? 0,
@@ -303,7 +312,8 @@ try {
       assert.equal(result.initial.actionCount, 2, "The hero has exactly two primary actions.");
       assert.deepEqual(result.initial.actionTargets, ["/#ablauf", "/#buchung"], "Hero actions lead to pickup process and request.");
       assert.ok(result.initial.poster?.complete && result.initial.poster.width > 0, "The first hero frame is decoded.");
-      assert.ok(result.initial.poster.preloaded, "Preload the displayed hero frame rather than an unused poster.");
+      assert.ok(result.initial.heroFrame?.complete && result.initial.heroFrame.width > 0, "The hero still is decoded.");
+      assert.ok(result.initial.heroFrame.preloaded, "Preload the displayed hero frame rather than an unused poster.");
       assert.ok(result.initial.overflow <= 0, "The hero must not introduce horizontal overflow.");
       actionsReachable(result.initial, `${viewport.name} first visit`);
 
