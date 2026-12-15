@@ -33,7 +33,7 @@ Read `.claude/founder/conventions.md` and follow it.
 - Waitlist: yes or no, and if yes, what reason people have to join
 
 **Assets**
-- Landing page sections specific to this product (or point to `/founder:landing-page`)
+- Landing page sections specific to this product (or point to `/founder-landing-page`)
 - Demo or video: format, length, what to show
 - Social proof plan: how to get testimonials before you have customers
 
@@ -75,7 +75,7 @@ Rank the top 5 channels by expected impact. For each:
 - Tool to measure it
 - What to do if it's below target
 
-For a full metrics setup, point to `/founder:metrics-dashboard`.
+For a full metrics setup, point to `/founder-metrics-dashboard`.
 
 ### 6. Budget
 
