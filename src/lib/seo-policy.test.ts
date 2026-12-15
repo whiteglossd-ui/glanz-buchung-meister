@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import redirectLegacyHorb from "../../server/middleware/seo-redirects.ts";
+import { AGENT_LINK_HEADER, addHomepageLinkHeader, markdownResponse, wantsMarkdown } from "../../server/agent-discovery.ts";
 import { cities, services } from "../data/site.ts";
 import { serviceBookingSelection } from "./booking-selection.ts";
 import {
@@ -228,3 +229,34 @@ test("sitemap, robots and links agree and cannot override noindex", () => {
   }
 });
 
+
+test("homepage serves llms.txt as Markdown only when an agent asks for it", async () => {
+  assert.equal(wantsMarkdown("text/markdown"), true);
+  assert.equal(wantsMarkdown("text/markdown, */*;q=0.1"), true);
+  assert.equal(wantsMarkdown("text/html,application/xhtml+xml,*/*;q=0.8"), false);
+  assert.equal(wantsMarkdown("text/html, text/markdown"), false);
+  assert.equal(wantsMarkdown(undefined), false);
+  const response = markdownResponse("/", "GET", "text/markdown", "# White-Gloss");
+  assert.ok(response);
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("content-type"), "text/markdown; charset=utf-8");
+  assert.equal(response.headers.get("vary"), "Accept");
+  assert.equal(response.headers.get("link"), AGENT_LINK_HEADER);
+  assert.equal(await response.text(), "# White-Gloss");
+  assert.equal(await markdownResponse("/", "HEAD", "text/markdown", "# x")?.text(), "");
+  assert.equal(markdownResponse("/", "GET", "text/html", "# x"), undefined);
+  assert.equal(markdownResponse("/", "POST", "text/markdown", "# x"), undefined);
+  assert.equal(markdownResponse("/kontakt", "GET", "text/markdown", "# x"), undefined);
+  assert.equal(markdownResponse("/index.md", "GET", "text/html", "# x")?.status, 200);
+});
+
+test("HTML homepage advertises llms.txt and the Markdown alternate via Link", () => {
+  const home = new Response("<html>", { headers: { vary: "Accept-Encoding" } });
+  addHomepageLinkHeader("/", home);
+  assert.equal(home.headers.get("link"), AGENT_LINK_HEADER);
+  assert.equal(home.headers.get("vary"), "Accept-Encoding, Accept");
+  assert.match(AGENT_LINK_HEADER, /<\/llms\.txt>; rel="describedby"/);
+  const other = new Response("<html>");
+  addHomepageLinkHeader("/kontakt", other);
+  assert.equal(other.headers.get("link"), null);
+});
