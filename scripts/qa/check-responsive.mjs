@@ -562,8 +562,9 @@ try {
         ? page.locator(".mobile-contact").getByRole("button", { name: "Menü öffnen", exact: true })
         : header.getByRole("button", { name: "Menü öffnen", exact: true });
       const logoBounds = await header.locator("[data-site-logo]").boundingBox();
-      assert.ok(logoBounds && Math.abs(logoBounds.x + logoBounds.width / 2 - width / 2) <= 2,
-        `${width}px: the White-Gloss logo stays centered.`);
+      // Sandbox Edition (Inhaberauftrag 14.12.2026): Wortmarke links, wie im freigegebenen Sandbox-Nachbau.
+      assert.ok(logoBounds && logoBounds.x >= 0 && logoBounds.x <= Math.max(80, width * 0.08) && logoBounds.x + logoBounds.width <= width / 2,
+        `${width}px: the White-Gloss wordmark sits at the left edge.`);
       const controls = await header.locator("[data-site-logo], [data-menu-toggle], [data-header-cta], .hdr__links a").evaluateAll((elements) => elements
         .map((element) => ({ name: element.getAttribute("aria-label") || element.textContent.trim(), ...element.getBoundingClientRect().toJSON() }))
         .filter((box) => box.width > 0 && box.height > 0));

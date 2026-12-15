@@ -26,6 +26,8 @@ import "../styles/first-paint-fonts.css";
 // Owner request 28.11.2026: anchor offset, light-button contrast, Loßburg location. Loaded last.
 import "../styles/site-polish.css";
 import "../styles/reading.css";
+// Sandbox Edition (Inhaberauftrag 14.12.2026): Optik des Sandbox-Nachbaus. Allerletzte Ebene.
+import "../styles/sandbox-edition.css";
 import forgeDesktopCss from "../styles/forge-desktop.css?url";
 
 export const Route = createRootRoute({

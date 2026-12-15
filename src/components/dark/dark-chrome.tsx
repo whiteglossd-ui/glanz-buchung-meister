@@ -2,7 +2,6 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { site, services } from "@/data/site";
 import { workshopCopy } from "@/data/workshop-hours";
-import { logoAvifSrcSet } from "@/data/media-src";
 import { CookieSettingsButton } from "@/components/consent-banner";
 import { BOOKING_JUMP, focusBookingHeading } from "@/lib/booking-anchor-focus";
 import { isConsolidatedService } from "@/lib/seo-policy";
@@ -139,14 +138,8 @@ export function DarkHeader() {
   // Tastaturfokus, sonst startet jeder Menü-Öffner eine Startseiten-Abfrage.
   const logo = (onClick?: () => void) => (
     <Link to={homePath} className="hdr__logo" data-site-logo onClick={onClick} preload={onClick ? false : undefined} aria-label={`${site.name} – zur Startseite`}>
-      <img
-        src="/media/logo-280.avif"
-        srcSet={logoAvifSrcSet}
-        sizes="(max-width: 820px) 84px, 104px"
-        alt={site.name}
-        width={280}
-        height={161}
-      />
+      {/* Sandbox Edition: Wortmarke statt Bildlogo; der Name steht im aria-label. */}
+      <span className="logo" aria-hidden="true">White Gloss<small>Detailing</small></span>
     </Link>
   );
 
@@ -296,15 +289,7 @@ export function DarkFooter() {
         <div className="foot__bg" aria-hidden="true" />
         <div className="wrap foot__top">
           <div className="foot__brand">
-            <img
-              src="/media/logo-280.avif"
-              srcSet={logoAvifSrcSet}
-              sizes="132px"
-              alt={site.name}
-              width={280}
-              height={161}
-              loading="lazy"
-            />
+            <p className="logo">White Gloss<small> Detailing</small></p>
             <p className="muted small">
               Innenraumreinigung, Lackkorrektur und Keramikversiegelung in {site.city}.
               Auf Wunsch holen wir dein Auto ab und bringen es nach der Aufbereitung zurück.
