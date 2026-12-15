@@ -1,0 +1,8 @@
+{
+  "name": "white-gloss-skills",
+  "version": "0.1.0",
+  "description": "White-Gloss Skills: Live-Check, Luxury-Webdesign, Multi-AI-Check, Token-Sparen, Caveman, Animation- und Mobile-Skills.",
+  "author": { "name": "White-Gloss" },
+  "repository": "https://github.com/whiteglossd-ui/glanz-buchung-meister",
+  "keywords": ["skills", "webdesign", "animation", "mobile", "caveman"]
+}

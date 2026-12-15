@@ -5,6 +5,6 @@
   "author": {
     "name": "White-Gloss"
   },
-  "repository": "https://github.com/White-Gloss/glanz-buchung-meister",
+  "repository": "https://github.com/whiteglossd-ui/glanz-buchung-meister",
   "keywords": ["ci", "verification", "typecheck", "tests", "build"]
 }
