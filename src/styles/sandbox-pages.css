@@ -2,7 +2,7 @@
  * Unterseiten im Aufbau der Sandbox (Inhaberauftrag 15.12.2026).
  * Abschnitte zweispaltig (Überschrift links, Inhalt rechts), Linklisten mit Pfeil,
  * kein „Auf dieser Seite“-Kasten neben Leistungsseiten, Terminblock und Laufschrift
- * am Ende. Nur Darstellung: Texte, Anker, Links und Formulare bleiben unverändert.
+ * am Ende (Schriftband: sandbox-sections.css). Nur Darstellung: Texte, Anker, Links und Formulare bleiben unverändert.
  */
 
 /* ---------- Abschnitte: Überschrift links, Inhalt rechts ---------- */
@@ -75,15 +75,6 @@
 [data-shell="public"] .wgt .sp-end__body > p{margin:0;color:var(--sb-mute)}
 [data-shell="public"] .wgt .sp-end__alt a{color:var(--sb-fg)}
 @media (min-width:1000px){[data-shell="public"] .wgt .sp-end{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}}
-
-/* ---------- Laufschrift vor der Fußzeile (dekorativ, aria-hidden) ---------- */
-[data-shell="public"] .wgt .sp-mq{overflow:hidden;border-top:1px solid var(--sb-line);padding:clamp(30px,5vw,70px) 0;contain:paint}
-[data-shell="public"] .wgt .sp-mq__t{display:flex;width:max-content;white-space:nowrap;
-  font:300 clamp(56px,10vw,170px)/1 var(--sb-disp);text-transform:uppercase;letter-spacing:.02em;
-  color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.35);animation:sp-mq 38s linear infinite}
-@keyframes sp-mq{to{transform:translateX(-50%)}}
-@media (prefers-reduced-motion:reduce){[data-shell="public"] .wgt .sp-mq__t{animation:none}}
-@media print{[data-shell="public"] .wgt .sp-mq{display:none}}
 
 /* ---------- Rechtstexte: ruhige Zwischenüberschriften statt Plakatgröße ---------- */
 [data-shell="public"] .wgt-page main .prose-legal article :is(h2, h3){font-size:clamp(24px,2.2vw,34px);line-height:1.15;hyphens:manual;overflow-wrap:break-word}

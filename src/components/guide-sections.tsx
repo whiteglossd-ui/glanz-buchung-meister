@@ -7,14 +7,11 @@ export function GuideSections({ sections }: { sections: Article["sections"] }) {
         <details key={i} className="group">
           <summary
             id={`abschnitt-${i + 1}`}
-            className="min-h-11 cursor-pointer list-none scroll-mt-28 py-5"
+            className="guide-sum flex min-h-11 cursor-pointer list-none items-center justify-between gap-5 scroll-mt-28 py-5"
           >
-            <h2 className="flex items-center justify-between gap-5 font-display text-2xl">
-              <span className="min-w-0 [overflow-wrap:anywhere]">{heading}</span>
-              <span className="shrink-0 group-open:rotate-45" aria-hidden="true">
-                +
-              </span>
-            </h2>
+            <h2 className="min-w-0 font-display text-2xl [overflow-wrap:anywhere]">{heading}</h2>
+            {/* Plus-Zeichen neben der Überschrift, damit es nicht im Überschriftentext steht. */}
+            <span className="guide-sum__i" aria-hidden="true" />
           </summary>
           <div className="space-y-4 pb-6">
             {paragraphs.map((text, index) => (

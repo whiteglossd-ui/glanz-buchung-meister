@@ -6,6 +6,8 @@ import { heroAvifSrcSet, heroWebpSrcSet } from "@/data/media-src";
 import { pageHeroSizes } from "@/lib/seo";
 import { heroText } from "@/components/hero-text";
 import { sandboxHeroImage } from "@/lib/sandbox-hero";
+// Unterseiten-Abschnitte wie Sandbox: nur auf Unterseiten geladen, damit die Startseite schlank bleibt.
+import "@/styles/sandbox-subsections.css";
 
 export function PageCrumbs({ items }: { items: { label: string; to?: string }[] }) {
   // Dark Edition: Brotkrumen wie in der Vorlage (.crumbs).
