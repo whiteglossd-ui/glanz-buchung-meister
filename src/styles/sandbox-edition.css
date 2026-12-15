@@ -344,4 +344,5 @@ html:has([data-shell="public"]){background:#07080a;-webkit-tap-highlight-color:t
     background:rgba(13,15,18,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
   [data-shell="public"] .consent-banner > div{flex-direction:column;align-items:stretch;gap:10px;padding:14px 16px;max-width:none;margin:0}
   [data-shell="public"] .consent-banner > div > :last-child{width:auto}
+  [data-shell="public"]:has(.consent-banner) .wgt .reel__ch--0 .hero__rating{top:calc(96px + env(safe-area-inset-top));bottom:auto}
 }

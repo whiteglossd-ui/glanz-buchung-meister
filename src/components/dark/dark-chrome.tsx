@@ -273,7 +273,17 @@ export function DarkHeader() {
               <ul>
                 {group.items.map((item) => (
                   <li key={item.label}>
-                    <Link to={item.to as never} params={item.params as never} onClick={close}>{item.label}</Link>
+                    {item.to === "/b2b" ? (
+                      <nav aria-label="Business · Geschäftskunden">
+                        <Link to="/b2b" onClick={close}>B2B im Überblick</Link>
+                        <Link to="/b2b" hash="firmenfahrzeuge" onClick={close}>Firmen- &amp; Poolfahrzeuge</Link>
+                        <Link to="/b2b" hash="fuhrpark" onClick={close}>Flotten &amp; Fuhrpark</Link>
+                        <Link to="/b2b" hash="autohaeuser" onClick={close}>Autohäuser &amp; Fahrzeughandel</Link>
+                        <Link to="/b2b" hash="leasingruecklaeufer" onClick={close}>Leasingrückläufer</Link>
+                      </nav>
+                    ) : (
+                      <Link to={item.to as never} params={item.params as never} onClick={close}>{item.label}</Link>
+                    )}
                   </li>
                 ))}
               </ul>
