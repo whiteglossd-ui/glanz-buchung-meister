@@ -94,7 +94,7 @@ function GaleriePage() {
           <figcaption><span>{hero ? hero.caption : "BMW · Außenaufbereitung"}</span><span>White-Gloss Detailing · Horb am Neckar</span></figcaption>
         </figure>
       </SbSection>
-      <SbSection title="Vor und nach der Politur.">
+      <SbSection wide title="Vor und nach der Politur.">
         <p>Links siehst du die Waschkratzer im Prüflicht. Rechts spiegelt sich nach der Politur die Holzfassade im Lack. Die Aufnahmen zeigen denselben Lack bei unterschiedlichem Licht.</p>
         <div className="sb-cta">
           <Link to="/leistungen/$slug" params={{ slug: "lackkorrektur" }} className={ctaGhost}>
@@ -106,12 +106,12 @@ function GaleriePage() {
             afterAlt="Polierter dunkler Lack mit Spiegelung der Holzfassade im Tageslicht"
             instruction="Griff ziehen oder mit den Pfeiltasten bewegen"
             caption=""
-            sizes="(min-width: 1000px) 700px, 92vw"
+            sizes="(min-width: 1000px) 900px, 92vw"
           />
         </div>
       </SbSection>
       <CustomerProjectStory />
-      <SbSection id="kundenbilder" kicker="Kundenaufträge" title="Fotos nach Fahrzeug und Arbeit">
+      <SbSection id="kundenbilder" wide kicker="Kundenaufträge" title="Fotos nach Fahrzeug und Arbeit">
         <p>
           Wähle ein Fahrzeug oder sieh dir die Aufnahmen zu{" "}
           <Link to="/leistungen/$slug" params={{ slug: "lackkorrektur" }} className="underline underline-offset-4">
