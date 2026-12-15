@@ -61,6 +61,13 @@ function overlap(a, b) {
 }
 
 // The homepage introduction follows the document on the first scroll.
+// First film frames: a little past the point where the still hero hands over to the drive.
+function filmStart() {
+  const reel = document.querySelector(".reel");
+  const hero = reel.querySelector(".reel__ch--0");
+  window.scrollTo({ top: reel.offsetTop + hero.offsetHeight * 0.5 + 160, behavior: "instant" });
+}
+
 // Check the poster, heading, both actions and native menu lock on each viewport.
 async function geometry(page) {
   return page.evaluate(() => {
@@ -363,6 +370,9 @@ try {
           assert.equal(await film.count(), 0, "Short landscape windows keep the poster");
         } else {
           assert.ok(Math.abs(result.midway.poster.mediaTop) <= 1, "Only the background stays in view");
+          // Sandbox hero (owner request 15.12.2026): the still hero covers the film; the drive
+          // starts once half of the hero has left the screen. Scroll just past that point.
+          await page.evaluate(filmStart);
           await page.waitForFunction(() => {
             const v = document.querySelector(".reel video.is-live");
             return v?.readyState >= 2 && v.currentTime > 0;
@@ -380,11 +390,12 @@ try {
             return v?.paused && v.currentTime > v.duration * 0.75 && !v.seeking;
           });
           await page.screenshot({ path: `${output}/${viewport.name}-cockpit.png` });
-          await page.evaluate(() => window.scrollTo({ top: 260, behavior: "instant" }));
+          await page.evaluate(filmStart);
           await page.waitForFunction(() => {
             const v = document.querySelector(".reel video.is-live");
             return v?.paused && v.currentTime > 0 && v.currentTime < v.duration * 0.5 && !v.seeking;
           });
+          await page.evaluate(() => window.scrollTo({ top: 260, behavior: "instant" }));
         }
         await page.screenshot({ path: `${output}/${viewport.name}-depth.png` });
         await page.mouse.wheel(0, -600);
