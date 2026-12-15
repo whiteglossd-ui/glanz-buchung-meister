@@ -770,7 +770,7 @@ const SANDBOX_LAYOUT_BLOBS = Object.freeze({
   "src/routes/b2b.tsx": "e702a17c06bcb3ae728c51151c3b4de34a22e605",
   "src/routes/fahrzeug-zustand.tsx": "bab6064593c9c9aa6a15a9c6abdb4f4b8e15f4bc",
   "src/routes/faq.tsx": "b0d2bacc175cd765c8377272b77adcc10761389c",
-  "src/routes/galerie.tsx": "f6a9ef5fcec803f7ff25f0095fe3f268f35e9d43",
+  "src/routes/galerie.tsx": "98c3f5329c2684a6673d339721fe7b9e06faf001",
   "src/routes/index.tsx": "17460b9ceba18181a48d4142055dfc386c6c2cfc",
   "src/routes/kontakt.tsx": "a3d564d0933e0c602a281d997034b9e38c826b84",
   "src/routes/leistungen.$slug.index.tsx": "02b22f4924377622f4f8c24d7a1ad847b71ddd7c",

@@ -118,6 +118,8 @@
 [data-shell="public"] .wgt.wgt-page.wgt-page main .sb-sec{position:relative;display:grid;gap:clamp(22px,3vw,40px);margin:0;
   padding:clamp(80px,11vw,170px) var(--sb-pad);border-top:1px solid var(--sb-line)}
 [data-shell="public"] .wgt.wgt-page.wgt-page main .sb-sec--intro{border-top:0;padding-top:clamp(50px,7vw,100px)}
+/* Der allgemeine Akzentstrich über Abschnitten (main > section::before) fehlt in der Sandbox. */
+[data-shell="public"] .wgt.wgt-page.wgt-page main > .sb-sec::before{content:none}
 /* Laufende Nummer: der Abschnitt zählt (außerhalb jeder Eingrenzung), der Kopf zeigt sie. */
 [data-shell="public"] .wgt.wgt-page.wgt-page main .sb-sec:not(.sb-sec--intro, .sb-sec--kicker){counter-increment:sbsec}
 [data-shell="public"] .wgt.wgt-page.wgt-page main .sb-sec:not(.sb-sec--intro, .sb-sec--kicker) > .sb-sec__h::before{
@@ -125,7 +127,7 @@
   font:400 10px/1 var(--sb-sans);letter-spacing:.22em;color:var(--sb-mute)}
 [data-shell="public"] .wgt.wgt-page.wgt-page main .sb-sec__h > .kicker{margin:0}
 [data-shell="public"] .wgt.wgt-page.wgt-page main .sb-sec__h > h2{margin:18px 0 0;padding:0;font:300 clamp(36px,5vw,80px)/1.02 var(--sb-disp);
-  letter-spacing:-.005em;max-width:14ch;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word}
+  letter-spacing:-.005em;max-width:14ch;overflow-wrap:break-word}
 [data-shell="public"] .wgt.wgt-page.wgt-page main .sb-sec__h > h2::before{content:none}
 [data-shell="public"] .wgt.wgt-page.wgt-page main .sb-sec__c{display:grid;gap:22px;align-content:start;max-width:760px;min-width:0}
 [data-shell="public"] .wgt.wgt-page.wgt-page main .sb-sec__c > p{margin:0;color:var(--sb-copy);max-width:62ch}
@@ -163,6 +165,8 @@
 [data-shell="public"] .wgt.wgt-page.wgt-page main .sb-steps__n{grid-row:1 / span 4;font:300 clamp(40px,5vw,72px)/.9 var(--sb-disp);color:rgba(255,255,255,.18);min-width:1.6em}
 [data-shell="public"] .wgt.wgt-page.wgt-page main .sb-steps__h{margin:0;padding:0;font:300 clamp(24px,2.4vw,36px)/1.1 var(--sb-disp);max-width:none}
 [data-shell="public"] .wgt.wgt-page.wgt-page main .sb-steps__h::before{content:none}
+/* Schritte als Hauptüberschrift (Qualität) in der Größe der Sandbox-h2. */
+[data-shell="public"] .wgt.wgt-page.wgt-page main h2.sb-steps__h{font-size:clamp(40px,6.2vw,96px);line-height:1.02}
 [data-shell="public"] .wgt.wgt-page.wgt-page main .sb-steps > li > p{margin:0;color:#cfd0d3}
 @media (max-width:560px){
   [data-shell="public"] .wgt.wgt-page.wgt-page main .sb-steps > li{grid-template-columns:minmax(0,1fr)}
@@ -181,4 +185,4 @@
   text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(255,255,255,.35)}
 /* Galerie: Titelbild und Vorher-Nachher-Regler in der rechten Spalte. */
 [data-shell="public"] .wgt.wgt-page.wgt-page main .sb-sec__c > .gallery-cover{border-radius:18px;overflow:hidden}
-[data-shell="public"] .wgt.wgt-page.wgt-page main .sb-sec__c > .gallery-comparison{display:block;padding:0;min-width:0}
+[data-shell="public"] .wgt.wgt-page.wgt-page main .sb-sec__c > .gallery-comparison{display:block;padding:0;min-width:0;max-width:900px}
