@@ -754,6 +754,7 @@ const SANDBOX_EDITION_BLOBS = Object.freeze({
 // (Standbild-Hero, Statement, Ablauf, Ergebnisse, Pakete, Standorte, Termin am Ende).
 // Funktionen, Anker, Preise und SEO-Daten bleiben erhalten; nur diese Quellen sind neu gepinnt.
 const SANDBOX_LAYOUT_BLOBS = Object.freeze({
+  "public/robots.txt": "524b90d765f5273a5e9275c3c69009dd2cbe3897",
   "src/components/customer-project-story.tsx": "e7602ac66dade498a48104af1cefe040bdd057fb",
   "src/components/dark/dark-chrome.tsx": "609af2859168feefc447f14169b13de5f0cd1d82",
   "src/components/dark/dark-home.tsx": "527beb6643e429eb36f035d4b71257cfcc282f2c",
