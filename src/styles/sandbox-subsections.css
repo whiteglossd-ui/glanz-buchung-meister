@@ -127,7 +127,7 @@
   font:400 10px/1 var(--sb-sans);letter-spacing:.22em;color:var(--sb-mute)}
 [data-shell="public"] .wgt.wgt-page.wgt-page main .sb-sec__h > .kicker{margin:0}
 [data-shell="public"] .wgt.wgt-page.wgt-page main .sb-sec__h > h2{margin:18px 0 0;padding:0;font:300 clamp(36px,5vw,80px)/1.02 var(--sb-disp);
-  letter-spacing:-.005em;max-width:14ch;overflow-wrap:break-word}
+  letter-spacing:-.005em;max-width:14ch;overflow-wrap:break-word;word-break:normal;hyphens:manual;-webkit-hyphens:manual;text-wrap:wrap}
 [data-shell="public"] .wgt.wgt-page.wgt-page main .sb-sec__h > h2::before{content:none}
 [data-shell="public"] .wgt.wgt-page.wgt-page main .sb-sec__c{display:grid;gap:22px;align-content:start;max-width:760px;min-width:0}
 [data-shell="public"] .wgt.wgt-page.wgt-page main .sb-sec__c > p{margin:0;color:var(--sb-copy);max-width:62ch}
@@ -163,7 +163,7 @@
 [data-shell="public"] .wgt.wgt-page.wgt-page main .sb-steps > li{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:22px;row-gap:8px;padding:28px 0;
   border-bottom:1px solid var(--sb-line)}
 [data-shell="public"] .wgt.wgt-page.wgt-page main .sb-steps__n{grid-row:1 / span 4;font:300 clamp(40px,5vw,72px)/.9 var(--sb-disp);color:rgba(255,255,255,.18);min-width:1.6em}
-[data-shell="public"] .wgt.wgt-page.wgt-page main .sb-steps__h{margin:0;padding:0;font:300 clamp(24px,2.4vw,36px)/1.1 var(--sb-disp);max-width:none}
+[data-shell="public"] .wgt.wgt-page.wgt-page main .sb-steps__h{margin:0;padding:0;font:300 clamp(24px,2.4vw,36px)/1.1 var(--sb-disp);max-width:none;overflow-wrap:break-word;word-break:normal;hyphens:manual;-webkit-hyphens:manual}
 [data-shell="public"] .wgt.wgt-page.wgt-page main .sb-steps__h::before{content:none}
 /* Schritte als Hauptüberschrift (Qualität) in der Größe der Sandbox-h2. */
 [data-shell="public"] .wgt.wgt-page.wgt-page main h2.sb-steps__h{font-size:clamp(40px,6.2vw,96px);line-height:1.02}
