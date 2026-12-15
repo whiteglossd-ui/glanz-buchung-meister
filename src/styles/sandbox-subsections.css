@@ -1,0 +1,84 @@
+/*
+ * Unterseiten-Abschnitte wie in der Sandbox (Inhaberauftrag 15.12.2026).
+ * Nummerierte Abschnittsköpfe (01, 02 …), flache „+“-Akkordeons, Strichlisten,
+ * große Schrittnummern, keine Kästen, kleine Preiszeile und volle Breite auf dem Desktop.
+ * Nur Darstellung: Texte, Anker, Links, Preise und Formulare bleiben unverändert.
+ * Die doppelte Klasse .wgt-page.wgt-page hebt die Spezifität über ältere Regeln.
+ */
+
+/* ---------- Lesespalte der Leistungsseiten: volle Breite (Sandbox-Raster 5:7) ---------- */
+[data-shell="public"] .wgt.wgt-page.wgt-page main .editorial-reading{max-width:none;width:100%}
+
+/* ---------- Abschnittsköpfe: Linie, Nummer, große Überschrift ---------- */
+[data-shell="public"] .wgt.wgt-page.wgt-page main{counter-reset:sbsec}
+[data-shell="public"] .wgt.wgt-page.wgt-page main :where(.section, .editorial-reading, section.psvc-sec > .wrap) > h2:not(.sr-only),
+[data-shell="public"] .wgt.wgt-page.wgt-page main :where(.section, .editorial-reading, section.psvc-sec > .wrap) > section > h2:not(.sr-only){
+  padding-top:46px;counter-increment:sbsec;font-size:clamp(36px,5vw,80px);line-height:1.02;max-width:14ch;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word}
+[data-shell="public"] .wgt.wgt-page.wgt-page main :where(.section, .editorial-reading, section.psvc-sec > .wrap) > h2:not(.sr-only)::before,
+[data-shell="public"] .wgt.wgt-page.wgt-page main :where(.section, .editorial-reading, section.psvc-sec > .wrap) > section > h2:not(.sr-only)::before{
+  content:counter(sbsec, decimal-leading-zero);width:44px;height:auto;padding-top:18px;
+  background:none;border-top:1px solid rgba(255,255,255,.5);font:400 10px/1 var(--sb-sans);letter-spacing:.22em;color:var(--sb-mute);-webkit-text-fill-color:currentColor}
+[data-shell="public"] .wgt.wgt-page.wgt-page main :is(.kicker, [class*="kicker"], [class*="eyebrow"], .label) + h2{padding-top:0;counter-increment:none}
+/* Desktop: Kopf der Leistungsseite bestimmt nicht die Zeilenhöhe, damit Preis und Text
+   rechts direkt untereinander stehen (die linke Spalte ist darunter leer). */
+@media (min-width:1000px){
+  [data-shell="public"] .wgt.wgt-page.wgt-page main .editorial-reading > h2:not(.sr-only){margin-bottom:-480px}
+}
+
+/* ---------- Akkordeons: flache Zeilen mit „+“ statt Pfeil ---------- */
+[data-shell="public"] .wgt.wgt-page.wgt-page main details.group.border-y{margin-top:0;border-top:0;border-bottom:1px solid var(--sb-line)}
+[data-shell="public"] .wgt.wgt-page.wgt-page main :not(details) + details.group.border-y{margin-top:24px;border-top:1px solid var(--sb-line)}
+[data-shell="public"] .wgt.wgt-page.wgt-page main .editorial-faq details{border-bottom:1px solid var(--sb-line)}
+[data-shell="public"] .wgt.wgt-page.wgt-page main .editorial-faq details:first-child{border-top:1px solid var(--sb-line)}
+[data-shell="public"] .wgt.wgt-page.wgt-page main details > summary:has(> svg.lucide-chevron-down){
+  display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:48px;padding:22px 0;list-style:none;touch-action:manipulation}
+[data-shell="public"] .wgt.wgt-page.wgt-page main details > summary:has(> svg.lucide-chevron-down) > svg{display:none}
+[data-shell="public"] .wgt.wgt-page.wgt-page main details > summary:has(> svg.lucide-chevron-down)::after{
+  content:"";flex:0 0 18px;width:18px;height:18px;
+  background:linear-gradient(currentColor,currentColor) center/18px 1px no-repeat,linear-gradient(currentColor,currentColor) center/1px 18px no-repeat;
+  transition:background-size .4s var(--sb-ease)}
+[data-shell="public"] .wgt.wgt-page.wgt-page main details[open] > summary:has(> svg.lucide-chevron-down)::after{background-size:18px 1px,1px 0}
+[data-shell="public"] .wgt.wgt-page.wgt-page main details > summary:has(> svg.lucide-chevron-down) ~ :is(div, p){color:#cfd0d3;max-width:64ch;padding-bottom:24px}
+@media (hover:hover) and (pointer:fine){
+  [data-shell="public"] .wgt.wgt-page.wgt-page main details > summary:has(> svg.lucide-chevron-down):hover{opacity:.85}
+}
+@media (prefers-reduced-motion:reduce){
+  [data-shell="public"] .wgt.wgt-page.wgt-page main details > summary:has(> svg.lucide-chevron-down)::after{transition:none}
+}
+
+/* Ratgeber-Kapitel: Plus sitzt neben der Überschrift (nicht mehr darin). */
+[data-shell="public"] .wgt.wgt-page.wgt-page main details > summary.guide-sum{display:flex;align-items:center;justify-content:space-between;gap:20px}
+[data-shell="public"] .wgt.wgt-page.wgt-page main details > summary.guide-sum > h2{margin:0;font:300 clamp(21px,2vw,28px)/1.25 var(--sb-disp);min-width:0;overflow-wrap:anywhere}
+[data-shell="public"] .wgt.wgt-page.wgt-page main details > summary.guide-sum > .guide-sum__i{position:relative;flex:0 0 18px;height:18px}
+[data-shell="public"] .wgt.wgt-page.wgt-page main details > summary.guide-sum > .guide-sum__i::before,
+[data-shell="public"] .wgt.wgt-page.wgt-page main details > summary.guide-sum > .guide-sum__i::after{
+  content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:currentColor;transition:transform .4s var(--sb-ease)}
+[data-shell="public"] .wgt.wgt-page.wgt-page main details > summary.guide-sum > .guide-sum__i::after{transform:rotate(90deg)}
+[data-shell="public"] .wgt.wgt-page.wgt-page main details[open] > summary.guide-sum > .guide-sum__i::after{transform:rotate(0)}
+@media (prefers-reduced-motion:reduce){
+  [data-shell="public"] .wgt.wgt-page.wgt-page main details > summary.guide-sum > .guide-sum__i::after{transition:none}
+}
+
+/* ---------- Strichlisten statt Randlinien ---------- */
+[data-shell="public"] .wgt.wgt-page.wgt-page main ul:has(> li.border-l){display:grid;gap:0;border-top:1px solid var(--sb-line)}
+[data-shell="public"] .wgt.wgt-page.wgt-page main ul > li.border-l{position:relative;margin:0;padding:16px 0 16px 34px;border-left:0;border-bottom:1px solid var(--sb-line);color:var(--sb-copy);font-size:inherit}
+[data-shell="public"] .wgt.wgt-page.wgt-page main ul > li.border-l::before{content:"";position:absolute;left:4px;top:1.45em;width:14px;height:1px;background:var(--sb-fg)}
+
+/* ---------- Ablauf: große, zurückhaltende Schrittnummern ---------- */
+[data-shell="public"] .wgt.wgt-page.wgt-page main #ablauf > ol{border-top:1px solid var(--sb-line)}
+[data-shell="public"] .wgt.wgt-page.wgt-page main #ablauf > ol > li{grid-template-columns:auto minmax(0,1fr);column-gap:22px;padding:28px 0;border-top:0;border-bottom:1px solid var(--sb-line)}
+[data-shell="public"] .wgt.wgt-page.wgt-page main #ablauf > ol > li > span[aria-hidden="true"]{font:300 clamp(40px,5vw,72px)/.9 var(--sb-disp);color:rgba(255,255,255,.18);min-width:1.6em}
+[data-shell="public"] .wgt.wgt-page.wgt-page main #ablauf > ol > li h3{font-size:clamp(24px,2.4vw,36px)}
+[data-shell="public"] .wgt.wgt-page.wgt-page main #ablauf > ol > li p{color:#cfd0d3}
+@media (max-width:560px){
+  [data-shell="public"] .wgt.wgt-page.wgt-page main #ablauf > ol > li{grid-template-columns:1fr;row-gap:8px}
+  [data-shell="public"] .wgt.wgt-page.wgt-page main #ablauf > ol > li > span[aria-hidden="true"]{font-size:34px}
+}
+
+/* ---------- Preis als ruhige Textzeile ---------- */
+[data-shell="public"] .wgt.wgt-page.wgt-page main .editorial-reading > p.font-display.text-4xl{font:400 16px/1.5 var(--sb-sans);letter-spacing:0;color:var(--sb-fg)}
+[data-shell="public"] .wgt.wgt-page.wgt-page main .editorial-reading > p.font-display.text-4xl > span{margin-left:.25em;font:inherit;color:inherit}
+
+/* ---------- Keine Kästen: Hinweise und Anfragewege als offene Abschnitte ---------- */
+[data-shell="public"] .wgt.wgt-page.wgt-page main :is(.editorial-reading, .section, .wrap) :is(p, section, div).border.bg-surface:not(:has(input, select, textarea, form)){
+  border:0;border-top:1px solid var(--sb-line);border-radius:0;background:none;box-shadow:none;padding:24px 0 0}

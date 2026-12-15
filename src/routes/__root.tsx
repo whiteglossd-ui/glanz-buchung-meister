@@ -29,6 +29,7 @@ import "../styles/reading.css";
 // Sandbox Edition (Inhaberauftrag 14.12.2026): Optik des Sandbox-Nachbaus. Allerletzte Ebene.
 import "../styles/sandbox-edition.css";
 import "../styles/sandbox-sections.css";
+import "../styles/sandbox-subsections.css";
 import forgeDesktopCss from "../styles/forge-desktop.css?url";
 
 export const Route = createRootRoute({
