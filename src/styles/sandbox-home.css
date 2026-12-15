@@ -102,6 +102,8 @@
 [data-shell="public"] .wgt .sh-card--film{aspect-ratio:9/16;overflow:visible;background:none}
 [data-shell="public"] .wgt .sh-card--film .showcase{height:100%;margin:0;border-radius:16px;overflow:hidden}
 [data-shell="public"] .wgt .sh-card--film video{width:100%;height:100%;object-fit:cover}
+/* Seitwärts wischen auch über dem Film (Galerie scrollt mobil nativ); der Zeitregler behält seine eigene Geste. */
+[data-shell="public"] .wgt .sh-card--film :is(.showcase, .showcase__toggle, video){touch-action:pan-x pan-y pinch-zoom}
 [data-shell="public"] .wgt .sh-hs__bar{margin:0 var(--sb-pad);height:2px;background:var(--sb-line);position:relative;overflow:hidden}
 [data-shell="public"] .wgt .sh-hs__bar i{position:absolute;inset:0;background:var(--sb-fg);transform:scaleX(0);transform-origin:left}
 @media (max-width:899px),(prefers-reduced-motion:reduce),(max-height:560px){
@@ -220,3 +222,8 @@
 [data-shell="public"] .wgt .sh-cities a span{min-width:0;overflow-wrap:normal;word-break:normal;hyphens:manual}
 [data-shell="public"] .wgt .sh-cities a small{white-space:nowrap;text-align:right}
 @media (min-width:640px){[data-shell="public"] .wgt .sh-cities{grid-template-columns:1fr 1fr}}
+
+/* ---------- Partnerleistungen: Name mit Kurzbeschreibung darunter ---------- */
+[data-shell="public"] .wgt .sh-lnk.hpart__grid a{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:16px;row-gap:6px}
+[data-shell="public"] .wgt .sh-lnk.hpart__grid a small{grid-column:1;grid-row:2;margin-left:0;max-width:60ch}
+[data-shell="public"] .wgt .sh-lnk.hpart__grid a::after{grid-column:2;grid-row:1 / span 2}

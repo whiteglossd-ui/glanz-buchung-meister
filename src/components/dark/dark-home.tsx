@@ -715,7 +715,7 @@ export function DarkHome({
           <div className="sh-loc__col">
             <p className="sh-eyebrow sh-eyebrow--blank" aria-hidden="true">&nbsp;</p>
             <h3>Loßburg (Kreis Freudenstadt)</h3>
-            <p className="loc__status">Neueröffnung {lossburgLocation.opening}</p>
+            <p className="loc__status">Geöffnet ab {lossburgLocation.opening}</p>
             <p>
               {lossburgAddressLabel}
               <br />
@@ -786,10 +786,10 @@ export function DarkHome({
               <details className="sh-acc">
                 <summary><span>Leistungen der Partnerbetriebe</span><i aria-hidden="true" /></summary>
                 <ul className="sh-lnk sh-lnk--s hpart__grid">
-                  <li><Link to="/folierung">Autofolierung</Link></li>
-                  <li><Link to="/lackierarbeiten">Lackierarbeiten</Link></li>
-                  <li><Link to="/dellen-druecken">Dellen drücken</Link></li>
-                  <li><Link to="/smart-repair">Smart Repair</Link></li>
+                  <li><Link to="/folierung"><span>Autofolierung</span><small>Farbwechsel und Teilfolierung, vom Alltagsauto bis zur Luxuskarosserie.</small></Link></li>
+                  <li><Link to="/lackierarbeiten"><span>Lackierarbeiten</span><small>Unser Lackierpartner bessert Kratzer und Steinschläge aus und lackiert ganze Bauteile.</small></Link></li>
+                  <li><Link to="/dellen-druecken"><span>Dellen drücken</span><small>Parkdellen und Hagelschäden ohne Lackieren, wenn Lack und Blech es zulassen.</small></Link></li>
+                  <li><Link to="/smart-repair"><span>Smart Repair</span><small>Kleine Schäden an Lack, Felgen und Innenraum gezielt reparieren.</small></Link></li>
                 </ul>
               </details>
               <details className="sh-acc">
