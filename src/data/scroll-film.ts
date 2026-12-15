@@ -1,13 +1,14 @@
 // A separate media version keeps cached posters and scroll frames in sync.
-const base = "/media/scroll-film/studio-journey";
+// Studiofahrt zur Fahrertür (15.12.2026): 136 Bilder, jedes ein Schlüsselbild.
+const base = "/media/scroll-film/door-journey";
 export const scrollFilm = {
   mobileQuery: "(max-width: 767px)",
-  desktopVideo: `${base}/classic-desktop-1280.mp4`,
-  mobileVideo: `${base}/classic-mobile-540.mp4`,
+  desktopVideo: `${base}/door-desktop-1280.mp4`,
+  mobileVideo: `${base}/door-mobile-540.mp4`,
   desktopPoster: `${base}/poster-desktop-1280.webp`,
-  desktopPosters: `${base}/poster-desktop-1280.webp 1280w, ${base}/poster-desktop-1920.webp 1920w`,
-  mobilePoster: `${base}/poster-mobile-540-v2.webp`,
-  mobilePosters: `${base}/poster-mobile-540-v2.webp 540w, ${base}/poster-mobile-720-v2.webp 720w`,
+  desktopPosters: `${base}/poster-desktop-1280.webp 1280w`,
+  mobilePoster: `${base}/poster-mobile-540.webp`,
+  mobilePosters: `${base}/poster-mobile-540.webp 540w`,
 };
 
 // Die Startseite lädt vor der ersten Scrollbewegung nur das passende Standbild.

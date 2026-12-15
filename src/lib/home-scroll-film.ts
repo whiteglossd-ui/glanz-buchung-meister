@@ -1,8 +1,12 @@
 import { scrollFilm } from "@/data/scroll-film";
 import { loadSeekableVideo } from "@/lib/seekable-video";
 
-// Die freigegebene Studiofahrt vom 11. Dezember hat 192 Bilder bei 24 fps.
+// Studiofahrt zur Fahrertür (15.12.2026): 136 Bilder bei 24 fps, jedes ein Schlüsselbild.
 const fps = 24;
+// Ruhige Fahrt: Das angezeigte Bild folgt der Scrollposition weich (ease) und
+// höchstens maxStep Filmbilder je 60-Hz-Bildschirmbild, auch bei schnellem Wischen.
+const ease = 0.12;
+const maxStep = 0.8;
 
 type Connection = EventTarget & { saveData?: boolean; effectiveType?: string };
 
@@ -20,6 +24,10 @@ export function homeScrollFilm(reel: HTMLElement, signal: AbortSignal) {
   let failed = false;
   let progress = 0;
   let frame = 0;
+  // Gleitende Filmposition in Bildern und zuletzt angefordertes Bild.
+  let shown = 0;
+  let shownFrame = 0;
+  let lastTick = 0;
 
   function reset() {
     cancelAnimationFrame(frame);
@@ -28,6 +36,9 @@ export function homeScrollFilm(reel: HTMLElement, signal: AbortSignal) {
     release = undefined;
     video?.remove();
     video = undefined;
+    shown = 0;
+    shownFrame = 0;
+    lastTick = 0;
   }
 
   function fail() {
@@ -36,23 +47,37 @@ export function homeScrollFilm(reel: HTMLElement, signal: AbortSignal) {
   }
 
   // Coalesce wheel/touch bursts. Never interrupt an outstanding decoder seek.
-  function seek() {
+  function seek(now: number) {
     frame = 0;
     if (
       document.hidden ||
       !video ||
-      video.seeking ||
       video.readyState < 2 ||
       !Number.isFinite(video.duration)
-    )
+    ) {
+      lastTick = 0;
       return;
-    const last = Math.round(video.duration * fps) - 1;
-    const current = Math.round(video.currentTime * fps);
-    const target = Math.round(progress * last);
-    video.classList.toggle("is-live", current > 0 && progress > 0);
-    if (current === target) return;
-    const step = Math.max(-14, Math.min(14, target - current));
-    video.currentTime = (progress === 0 ? 0 : current + step) / fps;
+    }
+    const last = Math.max(0, Math.round(video.duration * fps) - 1);
+    const target = progress * last;
+    // Bildschirmrate-unabhängig: 1 entspricht einem 60-Hz-Bild, Pausen zählen nicht.
+    const dt = lastTick ? Math.min(3, Math.max(0.25, (now - lastTick) / (1000 / 60))) : 1;
+    lastTick = now;
+    const delta = target - shown;
+    if (Math.abs(delta) <= 0.5) shown = target;
+    else {
+      const step = Math.min(Math.abs(delta) * ease * dt, maxStep * dt);
+      shown += Math.sign(delta) * Math.max(step, Math.min(0.5, Math.abs(delta)));
+    }
+    const next = progress === 0 && shown === 0 ? 0 : Math.round(shown);
+    if (!video.seeking && next !== shownFrame) {
+      shownFrame = next;
+      // Bildmitte anfordern, damit Rundung nie auf das Nachbarbild fällt.
+      video.currentTime = next === 0 ? 0 : (next + 0.5) / fps;
+    }
+    video.classList.toggle("is-live", shownFrame > 0 && progress > 0);
+    if (shown !== target || next !== shownFrame) scheduleSeek();
+    else lastTick = 0;
   }
 
   function scheduleSeek() {
