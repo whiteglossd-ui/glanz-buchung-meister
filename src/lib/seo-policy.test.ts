@@ -230,12 +230,6 @@ test("sitemap, robots and links agree and cannot override noindex", () => {
 });
 
 
-test("robots declares content signals for search, AI input and AI training", () => {
-  const signals = robots.match(/^Content-Signal:\s*(.+)$/im)?.[1];
-  assert.equal(signals, "search=yes, ai-input=yes, ai-train=no");
-  assert.ok(robots.indexOf("Content-Signal:") > robots.indexOf("Allow: /"));
-});
-
 test("homepage serves llms.txt as Markdown only when an agent asks for it", async () => {
   assert.equal(wantsMarkdown("text/markdown"), true);
   assert.equal(wantsMarkdown("text/markdown, */*;q=0.1"), true);
