@@ -199,8 +199,8 @@ try {
   summary.stylePreloadAsset = { path: expectedStylePath, bytes: styleSource.length };
   const expectedIcon = await readFile(resolve("public/favicon-192.png"));
   const iconSha256 = createHash("sha256").update(expectedIcon).digest("hex");
-  assert.equal(iconSha256, "73ec795e41e36843ecebba7edb10b69f303c139ddd27571fa2e3bd07ff69d42a",
-    "The preload reuses the existing reviewed icon bytes");
+  assert.equal(iconSha256, "5496c444728dab4ab5159654ffeadafb36be1127baedc8e0e9859182abb5b451",
+    "The preload reuses the reviewed install icon bytes (owner logo, 15.12.2026)");
   const iconResponse = await fetch(`${qaBase}/favicon-192.png`, {
     redirect: "error", signal: AbortSignal.any([abort.signal, AbortSignal.timeout(5_000)]),
   });

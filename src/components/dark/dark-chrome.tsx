@@ -7,6 +7,10 @@ import { BOOKING_JUMP, focusBookingHeading } from "@/lib/booking-anchor-focus";
 import { isConsolidatedService } from "@/lib/seo-policy";
 import { lossburgAddressLabel, lossburgHandoverNote, lossburgLocation } from "@/data/home-location";
 
+/** Schriftzug aus dem Inhaber-Logo, freigestellt in vier Breiten (Seitenverhältnis 1618 × 246). */
+const BRAND = "/media/brand";
+const WORDMARK_SRCSET = [240, 360, 480, 720].map((w) => `${BRAND}/wordmark-${w}.webp ${w}w`).join(", ");
+
 /** Startseite des aktuellen Standorts (Horb oder Loßburg). */
 function useHomePath() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
@@ -195,8 +199,17 @@ export function DarkHeader() {
   // Tastaturfokus, sonst startet jeder Menü-Öffner eine Startseiten-Abfrage.
   const logo = (onClick?: () => void) => (
     <Link to={homePath} className="hdr__logo" data-site-logo onClick={onClick} preload={onClick ? false : undefined} aria-label={`${site.name} – zur Startseite`}>
-      {/* Sandbox Edition: Wortmarke statt Bildlogo; der Name steht im aria-label. */}
-      <span className="logo" aria-hidden="true">White Gloss<small>Detailing</small></span>
+      {/* Inhaber-Logo (Auftrag 15.12.2026): Schriftzug als Bild; der Name steht im aria-label. */}
+      <img
+        className="logo logo--img"
+        src={`${BRAND}/wordmark-360.webp`}
+        srcSet={WORDMARK_SRCSET}
+        sizes="(min-width: 640px) 196px, 170px"
+        width="196"
+        height="30"
+        alt=""
+        decoding="async"
+      />
     </Link>
   );
 
@@ -308,7 +321,18 @@ export function DarkFooter() {
       <footer className="foot foot--sb">
         <div className="wrap ft__top">
           <div className="ft__brand">
-            <p className="logo">White Gloss<small>Detailing</small></p>
+            <p className="logo logo--foot">
+              <img
+                src={`${BRAND}/wordmark-480.webp`}
+                srcSet={WORDMARK_SRCSET}
+                sizes="280px"
+                width="280"
+                height="43"
+                alt={site.name}
+                loading="lazy"
+                decoding="async"
+              />
+            </p>
             <p>
               Innenraumreinigung, Lackkorrektur und Keramikversiegelung in {site.city}.
               Auf Wunsch holen wir dein Auto ab und bringen es nach der Aufbereitung zurück.

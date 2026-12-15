@@ -346,3 +346,9 @@ html:has([data-shell="public"]){background:#07080a;-webkit-tap-highlight-color:t
   [data-shell="public"] .consent-banner > div > :last-child{width:auto}
   [data-shell="public"]:has(.consent-banner) .wgt .reel__ch--0 .hero__rating{top:calc(96px + env(safe-area-inset-top));bottom:auto}
 }
+
+/* Inhaber-Logo (Auftrag 15.12.2026): freigestellter Schriftzug statt Text-Wortmarke */
+[data-shell="public"] .wgt img.logo--img{display:block;width:170px;max-width:none;height:auto;aspect-ratio:1618/246}
+@media (min-width:640px){[data-shell="public"] .wgt img.logo--img{width:196px}}
+[data-shell="public"] .wgt .foot--sb .ft__brand .logo--foot{display:block;margin:0}
+[data-shell="public"] .wgt .foot--sb .ft__brand .logo--foot img{display:block;width:280px;max-width:100%;height:auto;aspect-ratio:1618/246}
