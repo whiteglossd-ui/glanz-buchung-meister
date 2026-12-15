@@ -4,6 +4,7 @@
  * große Schrittnummern, keine Kästen, kleine Preiszeile und volle Breite auf dem Desktop.
  * Nur Darstellung: Texte, Anker, Links, Preise und Formulare bleiben unverändert.
  * Die doppelte Klasse .wgt-page.wgt-page hebt die Spezifität über ältere Regeln.
+ * Geladen über page-hero.tsx (nicht global), damit das Startseiten-CSS nicht wächst.
  */
 
 /* ---------- Lesespalte der Leistungsseiten: volle Breite (Sandbox-Raster 5:7) ---------- */
