@@ -260,91 +260,45 @@ async function bookingLayout(page, { desktop, embedded }) {
   results.push(`${embedded ? "Homepage" : "Standalone"} ${desktop ? "desktop" : "mobile"} booking layout: usable form width and non-overlapping price`);
 }
 
-async function checkHeadlightRibbon(page, width) {
-  const stage = page.locator(".pin > .pin__stick");
-  const ribbon = stage.locator(".ribbon");
-  const track = ribbon.locator(".ribbon__track");
-  const toggle = stage.locator(".ribbon__toggle");
-  const state = (value) => page.locator(`.pin > .pin__stick[data-ribbon="${value}"]`)
-    .waitFor({ state: "attached", timeout: 5000 });
-  const center = () => ribbon.evaluate((element) => element.scrollIntoView({ behavior: "instant", block: "center" }));
-  const moving = async () => {
-    const x = await track.evaluate((node) => node.getBoundingClientRect().left);
-    await page.waitForFunction((initial) =>
-      Math.abs(document.querySelector(".pin .ribbon__track").getBoundingClientRect().left - initial) > 2,
-    x, { timeout: 3000 });
-  };
-  await center();
+// Sandbox layout (owner request 15.12.2026): the slogan is a thin outline band that
+// slides sideways only while the page scrolls. It is decorative and hidden from assistive tech.
+async function checkSloganMarquee(page, width) {
+  const band = page.locator(".mq");
+  assert.equal(await band.count(), 1, "The homepage has one slogan band");
+  assert.equal(await page.locator(".pin__stick, .ribbon__toggle").count(), 0, "The former headlight block is gone");
+  await band.evaluate((element) => element.scrollIntoView({ behavior: "instant", block: "center" }));
   const reduced = await page.evaluate(() => matchMedia("(prefers-reduced-motion: reduce)").matches);
-  await state(reduced ? "static" : "running");
-  const image = await stage.locator(".pin__img img").evaluate(async (img) => {
-    await img.decode();
-    return new URL(img.currentSrc).pathname;
-  });
-  assert.match(image, /^\/media\/dark\/gen\/headlight-wide-(800|1600)\.webp$/, "The original headlight image decodes");
-  const band = await ribbon.evaluate((element) => {
-    const track = element.querySelector(".ribbon__track");
+  const read = () => band.evaluate((element) => {
+    const track = element.querySelector(".mq__t");
     const style = getComputedStyle(track);
-    const copies = [...track.querySelectorAll(":scope > .ribbon__copy")].filter((node) => node.getClientRects().length);
-    const range = document.createRange();
-    range.selectNodeContents(copies[0]);
-    const text = range.getBoundingClientRect();
     return {
-      labels: copies.map((node) => node.textContent),
-      hidden: copies.map((node) => Boolean(node.closest('[aria-hidden="true"]'))),
-      widths: copies.map((node) => node.getBoundingClientRect().width),
-      inside: text.left >= -1 && text.right <= innerWidth + 1,
-      viewport: element.getBoundingClientRect().width,
-      track: track.getBoundingClientRect().width,
-      animation: style.animationName, duration: style.animationDuration,
-      iterations: style.animationIterationCount, timing: style.animationTimingFunction,
+      hidden: element.getAttribute("aria-hidden"),
+      text: track.textContent,
+      color: style.color,
+      stroke: style.webkitTextStrokeWidth,
+      transform: style.transform,
+      left: track.getBoundingClientRect().left,
+      height: element.getBoundingClientRect().height,
       overflow: document.documentElement.scrollWidth - innerWidth,
     };
   });
-  assert.match(band.labels[0], /NO COMPROMISE\.\s*ONLY RESULTS\./);
-  assert.ok(band.overflow <= 0, "The headlight slogan never widens the page");
+  const first = await read();
+  assert.equal(first.hidden, "true", "The decorative band is hidden from screen readers");
+  assert.match(first.text, /^(No Compromise\. Only Results\. — ){3}$/);
+  assert.equal(first.color, "rgba(0, 0, 0, 0)", "The band uses outline lettering");
+  assert.equal(first.stroke, "1px");
+  assert.ok(first.overflow <= 0, "The slogan band never widens the page");
+  assert.ok(first.height < (width < 700 ? 260 : 400), `The band stays slim (${first.height}px)`);
   if (reduced) {
-    assert.equal(band.labels.length, 1, "Reduced motion shows the slogan once");
-    assert.equal(band.animation, "none", "Reading the static slogan needs no tracking");
-    assert.ok(band.inside, "The complete static slogan fits the viewport");
-    assert.equal(await toggle.count(), 0, "No motion control for static text");
+    assert.equal(first.transform, "none", "Reduced motion keeps the band still");
+    results.push(`Slogan band @${width}: slim outline band, static with reduced motion`);
     return;
   }
-  assert.equal(band.labels.length, 2);
-  assert.equal(band.labels[0], band.labels[1]);
-  assert.deepEqual(band.hidden, [false, true], "Only one copy is announced");
-  assert.ok(band.widths.every((w) => w >= band.viewport && Math.abs(2 * w - band.track) < 1));
-  assert.equal(band.duration, "20s");
-  assert.equal(band.iterations, "infinite");
-  assert.equal(band.timing, "linear");
-  await moving();
-  await toggle.and(page.getByRole("button", { name: "Laufschrift pausieren", exact: true })).click();
-  await state("paused");
-  const resume = toggle.and(page.getByRole("button", { name: "Laufschrift fortsetzen", exact: true }));
-  await resume.waitFor({ state: "visible" });
-  // Wait for CSS pause to take effect, then sample the actual text position for
-  // several frames. A renamed button alone must never pass the pause check.
-  const drift = await track.evaluate(async (node) => {
-    await Promise.all(node.getAnimations().map((animation) => animation.ready));
-    const start = performance.now(), x = node.getBoundingClientRect().left;
-    let delta = 0, frames = 0;
-    while (performance.now() - start < 300 || frames < 4) {
-      await new Promise((resolve) => requestAnimationFrame(resolve));
-      delta = Math.max(delta, Math.abs(node.getBoundingClientRect().left - x));
-      frames++;
-    }
-    return delta;
-  });
-  assert.ok(drift < 0.5, `Paused slogan still moved by ${drift}px`);
-  await resume.press("Enter");
-  await state("running");
-  await moving();
-  await stage.evaluate((element) => window.scrollBy({ top: element.getBoundingClientRect().bottom + 10, behavior: "instant" }));
-  await state("paused");
-  await center();
-  await state("running");
-  await moving();
-  results.push(`Headlight slogan @${width}: seamless automatic loop, pause and keyboard resume`);
+  await page.evaluate(() => window.scrollBy({ top: 120, behavior: "instant" }));
+  await page.waitForFunction((initial) =>
+    Math.abs(document.querySelector(".mq__t").getBoundingClientRect().left - initial) > 20,
+  first.left, { timeout: 3000 });
+  results.push(`Slogan band @${width}: slim outline band that slides with scrolling`);
 }
 
 // Dark Edition (Inhaberauftrag 25.11.2026): packages as rows with vehicle-class
@@ -405,14 +359,14 @@ async function checkMediaCollections(page, width) {
   assert.ok(Math.abs(await page.evaluate(() => scrollY) - scrollBefore) <= 1, "Comparison keyboard input must not scroll the page");
 
   assert.deepEqual(await layers(), frames, "Moving the divider must not move or resize either photo");
-  await checkHeadlightRibbon(page, width);
+  await checkSloganMarquee(page, width);
   if (width === 375) {
     // The small-width checks start with reduced motion. Verify a live change
-    // in both directions on the same page, including removal of the toggle.
+    // in both directions on the same page, including the band settling back to rest.
     await page.emulateMedia({ reducedMotion: "no-preference" });
-    await checkHeadlightRibbon(page, width);
+    await checkSloganMarquee(page, width);
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await checkHeadlightRibbon(page, width);
+    await checkSloganMarquee(page, width);
   }
 
   // preload=metadata can finish before the first click. Verify the actual decoder
@@ -466,9 +420,8 @@ try {
     try {
       const response = await page.goto(`${qaBase}/`, { waitUntil: "networkidle" });
       const documentHtml = await response.text();
-      assert.match(documentHtml, /data-ribbon="static"/, "The original document works without scripts");
-      assert.equal(documentHtml.match(/class="ribbon__copy"/g)?.length, 1, "The server renders a single slogan");
-      assert.doesNotMatch(documentHtml, /class="ribbon__toggle"/, "Only the interactive version offers a pause button");
+      assert.equal(documentHtml.match(/<div class="mq" aria-hidden="true"/g)?.length, 1, "The server renders one decorative slogan band");
+      assert.doesNotMatch(documentHtml, /class="ribbon__toggle"/, "The slogan band needs no pause button");
       results.push(await verifyInitialRundumHero(page, {
         label: `chromium-${width}`,
         documentHtml,

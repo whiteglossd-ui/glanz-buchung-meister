@@ -245,7 +245,7 @@ function loadDarkHome({ hash = "", hydrated = false } = {}) {
       React.createElement("a", { ...props, href: routeHref(to, params, hash) }, children),
   };
   return evaluate("components/dark/dark-home.tsx", {
-    "./headlight-slogan": evaluate("components/dark/headlight-slogan.tsx", { react: React }),
+    "./slogan-marquee": evaluate("components/dark/slogan-marquee.tsx", { react: React }),
     "@/components/workshop-facts": evaluate("components/workshop-facts.tsx", { "@/data/home-copy": homeCopy }),
     "@/components/google-rating": evaluate("components/google-rating.tsx", { "@/data/google-profile": googleData }),
     react: {
@@ -562,8 +562,9 @@ test("both home variants render one conversion flow and an accessible location c
     assert.doesNotMatch(html, /class="loc__status">Geöffnet</);
     assert.equal((html.match(/<h1(?:\s|>)/g) ?? []).length, 1);
     assert.equal((html.match(/<div class="reel__chapter/g) ?? []).length, 2);
-    assert.equal((html.match(/NO COMPROMISE[.]/g) ?? []).length, 1, "The server renders a single readable slogan");
-    assert.match(html, /data-ribbon="static"/);
+    // Sandbox layout (owner request 15.12.2026): the slogan is a decorative outline band without image or pause button.
+    assert.match(html, /<div class="mq" aria-hidden="true" lang="en"><div class="mq__t" data-mq="">No Compromise\. Only Results\. — /);
+    assert.doesNotMatch(html, /ribbon__toggle|headlight-wide/, "The former headlight block is gone");
     const videos = html.match(/<video\b[^>]*>/gi) ?? [];
     assert.equal(videos.length, 1, "Die Startseite enthält nur den Kundenfilm.");
     assert.match(videos[0], /src="\/videos\/white-gloss-showcase\.mp4"/);
