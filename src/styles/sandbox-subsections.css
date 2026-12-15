@@ -11,7 +11,9 @@
 [data-shell="public"] .wgt.wgt-page.wgt-page main .editorial-reading{max-width:none;width:100%}
 
 /* ---------- Abschnittsköpfe: Linie, Nummer, große Überschrift ---------- */
-[data-shell="public"] .wgt.wgt-page.wgt-page main{counter-reset:sbsec}
+/* main ist ein Container (Stil-Eingrenzung): dort gesetzt würde jeder Abschnitt neu bei 01 zählen.
+   Daher startet der Zähler am Startbild (.phero/.pl-hero); folgende Geschwister und deren Inhalte erben ihn. */
+[data-shell="public"] .wgt.wgt-page.wgt-page main > :is(.phero, .pl-hero){counter-reset:sbsec}
 [data-shell="public"] .wgt.wgt-page.wgt-page main :where(.section, .editorial-reading, section.psvc-sec > .wrap) > h2:not(.sr-only),
 [data-shell="public"] .wgt.wgt-page.wgt-page main :where(.section, .editorial-reading, section.psvc-sec > .wrap) > section > h2:not(.sr-only){
   padding-top:46px;counter-increment:sbsec;font-size:clamp(36px,5vw,80px);line-height:1.02;max-width:14ch;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word}
@@ -20,6 +22,10 @@
   content:counter(sbsec, decimal-leading-zero);width:44px;height:auto;padding-top:18px;
   background:none;border-top:1px solid rgba(255,255,255,.5);font:400 10px/1 var(--sb-sans);letter-spacing:.22em;color:var(--sb-mute);-webkit-text-fill-color:currentColor}
 [data-shell="public"] .wgt.wgt-page.wgt-page main :is(.kicker, [class*="kicker"], [class*="eyebrow"], .label) + h2{padding-top:0;counter-increment:none}
+/* .cv-auto (content-visibility) grenzt Zähler ebenfalls ein: dort zählt der Abschnitt selbst hoch,
+   die Überschrift darin liest den Wert nur. */
+[data-shell="public"] .wgt.wgt-page.wgt-page main .cv-auto:has(:where(.section, .editorial-reading, section.psvc-sec > .wrap) > h2:not(.sr-only)){counter-increment:sbsec}
+[data-shell="public"] .wgt.wgt-page.wgt-page main .cv-auto :where(.section, .editorial-reading, section.psvc-sec > .wrap) > h2:not(.sr-only){counter-increment:none}
 /* Desktop: Kopf der Leistungsseite bestimmt nicht die Zeilenhöhe, damit Preis und Text
    rechts direkt untereinander stehen (die linke Spalte ist darunter leer). */
 @media (min-width:1000px){
@@ -83,3 +89,27 @@
 /* ---------- Keine Kästen: Hinweise und Anfragewege als offene Abschnitte ---------- */
 [data-shell="public"] .wgt.wgt-page.wgt-page main :is(.editorial-reading, .section, .wrap) :is(p, section, div).border.bg-surface:not(:has(input, select, textarea, form)){
   border:0;border-top:1px solid var(--sb-line);border-radius:0;background:none;box-shadow:none;padding:24px 0 0}
+
+/* ---------- FAQ und Ratgeber-Übersicht: Themen als nummerierte Abschnitte (Sandbox) ---------- */
+[data-shell="public"] .wgt.wgt-page.wgt-page main :is(section[id^="faq-"], section[aria-labelledby^="thema-"], section[aria-labelledby="aktuell"]) > h2{
+  position:relative;margin:0;padding-top:46px;counter-increment:sbsec;font:300 clamp(36px,5vw,80px)/1.02 var(--sb-disp);letter-spacing:-.005em;
+  max-width:14ch;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word}
+[data-shell="public"] .wgt.wgt-page.wgt-page main :is(section[id^="faq-"], section[aria-labelledby^="thema-"], section[aria-labelledby="aktuell"]) > h2::before{
+  content:counter(sbsec, decimal-leading-zero);position:absolute;left:0;top:0;width:44px;padding-top:18px;border-top:1px solid rgba(255,255,255,.5);
+  font:400 10px/1 var(--sb-sans);letter-spacing:.22em;color:var(--sb-mute);-webkit-text-fill-color:currentColor}
+[data-shell="public"] .wgt.wgt-page.wgt-page main :is(section[id^="faq-"], section[aria-labelledby^="thema-"], section[aria-labelledby="aktuell"]){
+  margin:0;padding-block:clamp(56px,7vw,110px);border-top:1px solid var(--sb-line)}
+[data-shell="public"] .wgt.wgt-page.wgt-page main :is(section[id^="faq-"], section[aria-labelledby^="thema-"], section[aria-labelledby="aktuell"]) > h2 + *{margin-top:28px}
+/* FAQ: Themenliste entfällt wie in der Sandbox, Fragen laufen über die volle Breite. */
+[data-shell="public"] .wgt.wgt-page.wgt-page main .grid:has(> nav[aria-label="FAQ-Themen"]){display:block;padding-block:0}
+[data-shell="public"] .wgt.wgt-page.wgt-page main nav[aria-label="FAQ-Themen"]{display:none}
+/* Ratgeber: Beiträge eines Themas untereinander statt im Kartenraster. */
+[data-shell="public"] .wgt.wgt-page.wgt-page main :is(section[aria-labelledby^="thema-"], section[aria-labelledby="aktuell"]) > .grid{grid-template-columns:minmax(0,1fr);row-gap:0;border-top:1px solid var(--sb-line)}
+[data-shell="public"] .wgt.wgt-page.wgt-page main :is(section[aria-labelledby^="thema-"], section[aria-labelledby="aktuell"]) > .grid > *{padding-block:28px;border-bottom:1px solid var(--sb-line)}
+@media (min-width:1000px){
+  [data-shell="public"] .wgt.wgt-page.wgt-page main :is(section[id^="faq-"], section[aria-labelledby^="thema-"], section[aria-labelledby="aktuell"]){
+    display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);column-gap:clamp(40px,6vw,120px);align-items:start}
+  [data-shell="public"] .wgt.wgt-page.wgt-page main :is(section[id^="faq-"], section[aria-labelledby^="thema-"], section[aria-labelledby="aktuell"]) > *{grid-column:2;min-width:0}
+  [data-shell="public"] .wgt.wgt-page.wgt-page main :is(section[id^="faq-"], section[aria-labelledby^="thema-"], section[aria-labelledby="aktuell"]) > h2{grid-column:1;grid-row:1 / span 20}
+  [data-shell="public"] .wgt.wgt-page.wgt-page main :is(section[id^="faq-"], section[aria-labelledby^="thema-"], section[aria-labelledby="aktuell"]) > h2 + *{margin-top:0}
+}
