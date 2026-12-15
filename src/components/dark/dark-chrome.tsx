@@ -13,10 +13,10 @@ function useHomePath() {
   return pathname === "/freudenstadt-lossburg" ? "/freudenstadt-lossburg" : "/";
 }
 
-type MenuItem = { to: string; label: string; params?: Record<string, string> };
+type MenuItem = { to: string; label: string; params?: Record<string, string>; hash?: string };
 
 /** Menügruppen wie im Sandbox-Nachbau (Pflege, Partnerbetriebe, Service, Mehr). */
-const menuGroups: { title: string; items: MenuItem[] }[] = [
+const menuGroups: { title: string; label?: string; items: MenuItem[] }[] = [
   {
     title: "Pflege",
     items: [
@@ -44,8 +44,18 @@ const menuGroups: { title: string; items: MenuItem[] }[] = [
       { to: "/galerie", label: "Ergebnisse" },
       { to: "/qualitaet", label: "Arbeitsweise" },
       { to: "/luxusfahrzeuge", label: "Luxusfahrzeuge" },
-      { to: "/b2b", label: "Geschäftskunden" },
       { to: "/fahrzeug-zustand", label: "Individuelles Angebot" },
+    ],
+  },
+  {
+    title: "Geschäftskunden",
+    label: "Business · Geschäftskunden",
+    items: [
+      { to: "/b2b", label: "B2B im Überblick" },
+      { to: "/b2b", hash: "firmenfahrzeuge", label: "Firmen- & Poolfahrzeuge" },
+      { to: "/b2b", hash: "fuhrpark", label: "Flotten & Fuhrpark" },
+      { to: "/b2b", hash: "autohaeuser", label: "Autohäuser & Fahrzeughandel" },
+      { to: "/b2b", hash: "leasingruecklaeufer", label: "Leasingrückläufer" },
     ],
   },
   {
@@ -268,22 +278,12 @@ export function DarkHeader() {
             darunter Termin und Telefon. Alle Ziele sind bestehende Seiten. */}
         <div className="mn">
           {menuGroups.map((group, index) => (
-            <nav key={group.title} className="mn__g" style={{ ["--i" as string]: index }} aria-label={group.title}>
+            <nav key={group.title} className="mn__g" style={{ ["--i" as string]: index }} aria-label={group.label ?? group.title}>
               <p className="mn__h">{group.title}</p>
               <ul>
                 {group.items.map((item) => (
                   <li key={item.label}>
-                    {item.to === "/b2b" ? (
-                      <nav aria-label="Business · Geschäftskunden">
-                        <Link to="/b2b" onClick={close}>B2B im Überblick</Link>
-                        <Link to="/b2b" hash="firmenfahrzeuge" onClick={close}>Firmen- &amp; Poolfahrzeuge</Link>
-                        <Link to="/b2b" hash="fuhrpark" onClick={close}>Flotten &amp; Fuhrpark</Link>
-                        <Link to="/b2b" hash="autohaeuser" onClick={close}>Autohäuser &amp; Fahrzeughandel</Link>
-                        <Link to="/b2b" hash="leasingruecklaeufer" onClick={close}>Leasingrückläufer</Link>
-                      </nav>
-                    ) : (
-                      <Link to={item.to as never} params={item.params as never} onClick={close}>{item.label}</Link>
-                    )}
+                    <Link to={item.to as never} params={item.params as never} hash={item.hash} onClick={close}>{item.label}</Link>
                   </li>
                 ))}
               </ul>
@@ -349,12 +349,12 @@ export function DarkFooter() {
           <div id="seitenmenue" className="ft__cols" tabIndex={-1}>
             <noscript><a href="/">Startseite</a></noscript>
             {menuGroups.map((group) => (
-              <nav key={group.title} aria-label={group.title}>
+              <nav key={group.title} aria-label={`${group.title} (Fußzeile)`}>
                 <p className="label">{group.title}</p>
                 <ul>
                   {group.items.map((item) => (
                     <li key={item.label}>
-                      <Link to={item.to as never} params={item.params as never}>{item.label}</Link>
+                      <Link to={item.to as never} params={item.params as never} hash={item.hash}>{item.label}</Link>
                     </li>
                   ))}
                 </ul>
