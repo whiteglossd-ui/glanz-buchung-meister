@@ -237,6 +237,7 @@ export function Shot({
   className,
   sizes = "(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw",
   priority = false,
+  eager = false,
   framed = true,
 }: {
   name: ShotName;
@@ -244,6 +245,8 @@ export function Shot({
   className?: string;
   sizes?: string;
   priority?: boolean;
+  /** Sofort laden, aber ohne hohe Priorität (Bild direkt unter dem Startbild). */
+  eager?: boolean;
   framed?: boolean;
 }) {
   const frame = framed
@@ -275,7 +278,7 @@ export function Shot({
           width={w}
           height={h}
           className="size-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.035] motion-reduce:transform-none motion-reduce:transition-none"
-          loading={priority ? "eager" : "lazy"}
+          loading={priority || eager ? "eager" : "lazy"}
           decoding="async"
           fetchPriority={priority ? "high" : "low"}
           sizes={sizes}

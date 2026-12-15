@@ -1,4 +1,4 @@
-import { customerPhotos } from "@/data/customer-photos";
+import { SbSection, SbSteps } from "@/components/sb-section";
 
 const chapters = [
   { id: "customer-01", title: "Die Reinigung.", copy: "Schaumpflege und Fahrzeugwäsche als erster Einblick in die Aufbereitung." },
@@ -6,20 +6,12 @@ const chapters = [
   { id: "customer-09", title: "Das Finish.", copy: "Lackreflexionen, Karosserielinien und Felgen am aufbereiteten Fahrzeug." },
 ];
 
+/** Kundenauftrag als Sandbox-Abschnitt: Kennzeile links, Schritte 01–03 rechts. */
 export function CustomerProjectStory() {
-  return <section className="customer-project mx-auto max-w-7xl px-4 sm:px-6" aria-labelledby="project-title">
-    <header className="customer-project-heading">
-      <div><p className="kicker">Ein Kundenfahrzeug · BMW</p><h2 id="project-title" className="heading-2">Vom ersten Schaum<br />bis zum letzten Detail.</h2></div>
+  return (
+    <SbSection kicker="Ein Kundenfahrzeug · BMW" title={<>Vom ersten Schaum<br />bis zum letzten Detail.</>}>
       <p>Einblicke in einen Kundenauftrag. Die Originalaufnahmen zeigen die Reinigung, den Innenraum und das fertige Fahrzeug.</p>
-    </header>
-    <ol className="customer-project-chapters">
-      {chapters.map((chapter, index) => {
-        const photo = customerPhotos.find((item) => item.id === chapter.id)!;
-        return <li key={chapter.id}>
-          <img src={photo.src} srcSet={photo.srcSet} sizes="(min-width: 800px) 30vw, 90vw" width={photo.width} height={photo.height} style={{objectPosition:photo.position}} alt={photo.alt} loading="lazy" decoding="async" />
-          <div><span className="kicker">0{index + 1}</span><h3>{chapter.title}</h3><p>{chapter.copy}</p></div>
-        </li>;
-      })}
-    </ol>
-  </section>;
+      <SbSteps steps={chapters.map((chapter, index) => ({ n: `0${index + 1}`, title: chapter.title, text: chapter.copy }))} />
+    </SbSection>
+  );
 }
