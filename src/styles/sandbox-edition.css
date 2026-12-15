@@ -51,8 +51,8 @@ html:has([data-shell="public"]){background:#07080a;-webkit-tap-highlight-color:t
 [data-shell="public"] .wgt .cta-shine::after{content:none}
 
 /* ---------- Kopfzeile: Wortmarke links, Navigation, Termin + Menü rechts ---------- */
-[data-shell="public"] .wgt .hdr{display:flex;align-items:center;justify-content:space-between;gap:24px;height:auto;min-height:var(--hdr);
-  padding:calc(14px + env(safe-area-inset-top)) var(--sb-pad) 14px;border-bottom:1px solid transparent;
+[data-shell="public"] .wgt .hdr{display:flex;align-items:center;justify-content:space-between;gap:24px;height:var(--hdr);min-height:0;
+  padding:0 var(--sb-pad);border-bottom:1px solid transparent;
   transition:transform .5s var(--sb-ease),background .4s,border-color .4s}
 [data-shell="public"] .wgt .hdr.is-solid{background:rgba(7,8,10,.72);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom-color:var(--sb-line)}
 [data-shell="public"] .wgt .hdr__logo{order:-1;display:inline-flex;align-items:center;min-height:44px;justify-self:auto}
@@ -63,7 +63,8 @@ html:has([data-shell="public"]){background:#07080a;-webkit-tap-highlight-color:t
 [data-shell="public"] .wgt .hdr__links a{font:400 12px/1 var(--sb-sans);letter-spacing:.2em;text-transform:uppercase;opacity:.8;padding:10px 0;transition:opacity .2s}
 [data-shell="public"] .wgt .hdr__links a::after{bottom:4px}
 [data-shell="public"] .wgt .hdr__links a:is(:hover,.is-active,[aria-current="page"]){opacity:1}
-@media (min-width:960px){[data-shell="public"] .wgt .hdr__links{display:flex}}
+/* Gleicher Umbruch wie die Vorlage (>1100px), sonst wird die Kopfzeile zu eng. */
+@media (min-width:1101px){[data-shell="public"] .wgt .hdr__links{display:flex}}
 [data-shell="public"] .wgt .hdr__right{display:flex;align-items:center;gap:10px;margin-left:0}
 [data-shell="public"] .wgt .hdr .btn.hdr__cta{min-height:44px;padding:0 18px;font-size:12px;white-space:nowrap}
 [data-shell="public"] .wgt .hdr__menu{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 6px 0 10px;font:400 12px/1 var(--sb-sans);letter-spacing:.2em;text-transform:uppercase}
