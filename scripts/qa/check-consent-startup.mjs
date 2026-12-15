@@ -90,14 +90,14 @@ try {
       assert.equal(await initial.locator("button:disabled").count(), 2, scenario + ": controls wait for their handlers");
       assert.equal(external.length, 0, scenario + ": startup hint never loads a third party");
       if (!returning) {
-        const geometry = await page.locator(".reel .hero__loc").evaluate((element) => ({
+        const geometry = await page.locator(".reel h1").evaluate((element) => ({
           link: element.getBoundingClientRect().toJSON(),
           banner: document.querySelector(".consent-banner").getBoundingClientRect().toJSON(),
           bar: document.querySelector(".mobile-contact").getBoundingClientRect().toJSON(),
         }));
         assert.ok(geometry.banner.bottom <= geometry.bar.top + 1 && geometry.bar.height >= 44,
           "The consent dialog must leave the mobile booking link available before hydration");
-        assert.ok(geometry.link.bottom <= geometry.banner.top + 1, "The initial consent dialog must not cover the mobile hero location pills");
+        assert.ok(geometry.link.bottom <= geometry.banner.top + 1, "The initial consent dialog must not cover the mobile hero title");
       }
       await page.screenshot({ path: output + "/" + scenario + "-before-hydration.png" });
       if (scenario === "rejected") {

@@ -11,6 +11,14 @@ export const scrollFilm = {
   mobilePosters: `${base}/poster-mobile-540.webp 540w`,
 };
 
+// Startseite (Sandbox-Aufbau 15.12.2026): Das Standbild im Hero ist das erste große Bild.
+// Smartphones laden einen Hochformat-Ausschnitt (18 KB) statt des Querformats.
+export const homeHero = {
+  mobileQuery: scrollFilm.mobileQuery,
+  desktop: "/media/dark/customer-selection/own-08-full.webp",
+  mobile: "/media/sandbox/hero-own-08-portrait.webp",
+};
+
 // Die Startseite lädt vor der ersten Scrollbewegung nur das passende Standbild.
 // Keep the media-qualified head hints and the visible hero <picture> in exact agreement.
 export const darkMobilePoster = scrollFilm.mobilePoster;
@@ -20,8 +28,8 @@ export const scrollFilmPreloads = [
     as: "image",
     type: "image/webp",
     fetchPriority: "high" as const,
-    media: scrollFilm.mobileQuery,
-    href: scrollFilm.mobilePoster,
+    media: homeHero.mobileQuery,
+    href: homeHero.mobile,
   },
   {
     rel: "preload" as const,
@@ -29,6 +37,6 @@ export const scrollFilmPreloads = [
     type: "image/webp",
     fetchPriority: "high" as const,
     media: "(min-width: 768px)",
-    href: scrollFilm.desktopPoster,
+    href: homeHero.desktop,
   },
 ];

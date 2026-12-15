@@ -353,13 +353,8 @@ async function checkMediaCollections(page, width) {
   const packages = page.locator("#preise");
   assert.equal(await page.locator("#pakete").count(), 1, "The package anchor remains available");
   assert.equal(await packages.locator(".prow").count(), 3, "All three packages remain available");
-  for (const image of await packages.locator(".prow__img img").all()) {
-    await image.scrollIntoViewIfNeeded();
-    await image.evaluate(async (element) => {
-      await element.decode();
-      if (!element.currentSrc || !element.naturalWidth) throw new Error("Package image must decode from a real source");
-    });
-  }
+  // Sandbox layout (owner request 15.12.2026): package rows are text-only; the photos live in the gallery.
+  assert.equal(await packages.locator("img").count(), 0, "Package rows carry no images");
   const firstPrice = packages.locator(".prow__price .num").first();
   await packages.getByRole("radio", { name: "SUV / Limousine", exact: true }).click();
   await page.waitForFunction(() => document.querySelector("#preise .prow__price .num")?.textContent?.trim() === "186,25");
@@ -368,14 +363,20 @@ async function checkMediaCollections(page, width) {
   assert.equal(flat(await firstPrice.textContent()), "149");
 
   const resultSection = page.locator("#ergebnisse");
-  assert.equal(await resultSection.locator(".paint-comparison").count(), 1);
+  // The paint comparison follows the gallery as its own chapter.
+  const comparisonSection = page.locator("section.sh-ba");
+  assert.equal(await comparisonSection.locator(".paint-comparison").count(), 1);
+  assert.ok(await page.evaluate(() => {
+    const results = document.getElementById("ergebnisse"), comparison = document.querySelector("section.sh-ba");
+    return results.compareDocumentPosition(comparison) & Node.DOCUMENT_POSITION_FOLLOWING;
+  }), "The comparison follows the results gallery");
   assert.equal(await page.locator('video:not(.reel .reel__video[aria-hidden="true"])').count(), 1,
     "The combined customer film remains the only player besides the decorative scroll film");
   const player = resultSection.locator('video[src="/videos/white-gloss-showcase.mp4"]');
   assert.equal(await player.getAttribute("poster"), "/videos/white-gloss-showcase.webp");
   assert.equal(await player.getAttribute("preload"), "metadata");
   assert.ok(await player.evaluate((v) => v.playsInline && v.hasAttribute("webkit-playsinline") && v.paused));
-  const comparison = resultSection.getByRole("slider", { name: "Vorher-Nachher-Vergleich der Lackaufbereitung", exact: true });
+  const comparison = comparisonSection.getByRole("slider", { name: "Vorher-Nachher-Vergleich der Lackaufbereitung", exact: true });
   await comparison.scrollIntoViewIfNeeded();
   assert.equal(await comparison.evaluate((node) => getComputedStyle(node).touchAction), "pan-y");
   const photos = comparison.locator("img");
@@ -426,6 +427,19 @@ async function checkMediaCollections(page, width) {
   await bytes.dispose();
   const tabs = page.context().pages().length;
   const beforeUrl = page.url();
+  // On wide screens the gallery moves sideways with the page scroll; the film is its first card.
+  // Narrow or reduced-motion layouts scroll the track natively instead.
+  await page.evaluate(() => {
+    const section = document.getElementById("ergebnisse");
+    const track = section.querySelector(".sh-track");
+    if (getComputedStyle(track).overflowX === "auto")
+      section.querySelector("video").scrollIntoView({ block: "center", inline: "center", behavior: "instant" });
+    else scrollTo({ top: section.getBoundingClientRect().top + scrollY, behavior: "instant" });
+  });
+  await page.waitForFunction(() => {
+    const box = document.querySelector("#ergebnisse video").getBoundingClientRect();
+    return box.left >= 0 && box.right <= innerWidth && box.top >= 0 && box.bottom <= innerHeight;
+  }, null, { timeout: 5000 });
   await player.click();
   await page.waitForFunction(() => {
     const video = document.querySelector("#ergebnisse video");
@@ -528,11 +542,11 @@ try {
       if (path.startsWith("/media/scroll-film/") && path.endsWith(".mp4")) requestedFilms.push(path);
     });
     await page.goto(qaBase + "/?utm_source=google&utm_medium=organic&utm_campaign=gbp-horb&utm_content=booking#buchung", { waitUntil: "networkidle" });
-    assert.equal(await page.locator("main > .reel + #buchung").count(), 1,
-      "The booking card immediately follows the hero");
+    assert.equal(await page.locator("main #buchung").count(), 1, "One booking section closes the homepage");
     await page.locator(".quick-whatsapp").waitFor();
+    // The sideways gallery above the form sizes itself from CSS, so hydration must not move the anchor.
     await page.waitForFunction(() => {
-      const gallery = document.querySelector(".hg");
+      const gallery = document.querySelector("#ergebnisse .sh-track");
       const section = document.getElementById("buchung");
       const gap = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop);
       return gallery?.offsetHeight > 0 && gallery.offsetHeight <= innerHeight && Math.abs(section.getBoundingClientRect().top - gap) <= 3;

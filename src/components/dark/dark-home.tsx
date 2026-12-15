@@ -1,7 +1,7 @@
 import "@/styles/quick-booking.css";
 import { WorkshopFacts } from "@/components/workshop-facts";
 import { Link, useRouter } from "@tanstack/react-router";
-import { Fragment, useCallback, useEffect, useRef, useState, useSyncExternalStore, type MouseEvent, type ReactNode } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import {
   cities,
   packageServiceSlug,
@@ -15,9 +15,8 @@ import {
   type VehicleClass,
 } from "@/data/site";
 import { workshopCopy } from "@/data/workshop-hours";
-import { atmosphereSubjects } from "@/data/partner-photos";
 import { homeCopy } from "@/data/home-copy";
-import { scrollFilm } from "@/data/scroll-film";
+import { homeHero, scrollFilm } from "@/data/scroll-film";
 import { LazyConfigurator } from "@/components/lazy-configurator";
 import { ChristmasVoucher } from "@/components/christmas-voucher";
 import { LazyRundumInquiry } from "@/components/lazy-rundum-inquiry";
@@ -35,9 +34,8 @@ import { heroText } from "@/components/hero-text";
 import { HeadlightSlogan } from "./headlight-slogan";
 import "./dark-hero.css";
 import "./home-partner.css";
+import "@/styles/sandbox-home.css";
 import { initDarkHome, tweenNumber } from "@/lib/dark-motion";
-
-const IMG = "/media/dark/gen";
 
 function Lines({ text }: { text: string }) {
   return (
@@ -53,34 +51,18 @@ function Lines({ text }: { text: string }) {
   );
 }
 
-const packImage: Record<PackageId, [string, string]> = {
-  basis: ["foam-sq", "Schaum auf schwarzem Lack bei der Außenreinigung"],
-  premium: ["polish-sq", "Poliermaschine auf glänzendem schwarzem Lack"],
-  keramik: ["beads-sq", "Abperleffekt auf keramikversiegeltem Lack"],
-};
+const partnerLinks = [
+  ["/folierung", "Autofolierung"],
+  ["/lackierarbeiten", "Lackierarbeiten"],
+  ["/dellen-druecken", "Dellen drücken"],
+  ["/smart-repair", "Smart Repair"],
+] as const;
 
 const packageDetailLabel: Record<PackageId, string> = {
   basis: "Zur Innenraumreinigung",
   premium: "Zur Lackkorrektur",
   keramik: "Zur Keramikversiegelung",
 };
-
-function atmo(name: keyof typeof atmosphereSubjects) {
-  return (
-    <div className="atmo" aria-hidden="true">
-      <img
-        src={`${IMG}/${name}-1600.webp`}
-        srcSet={`${IMG}/${name}-800.webp 800w, ${IMG}/${name}-1600.webp 1600w`}
-        sizes="100vw"
-        alt={atmosphereSubjects[name]}
-        width="1600"
-        height="900"
-        loading="lazy"
-        decoding="async"
-      />
-    </div>
-  );
-}
 
 function Packages({ homePath }: { homePath: "/" | "/freudenstadt-lossburg" }) {
   const regional = homePath === "/freudenstadt-lossburg";
@@ -104,107 +86,92 @@ function Packages({ homePath }: { homePath: "/" | "/freudenstadt-lossburg" }) {
     tabsRef.current?.querySelectorAll("button")[n]?.focus();
   };
   return (
-    <section className="sec sec--packs" id="preise" aria-labelledby="preise-h">
+    <section className="sh-pk" id="preise" aria-labelledby="preise-h">
       <span id="pakete" className="anchor" aria-hidden="true" />
-      {atmo("drops-wide")}
-      <div className="wrap">
-        <div className="packs-head">
-          <div>
-            <p className="label label--rule" data-reveal>02 / Pakete &amp; Preise</p>
-            <h2 className="h2 chrome" id="preise-h" data-reveal>
-              <Lines
-                text={
-                  regional
-                    ? "Pakete & Festpreise\nfür Loßburg & Freudenstadt"
-                    : "Welche Pflege passt\nzu deinem Auto?"
-                }
-              />
-            </h2>
-          </div>
-          <div className="packs-head__r" data-reveal>
-            <div className="tabs" role="radiogroup" aria-label="Fahrzeugklasse" ref={tabsRef} onKeyDown={onKey}>
-              {vehicleClasses.map((c) => (
-                <button
-                  key={c.id}
-                  type="button"
-                  role="radio"
-                  aria-checked={c.id === cls.id}
-                  tabIndex={c.id === cls.id ? 0 : -1}
-                  onClick={() => setCls(c)}
-                >
-                  {c.label}
-                </button>
-              ))}
-            </div>
-            <p className="muted small tabs__hint" aria-live="polite">
-              <strong>{cls.label}:</strong> {cls.hint}
-            </p>
-          </div>
+      <div className="sh-pk__head">
+        <div>
+          <p className="sh-eyebrow">Pakete &amp; Preise</p>
+          <h2 className="sh-h2" id="preise-h">
+            <Lines
+              text={
+                regional
+                  ? "Pakete & Festpreise\nfür Loßburg & Freudenstadt"
+                  : "Welche Pflege passt\nzu deinem Auto?"
+              }
+            />
+          </h2>
+          <p className="sh-pk__hint" aria-live="polite">
+            <strong>{cls.label}:</strong> {cls.hint} · {site.vatNote}
+          </p>
         </div>
-
-        <div className="prows" ref={listRef}>
-          {packages.map((p, i) => (
-            <article key={p.id} className={`prow${p.featured ? " prow--rec" : ""}`} data-reveal>
-              <figure className="prow__img clip">
-                <img
-                  src={`${IMG}/${packImage[p.id][0]}-320.webp`}
-                  srcSet={`${IMG}/${packImage[p.id][0]}-320.webp 320w, ${IMG}/${packImage[p.id][0]}-800.webp 800w`}
-                  sizes="(max-width: 359px) 100vw, (max-width: 820px) 76px, (max-width: 1100px) 110px, 132px"
-                  alt={packImage[p.id][1]}
-                  width="320"
-                  height="320"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </figure>
-              <div className="prow__main">
-                <div className="prow__eyebrow">
-                  <span className="prow__n">0{i + 1}</span>
-                  {p.featured && <span className="prow__badge">Unsere Empfehlung</span>}
-                </div>
-                <h3 className="prow__t">{p.name}</h3>
-                <p className="prow__d"><PackageKicker text={p.kicker} /></p>
-                <p className="prow__meta">
-                  {site.vatNote} · {p.duration}
-                  {p.includesPickup ? " · Hol- & Bringservice bis 60 km inklusive" : ""}
-                </p>
-              </div>
-              <div className="prow__price">
-                <small>ab</small>
-                <span>
-                  <span className="num" data-base={p.price}>{p.price}</span> €
-                </span>
-              </div>
-              <div className="prow__act">
-                <Link
-                  to={homePath}
-                  search={{ paket: p.id }}
-                  rel="nofollow"
-                  hash="buchung" hashScrollIntoView={BOOKING_JUMP}
-                  className={`btn ${p.featured ? "btn--solid" : "btn--line"} btn--sm`}
-                  onClick={(event) => {
-                    if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
-                      chooseOnCard({ packageId: p.id });
-                    }
-                    focusBookingHeading(event);
-                  }}
-                >
-                  {p.name.replace(/^White-Gloss /, "")} wählen
-                </Link>
-                <Link className="tlink" to="/leistungen/$slug" params={{ slug: packageServiceSlug[p.id] }}>
-                  <span>{heroText(packageDetailLabel[p.id])}</span> <span aria-hidden="true">→</span>
-                </Link>
-              </div>
-            </article>
+        <div className="tabs sh-tabs" role="radiogroup" aria-label="Fahrzeugklasse" ref={tabsRef} onKeyDown={onKey}>
+          {vehicleClasses.map((c) => (
+            <button
+              key={c.id}
+              type="button"
+              role="radio"
+              aria-checked={c.id === cls.id}
+              tabIndex={c.id === cls.id ? 0 : -1}
+              onClick={() => setCls(c)}
+            >
+              {c.label}
+            </button>
           ))}
         </div>
-        <div className="packs-foot" data-reveal>
-          <Link className="tlink" to="/preise">
-            <span>{heroText("Alle Preise und Zusatzleistungen")}</span> <span aria-hidden="true">→</span>
-          </Link>
-        </div>
-        <ChristmasVoucher />
       </div>
+
+      <div className="prows sh-pk__grid" ref={listRef}>
+        {packages.map((p) => (
+          <article key={p.id} className={`prow sh-pkg${p.featured ? " prow--rec sh-pkg--rec" : ""}`}>
+            <div>
+              <div className="sh-tagrow">{p.featured && <span className="sh-tag">Unsere Empfehlung</span>}</div>
+              <h3 className="prow__t">{p.name}</h3>
+              <p className="prow__d"><PackageKicker text={p.kicker} /></p>
+              <p className="prow__meta">
+                {p.duration}
+                {p.includesPickup ? " · Hol- & Bringservice bis 60 km inklusive" : ""}
+              </p>
+            </div>
+            <div className="prow__price">
+              <small>ab</small>
+              <span>
+                <span className="num" data-base={p.price}>{p.price}</span> €
+              </span>
+            </div>
+            <div className="prow__act">
+              <Link
+                to={homePath}
+                search={{ paket: p.id }}
+                rel="nofollow"
+                hash="buchung" hashScrollIntoView={BOOKING_JUMP}
+                className={`btn ${p.featured ? "btn--solid" : "btn--line"}`}
+                onClick={(event) => {
+                  if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+                    chooseOnCard({ packageId: p.id });
+                  }
+                  focusBookingHeading(event);
+                }}
+              >
+                {p.name.replace(/^White-Gloss /, "")} wählen
+              </Link>
+              <Link className="sh-ul" to="/leistungen/$slug" params={{ slug: packageServiceSlug[p.id] }}>
+                {heroText(packageDetailLabel[p.id])} <span aria-hidden="true">→</span>
+              </Link>
+            </div>
+          </article>
+        ))}
+      </div>
+      <p className="sh-pk__note">
+        <Link className="sh-ul" to="/preise">
+          {heroText("Alle Preise und Zusatzleistungen")} <span aria-hidden="true">→</span>
+        </Link>
+      </p>
+      <ChristmasVoucher />
+      <nav className="sh-partner" aria-label="Mit Partnerbetrieben">
+        {partnerLinks.map(([to, label]) => (
+          <Link key={to} to={to}>{label} <span>Partnerbetrieb</span></Link>
+        ))}
+      </nav>
     </section>
   );
 }
@@ -320,6 +287,17 @@ const gallery = [
   };
 });
 
+// Auswahl und Reihenfolge wie in der Sandbox-Startseite.
+const homeGallery = ([[0, "Exterieur"], [4, "Exterieur"], [6, "Interieur"], [5, "Interieur"], [8, "Exterieur"], [9, "Interieur"]] as const)
+  .map(([index, caption]) => ({ ...gallery[index], caption }));
+const stepShots = [3, 4, 1, 2].map((index) => gallery[index]);
+// Breite der Galerie-Spur in Kartenhöhen (Hochformat 3:4, Querformat 8:5, Film 9:16).
+// Das CSS berechnet daraus die Scrollstrecke schon vor dem Skript: kein Sprung bei #buchung.
+const homeTrack = {
+  "--sh-span": homeGallery.reduce((sum, { shape }) => sum + (shape === "w" ? 1.6 : 0.75), 9 / 16).toFixed(4),
+  "--sh-gaps": homeGallery.length,
+} as CSSProperties;
+
 const steps = [
   ["Persönliche Beratung & Festpreis", "Schick uns deine Wünsche und gern ein Foto. Wir besprechen mit dir, welche Arbeiten sinnvoll sind und was sie kosten. Deinen Termin bestätigen wir persönlich."],
   ["Abholung vereinbaren", "Du sagst uns, wo dein Auto steht. Wir vereinbaren die Uhrzeit und nennen dir den Abholpreis, bevor du zusagst."],
@@ -401,28 +379,22 @@ function DarkBooking({
     switchMode(isPackageRequest || rundum ? "buchung" : "rundum-anfrage", event.currentTarget);
   }
   return (
-    <section className="sec" id="buchung" aria-labelledby="buchung-heading">
+    <section className="sh-end" id="buchung" aria-labelledby="buchung-heading">
       <span id="termin" className="anchor" aria-hidden="true" />
-      <div className="wrap book quick-book">
-        <div className="book__intro" data-booking-promise>
-          <p className="label label--rule">01 / Termin &amp; Rundum-Service</p>
-          <h2 className="h2 chrome book__title">
-            {regional ? "Termin für Loßburg anfragen" : "Was braucht dein Auto?"}
-          </h2>
-          <p className="book__lead">
-            {regional
-              ? "Wähle dein Paket für Loßburg. Bis zur Eröffnung übernehmen wir die Aufbereitung in Horb."
-              : "Wähle ein Paket und deine Fahrzeugklasse, um den Einstiegspreis zu sehen. Deine Anfrage ist unverbindlich."}
+      <div className="sh-end__in book quick-book">
+        <div className="sh-end__head" data-booking-promise>
+          <p className="sh-eyebrow">Pflege und Reparatur aus einer Hand</p>
+          <h2 className="sh-end__title">{regional ? "Termin für Loßburg anfragen." : "Gib uns den Schlüssel."}</h2>
+          {regional && (
+            <p className="sh-end__p">Wähle dein Paket für Loßburg. Bis zur Eröffnung übernehmen wir die Aufbereitung in Horb.</p>
+          )}
+          <p className="sh-end__p">Du kennst Leistungen und Festpreis, bevor du zusagst. Wir bestätigen deinen Termin persönlich.</p>
+          <p className="sh-end__alt">
+            Lieber direkt? Telefon <a className="sh-ul" href={site.phoneHref}>{site.phoneDisplay}</a> ·{" "}
+            <a className="sh-ul" href={site.whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp</a>
           </p>
-          <details className="book__details">
-            <summary>Angebot, Abholung und Werkstattzeiten</summary>
-            <div className="book__facts">
-              <strong>Pflege und Reparatur aus einer Hand</strong>
-              <p className="small book__note">{workshopCopy.booking}</p>
-              <p className="muted small">Du kennst Leistungen und Festpreis, bevor du zusagst. Wir bestätigen deinen Termin persönlich.</p>
-              <p className="muted small">Dein Servicegebiet: {serviceArea}. Den Abholpreis klären wir vor deiner Zusage.</p>
-            </div>
-          </details>
+          <p className="sh-end__note">{workshopCopy.booking}</p>
+          <p className="sh-end__note">Dein Servicegebiet: {serviceArea}. Den Abholpreis klären wir vor deiner Zusage.</p>
         </div>
 
         <div className="cfg wgt-booking quick-card" data-booking-form aria-labelledby="buchung-heading">
@@ -553,11 +525,14 @@ export function DarkHome({
     />
   );
 
+  const statement = "Ein Ansprechpartner, ein abgestimmter Ablauf und eine Rechnung.";
+  const processSteps = regional ? regionalSteps : steps;
+
   return (
     <div className="wgt wgt-root" ref={ref}>
       <main id="main-content" tabIndex={-1} data-home="dark">
         {jsonLd}
-        {/* Die Bildfahrt liegt hinter dem frei scrollenden Inhalt. */}
+        {/* Sandbox-Aufbau (15.12.2026): Standbild-Hero, darunter die Studiofahrt als Scrollfilm. */}
         <section className="reel" id="top" aria-label={site.name}>
           <div className="reel__media" aria-hidden="true">
             <picture aria-hidden="true">
@@ -568,14 +543,24 @@ export function DarkHome({
                 alt=""
                 width={1280}
                 height={720}
-                fetchPriority="high"
-                decoding="sync"
+                decoding="async"
               />
             </picture>
             <div className="reel__shade" aria-hidden="true" />
           </div>
 
           <div className="reel__ch reel__ch--0">
+            <picture className="sh-hero__media" aria-hidden="true">
+              <source media={homeHero.mobileQuery} type="image/webp" srcSet={homeHero.mobile} />
+              <img
+                src={homeHero.desktop}
+                alt=""
+                width={1082}
+                height={676}
+                fetchPriority="high"
+                decoding="sync"
+              />
+            </picture>
             {regional && (
               <p className="hero__badge" data-hero data-opening-badge>
                 <span aria-hidden="true" />Neueröffnung {lossburgLocation.opening}
@@ -598,19 +583,7 @@ export function DarkHome({
                 <a className="btn btn--line" data-hero-cta="pickup" href="#ablauf">Hol- &amp; Bringservice entdecken</a>
               )}
             </div>
-            <div className="hero__trust" data-hero data-hero-trust>
-              <p><strong>Abholung und Rückgabe nach Absprache</strong></p>
-              <span>Wir klären Umfang, Festpreis und Termin vor deiner Zusage.</span>
-            </div>
-            <nav className="hero__loc" data-hero aria-label="Standort wählen">
-              <span className="hero__loc-l">Dein Standort</span>
-              <Link to="/" aria-current={!regional ? "page" : undefined}>
-                {site.city} <small>Werkstatt</small>
-              </Link>
-              <Link to="/freudenstadt-lossburg" aria-current={regional ? "page" : undefined}>
-                Loßburg (Kreis Freudenstadt) <small>Neueröffnung {lossburgLocation.opening}</small>
-              </Link>
-            </nav>
+            <div className="sh-cue" aria-hidden="true"><span>Scrollen</span><i /></div>
           </div>
 
           <div className="reel__chapter">
@@ -629,297 +602,270 @@ export function DarkHome({
           </div>
         </section>
 
-        {booking}
+        {/* Statement: Wort für Wort heller (nur Darstellung, Text bleibt vollständig lesbar). */}
+        <section className="sh-stmt" aria-labelledby="stmt-h">
+          <div className="sh-stmt__in">
+            <h2 id="stmt-h">
+              {statement.split(" ").map((word, i) => (
+                <Fragment key={i}>{i > 0 && " "}<span className="sh-word">{word}</span></Fragment>
+              ))}
+            </h2>
+            <p className="sh-stmt__p">Du kennst Leistungen und Festpreis, bevor du zusagst. Wir bestätigen deinen Termin persönlich.</p>
+          </div>
+        </section>
 
-        {studio}
+        <section className="sh-pin" id="ablauf" aria-labelledby="ablauf-h" data-steps={processSteps.length}>
+          <div className="sh-pin__in">
+            <div className="sh-pin__head">
+              <p className="sh-eyebrow">{regional ? "Deine Anfrage für Loßburg" : "Dein Hol- und Bringservice"}</p>
+              <h2 className="sh-h2" id="ablauf-h">
+                <Lines text={regional ? "So läuft deine\nAnfrage für Loßburg." : "Von der Abholung\nbis zur Rückgabe"} />
+              </h2>
+              <p className="sh-pin__lead">
+                {regional
+                  ? "Bis zur Eröffnung in Loßburg bereiten wir dein Auto in Horb auf. Für die Abholung in Loßburg oder Freudenstadt vereinbaren wir einen Treffpunkt."
+                  : "Du übergibst uns den Schlüssel. Wir übernehmen die vereinbarten Arbeiten und bringen dir dein Auto zurück."}
+              </p>
+            </div>
+            <div className="sh-pin__body">
+              <ol className="steps sh-steps">
+                {processSteps.map(([t, d], i) => (
+                  <li key={t} className={`step sh-step${i === 0 ? " on" : ""}`}>
+                    <span className="sh-step__n" aria-hidden="true">0{i + 1}</span>
+                    <h3 className="sh-step__t">{t}</h3>
+                    <p>{d}</p>
+                  </li>
+                ))}
+              </ol>
+              <div className="sh-prog" aria-hidden="true">
+                {processSteps.map(([t], i) => <i key={t} className={i === 0 ? "on" : undefined} />)}
+              </div>
+              <div className="sh-shots" aria-hidden="true">
+                {stepShots.map((shot, i) => (
+                  <img key={shot.src} className={i === 0 ? "on" : undefined} src={shot.src} srcSet={shot.srcSet}
+                    sizes="(min-width: 900px) 46vw, 92vw" width={shot.width} height={shot.height} alt="" loading="lazy" decoding="async" />
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="sh-hs" id="ergebnisse" aria-labelledby="ergebnisse-h" style={homeTrack}>
+          <div className="sh-hs__in">
+            <div className="sh-hs__head">
+              <div>
+                <p className="sh-eyebrow">Kundenfahrzeuge</p>
+                <h2 className="sh-h2" id="ergebnisse-h">
+                  {regional ? "Ergebnisse aus unserer Werkstatt." : "So sieht unsere Arbeit aus."}
+                </h2>
+              </div>
+              <Link className="sh-hs__all" to="/galerie">Alle Ergebnisse <span aria-hidden="true">→</span></Link>
+            </div>
+            <div className="sh-track" tabIndex={0} role="group" aria-label="Fahrzeugfotos durchblättern">
+              <div className="sh-card sh-card--film">
+                <Showcase />
+              </div>
+              {homeGallery.map(({ src, srcSet, shape, width, height, alt, caption }) => (
+                <figure key={src} className={`sh-card${shape === "w" ? " sh-card--wide" : ""}`}>
+                  <img src={src} srcSet={srcSet} sizes={shape === "w" ? "(max-width: 899px) 86vw, 60vw" : "(max-width: 899px) 62vw, 34vw"}
+                    width={width} height={height} alt={alt} loading="lazy" decoding="async" />
+                  <figcaption>{caption}</figcaption>
+                </figure>
+              ))}
+            </div>
+            <div className="sh-hs__bar" aria-hidden="true"><i /></div>
+          </div>
+        </section>
+
+        <section className="sh-ba" aria-labelledby="ba-h">
+          <p className="sh-eyebrow" id="ba-h">Lackaufbereitung im Vergleich</p>
+          <div className="sh-ba__stage">
+            <BeforeAfterSlider
+              afterLabel="Nachher"
+              afterAlt="Polierter Lack im Tageslicht"
+              sizes="(min-width: 1000px) 90vw, 95vw"
+              instruction=""
+              caption=""
+            />
+          </div>
+          <p className="sh-ba__p">Verschiebe den Regler und vergleiche den Lack vor der Politur unter Prüflicht und danach bei Tageslicht. Abperleffekt, Innenraum und Lackfinish stammen aus freigegebenen Kundenaufträgen.</p>
+        </section>
 
         <Packages homePath={homePath} />
 
-        <HeadlightSlogan />
-
-        <section className="sec" id="ergebnisse" aria-labelledby="ergebnisse-h">
-          <div className="wrap">
-            <div className="sec__head">
-              <div>
-                <p className="label label--rule" data-reveal>03 / Kundenfahrzeuge</p>
-                <h2 className="h2 chrome" id="ergebnisse-h" data-reveal>
-                  <Lines text={regional ? "Ergebnisse aus\nunserer Werkstatt." : "So sieht unsere\nArbeit aus."} />
-                </h2>
-              </div>
-              <Link className="tlink" to="/galerie" data-reveal>Alle Ergebnisse <span aria-hidden="true">→</span></Link>
-            </div>
-            <div className="works">
-              <article className="work" data-reveal>
-                <BeforeAfterSlider
-                  afterLabel="Nachher"
-                  afterAlt="Polierter Lack im Tageslicht"
-                  sizes="(min-width: 1000px) 57vw, 95vw"
-                  instruction=""
-                  caption=""
-                />
-                <div className="work__body">
-                  <h3 className="h3">{heroText("Lackaufbereitung im Vergleich")}</h3>
-                  <p className="muted">Verschiebe den Regler und vergleiche den Lack vor der Politur unter Prüflicht und danach bei Tageslicht.</p>
-                </div>
-              </article>
-              <Showcase />
-            </div>
-            <p className="muted small works__note">Abperleffekt, Innenraum und Lackfinish aus freigegebenen Kundenaufträgen.</p>
+        <section className="sh-loc" id="standorte" aria-labelledby="standorte-h">
+          <div className="sh-loc__col">
+            <p className="sh-eyebrow" id="standorte-h">Standorte</p>
+            <h3>{`Werkstatt in ${site.city}`}</h3>
+            <p className="loc__status">Nur nach Terminvereinbarung</p>
+            <p>
+              {site.street}, {site.postalCode} {site.city}
+              <br />
+              Werkstattzeiten {workshopCopy.compact}
+              <br />
+              Büro und Fahrzeugannahme bleiben in Horb.
+            </p>
+            <p className="sh-loc__links">
+              <Link className="sh-ul" to="/kontakt">Kontakt &amp; Anfahrt <span aria-hidden="true">→</span></Link>
+              {aboutPublished && (
+                <Link className="sh-ul" to="/ueber-uns">Über White-Gloss <span aria-hidden="true">→</span></Link>
+              )}
+            </p>
           </div>
+          <div className="sh-loc__col">
+            <p className="sh-eyebrow sh-eyebrow--blank" aria-hidden="true">&nbsp;</p>
+            <h3>Loßburg (Kreis Freudenstadt)</h3>
+            <p className="loc__status">Neueröffnung {lossburgLocation.opening}</p>
+            <p>
+              {lossburgAddressLabel}
+              <br />
+              {lossburgHandoverNote}
+            </p>
+            <p>Werkstattzeiten ab Eröffnung {workshopCopy.compact}</p>
+            <p>
+              {regional
+                ? "In Loßburg gelten dieselben Pakete und Preise wie in Horb. Den Übergabetermin vereinbaren wir persönlich."
+                : "Du kannst deinen Termin vorab anfragen. Bis zur Eröffnung holen wir dein Auto nach Absprache im Kreis Freudenstadt ab und bereiten es in Horb auf."}
+            </p>
+            <p className="sh-loc__links">
+              {regional ? (
+                <Link className="sh-ul" to="/freudenstadt-lossburg" hash="buchung" hashScrollIntoView={BOOKING_JUMP} onClick={focusBookingHeading}>Termin in Loßburg vorab anfragen <span aria-hidden="true">→</span></Link>
+              ) : (
+                <Link className="sh-ul" to="/freudenstadt-lossburg">Standort Loßburg (Kreis Freudenstadt) <span aria-hidden="true">→</span></Link>
+              )}
+              <Link className="sh-ul" to="/abholservice/$city" params={{ city: "lossburg" }}>Loßburg <span aria-hidden="true">→</span></Link>
+              <Link className="sh-ul" to="/abholservice/$city" params={{ city: "freudenstadt" }}>Freudenstadt <span aria-hidden="true">→</span></Link>
+            </p>
+          </div>
+          <nav className="sh-loc__switch" aria-label="Standort wählen">
+            <span className="sh-loc__switch-l">Dein Standort</span>
+            <Link to="/" aria-current={!regional ? "page" : undefined}>
+              {site.city} <small>Werkstatt</small>
+            </Link>
+            <Link to="/freudenstadt-lossburg" aria-current={regional ? "page" : undefined}>
+              Loßburg (Kreis Freudenstadt) <small>Neueröffnung {lossburgLocation.opening}</small>
+            </Link>
+          </nav>
         </section>
 
-        {/* Horizontale Atelier-Galerie */}
-        <section className="hg" aria-label="Ausgewählte Kundenfahrzeuge">
-          <div className="hg__stick">
-            <div className="hg__track" tabIndex={0} role="group" aria-label="Fahrzeugfotos durchblättern">
-              {gallery.map(({ src, srcSet, sizes, shape, width, height, alt }, i) => (
-                <figure key={src} className={`hg__f hg__f--${shape}`}>
-                  <img src={src} srcSet={srcSet} sizes={sizes} width={width} height={height} alt={alt} loading="lazy" decoding="async" />
-                  <span className="hg__n" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
-                </figure>
-              ))}
-            </div>
+        {studio}
+
+        <section className="sbs sbs--bg" id="leistungen" aria-labelledby="leistungen-h">
+          <SandboxBackdrop name="chrome-curves" side="r" />
+          <div className="sbs__h">
+            <p className="sh-eyebrow">Detailing</p>
+            <h2 className="sh-h2" id="leistungen-h">
+              {regional ? "Fahrzeugaufbereitung für Loßburg und Freudenstadt" : `Fahrzeugaufbereitung in ${site.city}`}
+            </h2>
           </div>
-        </section>
-
-
-        <section className="sec" id="ablauf" aria-labelledby="ablauf-h">
-          <div className="wrap process">
-            <div className="process__intro">
-              <div className="process__stick">
-                <p className="label label--rule" data-reveal>04 / Dein Hol- und Bringservice</p>
-                <h2 className="h2 chrome" id="ablauf-h" data-reveal>
-                  <Lines text={regional ? "So läuft deine\nAnfrage für Loßburg." : "Von der Abholung\nbis zur Rückgabe"} />
-                </h2>
-                <p className="muted" data-reveal>
-                  {regional
-                    ? "Bis zur Eröffnung in Loßburg bereiten wir dein Auto in Horb auf. Für die Abholung in Loßburg oder Freudenstadt vereinbaren wir einen Treffpunkt."
-                    : "Du übergibst uns den Schlüssel. Wir übernehmen die vereinbarten Arbeiten und bringen dir dein Auto zurück."}
-                </p>
-                <p className="small" data-reveal>Dein Servicegebiet: {serviceArea}.</p>
-                <figure className="process__img clip" data-reveal>
-                  <img src="/media/atmosphere/interior-1440.webp" alt="Innenraum eines Fahrzeugs in der Werkstatt" width="1440" height="810" loading="lazy" decoding="async" />
-                </figure>
-                <Link className="tlink" to="/qualitaet" data-reveal>Ein Blick in die Werkstatt <span aria-hidden="true">→</span></Link>
-              </div>
+          <div className="sbs__c">
+            <p>
+              {regional ? "Auch in Loßburg kannst du alle Leistungen anfragen, von der" : "Unsere Autoaufbereitung in Horb reicht von der"}{" "}
+              <Link className="sh-ul" to="/leistungen/$slug" params={{ slug: "innenraumreinigung" }}>{heroText("Innenraumreinigung")}</Link> über{" "}
+              <Link className="sh-ul" to="/leistungen/$slug" params={{ slug: "lackkorrektur" }}>Lackaufbereitung</Link> bis zur{" "}
+              <Link className="sh-ul" to="/leistungen/$slug" params={{ slug: "keramikversiegelung" }}>{heroText("Keramikversiegelung")}</Link>.{" "}
+              {regional
+                ? "Sind Dellen oder beschädigter Lack dabei, arbeiten wir mit unseren Meisterpartnern zusammen. Vor der Politur gehört die Lackdickenmessung bei uns dazu."
+                : "Dellenziehen und Lackierarbeiten koordinieren wir mit Meisterpartnern. Vor jeder Politur prüfen wir den Lack mit einer Lackdickenmessung."}
+            </p>
+            <div className="sh-cta">
+              <Link className="btn btn--line" to="/leistungen">Alle Leistungen im Überblick</Link>
             </div>
-            <ol className="steps">
-              {(regional ? regionalSteps : steps).map(([t, d], i) => (
-                <li key={t} className="step" data-reveal>
-                  <span className="step__n">0{i + 1}</span>
-                  <div>
-                    <div className="h3">{t}</div>
-                    <p className="muted">{d}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </section>
-
-
-        <section className="sec" id="leistungen" aria-labelledby="leistungen-h">
-          {atmo("chrome-curves")}
-          <div className="wrap">
-            <div className="services">
-              <div>
-                <p className="label label--rule" data-reveal>05 / Detailing</p>
-                <h2 className="h2 chrome" id="leistungen-h" data-reveal>
-                  <Lines text={regional ? "Fahrzeugaufbereitung für\nLoßburg und Freudenstadt" : `Fahrzeugaufbereitung\nin ${site.city}`} />
-                </h2>
-              </div>
-              <p className="muted lead-r" data-reveal>
-                {regional ? "Auch in Loßburg kannst du alle Leistungen anfragen, von der" : "Unsere Autoaufbereitung in Horb reicht von der"}{" "}
-                <Link to="/leistungen/$slug" params={{ slug: "innenraumreinigung" }}>{heroText("Innenraumreinigung")}</Link> über{" "}
-                <Link to="/leistungen/$slug" params={{ slug: "lackkorrektur" }}>Lackaufbereitung</Link> bis zur{" "}
-                <Link to="/leistungen/$slug" params={{ slug: "keramikversiegelung" }}>{heroText("Keramikversiegelung")}</Link>.{" "}
-                {regional
-                  ? "Sind Dellen oder beschädigter Lack dabei, arbeiten wir mit unseren Meisterpartnern zusammen. Vor der Politur gehört die Lackdickenmessung bei uns dazu."
-                  : "Dellenziehen und Lackierarbeiten koordinieren wir mit Meisterpartnern. Vor jeder Politur prüfen wir den Lack mit einer Lackdickenmessung."}
-              </p>
-            </div>
-            <Link className="tlink" to="/leistungen">Alle Leistungen im Überblick <span aria-hidden="true">→</span></Link>
-            <details className="home-disclosure">
-              <summary>Pflege, Schutz und weitere Angebote</summary>
-              <ul className="svc svc--wide">
-                {services.filter((s) => !isConsolidatedService(s.slug)).map((s) => (
-                  <li key={s.slug}><Link to="/leistungen/$slug" params={{ slug: s.slug }}>{s.nav}</Link></li>
-                ))}
-                <li><Link to="/luxusfahrzeuge">Luxusfahrzeuge</Link></li>
-                <li><Link to="/b2b">Firmen, Flotten und Autohäuser</Link></li>
-                <li><Link to="/ratgeber">Ratgeber</Link></li>
-              </ul>
-            </details>
-            <div className="hpart" data-reveal>
-              <p className="label label--rule">Mit Partnerbetrieben</p>
-              <h3 className="h3 hpart__title">Folieren, Lackieren, Dellen drücken, Smart Repair.</h3>
-              <details className="home-disclosure">
-                <summary>Leistungen der Partnerbetriebe</summary>
-                <ul className="hpart__grid">
-                  <li>
-                    <Link to="/folierung" className="hpart__card">
-                      <span className="hpart__num" aria-hidden="true">01</span>
-                      <span className="hpart__name">Autofolierung</span>
-                      <span className="muted">Farbwechsel und Teilfolierung, vom Alltagsauto bis zur Luxuskarosserie.</span>
-                    </Link>
-                  </li>
-                  <li>
-                    <Link to="/lackierarbeiten" className="hpart__card">
-                      <span className="hpart__num" aria-hidden="true">02</span>
-                      <span className="hpart__name">Lackierarbeiten</span>
-                      <span className="muted">Unser Lackierpartner bessert Kratzer und Steinschläge aus und lackiert ganze Bauteile.</span>
-                    </Link>
-                  </li>
-                  <li>
-                    <Link to="/dellen-druecken" className="hpart__card">
-                      <span className="hpart__num" aria-hidden="true">03</span>
-                      <span className="hpart__name">Dellen drücken</span>
-                      <span className="muted">Parkdellen und Hagelschäden ohne Lackieren, wenn Lack und Blech es zulassen.</span>
-                    </Link>
-                  </li>
-                  <li>
-                    <Link to="/smart-repair" className="hpart__card">
-                      <span className="hpart__num" aria-hidden="true">04</span>
-                      <span className="hpart__name">Smart Repair</span>
-                      <span className="muted">Kleine Schäden an Lack, Felgen und Innenraum gezielt reparieren.</span>
-                    </Link>
-                  </li>
+            <div className="sh-accs">
+              <details className="sh-acc">
+                <summary><span>Pflege, Schutz und weitere Angebote</span><i aria-hidden="true" /></summary>
+                <ul className="sh-lnk sh-lnk--s svc svc--wide">
+                  {services.filter((s) => !isConsolidatedService(s.slug)).map((s) => (
+                    <li key={s.slug}><Link to="/leistungen/$slug" params={{ slug: s.slug }}>{s.nav}</Link></li>
+                  ))}
+                  <li><Link to="/luxusfahrzeuge">Luxusfahrzeuge</Link></li>
+                  <li><Link to="/b2b">Firmen, Flotten und Autohäuser</Link></li>
+                  <li><Link to="/ratgeber">Ratgeber</Link></li>
                 </ul>
               </details>
-              <details className="home-disclosure">
-                <summary>Ratgeber und häufige Fragen</summary>
-                <div className="hpart__more">
-                  <p className="hpart__more-t">Ratgeber</p>
-                  <ul className="hpart__links">
-                    {partnerArticles.map(([slug, label]) => (
-                      <li key={slug}>
-                        <Link to="/ratgeber/$slug" params={{ slug }}>{label}</Link>
-                      </li>
-                    ))}
-                  </ul>
-                  <p className="hpart__more-t">Häufige Fragen</p>
-                  <ul className="hpart__links">
-                    {partnerFaqs.map(([to, label]) => (
-                      <li key={to}>
-                        <Link to={to} hash="fragen">{label}</Link>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+              <details className="sh-acc">
+                <summary><span>Leistungen der Partnerbetriebe</span><i aria-hidden="true" /></summary>
+                <ul className="sh-lnk sh-lnk--s hpart__grid">
+                  <li><Link to="/folierung">Autofolierung</Link></li>
+                  <li><Link to="/lackierarbeiten">Lackierarbeiten</Link></li>
+                  <li><Link to="/dellen-druecken">Dellen drücken</Link></li>
+                  <li><Link to="/smart-repair">Smart Repair</Link></li>
+                </ul>
+              </details>
+              <details className="sh-acc">
+                <summary><span>Ratgeber und häufige Fragen</span><i aria-hidden="true" /></summary>
+                <ul className="sh-lnk sh-lnk--s">
+                  {partnerArticles.map(([slug, label]) => (
+                    <li key={slug}><Link to="/ratgeber/$slug" params={{ slug }}>{label}</Link></li>
+                  ))}
+                  {partnerFaqs.map(([to, label]) => (
+                    <li key={to}><Link to={to} hash="fragen">{label}</Link></li>
+                  ))}
+                </ul>
               </details>
             </div>
           </div>
         </section>
 
-        <section className="sec" id="standorte" aria-labelledby="standorte-h">
-          <div className="wrap">
-            <p className="label label--rule" id="standorte-h" data-reveal>06 / Standorte</p>
-            <div className="locs">
-              <article className="loc" data-reveal>
-                <figure className="loc__img clip">
-                  <img src="/media/atmosphere/exterior-1440.webp" alt="Fahrzeug vor der Werkstatt" width="1440" height="900" loading="lazy" decoding="async" />
-                </figure>
-                <h2 className="h2 h2--md chrome"><Lines text={`Werkstatt in\n${site.city}`} /></h2>
-                <p className="loc__status">Nur nach Terminvereinbarung</p>
-                <p className="muted">
-                  {site.street}, {site.postalCode} {site.city}
-                  <br />
-                  Werkstattzeiten {workshopCopy.compact}
-                  <br />
-                  Büro und Fahrzeugannahme bleiben in Horb.
-                </p>
-                <div className="loc__links">
-                  <Link className="tlink" to="/kontakt">Kontakt &amp; Anfahrt <span aria-hidden="true">→</span></Link>
-                  {aboutPublished && (
-                    <Link className="tlink" to="/ueber-uns">Über White-Gloss <span aria-hidden="true">→</span></Link>
-                  )}
-                </div>
-              </article>
-              <article className="loc" data-reveal>
-                <figure className="loc__img clip">
-                  <img src="/media/atmosphere/paint-1440.webp" alt="Lackoberfläche unter Prüflicht" width="1440" height="900" loading="lazy" decoding="async" />
-                </figure>
-                <h2 className="h2 h2--md chrome"><Lines text={"Werkstatt in\nLoßburg (Kreis Freudenstadt)"} /></h2>
-                <p className="loc__status">Neueröffnung {lossburgLocation.opening}</p>
-                <p className="muted">
-                  {lossburgAddressLabel}
-                  <br />
-                  {lossburgHandoverNote}
-                  <br />
-                  Werkstattzeiten ab Eröffnung {workshopCopy.compact}
-                </p>
-                <p className="muted">
-                  {regional
-                    ? "In Loßburg gelten dieselben Pakete und Preise wie in Horb. Den Übergabetermin vereinbaren wir persönlich."
-                    : "Du kannst deinen Termin vorab anfragen. Bis zur Eröffnung holen wir dein Auto nach Absprache im Kreis Freudenstadt ab und bereiten es in Horb auf."}
-                </p>
-                <div className="loc__links">
-                  {regional ? (
-                    <Link className="tlink" to="/freudenstadt-lossburg" hash="buchung" hashScrollIntoView={BOOKING_JUMP} onClick={focusBookingHeading}>Termin in Loßburg vorab anfragen <span aria-hidden="true">→</span></Link>
-                  ) : (
-                    <Link className="tlink" to="/freudenstadt-lossburg">Standort Loßburg (Kreis Freudenstadt) <span aria-hidden="true">→</span></Link>
-                  )}
-                  <Link className="tlink" to="/abholservice/$city" params={{ city: "lossburg" }}>Loßburg <span aria-hidden="true">→</span></Link>
-                  <Link className="tlink" to="/abholservice/$city" params={{ city: "freudenstadt" }}>Freudenstadt <span aria-hidden="true">→</span></Link>
-                </div>
-              </article>
-            </div>
+        <section className="sbs sbs--bg" id="abholung" aria-labelledby="abholung-h">
+          <SandboxBackdrop name="cockpit-wide" side="l" />
+          <div className="sbs__h">
+            <p className="sh-eyebrow">Abholung</p>
+            <h2 className="sh-h2" id="abholung-h">
+              {regional ? "Hol- & Bringservice im Kreis Freudenstadt" : "Hol- & Bringservice für dein Fahrzeug"}
+            </h2>
           </div>
-        </section>
-
-        <section className="sec" id="abholung" aria-labelledby="abholung-h">
-          {atmo("wheel-wide")}
-          <div className="wrap pickup">
-            <div className="pickup__intro">
-              <p className="label label--rule" data-reveal>07 / Abholung</p>
-              <h2 className="h2 chrome" id="abholung-h" data-reveal>
-                <Lines text={regional ? "Hol- & Bringservice\nim Kreis Freudenstadt" : "Hol- & Bringservice\nfür dein Fahrzeug"} />
-              </h2>
-              <p className="muted" data-reveal>
-                {regional
-                  ? "Steht dein Auto tagsüber am Arbeitsplatz in Freudenstadt oder zu Hause in Loßburg? Für die Abholung zählt der tatsächliche Stellplatz. Nenn uns die Adresse, dann sprechen wir Kosten und Rückgabe mit dir ab."
-                  : "Die Abholkosten richten sich nach dem Stellplatz deines Autos. Dein Ort fehlt in der Liste? Wir prüfen die Abholung für deine Adresse."}
-              </p>
-              <p className="muted" data-reveal>{workshopCopy.pickup}</p>
-              <p className="muted small" data-reveal>
-                {pickupTierSummary()}. {pickupKeramikNote()}. Alle Beträge {site.vatNote}
-              </p>
-              <Link className="tlink" to="/abholservice" data-reveal>Abholorte &amp; Konditionen <span aria-hidden="true">→</span></Link>
+          <div className="sbs__c">
+            <p>
+              {regional
+                ? "Steht dein Auto tagsüber am Arbeitsplatz in Freudenstadt oder zu Hause in Loßburg? Für die Abholung zählt der tatsächliche Stellplatz. Nenn uns die Adresse, dann sprechen wir Kosten und Rückgabe mit dir ab."
+                : "Die Abholkosten richten sich nach dem Stellplatz deines Autos. Dein Ort fehlt in der Liste? Wir prüfen die Abholung für deine Adresse."}
+            </p>
+            <p>{workshopCopy.pickup}</p>
+            <p>{pickupTierSummary()}. {pickupKeramikNote()}. Alle Beträge {site.vatNote}</p>
+            <div className="sh-cta">
+              <Link className="btn btn--line" to="/abholservice">Abholorte &amp; Konditionen</Link>
             </div>
-            <details className="home-disclosure">
-              <summary>Abholorte und Preise ({cities.length} Orte)</summary>
-              <ul className="cities" aria-label="Abholorte und Preise">
-                {cities.map((c) => (
-                  <li key={c.slug}>
-                    <Link
-                      className={`city${c.km === 0 ? " city--home" : ""}`}
-                      to="/abholservice/$city"
-                      params={{ city: c.slug }}
-                      aria-label={pickupCardLabel(c)}
-                    >
-                      <span className="city__name">{c.name}</span>
-                      <span className="city__row">
-                        {pickupCardDistance(c) && <span>{pickupCardDistance(c)}</span>}
-                        <span className="city__p">{pickupCardPrice(c)}</span>
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-              <div className="pickup__notes">
-                <p className="muted small">
-                  <strong>Loßburg · Preis nach Adresse.</strong> Nenn uns den Stellplatz. Wir bestätigen die Kosten vorab.
-                </p>
-                <p className="muted small">
+            <div className="sh-accs">
+              <details className="sh-acc">
+                <summary><span>Abholorte und Preise ({cities.length} Orte)</span><i aria-hidden="true" /></summary>
+                <p className="sh-acc__note">
+                  <strong>Loßburg · Preis nach Adresse.</strong> Nenn uns den Stellplatz. Wir bestätigen die Kosten vorab.{" "}
                   <strong>Sindelfingen · auf Anfrage.</strong> Wir berechnen die Abholung für deine Adresse.
                 </p>
-              </div>
-            </details>
+                <ul className="sh-lnk sh-lnk--s sh-cities cities" aria-label="Abholorte und Preise">
+                  {cities.map((c) => (
+                    <li key={c.slug}>
+                      <Link to="/abholservice/$city" params={{ city: c.slug }} aria-label={pickupCardLabel(c)}>
+                        <span>{c.name}</span>
+                        <small>
+                          {pickupCardDistance(c) && <>{pickupCardDistance(c)} · </>}
+                          <span className="city__p">{pickupCardPrice(c)}</span>
+                        </small>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            </div>
           </div>
         </section>
 
-        {!regional && <div className="wrap"><WorkshopFacts /></div>}
+        {!regional && <WorkshopFacts />}
+
+        <HeadlightSlogan />
+
+        {booking}
       </main>
+    </div>
+  );
+}
+
+/** Dezenter Grauschleier-Hintergrund wie in der Sandbox (rein dekorativ). */
+function SandboxBackdrop({ name, side }: { name: string; side: "l" | "r" }) {
+  return (
+    <div className={`sbs__bg sbs__bg--${side}`} aria-hidden="true">
+      <img src={`/media/sandbox/bg-${name}.webp`} alt="" width="1400" height="788" loading="lazy" decoding="async" />
     </div>
   );
 }

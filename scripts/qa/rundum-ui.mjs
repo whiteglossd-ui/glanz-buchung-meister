@@ -163,8 +163,9 @@ export async function verifyInitialRundumHero(page, { label, screenshot, documen
   assert.equal(serviceTarget.pathname, "/");
   assert.equal(serviceTarget.hash, "#ablauf");
   assert.equal((await secondary.textContent()).trim(), "Hol- & Bringservice entdecken");
-  assert.equal((await page.locator("[data-hero-trust] p").textContent()).trim(), "Abholung und Rückgabe nach Absprache");
-  assert.equal((await page.locator("[data-hero-trust] span").textContent()).trim(), "Wir klären Umfang, Festpreis und Termin vor deiner Zusage.");
+  // Sandbox hero (owner request 15.12.2026): the promise lives in the hero lead and the booking section.
+  assert.equal(await page.locator("[data-hero-trust]").count(), 0, "The hero carries no extra trust strip");
+  assert.match(await page.locator(".reel h1 ~ .hero__lead").first().textContent(), /Ein Ansprechpartner/);
   const measure = (action) => action.evaluate((element) => {
     const rect = element.getBoundingClientRect(), header = document.querySelector("[data-site-header]")?.getBoundingClientRect(), consent = document.querySelector(".consent-banner")?.getBoundingClientRect();
     const atCenter = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
@@ -229,11 +230,11 @@ export async function verifyRundumUi(page, { label, screenshot }) {
     const section = document.querySelector("#buchung"), process = document.querySelector("#ablauf"), packages = document.querySelector("#pakete");
     const promise = section.querySelector("[data-booking-promise]").getBoundingClientRect();
     const form = section.querySelector("[data-booking-form]").getBoundingClientRect();
-    return { beforePackages: !!(section.compareDocumentPosition(packages) & Node.DOCUMENT_POSITION_FOLLOWING),
-      beforeProcess: !!(section.compareDocumentPosition(process) & Node.DOCUMENT_POSITION_FOLLOWING),
+    return { afterPackages: !!(section.compareDocumentPosition(packages) & Node.DOCUMENT_POSITION_PRECEDING),
+      afterProcess: !!(section.compareDocumentPosition(process) & Node.DOCUMENT_POSITION_PRECEDING),
       split: matchMedia("(min-width: 1080px)").matches, promise: promise.toJSON(), form: form.toJSON() };
   });
-  assert.ok(position.beforePackages && position.beforeProcess, `${label}: booking immediately follows the hero before packages and process`);
+  assert.ok(position.afterPackages && position.afterProcess, `${label}: the booking section closes the page after process and packages`);
   assert.ok(position.split ? position.promise.right <= position.form.left && Math.abs(position.promise.top - position.form.top) <= 1
     : position.form.bottom <= position.promise.top,
     `${label}: service promise and form use the intended responsive split/stack: ${JSON.stringify(position)}`);
