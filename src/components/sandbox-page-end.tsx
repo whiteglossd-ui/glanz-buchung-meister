@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
+import { useEffect, useState, type ComponentType } from "react";
 import { site } from "@/data/site";
 import { BOOKING_JUMP } from "@/lib/booking-anchor-focus";
-import { SloganMarquee } from "@/components/dark/slogan-marquee";
 import "@/styles/sandbox-pages.css";
 
 // Seiten mit eigenem Formular oder rein rechtlichem Inhalt: kein zweiter Terminblock.
@@ -49,7 +49,33 @@ export function SandboxPageEnd({ pathname }: { pathname: string }) {
           </div>
         </section>
       )}
-      {!article && <SloganMarquee />}
+      {!article && <PageSlogan />}
     </>
+  );
+}
+
+/**
+ * Schriftband der Unterseiten. Der Server liefert sofort die fertige Zeile; die
+ * Scroll-Bewegung (SloganMarquee) wird erst im Browser nachgeladen, damit sie nicht
+ * im Startpaket der Startseite landet (Lighthouse mobil).
+ */
+function PageSlogan() {
+  const [Band, setBand] = useState<ComponentType | null>(null);
+  useEffect(() => {
+    let live = true;
+    void import("@/components/dark/slogan-marquee").then(({ SloganMarquee }) => {
+      if (live) setBand(() => SloganMarquee);
+    });
+    return () => {
+      live = false;
+    };
+  }, []);
+  if (Band) return <Band />;
+  return (
+    <div className="mq" aria-hidden="true" lang="en">
+      <div className="mq__t" data-mq="">
+        {"No Compromise. Only Results. — ".repeat(3)}
+      </div>
+    </div>
   );
 }
