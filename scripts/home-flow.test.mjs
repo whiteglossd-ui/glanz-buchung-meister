@@ -183,6 +183,7 @@ function evaluate(relativePath, dependencies, globals = {}) {
     require(name) {
       if (name in dependencies) return dependencies[name];
       if (name === "@/components/hero-text") return evaluate("components/hero-text.tsx", {});
+      if (name === "@/lib/sandbox-hero") return evaluate("lib/sandbox-hero.ts", {});
       if (name === "@/components/package-kicker") return evaluate("components/package-kicker.tsx", {
         "@tanstack/react-router": dependencies["@tanstack/react-router"],
       });
@@ -343,7 +344,6 @@ test("prices expose every available extra and complete package details in the in
     "@/components/whatsapp-photo-cta": { WhatsAppPhotoCta: () => null },
     "@/components/page-hero": evaluate("components/page-hero.tsx", {
       "@tanstack/react-router": router, "@/lib/utils": utils, "@/data/media-src": mediaData, "@/lib/seo": seo,
-      "@/lib/sandbox-hero": evaluate("lib/sandbox-hero.ts", {}),
     }),
     "@/components/google-rating": evaluate("components/google-rating.tsx", { "@/data/google-profile": googleData }),
     "@/components/ui": evaluate("components/ui.tsx", { "@tanstack/react-router": router, "@/lib/utils": utils }),

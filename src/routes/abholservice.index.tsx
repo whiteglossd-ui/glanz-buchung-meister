@@ -1,4 +1,5 @@
 import { BOOKING_JUMP } from "@/lib/booking-anchor-focus";
+import { sandboxHeroPreload } from "@/lib/sandbox-hero";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { IconArrowRight } from "@/components/icons";
 import { ServiceDetail } from "@/components/service-detail";
@@ -18,7 +19,7 @@ export const Route = createFileRoute("/abholservice/")({
       title: `Hol- und Bringservice in Horb | ${site.name}`,
       description: `Hol- und Bringservice für ${cities.length} Orte rund um Horb am Neckar. Abholung und Rückgabe sind nach Absprache auch am Wochenende möglich. Alle Orte und Preise.`,
       path: "/abholservice",
-      preloadShot: "atelier",
+      ...sandboxHeroPreload("/abholservice"),
     }),
 });
 

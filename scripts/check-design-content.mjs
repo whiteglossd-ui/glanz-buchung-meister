@@ -763,9 +763,18 @@ const SANDBOX_LAYOUT_BLOBS = Object.freeze({
   "src/components/workshop-facts.tsx": "51d80efe84c332b5dd00c393471b145c4b64b0e4",
   "src/routes/__root.tsx": "26978cd4e7455bfb8f3de1c197232c12fae4cb06",
   "src/routes/abholservice.$city.tsx": "9e6e4cf1d29ac2558edaf90235657f46715af5e9",
+  "src/routes/abholservice.index.tsx": "86cf85412a208faad0e747473696aa74b4fdf36b",
+  "src/routes/b2b.tsx": "e702a17c06bcb3ae728c51151c3b4de34a22e605",
+  "src/routes/fahrzeug-zustand.tsx": "058fc4f3ff7dfc458a679a1e8fd500c88de8bf82",
+  "src/routes/faq.tsx": "b0d2bacc175cd765c8377272b77adcc10761389c",
   "src/routes/index.tsx": "17460b9ceba18181a48d4142055dfc386c6c2cfc",
+  "src/routes/kontakt.tsx": "fa40450b10f136f4ff381883a73e0e9dcdba5109",
   "src/routes/leistungen.$slug.index.tsx": "02b22f4924377622f4f8c24d7a1ad847b71ddd7c",
+  "src/routes/leistungen.index.tsx": "8d138204ff678ab78c5a4466a98e08c63f9fa450",
   "src/routes/luxusfahrzeuge.tsx": "6d8c08bb0a668568433f04eceebd5552196d0e7d",
+  "src/routes/preise.tsx": "b879debffb109d166392ded4b3fe35ae643a5bb6",
+  "src/routes/qualitaet.tsx": "676be6296d94da53738a243da17b8a3b2844ae0f",
+  "src/routes/ratgeber.index.tsx": "5ebf29e08f117129fdd1341cc215241a9e03b859",
   "src/routes/ueber-uns.tsx": "82f764931083c2f3cb61e40fc7589b92a2ddd31d",
 });
 

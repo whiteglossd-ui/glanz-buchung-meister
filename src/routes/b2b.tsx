@@ -1,4 +1,5 @@
 import { ServiceDetail } from "@/components/service-detail";
+import { sandboxHeroPreload } from "@/lib/sandbox-hero";
 import { EditorialLayout } from "@/components/editorial-layout";
 import { serializeJsonLd } from "@/lib/json-ld";
 import { b2bPageJsonLd } from "@/lib/page-schema";
@@ -16,7 +17,7 @@ export const Route = createFileRoute("/b2b")({
       description:
         "Wir planen die Aufbereitung deiner Firmenwagen, Leasingrückläufer oder Verkaufsfahrzeuge in Horb am Neckar. Mit Abholung und Rückgabe nach Absprache.",
       path: "/b2b",
-      preloadShot: "atelier",
+      ...sandboxHeroPreload("/b2b"),
     }),
 });
 

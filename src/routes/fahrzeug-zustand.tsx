@@ -1,4 +1,5 @@
 import { workshopCopy } from "@/data/workshop-hours";
+import { sandboxHeroPreload } from "@/lib/sandbox-hero";
 import { BOOKING_JUMP } from "@/lib/booking-anchor-focus";
 import { serializeJsonLd } from "@/lib/json-ld";
 import { conditionCheckPageJsonLd } from "@/lib/page-schema";
@@ -19,7 +20,7 @@ export const Route = createFileRoute("/fahrzeug-zustand")({
       description:
         "Fahrzeugzustand beschreiben und ehrlich erfahren, welche Aufbereitung sinnvoll ist. Kostenlos und unverbindlich. Horb am Neckar.",
       path: "/fahrzeug-zustand",
-      preloadShot: "atelier",
+      ...sandboxHeroPreload("/fahrzeug-zustand"),
     }),
 });
 

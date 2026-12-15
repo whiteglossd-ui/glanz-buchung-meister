@@ -1,4 +1,5 @@
 import { businessProfile } from "@/lib/page-schema";
+import { sandboxHeroPreload } from "@/lib/sandbox-hero";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Layers, Paintbrush, ScanSearch, Wrench, type LucideIcon } from "lucide-react";
 import { EditorialLayout } from "@/components/editorial-layout";
@@ -124,7 +125,7 @@ export const Route = createFileRoute("/folierung-smart-repair")({
       title: `Folierung, Dellen, Lack & Smart Repair | ${site.name}`,
       description: DESCRIPTION,
       path: PATH,
-      preloadShot: "keramik",
+      ...sandboxHeroPreload(PATH),
     }),
 });
 
