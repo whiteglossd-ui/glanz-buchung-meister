@@ -204,7 +204,7 @@ export function DarkHeader() {
         className="logo logo--img"
         src={`${BRAND}/wordmark-360.webp`}
         srcSet={WORDMARK_SRCSET}
-        sizes="(min-width: 640px) 196px, 170px"
+        sizes="(min-width: 640px) 196px, (min-width: 396px) 170px, 43vw"
         width="196"
         height="30"
         alt=""
