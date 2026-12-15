@@ -1,4 +1,5 @@
 import { homeScrollFilm } from "@/lib/home-scroll-film";
+import { sandboxHomeMotion } from "@/lib/sandbox-home-motion";
 
 /** Allgemeine Text- und Bildbewegung liegt in page-motion. */
 export function initDarkHome(root: HTMLElement): () => void {
@@ -6,6 +7,7 @@ export function initDarkHome(root: HTMLElement): () => void {
   const ac = new AbortController();
   const reel = root.querySelector<HTMLElement>(".reel");
   if (reel) homeScrollFilm(reel, ac.signal);
+  sandboxHomeMotion(root, ac.signal);
   const on = { passive: true, signal: ac.signal } as const;
   const layer = document.createElement("div");
   layer.className = "wgt wgt-layer";

@@ -631,14 +631,15 @@ try {
       }
       const order = await page.evaluate((isRegional) => {
         // Owner request 28.11.2026: Loßburg is a full landing page like Horb.
-        // Its opening section (#eroeffnung) leads into the same sequence.
+        // Sandbox order (owner request 15.12.2026): story, results, prices, locations
+        // (Loßburg adds its opening section there), booking form last.
         const selectors = isRegional
-          ? [".reel", "#buchung", "#eroeffnung", "#pakete", "#ergebnisse", "#ablauf"]
-          : [".reel", "#buchung", "#pakete", "#ergebnisse", "#ablauf"];
+          ? [".reel", "#ablauf", "#ergebnisse", "#pakete", "#standorte", "#eroeffnung", "#buchung"]
+          : [".reel", "#ablauf", "#ergebnisse", "#pakete", "#standorte", "#buchung"];
         const sections = selectors.map((selector) => document.querySelector(selector));
         return {
           sectionsPresent: sections.every(Boolean),
-          locationChoiceInHero: Boolean(document.querySelector('.reel nav[aria-label="Standort wählen"]')),
+          locationChoice: Boolean(document.querySelector('#standorte nav[aria-label="Standort wählen"]')),
           editorialOrder: sections.every((section, index) => Boolean(section) && (index === 0 || Boolean(
             sections[index - 1]?.compareDocumentPosition(section) & Node.DOCUMENT_POSITION_FOLLOWING,
           ))),
@@ -655,8 +656,8 @@ try {
         };
       }, regional);
       assert.equal(order.sectionsPresent, true, "Keep the chosen page's hero, services, pickup information and booking.");
-      assert.equal(order.locationChoiceInHero, true, "Offer both locations in the introduction.");
-      assert.equal(order.editorialOrder, true, "Both home variants start with the hero and request card before further sections.");
+      assert.equal(order.locationChoice, true, "Offer both locations in the locations chapter.");
+      assert.equal(order.editorialOrder, true, "Both home variants follow the sandbox order and close with the request card.");
       assert.equal(order.bookingCount, 1, "Keep one request flow and stable incoming anchor links.");
       assert.equal(order.processSteps, 4, "Both locations show the four common steps.");
       assert.equal(order.regionalPickupCards, regional ? 3 : 0, "Show the pre-booking card and both regional pickup options only on the Loßburg page.");

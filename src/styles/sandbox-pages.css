@@ -1,0 +1,89 @@
+/*
+ * Unterseiten im Aufbau der Sandbox (Inhaberauftrag 15.12.2026).
+ * Abschnitte zweispaltig (Überschrift links, Inhalt rechts), Linklisten mit Pfeil,
+ * kein „Auf dieser Seite“-Kasten neben Leistungsseiten, Terminblock und Laufschrift
+ * am Ende. Nur Darstellung: Texte, Anker, Links und Formulare bleiben unverändert.
+ */
+
+/* ---------- Abschnitte: Überschrift links, Inhalt rechts ---------- */
+/* Behälter mit eigener h2 (Spezifität über :where neutralisiert, damit die Regeln unten greifen). */
+[data-shell="public"] .wgt-page main :where(.section, .editorial-reading, section.psvc-sec > .wrap) > h2:not(.sr-only),
+[data-shell="public"] .wgt-page main :where(.section, .editorial-reading, section.psvc-sec > .wrap) > section > h2:not(.sr-only){
+  position:relative;padding-top:30px;font:300 clamp(32px,3.6vw,60px)/1.06 var(--sb-disp);letter-spacing:-.005em;color:var(--sb-fg);max-width:16ch;hyphens:manual}
+[data-shell="public"] .wgt-page main :where(.section, .editorial-reading, section.psvc-sec > .wrap) > h2:not(.sr-only)::before,
+[data-shell="public"] .wgt-page main :where(.section, .editorial-reading, section.psvc-sec > .wrap) > section > h2:not(.sr-only)::before{
+  content:"";position:absolute;left:0;top:0;width:44px;height:1px;background:rgba(255,255,255,.4)}
+[data-shell="public"] .wgt-page main :is(.kicker, [class*="kicker"], [class*="eyebrow"], .label) + h2::before{display:none}
+@media (min-width:1000px){
+  [data-shell="public"] .wgt-page main :where(:is(.section, .editorial-reading, section.psvc-sec > .wrap:not(.pl-inquiry__in)):has(> h2, > section > h2):not(:has(> .customer-photo-grid, > .customer-photo-filters, > .wg-results-teaser-head, .wg-video-grid:not(.wg-video-grid--compact)))){
+    display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);column-gap:clamp(40px,6vw,120px);align-items:start}
+  [data-shell="public"] .wgt-page main :where(:is(.section, .editorial-reading, section.psvc-sec > .wrap:not(.pl-inquiry__in)):has(> h2, > section > h2):not(:has(> .customer-photo-grid, > .customer-photo-filters, > .wg-results-teaser-head, .wg-video-grid:not(.wg-video-grid--compact)))) > *{
+    grid-column:2;min-width:0}
+  /* Inhalte vor der ersten Überschrift (z. B. Paketkatalog) nutzen die volle Breite. */
+  [data-shell="public"] .wgt-page main :where(:is(.section, .editorial-reading, section.psvc-sec > .wrap:not(.pl-inquiry__in)):has(> h2):not(:has(> .customer-photo-grid, > .customer-photo-filters, > .wg-results-teaser-head, .wg-video-grid:not(.wg-video-grid--compact)))) > :not(h2, h2 ~ *){
+    grid-column:1 / -1}
+  [data-shell="public"] .wgt-page main :where(:is(.section, .editorial-reading, section.psvc-sec > .wrap:not(.pl-inquiry__in)):has(> h2, > section > h2):not(:has(> .customer-photo-grid, > .customer-photo-filters, > .wg-results-teaser-head, .wg-video-grid:not(.wg-video-grid--compact)))) > h2{
+    grid-column:1;margin-top:clamp(56px,6vw,96px)}
+  [data-shell="public"] .wgt-page main :where(:is(.section, .editorial-reading, section.psvc-sec > .wrap:not(.pl-inquiry__in)):has(> h2, > section > h2):not(:has(> .customer-photo-grid, > .customer-photo-filters, > .wg-results-teaser-head, .wg-video-grid:not(.wg-video-grid--compact)))) > h2 + *{
+    margin-top:clamp(56px,6vw,96px)}
+  [data-shell="public"] .wgt-page main :where(:is(.section, .editorial-reading, section.psvc-sec > .wrap:not(.pl-inquiry__in)):has(> h2, > section > h2)) > h2:first-child,
+  [data-shell="public"] .wgt-page main :where(:is(.section, .editorial-reading, section.psvc-sec > .wrap:not(.pl-inquiry__in)):has(> h2, > section > h2)) > h2:first-child + *{margin-top:0}
+  /* Buchungsrechner und Formulare brauchen die volle Breite. */
+  [data-shell="public"] .wgt-page main :where(:is(.section, .editorial-reading, section.psvc-sec > .wrap:not(.pl-inquiry__in)):has(> h2, > section > h2)) > :is(#buchung, form, .cfg, :has(> form, > .cfg, [data-booking-form])){
+    grid-column:1 / -1}
+  /* Unterabschnitte (section > h2) laufen über beide Spalten mit derselben Teilung. */
+  [data-shell="public"] .wgt-page main :where(:is(.section, .editorial-reading, section.psvc-sec > .wrap:not(.pl-inquiry__in)):has(> h2, > section > h2):not(:has(> .customer-photo-grid, > .customer-photo-filters, > .wg-results-teaser-head, .wg-video-grid:not(.wg-video-grid--compact)))) > section:has(> h2){
+    grid-column:1 / -1;display:grid;grid-template-columns:subgrid;align-items:start;margin-top:clamp(56px,6vw,96px);padding:0;border:0;background:none}
+  [data-shell="public"] .wgt-page main :where(:is(.section, .editorial-reading, section.psvc-sec > .wrap:not(.pl-inquiry__in)):has(> h2, > section > h2)) > section:has(> h2):first-child{margin-top:0}
+  [data-shell="public"] .wgt-page main :where(:is(.section, .editorial-reading, section.psvc-sec > .wrap:not(.pl-inquiry__in)):has(> h2, > section > h2)) > section:has(> h2) > *{grid-column:2;min-width:0}
+  [data-shell="public"] .wgt-page main :where(:is(.section, .editorial-reading, section.psvc-sec > .wrap:not(.pl-inquiry__in)):has(> h2, > section > h2)) > section:has(> h2) > h2{
+    grid-column:1;grid-row:1 / span 30;margin:0}
+  [data-shell="public"] .wgt-page main :where(:is(.section, .editorial-reading, section.psvc-sec > .wrap:not(.pl-inquiry__in)):has(> h2, > section > h2)) > section:has(> h2) > h2 + *{margin-top:0}
+}
+
+/* Leistungsseiten: Lesespalte auf volle Breite, Sprungmarken-Kasten entfällt (Sandbox). */
+[data-shell="public"] .wgt-page .editorial-layout{display:block;max-width:none;padding-inline:var(--sb-pad)}
+[data-shell="public"] .wgt-page .editorial-layout > .editorial-contents{display:none}
+[data-shell="public"] .wgt-page .editorial-reading{max-width:none;width:100%}
+
+/* ---------- Linklisten mit Pfeil (nur reine Linklisten in den Abschnitten) ---------- */
+[data-shell="public"] .wgt-page main :is(.section, .editorial-reading, section.psvc-sec > .wrap) > ul:has(> li > a:only-child):not(:has(> li > :not(a), > li > a > :not(svg, br))){
+  list-style:none;padding:0;margin-left:0;border-top:1px solid var(--sb-line);display:grid;grid-template-columns:1fr;column-gap:32px;columns:auto}
+@media (min-width:640px){
+  [data-shell="public"] .wgt-page main :is(.section, .editorial-reading, section.psvc-sec > .wrap) > ul:has(> li:nth-child(8) > a:only-child):not(:has(> li > :not(a), > li > a > :not(svg, br))){
+    grid-template-columns:1fr 1fr}
+}
+[data-shell="public"] .wgt-page main :is(.section, .editorial-reading, section.psvc-sec > .wrap) > ul:has(> li > a:only-child):not(:has(> li > :not(a), > li > a > :not(svg, br))) > li{margin:0;padding:0;border:0;break-inside:avoid}
+[data-shell="public"] .wgt-page main :is(.section, .editorial-reading, section.psvc-sec > .wrap) > ul:has(> li > a:only-child):not(:has(> li > :not(a), > li > a > :not(svg, br))) > li > a{
+  display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:44px;width:100%;max-width:none;padding:12px 0;
+  border-bottom:1px solid var(--sb-line);font:300 clamp(17px,1.5vw,21px)/1.3 var(--sb-disp);color:var(--sb-fg);text-decoration:none;
+  transition:padding .35s var(--sb-ease)}
+[data-shell="public"] .wgt-page main :is(.section, .editorial-reading, section.psvc-sec > .wrap) > ul:has(> li > a:only-child):not(:has(> li > :not(a), > li > a > :not(svg, br))) > li > a::after{
+  content:"→";flex:none;font:300 18px/1 var(--sb-sans);opacity:.5;transition:transform .35s var(--sb-ease),opacity .2s}
+@media (hover:hover) and (pointer:fine){
+  [data-shell="public"] .wgt-page main :is(.section, .editorial-reading, section.psvc-sec > .wrap) > ul:has(> li > a:only-child):not(:has(> li > :not(a), > li > a > :not(svg, br))) > li > a:hover{padding-left:12px}
+  [data-shell="public"] .wgt-page main :is(.section, .editorial-reading, section.psvc-sec > .wrap) > ul:has(> li > a:only-child):not(:has(> li > :not(a), > li > a > :not(svg, br))) > li > a:hover::after{transform:translateX(6px);opacity:1}
+}
+
+/* ---------- Terminblock am Ende ---------- */
+[data-shell="public"] .wgt .sp-end{position:relative;display:grid;gap:clamp(28px,4vw,64px);align-items:end;
+  padding:clamp(80px,10vw,150px) var(--sb-pad);border-top:1px solid var(--sb-line);
+  background:radial-gradient(120% 80% at 85% 100%,rgba(255,255,255,.07),transparent 60%)}
+[data-shell="public"] .wgt .sp-end__head{display:grid;gap:22px}
+[data-shell="public"] .wgt .sp-end__title{font:300 clamp(52px,9vw,150px)/.98 var(--sb-disp);max-width:11ch;margin:0;color:var(--sb-fg)}
+[data-shell="public"] .wgt .sp-end__body{display:grid;gap:22px;max-width:52ch}
+[data-shell="public"] .wgt .sp-end__body > p{margin:0;color:var(--sb-mute)}
+[data-shell="public"] .wgt .sp-end__alt a{color:var(--sb-fg)}
+@media (min-width:1000px){[data-shell="public"] .wgt .sp-end{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}}
+
+/* ---------- Laufschrift vor der Fußzeile (dekorativ, aria-hidden) ---------- */
+[data-shell="public"] .wgt .sp-mq{overflow:hidden;border-top:1px solid var(--sb-line);padding:clamp(30px,5vw,70px) 0;contain:paint}
+[data-shell="public"] .wgt .sp-mq__t{display:flex;width:max-content;white-space:nowrap;
+  font:300 clamp(56px,10vw,170px)/1 var(--sb-disp);text-transform:uppercase;letter-spacing:.02em;
+  color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.35);animation:sp-mq 38s linear infinite}
+@keyframes sp-mq{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){[data-shell="public"] .wgt .sp-mq__t{animation:none}}
+@media print{[data-shell="public"] .wgt .sp-mq{display:none}}
+
+/* ---------- Rechtstexte: ruhige Zwischenüberschriften statt Plakatgröße ---------- */
+[data-shell="public"] .wgt-page main .prose-legal article :is(h2, h3){font-size:clamp(24px,2.2vw,34px);line-height:1.15;hyphens:manual;overflow-wrap:break-word}

@@ -18,6 +18,7 @@ export function homeScrollFilm(reel: HTMLElement, signal: AbortSignal) {
   const connection = (navigator as Navigator & { connection?: Connection }).connection;
   const picture = reel.querySelector(".reel__media picture");
   const media = reel.querySelector<HTMLElement>(".reel__media");
+  const hero = reel.querySelector<HTMLElement>(".reel__ch--0");
   let pending = 0;
   let video: HTMLVideoElement | undefined;
   let release: (() => void) | undefined;
@@ -149,10 +150,14 @@ export function homeScrollFilm(reel: HTMLElement, signal: AbortSignal) {
     if (document.hidden || !reel.isConnected) return;
     const { top, bottom, height } = reel.getBoundingClientRect();
     if (bottom <= 0 || top > window.innerHeight) return;
-    progress = Math.min(1, Math.max(0, -top / Math.max(1, height - media.offsetHeight)));
+    // Sandbox-Aufbau: Der Hero mit Standbild deckt den Film ab. Die Fahrt beginnt erst,
+    // wenn der Hero zur Hälfte aus dem Bild ist und das erste Kapitel sichtbar wird.
+    // Die Fahrt endet bei 90 % der Strecke: Steht der Innenraum-Text mittig, ist das Cockpit erreicht.
+    const lead = (hero?.offsetHeight ?? 0) * 0.5;
+    progress = Math.min(1, Math.max(0, (-top - lead) / Math.max(1, (height - lead - media.offsetHeight) * 0.9)));
     // Mit #buchung bleibt nur ein schmaler Streifen hinter dem Header.
     // Bei direktem Einstieg dort erst auf dem Rückweg in die Fahrt laden.
-    if (!video && progress > 0 && progress < 1) start();
+    if (!video && -top > 0 && progress < 1) start();
     if (!video) return;
     if (!progress) video.classList.remove("is-live");
     scheduleSeek();

@@ -579,15 +579,15 @@ test("both home variants render one conversion flow and an accessible location c
     // Both locations share the full homepage structure (owner request 28.11.2026).
     for (const id of ["top", "full-service", "preise", "ergebnisse", "ablauf", "leistungen", "standorte", "abholung", "buchung"])
       assert.ok(ids.includes(id), `${location}: missing section #${id}`);
-    assert.ok(html.indexOf('id="top"') < html.indexOf('id="bewertungen"'));
-    assert.ok(html.indexOf('id="bewertungen"') < html.indexOf('id="buchung"'));
-    assert.ok(html.indexOf('id="buchung"') < html.indexOf('id="full-service"'));
+    // Sandbox order (owner request 15.12.2026): story first, the booking form closes the page.
+    const order = ["top", "bewertungen", "ablauf", "ergebnisse", "preise", "standorte", "full-service", "leistungen", "abholung", "buchung"];
+    for (let i = 1; i < order.length; i++)
+      assert.ok(html.indexOf(`id="${order[i - 1]}"`) < html.indexOf(`id="${order[i]}"`), `${location}: #${order[i - 1]} before #${order[i]}`);
     assert.match(text(html), /★★★★★ 4,9 von 5 · 21 Google-Bewertungen/);
     assert.doesNotMatch(html, /Erfahrungen unserer Kunden|Wir können nicht unabhängig überprüfen/);
     assert.match(html, /aria-pressed="true">Signature/);
     assert.match(html, /aria-pressed="true">Kompaktklasse/);
     assert.match(html, /ab 349\s€<small>inkl\. 19 % MwSt\./);
-    assert.ok(html.indexOf('id="full-service"') < html.indexOf('id="preise"'));
     const home = location === "horb" ? "/" : "/freudenstadt-lossburg";
     assert.ok(html.includes(`href="${home}#rundum-anfrage"`), `${location}: Rundum link stays on the location page`);
     const switcher = /<nav[^>]*aria-label="Standort wählen"[^>]*>([\s\S]*?)<\/nav>/.exec(html)?.[1];
@@ -603,7 +603,8 @@ test("both home variants render one conversion flow and an accessible location c
       assert.match(text(html), /Abholung in Loßburg/);
       assert.match(text(html), /Loßburg öffnet/);
       assert.match(html, /data-opening-badge/);
-      assert.ok(html.indexOf('id="eroeffnung"') < html.indexOf('id="preise"'));
+      assert.ok(html.indexOf('id="standorte"') < html.indexOf('id="eroeffnung"'));
+      assert.ok(html.indexOf('id="eroeffnung"') < html.indexOf('id="full-service"'));
       assert.match(html, /data-hero-cta="booking" href="\/freudenstadt-lossburg#buchung">Termin vorab anfragen/);
       assert.match(html, /data-hero-cta="pickup" href="\/abholservice\/lossburg">Abholung vor Eröffnung anfragen/);
       const opening = html.slice(html.indexOf('id="eroeffnung"'), html.indexOf('id="full-service"'));

@@ -61,6 +61,13 @@ function overlap(a, b) {
 }
 
 // The homepage introduction follows the document on the first scroll.
+// First film frames: a little past the point where the still hero hands over to the drive.
+function filmStart() {
+  const reel = document.querySelector(".reel");
+  const hero = reel.querySelector(".reel__ch--0");
+  window.scrollTo({ top: reel.offsetTop + hero.offsetHeight * 0.5 + 160, behavior: "instant" });
+}
+
 // Check the poster, heading, both actions and native menu lock on each viewport.
 async function geometry(page) {
   return page.evaluate(() => {
@@ -71,6 +78,7 @@ async function geometry(page) {
     const reel = document.querySelector(".reel");
     const media = document.querySelector(".reel__media");
     const poster = document.querySelector(".reel__poster");
+    const heroFrame = document.querySelector(".reel .sh-hero__media img");
     const actions = [...document.querySelectorAll("[data-hero-actions] a[href]")];
     const mobileBooking = document.querySelector('.mobile-contact a[data-mobile-cta="booking"]');
     const mobileBarVisible = mobileBooking && getComputedStyle(mobileBooking.closest(".mobile-contact")).display !== "none" && mobileBooking.getBoundingClientRect().height > 0;
@@ -85,7 +93,6 @@ async function geometry(page) {
       banner: bannerVisible ? rect(banner) : null,
       headingText: document.querySelector(".reel h1")?.textContent?.replace(/\s+/g, " ").trim() ?? "",
       headingRect: rect(document.querySelector(".reel h1")),
-      locationRects: [...document.querySelectorAll(".reel .hero__loc a")].map(rect),
       rating: rect(document.querySelector(".hero__rating")),
       headingCount: document.querySelectorAll("h1").length,
       actionCount: actions.length,
@@ -105,6 +112,14 @@ async function geometry(page) {
         mediaTop: rect(media).top,
         preloaded: [...document.querySelectorAll('link[rel="preload"][as="image"]')].some(
           (link) => (!link.media || matchMedia(link.media).matches) && link.href === poster.currentSrc,
+        ),
+      } : null,
+      // Sandbox hero (owner request 15.12.2026): a still image covers the film poster
+      // at the top. That still is the displayed first frame and must be preloaded.
+      heroFrame: heroFrame ? {
+        complete: heroFrame.complete, width: heroFrame.naturalWidth,
+        preloaded: [...document.querySelectorAll('link[rel="preload"][as="image"]')].some(
+          (link) => (!link.media || matchMedia(link.media).matches) && link.href === heroFrame.currentSrc,
         ),
       } : null,
       reelTop: reel?.getBoundingClientRect().top ?? 0,
@@ -298,14 +313,14 @@ try {
         const { headingRect, header, banner } = result.initial;
         assert.ok(headingRect.top >= header.bottom - 1 && headingRect.bottom <= banner.top,
           `${viewport.name}: first-visit heading must fit between the header and consent notice`);
-        assert.equal(result.initial.locationRects.length, 2);
-        assert.ok(result.initial.locationRects.every((link) => link.top >= header.bottom - 1 && link.bottom <= banner.top),
-          `${viewport.name}: both service areas must remain visible above the consent notice`);
+        // Sandbox hero (owner request 15.12.2026): the location choice moved to #standorte.
+        assert.equal(await page.locator(".reel .hero__loc").count(), 0, "The hero carries no second location menu");
       }
       assert.equal(result.initial.actionCount, 2, "The hero has exactly two primary actions.");
       assert.deepEqual(result.initial.actionTargets, ["/#ablauf", "/#buchung"], "Hero actions lead to pickup process and request.");
       assert.ok(result.initial.poster?.complete && result.initial.poster.width > 0, "The first hero frame is decoded.");
-      assert.ok(result.initial.poster.preloaded, "Preload the displayed hero frame rather than an unused poster.");
+      assert.ok(result.initial.heroFrame?.complete && result.initial.heroFrame.width > 0, "The hero still is decoded.");
+      assert.ok(result.initial.heroFrame.preloaded, "Preload the displayed hero frame rather than an unused poster.");
       assert.ok(result.initial.overflow <= 0, "The hero must not introduce horizontal overflow.");
       actionsReachable(result.initial, `${viewport.name} first visit`);
 
@@ -355,6 +370,9 @@ try {
           assert.equal(await film.count(), 0, "Short landscape windows keep the poster");
         } else {
           assert.ok(Math.abs(result.midway.poster.mediaTop) <= 1, "Only the background stays in view");
+          // Sandbox hero (owner request 15.12.2026): the still hero covers the film; the drive
+          // starts once half of the hero has left the screen. Scroll just past that point.
+          await page.evaluate(filmStart);
           await page.waitForFunction(() => {
             const v = document.querySelector(".reel video.is-live");
             return v?.readyState >= 2 && v.currentTime > 0;
@@ -372,11 +390,12 @@ try {
             return v?.paused && v.currentTime > v.duration * 0.75 && !v.seeking;
           });
           await page.screenshot({ path: `${output}/${viewport.name}-cockpit.png` });
-          await page.evaluate(() => window.scrollTo({ top: 260, behavior: "instant" }));
+          await page.evaluate(filmStart);
           await page.waitForFunction(() => {
             const v = document.querySelector(".reel video.is-live");
             return v?.paused && v.currentTime > 0 && v.currentTime < v.duration * 0.5 && !v.seeking;
           });
+          await page.evaluate(() => window.scrollTo({ top: 260, behavior: "instant" }));
         }
         await page.screenshot({ path: `${output}/${viewport.name}-depth.png` });
         await page.mouse.wheel(0, -600);

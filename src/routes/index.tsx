@@ -26,9 +26,9 @@ export const Route = createFileRoute("/")({
           "Fahrzeugaufbereitung Horb am Neckar mit Hol- und Bringservice: Pakete ab 149 €, 4,9 von 5 Sternen (21 Google-Bewertungen). Annahme Horb & Loßburg.",
       }),
       path: "/",
-      ...(hero ? { preloadImage: hero.src, image: hero.src } : {}),
+      ...(hero ? { image: hero.src } : {}),
     });
-    return { ...head, links: [...head.links, ...(hero ? [] : scrollFilmPreloads)] };
+    return { ...head, links: [...head.links, ...scrollFilmPreloads] };
   },
 });
 

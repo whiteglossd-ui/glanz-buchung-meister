@@ -15,6 +15,7 @@ import { useMagnetic } from "@/lib/studio-motion";
 import { SmoothScroll } from "./smooth-scroll";
 import { focusBookingHeading } from "@/lib/booking-anchor-focus";
 import { DarkFooter, DarkHeader } from "./dark/dark-chrome";
+import { SandboxPageEnd } from "./sandbox-page-end";
 import forgeMenuCss from "../styles/forge-menu.css?inline";
 
 export function SkipLink() {
@@ -585,6 +586,7 @@ export function Shell() {
         style={isDarkHome ? { display: "contents" } : undefined}
       >
         <Outlet />
+        {!isDarkHome && <SandboxPageEnd pathname={shownPath} />}
       </div>
       <DarkFooter />
       <WhatsAppFloat />
