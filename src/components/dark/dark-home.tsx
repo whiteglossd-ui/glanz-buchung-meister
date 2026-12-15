@@ -31,7 +31,7 @@ import { GoogleRating } from "@/components/google-rating";
 import { PackageKicker } from "@/components/package-kicker";
 import { eur } from "@/lib/utils";
 import { heroText } from "@/components/hero-text";
-import { HeadlightSlogan } from "./headlight-slogan";
+import { SloganMarquee } from "./slogan-marquee";
 import "./dark-hero.css";
 import "./home-partner.css";
 import "@/styles/sandbox-home.css";
@@ -880,7 +880,7 @@ export function DarkHome({
 
         {!regional && <WorkshopFacts />}
 
-        <HeadlightSlogan />
+        <SloganMarquee />
 
         {booking}
       </main>

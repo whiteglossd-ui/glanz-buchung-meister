@@ -591,7 +591,6 @@ const DECEMBER_SITE_REVIEW_BLOBS = Object.freeze({
   "src/components/customer-photo-gallery.tsx": "757800d59880e0abcf0cd8ba55a2b4532f1d3df6",
   "src/components/dark/dark-chrome.tsx": "c8649354e3a8ef1bf05bd4de815e86f75fbf2a9e",
   "src/components/dark/dark-home.tsx": "7f28c62bcd8a6e2526df0e857265464bbefac175",
-  "src/components/dark/headlight-slogan.tsx": "2d974f9673b6cf5af0c0d4d2005a8aeb24741ebd",
   "src/components/full-service.tsx": "8157e070018a46c8038a84d949be3c4bbd886ebf",
   "src/components/guide-sections.tsx": "fe5c7de6e83c766534d766358f4cde462f0ee1f5",
   "src/components/lazy-configurator.tsx": "5d228b76234b0e87a2208dbb4841e08ff603a647",
@@ -756,7 +755,7 @@ const SANDBOX_EDITION_BLOBS = Object.freeze({
 // Funktionen, Anker, Preise und SEO-Daten bleiben erhalten; nur diese Quellen sind neu gepinnt.
 const SANDBOX_LAYOUT_BLOBS = Object.freeze({
   "src/components/dark/dark-chrome.tsx": "f835673ac9d07d73a8b969e801105912b9e2d3a0",
-  "src/components/dark/dark-home.tsx": "3acbfe9c327d7968cecc3b711332a3c2b80a15cb",
+  "src/components/dark/dark-home.tsx": "527beb6643e429eb36f035d4b71257cfcc282f2c",
   "src/components/full-service.tsx": "a3b2838fdacfa81b743cd7160e8eceb293ce1d6c",
   "src/components/page-hero.tsx": "b4de92eaef4ff13628ea633b2642e405bee750b0",
   "src/components/site-chrome.tsx": "90e3ac38fdd3f8f5e70f8fa0df570f8996e825bf",
