@@ -360,21 +360,22 @@ try {
             return v?.readyState >= 2 && v.currentTime > 0;
           });
           result.exterior = await film.evaluate((v) => ({
-            duration: v.duration, width: v.videoWidth, paused: v.paused, muted: v.muted, inline: v.playsInline,
+            frames: Math.round(v.duration * 24), width: v.videoWidth, paused: v.paused, muted: v.muted, inline: v.playsInline,
           }));
+          // Studiofahrt zur Fahrertür (15.12.2026): 136 Bilder bei 24 Bildern/s (5,67 s).
           assert.deepEqual(result.exterior, {
-            duration: 8, width: viewport.width < 768 ? 540 : 1280, paused: true, muted: true, inline: true,
+            frames: 136, width: viewport.width < 768 ? 540 : 1280, paused: true, muted: true, inline: true,
           });
           await page.locator(".reel__chapter--inside").evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
           await page.waitForFunction(() => {
             const v = document.querySelector(".reel video.is-live");
-            return v?.paused && v.currentTime > 6 && !v.seeking;
+            return v?.paused && v.currentTime > v.duration * 0.75 && !v.seeking;
           });
           await page.screenshot({ path: `${output}/${viewport.name}-cockpit.png` });
           await page.evaluate(() => window.scrollTo({ top: 260, behavior: "instant" }));
           await page.waitForFunction(() => {
             const v = document.querySelector(".reel video.is-live");
-            return v?.paused && v.currentTime > 0 && v.currentTime < 4 && !v.seeking;
+            return v?.paused && v.currentTime > 0 && v.currentTime < v.duration * 0.5 && !v.seeking;
           });
         }
         await page.screenshot({ path: `${output}/${viewport.name}-depth.png` });
