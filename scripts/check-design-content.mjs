@@ -755,12 +755,18 @@ const SANDBOX_EDITION_BLOBS = Object.freeze({
 // (Standbild-Hero, Statement, Ablauf, Ergebnisse, Pakete, Standorte, Termin am Ende).
 // Funktionen, Anker, Preise und SEO-Daten bleiben erhalten; nur diese Quellen sind neu gepinnt.
 const SANDBOX_LAYOUT_BLOBS = Object.freeze({
+  "src/components/dark/dark-chrome.tsx": "d79a51c459dc1e78c0eff53056549e99e319dd05",
   "src/components/dark/dark-home.tsx": "3acbfe9c327d7968cecc3b711332a3c2b80a15cb",
   "src/components/full-service.tsx": "a3b2838fdacfa81b743cd7160e8eceb293ce1d6c",
+  "src/components/page-hero.tsx": "b4de92eaef4ff13628ea633b2642e405bee750b0",
   "src/components/site-chrome.tsx": "90e3ac38fdd3f8f5e70f8fa0df570f8996e825bf",
   "src/components/workshop-facts.tsx": "51d80efe84c332b5dd00c393471b145c4b64b0e4",
   "src/routes/__root.tsx": "26978cd4e7455bfb8f3de1c197232c12fae4cb06",
+  "src/routes/abholservice.$city.tsx": "9e6e4cf1d29ac2558edaf90235657f46715af5e9",
   "src/routes/index.tsx": "17460b9ceba18181a48d4142055dfc386c6c2cfc",
+  "src/routes/leistungen.$slug.index.tsx": "02b22f4924377622f4f8c24d7a1ad847b71ddd7c",
+  "src/routes/luxusfahrzeuge.tsx": "6d8c08bb0a668568433f04eceebd5552196d0e7d",
+  "src/routes/ueber-uns.tsx": "82f764931083c2f3cb61e40fc7589b92a2ddd31d",
 });
 
 function sourceBlobId(source) {

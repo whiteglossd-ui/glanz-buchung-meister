@@ -335,6 +335,7 @@ test("prices expose every available extra and complete package details in the in
   const router = {
     createFileRoute: () => (options) => ({ ...options, useSearch: () => ({}) }),
     Link: ({ to, params, hash, children }) => React.createElement("a", { href: routeHref(to, params, hash) }, children),
+    useRouterState: ({ select }) => select({ location: { pathname: "/preise" } }),
   };
   const { Route } = evaluate("routes/preise.tsx", {
     "@tanstack/react-router": router,
@@ -342,6 +343,7 @@ test("prices expose every available extra and complete package details in the in
     "@/components/whatsapp-photo-cta": { WhatsAppPhotoCta: () => null },
     "@/components/page-hero": evaluate("components/page-hero.tsx", {
       "@tanstack/react-router": router, "@/lib/utils": utils, "@/data/media-src": mediaData, "@/lib/seo": seo,
+      "@/lib/sandbox-hero": evaluate("lib/sandbox-hero.ts", {}),
     }),
     "@/components/google-rating": evaluate("components/google-rating.tsx", { "@/data/google-profile": googleData }),
     "@/components/ui": evaluate("components/ui.tsx", { "@tanstack/react-router": router, "@/lib/utils": utils }),

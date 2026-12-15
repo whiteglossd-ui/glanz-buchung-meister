@@ -87,3 +87,12 @@
 
 /* ---------- Rechtstexte: ruhige Zwischenüberschriften statt Plakatgröße ---------- */
 [data-shell="public"] .wgt-page main .prose-legal article :is(h2, h3){font-size:clamp(24px,2.2vw,34px);line-height:1.15;hyphens:manual;overflow-wrap:break-word}
+
+/* Sandbox-Startbild (Inhaberauftrag 15.12.2026): Brotkrumen und eigenes Seitenfoto unter dem Startbild. */
+[data-shell="public"] .wgt.wgt-page .phero-crumbs{padding:26px var(--sb-pad) 0}
+[data-shell="public"] .wgt.wgt-page .phero-crumbs .crumbs{font:400 11px/1.6 var(--sb-sans);letter-spacing:.18em;text-transform:uppercase;color:var(--sb-mute);margin:0}
+[data-shell="public"] .wgt.wgt-page .phero-crumbs .crumbs a{color:var(--sb-fg);opacity:.75;display:inline-flex;align-items:center;min-height:32px}
+[data-shell="public"] .wgt.wgt-page .phero-photo{margin:0;padding:clamp(28px,4vw,56px) var(--sb-pad) 0}
+[data-shell="public"] .wgt.wgt-page .phero-photo__frame{max-width:1000px;margin:0 auto;aspect-ratio:16/9;border:1px solid var(--sb-line);border-radius:16px;overflow:hidden;background:var(--sb-bg2)}
+[data-shell="public"] .wgt.wgt-page .phero-photo__frame :is(picture,img,video){display:block;width:100%;height:100%;object-fit:cover}
+@media (max-width:699px){[data-shell="public"] .wgt.wgt-page .phero-photo__frame{aspect-ratio:4/3;border-radius:12px}}

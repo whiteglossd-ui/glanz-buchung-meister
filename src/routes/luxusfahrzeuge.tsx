@@ -1,4 +1,5 @@
 import { businessProfile } from "@/lib/page-schema";
+import { sandboxHeroPreload } from "@/lib/sandbox-hero";
 import { EditorialLayout } from "@/components/editorial-layout";
 import { serializeJsonLd } from "@/lib/json-ld";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -7,7 +8,7 @@ import { PageHero } from "@/components/page-hero";
 import { ctaGhost, ctaPrimary } from "@/components/ui";
 import { site } from "@/data/site";
 import { luxuryPhoto } from "@/data/service-directory";
-import { absUrl, pageHead, pageHeroSizes } from "@/lib/seo";
+import { absUrl, pageHead } from "@/lib/seo";
 
 /**
  * Dieselben professionellen Kundenfotos wie in der Startseiten-Galerie
@@ -56,10 +57,7 @@ export const Route = createFileRoute("/luxusfahrzeuge")({
       description: DESCRIPTION,
       path: "/luxusfahrzeuge",
       image: luxuryPhoto.src,
-      preloadImage: luxuryPhoto.preload,
-      preloadType: "image/webp",
-      preloadSrcSet: luxuryPhoto.srcSet,
-      preloadSizes: pageHeroSizes,
+      ...sandboxHeroPreload("/luxusfahrzeuge"),
     }),
 });
 

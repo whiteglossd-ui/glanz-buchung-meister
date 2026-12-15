@@ -285,3 +285,63 @@ html:has([data-shell="public"]){background:#07080a;-webkit-tap-highlight-color:t
   background:rgba(255,255,255,.03);color:var(--sb-fg);font:300 16px/1.4 var(--sb-sans);color-scheme:dark}
 [data-shell="public"] .wgt main form :is(input,select,textarea):focus-visible{outline:none;border-color:#fff}
 [data-shell="public"] .wgt main form :is(input[type=checkbox],input[type=radio]){accent-color:#fff}
+
+/* ---------- Sandbox-Kopfzeile, -Menü und -Fußzeile (Inhaberauftrag 15.12.2026) ----------
+   Aufbau wie im Sandbox-Nachbau: Navigation mittig, Menü mit vier Gruppen,
+   Fußzeile mit Kontaktspalte, Menüspalten und Orte-Raster. Die untere
+   Leiste auf dem Handy (.mobile-contact) bleibt unverändert. */
+@media (min-width:1101px){
+  [data-shell="public"] .wgt .hdr__links{margin:0 auto;gap:clamp(14px,1.7vw,34px)}
+  [data-shell="public"] .wgt .hdr__links a{min-height:44px;display:inline-flex;align-items:center}
+}
+@media (min-width:1101px) and (max-width:1359px){
+  [data-shell="public"] .wgt .hdr__links a{letter-spacing:.14em}
+  [data-shell="public"] .wgt .hdr__cta-long{display:none}
+  [data-shell="public"] .wgt .hdr__cta-short{display:inline}
+}
+
+[data-shell="public"] .wgt dialog.menu .mn{flex:1 1 auto;align-self:flex-start;width:100%;display:grid;gap:34px;align-content:start;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  padding:calc(var(--hdr,76px) + 34px + env(safe-area-inset-top)) var(--sb-pad) calc(40px + env(safe-area-inset-bottom))}
+[data-shell="public"] .wgt .mn__g{opacity:0;transform:translateY(26px);transition:opacity .6s var(--sb-ease),transform .8s var(--sb-ease);transition-delay:calc(.12s + var(--i,0)*.07s)}
+[data-shell="public"] .wgt dialog.menu.is-open .mn__g{opacity:1;transform:none}
+[data-shell="public"] .wgt .mn__h{font:400 11px/1 var(--sb-sans);letter-spacing:.24em;text-transform:uppercase;color:var(--sb-mute);margin:0 0 16px}
+[data-shell="public"] .wgt .mn__g ul{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+[data-shell="public"] .wgt .mn__g a{display:block;padding:7px 0;font:300 clamp(22px,2.6vw,34px)/1.1 var(--sb-disp);letter-spacing:0;color:var(--sb-fg);hyphens:manual;-webkit-hyphens:manual;overflow-wrap:normal;word-break:normal;transition:opacity .2s,padding .3s var(--sb-ease)}
+@media (hover:hover) and (pointer:fine){[data-shell="public"] .wgt .mn__g a:hover{padding-left:10px}}
+[data-shell="public"] .wgt .mn__g a[aria-current="page"]{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1px}
+[data-shell="public"] .wgt .mn__foot{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:12px;border-top:1px solid var(--sb-line);padding-top:28px}
+@media (max-width:639px){
+  [data-shell="public"] .wgt dialog.menu .mn{gap:30px;padding-bottom:calc(var(--bottom-bar,72px) + 30px + env(safe-area-inset-bottom))}
+  [data-shell="public"] .wgt .mn__g a{font-size:20px;padding:6px 0}
+  [data-shell="public"] .wgt .mn__foot .btn{flex:1 1 100%}
+}
+@media (prefers-reduced-motion:reduce){[data-shell="public"] .wgt .mn__g{opacity:1;transform:none;transition:none}}
+
+[data-shell="public"] .wgt .foot--sb .ft__top{display:grid;gap:50px}
+@media (min-width:900px){[data-shell="public"] .wgt .foot--sb .ft__top{grid-template-columns:minmax(0,4fr) minmax(0,8fr)}}
+[data-shell="public"] .wgt .foot--sb .ft__brand .logo{display:inline-block;margin:0;font-size:22px;color:var(--sb-fg)}
+[data-shell="public"] .wgt .foot--sb .ft__brand :is(p,address){color:var(--sb-mute);font-size:.92em;margin:18px 0 0;max-width:40ch;font-style:normal;line-height:1.6}
+[data-shell="public"] .wgt .foot--sb .ft__brand b{color:var(--sb-fg);font-weight:400}
+[data-shell="public"] .wgt .foot--sb .ft__brand p:not(.logo) small{display:block;margin-top:4px;font-size:.88em;line-height:1.5}
+[data-shell="public"] .wgt .foot--sb .ft__cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:34px;outline:none}
+[data-shell="public"] .wgt .foot--sb :is(.ft__cols,.ft__city) .label{margin:0 0 6px}
+[data-shell="public"] .wgt .foot--sb :is(.ft__cols,.ft__city) ul{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+[data-shell="public"] .wgt .foot--sb :is(.ft__cols,.ft__city) a{display:inline-flex;align-items:center;min-height:36px;padding:3px 0;color:#cfd0d3;font-size:.95em;font-weight:300}
+@media (hover:hover) and (pointer:fine){[data-shell="public"] .wgt .foot--sb a:hover{color:#fff}}
+[data-shell="public"] .wgt .foot--sb .ft__city{margin-top:50px;padding-top:30px;border-top:1px solid var(--sb-line)}
+[data-shell="public"] .wgt .foot--sb .ft__city ul{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:2px 24px;margin-top:10px}
+[data-shell="public"] .wgt .foot--sb .ft__bot{display:flex;flex-wrap:wrap;align-items:center;gap:6px 24px;margin-top:60px;padding-top:24px;border-top:1px solid var(--sb-line);
+  font:400 11px/1.4 var(--sb-sans);letter-spacing:.14em;text-transform:uppercase;color:var(--sb-mute)}
+[data-shell="public"] .wgt .foot--sb .ft__bot :is(a,button){display:inline-flex;align-items:center;min-height:44px;font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+[data-shell="public"] .wgt .foot--sb .ft__bot > span{flex-basis:100%}
+@media (min-width:900px){[data-shell="public"] .wgt .foot--sb .ft__bot > span{flex-basis:auto}}
+@media (max-width:639px){[data-shell="public"] .wgt .foot--sb .ft__city ul{grid-template-columns:1fr 1fr}}
+
+/* Cookie-Hinweis: auf breiten Bildschirmen schwebende Karte unten rechts wie in der Sandbox. */
+@media (min-width:1280px){
+  [data-shell="public"] .consent-banner{left:auto;right:20px;bottom:20px;max-width:520px;border-width:1px;border-radius:16px;
+    background:rgba(13,15,18,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+  [data-shell="public"] .consent-banner > div{flex-direction:column;align-items:stretch;gap:10px;padding:14px 16px;max-width:none;margin:0}
+  [data-shell="public"] .consent-banner > div > :last-child{width:auto}
+}

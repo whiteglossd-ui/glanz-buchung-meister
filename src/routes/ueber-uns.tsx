@@ -1,4 +1,5 @@
 import { BOOKING_JUMP } from "@/lib/booking-anchor-focus";
+import { sandboxHeroPreload } from "@/lib/sandbox-hero";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { PageHero } from "@/components/page-hero";
 import { WebsiteStudioContent } from "@/components/website-studio-content";
@@ -26,7 +27,8 @@ export const Route = createFileRoute("/ueber-uns")({
       }),
       path: "/ueber-uns",
       ...(!loaderData ? { robots: "noindex,nofollow" } : {}),
-      ...(hero ? { preloadImage: hero.src, image: hero.src } : { preloadShot: "atelier" as const }),
+      ...(hero ? { image: hero.src } : {}),
+      ...sandboxHeroPreload("/ueber-uns"),
     });
   },
   component: AboutPage,
