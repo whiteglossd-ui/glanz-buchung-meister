@@ -747,7 +747,7 @@ const LEASING_SEO_BLOBS = Object.freeze({
 // Texte, Links und SEO bleiben unverändert; nur diese Quellen sind neu gepinnt.
 const SANDBOX_EDITION_BLOBS = Object.freeze({
   "src/components/dark/dark-chrome.tsx": "e5d2c800e5a7a022f1baed48220e8dc4b37ebcdc",
-  "src/routes/__root.tsx": "210efa52e806582060f51c818f7fc69ce82e5ed5",
+  "src/routes/__root.tsx": "755412bf3ef6b4a15c842c5742fd60b2f1a55017",
 });
 
 function sourceBlobId(source) {

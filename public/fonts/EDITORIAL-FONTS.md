@@ -71,3 +71,7 @@ d03a7a5f6b74534c80699289d4f6495fdb09a7596774a4ede79129d2f8bb67b1  bsc-400.woff2
 Self-hosted (no request to Google at runtime). Barlow Condensed belongs to the
 Barlow family by The Barlow Project Authors and is licensed under SIL OFL 1.1;
 the license text is `de-v1/OFL.txt`.
+
+## Barlow Condensed: Zeichensatz (2026-12-15)
+
+`bc-300.woff2` und `bc-400.woff2` auf denselben 181 Zeichen beschnitten wie `barlow-*.woff2` (Latin + deutsche Sonderzeichen, ohne Hinting). Je ca. 10 KB statt 21 KB. Namenstabelle (OFL-Lizenzangaben) unverändert.

@@ -57,7 +57,7 @@ html:has([data-shell="public"]){background:#07080a;-webkit-tap-highlight-color:t
 [data-shell="public"] .wgt .hdr.is-solid{background:rgba(7,8,10,.72);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom-color:var(--sb-line)}
 [data-shell="public"] .wgt .hdr__logo{order:-1;display:inline-flex;align-items:center;min-height:44px;justify-self:auto}
 [data-shell="public"] .wgt .hdr__logo img{display:none}
-[data-shell="public"] .wgt .logo{display:block;font:400 clamp(16px,4.6vw,22px)/1 var(--sb-disp);letter-spacing:.28em;text-transform:uppercase;white-space:nowrap;color:var(--sb-fg)}
+[data-shell="public"] .wgt .logo{display:block;font:300 clamp(16px,4.6vw,22px)/1 var(--sb-disp);letter-spacing:.28em;text-transform:uppercase;white-space:nowrap;color:var(--sb-fg)}
 [data-shell="public"] .wgt .logo small{display:block;font:400 9px/1 var(--sb-sans);letter-spacing:.5em;margin-top:6px;color:var(--sb-mute);text-align:center}
 [data-shell="public"] .wgt .hdr__links{display:none;gap:34px;margin-left:auto}
 [data-shell="public"] .wgt .hdr__links a{font:400 12px/1 var(--sb-sans);letter-spacing:.2em;text-transform:uppercase;opacity:.8;padding:10px 0;transition:opacity .2s}
@@ -96,17 +96,21 @@ html:has([data-shell="public"]){background:#07080a;-webkit-tap-highlight-color:t
 [data-shell="public"] .wgt .menu__svc a{font:300 clamp(18px,1.6vw,22px)/1.3 var(--sb-disp);color:var(--sb-copy)}
 @media (hover:hover) and (pointer:fine){[data-shell="public"] .wgt .menu__nav a:hover{padding-left:10px}}
 
-/* ---------- Cookie-Einstellungen als schwebende Karte ---------- */
+/* ---------- Cookie-Einstellungen: mobil schwebende Karte, ab 640px flache Leiste wie Vorlage ----------
+   Schriftfamilie bleibt Arial (first-paint-fonts.css), damit die Zeilenumbrüche nicht vom Schriftladen abhängen.
+   Ab 640px bleibt die Leiste flach, damit die Hero-Aktionen darüber Platz haben (QA hero-stability). */
 [data-shell="public"] .consent-banner{left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));border:1px solid var(--sb-line);border-radius:16px;
-  background:rgba(13,15,18,.94);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:var(--sb-fg);font:300 13px/1.4 var(--sb-sans);box-shadow:0 20px 60px -20px rgba(0,0,0,.8)}
+  background:rgba(13,15,18,.94);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:var(--sb-fg);font-weight:400;box-shadow:0 20px 60px -20px rgba(0,0,0,.8)}
 [data-shell="public"] .consent-banner > div{flex-direction:column;align-items:stretch;gap:10px;padding:12px 14px;max-width:none}
-[data-shell="public"] .consent-banner #consent-title{font:400 11px/1.3 var(--sb-sans);letter-spacing:.2em;text-transform:uppercase;color:var(--sb-mute);margin-bottom:4px}
+[data-shell="public"] .consent-banner #consent-title{font-size:11px;line-height:1.3;font-weight:400;letter-spacing:.2em;text-transform:uppercase;color:var(--sb-mute);margin-bottom:4px}
 [data-shell="public"] .consent-banner #consent-text{color:#d5d6d9;font-size:13px;line-height:1.45}
 [data-shell="public"] .consent-banner > div > :last-child{display:flex;gap:8px;width:100%}
 [data-shell="public"] .consent-banner .btn{flex:1;min-height:42px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:transparent;color:var(--sb-fg);
-  font:400 13px/1 var(--sb-sans);letter-spacing:.06em;text-transform:none;box-shadow:none;outline-offset:2px}
-@media (min-width:700px){
-  [data-shell="public"] .consent-banner{left:auto;right:20px;bottom:20px;max-width:520px}
+  font-size:13px;line-height:1;font-weight:400;letter-spacing:.06em;text-transform:none;box-shadow:none;outline-offset:2px}
+@media (min-width:640px){
+  [data-shell="public"] .consent-banner{left:0;right:0;bottom:0;max-width:none;border-width:1px 0 0;border-radius:0;box-shadow:none}
+  [data-shell="public"] .consent-banner > div{flex-direction:row;align-items:center;gap:24px;padding:14px var(--sb-pad);max-width:1440px;margin:0 auto}
+  [data-shell="public"] .consent-banner > div > :last-child{width:auto;flex:0 0 auto}
   [data-shell="public"] .consent-banner .btn{flex:0 0 auto;padding:0 22px}
 }
 
@@ -181,8 +185,8 @@ html:has([data-shell="public"]){background:#07080a;-webkit-tap-highlight-color:t
 
 /* ---------- Startseite: Hero links unten (Sandbox), Film-Kapitel bleiben ---------- */
 [data-shell="public"] .wgt .reel__ch--0{align-items:flex-start;justify-content:flex-end;text-align:left;
-  padding:calc(110px + env(safe-area-inset-top)) var(--sb-pad) clamp(88px,12vh,140px)}
-[data-shell="public"] .wgt main .reel__ch--0 .hero__title{font-size:clamp(42px,6.4vw,104px);font-weight:300;line-height:1.02;max-width:18ch;margin:20px 0 24px;text-align:left}
+  padding:calc(110px + env(safe-area-inset-top)) var(--sb-pad) clamp(112px,15vh,150px)}
+[data-shell="public"] .wgt main .reel__ch--0 .hero__title{font-size:min(clamp(42px,6.4vw,104px),8.6vh);font-weight:300;line-height:1.02;max-width:18ch;margin:20px 0 24px;text-align:left}
 [data-shell="public"] .wgt main .reel__ch--0 .hero__lead{max-width:46ch;color:#dedfe2;margin:0 0 30px;text-align:left}
 [data-shell="public"] .wgt .reel__ch--0 :is(.hero__actions,.hero__loc,.hero__trust){justify-content:flex-start;margin-left:0;margin-right:0;text-align:left}
 [data-shell="public"] .wgt .reel__ch--0 .hero__actions{gap:12px}
@@ -191,6 +195,12 @@ html:has([data-shell="public"]){background:#07080a;-webkit-tap-highlight-color:t
 [data-shell="public"] .wgt .reel__ch--0 .hero__rating{order:-1;margin:0 0 6px}
 [data-shell="public"] .wgt .reel__shade{background:linear-gradient(180deg,rgba(7,8,10,.6) 0%,rgba(7,8,10,.25) 30%,rgba(7,8,10,.82) 70%,var(--sb-bg) 100%)}
 [data-shell="public"] .wgt main .reel__shade::after{background:rgba(5,6,8,.18)}
+/* Querformat/niedrige Fenster: kompakter Hero, Aktionen bleiben über der Cookie-Leiste */
+@media (min-width:700px) and (max-height:560px){
+  [data-shell="public"] .wgt .reel__ch--0{padding:96px var(--sb-pad) 100px}
+  [data-shell="public"] .wgt main .reel__ch--0 .hero__title{font-size:clamp(26px,7.4vh,34px);margin:8px 0 12px;max-width:24ch}
+  [data-shell="public"] .wgt main .reel__ch--0 .hero__lead{display:none}
+}
 @media (max-width:699px){
   [data-shell="public"] .wgt .reel__ch--0{padding:calc(96px + env(safe-area-inset-top)) var(--sb-pad) calc(28px + var(--bottom-bar,0px))}
   [data-shell="public"] .wgt main .reel__ch--0 .hero__title{font-size:clamp(34px,10.4vw,48px);margin:14px 0 16px}
@@ -242,7 +252,7 @@ html:has([data-shell="public"]){background:#07080a;-webkit-tap-highlight-color:t
 [data-shell="public"] .wgt .quick-card :is(.quick-options legend,legend){font:400 11px/1 var(--sb-sans);letter-spacing:.2em;text-transform:uppercase;color:var(--sb-mute)}
 [data-shell="public"] .wgt .quick-card .quick-pills button,[data-shell="public"] .wgt .quick-card .quick-rundum{min-height:48px;border-radius:14px;border:1px solid var(--sb-line);
   background:transparent;color:var(--sb-fg);font:400 14px/1.2 var(--sb-sans);letter-spacing:.02em;box-shadow:none;transition:border-color .2s,background .2s,transform .16s var(--sb-ease)}
-[data-shell="public"] .wgt .quick-card .quick-pills button[aria-pressed="true"]{border-color:#fff;background:rgba(255,255,255,.05);color:var(--sb-fg)}
+[data-shell="public"] .wgt .quick-card .quick-pills button[aria-pressed="true"]{border-color:transparent;background:var(--sb-silver);color:#0a0b0d}
 [data-shell="public"] .wgt .quick-card .quick-pills button:active{transform:scale(.97)}
 @media (hover:hover) and (pointer:fine){[data-shell="public"] .wgt .quick-card .quick-pills button:hover{border-color:rgba(255,255,255,.4)}}
 [data-shell="public"] .wgt .quick-card .quick-total{border-block:1px solid var(--sb-line);padding:14px 0}
