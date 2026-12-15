@@ -26,6 +26,8 @@ import "../styles/first-paint-fonts.css";
 // Owner request 28.11.2026: anchor offset, light-button contrast, Loßburg location. Loaded last.
 import "../styles/site-polish.css";
 import "../styles/reading.css";
+// Sandbox Edition (Inhaberauftrag 14.12.2026): Optik des Sandbox-Nachbaus. Allerletzte Ebene.
+import "../styles/sandbox-edition.css";
 import forgeDesktopCss from "../styles/forge-desktop.css?url";
 
 export const Route = createRootRoute({
@@ -35,12 +37,12 @@ export const Route = createRootRoute({
     const app = matches.some((match: AnyRouteMatch) =>
       /^\/(admin|login)(\/|$)/.test(match.routeId),
     );
-    // Dark Edition: the public first viewport uses WG Display (Barlow Semi
-    // Condensed Light, bsc-300) for headings and Barlow 400 for copy.
-    // Operational screens retain their existing Barlow family.
+    // Sandbox Edition: the public first viewport uses WG Sandbox Display
+    // (Barlow Condensed Light, bc-300) for headings and the wordmark, and
+    // Barlow 400 for copy. Operational screens retain their existing Barlow family.
     const fontPreloads = (app
       ? ["barlow-400", "barlow-300"]
-      : ["bsc-300", "barlow-400"]
+      : ["bc-300", "barlow-400"]
     ).map((name) => ({
       rel: "preload",
       href: `/fonts/${app ? "" : "de-v1/"}${name}.woff2`,
