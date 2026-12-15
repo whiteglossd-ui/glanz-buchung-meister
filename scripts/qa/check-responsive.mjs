@@ -584,9 +584,10 @@ try {
       await toggle.press("Enter");
       const menu = page.getByRole("dialog", { name: "Hauptnavigation", exact: true });
       await menu.waitFor({ state: "visible" });
-      assert.equal(await menu.locator(".menu__nav > a").first().getAttribute("href"), "/#top");
-      assert.equal(await menu.getByRole("link", { name: "Startseite", exact: true }).getAttribute("href"), "/#top");
-      assert.equal(await menu.getByRole("link", { name: "Preise & Pakete", exact: true }).getAttribute("href"), "/preise");
+      // Sandbox-Menü (Inhaberauftrag 15.12.2026): Gruppen Pflege, Partnerbetriebe, Service, Mehr.
+      assert.equal(await menu.locator(".mn__g a").first().getAttribute("href"), "/leistungen");
+      assert.equal(await menu.getByRole("link", { name: "Startseite Horb", exact: true }).getAttribute("href"), "/");
+      assert.equal(await menu.getByRole("link", { name: "Preise", exact: true }).getAttribute("href"), "/preise");
       assert.equal(await menu.getByRole("link", { name: "Hol- und Bringservice", exact: true }).getAttribute("href"), "/abholservice");
       assert.equal(await menu.locator('a[href="/#buchung"]').count(), 1, "The menu offers a single booking action.");
       // CSS can expose the portal before React's showModal/focus effect runs.

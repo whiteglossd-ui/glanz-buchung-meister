@@ -1,4 +1,5 @@
 import { heroText } from "@/components/hero-text";
+import { sandboxHeroPreload } from "@/lib/sandbox-hero";
 import { BOOKING_JUMP } from "@/lib/booking-anchor-focus";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { IconArrowRight } from "@/components/icons";
@@ -30,7 +31,7 @@ export const Route = createFileRoute("/leistungen/")({
       description:
         "Autopflege & Leistungen aus einer Hand: Innenraum, Lackkorrektur, Keramik, Leasing. Pakete ab 149 €, 4,9 Sterne, Hol- und Bringservice in Horb.",
       path: "/leistungen",
-      preloadShot: "lack",
+      ...sandboxHeroPreload("/leistungen"),
     }),
 });
 

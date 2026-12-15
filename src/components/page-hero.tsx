@@ -1,10 +1,11 @@
-import { Link } from "@tanstack/react-router";
-import { type ReactNode } from "react";
+import { Link, useRouterState } from "@tanstack/react-router";
+import { cloneElement, isValidElement, type ReactElement, type ReactNode } from "react";
 import type { ShotName } from "./media";
 import { cn } from "@/lib/utils";
 import { heroAvifSrcSet, heroWebpSrcSet } from "@/data/media-src";
 import { pageHeroSizes } from "@/lib/seo";
 import { heroText } from "@/components/hero-text";
+import { sandboxHeroImage } from "@/lib/sandbox-hero";
 
 export function PageCrumbs({ items }: { items: { label: string; to?: string }[] }) {
   // Dark Edition: Brotkrumen wie in der Vorlage (.crumbs).
@@ -182,26 +183,52 @@ export function PageHero({
   media?: ReactNode;
   children?: ReactNode;
 }) {
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const hero = sandboxHeroImage(pathname);
+  // Das eigene Seitenfoto steht unter dem Startbild und lädt erst beim Scrollen.
+  // Das allgemeine Werkstattfoto (atelier) ohne eigenes Motiv entfällt dort.
+  const lazyMedia = isValidElement(media) && media.type === "img"
+    ? cloneElement(media as ReactElement<Record<string, unknown>>, { loading: "lazy", fetchPriority: "auto" })
+    : media;
+  const ownPhoto = lazyMedia ?? (src || (shot && shot !== "atelier")
+    ? <PagePhoto shot={shot} src={src} alt={alt} sizes="(min-width: 1100px) 1000px, 92vw" />
+    : null);
   return (
-    <section className="phero page-hero">
-      <div className="phero__shade" aria-hidden="true" />
-      <div className="wrap phero__in phero__in--fig">
-        <div className="phero__copy">
-          {crumbs ? <PageCrumbs items={crumbs} /> : null}
-          {kicker ? <p className="kicker">{heroText(kicker)}</p> : null}
-          <h1 className="phero__title chrome">{heroText(title)}</h1>
-          {lead ? <p className="hero__lead">{lead}</p> : null}
-          {actions ? <div className="hero__actions">{actions}</div> : null}
-          {children}
-        </div>
-        <figure className="phero__fig">
-          <div className="phero__frame">
-            {media ?? <PagePhoto shot={shot} src={src} alt={alt} priority={priority} />}
+    <>
+      <section className="phero page-hero">
+        <div className="phero__shade" aria-hidden="true" />
+        <div className="wrap phero__in phero__in--fig">
+          <div className="phero__copy">
+            {kicker ? <p className="kicker">{heroText(kicker)}</p> : null}
+            <h1 className="phero__title chrome">{heroText(title)}</h1>
+            {lead ? <p className="hero__lead">{lead}</p> : null}
+            {actions ? <div className="hero__actions">{actions}</div> : null}
+            {children}
           </div>
-          {showSlogan && <figcaption lang="en">No Compromise. Only Results.</figcaption>}
-        </figure>
-      </div>
-    </section>
+          {/* Sandbox-Startbild (Inhaberauftrag 15.12.2026): dunkles Themenbild als Hintergrund. */}
+          <figure className="phero__fig" aria-hidden="true">
+            <div className="phero__frame">
+              <img
+                src={hero.src}
+                srcSet={hero.srcSet}
+                sizes="100vw"
+                width={hero.width}
+                height={hero.height}
+                alt=""
+                loading={priority ? "eager" : "lazy"}
+                {...(priority ? { fetchPriority: "high" as const } : {})}
+                decoding="async"
+                className="block size-full object-cover"
+              />
+            </div>
+            {showSlogan && <figcaption lang="en">No Compromise. Only Results.</figcaption>}
+          </figure>
+        </div>
+      </section>
+      {/* Brotkrumen wie in der Sandbox direkt unter dem Startbild. */}
+      {crumbs ? <div className="phero-crumbs"><PageCrumbs items={crumbs} /></div> : null}
+      {ownPhoto ? <figure className="phero-photo"><div className="phero-photo__frame">{ownPhoto}</div></figure> : null}
+    </>
   );
 }
 

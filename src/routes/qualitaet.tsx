@@ -1,4 +1,5 @@
 import { WorkshopFacts } from "@/components/workshop-facts";
+import { sandboxHeroPreload } from "@/lib/sandbox-hero";
 import { BOOKING_JUMP } from "@/lib/booking-anchor-focus";
 import { serializeJsonLd } from "@/lib/json-ld";
 import { qualityPageJsonLd } from "@/lib/page-schema";
@@ -25,7 +26,7 @@ export const Route = createFileRoute("/qualitaet")({
       description:
         "Vom ersten Blick auf den Lack bis zur Übergabe in Horb am Neckar. Erfahre, wie wir die Aufbereitung planen, Materialien prüfen und das Ergebnis kontrollieren.",
       path: "/qualitaet",
-      preloadShot: "finish",
+      ...sandboxHeroPreload("/qualitaet"),
     }),
 });
 

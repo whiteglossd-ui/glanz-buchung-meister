@@ -1,4 +1,5 @@
 import { faqPageJsonLd } from "@/lib/page-schema";
+import { sandboxHeroPreload } from "@/lib/sandbox-hero";
 import { BOOKING_JUMP } from "@/lib/booking-anchor-focus";
 import { serializeJsonLd } from "@/lib/json-ld";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -24,7 +25,7 @@ export const Route = createFileRoute("/faq")({
       title: editorialHead.faq.title,
       description: editorialHead.faq.description,
       path: "/faq",
-      preloadShot: "atelier",
+      ...sandboxHeroPreload("/faq"),
     }),
 });
 

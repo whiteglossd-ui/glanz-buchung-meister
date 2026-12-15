@@ -1,4 +1,5 @@
 import { heroText } from "@/components/hero-text";
+import { sandboxHeroPreload } from "@/lib/sandbox-hero";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { LazyConfigurator } from "@/components/lazy-configurator";
 import { WhatsAppPhotoCta } from "@/components/whatsapp-photo-cta";
@@ -69,7 +70,7 @@ export const Route = createFileRoute("/preise")({
       description:
         `Preise Fahrzeugaufbereitung: ${packages.map((p) => `${p.name.replace("White-Gloss ", "")} ab ${money(p.price)}\u00a0€`).join(", ")} inkl. MwSt. 4,9 Sterne (21 Bewertungen), Hol- und Bringservice.`,
       path: "/preise",
-      preloadShot: "keramik",
+      ...sandboxHeroPreload("/preise"),
     }),
 });
 

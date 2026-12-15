@@ -1,6 +1,6 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
-import { site, services } from "@/data/site";
+import { site, services, cities } from "@/data/site";
 import { workshopCopy } from "@/data/workshop-hours";
 import { CookieSettingsButton } from "@/components/consent-banner";
 import { BOOKING_JUMP, focusBookingHeading } from "@/lib/booking-anchor-focus";
@@ -12,6 +12,63 @@ function useHomePath() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   return pathname === "/freudenstadt-lossburg" ? "/freudenstadt-lossburg" : "/";
 }
+
+type MenuItem = { to: string; label: string; params?: Record<string, string>; hash?: string };
+
+/** Menügruppen wie im Sandbox-Nachbau (Pflege, Partnerbetriebe, Service, Mehr). */
+const menuGroups: { title: string; label?: string; items: MenuItem[] }[] = [
+  {
+    title: "Pflege",
+    items: [
+      { to: "/leistungen", label: "Alle Leistungen" },
+      ...services
+        .filter((s) => !isConsolidatedService(s.slug))
+        .map((s) => ({ to: "/leistungen/$slug", params: { slug: s.slug }, label: s.nav })),
+    ],
+  },
+  {
+    title: "Partnerbetriebe",
+    items: [
+      { to: "/folierung", label: "Autofolierung" },
+      { to: "/lackierarbeiten", label: "Lackierarbeiten" },
+      { to: "/dellen-druecken", label: "Dellen & Hagelschäden" },
+      { to: "/smart-repair", label: "Smart Repair" },
+      { to: "/folierung-smart-repair", label: "Folierung, Lack & Smart Repair" },
+    ],
+  },
+  {
+    title: "Service",
+    items: [
+      { to: "/preise", label: "Preise" },
+      { to: "/abholservice", label: "Hol- und Bringservice" },
+      { to: "/galerie", label: "Ergebnisse" },
+      { to: "/qualitaet", label: "Arbeitsweise" },
+      { to: "/luxusfahrzeuge", label: "Luxusfahrzeuge" },
+      { to: "/fahrzeug-zustand", label: "Individuelles Angebot" },
+    ],
+  },
+  {
+    title: "Geschäftskunden",
+    label: "Business · Geschäftskunden",
+    items: [
+      { to: "/b2b", label: "B2B im Überblick" },
+      { to: "/b2b", hash: "firmenfahrzeuge", label: "Firmen- & Poolfahrzeuge" },
+      { to: "/b2b", hash: "fuhrpark", label: "Flotten & Fuhrpark" },
+      { to: "/b2b", hash: "autohaeuser", label: "Autohäuser & Fahrzeughandel" },
+      { to: "/b2b", hash: "leasingruecklaeufer", label: "Leasingrückläufer" },
+    ],
+  },
+  {
+    title: "Mehr",
+    items: [
+      { to: "/", label: "Startseite Horb" },
+      { to: "/freudenstadt-lossburg", label: "Standort Loßburg" },
+      { to: "/ratgeber", label: "Ratgeber" },
+      { to: "/faq", label: "Häufige Fragen" },
+      { to: "/kontakt", label: "Kontakt" },
+    ],
+  },
+];
 
 /** Kopfzeile und Vollbild-Menü der Dark Edition (Vorlage 25.11.2026). */
 export function DarkHeader() {
@@ -154,8 +211,9 @@ export function DarkHeader() {
           <Link to="/leistungen" activeProps={{ className: "is-active" }}>Leistungen</Link>
           <Link to="/preise" activeProps={{ className: "is-active" }}>Preise</Link>
           <Link to="/galerie" activeProps={{ className: "is-active" }}>Ergebnisse</Link>
-          <Link to={homePath} hash="standorte" activeOptions={{ includeHash: true }}>Standorte</Link>
           <Link to="/abholservice" activeProps={{ className: "is-active" }}>Abholservice</Link>
+          <Link to="/ratgeber" activeProps={{ className: "is-active" }}>Ratgeber</Link>
+          <Link to="/kontakt" activeProps={{ className: "is-active" }}>Kontakt</Link>
         </nav>
         {logo()}
         <div className="hdr__right">
@@ -216,63 +274,26 @@ export function DarkHeader() {
             </button>
           </div>
         </div>
-        <figure className="menu__fig" aria-hidden="true" />
-        <div className="menu__inner">
-          <nav className="menu__nav" aria-label="Menü">
-            <Link to="/" hash="top" activeOptions={{ exact: true, includeHash: true }} onClick={close}><span aria-hidden="true">01</span>Startseite</Link>
-            <Link to="/leistungen" onClick={close}><span aria-hidden="true">02</span>Leistungen</Link>
-            <Link to="/folierung-smart-repair" onClick={close}><span aria-hidden="true">03</span>Folierung &amp; Karosserie</Link>
-            <div className="menu__sub" role="group" aria-label="Folierung und Karosserie">
-              <Link to="/folierung" onClick={close}>Autofolierung</Link>
-              <Link to="/lackierarbeiten" onClick={close}>Lackierarbeiten</Link>
-              <Link to="/dellen-druecken" onClick={close}>Dellen drücken</Link>
-              <Link to="/smart-repair" onClick={close}>Smart Repair</Link>
-            </div>
-            <Link to="/preise" onClick={close}><span aria-hidden="true">04</span>Preise &amp; Pakete</Link>
-            <Link to="/galerie" onClick={close}><span aria-hidden="true">05</span>Ergebnisse</Link>
-            <Link to={homePath} hash="standorte" onClick={close}><span aria-hidden="true">06</span>Standorte</Link>
-            <div className="menu__sub" role="group" aria-label="Standorte">
-              <Link to="/" onClick={close}>Horb am Neckar</Link>
-              <Link to="/freudenstadt-lossburg" onClick={close}>Loßburg · Neueröffnung {lossburgLocation.opening}</Link>
-            </div>
-            <Link to="/abholservice" onClick={close}><span aria-hidden="true">07</span>Hol- und Bringservice</Link>
-            <Link to={homePath} hash="buchung" hashScrollIntoView={BOOKING_JUMP} onClick={(e) => { close(); focusBookingHeading(e); }}>
-              <span aria-hidden="true">08</span>Jetzt Termin anfragen
+        {/* Sandbox-Menü (Inhaberauftrag 15.12.2026): vier Gruppen wie im Sandbox-Nachbau,
+            darunter Termin und Telefon. Alle Ziele sind bestehende Seiten. */}
+        <div className="mn">
+          {menuGroups.map((group, index) => (
+            <nav key={group.title} className="mn__g" style={{ ["--i" as string]: index }} aria-label={group.label ?? group.title}>
+              <p className="mn__h">{group.title}</p>
+              <ul>
+                {group.items.map((item) => (
+                  <li key={item.label}>
+                    <Link to={item.to as never} params={item.params as never} hash={item.hash} onClick={close}>{item.label}</Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ))}
+          <div className="mn__foot">
+            <Link to={homePath} hash="buchung" hashScrollIntoView={BOOKING_JUMP} className="btn btn--solid" onClick={(e) => { close(); focusBookingHeading(e); }}>
+              Jetzt Termin anfragen
             </Link>
-            <Link to="/luxusfahrzeuge" onClick={close}><span aria-hidden="true">09</span>Luxusfahrzeuge</Link>
-          </nav>
-          <div className="menu__aside">
-            <p className="label" id="wgt-menu-business">Business · Geschäftskunden</p>
-            <nav className="menu__svc" aria-labelledby="wgt-menu-business">
-              <Link to="/b2b" onClick={close}>B2B im Überblick</Link>
-              <Link to="/b2b" hash="firmenfahrzeuge" onClick={close}>Firmen- &amp; Poolfahrzeuge</Link>
-              <Link to="/b2b" hash="fuhrpark" onClick={close}>Flotten &amp; Fuhrpark</Link>
-              <Link to="/b2b" hash="autohaeuser" onClick={close}>Autohäuser &amp; Fahrzeughandel</Link>
-              <Link to="/b2b" hash="leasingruecklaeufer" onClick={close}>Leasingrückläufer</Link>
-            </nav>
-            <p className="label menu__gap">Detailing</p>
-            <div className="menu__svc">
-              {services.filter((s) => !isConsolidatedService(s.slug)).map((s) => (
-                <Link key={s.slug} to="/leistungen/$slug" params={{ slug: s.slug }} onClick={close}>{s.nav}</Link>
-              ))}
-            </div>
-            <p className="label menu__gap" id="wgt-menu-info">Informationen</p>
-            <nav className="menu__svc" aria-labelledby="wgt-menu-info">
-              <Link to="/qualitaet" onClick={close}>Arbeitsweise</Link>
-              <Link to="/fahrzeug-zustand" onClick={close}>Individuelles Angebot</Link>
-              <Link to={homePath} hash="bewertungen" onClick={close}>Google-Bewertungen</Link>
-              <Link to="/ratgeber" onClick={close}>Ratgeber</Link>
-              <Link to="/faq" onClick={close}>Häufige Fragen</Link>
-              <Link to="/kontakt" onClick={close}>Kontakt</Link>
-            </nav>
-            <p className="label menu__gap">Kontakt</p>
-            <a href={site.phoneHref}>{site.phoneDisplay}</a>
-            <a href={`mailto:${site.email}`}>{site.email}</a>
-            <p className="muted">
-              {site.street} · {site.postalCode} {site.city}
-              <br />
-              Werkstattzeiten {workshopCopy.compact}
-            </p>
+            <a className="btn btn--line" href={site.phoneHref}>{site.phoneDisplay}</a>
           </div>
         </div>
       </dialog>
@@ -280,24 +301,20 @@ export function DarkHeader() {
   );
 }
 
-/** Fußzeile der Dark Edition. */
+/** Fußzeile wie im Sandbox-Nachbau (Inhaberauftrag 15.12.2026). */
 export function DarkFooter() {
-  const homePath = useHomePath();
   return (
     <div className="wgt wgt-chrome">
-      <footer className="foot">
-        <div className="foot__bg" aria-hidden="true" />
-        <div className="wrap foot__top">
-          <div className="foot__brand">
-            <p className="logo">White Gloss<small> Detailing</small></p>
-            <p className="muted small">
+      <footer className="foot foot--sb">
+        <div className="wrap ft__top">
+          <div className="ft__brand">
+            <p className="logo">White Gloss<small>Detailing</small></p>
+            <p>
               Innenraumreinigung, Lackkorrektur und Keramikversiegelung in {site.city}.
               Auf Wunsch holen wir dein Auto ab und bringen es nach der Aufbereitung zurück.
             </p>
-          </div>
-          <div className="foot__addr small">
             <address>
-              {site.legalName}
+              <b>{site.legalName}</b>
               <br />
               {site.owner}
               <br />
@@ -306,83 +323,65 @@ export function DarkFooter() {
               {site.postalCode} {site.city}
             </address>
             <p>
-              <span className="label">Standort Loßburg</span>
+              <b>Standort Loßburg</b> · Neueröffnung {lossburgLocation.opening}
               <br />
-              Neueröffnung {lossburgLocation.opening}
+              {lossburgAddressLabel}
               <br />
-              {lossburgAddressLabel}<br />
               {lossburgHandoverNote}
             </p>
             <p>
-              <span className="label">Reguläre Werkstattzeiten</span>
+              <b>Reguläre Werkstattzeiten</b>
               <br />
-              {workshopCopy.regular}<br />{workshopCopy.notice}
+              {workshopCopy.regular}
+              <small>{workshopCopy.notice}</small>
+            </p>
+            <p>
+              <a className="sh-ul" href={site.phoneHref}>{site.phoneDisplay}</a> ·{" "}
+              <a className="sh-ul" href={`mailto:${site.email}`}>{site.email}</a>
+            </p>
+            <p>
+              <a className="sh-ul" href={site.instagram} target="_blank" rel="noopener noreferrer">
+                Einblicke aus der Werkstatt @{site.instagramHandle}
+                <span className="sr-only"> auf Instagram, öffnet in neuem Tab</span>
+              </a>
             </p>
           </div>
-          <div className="foot__contact">
-            <a className="foot__big" href={site.phoneHref}>{site.phoneDisplay}</a>
-            <a className="foot__big" href={`mailto:${site.email}`}>{site.email}</a>
-            <div className="foot__btns">
-              <a className="btn btn--line btn--sm" href={site.phoneHref}>Anrufen</a>
-              <a className="btn btn--line btn--sm" href={site.whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp</a>
-            </div>
+          <div id="seitenmenue" className="ft__cols" tabIndex={-1}>
+            <noscript><a href="/">Startseite</a></noscript>
+            {menuGroups.map((group) => (
+              <nav key={group.title} aria-label={`${group.title} (Fußzeile)`}>
+                <p className="label">{group.title}</p>
+                <ul>
+                  {group.items.map((item) => (
+                    <li key={item.label}>
+                      <Link to={item.to as never} params={item.params as never} hash={item.hash}>{item.label}</Link>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            ))}
           </div>
         </div>
-        <div className="wrap foot__locs">
-          <Link to="/">Horb am Neckar · Werkstatt</Link>
-          <Link to="/freudenstadt-lossburg">Loßburg (Kreis Freudenstadt) · Neueröffnung {lossburgLocation.opening}</Link>
-          <Link to={homePath} hash="buchung" hashScrollIntoView={BOOKING_JUMP} className="btn btn--solid btn--sm" onClick={focusBookingHeading}>
-            Jetzt Termin anfragen
-          </Link>
-          <a className="foot__insta" href={site.instagram} target="_blank" rel="noopener noreferrer">
-            Einblicke aus der Werkstatt <strong>@{site.instagramHandle}</strong>
-            <span className="sr-only"> auf Instagram, öffnet in neuem Tab</span>
-          </a>
-        </div>
-        <div id="seitenmenue" className="wrap foot__grid" tabIndex={-1}>
-          <nav aria-label="Leistungen">
-            <p className="label">Leistungen</p>
-            <Link to="/leistungen" activeOptions={{ exact: true }}>Alle Leistungen</Link>
-            <Link to="/leistungen/$slug" params={{ slug: "keramikversiegelung" }}>Keramikversiegelung</Link>
-            <Link to="/leistungen/$slug" params={{ slug: "lackkorrektur" }}>Lackkorrektur</Link>
-            <Link to="/leistungen/$slug" params={{ slug: "innenraumreinigung" }}>Innenraumreinigung</Link>
-            <Link to="/leistungen/$slug" params={{ slug: "lederreparatur" }}>Lederreparatur</Link>
-            <Link to="/folierung">Autofolierung</Link>
-            <Link to="/lackierarbeiten">Lackierarbeiten</Link>
-            <Link to="/dellen-druecken">Dellen &amp; Hagelschäden</Link>
-            <Link to="/smart-repair">Smart Repair</Link>
-            <Link to="/folierung-smart-repair">Folierung, Lack &amp; Smart Repair</Link>
-            <Link to="/preise">Preise</Link>
-            <Link to="/luxusfahrzeuge">Luxusfahrzeuge</Link>
-            <Link to="/b2b">Geschäftskunden</Link>
-          </nav>
-          <nav aria-label="Informationen">
-            <p className="label">Informationen</p>
-            <noscript><a href="/">Startseite</a></noscript>
-            <Link to="/abholservice">Hol- und Bringservice</Link>
-            <Link to="/freudenstadt-lossburg">Fahrzeugaufbereitung Loßburg</Link>
-            <Link to="/abholservice/$city" params={{ city: "freudenstadt" }}>Abholservice Freudenstadt</Link>
-            <Link to="/fahrzeug-zustand">Individuelles Angebot</Link>
-            <Link to="/qualitaet">Arbeitsweise</Link>
-            <Link to="/ratgeber">Ratgeber</Link>
-            <Link to="/galerie">Ergebnisse</Link>
-            <Link to="/kontakt">Kontakt</Link>
-            <a href="/visitenkarte.html">Digitale Visitenkarte</a>
-            <Link to="/faq">Häufige Fragen</Link>
-          </nav>
-          <nav aria-label="Rechtliches">
-            <p className="label">Rechtliches</p>
-            <CookieSettingsButton />
-            <Link to="/impressum">Impressum</Link>
-            <Link to="/datenschutz">Datenschutz</Link>
-            <Link to="/datenloeschung">Datenlöschung</Link>
-            <Link to="/agb">AGB</Link>
-            <Link to="/widerruf">Widerruf</Link>
-            <Link to="/barrierefreiheit">Barrierefreiheit</Link>
-          </nav>
-        </div>
-        <div className="wrap foot__base small muted">
+        <nav className="wrap ft__city" aria-label="Hol- und Bringservice nach Ort">
+          <p className="label">Hol- und Bringservice nach Ort</p>
+          <ul>
+            {cities.map((city) => (
+              <li key={city.slug}>
+                <Link to="/abholservice/$city" params={{ city: city.slug }}>{city.name}</Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <div className="wrap ft__bot">
           <span>© {new Date().getFullYear()} {site.name}. Alle Rechte vorbehalten.</span>
+          <CookieSettingsButton />
+          <Link to="/impressum">Impressum</Link>
+          <Link to="/datenschutz">Datenschutz</Link>
+          <Link to="/datenloeschung">Datenlöschung</Link>
+          <Link to="/agb">AGB</Link>
+          <Link to="/widerruf">Widerruf</Link>
+          <Link to="/barrierefreiheit">Barrierefreiheit</Link>
+          <a href="/visitenkarte.html">Digitale Visitenkarte</a>
         </div>
       </footer>
     </div>

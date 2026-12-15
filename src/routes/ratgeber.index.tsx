@@ -1,4 +1,5 @@
 import { BOOKING_JUMP } from "@/lib/booking-anchor-focus";
+import { sandboxHeroPreload } from "@/lib/sandbox-hero";
 import { serializeJsonLd } from "@/lib/json-ld";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { IconArrowRight } from "@/components/icons";
@@ -25,7 +26,7 @@ export const Route = createFileRoute("/ratgeber/")({
       title: editorialHead.blog.title,
       description: editorialHead.blog.description,
       path: "/ratgeber",
-      preloadShot: "keramik",
+      ...sandboxHeroPreload("/ratgeber"),
     }),
 });
 

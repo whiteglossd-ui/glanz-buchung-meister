@@ -1,4 +1,5 @@
 import { servicePageCopy } from "@/data/service-page-copy";
+import { sandboxHeroPreload } from "@/lib/sandbox-hero";
 import { BOOKING_JUMP } from "@/lib/booking-anchor-focus";
 import { EditorialLayout } from "@/components/editorial-layout";
 import { ServiceQuestions, ServiceSteps } from "@/components/service-sections";
@@ -65,9 +66,7 @@ export const Route = createFileRoute("/leistungen/$slug/")({
       }),
       path: `/leistungen/${loaderData?.service.slug ?? ""}`,
       image: studioHero(loaderData?.document)?.src ?? loaderData?.service.image,
-      ...(studioHero(loaderData?.document)
-        ? { preloadImage: studioHero(loaderData?.document)?.src }
-        : {}),
+      ...sandboxHeroPreload(`/leistungen/${loaderData?.service.slug ?? ""}`),
     }),
 });
 

@@ -183,6 +183,7 @@ function evaluate(relativePath, dependencies, globals = {}) {
     require(name) {
       if (name in dependencies) return dependencies[name];
       if (name === "@/components/hero-text") return evaluate("components/hero-text.tsx", {});
+      if (name === "@/lib/sandbox-hero") return evaluate("lib/sandbox-hero.ts", {});
       if (name === "@/components/package-kicker") return evaluate("components/package-kicker.tsx", {
         "@tanstack/react-router": dependencies["@tanstack/react-router"],
       });
@@ -335,6 +336,7 @@ test("prices expose every available extra and complete package details in the in
   const router = {
     createFileRoute: () => (options) => ({ ...options, useSearch: () => ({}) }),
     Link: ({ to, params, hash, children }) => React.createElement("a", { href: routeHref(to, params, hash) }, children),
+    useRouterState: ({ select }) => select({ location: { pathname: "/preise" } }),
   };
   const { Route } = evaluate("routes/preise.tsx", {
     "@tanstack/react-router": router,
