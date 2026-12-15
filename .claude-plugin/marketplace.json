@@ -13,6 +13,13 @@
       "description": "Runs this repository's CI gates locally (lint, typecheck, tests, build, DB checks) and reports a compact pass/fail summary.",
       "version": "0.1.0",
       "category": "development"
+    },
+    {
+      "name": "white-gloss-skills",
+      "source": "./plugins/white-gloss-skills",
+      "description": "White-Gloss Skills: Live-Check, Luxury-Webdesign, Multi-AI-Check, Token-Sparen, Caveman, Animation- und Mobile-Skills.",
+      "version": "0.1.0",
+      "category": "development"
     }
   ]
 }
