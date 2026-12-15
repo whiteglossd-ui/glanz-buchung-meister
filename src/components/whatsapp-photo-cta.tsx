@@ -9,7 +9,7 @@ interface WhatsAppPhotoCtaProps {
   children?: string;
 }
 
-const whatsappPhotoUrl = `${site.whatsappHref}&text=${encodeURIComponent(
+export const whatsappPhotoUrl = `${site.whatsappHref}&text=${encodeURIComponent(
   "Hallo White-Gloss Detailing, ich möchte eine erste Einschätzung per Foto für mein Fahrzeug.",
 )}`;
 

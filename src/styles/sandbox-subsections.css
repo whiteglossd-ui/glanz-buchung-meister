@@ -113,3 +113,72 @@
   [data-shell="public"] .wgt.wgt-page.wgt-page main :is(section[id^="faq-"], section[aria-labelledby^="thema-"], section[aria-labelledby="aktuell"]) > h2{grid-column:1;grid-row:1 / span 20}
   [data-shell="public"] .wgt.wgt-page.wgt-page main :is(section[id^="faq-"], section[aria-labelledby^="thema-"], section[aria-labelledby="aktuell"]) > h2 + *{margin-top:0}
 }
+
+/* ---------- Sandbox-Abschnitt (SbSection, .sec der Sandbox): Kopf links, Inhalt rechts ---------- */
+[data-shell="public"] .wgt.wgt-page.wgt-page main .sb-sec{position:relative;display:grid;gap:clamp(22px,3vw,40px);margin:0;
+  padding:clamp(80px,11vw,170px) var(--sb-pad);border-top:1px solid var(--sb-line)}
+[data-shell="public"] .wgt.wgt-page.wgt-page main .sb-sec--intro{border-top:0;padding-top:clamp(50px,7vw,100px)}
+/* Laufende Nummer: der Abschnitt zählt (außerhalb jeder Eingrenzung), der Kopf zeigt sie. */
+[data-shell="public"] .wgt.wgt-page.wgt-page main .sb-sec:not(.sb-sec--intro, .sb-sec--kicker){counter-increment:sbsec}
+[data-shell="public"] .wgt.wgt-page.wgt-page main .sb-sec:not(.sb-sec--intro, .sb-sec--kicker) > .sb-sec__h::before{
+  content:counter(sbsec, decimal-leading-zero);display:block;width:44px;padding-top:18px;border-top:1px solid rgba(255,255,255,.5);
+  font:400 10px/1 var(--sb-sans);letter-spacing:.22em;color:var(--sb-mute)}
+[data-shell="public"] .wgt.wgt-page.wgt-page main .sb-sec__h > .kicker{margin:0}
+[data-shell="public"] .wgt.wgt-page.wgt-page main .sb-sec__h > h2{margin:18px 0 0;padding:0;font:300 clamp(36px,5vw,80px)/1.02 var(--sb-disp);
+  letter-spacing:-.005em;max-width:14ch;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word}
+[data-shell="public"] .wgt.wgt-page.wgt-page main .sb-sec__h > h2::before{content:none}
+[data-shell="public"] .wgt.wgt-page.wgt-page main .sb-sec__c{display:grid;gap:22px;align-content:start;max-width:760px;min-width:0}
+[data-shell="public"] .wgt.wgt-page.wgt-page main .sb-sec__c > p{margin:0;color:var(--sb-copy);max-width:62ch}
+[data-shell="public"] .wgt.wgt-page.wgt-page main .sb-sec__c > .sb-note{font-size:.86em;color:var(--sb-mute)}
+[data-shell="public"] .wgt.wgt-page.wgt-page main .sb-sec__c > .sb-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:6px}
+[data-shell="public"] .wgt.wgt-page.wgt-page main .sb-sec--wide > .sb-sec__c{max-width:none}
+@media (min-width:1000px){
+  [data-shell="public"] .wgt.wgt-page.wgt-page main .sb-sec:not(.sb-sec--wide){grid-template-columns:minmax(0,5fr) minmax(0,7fr);column-gap:clamp(40px,6vw,120px)}
+  [data-shell="public"] .wgt.wgt-page.wgt-page main .sb-sec:not(.sb-sec--wide) > .sb-sec__h{position:sticky;top:110px;align-self:start}
+  [data-shell="public"] .wgt.wgt-page.wgt-page main .sb-sec--intro > .sb-sec__c{grid-column:2}
+}
+/* Bild unter der Einleitung (.pfig). */
+[data-shell="public"] .wgt.wgt-page.wgt-page main .sb-fig{margin:0;border-radius:18px;overflow:hidden;background:var(--sb-bg2);aspect-ratio:16/10}
+[data-shell="public"] .wgt.wgt-page.wgt-page main .sb-fig :is(img, picture){display:block;width:100%;height:100%;object-fit:cover}
+/* Aufklapper (.acc). */
+[data-shell="public"] .wgt.wgt-page.wgt-page main .sb-accs{display:grid;border-top:1px solid var(--sb-line)}
+[data-shell="public"] .wgt.wgt-page.wgt-page main .sb-acc{border-bottom:1px solid var(--sb-line)}
+[data-shell="public"] .wgt.wgt-page.wgt-page main .sb-acc > summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:20px;
+  min-height:44px;padding:22px 0;cursor:pointer;font:300 clamp(21px,2vw,28px)/1.25 var(--sb-disp);color:var(--sb-fg);touch-action:manipulation}
+[data-shell="public"] .wgt.wgt-page.wgt-page main .sb-acc > summary::-webkit-details-marker{display:none}
+[data-shell="public"] .wgt.wgt-page.wgt-page main .sb-acc > summary > i{flex:0 0 18px;height:18px;position:relative}
+[data-shell="public"] .wgt.wgt-page.wgt-page main .sb-acc > summary > i::before,
+[data-shell="public"] .wgt.wgt-page.wgt-page main .sb-acc > summary > i::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:currentColor;
+  transition:transform .4s var(--sb-ease)}
+[data-shell="public"] .wgt.wgt-page.wgt-page main .sb-acc > summary > i::after{transform:rotate(90deg)}
+[data-shell="public"] .wgt.wgt-page.wgt-page main .sb-acc[open] > summary > i::after{transform:rotate(0)}
+[data-shell="public"] .wgt.wgt-page.wgt-page main .sb-acc__b{display:grid;gap:12px;padding:0 0 24px;color:#cfd0d3;max-width:64ch}
+[data-shell="public"] .wgt.wgt-page.wgt-page main .sb-acc__b > p{margin:0}
+@media (hover:hover) and (pointer:fine){[data-shell="public"] .wgt.wgt-page.wgt-page main .sb-acc > summary:hover{opacity:.85}}
+@media (prefers-reduced-motion:reduce){[data-shell="public"] .wgt.wgt-page.wgt-page main .sb-acc > summary > i::after{transition:none}}
+/* Schritte (.stps). */
+[data-shell="public"] .wgt.wgt-page.wgt-page main .sb-steps{list-style:none;margin:0;padding:0;display:grid;border-top:1px solid var(--sb-line)}
+[data-shell="public"] .wgt.wgt-page.wgt-page main .sb-steps > li{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:22px;row-gap:8px;padding:28px 0;
+  border-bottom:1px solid var(--sb-line)}
+[data-shell="public"] .wgt.wgt-page.wgt-page main .sb-steps__n{grid-row:1 / span 4;font:300 clamp(40px,5vw,72px)/.9 var(--sb-disp);color:rgba(255,255,255,.18);min-width:1.6em}
+[data-shell="public"] .wgt.wgt-page.wgt-page main .sb-steps__h{margin:0;padding:0;font:300 clamp(24px,2.4vw,36px)/1.1 var(--sb-disp);max-width:none}
+[data-shell="public"] .wgt.wgt-page.wgt-page main .sb-steps__h::before{content:none}
+[data-shell="public"] .wgt.wgt-page.wgt-page main .sb-steps > li > p{margin:0;color:#cfd0d3}
+@media (max-width:560px){
+  [data-shell="public"] .wgt.wgt-page.wgt-page main .sb-steps > li{grid-template-columns:minmax(0,1fr)}
+  [data-shell="public"] .wgt.wgt-page.wgt-page main .sb-steps__n{grid-row:auto;font-size:34px}
+}
+/* Strichliste (.chk). */
+[data-shell="public"] .wgt.wgt-page.wgt-page main .sb-chk{list-style:none;margin:0;padding:0;display:grid;border-top:1px solid var(--sb-line)}
+[data-shell="public"] .wgt.wgt-page.wgt-page main .sb-chk > li{position:relative;padding:16px 0 16px 34px;border-bottom:1px solid var(--sb-line);color:var(--sb-copy)}
+[data-shell="public"] .wgt.wgt-page.wgt-page main .sb-chk > li::before{content:"";position:absolute;left:4px;top:1.45em;width:14px;height:1px;background:var(--sb-fg)}
+/* Große Kontaktzeile (Telefon, E-Mail, Adresse) und Linkzeile im Aufklapper. */
+[data-shell="public"] .wgt.wgt-page.wgt-page main .sb-big{font:300 clamp(24px,2.6vw,34px)/1.15 var(--sb-disp);color:var(--sb-fg);overflow-wrap:anywhere}
+[data-shell="public"] .wgt.wgt-page.wgt-page main a.sb-big,
+[data-shell="public"] .wgt.wgt-page.wgt-page main .sb-big > a{display:inline-flex;min-height:44px;align-items:center;text-decoration:none}
+[data-shell="public"] .wgt.wgt-page.wgt-page main .sb-acc__b .sb-cta{display:flex;flex-wrap:wrap;gap:12px}
+[data-shell="public"] .wgt.wgt-page.wgt-page main .sb-acc__l > a{display:inline-flex;min-height:44px;align-items:center;color:var(--sb-fg);
+  text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(255,255,255,.35)}
+/* Galerie: Titelbild und Vorher-Nachher-Regler in der rechten Spalte. */
+[data-shell="public"] .wgt.wgt-page.wgt-page main .sb-sec__c > .gallery-cover{border-radius:18px;overflow:hidden}
+[data-shell="public"] .wgt.wgt-page.wgt-page main .sb-sec__c > .gallery-comparison{display:block;padding:0;min-width:0}

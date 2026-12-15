@@ -14,10 +14,13 @@ export function PhotoInquiry({
   title,
   hint,
   contact = false,
+  showTitle = true,
 }: {
   title: string;
   hint: string;
   contact?: boolean;
+  /** Aus, wenn der umgebende Abschnitt die Überschrift schon zeigt (Sandbox-Abschnitt). */
+  showTitle?: boolean;
 }) {
   const hydrated = useHydrated();
   const draft = contact ? "contact." : "photo.";
@@ -96,7 +99,7 @@ export function PhotoInquiry({
       aria-label={title}
       className="relative space-y-4 rounded-card border border-line bg-surface p-5 sm:p-7"
     >
-      <h2 className="font-display text-2xl">{title}</h2>
+      {showTitle ? <h2 className="font-display text-2xl">{title}</h2> : null}
       <p className="text-sm text-muted">{hint}</p>
       <noscript>
         <p>Ohne JavaScript erreichst du uns unter{" "}
