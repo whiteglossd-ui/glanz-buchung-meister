@@ -760,6 +760,7 @@ const SANDBOX_LAYOUT_BLOBS = Object.freeze({
   "src/components/site-chrome.tsx": "90e3ac38fdd3f8f5e70f8fa0df570f8996e825bf",
   "src/components/workshop-facts.tsx": "51d80efe84c332b5dd00c393471b145c4b64b0e4",
   "src/routes/__root.tsx": "26978cd4e7455bfb8f3de1c197232c12fae4cb06",
+  "src/routes/index.tsx": "17460b9ceba18181a48d4142055dfc386c6c2cfc",
 });
 
 function sourceBlobId(source) {
