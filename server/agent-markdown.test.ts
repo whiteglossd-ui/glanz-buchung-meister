@@ -56,8 +56,8 @@ test("main content becomes Markdown without decorative, hidden or interactive pa
     "## Pakete",
     "",
     "1. Classic ab 149 €",
-    "  - Handwäsche",
-    "  - Felgen",
+    "   - Handwäsche",
+    "   - Felgen",
     "2. Signature",
     "",
     "Classic: ab 186,25 €",
@@ -79,6 +79,38 @@ test("main content becomes Markdown without decorative, hidden or interactive pa
     "",
   ].join("\n"));
   for (const hidden of ["alert", "Deko", "Senden", "Name", "Menü", "Fuß", ".x{}"]) assert.ok(!markdown.includes(hidden), hidden);
+});
+
+test("links that wrap headings or paragraphs keep their target", () => {
+  const html = page(
+    '<div><a href="/luxusfahrzeuge"><h3>Luxus- und Sammlerfahrzeuge</h3><p>Persönliche Besichtigung.</p></a>' +
+    '<a href="/b2b"><p>Firmenwagen</p></a></div><p>Vorher <a href="/faq"><span>FAQ</span></a> danach</p>',
+  );
+  assert.equal(htmlToMarkdown(mainHtml(html) ?? "", "https://white-gloss.de/leistungen"), [
+    "### [Luxus- und Sammlerfahrzeuge](https://white-gloss.de/luxusfahrzeuge)",
+    "",
+    "Persönliche Besichtigung.",
+    "",
+    "[Firmenwagen](https://white-gloss.de/b2b)",
+    "",
+    "Vorher [FAQ](https://white-gloss.de/faq) danach",
+    "",
+  ].join("\n"));
+});
+
+test("nested lists indent by the width of the parent marker", () => {
+  const html = page("<ul><li>A<ol><li>B<ul><li>C</li></ul></li></ol></li></ul><ol start=\"9\"><li>X<ul><li>Y</li></ul></li><li>Z<ul><li>W</li></ul></li></ol>");
+  assert.equal(htmlToMarkdown(mainHtml(html) ?? "", "https://white-gloss.de/"), [
+    "- A",
+    "  1. B",
+    "     - C",
+    "",
+    "9. X",
+    "   - Y",
+    "10. Z",
+    "    - W",
+    "",
+  ].join("\n"));
 });
 
 test("entities decode, unknown entities stay as written", () => {

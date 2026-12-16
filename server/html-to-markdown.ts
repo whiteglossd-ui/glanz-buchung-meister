@@ -39,7 +39,19 @@ export function mainHtml(html: string): string | undefined {
   return html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)?.[1];
 }
 
-type Frame = { tag: string; list?: "ul" | "ol"; index?: number; href?: string; start?: number; skip?: boolean };
+type Frame = {
+  tag: string;
+  list?: "ul" | "ol";
+  index?: number;
+  /** Width of a list item's marker ("- " or "12. "), which nested content is indented by. */
+  marker?: number;
+  href?: string;
+  /** Where the link started: offset in the current line, number of finished lines, text before it. */
+  start?: number;
+  outIndex?: number;
+  prefix?: string;
+  skip?: boolean;
+};
 
 export function htmlToMarkdown(html: string, pageUrl: string): string {
   const out: string[] = [];
@@ -51,12 +63,14 @@ export function htmlToMarkdown(html: string, pageUrl: string): string {
   // Separate inline siblings that the HTML only separated by element borders.
   let afterClose = false;
   const listDepth = () => stack.filter((frame) => frame.list).length;
+  const listIndent = () => stack.reduce((width, frame) => width + (frame.tag === "li" && !frame.skip ? frame.marker ?? 0 : 0), 0);
   const inListItem = () => stack.some((frame) => frame.tag === "li" && !frame.skip);
 
+  // U+0001 marks one space of list indentation, so whitespace collapsing cannot remove it.
+  const normalize = (text: string) => text.replace(/[ \t]+/g, " ").replace(/ *\n */g, "\n").trim()
+    .replace(/^\u0001+/, (marks) => " ".repeat(marks.length));
   const flush = () => {
-    // U+0001 marks list indentation, so whitespace collapsing cannot remove it.
-    const text = line.replace(/[ \t]+/g, " ").replace(/ *\n */g, "\n").trim()
-      .replace(/^\u0001+/, (marks) => "  ".repeat(marks.length));
+    const text = normalize(line);
     if (text && !/^[-*]$|^\d+\.$/.test(text.trim())) out.push(text);
     line = "";
   };
@@ -73,6 +87,25 @@ export function htmlToMarkdown(html: string, pageUrl: string): string {
     } catch {
       return href;
     }
+  };
+
+  // A link that wraps headings or paragraphs: its text was already written as
+  // separate lines, so the first of them becomes the link text.
+  const linkFirstBlock = (frame: Frame) => {
+    for (let index = frame.outIndex ?? out.length; index < out.length; index++) {
+      let head = "";
+      let rest = out[index];
+      if (index === frame.outIndex && frame.prefix && rest.startsWith(frame.prefix)) {
+        head = frame.prefix;
+        rest = rest.slice(head.length);
+      }
+      const match = rest.match(/^(\s*(?:#{1,6} |[-*] |\d+\. )?)(\S[\s\S]*)$/);
+      if (!match) continue;
+      out[index] = `${head}${match[1]}[${match[2].trim()}](${frame.href})`;
+      return;
+    }
+    const label = line.slice(frame.start ?? 0).trim();
+    if (label) line = line.slice(0, frame.start) + `[${label}](${frame.href})`;
   };
 
   const tokens = html.matchAll(/<!--[\s\S]*?-->|<(\/?)([a-zA-Z][a-zA-Z0-9-]*)((?:\s+[^\s"'>/=]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+))?)*)\s*(\/?)>|([^<]+)|</g);
@@ -120,18 +153,22 @@ export function htmlToMarkdown(html: string, pageUrl: string): string {
       } else if (tag === "li") {
         flush();
         const list = [...stack].reverse().find((item) => item.list);
-        const indent = "\u0001".repeat(Math.max(0, listDepth() - 1));
+        const indent = "\u0001".repeat(listIndent());
+        let marker = "- ";
         if (list?.list === "ol") {
           list.index = (list.index ?? 0) + 1;
-          append(`${indent}${list.index}. `);
-        } else append(`${indent}- `);
+          marker = `${list.index}. `;
+        }
+        append(indent + marker);
+        frame.marker = marker.length;
       } else if (tag === "a") {
         const href = attribute(attrs, "href");
         if (href && !/^(?:javascript|data):/i.test(href)) {
           frame.href = resolve(href);
           if (/\)$/.test(line)) append(" ");
           frame.start = line.length;
-          append("[");
+          frame.outIndex = out.length;
+          frame.prefix = normalize(line);
         }
       } else if (tag === "strong" || tag === "b") append("**");
       else if (tag === "em") append("_");
@@ -174,9 +211,10 @@ export function htmlToMarkdown(html: string, pageUrl: string): string {
         else block();
       }
       else if (frame.tag === "a" && frame.href !== undefined) {
-        const label = line.slice((frame.start ?? 0) + 1).trim();
-        if (label) line = line.slice(0, frame.start) + `[${label}](${frame.href})`;
-        else line = line.slice(0, frame.start);
+        if (frame.outIndex === out.length) {
+          const label = line.slice(frame.start).trim();
+          if (label) line = line.slice(0, frame.start) + `[${label}](${frame.href})`;
+        } else linkFirstBlock(frame);
       } else if (frame.tag === "strong" || frame.tag === "b") {
         line = line.endsWith("**") ? line.slice(0, -2) : line + "**";
       } else if (frame.tag === "em") line = line.endsWith("_") ? line.slice(0, -1) : line + "_";
