@@ -55,7 +55,7 @@ export function CompareSlider({
         </span>
       </div>
       <figcaption className="mt-3 text-xs leading-relaxed text-subtle">
-        Beispielfotos aus der Werkstatt in Horb am Neckar, keine Kundenfahrzeuge,
+        Beispielfotos aus der Werkstatt, keine Kundenfahrzeuge,
         Kennzeichen entfernt. Zieh den Regler – auch per Tastatur.
       </figcaption>
     </figure>

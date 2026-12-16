@@ -20,7 +20,7 @@ function WithdrawalPage() {
     <main id="main-content" tabIndex={-1}>
       <PageHero
         shot="atelier"
-        alt={`Werkstatt von White-Gloss Detailing in ${site.city}`}
+        alt="Schwarzer BMW in Seitenansicht vor einem Holztor"
         kicker="Rechtliches"
         title="Widerrufsbelehrung."
         lead="Informationen zum Widerrufsrecht und ein Musterformular für Ihren Widerruf."

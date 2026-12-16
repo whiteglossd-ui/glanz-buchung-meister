@@ -28,10 +28,10 @@ export function HeroMedia({
   const containerRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const syncPlayback = useRef<() => void>(() => {});
-  const pausedRef = useRef(false);
+  const pausedRef = useRef(true);
   const videoId = useId();
   const [imageReady, setImageReady] = useState(false);
-  const [paused, setPaused] = useState(false);
+  const [paused, setPaused] = useState(true);
   const [motionAllowed, setMotionAllowed] = useState(false);
   const [controlHost, setControlHost] = useState<HTMLElement | null>(null);
 

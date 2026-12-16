@@ -24,7 +24,7 @@ export function ServicePriceNote({ service }: { service: ServicePage }) {
           ))}
         </ul>
         {service.slug === "keramikversiegelung" && (
-          <p>{pickupKeramikNote()}. Größere Entfernungen klären wir auf Anfrage.</p>
+          <p>{pickupKeramikNote()}.</p>
         )}
       </ServiceDetail>
     </>

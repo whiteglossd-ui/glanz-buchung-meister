@@ -3,7 +3,7 @@ import { faqPageJsonLd } from "@/lib/page-schema";
 import { Link } from "@tanstack/react-router";
 
 import { ctaGhost, ctaPrimary } from "@/components/ui";
-import { detailingFaqs, packages, pickupKeramikNote, services, site, type City } from "@/data/site";
+import { detailingFaqs, leasingFromPrice, packages, services, site, type City } from "@/data/site";
 import { cityPlanningText } from "@/lib/city-logistics";
 import { CityQuestions } from "@/components/city-questions";
 import { BOOKING_JUMP } from "@/lib/booking-anchor-focus";
@@ -42,7 +42,8 @@ export function CityRegionalService({
               {body || cityPlanningText(city)}
             </p>
             <p className="mt-4 max-w-xl text-sm text-muted">
-              <strong>Ab Eröffnung in Loßburg</strong><br />
+              <Link to="/kontakt" className="underline">Büro und Fahrzeugannahme</Link> im {site.street}, {site.postalCode} {site.city}.<br />
+              <strong>Werkstatt in Loßburg ab {lossburgLocation.opening}</strong><br />
               {lossburgAddressLabel}<br />
               {lossburgHandoverNote}
             </p>
@@ -65,7 +66,7 @@ export function CityRegionalService({
               className="aspect-[3/2] w-full object-cover"
             />
             <figcaption className="mt-2 text-sm text-muted">
-              Kundenfahrzeug nach der <Link to="/leistungen/$slug" params={{ slug: "fahrzeugaufbereitung" }}>Aufbereitung in Horb</Link>.
+              Kundenfahrzeug nach der <Link to="/leistungen/$slug" params={{ slug: "fahrzeugaufbereitung" }}>Fahrzeugaufbereitung</Link>.
             </figcaption>
           </figure>
         </div>
@@ -76,7 +77,7 @@ export function CityRegionalService({
           Welche Pflege passt zu deinem Auto?
         </h2>
         <p className="mt-4 max-w-2xl leading-relaxed text-muted">
-          Die Einstiegspreise gelten für die Kompaktklasse {site.vatNote} {pickupKeramikNote()}.{" "}
+          Die Einstiegspreise gelten für die Kompaktklasse {site.vatNote}{" "}
           <Link to="/preise" className="underline">Alle Fahrzeugklassen und Preise</Link>
         </p>
         <ul className="mt-8 divide-y divide-line border-y border-line">
@@ -89,13 +90,24 @@ export function CityRegionalService({
                 className="group grid gap-2 py-5 md:grid-cols-[1fr_2fr_auto] md:items-center md:gap-6"
               >
                 <h3 className="font-display text-xl group-hover:underline">{item.name}</h3>
-                <p className="text-sm text-muted">{item.kicker}</p>
+                <p className="text-sm text-muted">
+                  {item.kicker} · {item.duration}
+                  {item.id === "keramik" && <span className="mt-2 block">Erst Lackdicke messen, dann mehrstufig polieren und den Lack korrigieren, zuletzt versiegeln. Politur vor der Versiegelung inklusive.</span>}
+                </p>
                 <span className="font-display text-lg">ab {eur(item.price)}</span>{" "}
                 <span className="sr-only">Paket mit Abholung in {city.name} anfragen</span>
               </Link>
             </li>
           ))}
         </ul>
+        {inLossburg && (
+          <p className="mt-6 max-w-2xl leading-relaxed text-muted">
+            <Link to="/leistungen/$slug" params={{ slug: "keramikversiegelung" }} className="underline">Keramikversiegelung in Loßburg</Link>
+            {" · "}
+            <Link to="/leistungen/$slug" params={{ slug: "leasingrueckgabe" }} className="underline">Private Leasingrückgabe ab {eur(leasingFromPrice)}</Link>.
+            Vor der Rückgabe prüfen wir dein Auto und klären mit dir, welche Arbeiten sich lohnen. Eine Nachzahlung können wir nicht ausschließen.
+          </p>
+        )}
         <details className="mt-6">
           <summary className="cursor-pointer py-3 font-display">
             Einzelne Leistungen ansehen

@@ -390,7 +390,7 @@ export function SiteFooter() {
             </a>
           </div>
           <nav className="footer-locations" aria-label="Standorte und Anfrage">
-            <Link to="/">Horb am Neckar · aktuelle Werkstatt</Link>
+            <Link to="/">Horb am Neckar · Büro und Fahrzeugannahme</Link>
             <Link to="/freudenstadt-lossburg">Loßburg / Freudenstadt · in Vorbereitung</Link>
             <Link to={homePath} hash="buchung" onClick={focusBookingHeading}>Jetzt Termin anfragen</Link>
           </nav>

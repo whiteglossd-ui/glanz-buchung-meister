@@ -13,7 +13,7 @@ import {
   defaultRequestDetails,
   packageServiceSlug,
   packages,
-  pickupPricing,
+  pickupTierSummary,
   services,
   site,
 } from "@/data/site";
@@ -163,7 +163,6 @@ function ServicePage() {
         />
       ) : null}
       <PageHero
-        showSlogan={isDetailing || isCeramic}
         src={s.image}
         alt={hero?.alt ?? s.imageAlt}
         media={
@@ -217,7 +216,7 @@ function ServicePage() {
           )
         }
       >
-        {(isDetailing || isCeramic) && <GoogleRating />}
+        {(isDetailing || isCeramic || isLeasing) && <GoogleRating />}
       </PageHero>
       <EditorialLayout links={[
         { id: "umfang", label: "Leistungsumfang" },
@@ -390,8 +389,8 @@ function ServicePage() {
             {!s.advisoryOnly && (
               <p className="mt-4 text-sm text-muted" data-location-choice>
                 Büro und Fahrzeugannahme bleiben in Horb ({site.street}, {site.postalCode} {site.city}).
-                Ab {lossburgLocation.opening} kannst du dein Auto auch in unserer Werkstatt in der{" "}
-                {lossburgAddressLabel} abgeben.
+                Ab dem {lossburgLocation.opening} ist unsere Werkstatt in der {lossburgAddressLabel}.
+                Nach bestätigtem Termin nehmen wir dein Auto dort in der {lossburgLocation.handover} an.
               </p>
             )}
             <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
@@ -452,9 +451,7 @@ function ServicePage() {
           Hol- und Bringservice nach Stadt
         </h2>
         <p className="mt-4 max-w-prose text-muted">
-          {isCeramic
-            ? `Bei White-Gloss Ceramic ist der Hol- und Bringservice bis ${pickupPricing.freeUpToKm} km inklusive.`
-            : "Auf Wunsch holen wir dein Auto ab und bringen es zurück. Die Fahrtkosten stimmen wir anhand deiner Adresse mit dir ab."}{" "}
+          {pickupTierSummary()}.{" "}
           <Link to="/abholservice" className="underline underline-offset-4">Abholbedingungen ansehen</Link>
         </p>
         <ul className="mt-6 grid grid-cols-1 gap-x-8 text-sm text-muted sm:grid-cols-2">

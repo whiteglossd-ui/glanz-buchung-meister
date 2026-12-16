@@ -71,7 +71,7 @@ function ThanksPage() {
     <main id="main-content" tabIndex={-1}>
       <PageHero
         shot="atelier"
-        alt="Werkstatt von White-Gloss Detailing in Horb am Neckar"
+        alt="Werkstatt von White-Gloss Detailing"
         kicker="Terminanfrage"
         title={vorgang ? "Danke für deine Anfrage." : "So geht es nach der Anfrage weiter"}
         lead="Die Anfrage ist unverbindlich. Wir stimmen Leistungen, Preis und Termin persönlich mit dir ab."

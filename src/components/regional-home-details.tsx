@@ -28,13 +28,13 @@ export function RegionalHomeDetails() {
               Neueröffnung · {lossburgLocation.district}
             </p>
             <h2 className="h2 chrome" id="eroeffnung-h" data-reveal>
-              Loßburg öffnet am{" "}
+              Werkstatt in Loßburg ab{" "}
               <br />
               {lossburgLocation.opening}.
             </h2>
           </div>
           <p className="muted lead-r" data-reveal>
-            Die Fahrzeugannahme ist in der {lossburgLocation.handover}.{" "}
+            Am Neujahrstag ist geschlossen. Die Fahrzeugannahme ist in der {lossburgLocation.handover}.{" "}
             <strong>{lossburgAddressLabel}</strong>. Bitte komm erst nach unserer Terminbestätigung.
           </p>
         </div>
@@ -58,8 +58,8 @@ export function RegionalHomeDetails() {
           <article className="loc" data-reveal>
             <h3 className="h3">Abholung in Freudenstadt</h3>
             <p className="muted">
-              Für die Ortsmitte kostet der Hol- und Bringservice mit Classic oder Signature{" "}
-              {cityPickupPriceText(freudenstadt)}. Für andere Adressen prüfen wir den Preis vorab.
+              Der Hol- und Bringservice ist in Freudenstadt für alle Pakete{" "}
+              {cityPickupPriceText(freudenstadt)}. Wir vereinbaren die Uhrzeit direkt mit dir.
             </p>
             <Link className="tlink min-h-11" to="/abholservice/$city" params={{ city: "freudenstadt" }}>
               Abholung in Freudenstadt <span aria-hidden="true">→</span>
@@ -68,8 +68,8 @@ export function RegionalHomeDetails() {
           <article className="loc" data-reveal>
             <h3 className="h3">Abholung in Loßburg</h3>
             <p className="muted">
-              Wir holen dein Auto in Loßburg ab, bereiten es in Horb auf und bringen es zurück.
-              Den Preis für die Abholung nennen wir dir {cityPickupPriceText(lossburg)} anhand deiner Adresse.
+              Wir holen dein Auto in Loßburg ab und bringen es zurück.
+              Der Hol- und Bringservice ist {cityPickupPriceText(lossburg)}.
             </p>
             <Link className="tlink min-h-11" to="/abholservice/$city" params={{ city: "lossburg" }}>
               Abholung vor Eröffnung anfragen <span aria-hidden="true">→</span>
@@ -89,8 +89,7 @@ export function RegionalHomeDetails() {
             <p className="muted">
               Du kommst aus {lossburgServiceCities.slice(0, -1).join(", ")} oder{" "}
               {lossburgServiceCities.at(-1)}? Ab der Eröffnung kannst du dein Auto nach
-              Terminvereinbarung direkt in Loßburg abgeben. Ob wir dein Auto abholen können und was
-              die Fahrt kostet, hängt von der Adresse ab.{" "}
+              Terminvereinbarung direkt in Loßburg abgeben. Für Orte außerhalb des kostenlosen Abholgebiets klären wir den Preis vorab nach der Entfernung ab Horb.{" "}
               <Link to="/abholservice" className="underline">Abholorte und Preise ansehen</Link>
             </p>
           </div>

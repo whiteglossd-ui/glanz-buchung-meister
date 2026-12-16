@@ -3,17 +3,13 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { extname, join } from "node:path";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
-import { eur } from "../lib/utils.ts";
 import {
   cities,
   extras,
   packages,
   cityPickupFee,
-  pickupFee,
   pickupKeramikNote,
-  pickupPricing,
   cityPickupPriceText,
-  pickupPriceText,
   pickupTierSummary,
   quoteTotal,
 } from "./site.ts";
@@ -32,39 +28,33 @@ function walk(dir: string, acc: string[] = []): string[] {
 }
 
 describe("pickup pricing source of truth", () => {
-  it("derives fees only from pickupPricing.tiers", () => {
-    assert.equal(pickupFee(0), 0);
-    assert.equal(pickupFee(10), 0);
-    assert.equal(pickupFee(11), 50);
-    assert.equal(pickupFee(20), 50);
-    assert.equal(pickupFee(21), 70);
-    assert.equal(pickupFee(50), 70);
-    assert.equal(pickupFee(51), null);
-    assert.equal(pickupFee(52, "keramik"), 0);
-    assert.equal(pickupFee(61, "keramik"), null);
-    for (const tier of pickupPricing.tiers) {
-      assert.equal(pickupFee(tier.maxKm), tier.amount);
+  const free = new Set([
+    "horb-am-neckar", "voehringen", "sulz-am-neckar", "schopfloch", "dornstetten",
+    "empfingen", "freudenstadt", "lossburg", "alpirsbach",
+  ]);
+
+  it("quotes only the nine approved free towns for every package, even without a measured route", () => {
+    assert.equal(cities.filter((city) => free.has(city.slug)).length, free.size);
+    for (const city of cities) {
+      const expected = free.has(city.slug) ? 0 : null;
+      for (const { id: packageId, price } of packages) {
+        const label = `${city.slug} ${packageId}`;
+        assert.equal(cityPickupFee(city, packageId), expected, label);
+        assert.equal(cityPickupPriceText(city, packageId), expected === 0 ? "kostenlos" : "Preis nach Entfernung", label);
+        const quote = quoteTotal({ packageId, classId: "kompakt", extraIds: [], citySlug: city.slug });
+        assert.equal(quote.pickup, expected, label);
+        assert.equal(quote.pickupOnRequest, expected === null, label);
+        assert.equal(quote.total, price, label);
+      }
     }
   });
 
-  it("builds the public staffel text from the same table", () => {
+  it("derives the public summary from the same free towns and explains address pricing", () => {
     const summary = pickupTierSummary();
-    for (const tier of pickupPricing.tiers) {
-      assert.match(summary, new RegExp(`bis ${tier.maxKm} km`, "i"));
-      if (tier.amount === 0) assert.match(summary, /kostenlos/);
-      else assert.ok(summary.includes(String(tier.amount)));
-    }
-    assert.match(summary, /darüber auf Anfrage/);
-    assert.match(summary, /^Bis /);
-    const fixedPrice = cities.filter((city) => city.pickupFlat !== undefined);
-    assert.ok(summary.includes(eur(30)));
-    for (const city of fixedPrice) {
-      assert.ok(summary.includes(city.name), city.slug);
-    }
-    const distanceOnly = pickupTierSummary({ includeCityExceptions: false });
-    assert.ok(!distanceOnly.includes(eur(30)));
-    assert.ok(summary.startsWith(distanceOnly + ". "));
-    assert.ok(pickupKeramikNote().includes(String(pickupPricing.freeUpToKm)));
+    for (const city of cities) assert.equal(summary.includes(city.name), free.has(city.slug), city.slug);
+    assert.match(summary, /Kostenlos in .*Preis nach Entfernung.*morgens in Horb am Neckar.*Adresse vor der Zusage/);
+    assert.match(pickupKeramikNote(), /Ceramic.*dieselben Abholbedingungen/);
+    assert.doesNotMatch(summary + pickupKeramikNote(), /km|€|Festpreis|Pauschale/i);
   });
 
   it("keeps city blurbs free of hardcoded euro amounts", () => {
@@ -72,7 +62,7 @@ describe("pickup pricing source of truth", () => {
       assert.equal(
         /\d+\s*€|\d+\s*Euro/.test(city.blurb),
         false,
-        `${city.name}: Preis gehört in pickupPricing, nicht in den Blurb`,
+        `${city.name}: Preis gehört in die zentrale Ortsregel, nicht in den Blurb`,
       );
     }
   });
@@ -88,72 +78,22 @@ describe("pickup pricing source of truth", () => {
     assert.equal(quote.pickupOnRequest, true);
   });
 
-  it("prices the six areas added on 07.10.2026 from their measured town-centre distance", () => {
-    // Rounded-up Google Maps route distances from Arnistal 27 to the town centre (03.11.2026).
-    const measured: Record<
-      string,
-      { km: number; minutes: number; basis: number; keramik: number }
-    > = {
-      empfingen: { km: 10, minutes: 12, basis: 0, keramik: 0 },
-      // Operator-set fixed price (06.11.2026): 30 EUR instead of the 50 EUR tier.
-      schopfloch: { km: 11, minutes: 11, basis: 30, keramik: 0 },
-      "sulz-am-neckar": { km: 12, minutes: 13, basis: 30, keramik: 0 },
-      voehringen: { km: 17, minutes: 19, basis: 30, keramik: 0 },
-      dornstetten: { km: 19, minutes: 19, basis: 50, keramik: 0 },
-      dornhan: { km: 20, minutes: 23, basis: 50, keramik: 0 },
-    };
-    for (const [slug, expected] of Object.entries(measured)) {
-      const city = cities.find((item) => item.slug === slug);
-      assert.ok(city, slug);
-      assert.equal(city.km, expected.km, slug);
-      assert.equal(city.minutes, expected.minutes, slug);
-      assert.equal(cityPickupFee(city, "basis"), expected.basis, slug);
-      assert.equal(cityPickupFee(city, "keramik"), expected.keramik, slug);
-      for (const { id: packageId } of packages) {
-        const quote = quoteTotal({ packageId, classId: "kompakt", extraIds: [], citySlug: slug });
-        assert.equal(quote.pickupOnRequest, false, `${slug} ${packageId}`);
-        assert.equal(
-          quote.pickup,
-          packageId === "keramik" ? expected.keramik : expected.basis,
-          `${slug} ${packageId}`,
-        );
-        assert.equal(quote.total, quote.subtotal + (quote.pickup ?? 0));
-      }
-      assert.ok(city.pickupNote?.includes("Ortsmitte"), `${slug} names the town centre`);
-    }
-  });
-
-  it("applies a fixed city price only where the operator set one", () => {
-    const flat = cities
-      .filter((city) => city.pickupFlat !== undefined)
-      .map((city) => city.slug)
-      .sort();
-    assert.deepEqual(flat, ["schopfloch", "sulz-am-neckar", "voehringen"]);
-    assert.equal(cityPickupPriceText(cities.find((c) => c.slug === "sulz-am-neckar")!), eur(30));
-    assert.equal(cityPickupPriceText(cities.find((c) => c.slug === "dornhan")!), eur(50));
-    assert.equal(cityPickupPriceText(cities.find((c) => c.slug === "empfingen")!), "kostenlos");
-    assert.equal(
-      cityPickupPriceText(
-        cities.find((c) => c.slug === "sulz-am-neckar")!,
-        "keramik",
-      ),
-      "inklusive bis 60 km",
-    );
-    // A fixed price never makes an unknown distance billable or a free pickup paid.
-    assert.equal(cityPickupFee({ km: null, pickupFlat: 30 }, "basis"), null);
-    assert.equal(cityPickupFee({ km: 8, pickupFlat: 30 }, "basis"), 0);
-  });
-
-  it("never prices an unknown or invalid distance", () => {
-    for (const invalid of [null, NaN, Infinity, -1]) {
-      assert.equal(pickupFee(invalid, "keramik"), null);
-      assert.equal(pickupPriceText(invalid, "keramik"), "auf Anfrage");
-    }
+  it("distinguishes no pickup from a pickup awaiting an individual quote", () => {
+    const selection = { packageId: "keramik" as const, classId: "suv" as const, extraIds: ["felgen"] };
+    const none = quoteTotal(selection);
+    const pricedLater = quoteTotal({ ...selection, citySlug: "baiersbronn" });
+    assert.equal(none.pickup, 0);
+    assert.equal(none.pickupOnRequest, false);
+    assert.equal(pricedLater.pickup, null);
+    assert.equal(pricedLater.pickupOnRequest, true);
+    assert.equal(pricedLater.total, (899 + 119) * 1.25);
+    assert.equal(pricedLater.total, none.total);
   });
 
   it("does not leave a second hardcoded pickup staffel in source", () => {
     const files = walk(srcRoot).filter((file) => !file.endsWith(".test.ts"));
     const banned = [
+      /bis (?:10|60) km (?:ist )?(?:kostenlos|inklusive|enthalten)/i,
       /bis 20 km 50 Euro/i,
       /bis 50 km 70 Euro/i,
       /bis 20 km 50 €/,
@@ -170,27 +110,6 @@ describe("pickup pricing source of truth", () => {
       }
     }
     assert.deepEqual(hits, []);
-  });
-
-  it("marks pickup beyond 50 km as on request, except Keramik up to 60 km", () => {
-    const sindelfingen = cities.find((city) => city.slug === "sindelfingen");
-    assert.ok(sindelfingen);
-    const basis = quoteTotal({
-      packageId: "basis",
-      classId: "kompakt",
-      extraIds: [],
-      citySlug: sindelfingen.slug,
-    });
-    assert.equal(basis.pickup, null);
-    assert.equal(basis.pickupOnRequest, true);
-    const keramik = quoteTotal({
-      packageId: "keramik",
-      classId: "kompakt",
-      extraIds: [],
-      citySlug: sindelfingen.slug,
-    });
-    assert.equal(keramik.pickup, 0);
-    assert.equal(keramik.pickupOnRequest, false);
   });
 
   it("does not advertise obsolete extra prices", () => {

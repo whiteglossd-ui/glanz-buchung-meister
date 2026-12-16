@@ -21,7 +21,7 @@ function AccessibilityPage() {
     <main id="main-content" tabIndex={-1}>
       <PageHero
         shot="atelier"
-        alt={`Werkstatt von White-Gloss Detailing in ${site.city}`}
+        alt="Schwarzer BMW in Seitenansicht vor einem Holztor"
         kicker="Rechtliches"
         title="Barrierefreiheit."
         lead="Hier erfährst du, wie du die Website bedienen und uns Barrieren melden kannst."

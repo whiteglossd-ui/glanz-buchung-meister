@@ -22,7 +22,7 @@ function TermsPage() {
     <main id="main-content" tabIndex={-1}>
       <PageHero
         shot="atelier"
-        alt={`Werkstatt von White-Gloss Detailing in ${site.city}`}
+        alt="Schwarzer BMW in Seitenansicht vor einem Holztor"
         kicker="Rechtliches"
         title="Allgemeine Geschäftsbedingungen."
         lead="Anfrage, Ausführung, Zahlung – in klarer Sprache."
@@ -89,17 +89,15 @@ function TermsPage() {
           <h2>4. Hol- und Bringservice</h2>
           <p>
             Ein Hol- und Bringservice wird nur nach vorheriger Bestätigung erbracht. Abholort,
-            Übergabezeit und Preis richten sich nach der vereinbarten Entfernung und dem
-            Fahrzeugzustand.
+            Übergabezeit und gegebenenfalls anfallende Fahrtkosten vereinbaren wir vor der Zusage.
           </p>
           <p>
             {pickupTierSummary()}. {pickupKeramikNote()}.
           </p>
           <p>
             Bei der Übergabe dokumentieren die Parteien erkennbare Vorschäden, soweit dies
-            angemessen möglich ist. Bis zur Neueröffnung in Loßburg erfolgt die Aufbereitung in der
-            Werkstatt in {site.city}.
-            Danach stimmen wir die ausführende Werkstatt bei der Terminbestätigung ab. Die
+            angemessen möglich ist. Ab dem {lossburgLocation.opening} befindet sich unsere Werkstatt in Loßburg.
+            Büro und Fahrzeugannahme bleiben in {site.city}. Die
             Fahrzeugannahme in Loßburg erfolgt nach bestätigtem Termin in der{" "}
             {lossburgLocation.handover} ({lossburgAddressLabel}).
           </p>

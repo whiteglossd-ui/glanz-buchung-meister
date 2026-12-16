@@ -3,7 +3,8 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { filterIndexableSitemap } from "./seo-policy.ts";
 import { cmsSeoIntents, resolveSeoIntent, seoIntents } from "./seo-intents.ts";
-import { cities } from "../data/site.ts";
+import { cityAreaPages } from "../data/city-area-pages.ts";
+import { cities, cityPickupPriceText } from "../data/site.ts";
 import { cityJourneyText, citySeoCopy } from "./city-copy.ts";
 import { parseBookingSelection, serviceBookingSelection } from "./booking-selection.ts";
 import { publicSeo } from "./seo-policy.ts";
@@ -63,15 +64,28 @@ test("each pickup city has an indexable vehicle-detailing keyword destination", 
     assert.match(copy.heading, /Fahrzeugaufbereitung/);
     assert.ok(copy.heading.includes(city.name));
     assert.ok(copy.description.includes(city.name));
-    assert.match(copy.title, /Abholung/);
     assert.match(copy.description, /Abholung|Hol- und Bringservice/);
-    assert.match(copy.description, /Werkstatt in Horb/);
     assert.equal(seoIntents[path].cluster, copy.cluster);
-    if (city.slug !== "horb-am-neckar") {
-      assert.ok(copy.title.startsWith(`Fahrzeugaufbereitung ${city.name}`));
-      assert.equal(copy.linkLabel, `Fahrzeugaufbereitung ${city.name}`);
-      assert.equal(copy.cluster, `fahrzeugaufbereitung ${city.name.toLowerCase()}`);
+    // Von Lars am 16.12.2026 beauftragt: Ortsregel und genaue H1 der beiden neuen Seiten.
+    assert.match(copy.description, /Fahrzeugaufbereitung/);
+    assert.ok(copy.description.includes(cityPickupPriceText(city)), copy.description);
+    assert.ok(copy.description.length <= 160, copy.description);
+    assert.doesNotMatch(copy.description, /Werkstatt in Horb|\d+\s*km/);
+    if (city.slug === "horb-am-neckar") {
+      assert.equal(copy.title, "Fahrzeugaufbereitung mit Abholung in Horb am Neckar");
+      assert.notEqual(copy.cluster, seoIntents["/"].cluster);
+      continue;
     }
+    assert.equal(copy.title, `Fahrzeugaufbereitung ${city.name} mit Abholung`);
+    assert.equal(copy.cluster, `fahrzeugaufbereitung ${city.name.toLowerCase()}`);
+    if (city.slug === "alpirsbach" || city.slug === "baiersbronn") {
+      assert.equal(copy.heading, `Fahrzeugaufbereitung ${city.name} mit Abholung`);
+    } else if (cityAreaPages[city.slug]) {
+      assert.equal(copy.heading, `Fahrzeugaufbereitung in ${city.name}`);
+    }
+    assert.equal(copy.linkLabel, cityAreaPages[city.slug]
+      ? `Fahrzeugaufbereitung in ${city.name}`
+      : `Fahrzeugaufbereitung ${city.name}`);
   }
 });
 
@@ -89,8 +103,8 @@ test("six new pickup hubs are discoverable and preserve city and package in book
   }
 });
 
-test("both Nordschwarzwald landing pages keep the chosen city in package and service inquiries", () => {
-  for (const slug of ["lossburg", "freudenstadt"]) {
+test("Nordschwarzwald landing pages keep the chosen city in package and service inquiries", () => {
+  for (const slug of ["lossburg", "freudenstadt", "alpirsbach", "baiersbronn"]) {
     assert.deepEqual(serviceBookingSelection("fahrzeugaufbereitung", slug), { ort: slug });
     assert.deepEqual(serviceBookingSelection("keramikversiegelung", slug), { paket: "keramik", ort: slug });
     assert.deepEqual(serviceBookingSelection("lederreparatur", slug), { leistung: "lederreparatur", ort: slug });

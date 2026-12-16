@@ -129,7 +129,7 @@ function Packages({ homePath }: { homePath: "/" | "/freudenstadt-lossburg" }) {
               <p className="prow__d"><PackageKicker text={p.kicker} /></p>
               <p className="prow__meta">
                 {p.duration}
-                {p.includesPickup ? " · Hol- & Bringservice bis 60 km inklusive" : ""}
+                {p.id === "keramik" ? " · Politur vor der Versiegelung inklusive" : ""}
               </p>
             </div>
             <div className="prow__price">
@@ -307,7 +307,7 @@ const steps = [
 
 const regionalSteps = [
   ["Wunsch und Termin klären", "Brauchst du das Auto vor einem bestimmten Tag zurück? Nenn uns den Termin gleich bei der Anfrage. Wir schauen mit dir, welche Arbeiten in dieser Zeit sinnvoll sind."],
-  ["Treffpunkt vereinbaren", "Schreib uns die Adresse in Loßburg oder Freudenstadt, an der dein Fahrzeug steht. Wir vereinbaren die Übergabe und du erfährst vorab, was die Abholung kostet."],
+  ["Treffpunkt vereinbaren", "Schreib uns die Adresse in Loßburg oder Freudenstadt, an der dein Fahrzeug steht. Wir vereinbaren die Übergabe. Die Abholung ist in beiden Orten kostenlos."],
   ["Ein Ansprechpartner für dein Auto", "Ob Flecken im Sitz oder eine Schramme am Lack: Du besprichst alles direkt mit uns. Falls ein Partnerbetrieb gebraucht wird, übernehmen wir die Abstimmung."],
   ["Gemeinsam ums Auto gehen", "Bei der Rückgabe zeigen wir dir, was wir gemacht haben. Wenn du wissen willst, wie du den Sitz oder die frisch polierte Fläche pflegst, schauen wir es uns direkt am Auto an."],
 ];
@@ -386,7 +386,7 @@ function DarkBooking({
           <p className="sh-eyebrow">Pflege und Reparatur aus einer Hand</p>
           <h2 className="sh-end__title">{regional ? "Termin für Loßburg anfragen." : "Gib uns den Schlüssel."}</h2>
           {regional && (
-            <p className="sh-end__p">Wähle dein Paket für Loßburg. Bis zur Eröffnung übernehmen wir die Aufbereitung in Horb.</p>
+            <p className="sh-end__p">Wähle dein Paket für Loßburg. Wir holen dein Auto kostenlos ab und bringen es zurück.</p>
           )}
           <p className="sh-end__p">Du kennst Leistungen und Festpreis, bevor du zusagst. Wir bestätigen deinen Termin persönlich.</p>
           <p className="sh-end__alt">
@@ -658,7 +658,7 @@ export function DarkHome({
               </h2>
               <p className="sh-pin__lead">
                 {regional
-                  ? "Bis zur Eröffnung in Loßburg bereiten wir dein Auto in Horb auf. Für die Abholung in Loßburg oder Freudenstadt vereinbaren wir einen Treffpunkt."
+                  ? "In Loßburg und Freudenstadt holen wir dein Auto kostenlos ab. Treffpunkt und Uhrzeit stimmen wir mit dir ab."
                   : "Du übergibst uns den Schlüssel. Wir übernehmen die vereinbarten Arbeiten und bringen dir dein Auto zurück."}
               </p>
             </div>
@@ -731,12 +731,12 @@ export function DarkHome({
         <section className="sh-loc" id="standorte" aria-labelledby="standorte-h">
           <div className="sh-loc__col">
             <p className="sh-eyebrow" id="standorte-h">Standorte</p>
-            <h3>{`Werkstatt in ${site.city}`}</h3>
+            <h3>{`Büro und Fahrzeugannahme in ${site.city}`}</h3>
             <p className="loc__status">Nur nach Terminvereinbarung</p>
             <p>
               {site.street}, {site.postalCode} {site.city}
               <br />
-              Werkstattzeiten {workshopCopy.compact}
+              Öffnungszeiten {workshopCopy.compact}
               <br />
               {holiday && (
                 <>
@@ -744,7 +744,7 @@ export function DarkHome({
                   <br />
                 </>
               )}
-              Büro und Fahrzeugannahme bleiben in Horb.
+              Bitte komm erst nach unserer Terminbestätigung.
             </p>
             <p className="sh-loc__links">
               <Link className="sh-ul" to="/kontakt">Kontakt &amp; Anfahrt <span aria-hidden="true">→</span></Link>
@@ -756,7 +756,7 @@ export function DarkHome({
           <div className="sh-loc__col">
             <p className="sh-eyebrow sh-eyebrow--blank" aria-hidden="true">&nbsp;</p>
             <h3>Loßburg (Kreis Freudenstadt)</h3>
-            <p className="loc__status">Geöffnet ab {lossburgLocation.opening}</p>
+            <p className="loc__status">Werkstatt ab {lossburgLocation.opening} · am Feiertag geschlossen</p>
             <p>
               {lossburgAddressLabel}
               <br />
@@ -766,7 +766,7 @@ export function DarkHome({
             <p>
               {regional
                 ? "In Loßburg gelten dieselben Pakete und Preise wie in Horb. Den Übergabetermin vereinbaren wir persönlich."
-                : "Du kannst deinen Termin vorab anfragen. Bis zur Eröffnung holen wir dein Auto nach Absprache im Kreis Freudenstadt ab und bereiten es in Horb auf."}
+                : "Du kannst deinen Termin vorab anfragen. In Loßburg und Freudenstadt ist der Hol- und Bringservice kostenlos."}
             </p>
             <p className="sh-loc__links">
               {regional ? (
@@ -859,7 +859,7 @@ export function DarkHome({
           <div className="sbs__c">
             <p>
               {regional
-                ? "Steht dein Auto tagsüber am Arbeitsplatz in Freudenstadt oder zu Hause in Loßburg? Für die Abholung zählt der tatsächliche Stellplatz. Nenn uns die Adresse, dann sprechen wir Kosten und Rückgabe mit dir ab."
+                ? "Steht dein Auto tagsüber am Arbeitsplatz in Freudenstadt oder zu Hause in Loßburg? An beiden Orten holen wir es kostenlos ab und bringen es zurück."
                 : "Die Abholkosten richten sich nach dem Stellplatz deines Autos. Dein Ort fehlt in der Liste? Wir prüfen die Abholung für deine Adresse."}
             </p>
             <p>{workshopCopy.pickup}</p>
@@ -871,8 +871,8 @@ export function DarkHome({
               <details className="sh-acc">
                 <summary><span>Abholorte und Preise ({cities.length} Orte)</span><i aria-hidden="true" /></summary>
                 <p className="sh-acc__note">
-                  <strong>Loßburg · Preis nach Adresse.</strong> Nenn uns den Stellplatz. Wir bestätigen die Kosten vorab.{" "}
-                  <strong>Sindelfingen · auf Anfrage.</strong> Wir berechnen die Abholung für deine Adresse.
+                  <strong>Loßburg · kostenlos.</strong> Nenn uns den Stellplatz und deine Wunschzeit.{" "}
+                  <strong>Sindelfingen · Preis nach Entfernung.</strong> Wir klären den Preis für deine Adresse vor der Zusage.
                 </p>
                 <ul className="sh-lnk sh-lnk--s sh-cities cities" aria-label="Abholorte und Preise">
                   {cities.map((c) => (

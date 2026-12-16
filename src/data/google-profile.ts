@@ -7,8 +7,8 @@ export const googleProfile = {
   writeReviewUrl: "https://search.google.com/local/writereview?placeid=ChIJt4HmUJZNl0cRclCPAX64s1Y",
 };
 
-// Vom Inhaber am 13.12.2026 bestätigter Stand für das gemeinsame Google-Profil.
-export const googleRating = { ratingValue: 4.9, reviewCount: 21, bestRating: 5 } as const;
+// Vom Inhaber am 16.12.2026 bestätigter Stand für das gemeinsame Google-Profil.
+export const googleRating = { ratingValue: 4.9, reviewCount: 22, bestRating: 5 } as const;
 
 // Nur bestätigte Profilseiten aufnehmen (Gelbe Seiten, Das Örtliche,
 // Das Telefonbuch, 11880 und wer kennt den BESTEN).

@@ -22,7 +22,7 @@ function DataDeletionPage() {
     <main id="main-content" tabIndex={-1}>
       <PageHero
         shot="atelier"
-        alt={`Werkstatt von White-Gloss Detailing in ${site.city}`}
+        alt="Schwarzer BMW in Seitenansicht vor einem Holztor"
         kicker="Datenschutz"
         title="Datenlöschung anfragen."
         lead="So richten Sie Ihre Anfrage zur Löschung personenbezogener Daten an uns."

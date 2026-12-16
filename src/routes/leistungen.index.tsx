@@ -8,9 +8,10 @@ import { GoogleRating } from "@/components/google-rating";
 import { WhatsAppPhotoCta } from "@/components/whatsapp-photo-cta";
 import { ctaPrimary } from "@/components/ui";
 import { partnerPages, supplemental } from "@/data/service-directory";
-import { cities, packages, services, site } from "@/data/site";
+import { cities, packages, pickupTierSummary, services, site } from "@/data/site";
 import { lossburgAddressLabel, lossburgLocation } from "@/data/home-location";
 import { listPublishedCms } from "@/lib/cms.functions";
+import { citySeoCopy } from "@/lib/city-copy";
 import { pageHead } from "@/lib/seo";
 import { serializeJsonLd } from "@/lib/json-ld";
 import { money } from "@/lib/utils";
@@ -27,9 +28,9 @@ export const Route = createFileRoute("/leistungen/")({
   component: LeistungenIndex,
   head: () =>
     pageHead({
-      title: `Leistungen der Fahrzeugaufbereitung | ${site.name}`,
+      title: `Autopflege in Horb und Loßburg – Leistungen | ${site.name}`,
       description:
-        "Autopflege & Leistungen aus einer Hand: Innenraum, Lackkorrektur, Keramik, Leasing. Pakete ab 149 €, 4,9 Sterne, Hol- und Bringservice in Horb.",
+        "Fahrzeugaufbereitung in Horb und Loßburg ab 149 €. Vergleiche Innenreinigung, Lackpolitur, Keramik und Leasingaufbereitung mit Hol- und Bringservice.",
       path: "/leistungen",
       ...sandboxHeroPreload("/leistungen"),
     }),
@@ -62,11 +63,10 @@ function LeistungenIndex() {
         }}
       />
       <PageHero
-        showSlogan
         shot="lack"
         alt="Frontpartie und Vorderrad eines schwarzen BMW"
-        kicker="White-Gloss Detailing · Horb am Neckar"
-        title="Leistungen der Fahrzeugaufbereitung"
+        kicker="White-Gloss Detailing"
+        title="Fahrzeugaufbereitung in Horb und Loßburg – Leistungen"
         lead="Du gibst uns den Schlüssel. Wir kümmern uns um die vereinbarten Arbeiten und bringen dein Fahrzeug auf Wunsch zurück. Du hast einen Ansprechpartner und bekommst eine Rechnung."
         crumbs={[
           { label: "Startseite", to: "/" },
@@ -266,14 +266,16 @@ function LeistungenIndex() {
         <p className="kicker">{cities.length} Abholorte</p>
         <h2 className="heading-2 mt-4">{heroText("Hol- und Bringservice nach Ort")}</h2>
         <p className="mt-4 max-w-2xl text-muted">
-          Wähle deinen Ort. Die Abholung und die Kosten stimmen wir für deine Adresse ab.
-          Ab dem {lossburgLocation.opening} findest du unsere Werkstatt in der {lossburgAddressLabel}.
-          Bis dahin arbeiten wir in Horb. Dort nehmen wir dein Auto auch weiterhin an
-          ({site.street}, {site.postalCode} {site.city}).{" "}
+          {pickupTierSummary()}.{" "}
           <Link to="/abholservice" className="underline underline-offset-4 hover:text-fg">
             Alle Abholorte und Preise
           </Link>
           .
+        </p>
+        <p className="mt-4 max-w-2xl text-muted">
+          Büro und Fahrzeugannahme bleiben in Horb ({site.street}, {site.postalCode} {site.city}).
+          Ab dem {lossburgLocation.opening} findest du unsere Werkstatt in der {lossburgAddressLabel}.
+          Nach bestätigtem Termin nehmen wir dein Auto dort in der {lossburgLocation.handover} an.
         </p>
         <ul className="mt-8 flex flex-wrap gap-2">
           {cities.map((c) => (
@@ -281,9 +283,9 @@ function LeistungenIndex() {
               <Link
                 to="/abholservice/$city"
                 params={{ city: c.slug }}
-                className="inline-flex min-h-11 items-center border border-line px-4 text-sm text-muted hover:text-fg"
+                className="inline-flex min-h-11 max-w-full items-center border border-line px-4 text-sm text-muted hover:text-fg"
               >
-                {c.name}
+                {citySeoCopy(c).linkLabel}
               </Link>
             </li>
           ))}

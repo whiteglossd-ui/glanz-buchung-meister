@@ -92,7 +92,7 @@ test("Jede Startseite beschreibt genau die lokale Werkstatt und bewertet ausschl
     assert.deepEqual(publisher.aggregateRating, {
       "@type": "AggregateRating",
       ratingValue: 4.9,
-      reviewCount: 21,
+      reviewCount: 22,
       bestRating: 5,
       url: profile.googleProfile.url,
     });
@@ -122,7 +122,10 @@ test("Jede Startseite beschreibt genau die lokale Werkstatt und bewertet ausschl
         closes: "17:00",
         validFrom: "2027-01-01",
       }]);
-      assert.equal(workshop.specialOpeningHoursSpecification, undefined);
+      assert.deepEqual(workshop.specialOpeningHoursSpecification, [{
+        "@type": "OpeningHoursSpecification", validFrom: "2027-01-01", validThrough: "2027-01-01",
+        opens: "00:00", closes: "00:00",
+      }]);
     } else {
       assert.equal(publisher, workshop);
       assert.equal(workshop.address.streetAddress, "Arnistal 27");

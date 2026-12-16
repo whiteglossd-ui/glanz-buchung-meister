@@ -5,7 +5,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { extraPages, luxuryPhoto, partnerPages, supplemental } from "../data/service-directory.ts";
 import { servicePageCopy } from "../data/service-page-copy.ts";
 import { partnerInquiries } from "./rundum-service.ts";
-import { extras, faqs, packages, pickupPricing, services, vehicleClasses } from "../data/site.ts";
+import { extras, faqs, packages, services, vehicleClasses } from "../data/site.ts";
 import { seoIntents } from "./seo-intents.ts";
 
 // OnPage audit of /leistungen/fahrzeugaufbereitung (30.11.2026): docs/onpage-fahrzeugaufbereitung-2026-11-30.md
@@ -134,7 +134,9 @@ test("White-Gloss Ceramic keeps the quoted starting price, treatment order and A
   assert.equal(page.fromPrice, pack.price);
   assert.equal(pack.price, 899);
   assert.equal(pack.duration, "ca. 2 Tage");
-  assert.equal(pickupPricing.freeUpToKm, 60);
+  assert.equal(page.title, "Keramikversiegelung in Horb und Loßburg");
+  assert.equal(seoIntents["/leistungen/keramikversiegelung"].cluster, "keramikversiegelung horb");
+  assert.equal(seoIntents["/"].cluster, "fahrzeugaufbereitung horb");
   assert.deepEqual(vehicleClasses.map((v) => v.factor), [1, 1.25, 1.55]);
   const copy = servicePageCopy[page.slug];
   const lead = copy?.intro ?? page.intro ?? "";
@@ -143,12 +145,17 @@ test("White-Gloss Ceramic keeps the quoted starting price, treatment order and A
   for (const text of [lead, summary]) {
     assert.match(text, /ab 899\s€ inkl\. 19 % MwSt\./);
     assert.ok(text.includes("Kompaktklasse") && text.includes(pack.duration));
-    assert.match(text, /Hol- und Bringservice bis 60 km inklusive/);
+    assert.doesNotMatch(text, /bis \d+\s*km/i);
   }
-  assert.match(lead, /Politur vor der Versiegelung/);
+  assert.match(lead, /Politur vor der Versiegelung inklusive/);
   assert.match(summary, /Lackdicke messen.*mehrstufige Politur und Lackkorrektur.*erst danach Keramikversiegelung/);
-  assert.match(page.description, /Keramikversiegelung in Horb und ab 1\.1\.2027 in Loßburg/);
-  assert.match(page.description, /ab 899\s€.*Politur vorher inklusive.*Hol- und Bringservice bis 60 km inklusive/i);
+  for (const text of [page.metaTitle, page.description]) {
+    assert.match(text, /Keramikversiegelung.*Horb/);
+    assert.match(text, /ab 899\s€/i);
+    assert.match(text, /Politur inklusive/i);
+    assert.match(text, /Hol- und Bringservice/);
+  }
+  assert.match(page.description, /Loßburg/);
   assert.ok(page.description.length <= 155);
   const steps = copy?.steps ?? page.steps;
   assert.deepEqual(steps?.map((s) => s.title), [
@@ -166,4 +173,18 @@ test("White-Gloss Ceramic keeps the quoted starting price, treatment order and A
   assert.match(answer("Was kostet Keramikversiegelung bei White-Gloss?"),
     /ab 899\s€.*Kompaktklasse.*SUV\/Limousine.*1,25.*Transporter.*1,55.*Prüfung.*vor Arbeitsbeginn/);
   assert.doesNotMatch(JSON.stringify({ page, copy, summary }), /garantie|\d+\s*Jahr|(?:1[.\s]?800|3[.\s]?000)\s*€/i);
+});
+
+test("private leasing covers the return check, price, handover and limits on savings", () => {
+  const page = services.find((s) => s.slug === "leasingrueckgabe");
+  assert.ok(page);
+  assert.equal(page.fromPrice, 349);
+  for (const text of [page.intro ?? "", page.description]) {
+    assert.match(text, /ab 349\s€/);
+    assert.match(text, /unnötige Nachzahlungen vermeiden/);
+    assert.match(text, /Hol- und Bringservice/);
+  }
+  const answers = servicePageCopy.leasingrueckgabe?.questions?.map((q) => q.a).join(" ") ?? "";
+  assert.match(answers, /keine Garantie/);
+  assert.match(answers, /Arnistal 27.*1\. Januar 2027.*Hauptstraße 45.*bestätigtem Termin.*Tiefgarage unter dem Kasino/);
 });

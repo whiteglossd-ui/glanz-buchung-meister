@@ -7,16 +7,17 @@ import { PageHero } from "@/components/page-hero";
 import { GoogleRating } from "@/components/google-rating";
 import { PackageKicker } from "@/components/package-kicker";
 import {
-  cities,
-  cityPickupFee,
+  freePickupLocations,
   extras,
   packageAnchor,
   packages,
   pickupKeramikNote,
-  pickupPricing,
+  pickupAddressNote,
+  pickupTierSummary,
   vehicleClasses,
   site,
 } from "@/data/site";
+import { googleRating } from "@/data/google-profile";
 import { workshopCopy } from "@/data/workshop-hours";
 import { pageHead } from "@/lib/seo";
 import { faqPageJsonLd, pricePageJsonLd } from "@/lib/page-schema";
@@ -35,14 +36,6 @@ const packagePhotos = {
 
 const packageImageSizes = "auto, (max-width: 820px) 90vw, (max-width: 1100px) 42vw, 380px";
 
-const flatPickupCities = new Map<number, string[]>();
-for (const city of cities) {
-  const price = city.pickupFlat;
-  if (price && cityPickupFee(city, "basis") === price) {
-    flatPickupCities.set(price, [...(flatPickupCities.get(price) ?? []), city.name]);
-  }
-}
-
 const pricingFaqs = [
   {
     question: "Warum sind die Paketpreise als „ab“-Preise angegeben?",
@@ -57,7 +50,7 @@ const pricingFaqs = [
   {
     question: "Kostet die Abholung für ein größeres Auto mehr?",
     answer:
-      `Nein. Gibt es für deinen Ort einen Festpreis, gilt dieser. Sonst richtet sich der Preis nach der Entfernung. ${pickupKeramikNote()}.`,
+      `Nein. Für den Hol- und Bringservice zählt der Abholort. ${pickupTierSummary()}. ${pickupKeramikNote()}.`,
   },
 ] as const;
 
@@ -68,7 +61,7 @@ export const Route = createFileRoute("/preise")({
     pageHead({
       title: `Preise für Fahrzeugaufbereitung in Horb | ${site.name}`,
       description:
-        `Preise Fahrzeugaufbereitung: ${packages.map((p) => `${p.name.replace("White-Gloss ", "")} ab ${money(p.price)}\u00a0€`).join(", ")} inkl. MwSt. 4,9 Sterne (21 Bewertungen), Hol- und Bringservice.`,
+        `Preise Fahrzeugaufbereitung: ${packages.map((p) => `${p.name.replace("White-Gloss ", "")} ab ${money(p.price)}\u00a0€`).join(", ")} inkl. MwSt. ${googleRating.ratingValue.toLocaleString("de-DE")} Sterne (${googleRating.reviewCount} Bewertungen), Hol- und Bringservice.`,
       path: "/preise",
       ...sandboxHeroPreload("/preise"),
     }),
@@ -76,7 +69,6 @@ export const Route = createFileRoute("/preise")({
 
 function PreisePage() {
   const { paket, ort } = Route.useSearch();
-  const sortedTiers = [...pickupPricing.tiers].sort((a, b) => a.maxKm - b.maxKm);
 
   return (
     <main id="main-content" tabIndex={-1}>
@@ -91,7 +83,6 @@ function PreisePage() {
         }}
       />
       <PageHero
-        showSlogan
         shot="keramik"
         alt="Spiegelnde Motorhaube eines Kundenfahrzeugs nach der Aufbereitung"
         kicker="Preisübersicht"
@@ -151,7 +142,7 @@ function PreisePage() {
                   <p className="pack__price"><small>ab</small> {eur(p.price)}</p>
                   <p className="text-sm text-muted">
                     {site.vatNote} · {p.duration}
-                    {p.includesPickup ? ` · Hol- und Bringservice bis ${pickupPricing.freeUpToKm} km inklusive` : ""}
+                    {p.id === "keramik" ? " · Politur vor der Versiegelung inklusive" : ""}
                   </p>
                   <Link
                     to="/"
@@ -198,9 +189,9 @@ function PreisePage() {
           <div>
             <p className="label">Werkstatt Loßburg · Neueröffnung {lossburgLocation.opening}</p>
             <p className="text-sm leading-relaxed text-muted">
-              In der neuen Werkstatt ({lossburgAddressLabel}) gelten die gleichen Pakete und Preise wie in Horb.
-              Die Fahrzeugannahme bleibt auch in Horb möglich ({site.street}, {site.postalCode} {site.city}).
-              Deinen Wunschtermin ab der Eröffnung kannst du vorab anfragen.
+              Werkstatt in Loßburg ({lossburgAddressLabel}). Wir nehmen dein Auto dort nach bestätigtem Termin
+              in der {lossburgLocation.handover} an. Büro und Fahrzeugannahme bleiben in Horb
+              ({site.street}, {site.postalCode} {site.city}). Die Paketpreise sind an beiden Orten gleich.
             </p>
           </div>
           <Link
@@ -270,43 +261,26 @@ function PreisePage() {
         <h2 className="heading-2 mt-20">Hol- und Bringservice</h2>
         <p className="mt-4 max-w-2xl">{workshopCopy.pickup}</p>
         <p className="mt-4 max-w-2xl text-sm text-muted">
-          Die Entfernungsstaffel dient zur Orientierung. Die{" "}
-          <Link to="/abholservice" className="underline underline-offset-4">Festpreise in der Ortsliste</Link>{" "}
-          haben Vorrang. {pickupKeramikNote()}. Alle Preise {site.vatNote}
+          Die Abholkosten gelten für Classic, Signature und Ceramic {site.vatNote}{" "}
+          <Link to="/abholservice" className="underline underline-offset-4">Alle Abholorte ansehen</Link>
         </p>
         <div className="pickup-table mt-6" role="region" tabIndex={0} aria-label="Kosten für Abholung und Rückgabe">
-          <table>
-            <caption className="sr-only">Abholkosten je Paket und Entfernung von Horb am Neckar</caption>
+          <table style={{ minWidth: 0 }}>
+            <caption className="sr-only">Abholkosten für alle drei Pakete</caption>
             <thead>
               <tr>
-                <th scope="col">Entfernung / Regelung</th>
-                <th scope="col">Classic &amp; Signature</th>
-                <th scope="col">White-Gloss Ceramic</th>
+                <th scope="col">Abholort</th>
+                <th scope="col">Hol- und Bringservice</th>
               </tr>
             </thead>
             <tbody>
-              {sortedTiers.map((tier, index) => {
-                const prev = index === 0 ? 0 : sortedTiers[index - 1].maxKm;
-                const rangeLabel = index === 0 ? `Bis ${tier.maxKm} km um Horb` : `${prev + 1}–${tier.maxKm} km`;
-                return (
-                  <tr key={tier.maxKm}>
-                    <th scope="row">{rangeLabel}</th>
-                    <td>{tier.amount === 0 ? "Kostenlos" : eur(tier.amount)}</td>
-                    <td>Inklusive (bis {pickupPricing.freeUpToKm} km)</td>
-                  </tr>
-                );
-              })}
-              {Array.from(flatPickupCities, ([price, names]) => (
-                <tr key={price}>
-                  <th scope="row">Sonderpauschale ({new Intl.ListFormat("de-DE").format(names)})</th>
-                  <td>{eur(price)} pauschal</td>
-                  <td>Inklusive (bis {pickupPricing.freeUpToKm} km)</td>
-                </tr>
-              ))}
               <tr>
-                <th scope="row">Über {sortedTiers.at(-1)?.maxKm} km</th>
-                <td>Auf Anfrage</td>
-                <td>Bis {pickupPricing.freeUpToKm} km inkl., darüber auf Anfrage</td>
+                <th scope="row">{freePickupLocations}</th>
+                <td>kostenlos</td>
+              </tr>
+              <tr>
+                <th scope="row">Alle anderen Orte</th>
+                <td>Preis nach Entfernung. {pickupAddressNote}.</td>
               </tr>
             </tbody>
           </table>

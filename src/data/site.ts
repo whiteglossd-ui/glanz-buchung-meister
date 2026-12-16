@@ -102,7 +102,6 @@ export type Package = {
   duration: string;
   featured?: boolean;
   items: string[];
-  includesPickup?: boolean;
 };
 
 export const packages: Package[] = [
@@ -147,17 +146,16 @@ export const packages: Package[] = [
     name: "White-Gloss Ceramic",
     searchLabel: "Lackkorrektur und Versiegelung",
     seoName: "White-Gloss Ceramic – Keramikversiegelung inkl. Lackkorrektur in Horb",
-    body: "Sorgfältig vorbereiteter Lack, anschließend mit Keramik versiegelt: Das Paket umfasst eine mehrstufige Lackkorrektur, Glas- und Felgenversiegelung sowie Lederpflege. Der Hol- und Bringservice bis 60 km ist inklusive. Standzeit und Pflege richten sich nach der verwendeten Beschichtung und der Fahrzeugnutzung. Ab 899 € inkl. MwSt. für die Kompaktklasse, Dauer ca. 2 Tage.",
+    body: "Wir messen die Lackdicke, polieren und korrigieren den Lack in mehreren Schritten. Erst danach tragen wir die Keramikversiegelung auf. Politur vor der Versiegelung inklusive. Dazu kommen Glas- und Felgenversiegelung sowie Lederpflege. Ab 899 € inkl. 19 % MwSt. für die Kompaktklasse, Dauer ca. 2 Tage.",
     price: 899,
     duration: "ca. 2 Tage",
-    includesPickup: true,
     items: [
       "Reinigung und Innenraumpflege wie im Paket White-Gloss Signature; Keramikversiegelung ersetzt den Wachsauftrag",
-      "Mehrstufige Lackkorrektur zur Reduzierung feiner Waschkratzer und Hologramme, soweit der Lackzustand es zulässt",
+      "Lackdickenmessung",
+      "Mehrstufige Politur und Lackkorrektur, soweit der Lackzustand es zulässt",
       "Keramikversiegelung mit Abperleffekt und passenden Pflegehinweisen",
       "Glas- und Felgenversiegelung für Rundumschutz",
       "Lederpflege und Tiefenimprägnierung im Innenraum",
-      "Hol- und Bringservice bis 60 km inklusive",
     ],
   },
 ];
@@ -315,11 +313,9 @@ export const extras: Extra[] = [
 export type City = {
   slug: string;
   name: string;
-  /** Null means the exact pickup address still needs a distance/price confirmation. Values are rounded-up Google Maps route distances to the town centre (measured 03.11.2026). */
+  /** Route to the town centre from Horb (03.11.2026). Null means unmeasured. Never used as a tariff. */
   km: number | null;
   minutes: number | null;
-  /** Fixed pickup price in EUR set by the operator for this area; replaces the distance tier (package Keramik stays included). */
-  pickupFlat?: number;
   blurb: string;
   pickupNote?: string;
 };
@@ -337,33 +333,31 @@ export const cities: City[] = [
     name: "Sulz am Neckar",
     km: 12,
     minutes: 13,
-    pickupFlat: 30,
-    blurb: "Wir holen dein Auto in Sulz am Neckar ab und bringen es nach der Aufbereitung in Horb zurück. Nenne uns dazu bitte auch deinen Teilort.",
-    pickupNote: "Bitte gib Straße, Hausnummer und Teilort an, etwa Fischingen, Glatt oder Holzhausen. Die Strecke ab der Ortsmitte dient als Richtwert. Wir bestätigen den Preis für deine Adresse vor dem Termin.",
+    blurb: "Autoaufbereitung, Innenraumreinigung, Lackpolitur und Keramikversiegelung für Sulz am Neckar: Wir holen dein Auto ab und bringen es nach der Aufbereitung zurück. Nenne uns dazu bitte auch deinen Teilort.",
+    pickupNote: "Bitte gib Straße, Hausnummer und Teilort an, etwa Fischingen, Glatt oder Holzhausen. Wir holen dein Auto in Sulz kostenlos ab und vereinbaren vorab die Uhrzeit für die Rückgabe.",
   },
   {
     slug: "empfingen",
     name: "Empfingen",
     km: 10,
     minutes: 12,
-    blurb: "Wir holen dein Auto in Empfingen ab, bereiten es in Horb auf und bringen es zum vereinbarten Zeitpunkt zurück.",
-    pickupNote: "In Wiesenstetten oder Dommelsberg kann der Weg länger sein als ab der Ortsmitte von Empfingen. Nenne uns den Ortsteil und die genaue Adresse. So können wir dir den Abholpreis vorab bestätigen.",
+    blurb: "In Empfingen holen wir dein Auto kostenlos ab und bringen es nach der Aufbereitung zum vereinbarten Zeitpunkt zurück.",
+    pickupNote: "Steht dein Auto in Wiesenstetten oder Dommelsberg? Nenne uns den Ortsteil und die genaue Adresse in Empfingen, damit wir die Abholung einplanen können.",
   },
   {
     slug: "voehringen",
     name: "Vöhringen",
     km: 17,
     minutes: 19,
-    pickupFlat: 30,
-    blurb: "Wir holen dein Fahrzeug in Vöhringen im Landkreis Rottweil ab. Die Aufbereitung übernehmen wir in unserer Werkstatt in Horb.",
-    pickupNote: "Gib für die Übergabe in Vöhringen oder Wittershausen bitte Straße, Hausnummer und Ortsteil an. Die Entfernung ab Ortsmitte kann abweichen. Wir bestätigen den Preis vorab.",
+    blurb: "Wir holen dein Fahrzeug in Vöhringen im Landkreis Rottweil kostenlos ab und bringen es nach der Aufbereitung zu dir zurück.",
+    pickupNote: "Gib für die Übergabe in Vöhringen oder Wittershausen bitte Straße, Hausnummer und Ortsteil an. So finden wir dein Auto auch dann, wenn es bei der Arbeit steht.",
   },
   {
     slug: "dornhan",
     name: "Dornhan",
     km: 20,
     minutes: 23,
-    blurb: "Die Abholung in Dornhan und die Rückgabe planen wir passend zu deinem Alltag. Dein Fahrzeug bereiten wir in Horb auf.",
+    blurb: "Autoaufbereitung, Innenraumreinigung, Lackpolitur und Keramikversiegelung für Dornhan: Abholung und Rückgabe planen wir passend zu deinem Alltag.",
     pickupNote: "Für Leinstetten, Bettenhausen oder Marschalkenzimmern gib bitte den Stadtteil mit an. Die Strecke ab der Ortsmitte ist ein Richtwert. Preis und Uhrzeit stimmen wir anhand deiner Adresse mit dir ab.",
   },
   {
@@ -371,187 +365,156 @@ export const cities: City[] = [
     name: "Dornstetten",
     km: 19,
     minutes: 19,
-    blurb: "Du kannst dein Auto zur Aufbereitung nach Horb bringen oder es in Dornstetten, Aach oder Hallwangen abholen lassen.",
-    pickupNote: "Gib bei der Anfrage Straße, Hausnummer und Ortsteil an. Für Aach und Hallwangen kann die Strecke von der Angabe ab Ortsmitte abweichen. Den Preis bestätigen wir vorab.",
+    blurb: "Du kannst dein Auto nach Termin in Horb abgeben oder es in Dornstetten, Aach oder Hallwangen kostenlos abholen lassen.",
+    pickupNote: "Gib bei der Anfrage in Dornstetten bitte Straße, Hausnummer und Ortsteil an. Für Aach und Hallwangen stimmen wir den Treffpunkt direkt mit dir ab.",
   },
   {
     slug: "schopfloch",
     name: "Schopfloch",
     km: 11,
     minutes: 11,
-    pickupFlat: 30,
-    blurb: "Wir holen dein Auto in Schopfloch im Landkreis Freudenstadt ab und bringen es nach der Aufbereitung in Horb zurück.",
-    pickupNote: "Nenne uns Schopfloch, Oberiflingen oder Unteriflingen sowie Straße und Hausnummer. Die Entfernung ab Ortsmitte ist ein Richtwert. Wir prüfen die Adresse und bestätigen den Abholpreis vor dem Termin.",
+    blurb: "Wir holen dein Auto in Schopfloch im Landkreis Freudenstadt kostenlos ab und bringen es nach der Aufbereitung wieder zu dir.",
+    pickupNote: "Nenne uns Schopfloch, Oberiflingen oder Unteriflingen sowie Straße und Hausnummer. Sag uns auch, wann du dein Auto wieder brauchst.",
   },
   {
     slug: "nagold",
     name: "Nagold",
     km: 20,
     minutes: 25,
-    blurb: "Von Nagold fahren wir über die B28 zur Werkstatt in Horb. Wir vereinbaren mit dir, wann wir dein Auto holen und zurückbringen.",
+    blurb: "Für die Abholung in Nagold klären wir vor der Zusage, was die Fahrt zu deiner Adresse kostet und wann du dein Auto zurückbekommst.",
   },
   {
     slug: "rottenburg-am-neckar",
     name: "Rottenburg am Neckar",
     km: 25,
     minutes: 30,
-    blurb: "Wir holen dein Auto in Rottenburg am Neckar ab. Nach der Pflege in unserer Horber Werkstatt bringen wir es dir zurück.",
+    blurb: "Autoaufbereitung, Innenraumreinigung, Lackpolitur und Keramikversiegelung für Rottenburg am Neckar: Wir holen dein Auto ab und bringen es nach der Pflege zurück.",
   },
   {
     slug: "freudenstadt",
     name: "Freudenstadt",
     km: 30,
     minutes: 35,
-    blurb: "Wir holen dein Auto in Freudenstadt ab und bringen es nach der Aufbereitung zurück. Bis zur Eröffnung in Loßburg arbeiten wir in Horb am Neckar.",
+    blurb: "Autoaufbereitung, Innenraumreinigung, Lackpolitur und Keramikversiegelung für Freudenstadt: Wir holen dein Auto kostenlos ab und bringen es zurück. Ab 1. Januar 2027 ist unsere Werkstatt in Loßburg, die Annahme in Horb bleibt möglich.",
   },
   {
     slug: "lossburg",
     name: "Loßburg",
     km: null,
     minutes: null,
-    blurb: `Bis zur Eröffnung unserer Werkstatt in Loßburg am ${lossburgLocation.opening} bereiten wir dein Auto in Horb auf. Frag die Abholung für deine Adresse an.`,
+    blurb: `In Loßburg holen wir dein Auto kostenlos ab. Ab ${lossburgLocation.opening} kannst du es nach bestätigtem Termin auch selbst in der ${lossburgLocation.handover} abgeben. Die Annahme in Horb bleibt bestehen.`,
+  },
+  // Lars hat am 16.12.2026 Ortsseiten für Alpirsbach und Baiersbronn beauftragt.
+  // Entfernung und Fahrzeit sind nicht gemessen und bleiben null.
+  {
+    slug: "alpirsbach",
+    name: "Alpirsbach",
+    km: null,
+    minutes: null,
+    blurb: "Autoaufbereitung, Innenraumreinigung, Lackpolitur und Keramikversiegelung für Alpirsbach: Wir holen dein Auto kostenlos ab und bringen es nach der Aufbereitung zurück.",
+    pickupNote: "Nenne uns Stadtteil, Straße und Hausnummer, etwa Peterzell, Reinerzau oder Römlinsdorf. Wir vereinbaren vorab die Uhrzeit für Abholung und Rückgabe in Alpirsbach.",
+  },
+  {
+    slug: "baiersbronn",
+    name: "Baiersbronn",
+    km: null,
+    minutes: null,
+    blurb: "Autoaufbereitung, Innenraumreinigung, Lackpolitur und Keramikversiegelung für Baiersbronn: Wir holen dein Auto ab und bringen es nach der Aufbereitung zurück.",
+    pickupNote: "Nenne uns Ortsteil, Straße und Hausnummer, etwa Mitteltal, Obertal oder Klosterreichenbach. Die Wege im Murgtal sind verschieden, deshalb bestätigen wir den Preis für deine Adresse vor dem Termin.",
   },
   {
     slug: "oberndorf-am-neckar",
     name: "Oberndorf am Neckar",
     km: 30,
     minutes: 35,
-    blurb: "Du übergibst uns den Schlüssel in Oberndorf am Neckar. Nach der Aufbereitung und Endkontrolle in Horb bringen wir dein Fahrzeug zurück.",
+    blurb: "Autoaufbereitung, Innenraumreinigung, Lackpolitur und Keramikversiegelung für Oberndorf am Neckar: Du übergibst uns den Schlüssel, nach Aufbereitung und Endkontrolle bringen wir dein Fahrzeug zurück.",
   },
   {
     slug: "herrenberg",
     name: "Herrenberg",
     km: 35,
     minutes: 40,
-    blurb: "Wir holen dein Auto in Herrenberg ab und bringen es nach der Aufbereitung in Horb zurück. Die Rückgabe stimmen wir vorab mit dir ab.",
+    blurb: "Steht dein Auto tagsüber in Herrenberg? Wir klären vor der Zusage die Kosten und die Uhrzeiten für Abholung und Rückgabe.",
   },
   {
     slug: "tuebingen",
     name: "Tübingen",
     km: 35,
     minutes: 40,
-    blurb: "Wir holen dein Auto in Tübingen ab und bringen es zur Aufbereitung in unsere Werkstatt in Horb. Den Treffpunkt für die Rückgabe vereinbaren wir mit dir.",
+    blurb: "Wir holen dein Auto in Tübingen zur Aufbereitung ab. Den Treffpunkt für die Rückgabe vereinbaren wir mit dir.",
   },
   {
     slug: "calw",
     name: "Calw",
     km: 40,
     minutes: 45,
-    blurb: "Du kannst dein Fahrzeug selbst zur Werkstatt in Horb bringen oder den Hol- und Bringservice für Calw nutzen.",
+    blurb: "Du kannst dein Fahrzeug nach Termin selbst in Horb abgeben oder den Hol- und Bringservice für Calw nutzen.",
   },
   {
     slug: "balingen",
     name: "Balingen",
     km: 45,
     minutes: 50,
-    blurb: "Steht der Verkauf oder die Leasingrückgabe an? Wir holen dein Auto in Balingen ab und klären vorab, welche Arbeiten in Horb sinnvoll sind.",
+    blurb: "Steht der Verkauf oder die Leasingrückgabe an? Wir holen dein Auto in Balingen ab und klären vorab, welche Arbeiten sich für dich lohnen.",
   },
   {
     slug: "rottweil",
     name: "Rottweil",
     km: 45,
     minutes: 50,
-    blurb: "Wir holen dein Auto in Rottweil ab, pflegen es in unserer Werkstatt in Horb und bringen es zur vereinbarten Adresse zurück.",
+    blurb: "Wir holen dein Auto in Rottweil ab, pflegen es in unserer Werkstatt und bringen es zur vereinbarten Adresse zurück.",
   },
   {
     slug: "boeblingen",
     name: "Böblingen",
     km: 50,
     minutes: 55,
-    blurb: "Böblingen liegt am Rand unseres festen Abholgebiets. Gib uns deine genaue Adresse, damit wir die Fahrt nach Horb und zurück planen können.",
+    blurb: "Wo in Böblingen steht dein Auto? Mit deiner Adresse können wir die Fahrt planen und dir den Abholpreis vor der Zusage nennen.",
   },
   {
     slug: "reutlingen",
     name: "Reutlingen",
     km: 50,
     minutes: 55,
-    blurb: "Wir holen dein Auto in Reutlingen ab, bereiten es in Horb auf und bringen es zum vereinbarten Treffpunkt zurück.",
+    blurb: "Wir holen dein Auto in Reutlingen ab und bringen es nach der Aufbereitung zum vereinbarten Treffpunkt zurück.",
   },
   {
     slug: "sindelfingen",
     name: "Sindelfingen",
     km: 52,
     minutes: 60,
-    blurb: "Für Sindelfingen hängt der Abholpreis vom Paket und deiner Adresse ab. Die Aufbereitung erfolgt in unserer Werkstatt in Horb.",
+    blurb: "Bei einer Abholung in Sindelfingen richtet sich der Preis nach der Entfernung ab Horb. Wir klären ihn anhand deiner Adresse, bevor du zusagst.",
   },
 ];
 
-export const pickupPricing = {
-  tiers: [
-    { id: "tier_10", maxKm: 10, amount: 0, label: "Abholung bis 10 km" },
-    { id: "tier_20", maxKm: 20, amount: 50, label: "Abholung bis 20 km" },
-    { id: "tier_50", maxKm: 50, amount: 70, label: "Abholung bis 50 km" },
-  ],
-  maxKm: 50,
-  freeWithPackageId: "keramik" as PackageId,
-  freeUpToKm: 60,
-};
+// Von Lars am 16.12.2026 für alle Pakete beauftragt. Die Entfernung zur Ortsmitte
+// dient nur der Orientierung. Ein offener Preis ist kein kostenloser Transport.
+const freePickupSlugs = new Set([
+  "horb-am-neckar", "voehringen", "sulz-am-neckar", "schopfloch", "dornstetten",
+  "empfingen", "freudenstadt", "lossburg", "alpirsbach",
+]);
+export const freePickupLocations = new Intl.ListFormat("de-DE").format(
+  Array.from(freePickupSlugs, (slug) => cities.find((city) => city.slug === slug)!.name),
+);
+export const pickupAddressNote =
+  "Wir starten morgens in Horb am Neckar und klären den Preis für deine Adresse vor der Zusage";
 
-export function pickupFee(km: number | null, packageId?: PackageId) {
-  if (km === null || !Number.isFinite(km) || km < 0) return null;
-  if (packageId === pickupPricing.freeWithPackageId && km <= pickupPricing.freeUpToKm) return 0;
-  const tiers = [...pickupPricing.tiers].sort((a, b) => a.maxKm - b.maxKm);
-  for (const tier of tiers) {
-    if (km <= tier.maxKm) return tier.amount;
-  }
-  return null;
-}
+type PickupCity = Pick<City, "slug">;
 
-export function pickupPriceText(km: number | null, packageId?: PackageId) {
-  if (km !== null && km >= 0 && packageId === pickupPricing.freeWithPackageId && km <= pickupPricing.freeUpToKm) {
-    return `inklusive bis ${pickupPricing.freeUpToKm} km`;
-  }
-  const fee = pickupFee(km, packageId ?? "basis");
-  if (fee === null) return "auf Anfrage";
-  if (fee === 0) return "kostenlos";
-  return eur(fee);
-}
-
-type PickupCity = Pick<City, "km" | "pickupFlat">;
-
-/** Pickup price for a city: the operator's fixed price if set, otherwise the distance tier. */
-export function cityPickupFee(city: PickupCity, packageId?: PackageId) {
-  const fee = pickupFee(city.km, packageId);
-  if (fee !== null && fee > 0 && city.pickupFlat !== undefined) return city.pickupFlat;
-  return fee;
+export function cityPickupFee(city: PickupCity, _packageId?: PackageId): 0 | null {
+  return freePickupSlugs.has(city.slug) ? 0 : null;
 }
 
 export function cityPickupPriceText(city: PickupCity, packageId?: PackageId) {
-  if (city.pickupFlat === undefined) return pickupPriceText(city.km, packageId);
-  if (city.km !== null && packageId === pickupPricing.freeWithPackageId && city.km <= pickupPricing.freeUpToKm) {
-    return pickupPriceText(city.km, packageId);
-  }
-  const fee = cityPickupFee(city, packageId ?? "basis");
-  if (fee === null) return "auf Anfrage";
-  return fee === 0 ? "kostenlos" : eur(fee);
+  return cityPickupFee(city, packageId) === 0 ? "kostenlos" : "Preis nach Entfernung";
 }
 
-export function pickupTierSummary({ includeCityExceptions = true } = {}): string {
-  const parts = [...pickupPricing.tiers]
-    .sort((a, b) => a.maxKm - b.maxKm)
-    .map((t) => `bis ${t.maxKm} km ${t.amount === 0 ? "kostenlos" : eur(t.amount)}`);
-  const text = `${parts.join(", ")}, darüber auf Anfrage`;
-  const summary = text.charAt(0).toUpperCase() + text.slice(1);
-  if (!includeCityExceptions) return summary;
-
-  const fixedPrices = new Map<number, string[]>();
-  for (const city of cities) {
-    const price = city.pickupFlat;
-    if (price === undefined || price <= 0 || cityPickupFee(city, "basis") !== price) continue;
-    const names = fixedPrices.get(price) ?? [];
-    names.push(city.name);
-    fixedPrices.set(price, names);
-  }
-  const cityList = new Intl.ListFormat("de-DE");
-  const exceptions = [...fixedPrices].map(
-    ([price, names]) =>
-      `Für Classic und Signature gilt in ${cityList.format(names)} der Festpreis von ${eur(price)}`,
-  );
-  return [summary, "Die Entfernungsstaffel dient zur Orientierung", ...exceptions].join(". ");
+export function pickupTierSummary(): string {
+  return `Kostenlos in ${freePickupLocations}. Für alle anderen Orte gilt der Preis nach Entfernung. ${pickupAddressNote}`;
 }
 
 export function pickupKeramikNote(): string {
-  return `Im Paket White-Gloss Ceramic ist die Abholung bis ${pickupPricing.freeUpToKm} km enthalten`;
+  return "Auch bei White-Gloss Ceramic gelten dieselben Abholbedingungen";
 }
 
 export function extraIncluded(packageId: PackageId | undefined, extraId: string) {
@@ -682,7 +645,7 @@ export const services: ServicePage[] = [
         },
         {
           name: packageFrom("keramik"),
-          text: `Mehrstufige Lackkorrektur, Keramikversiegelung, Glas- und Felgenversiegelung, Lederpflege und Hol- und Bringservice bis ${pickupPricing.freeUpToKm} km. Dauer ${packageById("keramik").duration.replace(/\.$/, "")}.`,
+          text: `Lackdickenmessung, mehrstufige Politur und Lackkorrektur, erst danach Keramikversiegelung. Glas- und Felgenversiegelung sowie Lederpflege sind enthalten. Dauer ${packageById("keramik").duration.replace(/\.$/, "")}.`,
         },
         {
           name: "Fahrzeugklasse",
@@ -698,7 +661,7 @@ export const services: ServicePage[] = [
     beforeBooking: [
       `Plane je nach Paket ${packageById("basis").duration} bis ${packageById("keramik").duration} ein; bei starker Verschmutzung kann mehr Zeit nötig sein.`,
       "Die Terminanfrage ist unverbindlich. Den verbindlichen Preis nennen wir, nachdem wir das Fahrzeug gesehen haben.",
-      "Du bringst das Fahrzeug nach Absprache selbst nach Horb oder nutzt den Hol- und Bringservice.",
+      "Du kannst dein Fahrzeug nach bestätigtem Termin in Horb oder ab 1. Januar 2027 auch in Loßburg abgeben. Alternativ holen wir es bei dir ab.",
       "Bitte nimm Wertsachen und persönliche Gegenstände vor der Abgabe aus dem Fahrzeug.",
     ],
     requestDetails: [
@@ -906,14 +869,14 @@ export const services: ServicePage[] = [
   {
     slug: "keramikversiegelung",
     seoNav: "Keramikversiegelung",
-    title: "Keramikversiegelung für den Autolack",
+    title: "Keramikversiegelung in Horb und Loßburg",
     nav: "Keramikversiegelung",
-    metaTitle: "Keramikversiegelung Auto Horb | White-Gloss Detailing",
+    metaTitle: `Keramikversiegelung Horb ab ${eur(packageById("keramik").price)} – Politur inklusive, Hol- und Bringservice | White-Gloss Detailing`,
     description:
-      `Keramikversiegelung in Horb und ab 1.1.2027 in Loßburg. Ab ${eur(packageById("keramik").price)} inkl. MwSt. Politur vorher inklusive. Hol- und Bringservice bis ${pickupPricing.freeUpToKm} km inklusive.`,
+      `Keramikversiegelung für dein Auto in Horb und Loßburg ab ${eur(packageById("keramik").price)}. Politur inklusive. Hol- und Bringservice in beiden Orten kostenlos.`,
     teaser: "Lackkorrektur und anschließende Keramikversiegelung.",
     intro:
-      `Kompaktklasse ab ${eur(packageById("keramik").price)} ${site.vatNote}, Dauer ${packageById("keramik").duration} – Politur vor der Versiegelung und Hol- und Bringservice bis ${pickupPricing.freeUpToKm} km inklusive.`,
+      `Kompaktklasse ab ${eur(packageById("keramik").price)} ${site.vatNote}, Dauer ${packageById("keramik").duration}. Politur vor der Versiegelung inklusive. Auf Wunsch mit Hol- und Bringservice.`,
     group: "atelier",
     fromPrice: packageById("keramik").price,
     image: "/media/keramik.webp",
@@ -1026,7 +989,7 @@ export const services: ServicePage[] = [
       `Du möchtest unnötige Nachzahlungen vermeiden? Wir prüfen, reinigen und pflegen deinen Leasingrückläufer ab ${leasingFromPrice} €. Hol- und Bringservice auf Wunsch.`,
     teaser: "Wir prüfen Gebrauchsspuren und planen die Pflege passend zu deinem Rückgabetermin.",
     intro:
-      `Du musst dein Leasingauto zurückgeben? Wir prüfen es vor der Rückgabe in Horb und ab ${lossburgLocation.opening} auch in Loßburg. Wir zeigen dir, welche Arbeiten sich lohnen, damit du unnötige Nachzahlungen vermeiden kannst. Leasingaufbereitung ab ${leasingFromPrice} €, auf Wunsch mit Hol- und Bringservice.`,
+      `Du gibst dein privates Leasingauto zurück? Wir prüfen es vor der Rückgabe mit dir. Wir zeigen dir, welche Arbeiten sich lohnen, damit du unnötige Nachzahlungen vermeiden kannst. Leasingaufbereitung ab ${leasingFromPrice} €, auf Wunsch mit Hol- und Bringservice.`,
     group: "finish",
     fromPrice: leasingFromPrice,
     image: "/media/hero.webp",
@@ -1171,7 +1134,7 @@ export const detailingFaqs = [
   {
     group: "Abholservice",
     q: "Bietet White-Gloss Detailing Fahrzeugaufbereitung und Hol- und Bringservice auch für Freudenstadt und Loßburg an?",
-    a: `Ja. Wir holen dein Auto nach Absprache in Freudenstadt, Loßburg, Dornstetten und weiteren Orten der Region ab und bringen es nach der Aufbereitung zurück. Ab ${lossburgLocation.opening} findest du unsere Werkstatt in der ${lossburgAddressLabel}. Büro und Fahrzeugannahme bleiben in Horb (${site.street}, ${site.postalCode} ${site.city}).`,
+    a: `Ja. In Freudenstadt, Loßburg und Dornstetten holen wir dein Auto kostenlos ab und bringen es zurück. Ab ${lossburgLocation.opening} findest du unsere Werkstatt in der ${lossburgAddressLabel}. Dort ist die Annahme nach bestätigtem Termin in der ${lossburgLocation.handover} möglich. Büro und Fahrzeugannahme bleiben in Horb (${site.street}, ${site.postalCode} ${site.city}).`,
   },
   {
     group: "Werkstatt & Termine",
@@ -1273,7 +1236,7 @@ export const faqs = [
     group: "Abholservice",
     q: "Holt ihr mein Fahrzeug ab?",
     a: `Ja. Wir holen dein Auto nach Absprache ab und bringen es nach der Aufbereitung zurück. ${pickupTierSummary()}. ${pickupKeramikNote()}.`,
-    link: { path: "/abholservice", label: "Abholorte und Festpreise ansehen" },
+    link: { path: "/abholservice", label: "Abholorte und Kosten ansehen" },
   },
   {
     group: "Abholservice",

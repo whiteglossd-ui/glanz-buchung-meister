@@ -61,7 +61,7 @@ export const seoIntents: Record<string, SearchIntent> = {
   "/abholservice": {
     cluster: "autoaufbereitung hol und bringservice",
     intent: "commercial",
-    purpose: "Abholgebiete und Entfernungsstaffeln vergleichen",
+    purpose: "Kostenlose Abholorte finden und den Preis für andere Adressen vor der Zusage klären",
   },
   "/luxusfahrzeuge": {
     cluster: "luxusfahrzeug aufbereitung",
@@ -189,7 +189,7 @@ export const seoIntents: Record<string, SearchIntent> = {
       {
         cluster: citySeoCopy(c).cluster,
         intent: "local" as const,
-        purpose: `Aufbereitung in Horb für Fahrzeuge aus ${c.name} mit Abholpreis und Übergabeort`,
+        purpose: `Aufbereitung für Fahrzeuge aus ${c.name} mit Abholbedingungen und Übergabeort`,
       },
     ]),
   ),

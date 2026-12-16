@@ -8,6 +8,9 @@ import { cities, detailingFaqs, faqs, site } from "@/data/site";
 import { googleProfile } from "@/data/google-profile";
 import { localBusinessJsonLd, pageHead } from "./seo.ts";
 import { citySeoCopy } from "./city-copy.ts";
+import { cityAreaPickupSentence } from "./city-logistics.ts";
+import { cityAreaPages } from "../data/city-area-pages.ts";
+import { cityAreaFaqs, cityAreaJsonLd, cityAreaPickupPrice } from "./city-area.ts";
 import { cityJsonLd, serviceCityHeading, serviceCityTitle, whatsappForCity } from "./city-seo.ts";
 
 describe("city landing SEO", () => {
@@ -26,6 +29,12 @@ describe("city landing SEO", () => {
     assert.ok("geo" in business && business.geo);
     assert.equal(business["@id"], `${site.origin}/#betrieb`);
     assert.deepEqual(business.openingHoursSpecification, [regularHours]);
+    assert.deepEqual(business.specialOpeningHoursSpecification.map((day) => day.validFrom), [
+      "2026-12-24", "2026-12-25", "2026-12-26", "2026-12-31", "2027-01-01",
+    ]);
+    assert.ok(business.specialOpeningHoursSpecification.every((day) =>
+      day.validFrom === day.validThrough && day.opens === "00:00" && day.closes === "00:00",
+    ));
     assert.equal(business.name, googleProfile.name);
     assert.equal(business.telephone, "+49 152 33540284");
     assert.equal(business.url, "https://white-gloss.de/");
@@ -35,11 +44,12 @@ describe("city landing SEO", () => {
     assert.match(business.description, /ab 149 € inkl\. MwSt\./);
     assert.equal(business.paymentAccepted, "EC-Karte, Debitkarte, Kreditkarte (Visa, Mastercard, American Express), NFC-Zahlung");
     assert.deepEqual(business.sameAs, [googleProfile.url, site.instagram]);
-    assert.equal(business.areaServed.length, 20);
+    assert.equal(business.areaServed.length, 22);
     assert.deepEqual(business.areaServed.map(({ name }) => name).sort(), [
       "Horb am Neckar", "Empfingen", "Schopfloch", "Vöhringen", "Sulz am Neckar", "Dornhan",
       "Dornstetten", "Nagold", "Freudenstadt", "Loßburg", "Oberndorf am Neckar", "Rottenburg am Neckar",
       "Herrenberg", "Tübingen", "Balingen", "Rottweil", "Böblingen", "Sindelfingen", "Calw", "Reutlingen",
+      "Alpirsbach", "Baiersbronn",
     ].sort());
     assert.equal(business.email, "info@white-gloss.de");
     assert.equal(business.address?.streetAddress, "Arnistal 27");
@@ -69,7 +79,10 @@ describe("city landing SEO", () => {
         assert.ok(!("geo" in branch));
         assert.deepEqual(branch.openingHoursSpecification, [{ ...regularHours, validFrom: "2027-01-01" }]);
         assert.equal(graph.filter((item) => "openingHoursSpecification" in item).length, 1);
-        assert.ok(graph.every((item) => !("specialOpeningHoursSpecification" in item)));
+        assert.deepEqual(branch.specialOpeningHoursSpecification, [{
+          "@type": "OpeningHoursSpecification", validFrom: "2027-01-01", validThrough: "2027-01-01",
+          opens: "00:00", closes: "00:00",
+        }]);
       }
     } finally {
       vi.useRealTimers();
@@ -150,6 +163,23 @@ describe("city landing SEO", () => {
       assert.match(html, /Abholung und Rückgabe.*nach vorheriger Absprache.*außerhalb der Werkstattzeiten und am Wochenende/i, slug);
       assert.equal((html.match(/<h1[ >]/g) ?? []).length, 1);
       assert.equal((html.match(/data-city-whatsapp/g) ?? []).length, 1, slug);
+      const content = html.replace(/<script[^>]*>[\s\S]*?<\/script>/g, "").replace(/<[^>]+>/g, "");
+      assert.equal((html.match(/class="hero__rating"/g) ?? []).length, 1, slug);
+      assert.ok(content.includes("★★★★★ 4,9 von 5 · 22 Google-Bewertungen"), slug);
+      assert.ok(content.includes("Politur vor der Versiegelung inklusive"), slug);
+      assert.ok(content.includes(cityAreaPickupSentence(city)), slug);
+      assert.ok(content.includes("Tiefgarage unter dem Kasino"), slug);
+      assert.ok(content.includes("Arnistal 27") && content.includes("Hauptstraße 45"), slug);
+      assert.doesNotMatch(html, /bis (10|20|50|60) km|Werkstatt in Horb|Just Gloss|Preisstaffel/i, slug);
+      for (const href of ["/preise", "/leistungen/keramikversiegelung", "/leistungen/leasingrueckgabe", "/kontakt"]) {
+        assert.ok(html.includes(`href="${href}"`), `${slug} ${href}`);
+      }
+      const faqSchemas = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+        .map(([, json]) => JSON.parse(json)).filter((schema) => schema["@type"] === "FAQPage");
+      assert.equal(faqSchemas.length, 1, slug);
+      assert.ok(faqSchemas[0].mainEntity.some((item: { acceptedAnswer: { text: string } }) =>
+        item.acceptedAnswer.text.includes(city.name) && content.includes(item.acceptedAnswer.text),
+      ), slug);
       assert.ok(html.includes(whatsappForCity(city.name).replaceAll("&", "&amp;")), slug);
       assert.doesNotMatch(html, /city-wa-bar|<details[^>]* open[ =>]/, slug);
       const head = pageHead({ ...citySeoCopy(city), path });
@@ -177,7 +207,7 @@ describe("city landing SEO", () => {
     }
   });
 
-  it("keeps every city canonical and service area attached to the operating Horb workshop", () => {
+  it("keeps every city canonical and service area attached to the Horb office", () => {
     assert.ok(cities.some((city) => city.slug === "lossburg"));
     for (const city of cities) {
       const schema = cityJsonLd(city)["@graph"][0];
@@ -189,3 +219,120 @@ describe("city landing SEO", () => {
   });
 });
 
+// Von Lars am 16.12.2026 beauftragt: sieben Ortsseiten mit eigenem Inhalt, FAQ und Schema.
+describe("Ortsseiten mit eigenem Ortsabschnitt", () => {
+  const slugs = Object.keys(cityAreaPages);
+
+  async function render(city: (typeof cities)[number]) {
+    const root = createRootRoute();
+    const route = createRoute({
+      getParentRoute: () => root,
+      path: "/abholservice/$city",
+      component: () => createElement(CityLanding, { city }),
+    });
+    const router = createRouter({
+      routeTree: root.addChildren([route]),
+      history: createMemoryHistory({ initialEntries: [`/abholservice/${city.slug}`] }),
+    });
+    await router.load();
+    return renderToStaticMarkup(createElement(RouterProvider, { router }));
+  }
+
+  const schemas = (html: string) =>
+    [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(([, json]) => JSON.parse(json));
+
+  it("deckt genau die beauftragten Orte ab und jeder Ort hat eine eigene URL", () => {
+    assert.deepEqual([...slugs].sort(), [
+      "alpirsbach", "baiersbronn", "dornhan", "freudenstadt", "oberndorf-am-neckar", "rottenburg-am-neckar", "sulz-am-neckar",
+    ]);
+    for (const slug of slugs) assert.ok(cities.some((city) => city.slug === slug), slug);
+    assert.equal(new Set(cities.map((city) => city.slug)).size, cities.length);
+  });
+
+  it("trennt kostenlose Orte von Abholung nach Entfernung auch ohne gemessene Strecke", () => {
+    for (const slug of ["alpirsbach", "baiersbronn"]) {
+      const city = cities.find((entry) => entry.slug === slug)!;
+      assert.equal(city.km, null);
+      assert.equal(city.minutes, null);
+      assert.equal(citySeoCopy(city).heading, `Fahrzeugaufbereitung ${city.name} mit Abholung`);
+    }
+    for (const slug of slugs) {
+      const city = cities.find((entry) => entry.slug === slug)!;
+      const free = ["alpirsbach", "freudenstadt", "sulz-am-neckar"].includes(slug);
+      assert.equal(cityAreaPickupPrice(city), free ? "kostenlos" : "Preis nach Entfernung");
+      const faq = cityAreaFaqs(city).map(({ a }) => a).join(" ");
+      if (free) assert.match(faq, /Hol- und Bringservice für alle Pakete kostenlos/);
+      else assert.match(faq, /Preis nach Entfernung.*morgens in Horb am Neckar.*Adresse.*vor der Zusage/);
+    }
+  });
+
+  it("rendert H1, Fakten, Pakete, Leasing, FAQ, Bewertung und interne Links ohne JavaScript", async () => {
+    for (const slug of slugs) {
+      const city = cities.find((entry) => entry.slug === slug)!;
+      const html = await render(city);
+      assert.equal((html.match(/<h1[ >]/g) ?? []).length, 1, slug);
+      const heading = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?.[1].replace(/<[^>]*>/g, "");
+      assert.equal(heading, citySeoCopy(city).heading, slug);
+      assert.ok(html.includes(`Autoaufbereitung in ${city.name} mit Hol- und Bringservice`), slug);
+      assert.ok(html.includes(`Keramikversiegelung für Kunden aus ${city.name}`), slug);
+      assert.ok(html.includes("Leasingrückgabe: Aufbereitung vor der Rückgabe"), slug);
+      assert.ok(html.includes("Innenraumreinigung und Lederpflege"), slug);
+      assert.ok(html.includes("4,9 von 5 · 22 Google-Bewertungen"), slug);
+      for (const price of ["149", "349", "899"]) assert.ok(html.includes(`ab ${price}`), `${slug} ${price}`);
+      assert.ok(html.includes("Politur vor der Versiegelung inklusive"), slug);
+      for (const href of ["/preise", "/leistungen/keramikversiegelung", "/leistungen/leasingrueckgabe", "/kontakt", "/leistungen/innenraumreinigung"]) {
+        assert.ok(html.includes(`href="${href}"`), `${slug} ${href}`);
+      }
+      assert.doesNotMatch(html, /Garantie(zeit)? von|Jahre Garantie|Jahre Haltbarkeit/i, slug);
+    }
+  });
+
+  it("gibt FAQ-Schema nur mit den sichtbaren Fragen aus und führt den Ort im Einzugsgebiet", async () => {
+    for (const slug of slugs) {
+      const city = cities.find((entry) => entry.slug === slug)!;
+      const html = await render(city);
+      const faqSchemas = schemas(html).filter((schema) => schema["@type"] === "FAQPage");
+      assert.equal(faqSchemas.length, 1, slug);
+      const questions = faqSchemas[0].mainEntity as { name: string; acceptedAnswer: { text: string } }[];
+      for (const { q } of cityAreaFaqs(city)) {
+        assert.ok(questions.some((entry) => entry.name === q), `${slug}: ${q}`);
+      }
+      for (const entry of questions) {
+        assert.ok(html.includes(`<summary>${entry.name}`), `${slug}: Frage nicht sichtbar: ${entry.name}`);
+        assert.ok(html.includes(entry.acceptedAnswer.text.replaceAll("&", "&amp;")), `${slug}: Antwort nicht sichtbar: ${entry.name}`);
+      }
+      const faqQuestions = cityAreaFaqs(city).map(({ q }) => q);
+      for (const expected of [
+        `Holt ihr mein Auto in ${city.name} ab?`,
+        `Was kostet eine Fahrzeugaufbereitung in ${city.name}?`,
+        "Wo gebe ich mein Auto ab, in Horb oder in Loßburg?",
+        `Wer macht Keramikversiegelung in ${city.name}?`,
+        `Was kostet die Aufbereitung vor der Leasingrückgabe in ${city.name}?`,
+      ]) assert.ok(faqQuestions.includes(expected), `${slug}: ${expected}`);
+
+      const graph = cityAreaJsonLd(city)["@graph"];
+      assert.deepEqual(graph.map((node) => node.serviceType), [
+        "Fahrzeugaufbereitung", "Autoaufbereitung", "Innenraumreinigung", "Keramikversiegelung", "Leasingaufbereitung",
+      ]);
+      for (const node of graph) {
+        assert.deepEqual(node.areaServed, { "@type": "City", name: city.name });
+        assert.equal(node.provider["@id"], `${site.origin}/#betrieb`);
+        assert.ok(node.offers.priceSpecification.minPrice >= 149);
+        assert.doesNotMatch(JSON.stringify(node), /warranty|Garantie|aggregateRating|reviewCount/i);
+      }
+    }
+  });
+
+  it("unterscheidet die Ortstexte deutlich voneinander", () => {
+    const fields = ["intro", "places", "handover", "ceramic", "leasing", "where"] as const;
+    for (const field of fields) {
+      const values = slugs.map((slug) => cityAreaPages[slug][field]);
+      assert.equal(new Set(values).size, values.length, field);
+    }
+    const sentences = slugs.flatMap((slug) =>
+      fields.flatMap((field) => cityAreaPages[slug][field].split(/(?<=[a-zäöüß][.!?])\s+/)),
+    );
+    const repeated = sentences.filter((sentence, index) => sentences.indexOf(sentence) !== index);
+    assert.deepEqual(repeated, []);
+  });
+});

@@ -15,7 +15,10 @@ export default function seoRedirects(
   // "//host/" would become the protocol-relative URL "//host": never redirect it.
   if (pathname.startsWith("//")) return next();
   const path = pathname.length > 1 ? pathname.replace(/\/+$/, "") || "/" : pathname;
-  if (Object.hasOwn(consolidatedPaths, path)) return permanent(consolidatedPaths[path]);
+  if (Object.hasOwn(consolidatedPaths, path)) {
+    // Preserve Google Ads attribution on the two legacy ad paths only.
+    return permanent(consolidatedPaths[path] + (path.startsWith("/horb/") ? search : ""));
+  }
   // API routes keep their own handling of a trailing slash.
   if (path !== pathname && !path.startsWith("/api/")) return permanent(path + search);
   return next();

@@ -4,9 +4,12 @@ import { ServiceDetail } from "@/components/service-detail";
 import { ServiceQuestions, ServiceSteps } from "@/components/service-sections";
 import { serializeJsonLd } from "@/lib/json-ld";
 import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-router";
+import { GoogleRating } from "@/components/google-rating";
 import { PageHero } from "@/components/page-hero";
 import { ctaPrimary } from "@/components/ui";
-import { cities, packages, cityPickupPriceText, pickupKeramikNote, services, site } from "@/data/site";
+import { cities, packages, cityPickupPriceText, services, site } from "@/data/site";
+import { cityAreaWorkshopLine } from "@/lib/city-area";
+import { cityAreaPickupSentence } from "@/lib/city-logistics";
 import { workshopCopy } from "@/data/workshop-hours";
 import { serviceBookingSelection } from "@/lib/booking-selection";
 import { serviceCityHeading, serviceCityTitle } from "@/lib/city-seo";
@@ -30,14 +33,11 @@ export const Route = createFileRoute("/leistungen/$slug/$city")({
     const city = loaderData?.city;
     if (!service || !city) return {};
     const pickup = cityPickupPriceText(city);
-    const pickupLocation = city.km === 0 ? "vor Ort" : `in ${city.name}`;
     return pageHead({
       title: serviceCityTitle(service.seoNav, city),
       description: service.pendingApproval
         ? service.description
-        : service.slug === "fahrzeugaufbereitung"
-          ? `${service.seoNav} in ${site.city}. Abholung ${pickupLocation} mit Classic oder Signature ${pickup}.`
-          : `${service.seoNav} für Fahrzeuge aus ${city.name} in unserer Werkstatt in ${site.city}. Abholung mit Classic oder Signature ${pickup}.`,
+        : `${service.seoNav} für ${city.name}. Hol- und Bringservice: ${pickup}. Wir stimmen die Abholung und Rückgabe vor der Zusage mit dir ab.`,
       path: `/leistungen/${service.slug}/${city.slug}`,
     });
   },
@@ -49,7 +49,7 @@ function ServiceCityPage() {
   const request = serviceBookingSelection(service.slug, city.slug);
   const otherServices = services.filter((s) => s.slug !== service.slug && !s.pendingApproval && !isConsolidatedService(s.slug));
   const evidence = localSeoEvidence[`${service.slug}/${city.slug}`];
-  const pickup = cityPickupPriceText(city);
+  const pickup = cityAreaPickupSentence(city);
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
@@ -62,7 +62,7 @@ function ServiceCityPage() {
           provider: businessProfile(),
           areaServed: { "@type": "City", name: city.name },
         } : {}),
-        description: service.description,
+        description: `${service.description} ${pickup}`,
       },
       {
         "@type": "BreadcrumbList",
@@ -100,7 +100,7 @@ function ServiceCityPage() {
       <PageHero
         src={service.image}
         alt={service.imageAlt}
-        kicker={`${city.name} · ${city.km === null ? "Abholung nach Vereinbarung" : city.km === 0 ? "Werkstatt" : `ca. ${city.km} km`}`}
+        kicker={`${city.name} · ${city.km === 0 ? "Büro und Annahme" : "Hol- und Bringservice"}`}
         title={serviceCityHeading(service.slug === "geruchsneutralisation" && city.km === 0 ? "Ozonbehandlung" : service.seoNav, city)}
         lead={service.teaser}
         crumbs={[
@@ -119,7 +119,9 @@ function ServiceCityPage() {
             Abholung anfragen
           </Link>
         }
-      />
+      >
+        <GoogleRating />
+      </PageHero>
       <EditorialLayout links={[
         ...(!service.pendingApproval ? [{ id: "abholung", label: "Anfahrt und Abholung" }] : []),
         { id: "umfang", label: "Leistungsumfang" },
@@ -133,13 +135,10 @@ function ServiceCityPage() {
         ) : (
           <section id="abholung" aria-label={`Anfahrt und Abholung aus ${city.name}`} className="mb-8 space-y-4">
             <h2 className="font-display text-2xl">
-              {city.km === 0 ? "Direkt zur Werkstatt in Horb" : `Abholung aus ${city.name} planen`}
+              {city.km === 0 ? "Fahrzeugannahme in Horb" : `Abholung aus ${city.name} planen`}
             </h2>
             <p className="text-muted">{city.blurb}</p>
-            <p className="text-muted">
-              Abholung mit Classic oder Signature {pickup}. {pickupKeramikNote()}.
-              Den Preis für deine Adresse bestätigen wir vorab.
-            </p>
+            <p className="text-muted">{pickup}</p>
             <ServiceDetail title="Übergabe, Fahrzeit und Adresse">
               {city.pickupNote && <p>{city.pickupNote}</p>}
               <p>
@@ -147,12 +146,12 @@ function ServiceCityPage() {
                   ? "Bei Selbstanlieferung ist deine Wunschzeit die Zeit der Fahrzeugabgabe."
                   : city.minutes === null
                     ? "Die Fahrzeit hängt von deiner Abholadresse ab."
-                    : `Die Fahrt von ${city.name} nach Horb dauert etwa ${city.minutes} Minuten.`}{" "}
+                    : `Die Fahrt von Horb nach ${city.name} dauert etwa ${city.minutes} Minuten.`}{" "}
                 {workshopCopy.pickup}
               </p>
               <p>
-                Wir bereiten dein Fahrzeug in unserer Werkstatt in {site.city} auf.{" "}
-                <Link to="/kontakt" className="underline">{site.street}, {site.postalCode} {site.city}</Link>
+                {cityAreaWorkshopLine}{" "}
+                <Link to="/kontakt" className="underline">Kontakt und Anfahrt</Link>
               </p>
             </ServiceDetail>
             <Link to="/abholservice/$city" params={{ city: city.slug }} search={{ leistung: service.slug }} className="inline-flex min-h-11 items-center underline">
@@ -188,7 +187,7 @@ function ServiceCityPage() {
         <ServiceQuestions service={service} />
         {service.slug === "keramikversiegelung" ? (
           <p className="mt-8 text-sm">
-            Paket White-Gloss Ceramic ab {eur(packages[2].price)} {site.vatNote}
+            Paket White-Gloss Ceramic ab {eur(packages[2].price)} {site.vatNote} Politur vor der Versiegelung inklusive.
           </p>
         ) : null}
         {service.pendingApproval ? null : <Link
@@ -214,7 +213,7 @@ function ServiceCityPage() {
             </li>
           ))}
         </ul>
-        <p className="mt-12 text-sm text-muted"><Link to="/abholservice" className="underline">Abholgebiete und Entfernungsstaffeln</Link> · <Link to="/preise" className="underline">Pakete und Preise</Link></p>
+        <p className="mt-12 text-sm text-muted"><Link to="/abholservice" className="underline">Abholorte und Konditionen</Link> · <Link to="/preise" className="underline">Pakete und Preise</Link></p>
       </EditorialLayout>
     </main>
   );

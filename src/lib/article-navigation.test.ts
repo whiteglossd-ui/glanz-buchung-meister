@@ -22,7 +22,8 @@ test("ceramic guides preserve package and pickup/class arithmetic", () => {
     assert.deepEqual(articleBookingSelection(slug), { paket: "keramik" });
   }
   assert.equal(quoteTotal({ packageId: "keramik", classId: "suv", citySlug: "nagold", extraIds: [] }).total, 1123.75);
-  assert.equal(quoteTotal({ packageId: "basis", classId: "kompakt", citySlug: "nagold", extraIds: [] }).total, 199);
+  assert.equal(quoteTotal({ packageId: "basis", classId: "kompakt", citySlug: "nagold", extraIds: [] }).total, 149);
+  assert.equal(quoteTotal({ packageId: "keramik", classId: "suv", citySlug: "nagold", extraIds: [] }).pickupOnRequest, true);
   assert.equal(quoteTotal({ packageId: "basis", classId: "kompakt", citySlug: "sindelfingen", extraIds: [] }).pickupOnRequest, true);
 });
 

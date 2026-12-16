@@ -9,8 +9,8 @@ export function WorkshopFacts() {
       <div className="sbs__c">
         <p>
           Du hast einen Ansprechpartner für die vereinbarten Arbeiten und bekommst eine Rechnung.
-          Auf Wunsch holen wir dein Auto ab und bringen es zurück. In unserer Werkstatt im
-          Arnistal 27 in Horb am Neckar prüfen wir jedes Fahrzeug einzeln unter Prüflicht.
+          Auf Wunsch holen wir dein Auto ab und bringen es zurück. Wir prüfen jedes Fahrzeug einzeln unter Prüflicht.
+          Ab 1. Januar 2027 ist die Werkstatt in Loßburg. Büro und Fahrzeugannahme bleiben in Horb.
         </p>
         <div className="sh-accs">
           {workshopFaqs.map(({ q, a, href, label }) => (

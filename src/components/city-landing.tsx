@@ -1,26 +1,26 @@
 import { serializeJsonLd } from "@/lib/json-ld";
 import { Link } from "@tanstack/react-router";
 import { BOOKING_JUMP } from "@/lib/booking-anchor-focus";
+import { GoogleRating } from "@/components/google-rating";
 import { PageHero } from "@/components/page-hero";
 import { ctaGhost, ctaPrimary } from "@/components/ui";
 import { cityJsonLd, whatsappForCity } from "@/lib/city-seo";
 import {
-  cityPickupFee,
+  leasingFromPrice,
   packages,
   packageServiceSlug,
-  pickupKeramikNote,
   cityPickupPriceText,
   services,
   site,
   type City,
 } from "@/data/site";
 import { workshopCopy } from "@/data/workshop-hours";
-import { money } from "@/lib/utils";
+import { eur, money } from "@/lib/utils";
 import { IconMessage } from "@/components/icons";
 import { isConsolidatedService, serviceAreaLink } from "@/lib/seo-policy";
 import { ServiceDetail } from "@/components/service-detail";
 import { citySeoCopy } from "@/lib/city-copy";
-import { cityPlanningText, cityLogisticsFaq } from "@/lib/city-logistics";
+import { cityPlanningText, cityLogisticsFaq, cityAreaPickupSentence } from "@/lib/city-logistics";
 import { serviceBookingSelection } from "@/lib/booking-selection";
 import { localProofFor } from "@/lib/local-proof";
 import { CityRegionalService } from "@/components/city-regional-service";
@@ -29,6 +29,9 @@ import { CityLocalProofSection } from "@/components/city-local-proof";
 import { WebsiteStudioContent } from "@/components/website-studio-content";
 import { studioHero, type PublishedStudioDocument } from "@/lib/studio-public";
 import { CityQuestions } from "@/components/city-questions";
+import { CityAreaGuide } from "@/components/city-area-guide";
+import { cityAreaFaqs, cityAreaFor, cityAreaJsonLd, cityAreaWorkshopLine } from "@/lib/city-area";
+import { faqPageJsonLd } from "@/lib/page-schema";
 
 export function CityLanding({ city, serviceSlug, editorial }: { city: City; serviceSlug?: string; editorial?: PublishedStudioDocument | null }) {
   const regional = city.slug === "lossburg" || city.slug === "freudenstadt";
@@ -41,10 +44,14 @@ export function CityLanding({ city, serviceSlug, editorial }: { city: City; serv
   const selectedService = services.find((s) => s.slug === serviceSlug && !s.pendingApproval);
   const proof = localProofFor(city.slug);
   const hero = studioHero(editorial);
+  // Orte mit eigenem Ortsabschnitt (Beauftragung Lars, 16.12.2026).
+  const area = cityAreaFor(city);
+  const areaFaqs = cityAreaFaqs(city);
 
   const questions = [
     ...(logisticsFaq ? [{ q: logisticsFaq.question, a: logisticsFaq.answer }] : []),
     ...(proof?.faqs ?? []).map(({ question, answer }) => ({ q: question, a: answer })),
+    ...areaFaqs,
   ];
 
   return (
@@ -53,6 +60,16 @@ export function CityLanding({ city, serviceSlug, editorial }: { city: City; serv
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(cityAreaJsonLd(city)) }}
+      />
+      {questions.length > 0 && !regional ? (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(faqPageJsonLd(questions)) }}
+        />
+      ) : null}
 
       <PageHero
         shot="hero"
@@ -82,8 +99,9 @@ export function CityLanding({ city, serviceSlug, editorial }: { city: City; serv
           </p>
         )}
         <p className="mt-5 max-w-2xl text-muted">
-          Abholung mit Classic oder Signature {pickup}{(cityPickupFee(city, "basis") ?? 0) > 0 ? ` ${site.vatNote}` : "."}
+          {cityAreaPickupSentence(city)}
         </p>
+        <GoogleRating />
       </PageHero>
 
       {editorial && (editorial.content.sections.length > 0 || editorial.content.faqs.length > 0 || editorial.content.images.some((image) => image.assetId !== editorial.content.heroAssetId)) && (
@@ -98,12 +116,20 @@ export function CityLanding({ city, serviceSlug, editorial }: { city: City; serv
 
       {proof ? <CityLocalProofSection city={city} proof={proof} /> : null}
 
-      {regional ? <CityRegionalService city={city} body={editorial?.content.body.trim()} faqs={proof?.faqs} /> : <>
+      {area ? <CityAreaGuide city={city} area={area} /> : null}
+
+      {regional ? (
+        <CityRegionalService
+          city={city}
+          body={editorial?.content.body.trim()}
+          faqs={questions.map(({ q, a }) => ({ question: q, answer: a }))}
+        />
+      ) : <>
       <section className="cv-auto border-t border-line bg-surface">
         <div className="section mx-auto max-w-7xl px-4 sm:px-6">
           <h2 className="heading-2">Pakete für {city.name}</h2>
           <p className="mt-4 max-w-xl text-muted">
-            Die Einstiegspreise gelten für die Kompaktklasse. {pickupKeramikNote()}.{" "}
+            Die Einstiegspreise gelten für die Kompaktklasse {site.vatNote}{" "}
             <Link to="/preise" className="underline">Alle Fahrzeugklassen und Preise</Link>
           </p>
           <ol className="mt-12 divide-y divide-line border-y border-line">
@@ -114,7 +140,12 @@ export function CityLanding({ city, serviceSlug, editorial }: { city: City; serv
                 </p>
                 <div className="ga-pack-copy">
                   <h3 className="heading-3 mt-2">{p.name}</h3>
-                  <p className="mt-2 max-w-lg text-sm text-muted">{p.kicker}</p>
+                  <p className="mt-2 max-w-lg text-sm text-muted">{p.kicker} · {p.duration}</p>
+                  {p.id === "keramik" && (
+                    <p className="mt-2 max-w-lg text-sm text-muted">
+                      Wir messen die Lackdicke, polieren mehrstufig und korrigieren den Lack. Erst dann folgt die Keramikversiegelung. Politur vor der Versiegelung inklusive.
+                    </p>
+                  )}
                 </div>
                 <p className="ga-price flex flex-col items-end gap-2">
                   <span className="font-display text-3xl tabular-nums">
@@ -132,6 +163,14 @@ export function CityLanding({ city, serviceSlug, editorial }: { city: City; serv
               </li>
             ))}
           </ol>
+          {!area && (
+            <p className="mt-6 max-w-2xl leading-relaxed text-muted">
+              <Link to="/leistungen/$slug" params={{ slug: "keramikversiegelung" }} className="underline">Keramikversiegelung für {city.name}</Link>
+              {" · "}
+              <Link to="/leistungen/$slug" params={{ slug: "leasingrueckgabe" }} className="underline">Private Leasingrückgabe ab {eur(leasingFromPrice)}</Link>.
+              Wir prüfen dein Auto und richten nach Absprache, was sich lohnt, damit du möglichst wenig nachzahlen musst. Wie viel dir berechnet wird, entscheidet dein Leasinggeber.
+            </p>
+          )}
         </div>
       </section>
 
@@ -141,8 +180,8 @@ export function CityLanding({ city, serviceSlug, editorial }: { city: City; serv
             {city.km === 0 ? `Direkte Fahrzeugabgabe in ${site.city}` : `Abholung in ${city.name}: Strecke und Übergabe`}
           </h2>
           <p className="mt-5 max-w-2xl text-muted">
-            Wir bereiten dein Fahrzeug in unserer Werkstatt in {site.city} auf.{" "}
-            <Link to="/kontakt" className="underline">{site.street}, {site.postalCode} {site.city}</Link>
+            {cityAreaWorkshopLine}{" "}
+            <Link to="/kontakt" className="underline">Kontakt und Anfahrt</Link>
           </p>
           <ServiceDetail title={`So planst du die Übergabe in ${city.name}`}>
             <p className="mb-4 whitespace-pre-line leading-relaxed text-muted">
@@ -161,7 +200,7 @@ export function CityLanding({ city, serviceSlug, editorial }: { city: City; serv
             ) : (
               <>
                 <div className="border border-line p-5">
-                  <dt className="text-xs uppercase tracking-[0.16em] text-subtle">Entfernung</dt>
+                  <dt className="text-xs uppercase tracking-[0.16em] text-subtle">Entfernung ab Horb</dt>
                   <dd className="mt-2 font-display text-3xl">{city.km === null ? "Nach Adresse" : `ca. ${city.km} km`}</dd>
                 </div>
                 <div className="border border-line p-5">
@@ -177,7 +216,7 @@ export function CityLanding({ city, serviceSlug, editorial }: { city: City; serv
               </div>
             ) : null}
             <div className="border border-line p-5">
-              <dt className="text-xs uppercase tracking-[0.16em] text-subtle">Abholung mit Classic oder Signature</dt>
+              <dt className="text-xs uppercase tracking-[0.16em] text-subtle">Hol- und Bringservice</dt>
               <dd className="mt-2 font-display text-3xl">{pickup}</dd>
             </div>
           </dl>
