@@ -1,4 +1,6 @@
-import { cityPickupPriceText, pickupFee, pickupKeramikNote, site, type City } from "../data/site.ts";
+import { cityAreaPages } from "../data/city-area-pages.ts";
+import { googleRating } from "../data/google-profile.ts";
+import { cityPickupPriceText, packages, pickupFee, pickupKeramikNote, site, type City } from "../data/site.ts";
 import { lossburgLocation } from "../data/home-location.ts";
 
 export function cityJourneyText(city: City) {
@@ -45,6 +47,17 @@ export function citySeoCopy(city: City) {
     reutlingen: `Lackkorrektur und Innenraumreinigung für Reutlingen in der Werkstatt in Horb. Abholung und Rückgabe für ${pickup} mit Classic oder Signature.`,
     sindelfingen: `Werkstatt in Horb und Abholung aus Sindelfingen ${pickup} mit Classic oder Signature. ${pickupKeramikNote()}.`,
   };
+  // Von Lars am 16.12.2026 beauftragt: Ortsseiten mit Suchbegriffen in Title, H1 und Meta-Description.
+  if (cityAreaPages[city.slug]) {
+    const from = Math.min(...packages.map((p) => p.price));
+    return {
+      title: `Fahrzeugaufbereitung ${city.name} | Autoaufbereitung & Keramikversiegelung – ${site.name}`,
+      heading: `Fahrzeugaufbereitung in ${city.name}`,
+      description: `Fahrzeugaufbereitung in ${city.name} mit Hol- und Bringservice: Abholung ${pickup}. Pakete ab ${from} €, ${googleRating.ratingValue.toLocaleString("de-DE")} Sterne bei ${googleRating.reviewCount} Google-Bewertungen.`,
+      linkLabel: `Fahrzeugaufbereitung in ${city.name}`,
+      cluster: `fahrzeugaufbereitung ${city.name.toLowerCase()}`,
+    };
+  }
   return {
     title: isHorb
       ? `Abholung in Horb am Neckar | ${site.name}`

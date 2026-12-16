@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { filterIndexableSitemap } from "./seo-policy.ts";
 import { cmsSeoIntents, resolveSeoIntent, seoIntents } from "./seo-intents.ts";
+import { cityAreaPages } from "../data/city-area-pages.ts";
 import { cities } from "../data/site.ts";
 import { cityJourneyText, citySeoCopy } from "./city-copy.ts";
 import { parseBookingSelection, serviceBookingSelection } from "./booking-selection.ts";
@@ -63,10 +64,25 @@ test("each pickup city has an indexable vehicle-detailing keyword destination", 
     assert.match(copy.heading, /Fahrzeugaufbereitung/);
     assert.ok(copy.heading.includes(city.name));
     assert.ok(copy.description.includes(city.name));
-    assert.match(copy.title, /Abholung/);
     assert.match(copy.description, /Abholung|Hol- und Bringservice/);
-    assert.match(copy.description, /Werkstatt in Horb/);
     assert.equal(seoIntents[path].cluster, copy.cluster);
+    // Von Lars am 16.12.2026 beauftragt: eigene Titel-, H1- und Meta-Regeln für diese sieben Ortsseiten.
+    if (cityAreaPages[city.slug]) {
+      assert.equal(
+        copy.title,
+        `Fahrzeugaufbereitung ${city.name} | Autoaufbereitung & Keramikversiegelung – White-Gloss Detailing`,
+      );
+      assert.equal(copy.heading, `Fahrzeugaufbereitung in ${city.name}`);
+      assert.equal(copy.linkLabel, `Fahrzeugaufbereitung in ${city.name}`);
+      assert.equal(copy.cluster, `fahrzeugaufbereitung ${city.name.toLowerCase()}`);
+      assert.match(copy.description, /Hol- und Bringservice/);
+      assert.match(copy.description, /ab 149 €/);
+      assert.match(copy.description, /4,9 Sterne/);
+      assert.ok(copy.description.length <= 160, copy.description);
+      continue;
+    }
+    assert.match(copy.title, /Abholung/);
+    assert.match(copy.description, /Werkstatt in Horb/);
     if (city.slug !== "horb-am-neckar") {
       assert.ok(copy.title.startsWith(`Fahrzeugaufbereitung ${city.name}`));
       assert.equal(copy.linkLabel, `Fahrzeugaufbereitung ${city.name}`);

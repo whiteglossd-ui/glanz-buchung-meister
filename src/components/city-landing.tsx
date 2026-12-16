@@ -29,6 +29,9 @@ import { CityLocalProofSection } from "@/components/city-local-proof";
 import { WebsiteStudioContent } from "@/components/website-studio-content";
 import { studioHero, type PublishedStudioDocument } from "@/lib/studio-public";
 import { CityQuestions } from "@/components/city-questions";
+import { CityAreaGuide } from "@/components/city-area-guide";
+import { cityAreaFaqs, cityAreaFor, cityAreaJsonLd } from "@/lib/city-area";
+import { faqPageJsonLd } from "@/lib/page-schema";
 
 export function CityLanding({ city, serviceSlug, editorial }: { city: City; serviceSlug?: string; editorial?: PublishedStudioDocument | null }) {
   const regional = city.slug === "lossburg" || city.slug === "freudenstadt";
@@ -41,10 +44,14 @@ export function CityLanding({ city, serviceSlug, editorial }: { city: City; serv
   const selectedService = services.find((s) => s.slug === serviceSlug && !s.pendingApproval);
   const proof = localProofFor(city.slug);
   const hero = studioHero(editorial);
+  // Orte mit eigenem Ortsabschnitt (Beauftragung Lars, 16.12.2026).
+  const area = cityAreaFor(city);
+  const areaFaqs = cityAreaFaqs(city);
 
   const questions = [
     ...(logisticsFaq ? [{ q: logisticsFaq.question, a: logisticsFaq.answer }] : []),
     ...(proof?.faqs ?? []).map(({ question, answer }) => ({ q: question, a: answer })),
+    ...areaFaqs,
   ];
 
   return (
@@ -53,6 +60,18 @@ export function CityLanding({ city, serviceSlug, editorial }: { city: City; serv
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
+      {area ? (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(cityAreaJsonLd(city)) }}
+        />
+      ) : null}
+      {area && !regional ? (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(faqPageJsonLd(questions)) }}
+        />
+      ) : null}
 
       <PageHero
         shot="hero"
@@ -98,7 +117,18 @@ export function CityLanding({ city, serviceSlug, editorial }: { city: City; serv
 
       {proof ? <CityLocalProofSection city={city} proof={proof} /> : null}
 
-      {regional ? <CityRegionalService city={city} body={editorial?.content.body.trim()} faqs={proof?.faqs} /> : <>
+      {area ? <CityAreaGuide city={city} area={area} /> : null}
+
+      {regional ? (
+        <CityRegionalService
+          city={city}
+          body={editorial?.content.body.trim()}
+          faqs={[
+            ...(proof?.faqs ?? []),
+            ...areaFaqs.map(({ q, a }) => ({ question: q, answer: a })),
+          ]}
+        />
+      ) : <>
       <section className="cv-auto border-t border-line bg-surface">
         <div className="section mx-auto max-w-7xl px-4 sm:px-6">
           <h2 className="heading-2">Pakete für {city.name}</h2>

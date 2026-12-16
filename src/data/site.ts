@@ -338,7 +338,7 @@ export const cities: City[] = [
     km: 12,
     minutes: 13,
     pickupFlat: 30,
-    blurb: "Wir holen dein Auto in Sulz am Neckar ab und bringen es nach der Aufbereitung in Horb zurück. Nenne uns dazu bitte auch deinen Teilort.",
+    blurb: "Autoaufbereitung, Innenraumreinigung, Lackpolitur und Keramikversiegelung für Sulz am Neckar: Wir holen dein Auto ab und bringen es nach der Aufbereitung zurück. Nenne uns dazu bitte auch deinen Teilort.",
     pickupNote: "Bitte gib Straße, Hausnummer und Teilort an, etwa Fischingen, Glatt oder Holzhausen. Die Strecke ab der Ortsmitte dient als Richtwert. Wir bestätigen den Preis für deine Adresse vor dem Termin.",
   },
   {
@@ -363,7 +363,7 @@ export const cities: City[] = [
     name: "Dornhan",
     km: 20,
     minutes: 23,
-    blurb: "Die Abholung in Dornhan und die Rückgabe planen wir passend zu deinem Alltag. Dein Fahrzeug bereiten wir in Horb auf.",
+    blurb: "Autoaufbereitung, Innenraumreinigung, Lackpolitur und Keramikversiegelung für Dornhan: Abholung und Rückgabe planen wir passend zu deinem Alltag.",
     pickupNote: "Für Leinstetten, Bettenhausen oder Marschalkenzimmern gib bitte den Stadtteil mit an. Die Strecke ab der Ortsmitte ist ein Richtwert. Preis und Uhrzeit stimmen wir anhand deiner Adresse mit dir ab.",
   },
   {
@@ -395,14 +395,14 @@ export const cities: City[] = [
     name: "Rottenburg am Neckar",
     km: 25,
     minutes: 30,
-    blurb: "Wir holen dein Auto in Rottenburg am Neckar ab. Nach der Pflege in unserer Horber Werkstatt bringen wir es dir zurück.",
+    blurb: "Autoaufbereitung, Innenraumreinigung, Lackpolitur und Keramikversiegelung für Rottenburg am Neckar: Wir holen dein Auto ab und bringen es nach der Pflege zurück.",
   },
   {
     slug: "freudenstadt",
     name: "Freudenstadt",
     km: 30,
     minutes: 35,
-    blurb: "Wir holen dein Auto in Freudenstadt ab und bringen es nach der Aufbereitung zurück. Bis zur Eröffnung in Loßburg arbeiten wir in Horb am Neckar.",
+    blurb: "Autoaufbereitung, Innenraumreinigung, Lackpolitur und Keramikversiegelung für Freudenstadt: Wir holen dein Auto ab und bringen es zurück. Ab 1. Januar 2027 ist unsere Werkstatt in Loßburg, die Annahme in Horb bleibt möglich.",
   },
   {
     slug: "lossburg",
@@ -411,12 +411,30 @@ export const cities: City[] = [
     minutes: null,
     blurb: `Bis zur Eröffnung unserer Werkstatt in Loßburg am ${lossburgLocation.opening} bereiten wir dein Auto in Horb auf. Frag die Abholung für deine Adresse an.`,
   },
+  // Lars hat am 16.12.2026 Ortsseiten für Alpirsbach und Baiersbronn beauftragt.
+  // Entfernung und Fahrzeit sind nicht gemessen und bleiben null (Preis nach Adresse).
+  {
+    slug: "alpirsbach",
+    name: "Alpirsbach",
+    km: null,
+    minutes: null,
+    blurb: "Autoaufbereitung, Innenraumreinigung, Lackpolitur und Keramikversiegelung für Alpirsbach: Wir holen dein Auto ab und bringen es nach der Aufbereitung zurück.",
+    pickupNote: "Nenne uns Stadtteil, Straße und Hausnummer, etwa Peterzell, Reinerzau oder Römlinsdorf. Den Preis für deine Adresse bestätigen wir vor dem Termin.",
+  },
+  {
+    slug: "baiersbronn",
+    name: "Baiersbronn",
+    km: null,
+    minutes: null,
+    blurb: "Autoaufbereitung, Innenraumreinigung, Lackpolitur und Keramikversiegelung für Baiersbronn: Wir holen dein Auto ab und bringen es nach der Aufbereitung zurück.",
+    pickupNote: "Nenne uns Ortsteil, Straße und Hausnummer, etwa Mitteltal, Obertal oder Klosterreichenbach. Die Wege im Murgtal sind verschieden, deshalb bestätigen wir den Preis für deine Adresse vor dem Termin.",
+  },
   {
     slug: "oberndorf-am-neckar",
     name: "Oberndorf am Neckar",
     km: 30,
     minutes: 35,
-    blurb: "Du übergibst uns den Schlüssel in Oberndorf am Neckar. Nach der Aufbereitung und Endkontrolle in Horb bringen wir dein Fahrzeug zurück.",
+    blurb: "Autoaufbereitung, Innenraumreinigung, Lackpolitur und Keramikversiegelung für Oberndorf am Neckar: Du übergibst uns den Schlüssel, nach Aufbereitung und Endkontrolle bringen wir dein Fahrzeug zurück.",
   },
   {
     slug: "herrenberg",

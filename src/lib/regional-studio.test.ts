@@ -18,6 +18,9 @@ const confirmed: Record<string, [number | null, number | null, string]> = {
   "rottenburg-am-neckar": [25, 30, "70 €"],
   freudenstadt: [30, 35, "70 €"],
   lossburg: [null, null, "auf Anfrage"],
+  // 16.12.2026: Alpirsbach und Baiersbronn ohne gemessene Entfernung (Preis nach Adresse).
+  alpirsbach: [null, null, "auf Anfrage"],
+  baiersbronn: [null, null, "auf Anfrage"],
   "oberndorf-am-neckar": [30, 35, "70 €"],
   herrenberg: [35, 40, "70 €"],
   tuebingen: [35, 40, "70 €"],
@@ -76,7 +79,7 @@ test("all pickup plans add useful information without repeating the introduction
     if (city.pickupNote) assert.equal(plan, city.pickupNote, city.slug);
     else assert.ok(plan.includes(cityPickupPriceText(city)), city.slug);
   }
-  assert.equal(cities.filter((city) => city.pickupNote).length, 6);
+  assert.equal(cities.filter((city) => city.pickupNote).length, 8);
   const nagold = cities.find((city) => city.slug === "nagold")!;
   const changedLogistics = { ...nagold, km: 25, minutes: 32 };
   const changedPlan = cityPlanningText(changedLogistics);
