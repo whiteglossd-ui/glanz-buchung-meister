@@ -364,3 +364,17 @@ html:has([data-shell="public"]){background:#07080a;-webkit-tap-highlight-color:t
   [data-shell="public"] .wgt main .reel__ch--0 .hero__slogan{font-size:18px;line-height:1.25;max-width:none;margin-bottom:12px}
   [data-shell="public"] .wgt main .reel__ch--0 .hero__slogan br{display:none}
 }
+
+/* Handy (16.12.2026): Die Google-Bewertung darf die Startseiten-H1 nicht überdecken.
+   Erster Besuch mit offenem Cookie-Hinweis: Bewertung im Textfluss über der H1,
+   auf sehr niedrigen Handys ohne Einleitungstext, damit H1 und Spruch über dem Hinweis bleiben. */
+@media (max-width:639px) and (min-height:561px){
+  :is(html[data-consent-initial-open="true"],body[data-consent-banner="open"]) .wgt.wgt-root .reel__ch--0 .hero__rating{position:static;margin:0 0 12px}
+}
+@media (max-width:639px) and (min-height:561px) and (max-height:600px){
+  :is(html[data-consent-initial-open="true"],body[data-consent-banner="open"]) .wgt.wgt-root .reel__ch--0 .hero__lead{display:none}
+}
+/* Niedrige Handys nach der Cookie-Wahl: Text höher, damit der Einleitungstext über der unteren Leiste bleibt. */
+@media (max-width:639px) and (min-height:561px) and (max-height:700px){
+  [data-shell="public"] .wgt.wgt-root .reel__ch--0{padding-top:calc(132px + 4svh + env(safe-area-inset-top))}
+}
