@@ -743,14 +743,16 @@ const LEASING_SEO_BLOBS = Object.freeze({
 
 // 16.12.2026 – Inhaberauftrag Webseiten-Korrekturen v2: Feiertagshinweis bei den
 // Werkstattzeiten und im Footer, Startseiten-H1 mit Keyword und Ort (Spruch als
-// Unterzeile), einheitliches Titel-Suffix „| White-Gloss Detailing“.
-// Preise, Links und übrige Texte bleiben unverändert; nur diese Quellen sind neu gepinnt.
+// Unterzeile), einheitliches Titel-Suffix „| White-Gloss Detailing“ und
+// 301-Ziele für /ergebnisse und /arbeitsweise.
+// Preise, bestehende Links und übrige Texte bleiben unverändert; nur diese Quellen sind neu gepinnt.
 const KORREKTUREN_V2_BLOBS = Object.freeze({
   "src/components/dark/dark-chrome.tsx": "60853b6dc65259c7cccdb66fea09b0d29218343e",
   "src/components/dark/dark-home.tsx": "c28c00fa91eeec35e0b3cbc4aa62c99fbbd2b667",
   "src/components/regional-home-details.tsx": "974ea35453370147c958dce1f1b18c11ea187aae",
   "src/data/home-copy.ts": "9e0fe58b422bb05d0651ffe1f7ac4748f6273b65",
   "src/data/workshop-hours.ts": "24f16ca7cf00bde4f612dff58634add60144f3b4",
+  "src/lib/seo-policy.ts": "d9a061ab8256cd2e75e95ddf742eecd99c0c4566",
   "src/lib/seo.ts": "9d06a44f5d8488592a77c0748becf262e5f9bfa7",
   "src/routes/kontakt.tsx": "0f39c3cc442829cd4890dbd92ea4c9d4982b8325",
 });
