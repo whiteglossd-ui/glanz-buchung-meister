@@ -2,6 +2,7 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { site, services, cities } from "@/data/site";
 import { holidayNotice, workshopCopy } from "@/data/workshop-hours";
+import { heroText } from "@/components/hero-text";
 import { CookieSettingsButton } from "@/components/consent-banner";
 import { BOOKING_JUMP, focusBookingHeading } from "@/lib/booking-anchor-focus";
 import { isConsolidatedService } from "@/lib/seo-policy";
@@ -401,7 +402,9 @@ export function DarkFooter() {
           <ul>
             {cities.map((city) => (
               <li key={city.slug}>
-                <Link to="/abholservice/$city" params={{ city: city.slug }}>Fahrzeugaufbereitung {city.name}</Link>
+                <Link to="/abholservice/$city" params={{ city: city.slug }}>
+                  <span>{heroText("Fahrzeugaufbereitung")} {city.name}</span>
+                </Link>
               </li>
             ))}
           </ul>

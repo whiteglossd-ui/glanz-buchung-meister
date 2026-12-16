@@ -818,7 +818,7 @@ const APPROVED_LOCAL_PICKUP_BLOBS = Object.freeze({
   "src/components/compare-slider.tsx": "fbdf21b205a0e83ee6eb0558b512527b3df0b88b",
   "src/components/configurator.tsx": "285699516e90fde38a92a2ba746d37b8c69ef74b",
   "src/components/customer-video-gallery.tsx": "5671b444feba132be72f48c3ca6a162f62ab63e5",
-  "src/components/dark/dark-chrome.tsx": "6a58546691bb62657d9def4333471fa1419e909e",
+  "src/components/dark/dark-chrome.tsx": "ae6a85cbda66d01f3d1ec444d2d03f04627f849c",
   "src/components/dark/dark-home.tsx": "03ea43cfa54beb48a10baeb0209a50d6009476c7",
   "src/components/media.tsx": "d5682843e64c87e67413bd61fd03524b7b285654",
   "src/components/page-hero.tsx": "7d7242d9cb3ea1d7e99780001ce60a074b442c76",

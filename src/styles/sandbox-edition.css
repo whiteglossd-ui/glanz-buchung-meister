@@ -331,6 +331,7 @@ html:has([data-shell="public"]){background:#07080a;-webkit-tap-highlight-color:t
 @media (hover:hover) and (pointer:fine){[data-shell="public"] .wgt .foot--sb a:hover{color:#fff}}
 [data-shell="public"] .wgt .foot--sb .ft__city{margin-top:50px;padding-top:30px;border-top:1px solid var(--sb-line)}
 [data-shell="public"] .wgt .foot--sb .ft__city ul{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:2px 24px;margin-top:10px}
+[data-shell="public"] .wgt .foot--sb .ft__city .wg-break::after{content:"\00ad"}
 [data-shell="public"] .wgt .foot--sb .ft__bot{display:flex;flex-wrap:wrap;align-items:center;gap:6px 24px;margin-top:60px;padding-top:24px;border-top:1px solid var(--sb-line);
   font:400 11px/1.4 var(--sb-sans);letter-spacing:.14em;text-transform:uppercase;color:var(--sb-mute)}
 [data-shell="public"] .wgt .foot--sb .ft__bot :is(a,button){display:inline-flex;align-items:center;min-height:44px;font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}

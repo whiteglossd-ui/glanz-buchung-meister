@@ -407,6 +407,21 @@ try {
           failures.push(`${path} @${width}: journey text has a duplicate sentence-ending period`);
         if (state.scroll > state.viewport + 2)
           failures.push(`${path} @${width}: horizontal overflow ${JSON.stringify(state)}`);
+        if (path === "/") {
+          const directory = page.locator("#abholung details:has(.sh-cities)");
+          await directory.scrollIntoViewIfNeeded();
+          await directory.evaluate((el) => { el.open = true; });
+          const cityLinks = page.locator(".sh-cities a, .ft__city a");
+          assert.equal(await cityLinks.count(), cities.length * 2);
+          const clipped = await cityLinks.evaluateAll((links) => links.filter((link) => {
+            const box = link.getBoundingClientRect();
+            const parent = link.parentElement.getBoundingClientRect();
+            return box.right > Math.min(parent.right, innerWidth) + 1 ||
+              [link, ...link.children].some((el) => el.scrollWidth > el.clientWidth + 1);
+          }).map((link) => link.textContent));
+          assert.deepEqual(clipped, [], `Pickup and footer labels must fit at ${width}px`);
+          await directory.evaluate((el) => { el.open = false; });
+        }
         if (path === "/preise" && width === 320) {
           const bannerLink = page.locator(".lossburg-banner .tlink");
           const banner = page.locator(".lossburg-banner");
