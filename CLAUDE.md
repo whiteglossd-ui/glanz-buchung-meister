@@ -38,3 +38,11 @@ Token-Kompression für Claude Code. Einmalig einrichten:
 - `headroom mcp install`, Claude Code neu starten, Test: `headroom_stats`
 - Optional: `headroom wrap claude` (Proxy). Rückgängig: `headroom mcp uninstall`.
 - Skill `headroom`: nur für Apps, die selbst ein LLM aufrufen.
+
+## Codex-Zusammenarbeit (Claude Pro + ChatGPT/Codex)
+- Claude Pro hat strenges Token-Limit, Codex großes Kontingent.
+- **Token sparen:** Viele Dateien durchsuchen, tiefe Log-Analyse, hartnäckige Fehlersuche → proaktiv an Codex delegieren oder `/spar` vorschlagen.
+- **Kontrolle:** Nach größeren Code-Änderungen kurz an `/check` (Codex-Prüfung) erinnern.
+- **Limit-Schutz:** Wird das Claude-Kontingent knapp, auf `/uebergabe` hinweisen.
+- Befehle in `.claude/commands/`: `/check`, `/kritik`, `/spar`, `/vergleich`, `/codex-modell`, `/uebergabe`, `/codex-login`.
+- Cloud: Codex-CLI wird per SessionStart-Hook installiert. Login einmal pro Sitzung mit `/codex-login` (Geräte-Code). Ohne Login melden die Befehle klar, was fehlt.
