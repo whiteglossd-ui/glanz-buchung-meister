@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { cities, cityPickupPriceText, pickupKeramikNote, site } from "@/data/site";
-import { workshopCopy } from "@/data/workshop-hours";
+import { holidayNotice, workshopCopy } from "@/data/workshop-hours";
 import { lossburgAddressLabel, lossburgFaqs, lossburgLocation, lossburgServiceCities } from "@/data/home-location";
 import { BOOKING_JUMP, focusBookingHeading } from "@/lib/booking-anchor-focus";
 
@@ -18,6 +18,7 @@ const lossburg = regionalCity("lossburg");
  * Bezug zum Landkreis Freudenstadt und die Abholung bis zur Eröffnung.
  */
 export function RegionalHomeDetails() {
+  const holiday = holidayNotice();
   return (
     <section className="sec" id="eroeffnung" aria-labelledby="eroeffnung-h">
       <div className="wrap">
@@ -80,6 +81,7 @@ export function RegionalHomeDetails() {
           dieselben wie in Horb. Du erreichst uns unter {site.phoneDisplay}.
         </p>
         <p className="muted small" data-reveal>Werkstattzeiten ab Eröffnung {workshopCopy.compact}</p>
+        {holiday && <p className="muted small" data-reveal>{holiday}</p>}
 
         <div className="lossburg-local" data-reveal>
           <div className="lossburg-local__area">

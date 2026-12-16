@@ -1,7 +1,7 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { site, services, cities } from "@/data/site";
-import { workshopCopy } from "@/data/workshop-hours";
+import { holidayNotice, workshopCopy } from "@/data/workshop-hours";
 import { CookieSettingsButton } from "@/components/consent-banner";
 import { BOOKING_JUMP, focusBookingHeading } from "@/lib/booking-anchor-focus";
 import { isConsolidatedService } from "@/lib/seo-policy";
@@ -316,6 +316,7 @@ export function DarkHeader() {
 
 /** Fußzeile wie im Sandbox-Nachbau (Inhaberauftrag 15.12.2026). */
 export function DarkFooter() {
+  const holiday = holidayNotice();
   return (
     <div className="wgt wgt-chrome">
       <footer className="foot foot--sb">
@@ -359,6 +360,13 @@ export function DarkFooter() {
               {workshopCopy.regular}
               <small>{workshopCopy.notice}</small>
             </p>
+            {holiday && (
+              <p>
+                <b>Feiertage</b>
+                <br />
+                {holiday}
+              </p>
+            )}
             <p>
               <a className="sh-ul" href={site.phoneHref}>{site.phoneDisplay}</a> ·{" "}
               <a className="sh-ul" href={`mailto:${site.email}`}>{site.email}</a>
