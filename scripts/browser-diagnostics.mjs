@@ -35,6 +35,12 @@ export function createBrowserDiagnostics({ origin, label = "" }) {
   const mediaEvents = [];
   const isShowcase = (request) => request.method() === "GET" &&
     request.resourceType() === "media" && request.url() === filmUrl;
+  // WebKit reports the film's range requests as "other" and cancels them with
+  // "Load request cancelled" when the page navigates away. Only that case is
+  // ignored: the request must belong to a document that was already replaced.
+  const isWebKitShowcase = (request) => request.method() === "GET" &&
+    request.resourceType() === "other" && request.url() === filmUrl;
+  const showcaseRequestDocuments = new WeakMap();
   let tearingDown = false;
   const externalReadUrls = new Set();
   const requestEvidence = (request) => ({
@@ -48,6 +54,7 @@ export function createBrowserDiagnostics({ origin, label = "" }) {
       page.on("request", (request) => {
         if (request.resourceType() === "document" && request.frame() === page.mainFrame())
           mediaDocuments.set(page, {});
+        else if (isWebKitShowcase(request)) showcaseRequestDocuments.set(request, mediaDocuments.get(page));
       });
       const record = (type, details) => ({ type, label, page: evidenceUrl(page.url()), ...details });
       page.on("pageerror", (error) => errors.push(record("pageerror", { message: error.message })));
@@ -85,6 +92,10 @@ export function createBrowserDiagnostics({ origin, label = "" }) {
         if (abortedRequests.has(request)) ignored.push({ ...evidence, reason: "deliberate-block" });
         else if (tearingDown && /(?:ERR_ABORTED|NS_BINDING_ABORTED)$/.test(evidence.message ?? ""))
           ignored.push({ ...evidence, reason: "context-close" });
+        else if (isWebKitShowcase(request) && evidence.message === "Load request cancelled" &&
+          showcaseRequestDocuments.has(request) &&
+          showcaseRequestDocuments.get(request) !== mediaDocuments.get(page))
+          ignored.push({ ...evidence, reason: "navigation-cancelled-media" });
         else if (isShowcase(request) && ["NS_ERROR_PARSED_DATA_CACHED", "net::ERR_ABORTED"].includes(evidence.message))
           mediaEvents.push({ evidence, media: mediaDocuments.get(page) });
         else errors.push(evidence);
