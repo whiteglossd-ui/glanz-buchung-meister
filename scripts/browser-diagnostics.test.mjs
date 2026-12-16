@@ -186,3 +186,38 @@ test("a metadata cancellation requires a matching 206 and decoded film dimension
   assert.throws(() => assertBrowserDiagnostics([diagnostic]), /MediaError 3/);
   assert.equal(diagnostic.snapshot().errors.length, 2);
 });
+
+test("a WebKit film request cancelled by leaving the page is ignored, but not while the page stays", () => {
+  const film = origin + "/videos/white-gloss-showcase.mp4";
+  const webkitFilm = (errorText = "Load request cancelled", url = film) =>
+    ({ ...request(url, "GET", errorText), resourceType: () => "other" });
+  const framedPage = () => { const browserPage = page(); browserPage.mainFrame = () => browserPage; return browserPage; };
+  const navigation = (browserPage) => ({ resourceType: () => "document", frame: () => browserPage });
+
+  const left = createBrowserDiagnostics({ origin });
+  const leftPage = framedPage();
+  left.attach(leftPage);
+  const cancelled = webkitFilm();
+  leftPage.emit("request", cancelled);
+  leftPage.emit("request", navigation(leftPage));
+  leftPage.emit("requestfailed", cancelled);
+  assert.doesNotThrow(() => assertBrowserDiagnostics([left]));
+  assert.deepEqual(left.snapshot().ignored.map(({ reason }) => reason), ["navigation-cancelled-media"]);
+
+  const stayed = createBrowserDiagnostics({ origin });
+  const stayedPage = framedPage();
+  stayed.attach(stayedPage);
+  const sameDocument = webkitFilm();
+  stayedPage.emit("request", sameDocument);
+  stayedPage.emit("requestfailed", sameDocument);
+  assert.throws(() => assertBrowserDiagnostics([stayed]), /Load request cancelled/);
+
+  const other = createBrowserDiagnostics({ origin });
+  const otherPage = framedPage();
+  other.attach(otherPage);
+  const otherFailures = [webkitFilm("Load request cancelled", origin + "/other.mp4"), webkitFilm("net::ERR_FAILED")];
+  for (const failed of otherFailures) otherPage.emit("request", failed);
+  otherPage.emit("request", navigation(otherPage));
+  for (const failed of otherFailures) otherPage.emit("requestfailed", failed);
+  assert.equal(other.snapshot().errors.length, 2);
+});
