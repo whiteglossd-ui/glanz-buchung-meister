@@ -20,6 +20,16 @@ const OG_IMAGE = "/media/hero.jpg";
 // Width of the figure in the public two-column page header.
 export const pageHeroSizes = "(min-width: 1356px) 520px, (min-width: 821px) 39vw, 90vw";
 
+const brandSuffix = ` | ${site.name}`;
+
+/** Jeder Seitentitel endet einheitlich mit „| White-Gloss Detailing“. Der Keyword-Teil bleibt unverändert. */
+export function brandTitle(title: string) {
+  const t = title.trim();
+  if (t.endsWith(brandSuffix)) return t;
+  if (t.endsWith(" | White-Gloss")) return `${t} Detailing`;
+  return `${t}${brandSuffix}`;
+}
+
 export function pageHead(opts: {
   title: string;
   description: string;
@@ -41,6 +51,7 @@ export function pageHead(opts: {
     | "leder"
     | "private";
 }) {
+  const title = brandTitle(opts.title);
   const canonical = absUrl(opts.path);
   const ogImage = absUrl(opts.image ?? OG_IMAGE);
   const shotPreload = opts.preloadShot
@@ -94,7 +105,7 @@ export function pageHead(opts: {
         : [];
   return {
     meta: [
-      { title: opts.title },
+      { title },
       { name: "description", content: opts.description },
       { name: "robots", content: seoRobots(opts.path, opts.robots) },
       { name: "geo.region", content: "DE-BW" },
@@ -105,7 +116,7 @@ export function pageHead(opts: {
       { property: "og:type", content: "website" },
       { property: "og:locale", content: "de_DE" },
       { property: "og:site_name", content: site.legalName },
-      { property: "og:title", content: opts.title },
+      { property: "og:title", content: title },
       { property: "og:description", content: opts.description },
       { property: "og:url", content: canonical },
       { property: "og:image", content: ogImage },
@@ -120,9 +131,9 @@ export function pageHead(opts: {
         { property: "og:image:width", content: "1600" },
         { property: "og:image:height", content: "907" },
       ] : []),
-      { property: "og:image:alt", content: opts.title },
+      { property: "og:image:alt", content: title },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: opts.title },
+      { name: "twitter:title", content: title },
       { name: "twitter:description", content: opts.description },
       { name: "twitter:image", content: ogImage },
     ],

@@ -10,7 +10,7 @@ import { WorkshopMap } from "@/components/workshop-map";
 import { ctaGhost, ctaPrimary } from "@/components/ui";
 import { site } from "@/data/site";
 import { lossburgAddressLabel, lossburgHandoverNote, lossburgLocation } from "@/data/home-location";
-import { workshopCopy } from "@/data/workshop-hours";
+import { holidayNotice, workshopCopy } from "@/data/workshop-hours";
 import { pageHead } from "@/lib/seo";
 import { contactPageJsonLd } from "@/lib/page-schema";
 import { serializeJsonLd } from "@/lib/json-ld";
@@ -28,6 +28,7 @@ export const Route = createFileRoute("/kontakt")({
 });
 
 function KontaktPage() {
+  const holiday = holidayNotice();
   return (
     <main id="main-content" tabIndex={-1}>
       <script
@@ -91,6 +92,11 @@ function KontaktPage() {
           <SbAccordion summary="Reguläre Werkstattzeiten">
             <p className="sb-big tabular-nums">{workshopCopy.regular}</p>
             <p>{workshopCopy.notice}</p>
+            {holiday && (
+              <p>
+                <b>Feiertage:</b> {holiday}
+              </p>
+            )}
             <p>{workshopCopy.policy}</p>
           </SbAccordion>
         </div>

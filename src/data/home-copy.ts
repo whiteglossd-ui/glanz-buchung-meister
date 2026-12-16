@@ -1,4 +1,6 @@
 export const homeCopy = {
+  // Sichtbare H1 der Startseite: Keyword und Ort. Der Spruch (title) folgt als Unterzeile.
+  heading: "Fahrzeugaufbereitung in Horb am Neckar",
   title: "Gib uns den Schlüssel – wir kümmern uns um den Rest.",
   lead: "Fahrzeugaufbereitung in Horb am Neckar – mit Hol- und Bringservice. Ein Ansprechpartner, ein abgestimmter Ablauf und eine Rechnung.",
   body: "Ich bin Lars. Von der Abholung bis zur Rückgabe hast du einen Ansprechpartner. Ich prüfe Lack, Leder und Felgen und bespreche Pflege, Preis und Termin persönlich mit dir.",
@@ -25,7 +27,7 @@ const previousDefaults = {
 
 // Previously published, unedited starter copy follows the new design. Each
 // independently authored Studio field continues to take precedence.
-export function homeText(field: keyof typeof homeCopy, saved = homeCopy[field]) {
+export function homeText(field: keyof typeof previousDefaults, saved = homeCopy[field]) {
   const normalized = saved.trim().replace(/\r\n/g, "\n");
   return previousDefaults[field].includes(normalized) ? homeCopy[field] : saved;
 }

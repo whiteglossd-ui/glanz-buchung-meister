@@ -133,7 +133,9 @@ await Promise.all(
         const city = cities.find((item) => path === `/abholservice/${item.slug}`);
         if (city) {
           const copy = citySeoCopy(city);
-          check(titles[0] === copy.title, `${path}: local vehicle-detailing title missing`);
+          // pageHead ergänzt jedes Titel-Suffix einheitlich (Inhaberauftrag 16.12.2026).
+          const brandedTitle = copy.title.endsWith(` | ${site.name}`) ? copy.title : `${copy.title} | ${site.name}`;
+          check(titles[0] === brandedTitle, `${path}: local vehicle-detailing title missing`);
           check(h1[0] === copy.heading, `${path}: local vehicle-detailing H1 missing`);
           check(meta("description")[0] === copy.description, `${path}: city description mismatch`);
         }
