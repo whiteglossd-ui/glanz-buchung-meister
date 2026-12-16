@@ -191,7 +191,7 @@ const pageMotion = ts.transpileModule(
   { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS } },
 ).outputText;
 
-function pageHarness({ width = 390, reduce = false } = {}) {
+function pageHarness({ width = 390, reduce = false, home } = {}) {
   const policies = Object.assign(new EventTarget(), { matches: reduce });
   const window = Object.assign(new EventTarget(), {
     matchMedia: (query) => query.includes("prefers-reduced-motion") ? policies : { matches: width <= 820 },
@@ -235,6 +235,7 @@ function pageHarness({ width = 390, reduce = false } = {}) {
     linkTitle: new Block("h3", { parents: ["a"] }), buttonTitle: new Block("div", { className: "h3", parents: ["[role=button]"] }),
     form: new Block("p", { parents: ["form"] }), linked: new Block("h3", { interactive: true }),
     failed: new Block("h2", { failure: true }),
+    booking: new Block("h2", { parents: [".sh-end"] }), packageCard: new Block("h3", { parents: [".sh-pkg"] }),
   };
   const exports = {};
   runInNewContext(pageMotion, {
@@ -259,6 +260,7 @@ function pageHarness({ width = 390, reduce = false } = {}) {
     },
   });
   const dispose = exports.observePageMotion({
+    dataset: { home },
     querySelectorAll: (selector) => Object.values(nodes).filter((node) => node.matches(selector)),
   });
   const move = (item, top) => {
@@ -306,6 +308,21 @@ test("chapter, package, process and service titles unfold once without moving ca
   }
   assert.equal(h.animations.length, titles.length);
   assert.ok(h.animations.every(({ frames, options }) => frames[0].clipPath && options.delay === 0));
+  h.dispose();
+});
+
+test("the home page uses the stronger sandbox entrance, except in the booking section", () => {
+  const h = pageHarness({ home: "dark" });
+  for (const name of ["heading", "paragraph", "booking", "packageCard"]) h.enter(name);
+  const [heading, text, booking] = h.animations;
+  assert.equal(h.animations.length, 3, "Package cards move as a whole, not line by line");
+  assert.equal(heading.frames[0].opacity, 0);
+  assert.equal(heading.frames[0].transform, "translateY(1.1em)");
+  assert.equal(heading.frames[1].transform, "translateY(0)");
+  assert.equal(heading.options.id, "wg-unfold");
+  assert.equal(heading.options.fill, "backwards", "No persistent styles once finished");
+  assert.equal(text.frames[0].transform, "translateY(28px)");
+  assert.equal(booking.frames[0].opacity, 0.65, "The booking section keeps its previous motion");
   h.dispose();
 });
 

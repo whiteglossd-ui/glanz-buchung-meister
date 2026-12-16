@@ -24,12 +24,20 @@ const EXCLUDED = [
   "[hidden]",
   ".sr-only",
   "[data-wg-static]",
+  // Diese Blöcke der Startseite bewegt sandbox-home-motion als Ganzes.
+  ".sh-stmt",
+  ".sh-steps",
+  ".sh-pkg",
+  ".sh-pk__note",
+  ".sh-stp",
 ].join(",");
 
 function observeText(root: HTMLElement, motion: MediaQueryList, signal: AbortSignal) {
   const compact = window.matchMedia(
     "(max-width: 820px), (max-height: 560px), (hover: none) and (pointer: coarse)",
   );
+  // Startseite im Sandbox-Aufbau: kräftigerer Auftritt, Titel fahren hinter einer Maske hoch.
+  const home = root.dataset?.home === "dark";
   const below = new WeakSet<Element>();
   const seen = new WeakSet<Element>();
   const running = new Set<Animation>();
@@ -65,10 +73,19 @@ function observeText(root: HTMLElement, motion: MediaQueryList, signal: AbortSig
         continue;
 
       const small = compact.matches;
+      const bold = home && !target.closest(".sh-end");
       const rise = title ? (small ? 9 : 14) : (small ? 8 : 12);
       const start: Keyframe = { opacity: 0.65, transform: `translateY(${rise}px)` };
       const end: Keyframe = { opacity: 1, transform: "translateY(0)" };
-      if (title) {
+      if (bold) {
+        start.opacity = 0;
+        start.transform = title ? "translateY(1.1em)" : "translateY(28px)";
+        if (title) {
+          // Die Unterkante der Maske bleibt stehen, während der Titel hochfährt.
+          start.clipPath = "inset(-0.5em -1em 1.1em)";
+          end.clipPath = "inset(-0.5em -1em -0.5em)";
+        }
+      } else if (title) {
         // Die Maske bleibt auch bei mehrzeiligen Titeln kürzer als eine Zeile.
         // Der Text selbst bleibt ungeteilt und nach dem Auftritt ohne Maske.
         start.clipPath = "inset(0.55em -1em -0.5em)";
@@ -80,9 +97,9 @@ function observeText(root: HTMLElement, motion: MediaQueryList, signal: AbortSig
       try {
         const animation = target.animate([start, end], {
           id: "wg-unfold",
-          duration: small ? 520 : 610,
+          duration: bold ? (title ? 1050 : 900) : small ? 520 : 610,
           delay: title ? 0 : 80,
-          easing: "cubic-bezier(.22, .72, .36, 1)",
+          easing: bold ? "cubic-bezier(.23, 1, .32, 1)" : "cubic-bezier(.22, .72, .36, 1)",
           fill: "backwards",
         });
         running.add(animation);
