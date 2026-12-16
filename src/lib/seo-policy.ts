@@ -43,6 +43,8 @@ export const legacyHorbPath = "/autoaufbereitung-horb-am-neckar";
 export const consolidatedPaths: Readonly<Record<string, string>> = {
   "/dellen-hagelschaden": "/dellen-druecken",
   [legacyHorbPath]: "/leistungen/fahrzeugaufbereitung",
+  "/ergebnisse": "/galerie",
+  "/arbeitsweise": "/qualitaet",
 };
 /** Catalog services whose public page moved; booking keeps the slug. */
 export const consolidatedServices: Readonly<Record<string, string>> = {

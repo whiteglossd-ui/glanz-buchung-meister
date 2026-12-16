@@ -14,7 +14,7 @@ import {
   type PackageId,
   type VehicleClass,
 } from "@/data/site";
-import { workshopCopy } from "@/data/workshop-hours";
+import { holidayNotice, workshopCopy } from "@/data/workshop-hours";
 import { homeCopy } from "@/data/home-copy";
 import { homeHero, scrollFilm } from "@/data/scroll-film";
 import { LazyConfigurator } from "@/components/lazy-configurator";
@@ -532,6 +532,7 @@ export function DarkHome({
   jsonLd?: ReactNode;
   studio?: ReactNode;
 }) {
+  const holiday = holidayNotice();
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => (ref.current ? initDarkHome(ref.current) : undefined), []);
   useDeferredPoster(ref);
@@ -595,7 +596,14 @@ export function DarkHome({
             )}
             <GoogleRating />
             <p className="kicker" data-hero>Hol- und Bringservice · {regional ? "Loßburg (Kreis Freudenstadt)" : site.city}</p>
-            <h1 className="hero__title chrome" data-hero><Lines text={heroTitle} /></h1>
+            {regional ? (
+              <h1 className="hero__title chrome" data-hero><Lines text={heroTitle} /></h1>
+            ) : (
+              <>
+                <h1 className="hero__title hero__title--seo chrome" data-hero>{homeCopy.heading}</h1>
+                <p className="hero__slogan chrome" data-hero><Lines text={heroTitle} /></p>
+              </>
+            )}
             <p className="hero__lead" data-hero>{lead}</p>
 
             <div className="hero__actions" data-hero data-hero-actions>
@@ -730,6 +738,12 @@ export function DarkHome({
               <br />
               Werkstattzeiten {workshopCopy.compact}
               <br />
+              {holiday && (
+                <>
+                  {holiday}
+                  <br />
+                </>
+              )}
               Büro und Fahrzeugannahme bleiben in Horb.
             </p>
             <p className="sh-loc__links">

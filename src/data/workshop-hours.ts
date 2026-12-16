@@ -14,6 +14,17 @@ const exceptions = "Termine & Abholungen nach Absprache auch außerhalb der Zeit
 const regular = `Mo–Fr: ${openingHours.opens}–${openingHours.closes} Uhr · Sa & So: Geschlossen`;
 const notice = "Termine sowie Fahrzeugabholungen und -rückgaben über unseren Hol- und Bringservice sind nach vorheriger Absprache auch außerhalb der regulären Werkstattzeiten sowie am Wochenende möglich.";
 
+// Feiertage 2026/27: nur Hinweistext, die Öffnungszeiten bei Google bleiben unverändert.
+const holidays =
+  "24., 25., 26. und 31. Dezember 2026 sowie 1. Januar 2027 geschlossen. Telefonisch tagsüber trotzdem erreichbar, Anfragen werden bearbeitet.";
+// Ende des Hinweises: 2. Januar 2027, 00:00 Uhr in Berlin (MEZ, UTC+1).
+const holidaysUntil = Date.parse("2027-01-01T23:00:00Z");
+
+/** Feiertagshinweis bis einschließlich 1. Januar 2027, danach leer. */
+export function holidayNotice(now: Date = new Date()): string | null {
+  return now.getTime() < holidaysUntil ? holidays : null;
+}
+
 export const workshopCopy = {
   regular,
   notice,

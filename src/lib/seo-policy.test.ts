@@ -151,6 +151,33 @@ test("the legacy Horb URL goes directly to the canonical service page in one 301
   assert.equal(request(from, "POST"), undefined);
 });
 
+test("old gallery and process URLs and trailing slashes redirect permanently", () => {
+  const request = (path: string, method = "GET") =>
+    redirectLegacyHorb(
+      { url: new URL(path, "https://white-gloss.de"), req: { method } },
+      () => undefined,
+    );
+  for (const [from, to] of [["/ergebnisse", "/galerie"], ["/arbeitsweise", "/qualitaet"]]) {
+    assert.equal(publicSeo(to).status, "index");
+    for (const suffix of ["", "/", "?utm_source=test"]) {
+      const response = request(from + suffix);
+      assert.ok(response instanceof Response);
+      assert.equal(response.status, 301);
+      assert.equal(response.headers.get("location"), to);
+    }
+  }
+  for (const [from, to] of [["/faq/", "/faq"], ["/ratgeber//", "/ratgeber"], ["/preise/?paket=basis", "/preise?paket=basis"]]) {
+    const response = request(from, "HEAD");
+    assert.ok(response instanceof Response, from);
+    assert.equal(response.status, 301);
+    assert.equal(response.headers.get("location"), to);
+  }
+  // Never an open redirect, never on writes, API keeps its own handling.
+  for (const path of ["//evil.example/", "/\\evil.example/", "/api/availability/", "/faq", "/"])
+    assert.equal(request(path), undefined, path);
+  assert.equal(request("/faq/", "POST"), undefined);
+});
+
 test("index requires demand AND two distinct facts AND public proof AND availability", () => {
   assert.equal(hasLocalSeoEvidence(evidence), true);
   for (const incomplete of [
