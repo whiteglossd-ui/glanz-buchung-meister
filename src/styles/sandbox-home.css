@@ -29,6 +29,13 @@
     padding:13px 18px;border:1px solid var(--sb-line);border-radius:999px;background:rgba(7,8,10,.5);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 }
 
+/* Ausstieg beim Scrollen wie in der Sandbox: Das Bild zoomt zurück, der Text blendet aus.
+   --sh-p (0 bis 1) setzt sandbox-home-motion; ohne Skript bleibt der Text voll sichtbar. */
+@media (prefers-reduced-motion:no-preference) and (min-height:561px){
+  [data-shell="public"] .wgt .sh-hero__media img{transform:translate3d(0,calc(var(--sh-p,0) * 8%),0) scale(calc(1.12 - var(--sh-p,0) * .1))}
+  [data-shell="public"] .wgt .reel__ch--0 > :not(.sh-hero__media):not(.sh-cue){opacity:calc(1 - var(--sh-p,0) * 1.25)}
+}
+
 /* ---------- Statement: Wort für Wort ---------- */
 [data-shell="public"] .wgt .sh-stmt{position:relative;height:230vh;height:230svh}
 [data-shell="public"] .wgt .sh-stmt__in{position:sticky;top:0;height:100vh;height:100svh;display:flex;flex-direction:column;justify-content:center;padding:0 var(--sb-pad)}
@@ -170,6 +177,21 @@
   color:var(--sb-fg);text-decoration:none;font:300 clamp(26px,3.6vw,50px)/1.1 var(--sb-disp);transition:padding .35s var(--sb-ease)}
 [data-shell="public"] .wgt .sh-partner a span{font:400 12px/1 var(--sb-sans);letter-spacing:.2em;text-transform:uppercase;color:var(--sb-mute)}
 @media (hover:hover) and (pointer:fine){[data-shell="public"] .wgt .sh-partner a:hover{padding-left:18px}}
+
+/* Ältere Regeln aus dark-template.css, site-polish.css und reading.css (.prow…) sind spezifischer
+   oder setzen Eigenschaften, die oben fehlen: kleiner Verlaufspreis, „ab“ über dem Preis,
+   Trennlinie, Rahmen um die Empfehlung. Hier gilt wieder die Sandbox. */
+[data-shell="public"] .wgt main .sh-pk__grid .sh-pkg{box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;transform:none;transition:none}
+[data-shell="public"] .wgt main .sh-pk__grid .sh-pkg--rec{isolation:isolate}
+[data-shell="public"] .wgt main .sh-pkg .prow__price{padding:0;border:0}
+[data-shell="public"] .wgt main .sh-pkg .prow__price > span{font:inherit;background:none;color:inherit;-webkit-text-fill-color:currentColor}
+[data-shell="public"] .wgt main .sh-pkg .prow__price small{display:inline-block;margin:0 10px 0 0;vertical-align:baseline}
+[data-shell="public"] .wgt main .sh-pkg .prow__act{align-items:flex-start;gap:14px}
+[data-shell="public"] .wgt main .sh-pkg .prow__act .btn{flex:none;width:100%;max-width:none;min-height:52px;padding:.625rem .75rem;
+  font-size:.8125rem;letter-spacing:.2em;text-transform:uppercase}
+@media (min-width:640px) and (max-width:899px){[data-shell="public"] .wgt main .sh-pkg .prow__act .btn{max-width:340px}}
+/* Drei Spalten: Auch „ab 1.393,45 €“ (Ceramic, Transporter) bleibt in der eigenen Spalte. */
+@media (min-width:900px){[data-shell="public"] .wgt main .sh-pkg .prow__price{font-size:clamp(40px,calc(8.4cqi - 28px),104px)}}
 
 /* ---------- Standorte ---------- */
 [data-shell="public"] .wgt .sh-loc{padding:clamp(70px,9vw,130px) var(--sb-pad);display:grid;gap:36px;border-top:1px solid var(--sb-line)}
