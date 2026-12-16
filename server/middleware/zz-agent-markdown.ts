@@ -1,19 +1,32 @@
 import llms from "../../public/llms.txt?raw";
-import { addHomepageLinkHeader, markdownResponse } from "../agent-discovery";
+import {
+  addAgentLinkHeader,
+  markdownResponse,
+  pageMarkdownResponse,
+  wantsPageMarkdown,
+} from "../agent-discovery.ts";
 
 // Runs after security-headers.ts, so that middleware still wraps this response.
 export default async function agentMarkdown(
   event: { url: URL; req: { method: string; headers: Headers } },
   next: () => unknown | Promise<unknown>,
 ) {
-  const markdown = markdownResponse(
-    event.url.pathname,
-    event.req.method,
-    event.req.headers.get("accept"),
-    llms,
-  );
-  if (markdown) return markdown;
+  const { pathname } = event.url;
+  const { method, headers } = event.req;
+  const accept = headers.get("accept");
+  const home = markdownResponse(pathname, method, accept, llms);
+  if (home) return home;
+  if (wantsPageMarkdown(pathname, method, accept)) {
+    // Start renders only HTML requests; render the page as HTML, then convert it.
+    try {
+      headers.set("accept", "text/html");
+    } catch {
+      return next();
+    }
+    const result = await next();
+    return (await pageMarkdownResponse(result, pathname, method)) ?? result;
+  }
   const result = await next();
-  addHomepageLinkHeader(event.url.pathname, result);
+  addAgentLinkHeader(pathname, result);
   return result;
 }

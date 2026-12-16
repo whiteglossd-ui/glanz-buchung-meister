@@ -74,7 +74,17 @@ Host production
   ControlPersist 10m
 SSH
 remote() { ssh -F "$private/config" production "$@"; }
-ssh -F "$private/config" -MNf production
+# Only the connection setup is retried: nothing has been sent to Hostinger yet.
+# A GitHub runner can briefly report "Network is unreachable" for the host.
+for attempt in 1 2 3; do
+  if ssh -F "$private/config" -MNf production; then break; fi
+  if (( attempt == 3 )); then
+    printf '%s\n' 'SSH-Verbindung zu Hostinger nach 3 Versuchen nicht möglich.' >&2
+    exit 1
+  fi
+  printf 'SSH-Verbindung fehlgeschlagen (Versuch %s/3), neuer Versuch in %s s.\n' "$attempt" "$((attempt * 15))" >&2
+  sleep "$((attempt * 15))"
+done
 connected=true
 active_release() {
   local current

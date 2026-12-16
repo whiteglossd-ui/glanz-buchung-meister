@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import redirectLegacyHorb from "../../server/middleware/seo-redirects.ts";
-import { AGENT_LINK_HEADER, addHomepageLinkHeader, markdownResponse, wantsMarkdown } from "../../server/agent-discovery.ts";
+import { AGENT_LINK_HEADER, addAgentLinkHeader, markdownResponse, wantsMarkdown } from "../../server/agent-discovery.ts";
 import { cities, services } from "../data/site.ts";
 import { serviceBookingSelection } from "./booking-selection.ts";
 import {
@@ -250,13 +250,22 @@ test("homepage serves llms.txt as Markdown only when an agent asks for it", asyn
   assert.equal(markdownResponse("/index.md", "GET", "text/html", "# x")?.status, 200);
 });
 
-test("HTML homepage advertises llms.txt and the Markdown alternate via Link", () => {
-  const home = new Response("<html>", { headers: { vary: "Accept-Encoding" } });
-  addHomepageLinkHeader("/", home);
+test("public HTML pages advertise llms.txt and their Markdown alternate via Link", () => {
+  const html = { "content-type": "text/html; charset=utf-8" };
+  const home = new Response("<html>", { headers: { ...html, vary: "Accept-Encoding" } });
+  addAgentLinkHeader("/", home);
   assert.equal(home.headers.get("link"), AGENT_LINK_HEADER);
   assert.equal(home.headers.get("vary"), "Accept-Encoding, Accept");
   assert.match(AGENT_LINK_HEADER, /<\/llms\.txt>; rel="describedby"/);
-  const other = new Response("<html>");
-  addHomepageLinkHeader("/kontakt", other);
-  assert.equal(other.headers.get("link"), null);
+  const contact = new Response("<html>", { headers: html });
+  addAgentLinkHeader("/kontakt", contact);
+  assert.equal(contact.headers.get("link"), '</llms.txt>; rel="describedby"; type="text/plain", </kontakt>; rel="alternate"; type="text/markdown"');
+  for (const path of ["/admin", "/api/availability", "/login", "/robots.txt"]) {
+    const other = new Response("<html>", { headers: html });
+    addAgentLinkHeader(path, other);
+    assert.equal(other.headers.get("link"), null, path);
+  }
+  const json = new Response("{}", { headers: { "content-type": "application/json" } });
+  addAgentLinkHeader("/kontakt", json);
+  assert.equal(json.headers.get("link"), null);
 });
