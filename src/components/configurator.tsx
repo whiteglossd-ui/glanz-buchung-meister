@@ -8,7 +8,8 @@ import {
   extras,
   extraIncluded,
   packages,
-  pickupPriceText,
+  cityPickupPriceText,
+  pickupAddressNote,
   quoteTotal,
   site,
   timeSlots,
@@ -526,8 +527,8 @@ export function Configurator({
             </Field>
             {workshop === "lossburg" && (
               <p className="text-sm text-muted" aria-live="polite">
-                Die Neueröffnung in Loßburg ist für den {lossburgLocation.opening} geplant.
-                Für frühere Termine stimmen wir die Abholung zur Aufbereitung in Horb mit dir ab.
+                Werkstatt in Loßburg ab {lossburgLocation.opening}. Fahrzeugannahme nach bestätigtem Termin
+                in der {lossburgLocation.handover}. Die Abholung in Loßburg ist kostenlos.
               </p>
             )}
 
@@ -541,11 +542,16 @@ export function Configurator({
               >
                 {cities.map((c) => (
                   <option key={c.slug} value={c.slug}>
-                    {c.name} · {c.km === null ? "Abholung auf Anfrage" : `${c.km} km`}
+                    {c.name} · {cityPickupPriceText(c)}
                   </option>
                 ))}
               </select>
             </Field>
+            <p className="text-sm text-muted" aria-live="polite">
+              {quote.pickupOnRequest && <>{pickupAddressNote}. </>}
+              Du bringst dein Auto selbst oder dein Ort fehlt?{" "}
+              <Link to="/kontakt" hash="nachricht" className="underline">Übergabe direkt mit uns klären</Link>
+            </p>
           </>
         )}
       </div>
@@ -559,13 +565,7 @@ export function Configurator({
             </p>
             <p className="text-sm text-muted">
               {workshop === "lossburg" ? "Loßburg" : site.city} · {quote.klass.label} · {quote.pack.name}
-              {quote.pickup === 0
-                ? " · Abholung kostenlos"
-                : quote.pickupOnRequest
-                  ? " · Abholung auf Anfrage"
-                  : quote.pickup
-                    ? ` · Abholung ${eur(quote.pickup)}`
-                    : ""}
+              {quote.pickupOnRequest ? " · zzgl. Abholung nach Entfernung" : " · Abholung kostenlos"}
             </p>
             <p className="text-xs text-subtle">
               Voraussichtlicher Preis {site.vatNote} Falls dein Auto mehr Arbeit braucht,
@@ -822,7 +822,7 @@ export function Configurator({
                     </div>
                   ))}
                 <dt>Abholung · {quote.city?.name}</dt>
-                <dd>{quote.pickupOnRequest ? "Preis nach Absprache" : eur(quote.pickup ?? 0)}</dd>
+                <dd>{quote.pickupOnRequest ? "Preis nach Entfernung" : "kostenlos"}</dd>
                 <dt>Gesamtpreis (voraussichtlich)</dt>
                 <dd>
                   ab {eur(quote.total)}
@@ -974,8 +974,4 @@ export function Configurator({
       </div>
     </form>
   );
-}
-
-export function PickupNote({ km, packageId }: { km: number | null; packageId?: PackageId }) {
-  return <span>{pickupPriceText(km, packageId)}</span>;
 }

@@ -617,13 +617,15 @@ try {
     await page.locator('input[name="klasse"][value="kompakt"]').check();
     await step(2);
     await page.selectOption("#city", "nagold");
-    await expectText(page, total, "518 €", "Kompakt · Politur + Felgen · Abholung Nagold 50 €");
+    await expectText(page, total, "468 €", "Kompakt · Politur + Felgen · Abholung Nagold nach Entfernung");
+    await expectText(page, ".booking-price", "zzgl. Abholung nach Absprache", "Nagold needs address");
     await page.selectOption("#city", "sindelfingen");
-    await expectText(page, total, "468 €", "Pickup beyond 50 km is not priced");
+    await expectText(page, total, "468 €", "Sindelfingen needs address");
     await expectText(page, ".booking-price", "zzgl. Abholung nach Absprache", "Pickup on request");
     await step(1);
     await page.locator('input[name="paket"][value="keramik"]').check();
-    await expectText(page, total, "1.018 €", "White-Gloss Ceramic includes pickup up to 60 km");
+    await expectText(page, total, "1.018 €", "Ceramic price before distance-based pickup");
+    await expectText(page, ".booking-price", "zzgl. Abholung nach Absprache", "Ceramic follows the same rule");
 
     assert.equal(assets.includes("/api/availability"), false, "Selecting packages and extras does not start a calendar read");
     const calendarResponse = await observeReadDuringAction(page, (response) =>
@@ -659,16 +661,18 @@ try {
     await pickupToggle.press("Enter");
     const pickupLinks = page.getByRole("list", { name: "Abholorte und Preise", exact: true });
     for (const [slug, name, expected] of [
-      ["sulz-am-neckar", "Sulz am Neckar", "30 €"],
-      ["voehringen", "Vöhringen", "30 €"],
-      ["schopfloch", "Schopfloch", "30 €"],
+      ["sulz-am-neckar", "Sulz am Neckar", "kostenlos"],
+      ["voehringen", "Vöhringen", "kostenlos"],
+      ["schopfloch", "Schopfloch", "kostenlos"],
+      ["alpirsbach", "Alpirsbach", "kostenlos"],
+      ["baiersbronn", "Baiersbronn", "Preis nach Entfernung"],
       ["empfingen", "Empfingen", "kostenlos"],
-      ["dornhan", "Dornhan", "50 €"],
-      ["sindelfingen", "Sindelfingen", "auf Anfrage"],
+      ["dornhan", "Dornhan", "Preis nach Entfernung"],
+      ["sindelfingen", "Sindelfingen", "Preis nach Entfernung"],
     ]) {
       const chip = pickupLinks.locator(`a[href="/abholservice/${slug}"]`);
       assert.equal(await chip.count(), 1, `${name}: one pickup link`);
-      const accessibleName = new RegExp(`^${RegExp.escape(name)}(?: .+)? ${RegExp.escape(expected)}$`);
+      const accessibleName = new RegExp(`^Fahrzeugaufbereitung ${RegExp.escape(name)}(?: .+)? ${RegExp.escape(expected)}$`);
       assert.equal(
         await chip.and(pickupLinks.getByRole("link", { name: accessibleName })).count(),
         1,
@@ -682,7 +686,7 @@ try {
     await pickupToggle.focus();
     await pickupToggle.press("Space");
     assert.equal(await directory.isVisible(), false, "The pickup directory closes by keyboard");
-    results.push("Homepage pickup prices: city overrides, free pickup, tier and on-request agree visually and accessibly");
+    results.push("Homepage pickup prices: free pickup and distance-based pricing agree visually and accessibly");
     // Dark Edition: eigene leichte Bewegung (dark-motion), kein GSAP-Chunk nötig.
     await checkMediaCollections(page, 1280);
     await context.close();

@@ -189,12 +189,13 @@ test("hub route: empty list is success; real form bookings map exactly", async (
   assert.deepEqual(row.extra_ids, ["felgen", "ozon"]);
   assert.equal(row.city_slug, "nagold");
   assert.equal(row.total_cents, Math.round(expected.total * 100));
-  assert.equal(row.pickup_cents, 5000);
+  assert.equal(expected.pickupOnRequest, true);
+  assert.equal(row.pickup_cents, 0);
   assert.ok(Number.isInteger(row.total_cents) && Number.isInteger(row.pickup_cents));
   assert.equal(row.preferred_date, "2999-10-12");
   assert.equal(row.preferred_slot, "09:00");
   assert.equal(row.address, "Musterstraße 1, 72202 Nagold");
-  assert.equal(row.note, "Abholung gewünscht");
+  assert.equal(row.note, "Abholung gewünscht\nAbholung auf Anfrage – Preis nicht im gespeicherten Gesamtbetrag.");
   assert.equal(row.review_email_consent, false);
 
   // A second pull returns the same booking unchanged, with the same id.
@@ -287,7 +288,7 @@ test("hub route: note preserves supported descriptions with bounded output and c
   let [row] = (await list(sql)).inquiries;
   assert.equal(
     row.note,
-    "Fotos anbei.\nhttps://example.invalid/a.jpg\nFotos: 1 hochgeladen (nicht öffentlich verlinkt)",
+    "Fotos anbei.\nhttps://example.invalid/a.jpg\nAbholung auf Anfrage – Preis nicht im gespeicherten Gesamtbetrag.\nFotos: 1 hochgeladen (nicht öffentlich verlinkt)",
   );
   assert.ok(!JSON.stringify(row).includes("secret-path"));
 

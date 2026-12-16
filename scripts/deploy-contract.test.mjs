@@ -7,6 +7,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve, sep } from "node:path";
 import { test } from "node:test";
 import { BOOKING_CONTRACT, writeDeployContract } from "./write-deploy-contract.mjs";
+import { isLegacyPickupRollback, matchesPickupTable } from "./smoke-pickup.mjs";
 
 const migrations = [
   "0007_booking_workflow.sql",
@@ -15,6 +16,40 @@ const migrations = [
 ];
 const NEW_ID = "b".repeat(40);
 const OLD_ID = "a".repeat(40);
+
+test("live pickup check requires nine free towns and an address quote before acceptance", () => {
+  const table = `<table>
+    <tr><th>Horb am Neckar, Vöhringen, Sulz am Neckar, Schopfloch, Dornstetten,
+      Empfingen, Freudenstadt, Loßburg und Alpirsbach</th><td>Kostenlos</td></tr>
+    <tr><th>Andere Orte</th><td>Preis nach Entfernung. Wir starten morgens in Horb am Neckar
+      und klären den Preis für deine Adresse vor der Zusage.</td></tr>
+  </table>`;
+  assert.ok(matchesPickupTable(table, false));
+  for (const bad of [
+    table.replace("Alpirsbach", "Baiersbronn"),
+    table.replace("Alpirsbach", "Alpirsbach, Baiersbronn"),
+    table.replace("Kostenlos", "nicht kostenlos"),
+    table.replace("Kostenlos", "30 €"),
+    table.replace("vor der Zusage", "nach der Zusage"),
+    table.replace("nach Entfernung", "auf Anfrage"),
+    table.replace("in Horb am Neckar", "in Loßburg"),
+    table.replace("</table>", "<tr><td>Ceramic bis 60 km inklusive</td></tr></table>"),
+  ]) assert.equal(matchesPickupTable(bad, false), false);
+});
+
+test("only the confirmed December 16 predecessor accepts the old pickup table on rollback", () => {
+  const table = `<table>
+    <tr><th>Bis 10 km um Horb</th><td>Kostenlos</td></tr>
+    <tr><th>11–20 km</th><td>50\u00a0€</td></tr>
+    <tr><th>21–50 km</th><td>70\u00a0€</td></tr>
+  </table>`;
+  const previous = isLegacyPickupRollback("1296933ab13277cd131bf8701587bf22e239d5cf");
+  assert.ok(matchesPickupTable(table, previous));
+  assert.equal(matchesPickupTable(table.replace("70", "71"), previous), false);
+  for (const release of [undefined, "", "1296933", NEW_ID]) {
+    assert.equal(matchesPickupTable(table, isLegacyPickupRollback(release)), false);
+  }
+});
 
 async function fixture(work) {
   const prefix = resolve(tmpdir(), "white-gloss-deploy-test-");

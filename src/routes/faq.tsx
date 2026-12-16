@@ -73,7 +73,7 @@ function FaqPage() {
       />
       <PageHero
         shot="atelier"
-        alt="Werkstatt von White-Gloss Detailing in Horb am Neckar"
+        alt="Werkstatt von White-Gloss Detailing"
         kicker="Antworten vorab"
         title="Häufige Fragen zur Fahrzeugaufbereitung"
         lead={editorial.faq.lead}

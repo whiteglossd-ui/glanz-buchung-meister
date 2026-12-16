@@ -93,6 +93,7 @@ active_release() {
   printf '%s\n' "$current"
 }
 smoke() {
+  SMOKE_ROLLBACK_RELEASE="${1:-}" \
   SMOKE_BASE_URL=https://white-gloss.de SMOKE_PUBLIC_ORIGIN=https://white-gloss.de SMOKE_TIMEOUT_MS=15000 \
     node scripts/smoke-production.mjs
 }
@@ -103,7 +104,7 @@ recover() {
     remote "rollback $previous $RELEASE_ID" || return 1
     current=$(active_release) || return 1
     [[ $current == "$previous" ]] || return 1
-    smoke || return 1
+    smoke "$previous" || return 1
     printf 'Vorgänger %s wiederhergestellt und live geprüft.\n' "$previous" >&2
   else
     printf 'Aktiver Hostinger-Stand nach fehlgeschlagener Aktivierung: %s\n' "$current" >&2

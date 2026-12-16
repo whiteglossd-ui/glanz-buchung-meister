@@ -151,6 +151,28 @@ test("the legacy Horb URL goes directly to the canonical service page in one 301
   assert.equal(request(from, "POST"), undefined);
 });
 
+test("Horb ad paths redirect to the relevant page with campaign parameters intact", () => {
+  for (const [from, to] of [
+    ["/horb/aufbereitung", "/leistungen/fahrzeugaufbereitung"],
+    ["/horb/leasing", "/leistungen/leasingrueckgabe"],
+  ]) {
+    assert.equal(publicSeo(to).status, "index");
+    assert.ok(!filterIndexableSitemap(inventory).includes(from));
+    for (const method of ["GET", "HEAD", "POST"]) {
+      for (const suffix of ["", "/", "/?gclid=123&utm_source=google&next=//example.org"]) {
+        const url = new URL(from + suffix, "https://white-gloss.de");
+        const response = redirectLegacyHorb({ url, req: { method } }, () => undefined);
+        if (method === "POST") assert.equal(response, undefined);
+        else {
+          assert.ok(response instanceof Response);
+          assert.equal(response.status, 301);
+          assert.equal(response.headers.get("location"), to + url.search);
+        }
+      }
+    }
+  }
+});
+
 test("old gallery and process URLs and trailing slashes redirect permanently", () => {
   const request = (path: string, method = "GET") =>
     redirectLegacyHorb(

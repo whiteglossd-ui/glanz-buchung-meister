@@ -114,7 +114,7 @@ test("service index and city routes render distinct content with one canonical",
   for (const [path, heading] of [
     [
       "/leistungen/keramikversiegelung",
-      "Keramikversiegelung für den Autolack",
+      "Keramikversiegelung in Horb und Loßburg",
     ],
     ["/leistungen/keramikversiegelung/nagold", "Keramikversiegelung für Fahrzeuge aus Nagold"],
     [
@@ -456,12 +456,14 @@ test("in-page contact, Google profile and slogan are available before hydration"
     const { response, html } = await get(path);
     assert.equal(response.status, 200, path);
     const main = html.match(/<main\b[^>]*>([\s\S]+?)<\/main>/)?.[1]?.replace(/<!--.*?-->/gs, "") ?? "";
-    assert.match(main, /<figcaption lang="en">No Compromise\. Only Results\.<\/figcaption>/, path);
-    if (path === "/preise" || path === "/leistungen/fahrzeugaufbereitung") {
+    assert.doesNotMatch(main, /<figcaption[^>]*>No Compromise/, path);
+    assert.equal((html.match(/class="mq__t"/g) ?? []).length, 1, path);
+    assert.match(html, /class="mq__t"[^>]*>No Compromise\. Only Results\./, path);
+    {
       const rating = main.match(/<a\b[^>]*class="hero__rating"[^>]*>[\s\S]*?<\/a>/g) ?? [];
       assert.equal(rating.length, 1, path);
       assert.ok(rating[0].includes('href="https://www.google.com/maps?cid=6247539959424569458"'), path);
-      assert.equal(rating[0].replace(/<[^>]*>/g, "").trim(), "★★★★★ 4,9 von 5 · 21 Google-Bewertungen");
+      assert.equal(rating[0].replace(/<[^>]*>/g, "").trim(), "★★★★★ 4,9 von 5 · 22 Google-Bewertungen");
     }
     if (path !== "/preise") {
       const actions = main.match(/<a\b[^>]*href="\/#buchung"[^>]*>[\s\S]*?<\/a>/g) ?? [];

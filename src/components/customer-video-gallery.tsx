@@ -147,7 +147,6 @@ export function CustomerVideoGallery({
             <video
               className="wg-video-player"
               controls
-              autoPlay
               playsInline
               preload="metadata"
               poster={active.poster}

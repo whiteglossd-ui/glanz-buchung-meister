@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
+import { isLegacyPickupRollback, matchesPickupTable } from "./smoke-pickup.mjs";
 
 const BASE_URL = new URL(process.env.SMOKE_BASE_URL || "https://white-gloss.de").origin;
 const PUBLIC_ORIGIN = new URL(process.env.SMOKE_PUBLIC_ORIGIN || BASE_URL).origin;
@@ -19,13 +20,25 @@ const publicHostHeaders = simulatePublicHost
     }
   : {};
 const REQUEST_TIMEOUT_MS = Number(process.env.SMOKE_TIMEOUT_MS || 15000);
+const legacyRollback = isLegacyPickupRollback(process.env.SMOKE_ROLLBACK_RELEASE);
+const rating = "4,9 von 5 · 22 Google-Bewertungen";
+const newCities = legacyRollback ? [] : ["Alpirsbach", "Baiersbronn"].map((city) => ({
+  path: `/abholservice/${city.toLowerCase()}`,
+  heading: `Fahrzeugaufbereitung ${city} mit Abholung`,
+  markers: [rating, "Classic", "Signature", "Ceramic", "Leasing"],
+}));
+const adRoutes = legacyRollback ? [] : [
+  ["/horb/aufbereitung", "/leistungen/fahrzeugaufbereitung"],
+  ["/horb/leasing", "/leistungen/leasingrueckgabe"],
+];
 
 const pageChecks = [
-  { path: "/", markers: ["Fahrzeugaufbereitung", "White Gloss"] },
+  { path: "/", markers: ["Fahrzeugaufbereitung", "White Gloss", ...(legacyRollback ? [] : [rating])] },
   { path: "/freudenstadt-lossburg", markers: ["Loßburg", "Freudenstadt", "Neueröffnung", "buchung"] },
   { path: "/preise", markers: ["Pakete", "Preise"] },
-  { path: "/leistungen", heading: "Leistungen der Fahrzeugaufbereitung", markers: ["Zusatzleistungen zur Fahrzeugpflege", "Arbeiten mit Partnerbetrieben", "/preise#zusatz-motor", "/leistungen/scheinwerferaufbereitung"] },
+  { path: "/leistungen", heading: legacyRollback ? "Leistungen der Fahrzeugaufbereitung" : "Fahrzeugaufbereitung in Horb und Loßburg – Leistungen", markers: ["Zusatzleistungen zur Fahrzeugpflege", "Arbeiten mit Partnerbetrieben", "/preise#zusatz-motor", "/leistungen/scheinwerferaufbereitung"] },
   { path: "/abholservice", markers: ["Hol", "Bringservice"] },
+  ...newCities,
   { path: "/faq", markers: ["Häufige Fragen"] },
   { path: "/kontakt", markers: ["Kontakt", "Arnistal"] },
   { path: "/galerie", markers: ["Werkstatt"] },
@@ -150,6 +163,7 @@ function decodeXmlText(value) {
 
 for (const check of pageChecks) {
   try {
+    const before = failures.length;
     const { response, body } = await get(check.path);
     const label = check.path;
     if (!response.ok) {
@@ -192,17 +206,9 @@ for (const check of pageChecks) {
         body.match(
           /<div\b[^>]*class=["'][^"']*\bpickup-table\b[^"']*["'][^>]*>([\s\S]*?)<\/div>/i,
         )?.[1] ?? "";
-      const pickupText = decodeXmlText(pickupTable.replace(/<[^>]*>/g, " ")).replace(/\s+/g, " ");
-      const currentPickupTiers =
-        /bis 10 km um Horb\s+kostenlos/i.test(pickupText) &&
-        /11–20 km\s+50\s*€/i.test(pickupText) &&
-        /21–50 km\s+70\s*€/i.test(pickupText);
-      const previousPickupTiers =
-        /bis 10 km kostenlos/i.test(body) &&
-        /bis 20 km 50/.test(body) &&
-        /bis 50 km 70/.test(body);
-      if (!currentPickupTiers && !previousPickupTiers) {
-        fail(label, "Abholstaffel (10 km kostenlos / 20 km 50 / 50 km 70) fehlt");
+      if (!matchesPickupTable(decodeXmlText(pickupTable), legacyRollback)) {
+        fail(label, legacyRollback ? "Abholstaffel des Vorgängers fehlt" :
+          "Abholkosten prüfen: neun kostenlose Orte, sonst Preis nach Entfernung ab Horb vor der Zusage");
       }
       if (!/149/.test(body) || !/349/.test(body) || !/899/.test(body)) {
         fail(label, "Paketpreise 149/349/899 fehlen");
@@ -230,9 +236,43 @@ for (const check of pageChecks) {
         fail(label, "Datenschutz erwähnt weiterhin wg-cookie");
       }
     }
-    console.log(`PASS ${label} -> ${response.status} ${response.url}`);
+    if (failures.length === before) console.log(`PASS ${label} -> ${response.status} ${response.url}`);
   } catch (error) {
     fail(check.path, error instanceof Error ? error.message : String(error));
+  }
+}
+
+for (const [source, target] of adRoutes) {
+  try {
+    const { response } = await get(source, { redirect: "manual" });
+    const location = response.headers.get("location");
+    if (response.status !== 301 || !location || new URL(location, PUBLIC_ORIGIN).href !== PUBLIC_ORIGIN + target) {
+      fail(source, `HTTP ${response.status} -> ${location}, erwartet 301 -> ${target}`);
+      continue;
+    }
+    const landing = await get(target, { redirect: "manual" });
+    if (landing.response.status !== 200) {
+      fail(target, `Anzeigenziel liefert HTTP ${landing.response.status} statt 200`);
+      continue;
+    }
+    const before = failures.length;
+    assertCanonical(target, landing.body);
+    if (failures.length === before) console.log(`PASS ${source} -> 301 -> ${target} -> 200`);
+  } catch (error) {
+    fail(source, error instanceof Error ? error.message : String(error));
+  }
+}
+
+if (!legacyRollback) {
+  try {
+    const { response, body } = await get("/llms.txt", { redirect: "manual" });
+    if (response.status !== 200 || !newCities.every(({ path }) => body.includes(PUBLIC_ORIGIN + path))) {
+      fail("/llms.txt", `HTTP ${response.status}, erwartet 200 und Links für Alpirsbach und Baiersbronn`);
+    } else {
+      console.log("PASS /llms.txt -> 200, Alpirsbach und Baiersbronn verlinkt");
+    }
+  } catch (error) {
+    fail("/llms.txt", error instanceof Error ? error.message : String(error));
   }
 }
 
@@ -272,7 +312,7 @@ try {
   if (body.includes("https://whitegloss.de")) {
     fail("/sitemap.xml", "alte Domain whitegloss.de ist noch enthalten");
   }
-  for (const required of ["/kontakt", "/galerie"]) {
+  for (const required of ["/kontakt", "/galerie", ...newCities.map(({ path }) => path)]) {
     if (!locations.includes(`${PUBLIC_ORIGIN}${required}`)) {
       fail("/sitemap.xml", `${required} fehlt in der Sitemap`);
     }

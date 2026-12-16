@@ -3,6 +3,7 @@ import { workshopCopy } from "../data/workshop-hours.ts";
 import {
   cities,
   openingHours,
+  pickupTierSummary,
   packageAnchor,
   packageServiceSlug,
   packages,
@@ -36,7 +37,16 @@ export function businessProfile() {
     priceRange: "€€",
     currenciesAccepted: "EUR",
     paymentAccepted: site.paymentAccepted,
-    description: `Fahrzeugaufbereitung in Horb am Neckar: Innenraumreinigung, Lackkorrektur, Keramikversiegelung und Hol- und Bringservice. Festpakete ab ${Math.min(...packages.map((p) => p.price))} € inkl. MwSt.`,
+    description: `Büro und Fahrzeugannahme in Horb am Neckar. Werkstatt ab 1. Januar 2027 in Loßburg, Fahrzeugannahme dort nach bestätigtem Termin. Fahrzeugaufbereitung ab ${Math.min(...packages.map((p) => p.price))} € inkl. MwSt.`,
+    specialOpeningHoursSpecification: [
+      "2026-12-24", "2026-12-25", "2026-12-26", "2026-12-31", "2027-01-01",
+    ].map((day) => ({
+      "@type": "OpeningHoursSpecification",
+      validFrom: day,
+      validThrough: day,
+      opens: "00:00",
+      closes: "00:00",
+    })),
     hasMap: googleProfile.url,
     sameAs: [googleProfile.url, site.instagram, ...verifiedDirectoryUrls],
     areaServed: cities.map(({ name }) => ({ "@type": "City", name })),
@@ -124,7 +134,7 @@ export function packagesOfferCatalog() {
           alternateName: [p.name, p.searchLabel],
           description: p.body,
           url: `${site.origin}/leistungen/${packageServiceSlug[p.id]}`,
-          areaServed: site.city,
+          areaServed: cities.map(({ name }) => ({ "@type": "City", name })),
           provider: { "@id": businessId },
         },
         ...startingPrice(p.price),
@@ -178,7 +188,7 @@ export function pickupServiceJsonLd() {
         serviceType: "Abholung und Rückgabe zur Fahrzeugaufbereitung",
         url: `${site.origin}/abholservice`,
         description:
-          `Wir holen dein Fahrzeug am vereinbarten Ort ab und bringen es nach der Aufbereitung zurück. ${workshopCopy.pickup}`,
+          `Wir holen dein Fahrzeug ab und bringen es nach der Aufbereitung zurück. ${pickupTierSummary()}. ${workshopCopy.pickup}`,
         provider: businessProfile(),
         areaServed: cities.map((city) => ({ "@type": "City", name: city.name })),
       },

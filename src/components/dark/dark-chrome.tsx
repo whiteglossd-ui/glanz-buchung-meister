@@ -335,7 +335,7 @@ export function DarkFooter() {
               />
             </p>
             <p>
-              Innenraumreinigung, Lackkorrektur und Keramikversiegelung in {site.city}.
+              Innenraumreinigung, Lackkorrektur und Keramikversiegelung für Horb und Loßburg.
               Auf Wunsch holen wir dein Auto ab und bringen es nach der Aufbereitung zurück.
             </p>
             <address>
@@ -343,12 +343,14 @@ export function DarkFooter() {
               <br />
               {site.owner}
               <br />
+              Büro und Fahrzeugannahme Horb
+              <br />
               {site.street}
               <br />
               {site.postalCode} {site.city}
             </address>
             <p>
-              <b>Standort Loßburg</b> · Neueröffnung {lossburgLocation.opening}
+              <b>Werkstatt Loßburg</b> · Neueröffnung {lossburgLocation.opening}
               <br />
               {lossburgAddressLabel}
               <br />
@@ -399,7 +401,7 @@ export function DarkFooter() {
           <ul>
             {cities.map((city) => (
               <li key={city.slug}>
-                <Link to="/abholservice/$city" params={{ city: city.slug }}>{city.name}</Link>
+                <Link to="/abholservice/$city" params={{ city: city.slug }}>Fahrzeugaufbereitung {city.name}</Link>
               </li>
             ))}
           </ul>

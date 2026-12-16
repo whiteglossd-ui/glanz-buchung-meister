@@ -37,7 +37,7 @@ async function verifyHomepageReviews(page, label, action) {
   await action();
   const rating = page.locator(".reel a#bewertungen");
   const href = await rating.getAttribute("href");
-  assert.equal((await rating.textContent()).replace(/\s+/g, " ").trim(), "★★★★★ 4,9 von 5 · 21 Google-Bewertungen");
+  assert.equal((await rating.textContent()).replace(/\s+/g, " ").trim(), "★★★★★ 4,9 von 5 · 22 Google-Bewertungen");
   assert.equal(href, "https://www.google.com/maps?cid=6247539959424569458");
   assert.equal(await rating.getAttribute("target"), "_blank");
   assert.equal(await rating.getAttribute("rel"), "noopener noreferrer");

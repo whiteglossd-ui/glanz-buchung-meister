@@ -34,7 +34,7 @@ export const Route = createFileRoute("/galerie")({
       ...studioMetadata(loaderData, {
         title: `Fahrzeugpflege in Horb: Bilder | ${site.name}`,
         description:
-          "Schau dir Kundenfahrzeuge aus unserer Werkstatt in Horb an. Fotos und Videos zeigen den Innenraum, den Lack und das Ergebnis nach der Aufbereitung.",
+          "Schau dir Kundenfahrzeuge von White-Gloss Detailing an. Fotos und Videos zeigen den Innenraum, den Lack und das Ergebnis nach der Aufbereitung.",
       }),
       path: "/galerie",
       image: hero?.src ?? "/media/atelier-1200.webp",

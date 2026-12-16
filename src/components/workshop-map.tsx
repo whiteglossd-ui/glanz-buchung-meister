@@ -24,7 +24,7 @@ export function WorkshopMap({ className = "" }: { className?: string }) {
             onClick={() => setLive(true)}
           >
             <span className="flex min-h-[18rem] flex-col items-center justify-center gap-3 px-6 pb-28 pt-8 text-center sm:min-h-[26rem]">
-              <span className="text-2xl text-fg">Werkstatt in {site.city}</span>
+              <span className="text-2xl text-fg">Büro und Fahrzeugannahme in {site.city}</span>
               <span className="text-sm text-muted">
                 {site.street} · {site.postalCode} {site.city}
               </span>

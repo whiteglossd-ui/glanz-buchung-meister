@@ -8,7 +8,7 @@ import { cities, detailingFaqs, faqs, site } from "@/data/site";
 import { googleProfile } from "@/data/google-profile";
 import { localBusinessJsonLd, pageHead } from "./seo.ts";
 import { citySeoCopy } from "./city-copy.ts";
-import { eur } from "./utils.ts";
+import { cityAreaPickupSentence } from "./city-logistics.ts";
 import { cityAreaPages } from "../data/city-area-pages.ts";
 import { cityAreaFaqs, cityAreaJsonLd, cityAreaPickupPrice } from "./city-area.ts";
 import { cityJsonLd, serviceCityHeading, serviceCityTitle, whatsappForCity } from "./city-seo.ts";
@@ -29,6 +29,12 @@ describe("city landing SEO", () => {
     assert.ok("geo" in business && business.geo);
     assert.equal(business["@id"], `${site.origin}/#betrieb`);
     assert.deepEqual(business.openingHoursSpecification, [regularHours]);
+    assert.deepEqual(business.specialOpeningHoursSpecification.map((day) => day.validFrom), [
+      "2026-12-24", "2026-12-25", "2026-12-26", "2026-12-31", "2027-01-01",
+    ]);
+    assert.ok(business.specialOpeningHoursSpecification.every((day) =>
+      day.validFrom === day.validThrough && day.opens === "00:00" && day.closes === "00:00",
+    ));
     assert.equal(business.name, googleProfile.name);
     assert.equal(business.telephone, "+49 152 33540284");
     assert.equal(business.url, "https://white-gloss.de/");
@@ -73,7 +79,10 @@ describe("city landing SEO", () => {
         assert.ok(!("geo" in branch));
         assert.deepEqual(branch.openingHoursSpecification, [{ ...regularHours, validFrom: "2027-01-01" }]);
         assert.equal(graph.filter((item) => "openingHoursSpecification" in item).length, 1);
-        assert.ok(graph.every((item) => !("specialOpeningHoursSpecification" in item)));
+        assert.deepEqual(branch.specialOpeningHoursSpecification, [{
+          "@type": "OpeningHoursSpecification", validFrom: "2027-01-01", validThrough: "2027-01-01",
+          opens: "00:00", closes: "00:00",
+        }]);
       }
     } finally {
       vi.useRealTimers();
@@ -154,6 +163,23 @@ describe("city landing SEO", () => {
       assert.match(html, /Abholung und Rückgabe.*nach vorheriger Absprache.*außerhalb der Werkstattzeiten und am Wochenende/i, slug);
       assert.equal((html.match(/<h1[ >]/g) ?? []).length, 1);
       assert.equal((html.match(/data-city-whatsapp/g) ?? []).length, 1, slug);
+      const content = html.replace(/<script[^>]*>[\s\S]*?<\/script>/g, "").replace(/<[^>]+>/g, "");
+      assert.equal((html.match(/class="hero__rating"/g) ?? []).length, 1, slug);
+      assert.ok(content.includes("★★★★★ 4,9 von 5 · 22 Google-Bewertungen"), slug);
+      assert.ok(content.includes("Politur vor der Versiegelung inklusive"), slug);
+      assert.ok(content.includes(cityAreaPickupSentence(city)), slug);
+      assert.ok(content.includes("Tiefgarage unter dem Kasino"), slug);
+      assert.ok(content.includes("Arnistal 27") && content.includes("Hauptstraße 45"), slug);
+      assert.doesNotMatch(html, /bis (10|20|50|60) km|Werkstatt in Horb|Just Gloss|Preisstaffel/i, slug);
+      for (const href of ["/preise", "/leistungen/keramikversiegelung", "/leistungen/leasingrueckgabe", "/kontakt"]) {
+        assert.ok(html.includes(`href="${href}"`), `${slug} ${href}`);
+      }
+      const faqSchemas = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+        .map(([, json]) => JSON.parse(json)).filter((schema) => schema["@type"] === "FAQPage");
+      assert.equal(faqSchemas.length, 1, slug);
+      assert.ok(faqSchemas[0].mainEntity.some((item: { acceptedAnswer: { text: string } }) =>
+        item.acceptedAnswer.text.includes(city.name) && content.includes(item.acceptedAnswer.text),
+      ), slug);
       assert.ok(html.includes(whatsappForCity(city.name).replaceAll("&", "&amp;")), slug);
       assert.doesNotMatch(html, /city-wa-bar|<details[^>]* open[ =>]/, slug);
       const head = pageHead({ ...citySeoCopy(city), path });
@@ -181,7 +207,7 @@ describe("city landing SEO", () => {
     }
   });
 
-  it("keeps every city canonical and service area attached to the operating Horb workshop", () => {
+  it("keeps every city canonical and service area attached to the Horb office", () => {
     assert.ok(cities.some((city) => city.slug === "lossburg"));
     for (const city of cities) {
       const schema = cityJsonLd(city)["@graph"][0];
@@ -223,16 +249,21 @@ describe("Ortsseiten mit eigenem Ortsabschnitt", () => {
     assert.equal(new Set(cities.map((city) => city.slug)).size, cities.length);
   });
 
-  it("nennt Preis nach Adresse statt erfundener Entfernungen, wo nichts gemessen ist", () => {
+  it("trennt kostenlose Orte von Abholung nach Entfernung auch ohne gemessene Strecke", () => {
     for (const slug of ["alpirsbach", "baiersbronn"]) {
       const city = cities.find((entry) => entry.slug === slug)!;
       assert.equal(city.km, null);
       assert.equal(city.minutes, null);
-      assert.equal(cityAreaPickupPrice(city), "Preis nach Adresse, wird vor der Zusage geklärt");
+      assert.equal(citySeoCopy(city).heading, `Fahrzeugaufbereitung ${city.name} mit Abholung`);
     }
-    assert.equal(cityAreaPickupPrice(cities.find((c) => c.slug === "sulz-am-neckar")!), `${eur(30)} Festpreis`);
-    assert.equal(cityAreaPickupPrice(cities.find((c) => c.slug === "dornhan")!), eur(50));
-    assert.equal(cityAreaPickupPrice(cities.find((c) => c.slug === "rottenburg-am-neckar")!), eur(70));
+    for (const slug of slugs) {
+      const city = cities.find((entry) => entry.slug === slug)!;
+      const free = ["alpirsbach", "freudenstadt", "sulz-am-neckar"].includes(slug);
+      assert.equal(cityAreaPickupPrice(city), free ? "kostenlos" : "Preis nach Entfernung");
+      const faq = cityAreaFaqs(city).map(({ a }) => a).join(" ");
+      if (free) assert.match(faq, /Hol- und Bringservice für alle Pakete kostenlos/);
+      else assert.match(faq, /Preis nach Entfernung.*morgens in Horb am Neckar.*Adresse.*vor der Zusage/);
+    }
   });
 
   it("rendert H1, Fakten, Pakete, Leasing, FAQ, Bewertung und interne Links ohne JavaScript", async () => {
@@ -240,14 +271,15 @@ describe("Ortsseiten mit eigenem Ortsabschnitt", () => {
       const city = cities.find((entry) => entry.slug === slug)!;
       const html = await render(city);
       assert.equal((html.match(/<h1[ >]/g) ?? []).length, 1, slug);
-      assert.match(html, new RegExp(`<h1[^>]*>[\\s\\S]*?Fahrzeugaufbereitung in ${city.name}`), slug);
+      const heading = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?.[1].replace(/<[^>]*>/g, "");
+      assert.equal(heading, citySeoCopy(city).heading, slug);
       assert.ok(html.includes(`Autoaufbereitung in ${city.name} mit Hol- und Bringservice`), slug);
       assert.ok(html.includes(`Keramikversiegelung für Kunden aus ${city.name}`), slug);
       assert.ok(html.includes("Leasingrückgabe: Aufbereitung vor der Rückgabe"), slug);
       assert.ok(html.includes("Innenraumreinigung und Lederpflege"), slug);
-      assert.ok(html.includes("4,9 von 5 · 21 Google-Bewertungen"), slug);
+      assert.ok(html.includes("4,9 von 5 · 22 Google-Bewertungen"), slug);
       for (const price of ["149", "349", "899"]) assert.ok(html.includes(`ab ${price}`), `${slug} ${price}`);
-      assert.ok(html.includes("Politur vor der Versiegelung ist"), slug);
+      assert.ok(html.includes("Politur vor der Versiegelung inklusive"), slug);
       for (const href of ["/preise", "/leistungen/keramikversiegelung", "/leistungen/leasingrueckgabe", "/kontakt", "/leistungen/innenraumreinigung"]) {
         assert.ok(html.includes(`href="${href}"`), `${slug} ${href}`);
       }
@@ -267,7 +299,7 @@ describe("Ortsseiten mit eigenem Ortsabschnitt", () => {
       }
       for (const entry of questions) {
         assert.ok(html.includes(`<summary>${entry.name}`), `${slug}: Frage nicht sichtbar: ${entry.name}`);
-        assert.ok(html.includes(entry.acceptedAnswer.text), `${slug}: Antwort nicht sichtbar: ${entry.name}`);
+        assert.ok(html.includes(entry.acceptedAnswer.text.replaceAll("&", "&amp;")), `${slug}: Antwort nicht sichtbar: ${entry.name}`);
       }
       const faqQuestions = cityAreaFaqs(city).map(({ q }) => q);
       for (const expected of [
@@ -304,4 +336,3 @@ describe("Ortsseiten mit eigenem Ortsabschnitt", () => {
     assert.deepEqual(repeated, []);
   });
 });
-

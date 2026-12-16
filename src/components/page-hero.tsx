@@ -167,7 +167,6 @@ export function PageHero({
   alt,
   priority = true,
   actions,
-  showSlogan = false,
   crumbs,
   media,
   children,
@@ -180,7 +179,6 @@ export function PageHero({
   alt: string;
   priority?: boolean;
   actions?: ReactNode;
-  showSlogan?: boolean;
   crumbs?: { label: string; to?: string }[];
   media?: ReactNode;
   children?: ReactNode;
@@ -223,7 +221,6 @@ export function PageHero({
                 className="block size-full object-cover"
               />
             </div>
-            {showSlogan && <figcaption lang="en">No Compromise. Only Results.</figcaption>}
           </figure>
         </div>
       </section>

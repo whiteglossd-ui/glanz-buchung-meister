@@ -2,15 +2,12 @@ import { Link } from "@tanstack/react-router";
 import { BOOKING_JUMP } from "@/lib/booking-anchor-focus";
 import { ctaGhost, ctaPrimary } from "@/components/ui";
 import { ServiceDetail } from "@/components/service-detail";
-import { googleProfile } from "@/data/google-profile";
 import { leasingFromPrice, packages, site, type City } from "@/data/site";
 import type { CityAreaPage } from "@/data/city-area-pages";
 import {
-  cityAreaCeramicPickup,
   cityAreaPickupPrice,
-  cityAreaPickupSentence,
+  cityAreaWorkshopHours,
   cityAreaProcess,
-  cityAreaRatingLine,
   cityAreaServiceNote,
   cityAreaWorkshopLine,
 } from "@/lib/city-area";
@@ -26,7 +23,7 @@ import { eur } from "@/lib/utils";
 export function CityAreaGuide({ city, area }: { city: City; area: CityAreaPage }) {
   const request = serviceBookingSelection("fahrzeugaufbereitung", city.slug);
   const n = city.name;
-  const keramik = packages.find((p) => p.id === "keramik");
+  const keramik = packages.find((p) => p.id === "keramik")!;
   const facts = [
     { label: "Anbieter", value: `White-Gloss Detailing, Inhaber ${site.owner}` },
     {
@@ -39,7 +36,7 @@ export function CityAreaGuide({ city, area }: { city: City; area: CityAreaPage }
       label: "Preise",
       value: `Kompaktklasse ${site.vatNote}: ${packages.map((p) => `${p.name.replace(/^White-Gloss /, "")} ab ${eur(p.price)}, ${p.duration}`).join(" · ")}`,
     },
-    { label: "Kontakt", value: `${site.phoneDisplay} · ${site.email} · Mo–Fr 09:00–17:00 Uhr` },
+    { label: "Kontakt", value: `${site.phoneDisplay} · ${site.email} · ${cityAreaWorkshopHours}` },
   ];
 
   return (
@@ -53,7 +50,6 @@ export function CityAreaGuide({ city, area }: { city: City; area: CityAreaPage }
           <p className="mt-5 max-w-2xl leading-relaxed text-muted">{area.intro}</p>
           <p className="mt-4 max-w-2xl leading-relaxed text-muted">{area.places}</p>
           <p className="mt-4 max-w-2xl leading-relaxed text-muted">{area.handover}</p>
-          <p className="mt-4 max-w-2xl leading-relaxed text-muted">{cityAreaPickupSentence(city)}</p>
           <dl className="mt-8 grid max-w-4xl gap-6 sm:grid-cols-2">
             {facts.map((fact) => (
               <div key={fact.label} className="border-l border-line pl-4">
@@ -62,17 +58,6 @@ export function CityAreaGuide({ city, area }: { city: City; area: CityAreaPage }
               </div>
             ))}
           </dl>
-          <p className="mt-8">
-            <a
-              href={googleProfile.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-11 items-center gap-2 text-fg hover:underline"
-              aria-label={`${cityAreaRatingLine} – Google-Unternehmensprofil öffnen`}
-            >
-              <span aria-hidden="true">★★★★★</span> {cityAreaRatingLine}
-            </a>
-          </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Link
               to={request.leistung ? "/fahrzeug-zustand" : "/"}
@@ -97,8 +82,7 @@ export function CityAreaGuide({ city, area }: { city: City; area: CityAreaPage }
           </h2>
           <p className="mt-5 max-w-2xl leading-relaxed text-muted">{area.ceramic}</p>
           <p className="mt-4 max-w-2xl leading-relaxed text-muted">
-            White-Gloss Ceramic ab {eur(keramik?.price ?? 0)} {site.vatNote}, Dauer {keramik?.duration}. Die Politur vor der Versiegelung ist
-            inklusive. {cityAreaCeramicPickup(city)}
+            White-Gloss Ceramic ab {eur(keramik.price)} {site.vatNote}, Dauer {keramik.duration}. Zuerst messen wir die Lackdicke, dann folgen mehrstufige Politur und Lackkorrektur. Erst danach versiegeln wir den Lack.
           </p>
           <div className="mt-6 flex flex-wrap gap-x-6 gap-y-1">
             <Link to="/leistungen/$slug" params={{ slug: "keramikversiegelung" }} className="inline-flex min-h-11 items-center underline">

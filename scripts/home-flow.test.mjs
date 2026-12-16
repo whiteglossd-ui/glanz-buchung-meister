@@ -16,6 +16,7 @@ import * as mediaData from "../src/data/media-src.ts";
 import * as googleData from "../src/data/google-profile.ts";
 import * as seoPolicy from "../src/lib/seo-policy.ts";
 import * as bookingSelection from "../src/lib/booking-selection.ts";
+import * as cityLogistics from "../src/lib/city-logistics.ts";
 import * as cityCopy from "../src/lib/city-copy.ts";
 import * as homeCopy from "../src/data/home-copy.ts";
 import * as homeLocation from "../src/data/home-location.ts";
@@ -348,6 +349,7 @@ test("prices expose every available extra and complete package details in the in
     "@/components/google-rating": evaluate("components/google-rating.tsx", { "@/data/google-profile": googleData }),
     "@/components/ui": evaluate("components/ui.tsx", { "@tanstack/react-router": router, "@/lib/utils": utils }),
     "@/data/site": siteData,
+    "@/data/google-profile": googleData,
     "@/data/workshop-hours": workshopHours,
     "@/data/home-location": homeLocation,
     "@/lib/seo": seo,
@@ -360,9 +362,9 @@ test("prices expose every available extra and complete package details in the in
   assert.equal(Route.head().links.find((link) => link.rel === "canonical").href, siteData.site.origin + "/preise");
   const html = render(Route.component);
   assertSignatureLink(html);
-  assert.match(text(html), /★★★★★ 4,9 von 5 · 21 Google-Bewertungen/);
+  assert.match(text(html), /★★★★★ 4,9 von 5 · 22 Google-Bewertungen/);
   assert.ok(html.includes(`href="${googleData.googleProfile.url}"`));
-  assert.ok(html.includes('<figcaption lang="en">No Compromise. Only Results.</figcaption>'));
+  assert.doesNotMatch(html, /<figcaption[^>]*>No Compromise/);
   const questions = [...html.matchAll(/<script type="application\/ld\+json">([^<]+)<\/script>/g)]
     .map(([, value]) => JSON.parse(value)).filter((schema) => schema["@type"] === "FAQPage");
   assert.equal(questions.length, 1);
@@ -429,12 +431,12 @@ test("the FAQ publishes the visible answers for Ceramic care, pickup prices and 
   assert.doesNotMatch(care, /Jahr/i);
   const pickup = items.find((item) => item.includes("Holt ihr mein Fahrzeug ab?"));
   assert.ok(pickup.includes(siteData.pickupTierSummary()));
-  assert.match(pickup, /Orientierung.*Festpreis.*href="\/abholservice"/);
+  assert.match(pickup, /Kostenlos.*vor der Zusage.*href="\/abholservice"/);
   assert.ok(items.some((item) => item.includes(homeLocation.lossburgAddressLabel) &&
     item.includes("Fahrzeugannahme bleiben in Horb") && item.includes(siteData.site.street)));
 });
 
-test("the pickup terms include the same city exceptions and Ceramic allowance as the quote", () => {
+test("the pickup terms include the same pickup terms for every package", () => {
   const pickup = legalSections("agb").get("4");
   assert.ok(pickup.includes(siteData.pickupTierSummary()));
   assert.ok(pickup.includes(siteData.pickupKeramikNote()));
@@ -586,7 +588,7 @@ test("both home variants render one conversion flow and an accessible location c
     const order = ["top", "bewertungen", "ablauf", "ergebnisse", "preise", "standorte", "full-service", "leistungen", "abholung", "buchung"];
     for (let i = 1; i < order.length; i++)
       assert.ok(html.indexOf(`id="${order[i - 1]}"`) < html.indexOf(`id="${order[i]}"`), `${location}: #${order[i - 1]} before #${order[i]}`);
-    assert.match(text(html), /★★★★★ 4,9 von 5 · 21 Google-Bewertungen/);
+    assert.match(text(html), /★★★★★ 4,9 von 5 · 22 Google-Bewertungen/);
     assert.doesNotMatch(html, /Erfahrungen unserer Kunden|Wir können nicht unabhängig überprüfen/);
     assert.match(html, /aria-pressed="true">Signature/);
     assert.match(html, /aria-pressed="true">Kompaktklasse/);
@@ -604,7 +606,7 @@ test("both home variants render one conversion flow and an accessible location c
       assert.match(new URL(/class="quick-whatsapp" href="([^"]+)"/.exec(html)[1]).searchParams.get("text"), /Standort: Loßburg/);
       assert.match(text(html), /Abholung in Freudenstadt/);
       assert.match(text(html), /Abholung in Loßburg/);
-      assert.match(text(html), /Loßburg öffnet/);
+      assert.match(text(html), /Werkstatt in Loßburg ab/);
       assert.match(html, /data-opening-badge/);
       assert.ok(html.indexOf('id="standorte"') < html.indexOf('id="eroeffnung"'));
       assert.ok(html.indexOf('id="eroeffnung"') < html.indexOf('id="full-service"'));
@@ -613,7 +615,8 @@ test("both home variants render one conversion flow and an accessible location c
       const opening = html.slice(html.indexOf('id="eroeffnung"'), html.indexOf('id="full-service"'));
       assert.match(opening, /href="\/freudenstadt-lossburg#buchung">Termin in Loßburg vorab anfragen/);
       assert.match(opening, /href="\/abholservice\/lossburg">Abholung vor Eröffnung anfragen/);
-      assert.match(text(opening), /bereiten es in Horb auf/);
+      assert.match(text(opening), /Der Hol- und Bringservice ist kostenlos/);
+      assert.match(text(opening), /Am Neujahrstag ist geschlossen/);
     } else {
       assert.doesNotMatch(html, /data-opening-badge|id="eroeffnung"/);
       assert.match(html, /data-hero-cta="pickup" href="#ablauf">Hol- &amp; Bringservice entdecken/);
@@ -625,7 +628,7 @@ test("both home variants render one conversion flow and an accessible location c
     assert.equal(publishers.length, 1);
     const [publisher] = publishers;
     assert.deepEqual({ ...publisher.aggregateRating }, {
-      "@type": "AggregateRating", ratingValue: 4.9, bestRating: 5, reviewCount: 21, url: googleData.googleProfile.url,
+      "@type": "AggregateRating", ratingValue: 4.9, bestRating: 5, reviewCount: 22, url: googleData.googleProfile.url,
     });
     assert.match(text(html), /Hauptstraße 45, 72290 Loßburg/);
     assert.match(text(html), /Tiefgarage unter dem Kasino/);
@@ -698,16 +701,17 @@ test("Loßburg keeps the confirmed public opening and does not change Horb reque
   assert.equal((publicCopy.match(/Neueröffnung 1\. Januar 2027/g) ?? []).length, 2);
   assert.doesNotMatch(publicCopy, /Mitte\s+Januar 2027|zweiter Standort/i);
   assert.match(publicCopy, /No Compromise\. Only Results\./);
-  assert.match(publicCopy, /4,9 von 5 Sternen bei 21 Google-Bewertungen/);
+  assert.match(publicCopy, /★★★★★ 4,9 von 5 · 22 Google-Bewertungen/);
   assert.match(publicCopy, /Hauptstraße 45, 72290 Loßburg/);
   assert.match(publicCopy, /Das Büro bleibt in Horb am Neckar/);
   assert.match(publicCopy, /Fahrzeugannahme .* in Horb und Loßburg möglich/);
-  assert.match(publicCopy, /Hol- und Bringservice bleibt bestehen/);
+  assert.match(publicCopy, /Wir starten morgens in Horb am Neckar/);
 });
 
 test("mobile navigation and the closed contact dialog preserve booking and contact targets in SSR", () => {
   const choice = evaluate("components/booking-choice.ts", { "@/data/site": siteData });
   const citySeo = evaluate("lib/city-seo.ts", {
+    "./city-logistics.ts": cityLogistics,
     "@/data/site": siteData, "@/lib/page-schema": pageSchema, "@/lib/seo": seo,
   });
   for (const [pathname, destination, whatsapp] of [

@@ -1,42 +1,33 @@
-# Ortsseiten: Auftrag von Lars, 16. Dezember 2026
+# Ortsseiten für White-Gloss vom 16. Dezember 2026
 
-Sieben Orte: Rottenburg am Neckar, Freudenstadt, Sulz am Neckar, Oberndorf am Neckar,
-Alpirsbach, Dornhan, Baiersbronn.
+## Stand von PR 116
 
-## Bestand und Entscheidung
+Die sieben ausführlichen Ortsabschnitte nutzen die vorhandene Route unter `/abholservice/{ort}`.
+Fünf Seiten bestanden bereits, Alpirsbach und Baiersbronn kamen dazu. Die URLs bleiben eindeutig.
 
-Die Website führt Ortsseiten schon unter `/abholservice/{ort}`. Fünf der sieben Orte
-hatten bereits eine Seite und wurden **verbessert, nicht doppelt angelegt**. Die
-vorgeschlagenen URLs `/fahrzeugaufbereitung-{ort}` wurden bewusst **nicht** angelegt
-(doppelte URLs). Neu sind nur `/abholservice/alpirsbach` und `/abholservice/baiersbronn`.
-
-| Ort | URL | Vorher | Hol- und Bringservice (Classic/Signature) |
+| Ort | URL | Stand | Hol- und Bringservice für alle Pakete |
 | --- | --- | --- | --- |
-| Rottenburg am Neckar | `/abholservice/rottenburg-am-neckar` | vorhanden | 70 € (ca. 25 km) |
-| Freudenstadt | `/abholservice/freudenstadt` | vorhanden | 70 € (ca. 30 km) |
-| Sulz am Neckar | `/abholservice/sulz-am-neckar` | vorhanden | 30 € Festpreis |
-| Oberndorf am Neckar | `/abholservice/oberndorf-am-neckar` | vorhanden | 70 € (ca. 30 km) |
-| Dornhan | `/abholservice/dornhan` | vorhanden | 50 € (ca. 20 km) |
-| Alpirsbach | `/abholservice/alpirsbach` | neu | Preis nach Adresse, wird vor der Zusage geklärt |
-| Baiersbronn | `/abholservice/baiersbronn` | neu | Preis nach Adresse, wird vor der Zusage geklärt |
+| Rottenburg am Neckar | `/abholservice/rottenburg-am-neckar` | erweitert | Preis nach Entfernung |
+| Freudenstadt | `/abholservice/freudenstadt` | erweitert | kostenlos |
+| Sulz am Neckar | `/abholservice/sulz-am-neckar` | erweitert | kostenlos |
+| Oberndorf am Neckar | `/abholservice/oberndorf-am-neckar` | erweitert | Preis nach Entfernung |
+| Dornhan | `/abholservice/dornhan` | erweitert | Preis nach Entfernung |
+| Alpirsbach | `/abholservice/alpirsbach` | neu | kostenlos |
+| Baiersbronn | `/abholservice/baiersbronn` | neu | Preis nach Entfernung |
 
-Für Alpirsbach und Baiersbronn gibt es keine gemessene Entfernung. Wie bei Loßburg
-bleiben `km` und `minutes` `null`, der Preis steht nicht fest und wird nicht geschätzt.
-Bei Ceramic gilt unverändert: Hol- und Bringservice bis 60 km inklusive.
+## Von Lars beauftragte Korrekturen
 
-## Was geändert wurde
+- Die Abholung ist in Horb am Neckar, Vöhringen, Sulz am Neckar, Schopfloch, Dornstetten, Empfingen, Freudenstadt, Loßburg und Alpirsbach kostenlos.
+- Außerhalb dieser neun Orte zählt die Entfernung ab dem morgendlichen Start in Horb am Neckar. Der Kunde erfährt den Preis für seine Adresse vor der Zusage. Dieselbe Regel gilt für Ceramic.
+- Für Loßburg, Alpirsbach und Baiersbronn fehlen gemessene Entfernungen und Fahrzeiten. Beide Werte bleiben leer. Die Kosten folgen ausschließlich der Ortsregel in `src/data/site.ts`.
+- Alle 22 Ortsseiten haben eigene Beschreibungen und Fragen zur Übergabe. Das FAQ-Schema übernimmt die sichtbaren Antworten. Der Preis für die Aufbereitung ist ein Einstiegspreis.
+- Die Bewertungszeile im Seitenkopf nutzt das gemeinsame Google-Profil. Das vorhandene Schriftband am Seitenende bleibt unverändert.
+- Ab dem 1. Januar 2027 liegt die Werkstatt in Loßburg. Das Büro und die Annahme in Horb bleiben bestehen. Die Fahrzeugannahme in Loßburg ist nach bestätigtem Termin in der Tiefgarage unter dem Kasino möglich. Am 1. Januar ist geschlossen.
 
-- `src/data/site.ts`: zwei neue Orte, Einleitungssätze der fünf bestehenden Orte mit den Suchbegriffen.
-- `src/lib/city-copy.ts`: Title, H1 und Meta-Description für die sieben Orte.
-- `src/data/city-area-pages.ts` (neu): eigene, belegte Ortsangaben je Ort.
-- `src/lib/city-area.ts` (neu): Preislogik, FAQ-Fragen, Service-Schema.
-- `src/components/city-area-guide.tsx` (neu): Ortsabschnitt mit Faktenblock, Bewertung, Ceramic, Leasing, Ablauf.
-- `src/components/city-landing.tsx`: bindet Abschnitt, FAQ und Schema ein.
-- `src/data/sitemap-static.xml`, `public/llms.txt`: Seiten ergänzt.
-- Tests angepasst bzw. ergänzt: `city-seo.test.ts`, `seo-intents.test.ts`, `regional-studio.test.ts`.
+## Prüfungen ohne Webserver
 
-Design, Bilder, Chrome-Effekt, Scrollanimation, Navigation und Schriftband sind unverändert.
-Die Seiten nutzen vorhandene Klassen und Bausteine.
+- `node --test src/lib/regional-studio.test.ts src/lib/seo-intents.test.ts` prüft Abholgebiete, Metadaten, Anfragewege und Preisangaben.
+- `npx vitest run src/lib/city-seo.test.ts` prüft die gerenderten Seiten mit genau einer Bewertungszeile, den Preisangaben, Kontaktdaten und sichtbaren FAQ sowie den strukturierten Daten.
 
 ## Belege für Ortsangaben (Stand 16.12.2026)
 
@@ -50,10 +41,3 @@ Die Seiten nutzen vorhandene Klassen und Bausteine.
   Boll, Hochmössingen (Wikipedia). Sulz und Dornhan: Landkreis Rottweil (landkreis-rottweil.de).
 
 Die Quellen belegen nur die Geografie, keine Kunden, Fahrzeiten oder Nachfrage.
-
-## Offen
-
-- Titel nach Vorgabe sind lang (bis ca. 107 Zeichen). Google kürzt sie in den Ergebnissen.
-- Bild-Dateinamen mit Ort wurden nicht umbenannt (kein Bild gehört nur zu einem Ort). Alt-Texte der Kopfbilder nennen Ort und Leistung.
-- Search Console: Indexierung der zwei neuen und fünf überarbeiteten URLs muss Lars selbst beantragen.
-- Das Google-Unternehmensprofil gleicht Lars selbst ab (Einzugsgebiet, Hol- und Bringservice).

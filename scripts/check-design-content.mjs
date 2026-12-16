@@ -807,6 +807,62 @@ const CITY_AREA_BLOBS = Object.freeze({
   "src/lib/city-copy.ts": "fdd8925645f84e3dcc97ec70ea6928950e327978",
 });
 
+// 16.12.2026 – Von Lars beauftragt: neun kostenlose Abholorte für alle Pakete,
+// weitere Adressen nach Entfernung ab Horb, Ortsseiten aus PR 116, Werkstatt,
+// Feiertage, 22 Bewertungen, Leistungs- und SEO-Texte, Schriftband und Anzeigenziele.
+const APPROVED_LOCAL_PICKUP_BLOBS = Object.freeze({
+  "public/llms.txt": "b7973978e620519161446d92cc6ad3bbed11eb39",
+  "src/components/city-area-guide.tsx": "d3ef24c1c6a84523134f51a5dc66cc8bc311ada1",
+  "src/components/city-landing.tsx": "0c9dab989c008408fc6e538224a061cea5969101",
+  "src/components/city-regional-service.tsx": "3dcb2da62465e72c0e4215a939e5d2c835c56601",
+  "src/components/compare-slider.tsx": "fbdf21b205a0e83ee6eb0558b512527b3df0b88b",
+  "src/components/configurator.tsx": "285699516e90fde38a92a2ba746d37b8c69ef74b",
+  "src/components/customer-video-gallery.tsx": "5671b444feba132be72f48c3ca6a162f62ab63e5",
+  "src/components/dark/dark-chrome.tsx": "6a58546691bb62657d9def4333471fa1419e909e",
+  "src/components/dark/dark-home.tsx": "03ea43cfa54beb48a10baeb0209a50d6009476c7",
+  "src/components/media.tsx": "d5682843e64c87e67413bd61fd03524b7b285654",
+  "src/components/page-hero.tsx": "7d7242d9cb3ea1d7e99780001ce60a074b442c76",
+  "src/components/regional-home-details.tsx": "7a3fcd0ad960272c38f85c6c1f7864f4acfd5fd0",
+  "src/components/service-price-note.tsx": "e183e0a72b7d7c3998136e420c92d5c206af942a",
+  "src/components/site-chrome.tsx": "85eaae16537ffa739e87aa7e68ae7f81411471fa",
+  "src/components/workshop-facts.tsx": "c5d829d8cea06f31028a5c1c2ebf566afc08c83e",
+  "src/components/workshop-map.tsx": "c440a2a6358ee3abc4ceacf5c3bbfa2ddba4e4c4",
+  "src/data/city-area-pages.ts": "6f141ef155db087ade14011c9d79c6c1acbf0217",
+  "src/data/editorial-guides.json": "00e0cd3b85eac9fdd657624b1c377f4c69715b3b",
+  "src/data/google-profile.ts": "f412fcf8a96a554e48c2243ce29d32da94ecad59",
+  "src/data/home-copy.ts": "4be3e4a6b19c38cf43578ecf65a0c6c2f79342d2",
+  "src/data/home-location.ts": "21280ed9323ba9941aebbd987a1217c46cfc52bf",
+  "src/data/ratgeber.ts": "553e82697a34b4a7e62d4d5210798a9ccfe48532",
+  "src/data/service-page-copy.ts": "a4c28299a96b48796c202e7ac12b405ea6a987a9",
+  "src/data/site.ts": "cc9afcdc49e79f7fc935df0f2c566369b2163afc",
+  "src/data/sitemap-static.xml": "a7f05ad8ce31ca761779b92389e71116dd3c61eb",
+  "src/lib/city-copy.ts": "e4903b6a7e49c9abb242e5a6d401028499334c24",
+  "src/lib/city-logistics.ts": "f2b498a56f024459e273afddb917fe8cac498c11",
+  "src/lib/city-seo.ts": "b403d77481deed5920a51f6ead794b6cd7424669",
+  "src/lib/seo-intents.ts": "32e35d3c9bb2b99a1ee11666df2408c54b0fef5f",
+  "src/lib/seo-policy.ts": "20ba50fac6577341b9ea50d0bfc7eb8643e509aa",
+  "src/lib/seo.ts": "f813ead207428a7f37dfbf9931592822299dfd19",
+  "src/routes/abholservice.index.tsx": "eba1d6230cc0a2fd720430bf71f564b97a96922b",
+  "src/routes/agb.tsx": "93854e71b6503889982f49bbaa7743cb6ebfed44",
+  "src/routes/barrierefreiheit.tsx": "2051d3fa3de142e357e313ee386a40c866b293ca",
+  "src/routes/danke.tsx": "53c1f501be1acee13f049cccfb3a232378d83a2f",
+  "src/routes/datenloeschung.tsx": "acaedb38468805528b1b093790f5a343be5b0246",
+  "src/routes/datenschutz.tsx": "5bc659d5214276e0aeb6880e73edfb086f838252",
+  "src/routes/fahrzeug-zustand.tsx": "b32ca9833f29a0d201956c969454426ad7f44523",
+  "src/routes/faq.tsx": "e95ae087a7a83003092dfb0d90dfd57563021fc2",
+  "src/routes/galerie.tsx": "a8aff872abc037883f8689ce4ec75117b19a298a",
+  "src/routes/impressum.tsx": "cc9f44dda5ffe985906a8c4f64c853ceaa9c1dd3",
+  "src/routes/index.tsx": "a929a4cab1b6600b9aa0d92bdeb9e7cca7b963ab",
+  "src/routes/kontakt.tsx": "ed97442a7494a581d0f8b827c20c0f78cce5e73e",
+  "src/routes/leistungen.$slug.$city.tsx": "32ea086e9d67c4ae767275d38e424965f18c91a4",
+  "src/routes/leistungen.$slug.index.tsx": "c40ee20a9109785b6e19e6c50250cfc3f2b1e47e",
+  "src/routes/leistungen.index.tsx": "4008070b0f3506f1782ac65a93194ee78c249a9a",
+  "src/routes/preise.tsx": "656c6fd15935c73630e576ad4597a930414a958d",
+  "src/routes/qualitaet.tsx": "57e51b2f8f5cbf50e7688b06ed3b0fbb69b54b40",
+  "src/routes/ueber-uns.tsx": "65db8f2c61c469b2ecbe83ae37051cd29e14f262",
+  "src/routes/widerruf.tsx": "98750566addf03d0c4a144b4fe795afce596cdbd",
+});
+
 function sourceBlobId(source) {
   const bytes = Buffer.from(source.replace(/\r\n/g, "\n"), "utf8");
   return createHash("sha1").update(`blob ${bytes.length}\0`).update(bytes).digest("hex");
@@ -1117,7 +1173,7 @@ export function inspectDesignContent({
       throw new Error(`Invalid approved protected Rundum source: ${name}`);
   }
   const homeBlobs = approvedHomeBlobs ?? (commit === DESIGN_BASE
-    ? { ...APPROVED_HOME_BLOBS, ...APPROVED_SITE_AUDIT_BLOBS, ...APPROVED_SUBPAGE_BLOBS, ...APPROVED_PARTNER_SERVICES_BLOBS, ...APPROVED_LOSSBURG_BLOBS, ...APPROVED_HEADING_SPACE_BLOBS, ...APPROVED_GESAMTPRUEFUNG_BLOBS, ...APPROVED_LUXURY_PHOTOS_BLOBS, ...APPROVED_ONPAGE_FAHRZEUGAUFBEREITUNG_BLOBS, ...LOCAL_INQUIRY_CONTENT_BLOBS, ...GALLERY_BOOKING_BLOBS, ...LOCAL_SERVICE_CLARITY_BLOBS, ...HORB_HOMEPAGE_SCHEMA_BLOBS, ...APPROVED_LACKDICKENMESSUNG_BLOBS, ...HOME_SEOCHECK_BLOBS, ...SEOBILITY_DECEMBER_BLOBS, ...SEOBILITY_FOLLOWUP_BLOBS, ...GOOGLE_PROFILE_INQUIRY_BLOBS, ...APPROVED_LOSSBURG_JANUARY_FIRST_BLOBS, ...APPROVED_HERO_VIDEO_SEO_OPTIK_BLOBS, ...DECEMBER_CONTACT_BLOBS, ...DECEMBER_MERGED_BLOBS, ...APPROVED_DEC10_AUDIT_BLOBS, ...WORKSHOP_HOURS_BLOBS, ...APPROVED_SHOWCASE_BLOBS, ...APPROVED_SEO_WORKSHOP_BLOBS, ...APPROVED_LOSSBURG_HANDOVER_BLOBS, ...APPROVED_RATING_BLOBS, ...APPROVED_QUICK_BOOKING_BLOBS, ...APPROVED_LOSSBURG_RESTORED_DATE_BLOBS, ...DECEMBER_SITE_REVIEW_BLOBS, ...DECEMBER_META_TRACKING_BLOBS, ...DECEMBER_COMBINED_BLOBS, ...DECEMBER_CORRECTION_BLOBS, ...DECEMBER_SEO_CONVERSION_BLOBS, ...CERAMIC_CONTENT_BLOBS, ...PANEL_REQUEST_BLOBS, ...RUNDUM_ADVICE_BLOBS, ...LEASING_SEO_BLOBS, ...SANDBOX_EDITION_BLOBS, ...SANDBOX_LAYOUT_BLOBS, ...KORREKTUREN_V2_BLOBS, ...CITY_AREA_BLOBS }
+    ? { ...APPROVED_HOME_BLOBS, ...APPROVED_SITE_AUDIT_BLOBS, ...APPROVED_SUBPAGE_BLOBS, ...APPROVED_PARTNER_SERVICES_BLOBS, ...APPROVED_LOSSBURG_BLOBS, ...APPROVED_HEADING_SPACE_BLOBS, ...APPROVED_GESAMTPRUEFUNG_BLOBS, ...APPROVED_LUXURY_PHOTOS_BLOBS, ...APPROVED_ONPAGE_FAHRZEUGAUFBEREITUNG_BLOBS, ...LOCAL_INQUIRY_CONTENT_BLOBS, ...GALLERY_BOOKING_BLOBS, ...LOCAL_SERVICE_CLARITY_BLOBS, ...HORB_HOMEPAGE_SCHEMA_BLOBS, ...APPROVED_LACKDICKENMESSUNG_BLOBS, ...HOME_SEOCHECK_BLOBS, ...SEOBILITY_DECEMBER_BLOBS, ...SEOBILITY_FOLLOWUP_BLOBS, ...GOOGLE_PROFILE_INQUIRY_BLOBS, ...APPROVED_LOSSBURG_JANUARY_FIRST_BLOBS, ...APPROVED_HERO_VIDEO_SEO_OPTIK_BLOBS, ...DECEMBER_CONTACT_BLOBS, ...DECEMBER_MERGED_BLOBS, ...APPROVED_DEC10_AUDIT_BLOBS, ...WORKSHOP_HOURS_BLOBS, ...APPROVED_SHOWCASE_BLOBS, ...APPROVED_SEO_WORKSHOP_BLOBS, ...APPROVED_LOSSBURG_HANDOVER_BLOBS, ...APPROVED_RATING_BLOBS, ...APPROVED_QUICK_BOOKING_BLOBS, ...APPROVED_LOSSBURG_RESTORED_DATE_BLOBS, ...DECEMBER_SITE_REVIEW_BLOBS, ...DECEMBER_META_TRACKING_BLOBS, ...DECEMBER_COMBINED_BLOBS, ...DECEMBER_CORRECTION_BLOBS, ...DECEMBER_SEO_CONVERSION_BLOBS, ...CERAMIC_CONTENT_BLOBS, ...PANEL_REQUEST_BLOBS, ...RUNDUM_ADVICE_BLOBS, ...LEASING_SEO_BLOBS, ...SANDBOX_EDITION_BLOBS, ...SANDBOX_LAYOUT_BLOBS, ...KORREKTUREN_V2_BLOBS, ...CITY_AREA_BLOBS, ...APPROVED_LOCAL_PICKUP_BLOBS }
     : {});
   const failures = [];
   for (const [name, blobId] of Object.entries(homeBlobs)) {

@@ -48,7 +48,7 @@ export const workshopFaqs = [
   },
   {
     q: "Wo und wann können wir dein Fahrzeug abholen?",
-    a: "Wir vereinbaren Ort, Kosten und Uhrzeit der Übergabe mit dir. Nach vorheriger Absprache sind Termine und Abholungen auch außerhalb der Werkstattzeiten und am Wochenende möglich.",
+    a: "In Horb am Neckar, Vöhringen, Sulz am Neckar, Schopfloch, Dornstetten, Empfingen, Freudenstadt, Loßburg und Alpirsbach ist die Abholung kostenlos. Sonst zählt die Entfernung ab unserem morgendlichen Start in Horb am Neckar. Den Preis klären wir anhand deiner Adresse vor der Zusage. Nach vorheriger Absprache sind Termine und Abholungen auch außerhalb der Werkstattzeiten und am Wochenende möglich.",
     href: "/abholservice",
     label: "Abholorte und Kosten prüfen",
   },

@@ -1,63 +1,108 @@
-import { cityPickupPriceText, site, type City } from "../data/site.ts";
+import { cityPickupFee, cityPickupPriceText, pickupAddressNote, site, type City } from "../data/site.ts";
+import { lossburgAddressLabel, lossburgHandoverNote, lossburgLocation } from "../data/home-location.ts";
 import { cityJourneyText } from "./city-copy.ts";
 
-/** Existing handover instructions take precedence; other hubs get planning help,
- * not another copy of their introduction. All figures use the booking data. */
+/** Alle Pakete folgen der Ortsregel von Lars vom 16.12.2026. */
+export function cityAreaPickupSentence(city: City): string {
+  return cityPickupFee(city) === 0
+    ? `In ${city.name} ist der Hol- und Bringservice für alle Pakete kostenlos.`
+    : `Für den Hol- und Bringservice in ${city.name} gilt der Preis nach Entfernung. ${pickupAddressNote}.`;
+}
+
+/** Die Angabe ab Ortsmitte dient nur zur Planung. */
 export function cityPlanningText(city: City) {
   if (city.pickupNote) return city.pickupNote;
   const price = cityPickupPriceText(city);
   const journey = cityJourneyText(city).replace(/Min\.$/, "Minuten");
-  const plans: Record<string, string> = {
-    "horb-am-neckar": `In Horb ist der Hol- und Bringservice ${price}. Sag uns, wo du den Schlüssel übergeben möchtest und wann du dein Auto wieder brauchst.`,
-    nagold: `Für die Fahrt ab Nagold rechnen wir mit ${journey}. Die Abholung kostet mit Classic oder Signature ${price}. Beschreib uns kurz, welche Stellen innen oder außen besondere Pflege brauchen.`,
-    "rottenburg-am-neckar": `Ab Rottenburg am Neckar planen wir ${journey} ein. Mit Classic oder Signature kostet die Abholung ${price}. Nenne uns die Übergabeadresse und den gewünschten Rückgabetermin.`,
-    freudenstadt: `Die Fahrt von der Ortsmitte nach Horb dauert bei rund ${city.km} km etwa ${city.minutes} Minuten. Mit Classic oder Signature kostet der Hol- und Bringservice ${price}. Den Preis für deine Adresse bestätigen wir vorab.`,
-    lossburg: `Den Preis für die Abholung in Loßburg erhältst du ${price}. Nenne uns Straße und Ortsteil. Möchtest du den Schlüssel am Arbeitsplatz übergeben, vereinbaren wir dort einen Treffpunkt.`,
-    "oberndorf-am-neckar": `Ab Oberndorf rechnen wir mit ${journey}. Mit Classic oder Signature kostet die Abholung ${price}. Wenn du das Auto zu einer bestimmten Uhrzeit wieder brauchst, gib das bei der Anfrage an.`,
-    herrenberg: `Für die Fahrt ab Herrenberg planen wir ${journey} ein. Mit Classic oder Signature kostet die Abholung ${price}. Sag uns, wann du das Auto wieder brauchst.`,
-    tuebingen: `Ab Tübingen rechnen wir mit ${journey}. Die Abholung kostet mit Classic oder Signature ${price}. Fotos vom Innenraum oder vom Lack helfen uns, die Arbeitszeit einzuschätzen.`,
-    calw: `Ab Calw sind es ${journey}. Mit Classic oder Signature kostet die Abholung ${price}. Wenn du das Auto selbst bringst, vereinbaren wir eine Uhrzeit für die Annahme in Horb.`,
-    balingen: `Für die Fahrt ab Balingen rechnen wir mit ${journey}. Die Abholung kostet mit Classic oder Signature ${price}. Nenne uns den geplanten Rückgabetermin und zeig uns die betroffenen Stellen.`,
-    rottweil: `Ab Rottweil sind es ${journey}. Die Abholung kostet mit Classic oder Signature ${price}. Schreib uns, ob du eine Reinigung wünschst oder auch Kratzer prüfen lassen möchtest.`,
-    boeblingen: `Mit Classic oder Signature kostet die Abholung ab Böblingen ${price}. Die Strecke von rund ${city.km} km liegt an der Grenze der Preisstaffel. Entscheidend ist deine Übergabeadresse.`,
-    reutlingen: `Ab Reutlingen planen wir ${journey} ein. Mit Classic oder Signature kostet die Abholung ${price}. Für eine erste Einschätzung helfen uns Fotos vom Lack oder den verschmutzten Polstern.`,
-    sindelfingen: `Ab Sindelfingen liegt die Strecke von rund ${city.km} km außerhalb der Preisstaffel für Classic und Signature. Die Abholung gibt es hier ${price}, bei Ceramic ist sie ${cityPickupPriceText(city, "keramik")}.`,
-  };
-  return plans[city.slug] ?? `Für ${city.name} beträgt der Richtwert ${journey}. Hol- und Bringservice: ${price}. Bitte nenne die vollständige Übergabeadresse und beschreib den Fahrzeugzustand. Leistungsumfang, Preis und Rückgabe stimmen wir vor dem Termin ab.`;
-}
-
-/** Clarify existing boundary conditions, without inventing local customer questions. */
-export function cityLogisticsFaq(city: City): { question: string; answer: string } | undefined {
-  const price = cityPickupPriceText(city);
-  const keramik = cityPickupPriceText(city, "keramik");
   switch (city.slug) {
     case "horb-am-neckar":
-      return {
-        question: "Kann ich mein Fahrzeug in Horb selbst abgeben?",
-        answer: `Ja, nach Terminvereinbarung an unserer Werkstatt: ${site.street}, ${site.postalCode} ${site.city}. Alternativ ist der Hol- und Bringservice für Horb ${price}. Gib deine gewünschte Übergabeart bereits bei der Anfrage an.`,
-      };
-    case "empfingen":
-      return {
-        question: "Ist die Abholung aus Empfingen kostenlos?",
-        answer: `Für Empfingen ist der Hol- und Bringservice bei ca. ${city.km} km ${price}. Der Richtwert bezieht sich auf die Ortsmitte. Für eine Adresse in Wiesenstetten oder Dommelsberg nenne bitte den Ortsteil dazu. Den Abholpreis bestätigen wir anhand der vollständigen Adresse vor dem Termin.`,
-      };
-    case "boeblingen":
-      return {
-        question: "Welche Abholkonditionen gelten für Böblingen am Rand des Abholradius?",
-        answer: `Böblingen liegt ca. ${city.km} km von unserer Werkstatt in Horb entfernt. Für White-Gloss Classic und White-Gloss Signature kostet der Hol- und Bringservice ${price}. Beim Paket White-Gloss Ceramic ist er ${keramik}. Maßgeblich für die Abstimmung ist deine tatsächliche Übergabeadresse.`,
-      };
-    case "reutlingen":
-      return {
-        question: "Ist die Abholung aus Reutlingen bei jedem Paket enthalten?",
-        answer: `Die Strecke von Reutlingen nach Horb beträgt als Richtwert ca. ${city.km} km. Bei White-Gloss Classic und White-Gloss Signature kostet der Hol- und Bringservice ${price}. Beim Paket White-Gloss Ceramic ist er ${keramik}. Wähle das gewünschte Paket und gib die genaue Adresse an, damit wir die Konditionen bestätigen können.`,
-      };
-    case "sindelfingen":
-      return {
-        question: "Warum steht für Sindelfingen „auf Anfrage“, obwohl White-Gloss Ceramic Abholung enthält?",
-        answer: `Der Richtwert für Sindelfingen beträgt ca. ${city.km} km. Für White-Gloss Classic und White-Gloss Signature erfolgt die Abholung ${price}. Beim Paket White-Gloss Ceramic ist der Hol- und Bringservice dagegen ${keramik}. Paket und tatsächliche Übergabeadresse klären wir deshalb vor der Zusage gemeinsam.`,
-      };
-    default:
-      return undefined;
+      return `In Horb ist der Hol- und Bringservice ${price}. Sag uns, wo du den Schlüssel übergeben möchtest und wann du dein Auto wieder brauchst.`;
+    case "freudenstadt":
+      return `Für die Fahrt von Horb bis zur Ortsmitte von Freudenstadt planen wir etwa ${city.minutes} Minuten ein. Abholung und Rückgabe sind ${price}, auch bei einem Termin zur Leasingaufbereitung.`;
+    case "lossburg":
+      return `In Loßburg holen wir dein Auto ${price} ab. Nenne uns Straße und Ortsteil. Möchtest du den Schlüssel am Arbeitsplatz übergeben, vereinbaren wir dort einen Treffpunkt.`;
   }
+  const guidance: Record<string, string> = {
+    nagold: "Beschreib uns kurz, welche Stellen innen oder außen besondere Pflege brauchen.",
+    "rottenburg-am-neckar": "Nenne uns deine Übergabeadresse samt Stadtteil und den gewünschten Rückgabetermin.",
+    "oberndorf-am-neckar": "Schreib uns, ob du das Auto vor deiner nächsten Schicht wieder brauchst.",
+    herrenberg: "Lass uns wissen, wo wir dich morgens gut erreichen und wann du wieder losfahren möchtest.",
+    tuebingen: "Fotos vom Innenraum oder vom Lack helfen uns, die Arbeitszeit einzuschätzen.",
+    calw: "Wenn du das Auto selbst bringst, vereinbaren wir eine Uhrzeit für die Annahme in Horb oder Loßburg.",
+    balingen: "Nenne uns den geplanten Rückgabetermin und zeig uns die betroffenen Stellen.",
+    rottweil: "Schreib uns, ob du eine Reinigung wünschst oder auch Kratzer prüfen lassen möchtest.",
+    boeblingen: "Liegt dein Stellplatz auf einem Firmengelände, vereinbaren wir einen für beide Seiten erreichbaren Treffpunkt.",
+    reutlingen: "Für eine erste Einschätzung helfen uns Fotos vom Lack oder den verschmutzten Polstern.",
+    sindelfingen: "Teile uns mit, ob das Auto zu Hause oder am Arbeitsplatz steht und wann wir den Schlüssel übernehmen können.",
+  };
+  return `Von Horb nach ${city.name} rechnen wir mit ${journey}. Hol- und Bringservice: ${price}. ${guidance[city.slug] ?? "Bitte nenne die vollständige Übergabeadresse und beschreib den Fahrzeugzustand."}`;
 }
 
+/** Planungshilfen für die Orte ohne ausführlichen Ortsabschnitt, keine Kundenberichte. */
+export function cityLogisticsFaq(city: City): { question: string; answer: string } | undefined {
+  const local: Record<string, [string, string]> = {
+    "horb-am-neckar": [
+      "Kann ich mein Fahrzeug in Horb selbst abgeben?",
+      `Ja, nach bestätigtem Termin an unserem Büro im ${site.street}, ${site.postalCode} ${site.city}. Gib bei der Anfrage an, ob du das Auto bringst oder wir es abholen sollen.`,
+    ],
+    empfingen: [
+      "Gilt die kostenlose Abholung in Empfingen auch für die Ortsteile?",
+      "Ja, wir kommen auch nach Wiesenstetten und Dommelsberg. Nenne uns bitte den Ortsteil von Empfingen und die genaue Adresse.",
+    ],
+    voehringen: [
+      "Wie vereinbare ich die Übergabe in Vöhringen oder Wittershausen?",
+      "Schick uns den Ortsteil, die Straße und die Hausnummer. Wir bestätigen dir, wann wir in Vöhringen sind und wann du den Schlüssel zurückbekommst.",
+    ],
+    dornstetten: [
+      "Was muss ich für die Abholung in Dornstetten angeben?",
+      "Steht dein Auto in Aach oder Hallwangen, gib den Stadtteil von Dornstetten gleich mit an. So finden wir den richtigen Treffpunkt.",
+    ],
+    schopfloch: [
+      "Kann ich die Abholung in Oberiflingen oder Unteriflingen vereinbaren?",
+      "Ja. Gib bei der Anfrage Schopfloch und deinen Ortsteil an. Wir stimmen die Zeiten für beide Fahrten mit dir ab.",
+    ],
+    nagold: [
+      "Kann ich mein Auto morgens in Nagold am Arbeitsplatz übergeben?",
+      "Ja, nach Absprache. Sag uns, wann deine Arbeit beginnt und wo du in Nagold parkst. Wir bestätigen den Treffpunkt und besprechen die Rückgabe mit dir.",
+    ],
+    lossburg: [
+      "Wo ist die Fahrzeugannahme in Loßburg?",
+      `Ab ${lossburgLocation.opening} ist die Werkstatt in der ${lossburgAddressLabel}. ${lossburgHandoverNote} Das Büro in Horb bleibt ebenfalls Annahmestelle.`,
+    ],
+    herrenberg: [
+      "Wann bekomme ich mein Auto in Herrenberg zurück?",
+      "Das hängt vom Zustand und vom gewählten Paket ab. Nenne uns die Zeit, zu der du in Herrenberg losfahren musst. Wir prüfen, ob der Termin mit beiden Fahrten passt.",
+    ],
+    tuebingen: [
+      "Welche Fotos braucht ihr vor der Abholung in Tübingen?",
+      "Für eine erste Einschätzung helfen eine Übersicht und ein Detailfoto der betroffenen Stelle bei Tageslicht. So können wir die Arbeiten schon vor der Fahrt nach Tübingen eingrenzen.",
+    ],
+    calw: [
+      "Kann ich das Auto aus Calw auch selbst bringen?",
+      "Ja, vereinbare dafür einen Termin in Horb oder ab Januar 2027 in Loßburg. Bei eigener Anlieferung und Abholung entfallen die Fahrtkosten für Calw.",
+    ],
+    balingen: [
+      "Wie plane ich eine Abholung in Balingen vor der Leasingrückgabe?",
+      "Schick uns den Rückgabetermin und Bilder der Gebrauchsspuren. Wir prüfen mit dir, was sich lohnt und planen die Rückfahrt nach Balingen mit ein.",
+    ],
+    rottweil: [
+      "Brauche ich bei Kratzern vor der Abholung in Rottweil schon ein bestimmtes Paket?",
+      "Nein. Zeig uns zunächst die Spuren im Lack. Wir besprechen das passende Paket mit dir und klären vor der Fahrt nach Rottweil, welche Arbeiten du möchtest.",
+    ],
+    boeblingen: [
+      "Wie erfahre ich die Kosten für die Abholung in Böblingen?",
+      "Nenne uns den genauen Stellplatz in Böblingen. Die angegebene Strecke bis zur Ortsmitte ist nur eine Orientierung für die Fahrzeit.",
+    ],
+    reutlingen: [
+      "Was gilt für die Fahrt nach Reutlingen bei Classic, Signature und Ceramic?",
+      "Bei allen drei Paketen zählt dieselbe Übergabeadresse in Reutlingen. Sag uns bei einer Innenraumreinigung auch, welche Sitze oder Teppiche wir uns ansehen sollen.",
+    ],
+    sindelfingen: [
+      "Ist die Abholung in Sindelfingen bei Ceramic im Preis enthalten?",
+      "Die Anfahrt nach Sindelfingen berechnen wir auch bei Ceramic separat. Die Politur vor der Versiegelung ist bereits im Paket enthalten.",
+    ],
+  };
+  const entry = local[city.slug];
+  if (!entry) return undefined;
+  return { question: entry[0], answer: `${entry[1]} ${cityAreaPickupSentence(city)}` };
+}

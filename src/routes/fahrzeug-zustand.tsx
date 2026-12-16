@@ -40,7 +40,7 @@ function ZustandPage() {
       />
       <PageHero
         shot="atelier"
-        alt="Werkstatt von White-Gloss Detailing in Horb am Neckar"
+        alt="Werkstatt von White-Gloss Detailing"
         kicker="Ersteinschätzung"
         title="Fahrzeugzustand prüfen lassen"
         lead="Du möchtest den Fahrzeugzustand prüfen lassen? Beschreib uns, was dir aufgefallen ist. Bei einem Kratzer hilft ein Foto vom ganzen Bauteil und eins von der Stelle aus der Nähe. Die Bilder kannst du nach der Anfrage im geschützten Kundenbereich ergänzen. Die erste Einschätzung ist kostenlos und unverbindlich."
@@ -58,7 +58,7 @@ function ZustandPage() {
       />
       <SbSection>
         <figure className="sb-fig">
-          <PagePhoto shot="atelier" alt="Werkstatt von White-Gloss Detailing in Horb am Neckar" sizes="(min-width: 1000px) 55vw, 100vw" />
+          <PagePhoto shot="atelier" alt="Werkstatt von White-Gloss Detailing" sizes="(min-width: 1000px) 55vw, 100vw" />
         </figure>
       </SbSection>
       <SbSection title="Fotos für die Begutachtung">

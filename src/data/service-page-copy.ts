@@ -104,7 +104,7 @@ export const servicePageCopy: Partial<Record<string, ServiceCopy>> = {
       },
       {
         q: "Wo kann ich mein Leasingauto abgeben?",
-        a: `Die Fahrzeugannahme bleibt in Horb (${site.street}, ${site.postalCode} ${site.city}). Ab ${lossburgLocation.opening} kannst du dein Auto auch in unserer Werkstatt in Loßburg abgeben (${lossburgAddressLabel}). Unser Hol- und Bringservice ist auch für Freudenstadt, Nagold und Rottenburg am Neckar möglich.`,
+        a: `Du kannst dein Auto bei uns in Horb abgeben (${site.street}, ${site.postalCode} ${site.city}). Ab dem ${lossburgLocation.opening} geht das auch an der Werkstatt in Loßburg (${lossburgAddressLabel}). Dort treffen wir uns nach bestätigtem Termin in der ${lossburgLocation.handover}. In Horb, Loßburg und Freudenstadt holen wir dein Auto auf Wunsch kostenlos ab und bringen es zurück.`,
       },
       {
         q: "Was ist der Unterschied zu Leasingrückläufern für Händler?",

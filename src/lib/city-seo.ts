@@ -1,6 +1,7 @@
 import { businessProfile } from "@/lib/page-schema";
 import type { City } from "@/data/site";
 import { site } from "@/data/site";
+import { cityAreaPickupSentence } from "./city-logistics.ts";
 import { absUrl } from "@/lib/seo";
 
 export function cityPath(city: City) {
@@ -35,6 +36,7 @@ export function cityJsonLd(city: City) {
         "@id": `${url}#service`,
         name: `Fahrzeugaufbereitung für ${city.name} mit Hol- und Bringservice`,
         serviceType: "Fahrzeugaufbereitung mit Hol- und Bringservice",
+        description: cityAreaPickupSentence(city),
         image: absUrl("/media/hero-1080.webp"),
         url,
         provider: businessProfile(),

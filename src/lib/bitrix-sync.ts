@@ -273,7 +273,7 @@ export function bookingDealBody(booking: BitrixBooking, contactId: number) {
   );
   const vehicle = bookingVehicle(booking) || "Fahrzeug laut Anfrage";
   const wish = [booking.preferred_date, booking.preferred_slot].filter(Boolean).join(" ");
-  const pickup = city?.km == null ? null : cityPickupFee(city, booking.package_id as PackageId);
+  const pickup = city ? cityPickupFee(city, booking.package_id as PackageId) : null;
   const start = booking.work_start_at ? new Date(booking.work_start_at) : null;
   const end = booking.work_end_at ? new Date(booking.work_end_at) : null;
   const hasInterval = start && end && Number.isFinite(start.getTime()) && end > start;

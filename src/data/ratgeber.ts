@@ -50,7 +50,7 @@ export const articles: Article[] = [
         heading: "Was die Schicht leistet",
         paragraphs: [
           "Auf einem passend vorbereiteten Lack lässt die Beschichtung Wasser abperlen und erleichtert die Wäsche.",
-          "Im Paket White-Gloss Ceramic gehört die mehrstufige Lackkorrektur zur Vorbereitung. Welche Korrektur am Fahrzeug sinnvoll und möglich ist, prüfen wir am Lack. Rechne mit rund zwei Tagen in der Werkstatt in Horb am Neckar.",
+          "Im Paket White-Gloss Ceramic gehört die mehrstufige Lackkorrektur zur Vorbereitung. Welche Korrektur am Fahrzeug sinnvoll und möglich ist, prüfen wir am Lack. Rechne mit rund zwei Tagen. Die Politur vor der Versiegelung ist inklusive.",
         ],
       },
       {
@@ -64,7 +64,7 @@ export const articles: Article[] = [
         heading: "Pflege danach",
         paragraphs: [
           "Die erste Wäsche und der Kontakt mit Wasser richten sich nach den Produktvorgaben. Beachte die Pflegehinweise, die du bei der Übergabe erhältst. Danach empfiehlt sich eine schonende Handwäsche mit geeignetem Shampoo. Bürstenanlagen erzeugen neue feine Waschkratzer in der Keramik genauso wie im Klarlack.",
-          "Der Hol- und Bringservice bis 60 km ist im Paket White-Gloss Ceramic enthalten. Wir holen dein Fahrzeug in Horb, Nagold, Tübingen und den weiteren Abholorten ab. Die Aufbereitung erfolgt in unserer Werkstatt.",
+          `${pickupTierSummary()}. ${pickupKeramikNote()}.`,
         ],
       },
     ],
@@ -93,7 +93,7 @@ export const articles: Article[] = [
         heading: "Wofür du bei der Versiegelung bezahlst",
         paragraphs: [
           "Der größte Teil der Zeit entfällt nicht auf das Auftragen der Keramik, sondern auf Reinigung, Entfernung von Ablagerungen und Lackkorrektur. Ohne diese Schritte haftet die Beschichtung ungleichmäßig.",
-          "Im Paket enthalten sind außerdem Glas- und Felgenversiegelung, Lederpflege und der Hol- und Bringservice bis 60 km. Rechne mit rund zwei Tagen.",
+          "Im Paket enthalten sind außerdem Glas- und Felgenversiegelung sowie Lederpflege. Die Politur vor der Versiegelung ist inklusive. Rechne mit rund zwei Tagen.",
         ],
       },
       {
@@ -171,7 +171,7 @@ export const articles: Article[] = [
   {
     slug: "hol-und-bringservice",
     cardText: "Wo übergibst du den Schlüssel, wann kommt das Auto zurück und wie berechnet sich die Abholung?",
-    seoExcerpt: `So vereinbarst du die Abholung, Schlüsselübergabe und Rückgabe rund um Horb am Neckar. Die Kosten richten sich nach Abholort und Paket.`,
+    seoExcerpt: `So vereinbarst du die Abholung, Schlüsselübergabe und Rückgabe rund um Horb am Neckar. Welche Orte sind kostenlos und wann zählt die Entfernung?`,
     category: "Preise & Ablauf",
     title: "So läuft der Hol- und Bringservice ab",
     excerpt:
@@ -192,9 +192,9 @@ export const articles: Article[] = [
       {
         heading: "Preise für die Abholung",
         paragraphs: [
-          "Für die Fahrt zählen der Abholort und dein Paket. Den Betrag und den Rückgabetermin stimmen wir vorab ab. Für die vereinbarten Arbeiten hast du einen Ansprechpartner und erhältst eine Rechnung.",
+          "Für die Fahrt zählt der Abholort, bei allen Paketen gleich. Den Betrag und den Rückgabetermin stimmen wir vorab ab. Für die vereinbarten Arbeiten hast du einen Ansprechpartner und erhältst eine Rechnung.",
           `${pickupTierSummary()}.`,
-          `${pickupKeramikNote()}. Zu unseren Abholorten zählen Tübingen, Nagold, Freudenstadt, Böblingen und Sindelfingen. Für Entfernungen außerhalb des regulären Abholradius gelten die genannten Bedingungen.`,
+          `${pickupKeramikNote()}. Zu unseren Abholorten zählen Tübingen, Nagold, Freudenstadt, Böblingen und Sindelfingen.`,
         ],
       },
     ],
@@ -265,7 +265,7 @@ export const articles: Article[] = [
     slug: "lackkorrektur-swirls-kratzer-politur",
     cardText: "Welche Spuren kann eine Politur mildern, und wann würde sie zu viel Klarlack abtragen?",
     seoExcerpt:
-      "Wann eine Stufe reicht, wann mehrstufig gearbeitet wird und welche Kratzer Politur nicht schließt. Mit den Startpreisen aus der Horber Werkstatt.",
+      "Wann eine Stufe reicht, wann mehrstufig gearbeitet wird und welche Kratzer Politur nicht schließt. Mit den Paketpreisen von White-Gloss.",
     category: "Lackpflege",
     title: "Welche Kratzer lassen sich polieren?",
     excerpt:
@@ -317,7 +317,7 @@ export const articles: Article[] = [
         paragraphs: [
           "Für den Termin hilft es, wenn du persönliche Sachen aus den Türfächern und dem Kofferraum nimmst. Zeig uns vor der Reinigung alte Flecken und sag uns, ob du dort schon einen Reiniger ausprobiert hast. Gerade an einem Sitz lässt sich damit besser einschätzen, wie wir an das Material herangehen.",
           "Nikotin und Feuchtigkeit sitzen im Schaumstoff. Ozon bricht Moleküle, ersetzt aber keine Nassreinigung. Nach der Behandlung muss das Fahrzeug gelüftet werden.",
-          `Wir reinigen dein Fahrzeug in unserer Werkstatt im Arnistal 27 in Horb am Neckar. Bei Classic und Signature richtet sich der Preis für die Abholung nach der Strecke oder der vereinbarten Ortspauschale. ${pickupTierSummary()}. ${pickupKeramikNote()}.`,
+          `Ab 1. Januar 2027 ist die Werkstatt in Loßburg. In Horb bleiben Büro und Fahrzeugannahme. ${pickupTierSummary()}. ${pickupKeramikNote()}.`,
         ],
       },
     ],
@@ -388,11 +388,11 @@ export const articles: Article[] = [
     slug: "fahrzeugaufbereitung-horb-am-neckar",
     cardText: "Was passiert mit deinem Auto nach der Abgabe in Horb? So läuft der Werkstatttermin ab.",
     seoExcerpt:
-      "So läuft eine Fahrzeugaufbereitung in unserer Werkstatt im Arnistal 27 in Horb am Neckar ab. Pakete ab 149 Euro und Abholung nach Absprache.",
+      "So läuft die Fahrzeugaufbereitung mit Annahme in Horb und ab 1. Januar 2027 auch in Loßburg ab. Pakete ab 149 Euro und Abholung nach Absprache.",
     category: "Preise & Ablauf",
     title: "So läuft die Aufbereitung in Horb am Neckar ab",
     excerpt:
-      "Du kannst dein Auto in der Werkstatt im Arnistal 27 abgeben oder die Abholung vereinbaren. Was wir machen, klären wir vorab mit dir.",
+      "Du kannst dein Auto nach Termin im Arnistal 27 in Horb abgeben oder die Abholung vereinbaren. Was wir machen, klären wir vorab mit dir.",
     date: "2026-03-08",
     image: "/media/hero.webp",
     minutes: 5,
@@ -400,7 +400,7 @@ export const articles: Article[] = [
       {
         heading: "Eine Werkstatt, mehrere Abholgebiete",
         paragraphs: [
-          "White-Gloss Detailing arbeitet in Horb am Neckar. Der Hol- und Bringservice umfasst auch Sulz am Neckar, Empfingen, Vöhringen, Dornhan, Dornstetten und Schopfloch. Alle Abholorte findest du in der Abholübersicht. Die genaue Übergabeadresse und den Preis stimmen wir persönlich ab.",
+          "Büro und Fahrzeugannahme bleiben in Horb am Neckar. Ab 1. Januar 2027 ist die Werkstatt in der Hauptstraße 45, 72290 Loßburg. Dort nehmen wir dein Auto nach bestätigtem Termin in der Tiefgarage unter dem Kasino an.",
           `${pickupTierSummary()}. ${pickupKeramikNote()}. Die Politur erfolgt in unserer Werkstatt mit geeigneter Beleuchtung und geschützten Arbeitsbedingungen.`,
           "Wenn du in Horb vorbeikommst, zeig uns zuerst die Stelle, die dir bei jeder Fahrt auffällt. Das kann die Sitzwange sein oder ein Kratzer neben dem Türgriff. Wir schauen zusammen hin und sagen dir, mit welchem Schritt wir anfangen würden.",
         ],

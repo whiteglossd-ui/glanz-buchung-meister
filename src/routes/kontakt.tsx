@@ -12,6 +12,7 @@ import { site } from "@/data/site";
 import { lossburgAddressLabel, lossburgHandoverNote, lossburgLocation } from "@/data/home-location";
 import { holidayNotice, workshopCopy } from "@/data/workshop-hours";
 import { pageHead } from "@/lib/seo";
+import { GoogleRating } from "@/components/google-rating";
 import { contactPageJsonLd } from "@/lib/page-schema";
 import { serializeJsonLd } from "@/lib/json-ld";
 
@@ -36,9 +37,8 @@ function KontaktPage() {
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(contactPageJsonLd()) }}
       />
       <PageHero
-        showSlogan
         shot="atelier"
-        alt={`Werkstatt von White-Gloss Detailing in ${site.city}`}
+        alt="Schwarzer BMW in Seitenansicht vor einem Holztor"
         kicker={site.name}
         title="Kontakt & Anfahrt: Horb und Loßburg"
         lead="Ruf uns an oder schreib uns. Für die Fahrzeugannahme vereinbaren wir vorab einen Termin. Auf Wunsch holen wir dein Auto ab und bringen es zurück."
@@ -53,7 +53,9 @@ function KontaktPage() {
             </Link>
           </>
         }
-      />
+      >
+        <GoogleRating />
+      </PageHero>
       <SbSection>
         <div className="sb-accs" aria-label="Kontakt zur Werkstatt" role="group">
           <SbAccordion summary={`Telefon · ${site.owner}`}>
@@ -101,7 +103,7 @@ function KontaktPage() {
           </SbAccordion>
         </div>
         <figure className="sb-fig">
-          <PagePhoto shot="atelier" alt={`Werkstatt von White-Gloss Detailing in ${site.city}`} sizes="(min-width: 1000px) 55vw, 100vw" />
+          <PagePhoto shot="atelier" alt="Schwarzer BMW in Seitenansicht vor einem Holztor" sizes="(min-width: 1000px) 55vw, 100vw" />
         </figure>
       </SbSection>
       <SbSection id="nachricht" className="scroll-mt-28" title="Nachricht an die Werkstatt">
@@ -126,7 +128,7 @@ function KontaktPage() {
           </a>
         </div>
       </SbSection>
-      <SbSection title="Karte zur Werkstatt Horb">
+      <SbSection title="Karte zur Fahrzeugannahme in Horb">
         <WorkshopMap />
       </SbSection>
     </main>

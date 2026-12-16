@@ -1,6 +1,7 @@
 import { BOOKING_JUMP } from "@/lib/booking-anchor-focus";
 import { sandboxHeroPreload } from "@/lib/sandbox-hero";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { GoogleRating } from "@/components/google-rating";
 import { IconArrowRight } from "@/components/icons";
 import { ServiceDetail } from "@/components/service-detail";
 import { PageHero } from "@/components/page-hero";
@@ -17,7 +18,7 @@ export const Route = createFileRoute("/abholservice/")({
   head: () =>
     pageHead({
       title: `Hol- und Bringservice in Horb | ${site.name}`,
-      description: `Hol- und Bringservice für ${cities.length} Orte rund um Horb am Neckar. Abholung und Rückgabe sind nach Absprache auch am Wochenende möglich. Alle Orte und Preise.`,
+      description: `Hol- und Bringservice für deine Fahrzeugaufbereitung in Horb und Loßburg. In neun Orten kostenlos, sonst Preis nach Entfernung ab Horb. Alle ${cities.length} Orte.`,
       path: "/abholservice",
       ...sandboxHeroPreload("/abholservice"),
     }),
@@ -32,26 +33,29 @@ function AbholIndex() {
       />
       <PageHero
         shot="atelier"
-        alt={`Werkstatt von White-Gloss Detailing in ${site.city}`}
+        alt="Schwarzer BMW vor einem Holztor"
         kicker={`${cities.length} Abholorte`}
         title="Hol- und Bringservice."
-        lead="Wir holen dein Auto ab und bringen es nach der Aufbereitung in Horb zurück. Du hast einen Ansprechpartner für die vereinbarten Arbeiten und bekommst eine Rechnung."
+        lead="Wir holen dein Auto ab und bringen es nach der Aufbereitung zurück. Du hast einen Ansprechpartner für die vereinbarten Arbeiten und bekommst eine Rechnung."
         crumbs={[{ label: "Startseite", to: "/" }, { label: "Hol- und Bringservice" }]}
         actions={
           <Link to="/" hash="buchung" hashScrollIntoView={BOOKING_JUMP} className={ctaPrimary}>
             Termin anfragen
           </Link>
         }
-      />
+      >
+        <GoogleRating />
+      </PageHero>
       <section className="section mx-auto max-w-7xl px-4 sm:px-6">
         <h2 className="heading-2">Abholorte und Kosten</h2>
         <p className="mt-5 max-w-2xl leading-relaxed">
-          Die Liste zeigt die Abholpreise für Classic und Signature {site.vatNote} Für Orte mit
-          Festpreis gilt dieser unabhängig von der Entfernungsstaffel. Entfernungen und Fahrzeiten
-          sind Richtwerte ab Horb. {pickupKeramikNote()}.
+          {pickupTierSummary()}.
         </p>
         <ServiceDetail title="Wie berechnet sich der Abholpreis?">
-          <p className="mt-2 leading-relaxed text-muted">{pickupTierSummary()}.</p>
+          <p className="mt-2 leading-relaxed text-muted">
+            Die Kilometer und Fahrzeiten sind Richtwerte ab Horb am Neckar.
+            Für Classic und Signature zählt der Abholort. {pickupKeramikNote()}. Alle Preise {site.vatNote}
+          </p>
           <p className="mt-3 leading-relaxed text-muted">
             Nenne uns deine Übergabeadresse und sag uns, wann du das Auto wieder brauchst.
             Den Preis bestätigen wir vorab. {workshopCopy.pickup}
@@ -83,7 +87,7 @@ function AbholIndex() {
           ))}
         </ul>
         <p className="mt-8 max-w-2xl text-muted">
-          Du kommst aus Alpirsbach oder einem anderen Ort, der hier fehlt?{" "}
+          Dein Ort fehlt in der Liste?{" "}
           <Link to="/kontakt" hash="nachricht" className="underline">Frag mit deiner Adresse nach</Link>.
           Wir prüfen, ob eine Abholung möglich ist. Für die{" "}
           <Link to="/freudenstadt-lossburg" hash="eroeffnung" className="underline">Fahrzeugannahme in Loßburg</Link>{" "}
