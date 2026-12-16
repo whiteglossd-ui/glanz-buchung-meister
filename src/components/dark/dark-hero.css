@@ -59,7 +59,6 @@ body:has(main[data-home="dark"]){
 .wgt .reel__ch--0 .hero__title{font-size:clamp(34px,9.6vw,44px);margin-bottom:16px}
 .wgt .reel__ch--0 .hero__lead{font-size:15px;margin-bottom:22px}
 .wgt .reel__ch--0 .hero__actions{gap:10px}
-.wgt .reel__ch--0 .hero__trust{margin-top:16px;padding-top:14px}
 }
 /* Flache Querformat-Fenster: Hero kompakt von oben, Buttons direkt unter dem Titel,
    damit sie zwischen Kopfzeile und Cookie-Hinweis frei bleiben. */
@@ -68,7 +67,6 @@ body:has(main[data-home="dark"]){
 .wgt .reel__ch--0 .hero__title{font-size:clamp(24px,3.4vw,30px);margin-bottom:10px}
 .wgt .reel__ch--0 .hero__actions{order:1}
 .wgt .reel__ch--0 .hero__lead{order:2;margin:18px auto 0;font-size:15px}
-.wgt .reel__ch--0 .hero__trust{order:3}
 .wgt .reel__ch--0 .hero__loc{order:4}
 }
 /* First visit in portrait: anchor the title below the header instead of
@@ -104,7 +102,6 @@ body:has(main[data-home="dark"]){
     padding-top: calc(var(--hdr) + 8px);
     translate: none;
   }
-  :is(html[data-consent-initial-open="true"],body[data-consent-banner="open"]) .wgt.wgt-root .reel__ch--0 .hero__loc-l { display: none; }
 }
 @media (min-width: 640px) {
   :is(html[data-consent-initial-open="true"],body[data-consent-banner="open"]) .wgt.wgt-root .reel__ch--0 {
@@ -122,7 +119,6 @@ body:has(main[data-home="dark"]){
   .wgt .reel__ch--0 :is(.hero__rating, .kicker) { margin-bottom: 10px; }
   .wgt .reel__ch--0 .hero__title { font-size: clamp(36px, 6.7svh, 54px); margin-bottom: 14px; }
   .wgt .reel__ch--0 .hero__lead { font-size: 16px; margin-bottom: 18px; }
-  .wgt .reel__ch--0 .hero__trust { margin-top: 16px; padding-top: 12px; }
 }
 @media (max-height: 560px) {
   .wgt.wgt-root .reel__ch--0 .hero__rating { margin-bottom: 5px; }

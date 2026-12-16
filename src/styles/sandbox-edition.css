@@ -89,12 +89,6 @@ html:has([data-shell="public"]){background:#07080a;-webkit-tap-highlight-color:t
 
 /* Vollbild-Menü */
 [data-shell="public"] .wgt dialog.menu{background:rgba(7,8,10,.96);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
-[data-shell="public"] .wgt .menu__fig{display:none}
-[data-shell="public"] .wgt .menu__nav a{font:300 clamp(28px,3.4vw,44px)/1.1 var(--sb-disp);letter-spacing:0;transition:padding .3s var(--sb-ease),opacity .2s}
-[data-shell="public"] .wgt .menu__nav a span{font:400 11px/1 var(--sb-sans);letter-spacing:.2em;color:var(--sb-mute)}
-[data-shell="public"] .wgt .menu__sub a{font:300 clamp(18px,1.8vw,22px)/1.3 var(--sb-disp)}
-[data-shell="public"] .wgt .menu__svc a{font:300 clamp(18px,1.6vw,22px)/1.3 var(--sb-disp);color:var(--sb-copy)}
-@media (hover:hover) and (pointer:fine){[data-shell="public"] .wgt .menu__nav a:hover{padding-left:10px}}
 
 /* ---------- Cookie-Einstellungen: mobil schwebende Karte, ab 640px flache Leiste wie Vorlage ----------
    Schriftfamilie bleibt Arial (first-paint-fonts.css), damit die Zeilenumbrüche nicht vom Schriftladen abhängen.
@@ -129,14 +123,8 @@ html:has([data-shell="public"]){background:#07080a;-webkit-tap-highlight-color:t
 
 /* ---------- Fußzeile ---------- */
 [data-shell="public"] .wgt .foot{background:var(--sb-bg);border-top:1px solid var(--sb-line);padding:clamp(60px,8vw,110px) 0 calc(28px + env(safe-area-inset-bottom))}
-[data-shell="public"] .wgt .foot__bg{display:none}
 [data-shell="public"] .wgt .foot .wrap{padding-inline:var(--sb-pad);max-width:none}
-[data-shell="public"] .wgt .foot__brand .logo{display:inline-block;margin:0 0 22px;font-size:22px;color:var(--sb-fg)}
 [data-shell="public"] .wgt .foot :is(p:not(.logo),address){color:var(--sb-mute);font-style:normal}
-[data-shell="public"] .wgt .foot__big{font:300 clamp(26px,3vw,40px)/1.15 var(--sb-disp);color:var(--sb-fg)}
-[data-shell="public"] .wgt .foot__grid a,[data-shell="public"] .wgt .foot__grid button{color:#cfd0d3;font-size:.95em;font-weight:300}
-@media (hover:hover) and (pointer:fine){[data-shell="public"] .wgt .foot__grid :is(a,button):hover{color:#fff}}
-[data-shell="public"] .wgt .foot__base{margin-top:60px;padding-top:24px;border-top:1px solid var(--sb-line);font:400 11px/1.4 var(--sb-sans);letter-spacing:.14em;text-transform:uppercase;color:var(--sb-mute)}
 @media (max-width:639px){[data-shell="public"] .wgt .foot{padding-bottom:calc(96px + env(safe-area-inset-bottom))}}
 
 /* ---------- Unterseiten-Hero: Bild vollflächig mit Schleier, Text unten links ---------- */
@@ -182,7 +170,7 @@ html:has([data-shell="public"]){background:#07080a;-webkit-tap-highlight-color:t
 [data-shell="public"] .wgt.wgt-page main details > summary :is(h2,h3){font:inherit}
 
 @media (prefers-reduced-motion:reduce){
-  [data-shell="public"] .wgt :is(.btn,.btn-primary,.btn-secondary),[data-shell="public"] .wgt .menu__nav a{transition:none}
+  [data-shell="public"] .wgt :is(.btn,.btn-primary,.btn-secondary){transition:none}
 }
 
 /* ---------- Startseite: Hero links unten (Sandbox), Film-Kapitel bleiben ---------- */

@@ -223,11 +223,8 @@
   h1,
   h2,
   h3,
-  .heading-display,
   .heading-1,
-  .heading-2,
-  .heading-page,
-  .heading-brand {
+  .heading-2 {
     text-wrap: balance;
   }
 
@@ -386,7 +383,6 @@
   }
 
   /* Display und H1: leicht, gross, kampagnenhaft. */
-  .heading-display,
   .heading-1 {
     font-family: var(--font-display);
     font-size: clamp(2.6rem, 7vw, 5.75rem);
@@ -398,46 +394,12 @@
   /* Wortmarke im Hero, ohne Umbruch. Regular statt Light — auf dem Foto
      bleibt 300 zu dünn, 500 wäre schon Plakat. Etwas ruhigeres vw, damit
      die Marke auf Mobile nicht drängt. */
-  .heading-brand {
-    font-family: var(--font-display);
-    font-size: min(clamp(2.85rem, 7.2vw, 6.25rem), 13.5vw);
-    font-weight: 400;
-    letter-spacing: -0.005em;
-    line-height: 0.88;
-    white-space: nowrap;
-    color: var(--color-fg);
-  }
 
   /* Produktzeile: Display, klar unter der Marke — weiteres Tracking, leichter. */
-  .heading-product {
-    font-family: var(--font-display);
-    font-size: clamp(1.35rem, 0.9rem + 2vw, 2.35rem);
-    font-weight: 300;
-    letter-spacing: 0.28em;
-    line-height: 1;
-    text-transform: lowercase;
-    color: var(--color-fg);
-  }
 
   /* Kampagnenzeile: leiser, mehr Luft im Tracking. */
-  .heading-tagline {
-    font-family: var(--font-sans);
-    font-size: clamp(1rem, 0.75rem + 1.15vw, 1.4rem);
-    font-weight: 400;
-    letter-spacing: 0.12em;
-    line-height: 1.35;
-    color: var(--color-muted);
-  }
 
   /* Standort/Service: tertiär unter dem Marken-Cluster. */
-  .heading-location {
-    font-family: var(--font-sans);
-    font-size: clamp(0.9rem, 0.8rem + 0.55vw, 1.05rem);
-    font-weight: 400;
-    letter-spacing: 0.04em;
-    line-height: 1.4;
-    color: var(--color-subtle);
-  }
 
   .heading-2 {
     font-family: var(--font-display);
@@ -445,14 +407,6 @@
     font-weight: 400;
     letter-spacing: -0.02em;
     line-height: 1.2;
-  }
-
-  .heading-page {
-    font-family: var(--font-display);
-    font-size: clamp(2.2rem, 5.4vw, 4.5rem);
-    font-weight: 400;
-    letter-spacing: -0.025em;
-    line-height: 1.12;
   }
 
   .heading-3 {
@@ -567,19 +521,6 @@
     contain-intrinsic-size: auto 36rem;
   }
 
-  .fx-stack {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-  }
-
-  .fx-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.75rem;
-  }
-
   .gd-header {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
@@ -604,66 +545,6 @@
   .ga-tools {
     grid-area: tools;
     justify-self: end;
-  }
-
-  .ga-spacer {
-    grid-area: spacer;
-    justify-self: end;
-  }
-
-  .gd-split {
-    display: grid;
-    gap: 3.5rem 3rem;
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas:
-      "copy"
-      "media";
-  }
-
-  .gd-split--media {
-    grid-template-areas:
-      "media"
-      "copy";
-  }
-
-  .gd-split--duo {
-    gap: 0;
-    grid-template-areas:
-      "lux"
-      "b2b";
-  }
-
-  @media (min-width: 1024px) {
-    .gd-split {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      grid-template-areas: "copy media";
-      align-items: center;
-    }
-
-    .gd-split--media {
-      grid-template-areas: "media copy";
-    }
-
-    .gd-split--duo {
-      grid-template-areas: "lux b2b";
-      align-items: stretch;
-    }
-  }
-
-  .ga-copy {
-    grid-area: copy;
-  }
-
-  .ga-media {
-    grid-area: media;
-  }
-
-  .ga-lux {
-    grid-area: lux;
-  }
-
-  .ga-b2b {
-    grid-area: b2b;
   }
 
   .gd-form {
@@ -704,19 +585,6 @@
       grid-template-columns: repeat(4, minmax(0, 1fr));
       grid-template-areas: "s1 s2 s3 s4";
     }
-  }
-
-  .ga-s1 {
-    grid-area: s1;
-  }
-  .ga-s2 {
-    grid-area: s2;
-  }
-  .ga-s3 {
-    grid-area: s3;
-  }
-  .ga-s4 {
-    grid-area: s4;
   }
 
   .gd-pack {
@@ -767,39 +635,6 @@
     .gd-tiles-3 {
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
-  }
-
-  .gd-gallery {
-    display: grid;
-    gap: 0.75rem;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-areas:
-      "hero hero"
-      "cera felg"
-      "lede fini";
-  }
-
-  @media (min-width: 1024px) {
-    .gd-gallery {
-      grid-template-columns: repeat(6, minmax(0, 1fr));
-      grid-template-rows: minmax(12rem, 1fr) minmax(12rem, 1fr) minmax(11rem, auto);
-      grid-template-areas:
-        "hero hero hero hero cera cera"
-        "hero hero hero hero felg felg"
-        "lede lede lede fini fini fini";
-    }
-  }
-  .ga-cera {
-    grid-area: cera;
-  }
-  .ga-felg {
-    grid-area: felg;
-  }
-  .ga-lede {
-    grid-area: lede;
-  }
-  .ga-fini {
-    grid-area: fini;
   }
 
   .gd-footer {
@@ -906,28 +741,12 @@
     background: #101917;
   }
 
-  .film-chapter-veil {
-    background: linear-gradient(90deg, rgb(12 17 16 / 0.88), rgb(12 17 16 / 0.18) 70%), linear-gradient(0deg, rgb(12 17 16 / 0.58), transparent);
-  }
-
-  .film-chapter-copy {
-    max-width: 52rem;
-  }
-
-  .film-chapter-copy .kicker { color: var(--color-accent); }
-
   .gd-pack {
     transition: background-color 320ms var(--ease-out-quart);
   }
 
   .gd-pack:hover {
     background: rgb(191 206 224 / 0.045);
-  }
-
-  .gd-gallery > div,
-  .gd-split .ga-media,
-  .polish-ba {
-    border-color: var(--color-line-strong);
   }
 
   .home-scroll-progress {
@@ -941,10 +760,6 @@
     transform: scaleX(0);
     transform-origin: left center;
     pointer-events: none;
-  }
-
-  .polish-ba {
-    background: linear-gradient(135deg, rgb(191 206 224 / 0.08), transparent 40%), var(--color-surface);
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -1235,74 +1050,12 @@
     min-height: 100svh;
   }
 
-  .film-chapter-media {
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: -12%;
-    height: 124%;
-    width: 100%;
-    will-change: transform;
-    filter: contrast(1.06) saturate(0.9) brightness(0.94);
-  }
-
-  @supports (animation-timeline: view()) {
-    .film-chapter-media[data-parallax] {
-      animation: chapter-pan linear both;
-      animation-timeline: view();
-      animation-range: contain 0% contain 100%;
-    }
-  }
-
   @keyframes chapter-pan {
     from {
       transform: translate3d(0, 12%, 0) scale(1.1);
     }
     to {
       transform: translate3d(0, -12%, 0) scale(1);
-    }
-  }
-
-  .film-chapter-media .group,
-  .film-chapter-media img,
-  .film-chapter-media video,
-  .film-chapter-media picture {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  .film-chapter-veil {
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    background: linear-gradient(
-      to top,
-      var(--color-bg) 0%,
-      color-mix(in oklab, var(--color-bg) 82%, transparent) 18%,
-      color-mix(in oklab, var(--color-bg) 38%, transparent) 46%,
-      rgb(0 0 0 / 0.48) 100%
-    );
-    pointer-events: none;
-  }
-
-  .film-chapter-copy {
-    position: relative;
-    min-height: 100svh;
-    z-index: 2;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    margin-inline: auto;
-    max-width: 80rem;
-    width: 100%;
-    padding: 7rem 1rem 4.5rem;
-  }
-
-  @media (min-width: 640px) {
-    .film-chapter-copy {
-      padding: 7.5rem 1.5rem 5rem;
     }
   }
 
@@ -1368,12 +1121,6 @@
   }
 
   /* First screen of every page: title sits in the image on load, not after scroll. */
-  main > .film-chapter:first-of-type .film-chapter-copy > * {
-    opacity: 1;
-    transform: none;
-    filter: none;
-    transition: none;
-  }
 
   @keyframes header-in {
     from {
@@ -1493,33 +1240,6 @@
     }
   }
 
-  .nav-link {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    font-size: 0.875rem;
-    font-weight: 500;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-  }
-
-  .nav-link::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: -0.4em;
-    height: 1px;
-    background: var(--chrome-gradient);
-    transform: scaleX(0);
-    transform-origin: left;
-    transition: transform 280ms var(--ease-out-quart);
-  }
-
-  .nav-link[aria-current="page"]::after {
-    transform: scaleX(1);
-  }
-
   /* Vollbild-Overlay in Schwarz laut Vorgabe — vorher ein abgerundetes
      Kartenblatt am rechten Rand. */
   .mobile-sheet {
@@ -1536,134 +1256,8 @@
     animation: sheet-in 280ms var(--ease-out-quart);
   }
 
-  .sheet-head {
-    display: flex;
-    flex-shrink: 0;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-    padding: 1rem 1.25rem 0.5rem;
-  }
-
-  .sheet-head p {
-    margin: 0;
-    font-size: 0.875rem;
-    font-weight: 500;
-    letter-spacing: 0.28em;
-    text-transform: uppercase;
-    color: var(--color-subtle);
-  }
-
-  .sheet-close {
-    display: inline-flex;
-    width: 2.5rem;
-    height: 2.5rem;
-    flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
-    border-radius: 999px;
-    border: 1px solid rgb(255 255 255 / 0.14);
-    color: var(--color-fg);
-    background: transparent;
-  }
-
-  .mobile-sheet .sheet-list {
-    display: flex;
-    flex-direction: column;
-    gap: 0.4rem;
-    width: 100%;
-    min-height: 0;
-    flex: 1;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    -webkit-overflow-scrolling: touch;
-    padding: 1.25rem 1.25rem 1rem;
-  }
-
-  .sheet-sub {
-    display: flex;
-    flex-direction: column;
-    margin: 0.15rem 0.35rem 0.35rem 1rem;
-    padding: 0.15rem 0 0.15rem 0.85rem;
-    border-left: 1px solid rgb(255 255 255 / 0.1);
-  }
-
-  .sheet-sub a {
-    display: flex;
-    min-height: 2.5rem;
-    align-items: center;
-    font-size: 0.875rem;
-    color: var(--color-muted);
-  }
-
   /* Grosse Typo-Links statt Pillen: im Vollbild traegt die Schrift, nicht
      der Rahmen. Haarlinie als Trenner, sonst nichts. */
-  .nav-bubble {
-    display: flex;
-    width: 100%;
-    min-height: 3.5rem;
-    align-items: center;
-    justify-content: flex-start;
-    gap: 0.75rem;
-    padding: 0.75rem 0;
-    border: 0;
-    border-bottom: 1px solid var(--color-line);
-    border-radius: 0;
-    background: transparent;
-    color: var(--color-fg);
-    font-size: 1.6rem;
-    font-weight: 600;
-    letter-spacing: -0.02em;
-    line-height: 1.1;
-    text-align: left;
-    -webkit-tap-highlight-color: transparent;
-    transition: color 200ms var(--ease-out-quart);
-  }
-
-  .nav-bubble:hover,
-  .nav-bubble:focus-visible {
-    color: var(--chrome-solid);
-  }
-
-  .nav-bubble-sub {
-    min-height: 2.75rem;
-    font-size: 1rem;
-    font-weight: 400;
-    letter-spacing: 0;
-    color: var(--color-muted);
-  }
-
-  .nav-bubble-featured {
-    justify-content: space-between;
-    flex-wrap: wrap;
-    row-gap: 0.2rem;
-  }
-
-  .nav-bubble-label {
-    display: inline-flex;
-    min-width: 0;
-    align-items: center;
-    gap: 0.6rem;
-  }
-
-  .nav-bubble-badge {
-    flex-shrink: 0;
-    font-size: 0.875rem;
-    font-weight: 500;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--color-subtle);
-    white-space: nowrap;
-  }
-
-  .mobile-sheet .nav-actions {
-    display: flex;
-    flex-shrink: 0;
-    flex-direction: column;
-    gap: 0.55rem;
-    padding: 1rem 1.25rem max(1rem, env(safe-area-inset-bottom, 0px));
-    border-top: 1px solid var(--color-line);
-  }
 
   @keyframes sheet-in {
     from {
@@ -1681,14 +1275,6 @@
   @media (max-width: 767px) {
     .film-chapter::after {
       display: none;
-    }
-
-    .film-chapter-media {
-      top: 0;
-      height: 100%;
-      will-change: auto;
-      filter: none;
-      transform: none;
     }
 
   }
@@ -1716,14 +1302,6 @@
     .site-header {
       animation: none;
       opacity: 1;
-      filter: none;
-    }
-
-    .film-chapter-media {
-      transform: none !important;
-      opacity: 1 !important;
-      will-change: auto;
-      animation: none !important;
       filter: none;
     }
   }
@@ -1825,12 +1403,6 @@
   /* Karten und Listenzeilen. Die Vorgabe ersetzt Schatten durch Haarlinien:
      bei Hover geht der Rahmen auf Chrom und die Flaeche eine Stufe hoeher —
      kein Anheben, kein Schein. */
-  .lift {
-    border-radius: var(--radius-card);
-    transition:
-      background-color 240ms var(--ease-out-quart),
-      border-color 240ms var(--ease-out-quart);
-  }
 
   .cta-shine {
     position: relative;
@@ -1863,15 +1435,6 @@
   }
 
   @media (hover: hover) {
-    .nav-link:hover::after,
-    .nav-link:focus-visible::after {
-      transform: scaleX(1);
-    }
-
-    .lift:hover {
-      background-color: var(--color-elevated);
-      border-color: var(--chrome-solid);
-    }
 
     .cta-shine:hover::after {
       transform: translateX(130%);
@@ -1902,9 +1465,7 @@
     transition-duration: 0.01ms !important;
   }
 
-  .lift:hover,
-  .cta-shine:hover::after,
-  .nav-link::after {
+  .cta-shine:hover::after {
     transform: none;
   }
 }
@@ -2275,8 +1836,7 @@
   [data-home="polish"] [data-hero-enter] .hero-enter-item,
   [data-home="polish"] [data-stagger] [data-stagger-item],
   [data-home="polish"] [data-polish-ba],
-  [data-home="polish"] [data-reveal],
-  [data-home="polish"] .film-chapter-copy[data-reveal] > * {
+  [data-home="polish"] [data-reveal] {
     opacity: 1 !important;
     transform: none !important;
     clip-path: none !important;
