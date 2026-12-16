@@ -273,10 +273,13 @@ try {
   // 28.11.2026: Loßburg is now a full landing page (all homepage sections), so
   // its two review passes take as long as the homepage's; run 46188841222 ended
   // at 233s inside the last review. 300s; the per-step deadlines stay unchanged.
+  // 16.12.2026: 22 cities, pickup and footer geometry at three widths.
+  // Run 49767833904 reached its last regional review at 273s, then hit the
+  // 300s aggregate timeout. Keep all per-interaction and metric limits.
   // Its read-only browser closes on failure. Collect the failure without hiding
   // independent booking/performance evidence; the release gate still fails below.
   try {
-    await runCheck(server, "responsive", ["scripts/qa/check-responsive.mjs"], 300_000);
+    await runCheck(server, "responsive", ["scripts/qa/check-responsive.mjs"], 420_000);
   } catch (error) {
     diagnosticFailures.push(error.message);
     log(`QA: ${error.message}`);
