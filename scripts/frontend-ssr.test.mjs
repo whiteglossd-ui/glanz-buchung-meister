@@ -474,3 +474,29 @@ test("in-page contact, Google profile and slogan are available before hydration"
     }
   }
 });
+
+test("agents receive Markdown for the homepage and public pages, browsers keep HTML", async () => {
+  const markdown = { accept: "text/markdown", "x-forwarded-host": "white-gloss.de" };
+  const home = await get("/", markdown);
+  assert.equal(home.response.status, 200);
+  assert.equal(home.response.headers.get("content-type"), "text/markdown; charset=utf-8");
+  assert.match(home.html, /^# White-Gloss Detailing/);
+  for (const [path, heading, fact] of [
+    ["/preise", /^# Was kostet eine Fahrzeugaufbereitung/m, /White-Gloss Classic/],
+    ["/kontakt", /^# Kontakt/m, /Arnistal 27, 72160 Horb am Neckar/],
+  ]) {
+    const { response, html } = await get(path, markdown);
+    assert.equal(response.status, 200, path);
+    assert.equal(response.headers.get("content-type"), "text/markdown; charset=utf-8", path);
+    assert.equal(response.headers.get("x-robots-tag"), "noindex", path);
+    assert.match(response.headers.get("vary") ?? "", /\bAccept\b/, path);
+    assert.match(html, heading, path);
+    assert.match(html, fact, path);
+    assert.doesNotMatch(html, /<script|<main|<\/div>/i, path);
+    const browser = await get(path, { accept: "text/html,*/*;q=0.8", "x-forwarded-host": "white-gloss.de" });
+    assert.match(browser.response.headers.get("content-type") ?? "", /text\/html/, path);
+    assert.match(browser.response.headers.get("link") ?? "", new RegExp(`<${path}>; rel="alternate"; type="text/markdown"`), path);
+  }
+  const privatePage = await get("/admin", markdown);
+  assert.notEqual(privatePage.response.headers.get("content-type"), "text/markdown; charset=utf-8");
+});
