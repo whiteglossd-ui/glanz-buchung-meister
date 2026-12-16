@@ -413,12 +413,21 @@ try {
           await directory.evaluate((el) => { el.open = true; });
           const cityLinks = page.locator(".sh-cities a, .ft__city a");
           assert.equal(await cityLinks.count(), cities.length * 2);
-          const clipped = await cityLinks.evaluateAll((links) => links.filter((link) => {
-            const box = link.getBoundingClientRect();
-            const parent = link.parentElement.getBoundingClientRect();
-            return box.right > Math.min(parent.right, innerWidth) + 1 ||
-              [link, ...link.children].some((el) => el.scrollWidth > el.clientWidth + 1);
-          }).map((link) => link.textContent));
+          const clipped = await cityLinks.evaluateAll(async (links) => {
+            await document.fonts.ready;
+            return links.flatMap((link) => {
+              // .cities li uses display:contents, so its zero-sized DOMRect
+              // is not a layout boundary. The link sits in the UL grid.
+              const item = link.parentElement;
+              const container = getComputedStyle(item).display === "contents" ? link.closest("ul") : item;
+              const box = link.getBoundingClientRect();
+              const bounds = container.getBoundingClientRect();
+              const overflow = Math.max(...[link, ...link.children].map((el) => el.scrollWidth - el.clientWidth));
+              return box.width < 1 || box.left < Math.max(0, bounds.left) - 1 ||
+                box.right > Math.min(bounds.right, innerWidth) + 1 || overflow > 1
+                ? [{ label: link.textContent, left: box.left, right: box.right, limit: bounds.right, overflow }] : [];
+            });
+          });
           assert.deepEqual(clipped, [], `Pickup and footer labels must fit at ${width}px`);
           await directory.evaluate((el) => { el.open = false; });
         }
