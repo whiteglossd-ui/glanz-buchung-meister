@@ -813,7 +813,7 @@ const CITY_AREA_BLOBS = Object.freeze({
 const APPROVED_LOCAL_PICKUP_BLOBS = Object.freeze({
   "public/llms.txt": "b7973978e620519161446d92cc6ad3bbed11eb39",
   "src/components/city-area-guide.tsx": "d3ef24c1c6a84523134f51a5dc66cc8bc311ada1",
-  "src/components/city-landing.tsx": "0c9dab989c008408fc6e538224a061cea5969101",
+  "src/components/city-landing.tsx": "eb3dc7cf2510c4a1bde37a8216cd7a595ca5aa3d",
   "src/components/city-regional-service.tsx": "3dcb2da62465e72c0e4215a939e5d2c835c56601",
   "src/components/compare-slider.tsx": "fbdf21b205a0e83ee6eb0558b512527b3df0b88b",
   "src/components/configurator.tsx": "285699516e90fde38a92a2ba746d37b8c69ef74b",

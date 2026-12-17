@@ -39,7 +39,11 @@
   [data-shell="public"] .wgt-page main :where(:is(.section, .editorial-reading, section.psvc-sec > .wrap:not(.pl-inquiry__in)):has(> h2, > section > h2)) > section:has(> h2) > h2{
     grid-column:1;grid-row:1 / span 30;margin:0}
   [data-shell="public"] .wgt-page main :where(:is(.section, .editorial-reading, section.psvc-sec > .wrap:not(.pl-inquiry__in)):has(> h2, > section > h2)) > section:has(> h2) > h2 + *{margin-top:0}
+  /* Rows with name, description and price need the full section width. */
+  [data-shell="public"] .wgt-page main .section:has(> ol > .gd-pack, > ol > li > .gd-pack){display:block}
+  [data-shell="public"] .wgt-page main .section:has(> ol > .gd-pack, > ol > li > .gd-pack) > h2 + p{margin-block-start:1rem}
 }
+[data-shell="public"] .wgt-page main .section > ol:has(> .gd-pack, > li > .gd-pack){margin-block-start:clamp(1.25rem,3vw,2rem)}
 
 /* Leistungsseiten: Lesespalte auf volle Breite, Sprungmarken-Kasten entfällt (Sandbox). */
 [data-shell="public"] .wgt-page .editorial-layout{display:block;max-width:none;padding-inline:var(--sb-pad)}
