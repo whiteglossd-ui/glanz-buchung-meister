@@ -135,6 +135,8 @@
 
     [data-shell="public"] .wgt .pricing-content .pack__body {
       display: grid;
+      /* Shared package-copy containment would make this subgrid independent. */
+      container-type: normal;
       grid-row: span 6;
       grid-template-rows: subgrid;
       align-items: start;
