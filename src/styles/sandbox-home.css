@@ -212,7 +212,7 @@
 /* ---------- Termin: Abschluss mit Buchungskarte ---------- */
 [data-shell="public"] .wgt .sh-end{position:relative;overflow:hidden;border-top:1px solid var(--sb-line);
   background:radial-gradient(120% 80% at 85% 100%,rgba(255,255,255,.07),transparent 60%)}
-[data-shell="public"] .wgt .sh-end__in{display:grid;gap:clamp(36px,5vw,80px);align-items:start;padding:var(--section-space) var(--sb-pad);max-width:none;margin:0}
+[data-shell="public"] .wgt .sh-end .sh-end__in{display:grid;gap:clamp(36px,5vw,80px);align-items:start;padding:clamp(80px,10vw,140px) var(--sb-pad);max-width:none;margin:0}
 [data-shell="public"] .wgt .sh-end__head{display:grid;gap:24px;align-content:start}
 [data-shell="public"] .wgt .sh-end__title{font:400 var(--section-size)/1.12 var(--sb-disp);max-width:24ch;margin:0;color:var(--sb-fg)}
 [data-shell="public"] .wgt .sh-end__p{color:var(--sb-mute);max-width:46ch;margin:0}
