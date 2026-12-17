@@ -24,42 +24,91 @@ const categories = ["performance", "accessibility", "best-practices", "seo"];
 await mkdir(".qa-output/packages", { recursive: true });
 for (const profile of ["mobile", "desktop"]) {
   for (const slug of ["classic", "signature", "ceramic"]) {
-    const chrome = await launch({
-      chromePath: chromium.executablePath(),
-      chromeFlags: [
-        "--headless",
-        "--no-sandbox",
-        "--disable-dev-shm-usage",
-        "--ignore-certificate-errors-spki-list=" + transport.spkiPin,
-      ],
-    });
-    try {
-      const url = lighthouseBase + "/pakete/" + slug;
-      const { lhr } = await lighthouse(
-        url,
-        {
-          port: chrome.port,
-          onlyCategories: categories,
-          throttlingMethod: "simulate",
-          logLevel: "error",
-          extraHeaders: { "x-forwarded-host": "white-gloss.de" },
-        },
-        profile === "desktop" ? desktop : undefined,
-      );
-      assert.equal(lhr.finalDisplayedUrl, url);
-      assert.ok(!lhr.runtimeError);
-      await writeFile(".qa-output/packages/" + profile + "-" + slug + ".json", JSON.stringify(lhr));
-      const shifts = lhr.audits["layout-shift-elements"]?.details?.items ?? [];
-      console.log("Shifts",profile,slug,JSON.stringify(shifts.slice(0,4).map(s=>[s.node?.selector,s.score])));
-      console.log(
-        profile,
-        slug,
-        ...categories.map((c) => Math.round(lhr.categories[c].score * 100)),
-        lhr.audits["largest-contentful-paint"].numericValue,
-        lhr.audits["cumulative-layout-shift"].numericValue,
-      );
-    } finally {
-      await chrome.kill();
+    for (let sample = 1; sample <= 3; sample++) {
+      const chrome = await launch({
+        chromePath: chromium.executablePath(),
+        chromeFlags: [
+          "--headless",
+          "--no-sandbox",
+          "--disable-dev-shm-usage",
+          "--ignore-certificate-errors-spki-list=" + transport.spkiPin,
+        ],
+      });
+      try {
+        const url = lighthouseBase + "/pakete/" + slug;
+        const { lhr, artifacts } = await lighthouse(
+          url,
+          {
+            port: chrome.port,
+            onlyCategories: categories,
+            throttlingMethod: "simulate",
+            logLevel: "error",
+            extraHeaders: { "x-forwarded-host": "white-gloss.de" },
+          },
+          profile === "desktop" ? desktop : undefined,
+        );
+        assert.equal(lhr.finalDisplayedUrl, url);
+        assert.ok(!lhr.runtimeError);
+        await writeFile(
+          ".qa-output/packages/" + profile + "-" + slug + "-" + sample + ".json",
+          JSON.stringify(lhr),
+        );
+        const settings = lhr.configSettings;
+        if (sample === 1 && slug === "classic")
+          console.log(
+            "CONFIG",
+            profile,
+            JSON.stringify([
+              lhr.lighthouseVersion,
+              settings.screenEmulation,
+              settings.throttling,
+              settings.disableStorageReset,
+            ]),
+          );
+        if (sample === 1) {
+          const events = artifacts.traces.defaultPass.traceEvents;
+          const start =
+            events.find(
+              (e) => e.name === "navigationStart" && e.args?.data?.documentLoaderURL === url,
+            )?.ts ?? events[0].ts;
+          const shifts = events
+            .filter(
+              (e) =>
+                e.name === "LayoutShift" && e.args.data.score > 0 && !e.args.data.had_recent_input,
+            )
+            .map((e) => [
+              Math.round((e.ts - start) / 1000),
+              e.args.data.score,
+              e.args.data.impacted_nodes?.map((n) => [n.debug_name, n.old_rect, n.new_rect]),
+            ]);
+          console.log("SHIFT", profile, slug, JSON.stringify(shifts).slice(0, 2400));
+          console.log(
+            "CULPRITS",
+            profile,
+            slug,
+            JSON.stringify(
+              lhr.audits["cls-culprits-insight"]?.details ??
+                lhr.audits["layout-shifts"]?.details ??
+                {},
+            ).slice(0, 1700),
+          );
+          await writeFile(
+            ".qa-output/packages/" + profile + "-" + slug + "-shifts.json",
+            JSON.stringify(shifts),
+          );
+        }
+        console.log(
+          "SAMPLE",
+          profile,
+          slug,
+          sample,
+          ...categories.map((c) => Math.round(lhr.categories[c].score * 100)),
+          lhr.audits["largest-contentful-paint"].numericValue,
+          lhr.audits["cumulative-layout-shift"].numericValue,
+        );
+      } finally {
+        await chrome.kill();
+      }
     }
   }
 }

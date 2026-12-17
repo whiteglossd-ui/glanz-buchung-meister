@@ -272,7 +272,7 @@ try {
     ["seo",["scripts/qa/check-seo.mjs"],process.execPath],
   ]) {
     try {
-      await runCheck(server,name,args,180_000,command);
+      await runCheck(server,name,args,name==="package-lighthouse"?360_000:180_000,command);
       if(name!=="seo") await printLogTail(name,45);
     } catch(error) {
       diagnosticFailures.push(error.message);
