@@ -66,15 +66,18 @@ for (const profile of ["mobile", "desktop"]) {
             ]),
           );
         if (sample === 1) {
-          const events = artifacts.traces.defaultPass.traceEvents;
+          const events = artifacts.Trace.traceEvents;
           const start =
             events.find(
               (e) => e.name === "navigationStart" && e.args?.data?.documentLoaderURL === url,
             )?.ts ?? events[0].ts;
+          const fonts = artifacts.DevtoolsLog.filter(m => m.method==="Network.responseReceived" && m.params.type==="Font")
+            .map(m => [Math.round(m.params.timestamp*1000-start/1000),new URL(m.params.response.url).pathname]);
+          console.log("FONT",profile,slug,JSON.stringify(fonts));
           const shifts = events
             .filter(
               (e) =>
-                e.name === "LayoutShift" && e.args.data.score > 0 && !e.args.data.had_recent_input,
+                e.name === "LayoutShift" && e.args?.data?.score > 0 && !e.args.data.had_recent_input,
             )
             .map((e) => [
               Math.round((e.ts - start) / 1000),
