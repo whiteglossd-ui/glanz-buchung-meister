@@ -257,7 +257,8 @@ try {
   await waitForReady(server);
   if (mode === "cross-browser") {
     await runCheck(server, "cross-browser", ["scripts/qa/check-cross-browser.mjs"], 240_000);
-    await printLogTail("cross-browser",18);
+    const crossLog = await readFile(resolve(outputRoot, "cross-browser.log"), "utf8");
+    for (const line of crossLog.split("\n").filter((line) => line.startsWith("FOCUS "))) log(line);
   } else if (mode === "studio") {
     await prepareBrowserFixture({ runId, scenario: "studio-suite" });
     await runCheck(server, "website-studio", ["scripts/qa/check-website-studio.mjs"], 180_000);
@@ -302,7 +303,7 @@ try {
     diagnosticFailures.push(error.message);
   }
   await runCheck(server, "booking-recovery", ["scripts/qa/check-booking-recovery.mjs"]);
-  await printLogTail("booking-recovery",15);
+  await printLogTail("booking-recovery",55);
   await runCheck(server, "consent-startup", ["scripts/qa/check-consent-startup.mjs"]);
   for (const check of [
     {

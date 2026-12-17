@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import test from "node:test";
+import * as prices from "../src/data/prices.ts";
 import * as media from "../src/data/media-src.ts";
 import * as site from "../src/data/site.ts";
 import * as profile from "../src/data/google-profile.ts";
@@ -16,6 +17,7 @@ const compiled = ts.transpileModule(source, {
   compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS },
 });
 const dependencies = {
+  "../data/prices.ts": prices,
   "@/data/media-src": media,
   "@/data/site": site,
   "@/data/google-profile": profile,

@@ -123,6 +123,7 @@ export async function exportReview(runId) {
         );
         await page.getByRole("button", { name: "Weiter zu Extras & Abholung" }).click();
         await page.locator("#extra-ozon:checked").waitFor({ state: "attached" });
+        console.log("REVIEW preselection", id);
         console.log("REVIEW", width, slug, "+ Ozon OK");
       }
       await page.goto(origin + "/preise", { waitUntil: "networkidle" });
@@ -137,6 +138,14 @@ export async function exportReview(runId) {
           document.querySelector(".booking-price strong")?.textContent.replace(/\D/g, "") ===
           "1018",
       );
+      for (const id of ["alcantara", "dachhimmel"])
+        await page.locator("#extra-" + id).press("Space");
+      await page.waitForFunction(() => {
+        const price = document.querySelector(".booking-price");
+        return price?.textContent.includes("Höchstbetrag") &&
+          price.querySelector("strong")?.textContent.replace(/\D/g, "") === "1256";
+      });
+      console.log("REVIEW", width, "Ceramic + Felgen 1018, + Alcantara + Dachhimmel 1256 maximum");
       await context.close();
     }
   } finally {

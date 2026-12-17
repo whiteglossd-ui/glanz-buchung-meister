@@ -93,6 +93,7 @@ async function scenario({ name, loseResponse }) {
   const fill = async () => {
     await page.goto(qaBase + "/#buchung", { waitUntil: "networkidle" });
     assert.deepEqual(network,[]);
+    console.log("TRACK", name, "before decision or on rejected reload", "GA4=Ads=0");
     const reject = page.getByRole("button", { name: loseResponse ? "Ablehnen" : "Akzeptieren", exact: true });
     const loader = loseResponse ? null : page.waitForResponse(r=>r.url().startsWith("https://www.googletagmanager.com/gtag/js?"));
     if (await reject.isVisible().catch(() => false)) await reject.click();
