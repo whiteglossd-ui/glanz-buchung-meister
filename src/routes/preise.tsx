@@ -1,4 +1,3 @@
-import { heroText } from "@/components/hero-text";
 import { sandboxHeroPreload } from "@/lib/sandbox-hero";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { LazyConfigurator } from "@/components/lazy-configurator";
@@ -27,14 +26,15 @@ import { eur, money } from "@/lib/utils";
 import { BOOKING_JUMP, focusBookingHeading } from "@/lib/booking-anchor-focus";
 import { ctaGhost, ctaPrimary, PriceLine } from "@/components/ui";
 import { lossburgAddressLabel, lossburgLocation } from "@/data/home-location";
+import "@/styles/pricing.css";
 
 const packagePhotos = {
-  basis: ["foam-sq", "Reinigungsschaum auf schwarzem Fahrzeuglack"],
+  basis: ["cockpit-wide", "Lenkrad und Armaturenbrett in einem dunklen Fahrzeuginnenraum"],
   premium: ["polish-sq", "Poliermaschine bei der Bearbeitung des Lacks"],
   keramik: ["beads-sq", "Wassertropfen auf einer versiegelten Lackoberfläche"],
 } as const;
 
-const packageImageSizes = "auto, (max-width: 820px) 90vw, (max-width: 1100px) 42vw, 380px";
+const packageImageSizes = "auto, (max-width: 699px) 90vw, (max-width: 999px) 43vw, 490px";
 
 const pricingFaqs = [
   {
@@ -83,8 +83,7 @@ function PreisePage() {
         }}
       />
       <PageHero
-        shot="keramik"
-        alt="Spiegelnde Motorhaube eines Kundenfahrzeugs nach der Aufbereitung"
+        alt=""
         kicker="Preisübersicht"
         title="Was kostet eine Fahrzeugaufbereitung in Horb?"
         lead={`Vergleiche die drei Pakete oder berechne den Preis für dein Auto. Die Einstiegspreise gelten für die Kompaktklasse ${site.vatNote}`}
@@ -105,11 +104,13 @@ function PreisePage() {
       >
         <GoogleRating />
       </PageHero>
-      <div className="wrap section">
+      <div className="wrap pricing-content">
         <ol id="paketkatalog" className="packs list-none p-0" aria-label="Aufbereitungspakete">
           {packages.map((p) => {
             const [image, alt] = packagePhotos[p.id];
             const photo = `/media/dark/gen/${image}`;
+            const classic = p.id === "basis";
+            const webpSmall = classic ? "/media/pricing/cockpit-wide-320.webp" : `${photo}-320.webp`;
             return (
               <li
                 key={p.id}
@@ -122,49 +123,51 @@ function PreisePage() {
                     srcSet={`/media/pricing/${image}-320.avif 320w, /media/pricing/${image}-800.avif 800w`}
                     sizes={packageImageSizes}
                     width={320}
-                    height={240}
+                    height={classic ? 160 : 240}
                   />
                   <img
-                    src={`${photo}-320.webp`}
-                    srcSet={`${photo}-320.webp 320w, ${photo}-800.webp 800w`}
+                    src={webpSmall}
+                    srcSet={`${webpSmall} 320w, ${photo}-800.webp 800w`}
                     sizes={packageImageSizes}
                     width={320}
-                    height={320}
+                    height={classic ? 160 : 320}
                     loading="lazy"
                     decoding="async"
                     alt={alt}
                   />
                   {p.featured && <span className="pack__tag">Unsere Empfehlung</span>}
                 </picture>
-                <div className="pack__body gap-3">
-                  <p className="label"><PackageKicker text={p.kicker} /></p>
-                  <h2 className="h3">{p.name}</h2>
+                <div className="pack__body">
+                  <h2 className="pricing-card-title">{p.name}</h2>
+                  <p className="pricing-card-copy"><PackageKicker text={p.kicker} /></p>
                   <p className="pack__price"><small>ab</small> {eur(p.price)}</p>
-                  <p className="text-sm text-muted">
+                  <p className="pricing-card-copy">
                     {site.vatNote} · {p.duration}
-                    {p.id === "keramik" ? " · Politur vor der Versiegelung inklusive" : ""}
+                    {p.id === "keramik" ? " · Politur vor dem Versiegeln inklusive" : ""}
                   </p>
-                  <Link
-                    to="/"
-                    search={{ paket: p.id }}
-                    hash="buchung"
-                    hashScrollIntoView={BOOKING_JUMP}
-                    aria-label={`Termin anfragen für ${p.name}`}
-                    className={ctaPrimary}
-                  >
-                    Termin anfragen
-                  </Link>
-                  <Link
-                    to="/preise"
-                    search={{ paket: p.id }}
-                    hash="buchung"
-                    hashScrollIntoView={BOOKING_JUMP}
-                    onClick={focusBookingHeading}
-                    className="tlink"
-                    aria-label={`${p.name} im Preisrechner öffnen`}
-                  >
-                    Im Preisrechner öffnen <span aria-hidden="true">→</span>
-                  </Link>
+                  <div className="pricing-actions">
+                    <Link
+                      to="/"
+                      search={{ paket: p.id }}
+                      hash="buchung"
+                      hashScrollIntoView={BOOKING_JUMP}
+                      aria-label={`Termin anfragen für ${p.name}`}
+                      className={ctaPrimary}
+                    >
+                      Termin anfragen
+                    </Link>
+                    <Link
+                      to="/preise"
+                      search={{ paket: p.id }}
+                      hash="buchung"
+                      hashScrollIntoView={BOOKING_JUMP}
+                      onClick={focusBookingHeading}
+                      className="tlink"
+                      aria-label={`${p.name} im Preisrechner öffnen`}
+                    >
+                      Im Preisrechner öffnen <span aria-hidden="true">→</span>
+                    </Link>
+                  </div>
                   <details className="pack__det">
                     <summary className="min-h-11 items-center" aria-label={`Leistungsumfang von ${p.name}`}>
                       Leistungsumfang <span aria-hidden="true">›</span>
@@ -189,8 +192,9 @@ function PreisePage() {
           <div>
             <p className="label">Werkstatt Loßburg · Neueröffnung {lossburgLocation.opening}</p>
             <p className="text-sm leading-relaxed text-muted">
-              Werkstatt in Loßburg ({lossburgAddressLabel}). Wir nehmen dein Auto dort nach bestätigtem Termin
-              in der {lossburgLocation.handover} an. Büro und Fahrzeugannahme bleiben in Horb
+              Nach Terminbestätigung nehmen wir dein Auto in Loßburg ({lossburgAddressLabel})
+              in der {lossburgLocation.handover} an. In Horb bleiben Büro und Fahrzeugannahme
+              an der bisherigen Adresse
               ({site.street}, {site.postalCode} {site.city}). Die Paketpreise sind an beiden Orten gleich.
             </p>
           </div>
@@ -204,94 +208,102 @@ function PreisePage() {
           </Link>
         </div>
 
-        <h2 className="heading-2 mt-20">{heroText("Fahrzeuggröße & Beispielpreise")}</h2>
-        <p className="mt-4 max-w-2xl text-muted">
-          Die Fahrzeugklasse bestimmt den Preis für dein Paket und die Extras.
-          Falls zusätzliche Arbeit nötig ist, besprechen wir die Kosten vorab mit dir.
-        </p>
-        <div className="facts mt-8 grid grid-cols-[repeat(auto-fit,minmax(min(100%,16rem),1fr))] gap-4">
-          {vehicleClasses.map((c) => (
-            <div key={c.id} className="border border-line bg-surface/60 p-6">
-              <div className="flex flex-wrap items-baseline justify-between gap-3">
-                <h3 className="font-display text-2xl tracking-wide">{c.label}</h3>
-                <span className="text-xs uppercase tracking-[0.16em] text-subtle">
+        <section className="pricing-section" aria-labelledby="fahrzeugpreise-heading">
+          <h2 id="fahrzeugpreise-heading" className="pricing-section-title">
+            Fahrzeuggrößen und Beispielpreise
+          </h2>
+          <p className="pricing-intro">
+            Die Preise für Paket und Extras richten sich nach deiner Fahrzeugklasse.
+            Wenn mehr Arbeit nötig ist, besprechen wir die Kosten vorher mit dir.
+          </p>
+          <ul className="pricing-vehicles" role="list">
+            {vehicleClasses.map((c) => (
+              <li key={c.id} className="pricing-vehicle">
+                <h3 className="pricing-card-title">{c.label}</h3>
+                <p className="pricing-card-copy">
                   {c.factor === 1 ? "Basispreis" : `×${c.factor.toString().replace(".", ",")}`}
-                </span>
-              </div>
-              <p className="mt-2 text-sm text-muted">{c.hint}</p>
-              <dl className="class-prices mt-5">
-                {packages.map((p) => (
-                  <div key={p.id} className="flex-wrap">
-                    <dt>{p.name.replace(/^White-Gloss /, "")}</dt>
-                    <dd>ab {eur(p.price * c.factor)}</dd>
-                  </div>
-                ))}
-              </dl>
+                </p>
+                <p className="pricing-card-copy">{c.hint}</p>
+                <dl className="class-prices">
+                  {packages.map((p) => (
+                    <div key={p.id}>
+                      <dt>{p.name.replace(/^White-Gloss /, "")}</dt>
+                      <dd>ab {eur(p.price * c.factor)}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section className="pricing-section" aria-labelledby="zusatzleistungen">
+          <h2 id="zusatzleistungen" className="pricing-section-title">Zusatzleistungen</h2>
+          <p className="pricing-intro">
+            Die Preise gelten für die Kompaktklasse {site.vatNote} Bei gekennzeichneten Arbeiten
+            prüfen wir vorher Material und Zustand am Fahrzeug.
+          </p>
+          {(["pflege", "reparatur"] as const).map((group) => (
+            <div key={group} className="pricing-extra-group">
+              <h3 className="pricing-card-title">
+                {group === "pflege" ? "Pflege und Aufbereitung" : "Reparatur"}
+              </h3>
+              <ul className="mt-2 divide-y divide-line border-y border-line">
+                {extras
+                  .filter((e) => e.group === group && e.requestable !== false)
+                  .map((e) => (
+                    <PriceLine
+                      key={e.id}
+                      id={`zusatz-${e.id}`}
+                      name={e.name}
+                      hint={e.hint}
+                      price={e.price}
+                      note={e.inspect ? "nach Prüfung am Fahrzeug" : undefined}
+                    />
+                  ))}
+              </ul>
             </div>
           ))}
-        </div>
+        </section>
 
-        <h2 id="zusatzleistungen" className="heading-2 mt-20">{heroText("Zusatzleistungen")}</h2>
-        <p className="mt-4 max-w-2xl text-sm text-muted">
-          Preise für die Kompaktklasse {site.vatNote} Bei gekennzeichneten Arbeiten prüfen
-          wir zuerst Material und Zustand am Fahrzeug.
-        </p>
-        {(["pflege", "reparatur"] as const).map((group) => (
-          <div key={group}>
-            <h3 className="mt-12 text-xs uppercase tracking-[0.2em] text-subtle">
-              {group === "pflege" ? "Pflege & Aufbereitung" : "Reparatur"}
-            </h3>
-            <ul className="mt-2 divide-y divide-line border-y border-line">
-              {extras
-                .filter((e) => e.group === group && e.requestable !== false)
-                .map((e) => (
-                  <PriceLine
-                    key={e.id}
-                    id={`zusatz-${e.id}`}
-                    name={e.name}
-                    hint={e.hint}
-                    price={e.price}
-                    note={e.inspect ? "nach Prüfung am Fahrzeug" : undefined}
-                  />
-                ))}
-            </ul>
+        <section className="pricing-section" aria-labelledby="abholpreise-heading">
+          <h2 id="abholpreise-heading" className="pricing-section-title">Hol- und Bringservice</h2>
+          <p className="pricing-intro">{workshopCopy.pickup}</p>
+          <p className="pricing-intro">
+            Für Classic, Signature und Ceramic gelten dieselben Abholkosten. Alle Preise {site.vatNote}{" "}
+            <Link to="/abholservice" className="underline underline-offset-4">
+              Alle Abholorte ansehen
+            </Link>
+          </p>
+          <div className="pickup-table mt-6" role="region" tabIndex={0} aria-label="Kosten für Abholung und Rückgabe">
+            <table style={{ minWidth: 0 }}>
+              <caption className="sr-only">Abholkosten für alle drei Pakete</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Abholort</th>
+                  <th scope="col">Hol- und Bringservice</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">{freePickupLocations}</th>
+                  <td>kostenlos</td>
+                </tr>
+                <tr>
+                  <th scope="row">Alle anderen Orte</th>
+                  <td>Preis nach Entfernung. {pickupAddressNote}.</td>
+                </tr>
+              </tbody>
+            </table>
           </div>
-        ))}
+        </section>
 
-        <h2 className="heading-2 mt-20">Hol- und Bringservice</h2>
-        <p className="mt-4 max-w-2xl">{workshopCopy.pickup}</p>
-        <p className="mt-4 max-w-2xl text-sm text-muted">
-          Die Abholkosten gelten für Classic, Signature und Ceramic {site.vatNote}{" "}
-          <Link to="/abholservice" className="underline underline-offset-4">Alle Abholorte ansehen</Link>
-        </p>
-        <div className="pickup-table mt-6" role="region" tabIndex={0} aria-label="Kosten für Abholung und Rückgabe">
-          <table style={{ minWidth: 0 }}>
-            <caption className="sr-only">Abholkosten für alle drei Pakete</caption>
-            <thead>
-              <tr>
-                <th scope="col">Abholort</th>
-                <th scope="col">Hol- und Bringservice</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <th scope="row">{freePickupLocations}</th>
-                <td>kostenlos</td>
-              </tr>
-              <tr>
-                <th scope="row">Alle anderen Orte</th>
-                <td>Preis nach Entfernung. {pickupAddressNote}.</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        <div id="buchung" className="mt-16">
-          <h2 id="buchung-heading" tabIndex={-1} className="mb-8 font-display text-3xl">
+        <div id="buchung" className="pricing-section">
+          <h2 id="buchung-heading" tabIndex={-1} className="pricing-section-title">
             Preis berechnen
           </h2>
-          <p className="mb-6 max-w-2xl text-muted">
-            Noch unsicher, was dein Auto braucht?{" "}
+          <p className="pricing-intro mb-6">
+            Du bist dir unsicher, was dein Auto braucht?{" "}
             <Link to="/" hash="rundum-anfrage" hashScrollIntoView={BOOKING_JUMP} className="underline underline-offset-4">
               Rundum-Service ohne Paketwahl anfragen
             </Link>
@@ -307,11 +319,12 @@ function PreisePage() {
           </details>
         </div>
         <WhatsAppPhotoCta className="mt-10">
-          Du schwankst zwischen Classic und Signature? Zeig uns den Innenraum oder die Stelle im Lack, die dir wichtig ist. Wir erklären dir, welche Arbeiten sich lohnen.
+          Du schwankst zwischen Classic und Signature? Schick uns ein Foto vom Innenraum oder von
+          der Stelle am Lack. Wir sagen dir, welche Arbeiten sich lohnen.
         </WhatsAppPhotoCta>
 
-        <section className="mt-20" aria-labelledby="preise-faq-h">
-          <h2 id="preise-faq-h" className="heading-2">Häufige Fragen zu Preisen</h2>
+        <section className="pricing-section" aria-labelledby="preise-faq-h">
+          <h2 id="preise-faq-h" className="pricing-section-title">Häufige Fragen zu Preisen</h2>
           <div className="faq-list mt-6">
             {pricingFaqs.map((item) => (
               <details key={item.question} className="home-disclosure">

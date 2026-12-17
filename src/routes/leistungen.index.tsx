@@ -7,6 +7,7 @@ import { MediaTile, PageHero } from "@/components/page-hero";
 import { GoogleRating } from "@/components/google-rating";
 import { WhatsAppPhotoCta } from "@/components/whatsapp-photo-cta";
 import { ctaPrimary } from "@/components/ui";
+import { atmosphereSubjects } from "@/data/partner-photos";
 import { partnerPages, supplemental } from "@/data/service-directory";
 import { cities, packages, pickupTierSummary, services, site } from "@/data/site";
 import { lossburgAddressLabel, lossburgLocation } from "@/data/home-location";
@@ -16,6 +17,21 @@ import { pageHead } from "@/lib/seo";
 import { serializeJsonLd } from "@/lib/json-ld";
 import { money } from "@/lib/utils";
 import { isConsolidatedService } from "@/lib/seo-policy";
+
+const directoryPhotos: Partial<Record<string, { src: string; alt: string }>> = {
+  lackdickenmessung: {
+    src: "/media/dark/gen/inspection-800.webp",
+    alt: atmosphereSubjects.inspection,
+  },
+  keramikversiegelung: {
+    src: "/media/dark/gen/drops-wide-800.webp",
+    alt: atmosphereSubjects["drops-wide"],
+  },
+  lederpflege: {
+    src: "/media/dark/gen/leather-wide-800.webp",
+    alt: atmosphereSubjects["leather-wide"],
+  },
+};
 
 export const Route = createFileRoute("/leistungen/")({
   loader: async () => {
@@ -63,8 +79,7 @@ function LeistungenIndex() {
         }}
       />
       <PageHero
-        shot="lack"
-        alt="Frontpartie und Vorderrad eines schwarzen BMW"
+        alt=""
         kicker="White-Gloss Detailing"
         title="Fahrzeugaufbereitung in Horb und Loßburg – Leistungen"
         lead="Du gibst uns den Schlüssel. Wir kümmern uns um die vereinbarten Arbeiten und bringen dein Fahrzeug auf Wunsch zurück. Du hast einen Ansprechpartner und bekommst eine Rechnung."
@@ -113,7 +128,7 @@ function LeistungenIndex() {
               key={s.slug}
               className="group relative min-w-0 border-b border-line pb-4"
             >
-              <MediaTile src={s.image} alt={s.imageAlt}>
+              <MediaTile {...(directoryPhotos[s.slug] ?? { src: s.image, alt: s.imageAlt })}>
                 <h3 className="heading-3 max-w-md">
                   <Link
                     to="/leistungen/$slug"

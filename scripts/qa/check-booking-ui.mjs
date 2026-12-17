@@ -807,6 +807,21 @@ try {
     );
     // A heading can occupy layout space while a reveal clips away every pixel.
     await page.goto(`${qaBase}/preise`, { waitUntil: "networkidle" });
+    assert.equal(await page.locator("main .phero-photo").count(), 0);
+    const catalog = page.locator("#paketkatalog");
+    const vehicleGrid = page.locator(".pricing-vehicles");
+    const [catalogBox, vehicleBox] = await Promise.all([
+      catalog.boundingBox(),
+      vehicleGrid.boundingBox(),
+    ]);
+    assert.ok(catalogBox && vehicleBox && Math.abs(catalogBox.width - vehicleBox.width) <= 1,
+      "Vehicle prices use the same content width as the packages");
+    const bookingButtons = await catalog.locator(".pricing-actions .btn-primary").evaluateAll(
+      (buttons) => buttons.map((button) => button.getBoundingClientRect().top),
+    );
+    assert.equal(bookingButtons.length, 3);
+    assert.ok(Math.max(...bookingButtons) - Math.min(...bookingButtons) <= 1,
+      "Desktop package booking actions line up across all three cards");
     for (const title of await page.locator("#paketkatalog h2").all()) {
       await title.scrollIntoViewIfNeeded();
       await page.waitForFunction((heading) =>
