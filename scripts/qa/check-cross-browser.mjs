@@ -231,6 +231,15 @@ try {
           // image bytes before this client-side transition can remove the gallery.
           const comparison = page.getByRole("slider", { name: "Vorher-Nachher-Vergleich der Lackaufbereitung" });
           await comparison.scrollIntoViewIfNeeded();
+          const frame = await comparison.evaluate((node) => {
+            const rect = node.getBoundingClientRect();
+            return { left: rect.left, right: rect.right, width: rect.width, height: rect.height,
+              viewportWidth: innerWidth, viewportHeight: innerHeight };
+          });
+          assert.ok(frame.left >= -1 && frame.right <= frame.viewportWidth + 1 && frame.height < frame.viewportHeight,
+            `${name} ${width}px: the complete comparison fits the viewport: ${JSON.stringify(frame)}`);
+          assert.ok(Math.abs(frame.height - frame.width * 904 / 1200) <= 2,
+            `${name} ${width}px: the comparison keeps both images at their original ratio`);
           const pictureSelector = ".gallery-cover img, .gallery-comparison [role=slider] img";
           const galleryPictures = page.locator(pictureSelector);
           assert.equal(await galleryPictures.count(), 3, "Cover and both comparison images must be present");

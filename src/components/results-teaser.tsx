@@ -11,11 +11,11 @@ export function ResultsTeaser({ service }: { service?: string }) {
   if (!videos.length) return null;
   const heading =
     service === "White-Gloss Ceramic"
-      ? "Ein Ergebnis aus dem Paket White-Gloss Ceramic."
+      ? "White-Gloss Ceramic am Kundenfahrzeug"
       : service === "Innenraum"
-        ? "Ein Ergebnis zur Innenraumaufbereitung."
+        ? "Innenraumaufbereitung am Kundenfahrzeug"
         : service === "Lackkorrektur"
-          ? "Ein Ergebnis zur Lackkorrektur."
+          ? "Ergebnis einer Lackkorrektur"
           : "So sieht unsere Arbeit aus.";
   return (
     <section
@@ -58,8 +58,8 @@ export function ResultsTeaser({ service }: { service?: string }) {
                   <div className="wg-rail-copy">
                     <h3>Lackaufbereitung im Vergleich</h3>
                     <p>
-                      Zieh den Griff nach links oder rechts: So verändert die Politur den Lack unter
-                      demselben Prüflicht.
+                      Zieh den Griff zur Seite. Vor der Politur siehst du die Waschkratzer im
+                      Prüflicht, danach den Lack bei Tageslicht.
                     </p>
                   </div>
                 </>

@@ -6,7 +6,7 @@ import { CustomerProjectStory } from "@/components/customer-project-story";
 import { PageHero } from "@/components/page-hero";
 import { SbSection } from "@/components/sb-section";
 import { sandboxHeroPreload } from "@/lib/sandbox-hero";
-import { BeforeAfterSlider } from "@/components/before-after-slider";
+import { BeforeAfterSlider, sectionComparisonSizes } from "@/components/before-after-slider";
 import { Shot } from "@/components/media";
 import { ctaGhost, ctaPrimary } from "@/components/ui";
 import { customerPhotos } from "@/data/customer-photos";
@@ -101,12 +101,12 @@ function GaleriePage() {
             So läuft die Lackkorrektur ab
           </Link>
         </div>
-        <div className="gallery-comparison">
+        <div className="gallery-comparison section-comparison">
           <BeforeAfterSlider
             afterAlt="Polierter dunkler Lack mit Spiegelung der Holzfassade im Tageslicht"
             instruction="Griff ziehen oder mit den Pfeiltasten bewegen"
             caption=""
-            sizes="(min-width: 1000px) 900px, 92vw"
+            sizes={sectionComparisonSizes}
           />
         </div>
       </SbSection>

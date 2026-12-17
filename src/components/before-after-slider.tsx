@@ -19,9 +19,14 @@ interface BeforeAfterSliderProps {
   sizes?: string;
 }
 
+// Fallback for browsers without the lazy image's automatic source size.
+export const sectionComparisonSizes =
+  "(min-width: 1100px) min(52vw, 100svh, 1200px), (min-width: 800px) min(720px, 100svh), 90vw";
+
 function ComparisonImage({ src, alt, sizes = "(min-width: 1280px) 1200px, 100vw" }: { src: string; alt: string; sizes?: string }) {
   // Bundled compare-* images have responsive variants. Leave other URLs alone.
   const name = src.match(/^\/media\/(compare-before|compare-after)-800\.webp$/)?.[1];
+  const responsiveSizes = name ? `auto, ${sizes}` : undefined;
   return (
     <picture>
       {name ? (
@@ -29,12 +34,12 @@ function ComparisonImage({ src, alt, sizes = "(min-width: 1280px) 1200px, 100vw"
           <source
             type="image/avif"
             srcSet={`/media/${name}-480.avif 480w, /media/${name}-800.avif 800w, /media/${name}-1200.avif 1200w`}
-            sizes={sizes}
+            sizes={responsiveSizes}
           />
           <source
             type="image/webp"
             srcSet={`/media/${name}-480.webp 480w, /media/${name}-800.webp 800w, /media/${name}-1200.webp 1200w`}
-            sizes={sizes}
+            sizes={responsiveSizes}
           />
         </>
       ) : null}
@@ -43,6 +48,7 @@ function ComparisonImage({ src, alt, sizes = "(min-width: 1280px) 1200px, 100vw"
         alt={alt}
         width={name ? 1200 : undefined}
         height={name ? 904 : undefined}
+        sizes={responsiveSizes}
         className="absolute inset-0 h-full w-full object-cover"
         data-paint={name}
         loading="lazy"
@@ -63,7 +69,7 @@ export function BeforeAfterSlider({
   afterLabel = "Nach der Politur",
   className = "",
   instruction = "Schieberegler nach links/rechts ziehen",
-  caption = "Direkter Lackvergleich unter Prüflicht",
+  caption = "Lackvergleich bei unterschiedlichem Licht",
   sizes,
 }: BeforeAfterSliderProps) {
   // Stufenlose Position (Float). Gerundet wird nur fuer Screenreader, sonst

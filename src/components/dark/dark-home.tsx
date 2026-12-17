@@ -25,7 +25,7 @@ import { keepScrollOnNextNavigation, scrollToAnchor } from "@/lib/anchor-scroll"
 import { lossburgAddressLabel, lossburgHandoverNote, lossburgLocation } from "@/data/home-location";
 import { pickupCardDistance, pickupCardLabel, pickupCardPrice } from "@/lib/city-copy";
 import { isConsolidatedService } from "@/lib/seo-policy";
-import { BeforeAfterSlider } from "@/components/before-after-slider";
+import { BeforeAfterSlider, sectionComparisonSizes } from "@/components/before-after-slider";
 import { chooseOnCard, quickQuote, useBookingChoice } from "@/components/booking-choice";
 import { GoogleRating } from "@/components/google-rating";
 import { PackageKicker } from "@/components/package-kicker";
@@ -714,11 +714,11 @@ export function DarkHome({
 
         <section className="sh-ba" aria-labelledby="ba-h">
           <p className="sh-eyebrow" id="ba-h">Lackaufbereitung im Vergleich</p>
-          <div className="sh-ba__stage">
+          <div className="sh-ba__stage section-comparison">
             <BeforeAfterSlider
               afterLabel="Nachher"
               afterAlt="Polierter Lack im Tageslicht"
-              sizes="(min-width: 1000px) 90vw, 95vw"
+              sizes={sectionComparisonSizes}
               instruction=""
               caption=""
             />

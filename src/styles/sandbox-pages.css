@@ -9,7 +9,7 @@
 /* Behälter mit eigener h2 (Spezifität über :where neutralisiert, damit die Regeln unten greifen). */
 [data-shell="public"] .wgt-page main :where(.section, .editorial-reading, section.psvc-sec > .wrap) > h2:not(.sr-only),
 [data-shell="public"] .wgt-page main :where(.section, .editorial-reading, section.psvc-sec > .wrap) > section > h2:not(.sr-only){
-  position:relative;padding-top:30px;font:300 clamp(32px,3.6vw,60px)/1.06 var(--sb-disp);letter-spacing:-.005em;color:var(--sb-fg);max-width:16ch;hyphens:manual}
+  position:relative;padding-top:30px;font:400 var(--section-size)/1.12 var(--sb-disp);letter-spacing:-.005em;color:var(--sb-fg);max-width:24ch;hyphens:manual}
 [data-shell="public"] .wgt-page main :where(.section, .editorial-reading, section.psvc-sec > .wrap) > h2:not(.sr-only)::before,
 [data-shell="public"] .wgt-page main :where(.section, .editorial-reading, section.psvc-sec > .wrap) > section > h2:not(.sr-only)::before{
   content:"";position:absolute;left:0;top:0;width:44px;height:1px;background:rgba(255,255,255,.4)}
@@ -39,7 +39,11 @@
   [data-shell="public"] .wgt-page main :where(:is(.section, .editorial-reading, section.psvc-sec > .wrap:not(.pl-inquiry__in)):has(> h2, > section > h2)) > section:has(> h2) > h2{
     grid-column:1;grid-row:1 / span 30;margin:0}
   [data-shell="public"] .wgt-page main :where(:is(.section, .editorial-reading, section.psvc-sec > .wrap:not(.pl-inquiry__in)):has(> h2, > section > h2)) > section:has(> h2) > h2 + *{margin-top:0}
+  /* Rows with name, description and price need the full section width. */
+  [data-shell="public"] .wgt-page main .section:has(> ol > .gd-pack, > ol > li > .gd-pack){display:block}
+  [data-shell="public"] .wgt-page main .section:has(> ol > .gd-pack, > ol > li > .gd-pack) > h2 + p{margin-block-start:1rem}
 }
+[data-shell="public"] .wgt-page main .section > ol:has(> .gd-pack, > li > .gd-pack){margin-block-start:clamp(1.25rem,3vw,2rem)}
 
 /* Leistungsseiten: Lesespalte auf volle Breite, Sprungmarken-Kasten entfällt (Sandbox). */
 [data-shell="public"] .wgt-page .editorial-layout{display:block;max-width:none;padding-inline:var(--sb-pad)}
@@ -67,10 +71,10 @@
 
 /* ---------- Terminblock am Ende ---------- */
 [data-shell="public"] .wgt .sp-end{position:relative;display:grid;gap:clamp(28px,4vw,64px);align-items:end;
-  padding:clamp(80px,10vw,150px) var(--sb-pad);border-top:1px solid var(--sb-line);
+  padding:var(--section-space) var(--sb-pad);border-top:1px solid var(--sb-line);
   background:radial-gradient(120% 80% at 85% 100%,rgba(255,255,255,.07),transparent 60%)}
 [data-shell="public"] .wgt .sp-end__head{display:grid;gap:22px}
-[data-shell="public"] .wgt .sp-end__title{font:300 clamp(52px,9vw,150px)/.98 var(--sb-disp);max-width:11ch;margin:0;color:var(--sb-fg)}
+[data-shell="public"] .wgt .sp-end__title{font:400 var(--section-size)/1.12 var(--sb-disp);max-width:24ch;margin:0;color:var(--sb-fg)}
 [data-shell="public"] .wgt .sp-end__body{display:grid;gap:22px;max-width:52ch}
 [data-shell="public"] .wgt .sp-end__body > p{margin:0;color:var(--sb-mute)}
 [data-shell="public"] .wgt .sp-end__alt a{color:var(--sb-fg)}
@@ -84,6 +88,11 @@
 [data-shell="public"] .wgt.wgt-page .phero-crumbs .crumbs{font:400 11px/1.6 var(--sb-sans);letter-spacing:.18em;text-transform:uppercase;color:var(--sb-mute);margin:0}
 [data-shell="public"] .wgt.wgt-page .phero-crumbs .crumbs a{color:var(--sb-fg);opacity:.75;display:inline-flex;align-items:center;min-height:32px}
 [data-shell="public"] .wgt.wgt-page .phero-photo{margin:0;padding:clamp(28px,4vw,56px) var(--sb-pad) 0}
-[data-shell="public"] .wgt.wgt-page .phero-photo__frame{max-width:1000px;margin:0 auto;aspect-ratio:16/9;border:1px solid var(--sb-line);border-radius:16px;overflow:hidden;background:var(--sb-bg2)}
+[data-shell="public"] .wgt.wgt-page .phero-photo__frame{
+  inline-size:min(100%,var(--section-media-width),calc(var(--section-media-height) * 16 / 9));
+  margin:0 auto;aspect-ratio:16/9;border:1px solid var(--sb-line);border-radius:16px;overflow:hidden;background:var(--sb-bg2)}
 [data-shell="public"] .wgt.wgt-page .phero-photo__frame :is(picture,img,video){display:block;width:100%;height:100%;object-fit:cover}
-@media (max-width:699px){[data-shell="public"] .wgt.wgt-page .phero-photo__frame{aspect-ratio:4/3;border-radius:12px}}
+@media (max-width:699px){
+  [data-shell="public"] .wgt.wgt-page .phero-photo__frame{
+    inline-size:min(100%,var(--section-media-width),calc(var(--section-media-height) * 4 / 3));aspect-ratio:4/3;border-radius:12px}
+}

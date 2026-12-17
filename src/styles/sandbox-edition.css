@@ -20,15 +20,20 @@
 html:has([data-shell="public"]){background:#07080a;-webkit-tap-highlight-color:transparent}
 [data-shell="public"] .wgt,[data-shell="public"] .wgt.wgt-page{--bg:var(--sb-bg);--bg-2:var(--sb-bg2);--line:var(--sb-line);--ink:var(--sb-fg);
   --serif:var(--sb-disp);--pad:var(--sb-pad);background:var(--sb-bg);color:var(--sb-fg);
-  /* Maßstab der Sandbox (Überschriften, Abschnitte, Zwischentitel) */
-  --title-size:min(clamp(38px,5.4vw,92px),8.6vh);--section-size:clamp(36px,5vw,80px);--subtitle-size:clamp(24px,2.4vw,36px)}
-@media (max-width:699px){[data-shell="public"] .wgt,[data-shell="public"] .wgt.wgt-page{--title-size:clamp(32px,9vw,44px);--section-size:clamp(32px,8.6vw,44px);--subtitle-size:clamp(22px,6vw,28px)}}
+  --title-size:min(clamp(38px,5.4vw,92px),8.6vh);
+  --section-size:clamp(1.75rem,1.4rem + 1.45vw,3rem);
+  --subtitle-size:clamp(1.375rem,1.15rem + .65vw,1.875rem);
+  --price-size:clamp(2rem,1.65rem + 1.15vw,2.75rem);
+  --section-space:clamp(3rem,7vw,6rem)}
+@media (max-width:699px){[data-shell="public"] .wgt,[data-shell="public"] .wgt.wgt-page{--title-size:clamp(32px,9vw,44px)}}
 [data-shell="public"] .wgt.wgt-page,[data-shell="public"] .wgt-root{font:300 clamp(16px,.55vw + 13px,18px)/1.6 var(--sb-sans)}
 
 /* ---------- Typografie ---------- */
 [data-shell="public"] .wgt :is(h1,h2,h3,.h2,.h3,.heading-2,.heading-3,.phero__title,.hero__title){
   font-family:var(--sb-disp);font-weight:300;letter-spacing:-.005em;filter:none;text-shadow:none}
-[data-shell="public"] .wgt :is(h1,h2,.h2,.heading-2){line-height:1.02}
+[data-shell="public"] .wgt h1{line-height:1.02}
+[data-shell="public"] .wgt main h2:not(.sr-only){font-size:var(--section-size);font-weight:400;line-height:1.12}
+[data-shell="public"] .wgt main h3:not(.sr-only){font-size:var(--subtitle-size);font-weight:400;line-height:1.16}
 [data-shell="public"] .wgt .chrome{background:none;-webkit-text-fill-color:currentColor;color:var(--sb-fg)}
 [data-shell="public"] .wgt :is(.kicker,.label,.eyebrow){font:400 12px/1.3 var(--sb-sans);letter-spacing:.22em;text-transform:uppercase;color:var(--sb-mute)}
 [data-shell="public"] .wgt :is(.kicker,.label--rule)::before{content:"";display:block;width:44px;height:1px;background:var(--sb-fg);opacity:.5;margin-bottom:18px}
@@ -44,6 +49,9 @@ html:has([data-shell="public"]){background:#07080a;-webkit-tap-highlight-color:t
 [data-shell="public"] .wgt :is(.btn--solid,.btn-primary):is(:hover,:focus-visible){background:var(--sb-silver);color:#0a0b0d;border:1px solid transparent}
 [data-shell="public"] .wgt :is(.btn--line,.btn-secondary){background:transparent;color:var(--sb-fg);border:1px solid rgba(255,255,255,.28);-webkit-backdrop-filter:none;backdrop-filter:none}
 [data-shell="public"] .wgt .btn--sm{min-height:44px;padding:0 18px;font-size:12px}
+[data-shell="public"] .wgt main :is(.btn,.btn-primary,.btn-secondary){
+  max-inline-size:100%;padding-block:.6rem;font:500 var(--note-size)/1.35 var(--sb-sans);
+  letter-spacing:normal;text-transform:none;text-align:center;white-space:normal}
 @media (hover:hover) and (pointer:fine){
   [data-shell="public"] .wgt :is(.btn--line,.btn-secondary):hover{border-color:#fff;background:rgba(255,255,255,.06);color:var(--sb-fg)}
   [data-shell="public"] .wgt :is(.btn--solid,.btn-primary):hover{filter:brightness(1.06);transform:none}
@@ -155,7 +163,7 @@ html:has([data-shell="public"]){background:#07080a;-webkit-tap-highlight-color:t
 [data-shell="public"] .wgt.wgt-page .phero .phero__title{font-size:var(--title-size);font-weight:300;line-height:1.02;max-width:20ch;margin:20px 0 24px;hyphens:manual;-webkit-hyphens:manual;overflow-wrap:break-word}
 [data-shell="public"] .wgt.wgt-page .phero .hero__lead{max-width:46ch;color:#dedfe2;margin-bottom:30px}
 [data-shell="public"] .wgt.wgt-page main .phero .hero__actions,[data-shell="public"] .wgt.wgt-page main:has(#paketkatalog) .phero .hero__actions{display:flex;flex-wrap:wrap;gap:12px;flex-direction:row;grid-template-columns:none}
-[data-shell="public"] .wgt.wgt-page main .phero .hero__actions .btn,[data-shell="public"] .wgt.wgt-page main:has(#paketkatalog) .phero .hero__actions .btn{width:auto;min-width:0;flex:0 0 auto;padding:0 30px;font-size:13px;letter-spacing:.2em}
+[data-shell="public"] .wgt.wgt-page main .phero .hero__actions .btn,[data-shell="public"] .wgt.wgt-page main:has(#paketkatalog) .phero .hero__actions .btn{width:auto;min-width:0;flex:0 1 auto;padding:.6rem 1.25rem}
 [data-shell="public"] .wgt.wgt-page .phero .crumbs{font:400 11px/1.6 var(--sb-sans);letter-spacing:.18em;text-transform:uppercase;color:var(--sb-mute);margin-bottom:22px}
 [data-shell="public"] .wgt.wgt-page .phero .crumbs a{color:var(--sb-fg);opacity:.75}
 [data-shell="public"] .wgt .hero__rating{display:inline-flex;align-items:center;gap:10px;font:400 14px/1 var(--sb-sans);padding:13px 18px;border:1px solid var(--sb-line);border-radius:999px;
@@ -168,7 +176,7 @@ html:has([data-shell="public"]){background:#07080a;-webkit-tap-highlight-color:t
   [data-shell="public"] .wgt.wgt-page .phero{min-height:92svh;padding-bottom:calc(36px + var(--bottom-bar,0px))}
   [data-shell="public"] .wgt.wgt-page .phero .phero__title{margin:14px 0 16px}
   [data-shell="public"] .wgt.wgt-page .phero .hero__lead{font-size:15px;line-height:1.55;margin-bottom:20px}
-  [data-shell="public"] .wgt.wgt-page main .phero .hero__actions .btn,[data-shell="public"] .wgt.wgt-page main:has(#paketkatalog) .phero .hero__actions .btn{flex:1 1 100%;padding:0 18px;font-size:12px}
+  [data-shell="public"] .wgt.wgt-page main .phero .hero__actions .btn,[data-shell="public"] .wgt.wgt-page main:has(#paketkatalog) .phero .hero__actions .btn{flex:1 1 100%;padding-inline:1rem}
   [data-shell="public"] .wgt .hero__rating{font-size:12px;padding:9px 13px}
 }
 
@@ -260,7 +268,7 @@ html:has([data-shell="public"]){background:#07080a;-webkit-tap-highlight-color:t
   [data-shell="public"] .wgt-page .editorial-contents a:is(:hover,:focus-visible){color:var(--sb-fg);border-left-color:var(--sb-fg);text-decoration:none}
 }
 [data-shell="public"] .wgt-page .editorial-reading{max-width:760px}
-[data-shell="public"] .wgt.wgt-page .editorial-reading h2.font-display,[data-shell="public"] .wgt.wgt-page .editorial-reading h2{font-size:clamp(32px,3.6vw,54px);line-height:1.04;font-weight:300}
+[data-shell="public"] .wgt.wgt-page .editorial-reading h2.font-display,[data-shell="public"] .wgt.wgt-page .editorial-reading h2{font-size:var(--section-size);line-height:1.12;font-weight:400}
 [data-shell="public"] .wgt-page .editorial-reading > section:not(:first-child){padding-top:clamp(40px,5vw,60px);margin-top:clamp(30px,4vw,40px)}
 [data-shell="public"] .wgt.wgt-page main .font-display.text-4xl{font:300 clamp(46px,5vw,72px)/1 var(--sb-disp)}
 

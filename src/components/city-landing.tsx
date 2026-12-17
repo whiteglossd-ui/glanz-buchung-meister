@@ -72,8 +72,7 @@ export function CityLanding({ city, serviceSlug, editorial }: { city: City; serv
       ) : null}
 
       <PageHero
-        shot="hero"
-        alt={hero?.alt ?? `Werkstattfahrzeug von White-Gloss Detailing – Fahrzeugaufbereitung für Kunden aus ${city.name}`}
+        alt={hero?.alt ?? ""}
         media={hero ? <img src={hero.src} alt={hero.alt} width={hero.width} height={hero.height} loading="eager" fetchPriority="high" decoding="async" className="size-full object-cover" /> : undefined}
         crumbs={[
           { label: "Startseite", to: "/" },

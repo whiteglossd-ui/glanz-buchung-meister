@@ -55,7 +55,7 @@
 [data-shell="public"] .wgt .sh-pin{position:relative;height:420vh;height:420svh;border-top:1px solid var(--sb-line)}
 [data-shell="public"] .wgt .sh-pin__in{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;display:grid;gap:clamp(20px,4vw,64px);
   padding:calc(76px + env(safe-area-inset-top)) var(--sb-pad) 28px;grid-template-rows:auto minmax(0,1fr)}
-[data-shell="public"] .wgt .sh-pin__head .sh-h2{font-size:clamp(32px,8.4vw,64px);max-width:16ch;margin-top:6px}
+[data-shell="public"] .wgt .sh-pin__head .sh-h2{font-size:var(--section-size);max-width:24ch;margin-top:6px}
 [data-shell="public"] .wgt .sh-pin__lead{margin:16px 0 0;max-width:46ch;color:var(--sb-mute)}
 [data-shell="public"] .wgt .sh-pin__body{position:relative;display:grid;gap:clamp(14px,4vw,40px);min-height:0;grid-template-rows:auto auto minmax(0,1fr)}
 [data-shell="public"] .wgt .sh-steps{list-style:none;margin:0;padding:0;position:relative;display:grid;align-content:start;border:0}
@@ -136,8 +136,8 @@
 [data-shell="public"] .wgt .sh-ba__p{color:var(--sb-mute);max-width:62ch;margin:0}
 
 /* ---------- Pakete ---------- */
-[data-shell="public"] .wgt .sh-pk{padding:clamp(90px,14vw,200px) var(--sb-pad);border-top:1px solid var(--sb-line)}
-[data-shell="public"] .wgt .sh-pk__head{display:grid;gap:24px;margin-bottom:clamp(40px,6vw,90px);align-items:end}
+[data-shell="public"] .wgt .sh-pk{padding:var(--section-space) var(--sb-pad);border-top:1px solid var(--sb-line)}
+[data-shell="public"] .wgt .sh-pk__head{display:grid;gap:24px;margin-bottom:clamp(2rem,4vw,3rem);align-items:end}
 [data-shell="public"] .wgt .sh-pk__head .sh-h2{max-width:18ch}
 [data-shell="public"] .wgt .sh-pk__hint{color:var(--sb-mute);max-width:52ch;margin:18px 0 0}
 [data-shell="public"] .wgt .sh-pk__hint strong{color:var(--sb-fg);font-weight:400}
@@ -148,13 +148,13 @@
 @media (min-width:1000px){[data-shell="public"] .wgt .sh-pk__head{grid-template-columns:1fr auto}}
 @media (max-width:480px){[data-shell="public"] .wgt .sh-tabs{width:100%;border-radius:18px}[data-shell="public"] .wgt .sh-tabs button{flex:1 1 auto;padding:0 10px}}
 [data-shell="public"] .wgt .sh-pk__grid{display:grid;border-top:1px solid var(--sb-line);margin:0;gap:0}
-[data-shell="public"] .wgt .sh-pkg{display:grid;gap:18px;grid-template-columns:none;grid-template-areas:none;align-items:start;
+[data-shell="public"] .wgt .sh-pkg{display:grid;gap:18px;grid-template-columns:minmax(0,1fr);grid-template-areas:none;align-items:start;
   padding:clamp(28px,4vw,48px) 0;margin:0;border:0;border-bottom:1px solid var(--sb-line);border-radius:0;background:none;position:relative;min-width:0}
 [data-shell="public"] .wgt .sh-pkg > *{grid-area:auto}
-[data-shell="public"] .wgt .sh-pkg .prow__t{font:300 clamp(30px,3.4vw,48px)/1.05 var(--sb-disp);margin:0;color:var(--sb-fg)}
+[data-shell="public"] .wgt .sh-pkg .prow__t{font:400 var(--subtitle-size)/1.16 var(--sb-disp);margin:0;color:var(--sb-fg)}
 [data-shell="public"] .wgt .sh-pkg :is(.prow__d,.prow__meta){color:var(--sb-mute);font-size:.92em;margin:10px 0 0}
 [data-shell="public"] .wgt .sh-pkg .prow__meta{margin-top:4px}
-[data-shell="public"] .wgt .sh-pkg .prow__price{display:block;text-align:left;font:300 clamp(60px,8vw,112px)/1 var(--sb-disp);font-variant-numeric:tabular-nums;color:var(--sb-fg);white-space:nowrap}
+[data-shell="public"] .wgt .sh-pkg .prow__price{display:block;text-align:left;font:400 var(--price-size)/1 var(--sb-disp);font-variant-numeric:tabular-nums;color:var(--sb-fg);white-space:nowrap}
 [data-shell="public"] .wgt .sh-pkg .prow__price small{font:400 12px/1 var(--sb-sans);letter-spacing:.2em;text-transform:uppercase;color:var(--sb-mute);margin-right:10px;vertical-align:middle}
 [data-shell="public"] .wgt .sh-pkg .prow__act{display:flex;flex-direction:column;align-items:flex-start;gap:14px}
 [data-shell="public"] .wgt .sh-pkg .prow__act .btn{width:100%;max-width:340px}
@@ -165,11 +165,14 @@
 @media (max-width:899px){[data-shell="public"] .wgt .sh-tagrow:empty{display:none}}
 @media (min-width:900px){
   [data-shell="public"] .wgt .sh-pk__grid{grid-template-columns:repeat(3,minmax(0,1fr))}
-  [data-shell="public"] .wgt .sh-pkg{padding:48px 36px 48px 0;border-bottom:0;border-right:1px solid var(--sb-line);align-content:space-between;min-height:430px}
-  [data-shell="public"] .wgt .sh-pkg + .sh-pkg{padding-left:36px}
+  [data-shell="public"] .wgt .sh-pkg{padding:var(--card-inset) var(--card-inset) var(--card-inset) 0;
+    border-bottom:0;border-right:1px solid var(--sb-line);grid-template-rows:1fr auto auto}
+  [data-shell="public"] .wgt .sh-pkg + .sh-pkg{padding-left:var(--card-inset)}
   [data-shell="public"] .wgt .sh-pkg:last-child{border-right:0}
   [data-shell="public"] .wgt .sh-pkg--rec::before{inset:0}
-  [data-shell="public"] .wgt .sh-pkg .prow__price{font-size:clamp(56px,6vw,104px)}
+  @supports (grid-template-rows:subgrid){
+    [data-shell="public"] .wgt .sh-pkg{grid-row:span 3;grid-template-rows:subgrid}
+  }
 }
 [data-shell="public"] .wgt .sh-pk__note{margin:26px 0 0;color:var(--sb-mute);font-size:.9em}
 [data-shell="public"] .wgt .sh-partner{margin-top:clamp(50px,7vw,110px);display:grid;border-top:1px solid var(--sb-line)}
@@ -187,16 +190,13 @@
 [data-shell="public"] .wgt main .sh-pkg .prow__price > span{font:inherit;background:none;color:inherit;-webkit-text-fill-color:currentColor}
 [data-shell="public"] .wgt main .sh-pkg .prow__price small{display:inline-block;margin:0 10px 0 0;vertical-align:baseline}
 [data-shell="public"] .wgt main .sh-pkg .prow__act{align-items:flex-start;gap:14px}
-[data-shell="public"] .wgt main .sh-pkg .prow__act .btn{flex:none;width:100%;max-width:none;min-height:52px;padding:.625rem .75rem;
-  font-size:.8125rem;letter-spacing:.2em;text-transform:uppercase}
+[data-shell="public"] .wgt main .sh-pkg .prow__act .btn{flex:none;width:100%;max-width:none;min-height:52px;padding:.625rem .75rem}
 @media (min-width:640px) and (max-width:899px){[data-shell="public"] .wgt main .sh-pkg .prow__act .btn{max-width:340px}}
-/* Drei Spalten: Auch „ab 1.393,45 €“ (Ceramic, Transporter) bleibt in der eigenen Spalte. */
-@media (min-width:900px){[data-shell="public"] .wgt main .sh-pkg .prow__price{font-size:clamp(40px,calc(8.4cqi - 28px),104px)}}
 
 /* ---------- Standorte ---------- */
-[data-shell="public"] .wgt .sh-loc{padding:clamp(70px,9vw,130px) var(--sb-pad);display:grid;gap:36px;border-top:1px solid var(--sb-line)}
+[data-shell="public"] .wgt .sh-loc{padding:var(--section-space) var(--sb-pad);display:grid;gap:36px;border-top:1px solid var(--sb-line)}
 [data-shell="public"] .wgt .sh-loc__col{border-top:1px solid var(--sb-line);padding-top:24px;display:grid;gap:12px;align-content:start}
-[data-shell="public"] .wgt .sh-loc h3{font:300 clamp(30px,3.6vw,52px)/1.05 var(--sb-disp);margin:22px 0 0;color:var(--sb-fg)}
+[data-shell="public"] .wgt .sh-loc h3{font:400 var(--subtitle-size)/1.16 var(--sb-disp);margin:22px 0 0;color:var(--sb-fg)}
 [data-shell="public"] .wgt .sh-loc p{color:var(--sb-mute);max-width:44ch;margin:0}
 [data-shell="public"] .wgt .sh-loc .loc__status{color:var(--sb-fg);font-size:14px;letter-spacing:.06em}
 [data-shell="public"] .wgt .sh-loc__links{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:8px!important}
@@ -212,9 +212,9 @@
 /* ---------- Termin: Abschluss mit Buchungskarte ---------- */
 [data-shell="public"] .wgt .sh-end{position:relative;overflow:hidden;border-top:1px solid var(--sb-line);
   background:radial-gradient(120% 80% at 85% 100%,rgba(255,255,255,.07),transparent 60%)}
-[data-shell="public"] .wgt .sh-end__in{display:grid;gap:clamp(36px,5vw,80px);align-items:start;padding:clamp(80px,10vw,140px) var(--sb-pad);max-width:none;margin:0}
+[data-shell="public"] .wgt .sh-end .sh-end__in{display:grid;gap:clamp(36px,5vw,80px);align-items:start;padding:clamp(80px,10vw,140px) var(--sb-pad);max-width:none;margin:0}
 [data-shell="public"] .wgt .sh-end__head{display:grid;gap:24px;align-content:start}
-[data-shell="public"] .wgt .sh-end__title{font:300 clamp(52px,11vw,190px)/1 var(--sb-disp);max-width:11ch;margin:0;color:var(--sb-fg)}
+[data-shell="public"] .wgt .sh-end__title{font:400 var(--section-size)/1.12 var(--sb-disp);max-width:24ch;margin:0;color:var(--sb-fg)}
 [data-shell="public"] .wgt .sh-end__p{color:var(--sb-mute);max-width:46ch;margin:0}
 [data-shell="public"] .wgt .sh-end__alt{color:var(--sb-mute);font-size:.92em;margin:0}
 [data-shell="public"] .wgt .sh-end__alt a{color:var(--sb-fg)}
@@ -222,7 +222,6 @@
 @media (min-width:1100px){
   [data-shell="public"] .wgt .sh-end__in{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
   [data-shell="public"] .wgt .sh-end__head{position:sticky;top:110px}
-  [data-shell="public"] .wgt .sh-end__title{font-size:clamp(52px,7vw,120px)}
 }
 
 /* ---------- Ohne Bewegung ---------- */
