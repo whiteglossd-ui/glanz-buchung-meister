@@ -262,6 +262,13 @@ createServer(async (req, res) => {
       res.end("ok");
       return;
     }
+    if (url.pathname === "/preview-about" && req.method === "POST" && req.headers["x-qa-run-id"] === process.env.QA_RUN_ID) {
+      const pg = await globalThis.__pgliteInstance__;
+      await globalThis.__pgliteMigrateChain__;
+      await pg.query("insert into cms_items(shop_id,kind,slug,studio_key,title,body,extra,published,sort) values ('white-gloss','page','about','about','Über uns','Vorschautext aus der isolierten Testdatenbank.','{}',true,0)");
+      await pg.query("insert into cms_items(shop_id,kind,slug,studio_key,title,body,extra,published,sort) values ('white-gloss','page','home','home','FALSCH-QA 900 Bewertungen','FALSCH-QA Classic 7 € /pakete/ceramic, Alpirsbach nicht kostenlos','{}',true,0)");
+      res.end("ok"); return;
+    }
     if (url.pathname === "/cms-fixture" && req.method === "POST") {
       const chunks = [];
       for await (const chunk of req) chunks.push(chunk);

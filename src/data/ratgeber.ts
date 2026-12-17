@@ -1,3 +1,4 @@
+import { prices, priceText } from "./prices.ts";
 import { extras, pickupKeramikNote, pickupTierSummary } from "./site.ts";
 import { workshopCopy } from "./workshop-hours.ts";
 import { eur } from "../lib/utils.ts";
@@ -25,7 +26,7 @@ export type Article = {
 } & Partial<Pick<EditorialArticle, "seoTitle" | "imageAlt" | "category" | "link" | "related" | "sources">>;
 
 export const articles: Article[] = [
-  ...editorial.blog.articles,
+  ...(JSON.parse(priceText(JSON.stringify(editorial.blog.articles))) as EditorialArticle[]),
   {
     slug: "keramikversiegelung-langzeitschutz",
     cardText: "Wie lange bleibt der Abperleffekt, wenn dein Auto draußen steht und jeden Tag gefahren wird?",
@@ -42,7 +43,7 @@ export const articles: Article[] = [
       {
         heading: "Wovon die Haltbarkeit abhängt",
         paragraphs: [
-          "Die Haltbarkeit einer Keramikversiegelung hängt vom Produkt und der anschließenden Pflege ab. Das Paket White-Gloss Ceramic ab 899 € enthält die Lackvorbereitung und die Beschichtung.",
+          `Die Haltbarkeit einer Keramikversiegelung hängt vom Produkt und der anschließenden Pflege ab. Das Paket White-Gloss Ceramic ab ${prices.keramik}\u00a0€ enthält die Lackvorbereitung und die Beschichtung.`,
           "Steht dein Auto im Freien oder fährst du viel, ist der Lack stärker beansprucht. Wir prüfen ihn und besprechen mit dir, welche Beschichtung zu deiner Nutzung passt.",
         ],
       },
@@ -73,11 +74,11 @@ export const articles: Article[] = [
     slug: "keramikversiegelung-kosten",
     cardText: "Beim Preis zählt vor allem, wie viel Arbeit der Lack vor der Beschichtung braucht.",
     seoExcerpt:
-      "White-Gloss Ceramic ab 899 € für die Kompaktklasse in Horb. Wie Lackzustand, Fahrzeuggröße und Vorbereitung den Preis der Keramikversiegelung beeinflussen.",
+      `White-Gloss Ceramic ab ${prices.keramik} € für die Kompaktklasse in Horb. Wie Lackzustand, Fahrzeuggröße und Vorbereitung den Preis der Keramikversiegelung beeinflussen.`,
     category: "Keramikversiegelung",
     title: "Was kostet eine Keramikversiegelung in Horb?",
     excerpt:
-      "White-Gloss Ceramic beginnt bei 899 € für die Kompaktklasse. Entscheidend für den Aufwand ist, wie viel Vorbereitung dein Lack braucht.",
+      `White-Gloss Ceramic beginnt bei ${prices.keramik}\u00a0€ für die Kompaktklasse. Entscheidend für den Aufwand ist, wie viel Vorbereitung dein Lack braucht.`,
     date: "2026-08-12",
     image: "/media/keramik.webp",
     minutes: 6,
@@ -85,7 +86,7 @@ export const articles: Article[] = [
       {
         heading: "Was den Preis beeinflusst",
         paragraphs: [
-          "Der Einstiegspreis von 899 € für White-Gloss Ceramic gilt für die Kompaktklasse inklusive MwSt. Wir prüfen vorab, welche Lackkorrektur möglich und sinnvoll ist.",
+          `Der Einstiegspreis von ${prices.keramik}\u00a0€ für White-Gloss Ceramic gilt für die Kompaktklasse inklusive MwSt. Wir prüfen vorab, welche Lackkorrektur möglich und sinnvoll ist.`,
           "Für größere Fahrzeuge gilt ein fester Faktor. Viele Waschkratzer und alte Wachsschichten können die Vorbereitung verlängern. Bei Steinschlägen prüfen wir, ob sich der Lack überhaupt polieren lässt.",
         ],
       },
@@ -278,7 +279,7 @@ export const articles: Article[] = [
         heading: "Was Politur kann – und wo sie endet",
         paragraphs: [
           "Feine Waschkratzer, auch Swirls genannt, liegen im Klarlack. Eine kontrollierte Politur trägt so wenig Material ab, dass das Licht wieder gleichmäßig reflektiert. Tiefe Kratzer bis zur Grundierung oder ins Blech schließt sie nicht.",
-          "Bei White-Gloss Detailing gehört die einstufige Lackpolitur zum Paket White-Gloss Signature ab 349 €. Mehrstufige Korrektur ist Teil des Pakets White-Gloss Ceramic ab 899 €. Der Faktor SUV/Limousine beträgt 1,25, Transporter 1,55.",
+          `Bei White-Gloss Detailing gehört die einstufige Lackpolitur zum Paket White-Gloss Signature ab ${prices.premium}\u00a0€. Mehrstufige Korrektur ist Teil des Pakets White-Gloss Ceramic ab ${prices.keramik}\u00a0€. Der Faktor SUV/Limousine beträgt 1,25, Transporter 1,55.`,
           "Eine Spur am Türgriff kann anders aussehen als eine Schramme an der Ladekante. Zeig uns beide, auch wenn nur eine davon auf dem Foto deutlich zu sehen ist. Wir entscheiden am jeweiligen Bauteil, was sich mit einer Politur erreichen lässt.",
         ],
       },
@@ -348,7 +349,7 @@ export const articles: Article[] = [
         paragraphs: [
           "Ein zweites Foto mit etwas Abstand zeigt uns, wo die Stelle an der Tür oder am Kotflügel liegt. Ergänze die Aufnahmen nach der Anfrage in deinem geschützten Kundenbereich.",
           "Dellen und Hagelschäden begutachten wir zuerst – oft per Foto, verbindlich erst am Fahrzeug. Es gibt keinen Katalogpreis, weil Zugänglichkeit und Lackzustand den Aufwand bestimmen.",
-          "Feine Waschkratzer behandeln wir im Paket White-Gloss Signature ab 349 € oder mit der mehrstufigen Lackkorrektur im Paket White-Gloss Ceramic ab 899 €. Sind auch Dellen vorhanden, stimmen wir die Dellenentfernung und die Politur miteinander ab.",
+          `Feine Waschkratzer behandeln wir im Paket White-Gloss Signature ab ${prices.premium}\u00a0€ oder mit der mehrstufigen Lackkorrektur im Paket White-Gloss Ceramic ab ${prices.keramik}\u00a0€. Sind auch Dellen vorhanden, stimmen wir die Dellenentfernung und die Politur miteinander ab.`,
         ],
       },
     ],
@@ -378,7 +379,7 @@ export const articles: Article[] = [
         heading: "Paketwahl vor der Rückgabe",
         paragraphs: [
           "Nimm den Rückgabekatalog deines Leasinggebers zum Gespräch mit. Eine saubere Tür kann weiterhin eine Delle haben, und an einer frisch gereinigten Felge sieht man einen Bordsteinschaden weiterhin. Wir gehen die auffälligen Stellen mit dir durch. Dann kannst du entscheiden, wofür du vor der Abgabe noch Geld ausgeben möchtest.",
-          "Das Paket White-Gloss Signature ab 349 € umfasst die Innenraumreinigung und eine einstufige Lackpolitur. Das Paket White-Gloss Ceramic lohnt sich nur, wenn das Fahrzeug danach noch länger bleibt.",
+          `Das Paket White-Gloss Signature ab ${prices.premium}\u00a0€ umfasst die Innenraumreinigung und eine einstufige Lackpolitur. Das Paket White-Gloss Ceramic lohnt sich nur, wenn das Fahrzeug danach noch länger bleibt.`,
           "Für Autohäuser und Flotten kalkulieren wir nach Fahrzeuganzahl und Zustand. Für Privatkunden aus Horb, Nagold, Rottenburg und Freudenstadt bieten wir den Hol- und Bringservice nach unserer Entfernungstabelle an.",
         ],
       },
@@ -388,7 +389,7 @@ export const articles: Article[] = [
     slug: "fahrzeugaufbereitung-horb-am-neckar",
     cardText: "Was passiert mit deinem Auto nach der Abgabe in Horb? So läuft der Werkstatttermin ab.",
     seoExcerpt:
-      "So läuft die Fahrzeugaufbereitung mit Annahme in Horb und ab 1. Januar 2027 auch in Loßburg ab. Pakete ab 149 Euro und Abholung nach Absprache.",
+      `So läuft die Fahrzeugaufbereitung mit Annahme in Horb und ab 1. Januar 2027 auch in Loßburg ab. Pakete ab ${prices.basis} Euro und Abholung nach Absprache.`,
     category: "Preise & Ablauf",
     title: "So läuft die Aufbereitung in Horb am Neckar ab",
     excerpt:
@@ -408,7 +409,7 @@ export const articles: Article[] = [
       {
         heading: "Drei Pakete, ein Inhaber",
         paragraphs: [
-          "White-Gloss Classic ab 149 €, White-Gloss Signature ab 349 €, White-Gloss Ceramic ab 899 €. Inhaber Lars Hägele, Arnistal 27, 72160 Horb am Neckar.",
+          `White-Gloss Classic ab ${prices.basis}\u00a0€, White-Gloss Signature ab ${prices.premium}\u00a0€, White-Gloss Ceramic ab ${prices.keramik}\u00a0€. Inhaber Lars Hägele, Arnistal 27, 72160 Horb am Neckar.`,
           "Frag unverbindlich über die Website, telefonisch unter 0152 33540284 oder per WhatsApp an. Wir vereinbaren den Endpreis mit dir nach der Begutachtung.",
         ],
       },
@@ -418,7 +419,7 @@ export const articles: Article[] = [
     slug: "keramikversiegelung-lackvorbereitung-pflege",
     cardText: "Vom sauberen Lack bis zur ersten Schicht Keramik. Ein Blick auf die Arbeit dazwischen.",
     seoExcerpt:
-      "Haftung entscheidet sich in der Vorbereitung. Aushärtezeit und Pflege nach Produktvorgaben. Start ab 899 Euro in Horb.",
+      `Haftung entscheidet sich in der Vorbereitung. Aushärtezeit und Pflege nach Produktvorgaben. Start ab ${prices.keramik} Euro in Horb.`,
     category: "Keramikversiegelung",
     title: "Wie wir den Lack auf Keramik vorbereiten",
     excerpt:
@@ -430,7 +431,7 @@ export const articles: Article[] = [
       {
         heading: "Warum die Lackvorbereitung wichtig ist",
         paragraphs: [
-          "Keramik verbindet sich mit sauberem, gleichmäßigem Klarlack. Deshalb gehört mehrstufige Korrektur ins Paket White-Gloss Ceramic ab 899 €, nicht nur das Auftragen der Schicht.",
+          `Keramik verbindet sich mit sauberem, gleichmäßigem Klarlack. Deshalb gehört mehrstufige Korrektur ins Paket White-Gloss Ceramic ab ${prices.keramik}\u00a0€, nicht nur das Auftragen der Schicht.`,
           `Rechne mit rund zwei Tagen. Glas- und Felgenversiegelung sowie Lederpflege sind enthalten. ${pickupKeramikNote()}.`,
           "Erzähl uns vor dem Termin, ob du den Lack schon hast polieren oder beschichten lassen. Auch eine einzelne nachlackierte Tür ist eine hilfreiche Information. So können wir bei der Begutachtung gleich die betroffene Fläche mit dem benachbarten Bauteil vergleichen.",
         ],

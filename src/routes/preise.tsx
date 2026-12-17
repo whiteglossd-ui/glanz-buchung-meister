@@ -1,4 +1,5 @@
 import { leasingText } from "@/data/offer-facts";
+import { ceramicWheels, surfaceNotice } from "@/data/prices";
 import { PackageLink } from "@/components/offer-facts";
 import { sandboxHeroPreload } from "@/lib/sandbox-hero";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -42,7 +43,7 @@ const pricingFaqs = [
   {
     question: "Warum sind die Paketpreise als „ab“-Preise angegeben?",
     answer:
-      "Ein größerer Innenraum oder hartnäckige Verschmutzungen können mehr Zeit erfordern. Der Rechner berücksichtigt die Fahrzeugklasse und deine Extras. Den endgültigen Preis stimmen wir vor Beginn mit dir ab.",
+      `Ein größerer Innenraum oder hartnäckige Verschmutzungen können mehr Zeit erfordern. Der Rechner berücksichtigt die Fahrzeugklasse und deine Extras. ${ceramicWheels} ${surfaceNotice}`,
   },
   {
     question: "Wann bezahle ich meine Aufbereitung?",
@@ -241,6 +242,7 @@ function PreisePage() {
             Die Preise gelten für die Kompaktklasse {site.vatNote} Bei gekennzeichneten Arbeiten
             prüfen wir vorher Material und Zustand am Fahrzeug.
           </p>
+          <p className="pricing-intro">{ceramicWheels} {surfaceNotice}</p>
           {(["pflege", "reparatur"] as const).map((group) => (
             <div key={group} className="pricing-extra-group">
               <h3 className="pricing-card-title">

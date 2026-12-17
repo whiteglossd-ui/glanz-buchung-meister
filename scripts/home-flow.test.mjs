@@ -1,3 +1,4 @@
+import * as priceData from "../src/data/prices.ts";
 import * as utils from "../src/lib/utils.ts";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -45,6 +46,7 @@ function loadSection(file, { hash = "", hydrated = false } = {}) {
     exports: module.exports,
     window: { location: { hash } },
     require(name) {
+      if (name === "@/data/prices" || name === "../data/prices.ts") return priceData;
       if (name === "react") return {
         ...React,
         useSyncExternalStore: (_subscribe, getSnapshot, getServerSnapshot) =>
@@ -184,6 +186,7 @@ function evaluate(relativePath, dependencies, globals = {}) {
     URLSearchParams,
     exports: module.exports,
     require(name) {
+      if (name === "@/data/prices" || name === "../data/prices.ts") return priceData;
       if (name === "@/data/site") return siteData;
       if (name === "@/data/workshop-hours") return workshopHours;
       if (name === "@/data/offer-facts") return offerFacts;

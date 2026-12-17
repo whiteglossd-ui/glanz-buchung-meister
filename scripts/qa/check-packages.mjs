@@ -1,3 +1,4 @@
+import { packageFocus } from "./package-focus.mjs";
 import { assertIsolatedGithubCi } from "../hosting-policy.mjs";
 import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
@@ -138,6 +139,7 @@ try {
           }
           assert.ok(await input.isChecked(), key);
         }
+        assert.ok(await page.locator("main [aria-live]").filter({hasText:"derselbe Arbeitsgang"}).first().isVisible());
         const cta = page.locator('main a[href*="paket=' + slug + '"]').last();
         await clearTarget(cta);
         await cta.press("Enter");
@@ -161,10 +163,11 @@ try {
           assert.ok(await field.isChecked(), key);
           assert.equal(await field.isDisabled(), !chosen.includes(key), key);
         }
+        assert.ok(await page.locator("form [role=status]").filter({hasText:"derselbe Arbeitsgang"}).first().isVisible());
         await page.getByRole("button", { name: "Weiter zu Kontakt & Anfrage" }).press("Enter");
         const total = page
           .locator("dt")
-          .filter({ hasText: "Gesamtpreis (voraussichtlich)" })
+          .filter({ hasText: "Gesamtpreis (Höchstbetrag)" })
           .locator("xpath=following-sibling::dd[1]")
           .first();
         const amount = await total.innerText();
@@ -174,6 +177,7 @@ try {
         await capture(slug + "-total");
         return [url.search + url.hash, id, chosen.length, amount];
       });
+    await packageFocus(page,"chromium",width);
     await context.close();
   }
 } finally {

@@ -1,3 +1,4 @@
+import { prices } from "./prices.ts";
 import { eur, money } from "../lib/utils.ts";
 import { lossburgAddressLabel, lossburgLocation } from "./home-location.ts";
 import { openingHours, workshopCopy } from "./workshop-hours.ts";
@@ -112,8 +113,8 @@ export const packages: Package[] = [
     name: "White-Gloss Classic",
     searchLabel: "Reinigung innen und außen",
     seoName: "White-Gloss Classic – Innenraum- und Außenreinigung in Horb am Neckar",
-    body: "Für ein gepflegtes Auto im Alltag: Wir waschen dein Fahrzeug von Hand und reinigen Innenraum, Felgen, Reifen und Scheiben. Eine Sprühversiegelung rundet die Pflege ab. Ohne Lackpolitur; ab 149 € inkl. MwSt. für die Kompaktklasse, Dauer ca. 3 Std.",
-    price: 149,
+    body: `Für ein gepflegtes Auto im Alltag: Wir waschen dein Fahrzeug von Hand und reinigen Innenraum, Felgen, Reifen und Scheiben. Eine Sprühversiegelung rundet die Pflege ab. Ohne Lackpolitur; ab ${prices.basis}\u00a0€ inkl. MwSt. für die Kompaktklasse, Dauer ca. 3 Std.`,
+    price: prices.basis,
     duration: "ca. 3 Std.",
     items: [
       "Handwäsche mit pH-neutralem Shampoo",
@@ -129,8 +130,8 @@ export const packages: Package[] = [
     name: "White-Gloss Signature",
     searchLabel: "Reinigung und Lackpflege",
     seoName: "White-Gloss Signature – Lackpolitur und Innenraumreinigung Horb",
-    body: "Wenn Innenraum und Lack mehr Zuwendung brauchen: Zu den Leistungen von White-Gloss Classic kommen eine gründliche Lackreinigung, eine einstufige Politur und die Tiefenreinigung von Innenraum und Textilien. Anschließend tragen wir Wachs auf. Ab 349 € inkl. MwSt. für die Kompaktklasse, Dauer ca. 6 Std.",
-    price: 349,
+    body: `Wenn Innenraum und Lack mehr Zuwendung brauchen: Zu den Leistungen von White-Gloss Classic kommen eine gründliche Lackreinigung, eine einstufige Politur und die Tiefenreinigung von Innenraum und Textilien. Anschließend tragen wir Wachs auf. Ab ${prices.premium}\u00a0€ inkl. MwSt. für die Kompaktklasse, Dauer ca. 6 Std.`,
+    price: prices.premium,
     duration: "ca. 6 Std.",
     featured: true,
     items: [
@@ -147,8 +148,8 @@ export const packages: Package[] = [
     name: "White-Gloss Ceramic",
     searchLabel: "Lackkorrektur und Versiegelung",
     seoName: "White-Gloss Ceramic – Keramikversiegelung inkl. Lackkorrektur in Horb",
-    body: "Wir messen die Lackdicke, polieren und korrigieren den Lack in mehreren Schritten. Erst danach tragen wir die Keramikversiegelung auf. Politur vor der Versiegelung inklusive. Dazu kommen Glas- und Felgenversiegelung sowie Lederpflege. Ab 899 € inkl. 19 % MwSt. für die Kompaktklasse, Dauer ca. 2 Tage.",
-    price: 899,
+    body: `Wir messen die Lackdicke, polieren und korrigieren den Lack in mehreren Schritten. Erst danach tragen wir die Keramikversiegelung auf. Politur vor der Versiegelung inklusive. Dazu kommen Glas- und Felgenversiegelung sowie Lederpflege. Ab ${prices.keramik}\u00a0€ inkl. 19 % MwSt. für die Kompaktklasse, Dauer ca. 2 Tage.`,
+    price: prices.keramik,
     duration: "ca. 2 Tage",
     items: [
       "Reinigung und Innenraumpflege wie im Paket White-Gloss Signature; Keramikversiegelung ersetzt den Wachsauftrag",
@@ -216,42 +217,42 @@ export const extras: Extra[] = [
     id: "felgen",
     name: "Felgenreinigung und Versiegelung",
     hint: "Felgen demontiert, tiefengereinigt und versiegelt",
-    price: 119,
+    price: prices.felgen,
     group: "pflege",
   },
   {
     id: "ozon",
     name: "Geruchsbehandlung mit Ozon",
     hint: "Ozonbehandlung gegen Nikotin-, Tier- und Feuchtigkeitsgerüche",
-    price: 99,
+    price: prices.ozon,
     group: "pflege",
   },
   {
     id: "motor",
     name: "Motorraumreinigung",
     hint: "Schonende Nassreinigung des Motorraums mit anschließender Kunststoffpflege",
-    price: 99,
+    price: prices.motor,
     group: "pflege",
   },
   {
     id: "leder",
     name: "Lederpflege",
     hint: "Tiefenreinigung und Imprägnierung aller Lederflächen",
-    price: 149,
+    price: prices.leder,
     group: "pflege",
   },
   {
     id: "alcantara",
     name: "Alcantara-Reinigung",
     hint: "Faserschonende Reinigung von Sitzen, Lenkrad und Dachhimmel",
-    price: 99,
+    price: prices.alcantara,
     group: "pflege",
   },
   {
     id: "dachhimmel",
     name: "Dachhimmelreinigung",
     hint: "Entfernung von Flecken und Grauschleiern, soweit der Materialzustand es zulässt",
-    price: 139,
+    price: prices.dachhimmel,
     group: "pflege",
     inspect: true,
   },
@@ -260,21 +261,21 @@ export const extras: Extra[] = [
     name: "Scheinwerferaufbereitung",
     hint: "Derzeit nicht buchbar: Verfahren und Zulässigkeit müssen geklärt werden.",
     requestable: false,
-    price: 99,
+    price: prices.scheinwerfer,
     group: "pflege",
   },
   {
     id: "glas",
     name: "Scheibenversiegelung",
     hint: "Versiegelung von Front- und Seitenscheiben für besseres Abperlen und weniger Wischergeräusche",
-    price: 99,
+    price: prices.glas,
     group: "pflege",
   },
   {
     id: "keramik-ultra",
     name: "Zusätzliche Keramikschichten",
     hint: "Zusätzlicher Schichtaufbau, nur nach Prüfung des Lacks",
-    price: 699,
+    price: prices.keramikUltra,
     group: "pflege",
     inspect: true,
     requestable: false,
@@ -284,7 +285,7 @@ export const extras: Extra[] = [
     id: "cabrio",
     name: "Cabrio-Verdeckpflege",
     hint: "Reinigung und Imprägnierung von Stoff- oder Vinylverdecken",
-    price: 179,
+    price: prices.cabrio,
     group: "pflege",
     inspect: true,
   },
@@ -292,14 +293,14 @@ export const extras: Extra[] = [
     id: "tierhaar",
     name: "Tierhaarentfernung",
     hint: "Zusätzliche Entfernung von Tierhaaren aus Polstern, Teppichen und Kofferraum",
-    price: 99,
+    price: prices.tierhaar,
     group: "pflege",
   },
   {
     id: "leder-repair",
     name: "Lederreparatur",
     hint: "Reparatur von Brandlöchern, Rissen und kleinen Löchern nach Materialprüfung",
-    price: 139,
+    price: prices.lederRepair,
     group: "reparatur",
     inspect: true,
   },
@@ -307,7 +308,7 @@ export const extras: Extra[] = [
     id: "stoff-loch",
     name: "Textilreparatur",
     hint: "Reparatur an Sitz, Teppich oder Dachhimmel, sofern das Gewebe geeignet ist",
-    price: 119,
+    price: prices.stoffLoch,
     group: "reparatur",
     inspect: true,
   },
@@ -544,6 +545,7 @@ export function quoteTotal(opts: {
     klass,
     city,
     pickup,
+    maximum: opts.extraIds.includes("alcantara") && opts.extraIds.includes("dachhimmel"),
     extrasSum: extrasSum * klass.factor,
     subtotal: scaled,
     total: scaled + pickupValue,
@@ -600,7 +602,7 @@ export const defaultRequestDetails = [
 const packageById = (id: PackageId) => packages.find((p) => p.id === id)!;
 const packageFrom = (id: PackageId) => `${packageById(id).name} ab ${eur(packageById(id).price)}`;
 const extraPrice = (id: string) => eur(extras.find((e) => e.id === id)!.price);
-export const leasingFromPrice = 349;
+export const leasingFromPrice = prices.premium;
 export const leasingLimit = "Auch nach der Aufbereitung kann bei der Leasingrückgabe eine Nachzahlung anfallen.";
 
 export const services: ServicePage[] = [
@@ -614,7 +616,7 @@ export const services: ServicePage[] = [
     teaser: "Handwäsche, Innenraumreinigung und Lackpflege passend zu deinem Fahrzeug.",
     intro: `Autoaufbereitung in Horb ab ${eur(packageById("basis").price)} für die Kompaktklasse. Wir waschen dein Auto von Hand, reinigen den Innenraum und stimmen die Lackpflege auf den Zustand ab.`,
     group: "atelier",
-    fromPrice: 149,
+    fromPrice: prices.basis,
     image: "/media/dark/customer-selection/own-11-full.webp",
     imageAlt: "Schwarze Mercedes S-Klasse nach der Autoaufbereitung: spiegelnder Lack und gereinigte Felgen",
     bullets: [
@@ -706,7 +708,7 @@ export const services: ServicePage[] = [
     intro:
       "In Horb reinigen wir Sitze, Teppiche und Verkleidungen bis in die Fugen. Auf Wunsch holen wir dein Auto ab und bringen es zurück.",
     group: "atelier",
-    fromPrice: 149,
+    fromPrice: prices.basis,
     image: "/media/leder.webp",
     imageAlt: "Gereinigte Mittelkonsole mit Schaltknauf und Lederarmlehne",
     bullets: [
@@ -772,7 +774,7 @@ export const services: ServicePage[] = [
     intro:
       "Feine Waschkratzer lassen sich oft durch Polieren mildern. In Horb prüfen wir den Lack unter Werkstattlicht und zeigen dir, was möglich ist.",
     group: "atelier",
-    fromPrice: 349,
+    fromPrice: prices.premium,
     image: "/media/lack.webp",
     imageAlt: "Frontpartie und Felge eines schwarzen BMW nach der Lackpflege",
     bullets: [
@@ -946,7 +948,7 @@ export const services: ServicePage[] = [
     intro:
       "Bei der Lederpflege schauen wir uns zuerst deine Autositze an. Gerade die äußere Sitzwange und die Sitzfläche werden oft speckig. Wir lösen den Schmutz und stimmen die Pflege auf das Leder ab.",
     group: "atelier",
-    fromPrice: 149,
+    fromPrice: prices.leder,
     image: "/media/leder.webp",
     imageAlt: "Gepflegte Mittelkonsole mit Lederarmlehne",
     bullets: [
@@ -957,7 +959,7 @@ export const services: ServicePage[] = [
     ],
     body: [
       "Leder braucht die richtige Pflege, keine aggressive Chemie. Wir reinigen zuerst gründlich und lassen die Pflege danach einziehen.",
-      "Die Lederpflege ab 149 € umfasst Tiefenreinigung und Imprägnierung. Sie ist als Zusatzleistung erhältlich. Das Paket White-Gloss Ceramic enthält ebenfalls Lederpflege.",
+      `Die Lederpflege ab ${prices.leder}\u00a0€ umfasst Tiefenreinigung und Imprägnierung. Sie ist als Zusatzleistung erhältlich. Das Paket White-Gloss Ceramic enthält ebenfalls Lederpflege.`,
     ],
   },
   {
@@ -1037,7 +1039,7 @@ export const services: ServicePage[] = [
     intro:
       "Zeig uns den Riss oder das Brandloch im Ledersitz. Wir prüfen, ob sich die Stelle dauerhaft ausbessern lässt.",
     group: "finish",
-    fromPrice: 139,
+    fromPrice: prices.lederRepair,
     image: "/media/leder.webp",
     imageAlt: "Lederarmlehne an der Mittelkonsole eines Fahrzeugs",
     bullets: [
@@ -1049,11 +1051,11 @@ export const services: ServicePage[] = [
     honestNote:
       "Wir reparieren nur, wenn das Material eine dauerhafte Reparatur zulässt. Ist das Leder zu dünn, großflächig rissig oder das Loch zu groß, erklären wir dir das vorab. Für einen ungeeigneten Reparaturversuch entstehen dir keine Kosten.",
     priceRows: [
-      { name: "Brandloch / kleines Loch", price: 139, note: "eine Stelle, nach Prüfung" },
-      { name: "Riss oder offene Naht", price: 159, note: "eine Stelle, nach Prüfung" },
-      { name: "Lenkrad-Leder", price: 179, note: "Abrieb, kleine Risse" },
-      { name: "Farbauffrischung Sitzfläche", price: 189, note: "wenn das Leder noch fest ist" },
-      { name: "Brandloch Textil / Himmel", price: 119, note: "nur bei tragfähigem Gewebe" },
+      { name: "Brandloch / kleines Loch", price: prices.lederRepair, note: "eine Stelle, nach Prüfung" },
+      { name: "Riss oder offene Naht", price: prices.naht, note: "eine Stelle, nach Prüfung" },
+      { name: "Lenkrad-Leder", price: prices.lenkrad, note: "Abrieb, kleine Risse" },
+      { name: "Farbauffrischung Sitzfläche", price: prices.farbe, note: "wenn das Leder noch fest ist" },
+      { name: "Brandloch Textil / Himmel", price: prices.stoffLoch, note: "nur bei tragfähigem Gewebe" },
     ],
     body: [
       "Bei Brandlöchern und Rissen im Ledersitz kann eine punktuelle Reparatur möglich sein. Ob sie für dein Fahrzeug geeignet ist, prüfen wir vor der Beauftragung.",
@@ -1083,12 +1085,12 @@ export const services: ServicePage[] = [
     nav: "Geruchsbehandlung mit Ozon",
     metaTitle: "Geruchsneutralisation Auto Ozon Horb | White-Gloss Detailing",
     description:
-      "Geruchsbehandlung in Horb am Neckar ab 99 €. Wir suchen die Ursache und besprechen mit dir, ob sich Ozon für dein Auto eignet.",
+      `Geruchsbehandlung in Horb am Neckar ab ${prices.ozon}\u00a0€. Wir suchen die Ursache und besprechen mit dir, ob sich Ozon für dein Auto eignet.`,
     teaser: "Geruchsursache behandeln und bei Bedarf mit Ozon nacharbeiten.",
     intro:
       "Riecht es im Auto nach Rauch oder Feuchtigkeit? Wir suchen die Ursache und prüfen nach der Reinigung, ob Ozon helfen kann.",
     group: "finish",
-    fromPrice: 99,
+    fromPrice: prices.ozon,
     image: "/media/atelier.webp",
     imageAlt: "Schwarzer BMW in Seitenansicht vor einem Holztor",
     bullets: [
@@ -1148,7 +1150,7 @@ export const detailingFaqs = [
   {
     group: "Kosten",
     q: "Was kostet eine Fahrzeugaufbereitung bei White-Gloss Detailing?",
-    a: "Unsere Aufbereitungspakete starten transparent ab 149 € inkl. MwSt. Den genauen Umfang und Preis stimmen wir vorab persönlich anhand des Fahrzeugzustands mit dir ab – immer mit einem festen Ansprechpartner.",
+    a: `Unsere Aufbereitungspakete starten transparent ab ${prices.basis} € inkl. MwSt. Den genauen Umfang und Preis stimmen wir vorab persönlich anhand des Fahrzeugzustands mit dir ab – immer mit einem festen Ansprechpartner.`,
   },
   {
     group: "Allgemein",
@@ -1224,12 +1226,12 @@ export const faqs = [
   {
     group: "Innenraumreinigung",
     q: "Bekommt ihr Gerüche aus dem Innenraum wieder heraus?",
-    a: "Wir prüfen zuerst die Geruchsursache und reinigen die betroffenen Materialien. Eine Ozonbehandlung kann ergänzend sinnvoll sein, ab 99 € inkl. MwSt. für die Kompaktklasse. Den Umfang stimmen wir vor Beginn mit dir ab.",
+    a: `Wir prüfen zuerst die Geruchsursache und reinigen die betroffenen Materialien. Eine Ozonbehandlung kann ergänzend sinnvoll sein, ab ${prices.ozon}\u00a0€ inkl. MwSt. für die Kompaktklasse. Den Umfang stimmen wir vor Beginn mit dir ab.`,
   },
   {
     group: "Lederreparatur",
     q: "Repariert ihr Brandlöcher und Risse im Leder?",
-    a: "Ja, sofern der Materialzustand eine dauerhafte Reparatur zulässt. Die Preise beginnen bei 139 € pro Stelle. Ist das Leder zu dünn, großflächig rissig oder das Loch zu groß, führen wir die Reparatur nicht aus. Für einen ungeeigneten Reparaturversuch entstehen dir keine Kosten.",
+    a: `Ja, sofern der Materialzustand eine dauerhafte Reparatur zulässt. Die Preise beginnen bei ${prices.lederRepair}\u00a0€ pro Stelle. Ist das Leder zu dünn, großflächig rissig oder das Loch zu groß, führen wir die Reparatur nicht aus. Für einen ungeeigneten Reparaturversuch entstehen dir keine Kosten.`,
   },
   {
     group: "Lederreparatur",

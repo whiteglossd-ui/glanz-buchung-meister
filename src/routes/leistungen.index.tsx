@@ -1,3 +1,4 @@
+import { prices } from "../data/prices.ts";
 import { OfferFacts } from "@/components/offer-facts";
 import { heroText } from "@/components/hero-text";
 import { sandboxHeroPreload } from "@/lib/sandbox-hero";
@@ -47,7 +48,7 @@ export const Route = createFileRoute("/leistungen/")({
     pageHead({
       title: `Autopflege in Horb und Loßburg – Leistungen | ${site.name}`,
       description:
-        "Fahrzeugaufbereitung in Horb und Loßburg ab 149 €. Vergleiche Innenreinigung, Lackpolitur, Keramik und Leasingaufbereitung mit Hol- und Bringservice.",
+        `Fahrzeugaufbereitung in Horb und Loßburg ab ${prices.basis} €. Vergleiche Innenreinigung, Lackpolitur, Keramik und Leasingaufbereitung mit Hol- und Bringservice.`,
       path: "/leistungen",
       ...sandboxHeroPreload("/leistungen"),
     }),

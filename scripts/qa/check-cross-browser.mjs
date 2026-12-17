@@ -1,3 +1,4 @@
+import { packageFocus } from "./package-focus.mjs";
 // Browser engines run only against this run's isolated production build in Linux CI.
 import { assertIsolatedGithubCi } from "../hosting-policy.mjs";
 assertIsolatedGithubCi();
@@ -345,6 +346,7 @@ try {
           phase = "contact-card";
           await pageReads.complete(`${name}-${width}: booking`);
           await verifyContactCard(page, `${name}-${width}`);
+          await packageFocus(page,name,width);
           assert.equal(report.checks.length - checksBeforeScenario, expectedChecksPerScenario,
             `${name} ${width}px must complete every page, Rundum, gallery/navigation, booking and contact card check`);
         } finally {

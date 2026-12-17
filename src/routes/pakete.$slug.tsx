@@ -1,4 +1,5 @@
 import { createFileRoute, notFound, useRouterState } from "@tanstack/react-router";
+import { ceramicWheels, surfaceNotice } from "@/data/prices";
 import { useEffect, useState } from "react";
 import { sandboxHeroPreload } from "@/lib/sandbox-hero";
 import { PageHero } from "@/components/page-hero";
@@ -8,6 +9,7 @@ import { ctaGhost, ctaPrimary } from "@/components/ui";
 import {
   cities,
   extraIncluded,
+  quoteTotal,
   packages,
   packageServiceSlug,
   packageSlug,
@@ -47,15 +49,26 @@ export const Route = createFileRoute("/pakete/$slug")({
     if (!pack) throw notFound();
     return pack;
   },
-  head: ({ loaderData: p }) =>
-    p
-      ? pageHead({
-          title: heading(p),
-          description: `${p.name} ab ${p.price} € für die Kompaktklasse ${site.vatNote} · ${p.duration}. ${p.kicker}. Zusatzleistungen wählen und anfragen.`,
-          path: packagePath(p.id),
-          ...sandboxHeroPreload(packagePath(p.id)),
-        })
-      : {},
+  head: ({ loaderData: p, match }) => {
+    if (!p) return {};
+    const head = pageHead({
+      title: heading(p),
+      description: `${p.name} ab ${p.price} € für die Kompaktklasse ${site.vatNote} · ${p.duration}. ${p.kicker}. Zusatzleistungen wählen und anfragen.`,
+      path: packagePath(p.id),
+      robots: Object.keys(match.search).length ? "noindex,follow" : undefined,
+      ...sandboxHeroPreload(packagePath(p.id)),
+    });
+    // The bottom-aligned hero shifts when a late face changes its line count.
+    // The two primary weights already have global preloads in __root.
+    const fonts = ["barlow-300", "barlow-600", "barlow-500", "bc-400"].map(name => ({
+      rel: "preload" as const,
+      href: `/fonts/de-v1/${name}.woff2`,
+      as: "font",
+      type: "font/woff2",
+      crossOrigin: "anonymous" as const,
+    }));
+    return { ...head, links: [...head.links, ...fonts] };
+  },
   component: PackageRoute,
 });
 function PackageRoute() {
@@ -76,6 +89,7 @@ export function PackagePage({ pack: p }: { pack: Package }) {
   if (ort) params.set("ort", ort);
   params.set("paket", packageSlug[p.id]);
   params.set("extras", ids.join(","));
+  const quote = quoteTotal({ packageId: p.id, classId: vehicle?.id ?? "kompakt", extraIds: ids, citySlug: ort });
   const ceramic = p.id === "keramik";
   const path = packagePath(p.id);
   const price = `Ab ${p.price} € für die Kompaktklasse ${site.vatNote} · ${p.duration}`;
@@ -89,7 +103,7 @@ export function PackagePage({ pack: p }: { pack: Package }) {
         vehicleClasses.map((v) => `${v.label} ab ${eur(p.price * v.factor)}`).join(", ") +
         ". Die Faktoren gelten auch für Extras.",
     },
-    { q: "Welche Arbeiten sind enthalten?", a: p.items.join(" · ") },
+    { q: "Welche Arbeiten sind enthalten?", a: p.items.join(" · ") + (ceramic ? ". " + ceramicWheels : "") },
     { q: "Wann passt das Paket nicht?", a: fit[p.id] },
     ...(ceramic
       ? [
@@ -99,8 +113,8 @@ export function PackagePage({ pack: p }: { pack: Package }) {
           },
         ]
       : []),
-    { q: "Was kostet die Abholung?", a: pickupTierSummary() + "." },
-    { q: "Wo kann ich mein Auto abgeben?", a: locationText },
+    { q: "Wie werden Alcantara und Dachhimmel zusammen berechnet?", a: surfaceNotice },
+    { q: "Was kostet die Abholung und wo kann ich mein Auto abgeben?", a: pickupTierSummary() + ". " + locationText },
     {
       q: "Wie frage ich einen Termin an?",
       a: `Wähle bei Bedarf Extras und öffne die Anfrage. Prüfe deine Auswahl vor dem Absenden oder rufe uns unter ${site.phoneDisplay} an.`,
@@ -255,18 +269,23 @@ export function PackagePage({ pack: p }: { pack: Package }) {
                     }
                   />
                   <span>
-                    {e.name} · {included ? "Im Paket enthalten" : `ab ${eur(e.price)}`}
-                    <small className="block text-muted">
-                      {ceramic && e.id === "felgen"
-                        ? "Die Versiegelung ist enthalten. Nur für zusätzliche Demontage und Tiefenreinigung auswählen."
-                        : e.hint}
-                    </small>
+                    {ceramic && e.id === "felgen" ? ceramicWheels : (
+                      <>
+                        {e.name} · {included ? "Im Paket enthalten" : `ab ${eur(e.price)}`}
+                        <small className="block text-muted">{e.hint}</small>
+                      </>
+                    )}
                   </span>
                 </label>
               );
             })}
           </div>
         </fieldset>
+        <div aria-live="polite" className="mt-4">
+          <strong>{quote.maximum ? "Höchstbetrag" : "Online-Summe ab"} {eur(quote.total)}</strong>
+          {" · "}{quote.klass.label}{quote.pickupOnRequest && " zzgl. Abholung nach Absprache"}
+          {quote.maximum && <p>{surfaceNotice}</p>}
+        </div>
         <section>
           <h2 className="heading-2">Häufige Fragen</h2>
           <CityQuestions questions={questions} />
@@ -298,7 +317,7 @@ export function PackagePage({ pack: p }: { pack: Package }) {
             {p.name} ·{" "}
             {selectableExtras
               .filter((e) => ids.includes(e.id))
-              .map((e) => e.name)
+              .map((e) => ceramic && e.id === "felgen" ? "Felgen-Demontage und Tiefenreinigung" : e.name)
               .join(", ") || "Keine zusätzlichen Leistungen"}
           </p>
           <div className="flex flex-wrap gap-3">{actions}</div>

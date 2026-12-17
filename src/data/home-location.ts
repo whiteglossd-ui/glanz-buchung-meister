@@ -1,3 +1,4 @@
+import { prices } from "./prices.ts";
 import { workshopCopy } from "./workshop-hours.ts";
 
 /**
@@ -31,7 +32,7 @@ export const lossburgHome = {
   path: "/freudenstadt-lossburg",
   title: "Fahrzeugaufbereitung Loßburg | Kreis Freudenstadt",
   description:
-    "Fahrzeugaufbereitung Loßburg: Neueröffnung 1.1.2027, Hauptstraße 45. Annahme Loßburg & Horb, Hol- und Bringservice, Pakete ab 149 €, 4,9 Sterne.",
+    `Fahrzeugaufbereitung Loßburg: Neueröffnung 1.1.2027, Hauptstraße 45. Annahme Loßburg & Horb, Hol- und Bringservice, Pakete ab ${prices.basis} €, 4,9 Sterne.`,
   locationLabel: "Loßburg · Freudenstadt · Nordschwarzwald",
   heading: "Neue Werkstatt für\nFahrzeugaufbereitung in Loßburg",
   lead: "Frag deinen Wunschtermin vorab an. In Loßburg und Freudenstadt holen wir dein Auto kostenlos ab und bringen es dir zurück.",

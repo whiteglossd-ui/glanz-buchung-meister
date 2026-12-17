@@ -1,3 +1,4 @@
+import { prices } from "./prices.ts";
 import { lossburgAddressLabel, lossburgLocation } from "./home-location.ts";
 import { leasingFromPrice, site, type ServicePage } from "./site.ts";
 
@@ -40,11 +41,11 @@ export const servicePageCopy: Partial<Record<string, ServiceCopy>> = {
     questions: [
       {
         q: "Ist die Politur vor der Keramikversiegelung inklusive?",
-        a: "Ja, mehrstufige Politur und Lackkorrektur nach Lackdickenmessung sind im Ceramic-Paket ab 899 € enthalten.",
+        a: `Ja, mehrstufige Politur und Lackkorrektur nach Lackdickenmessung sind im Ceramic-Paket ab ${prices.keramik} € enthalten.`,
       },
       {
         q: "Was kostet Keramikversiegelung bei White-Gloss?",
-        a: "White-Gloss Ceramic kostet ab 899 € inkl. 19 % MwSt. für die Kompaktklasse. Für SUV/Limousine gilt der Faktor 1,25, für Transporter der Faktor 1,55. Den verbindlichen Preis nennen wir nach Prüfung deines Fahrzeugs vor Arbeitsbeginn.",
+        a: `White-Gloss Ceramic kostet ab ${prices.keramik} € inkl. 19 % MwSt. für die Kompaktklasse. Für SUV/Limousine gilt der Faktor 1,25, für Transporter der Faktor 1,55. Den verbindlichen Preis nennen wir nach Prüfung deines Fahrzeugs vor Arbeitsbeginn.`,
       },
       {
         q: "Verschwinden Kratzer durch die Keramik?",

@@ -256,7 +256,8 @@ try {
   const server = startNode("isolated-server", ["scripts/qa/isolated-server.mjs"]);
   await waitForReady(server);
   if (mode === "cross-browser") {
-    await runCheck(server, "cross-browser", ["scripts/qa/check-cross-browser.mjs"], 180_000);
+    await runCheck(server, "cross-browser", ["scripts/qa/check-cross-browser.mjs"], 240_000);
+    await printLogTail("cross-browser",18);
   } else if (mode === "studio") {
     await prepareBrowserFixture({ runId, scenario: "studio-suite" });
     await runCheck(server, "website-studio", ["scripts/qa/check-website-studio.mjs"], 180_000);
@@ -273,7 +274,7 @@ try {
   ]) {
     try {
       await runCheck(server,name,args,name==="package-lighthouse"?360_000:180_000,command);
-      if(name!=="seo") await printLogTail(name,45);
+      await printLogTail(name,50);
     } catch(error) {
       diagnosticFailures.push(error.message);
     }
@@ -301,6 +302,7 @@ try {
     diagnosticFailures.push(error.message);
   }
   await runCheck(server, "booking-recovery", ["scripts/qa/check-booking-recovery.mjs"]);
+  await printLogTail("booking-recovery",15);
   await runCheck(server, "consent-startup", ["scripts/qa/check-consent-startup.mjs"]);
   for (const check of [
     {

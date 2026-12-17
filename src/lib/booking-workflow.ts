@@ -14,6 +14,7 @@ import {
 } from "./booking-schema.ts";
 import { createRequestUploadCapability } from "./booking-upload-capability.ts";
 import { customerAddress } from "./customer-address.ts";
+import { ceramicWheels, surfaceNotice } from "../data/prices.ts";
 import { cities, extras, extraIncluded, quoteTotal, timeSlots } from "../data/site.ts";
 import { berlinCalendarDate, berlinMinutesSinceMidnight } from "./ops.ts";
 import { requireBookingOwner } from "./booking-owner.ts";
@@ -220,6 +221,8 @@ async function persistBookingRequest(
       }
       const note = [
         workshopOpeningRequestNote(data.workshop),
+        quote.maximum ? surfaceNotice : "",
+        data.packageId === "keramik" && data.extraIds.includes("felgen") ? ceramicWheels : "",
         data.note?.trim(),
         quote.pickupOnRequest
           ? "Abholung auf Anfrage – Preis nicht im gespeicherten Gesamtbetrag."
