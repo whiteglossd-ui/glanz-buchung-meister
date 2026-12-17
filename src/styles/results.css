@@ -7,12 +7,6 @@
   box-shadow: 0 -12px 36px rgb(0 0 0 / 0.24);
 }
 
-.consent-banner .cta-primary,
-.consent-banner .cta-ghost {
-  min-width: 7.75rem;
-  justify-content: center;
-}
-
 .wg-results-teaser {
   margin: clamp(3rem, 7vw, 6.5rem) 0;
   padding: clamp(1.5rem, 3.5vw, 3rem);
@@ -56,14 +50,6 @@
 .wg-video-grid--compact {
   grid-template-columns: minmax(0, 1fr);
   margin-top: 1.5rem;
-}
-
-.wg-home-results-media {
-  margin-top: 2rem;
-}
-
-.wg-home-results-media .wg-video-grid {
-  margin-top: 0;
 }
 
 .wg-video-card {
@@ -227,45 +213,11 @@
   background: var(--color-accent);
 }
 
-.wg-video-swipe-hint {
-  display: none;
-}
-
 .consent-banner .btn {
   padding: 0.75rem 1rem;
 }
 
 @media (max-width: 639px) {
-  .wg-video-grid--swipe {
-    grid-template-columns: none;
-    grid-auto-flow: column;
-    grid-auto-columns: 88%;
-    align-items: start;
-    min-width: 0;
-    max-width: 100%;
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scroll-snap-type: x mandatory;
-    scroll-padding-inline: 4px;
-    padding: 4px 4px 0.75rem;
-    scrollbar-width: thin;
-    scrollbar-color: var(--color-line-strong) transparent;
-  }
-
-  .wg-video-grid--swipe > .wg-video-card {
-    scroll-snap-align: start;
-    scroll-snap-stop: always;
-  }
-
-  .wg-video-swipe-hint {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-    margin-top: 0.5rem;
-    color: var(--color-muted);
-    font-size: 0.875rem;
-  }
 
   .wg-results-teaser-head,
   .wg-video-modal-top {
@@ -286,10 +238,6 @@
 
   .wg-video-card--featured {
     grid-column: span 2;
-  }
-
-  .wg-home-results-media .wg-video-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   .wg-trust-strip {

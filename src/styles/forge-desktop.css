@@ -4,17 +4,8 @@
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     border-block: 0;
   }
-  [data-shell="public"] .workshop-personal .film-chapter-media {
-    min-height: 100svh;
-  }
-  [data-shell="public"] .workshop-personal .film-chapter-copy {
-    padding: clamp(3rem, 6vw, 7rem);
-  }
   [data-shell="public"] .workshop-personal .heading-2 {
     font-size: clamp(3rem, 5vw, 6rem);
     line-height: 1.02;
-  }
-  [data-shell="public"] .workshop-quote {
-    font-size: clamp(1.8rem, 2.3vw, 2.7rem);
   }
 }
