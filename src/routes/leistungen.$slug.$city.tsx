@@ -98,7 +98,7 @@ function ServiceCityPage() {
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
       <PageHero
-        src={service.image}
+        src={service.slug === "lackdickenmessung" ? undefined : service.image}
         alt={service.imageAlt}
         kicker={`${city.name} · ${city.km === 0 ? "Büro und Annahme" : "Hol- und Bringservice"}`}
         title={serviceCityHeading(service.slug === "geruchsneutralisation" && city.km === 0 ? "Ozonbehandlung" : service.seoNav, city)}

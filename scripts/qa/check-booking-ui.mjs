@@ -332,6 +332,18 @@ async function checkMediaCollections(page, width) {
   assert.ok(await player.evaluate((v) => v.playsInline && v.hasAttribute("webkit-playsinline") && v.paused));
   const comparison = comparisonSection.getByRole("slider", { name: "Vorher-Nachher-Vergleich der Lackaufbereitung", exact: true });
   await comparison.scrollIntoViewIfNeeded();
+  const comparisonSize = await comparison.evaluate((node) => {
+    const frame = node.getBoundingClientRect();
+    const booking = document.querySelector(".sh-end .quick-card").getBoundingClientRect();
+    const header = document.querySelector(".hdr").getBoundingClientRect();
+    return { width: frame.width, height: frame.height, bookingWidth: booking.width, viewport: innerHeight, header: header.height };
+  });
+  assert.ok(comparisonSize.width <= comparisonSize.bookingWidth + 2,
+    `The comparison should be no wider than the booking card: ${JSON.stringify(comparisonSize)}`);
+  assert.ok(comparisonSize.height + comparisonSize.header <= comparisonSize.viewport + 2,
+    `The complete comparison should fit below the header: ${JSON.stringify(comparisonSize)}`);
+  assert.ok(Math.abs(comparisonSize.height - comparisonSize.width * 904 / 1200) <= 2,
+    "The comparison retains the original image ratio");
   assert.equal(await comparison.evaluate((node) => getComputedStyle(node).touchAction), "pan-y");
   const photos = comparison.locator("img");
   assert.equal(await photos.count(), 2);

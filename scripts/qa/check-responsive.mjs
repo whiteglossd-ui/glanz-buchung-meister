@@ -798,6 +798,7 @@ try {
   {
     const { context, page } = await openPage({ width: 1440, height: 930 });
     const referenceSizes = new Map();
+    const sectionReferenceSizes = new Map();
     try {
       for (const path of ["/", "/leistungen", "/luxusfahrzeuge", "/preise", "/agb", "/datenschutz", "/galerie"]) {
         await page.setViewportSize({ width: 1440, height: 930 });
@@ -860,6 +861,13 @@ try {
               return {
                 title: title.toJSON(), brokenWords, root: getComputedStyle(document.documentElement).fontSize,
                 font: getComputedStyle(h1).fontSize,
+                sectionFonts: [...document.querySelectorAll(
+                  ".sh-end__title, .pricing-section-title, .sb-sec__h > h2, .sp-end__title",
+                )].map((heading) => getComputedStyle(heading).fontSize),
+                packageActions: innerWidth === 1440 && factor === 1
+                  ? [...document.querySelectorAll(".sh-pkg .prow__act .btn")]
+                    .map((button) => button.getBoundingClientRect().top)
+                  : [],
                 overflow: document.documentElement.scrollWidth - innerWidth,
                 clippedPackages: [...document.querySelectorAll(".prow__act .btn")].filter(
                   (button) => button.scrollWidth > button.clientWidth + 1 || button.scrollHeight > button.clientHeight + 1,
@@ -868,9 +876,18 @@ try {
             }, scale);
             const reference = { path, width, scale, ...size };
             const dimensions = width + "-" + scale;
-            if (path === "/") referenceSizes.set(dimensions, size.font);
+            if (path === "/") {
+              referenceSizes.set(dimensions, size.font);
+              sectionReferenceSizes.set(dimensions, size.sectionFonts[0]);
+            }
             if (size.root !== 16 * scale + "px" || size.font !== referenceSizes.get(dimensions) || size.brokenWords.length)
               failures.push("Heading scale or split word: " + JSON.stringify(reference));
+            const sectionSize = sectionReferenceSizes.get(dimensions);
+            if (!sectionSize || size.sectionFonts.some((font) => font !== sectionSize))
+              failures.push("Inconsistent section heading size: " + JSON.stringify(reference));
+            if (size.packageActions.length &&
+                Math.max(...size.packageActions) - Math.min(...size.packageActions) > 1)
+              failures.push("Package actions must line up on desktop: " + JSON.stringify(reference));
             results.push(reference);
             await page.screenshot({ path: `.qa-output/reference-${path.slice(1) || "home"}-${width}-${scale}x.jpg` });
             if (size.title.width < 1 || size.title.left < -2 || size.title.right > width + 2 || size.overflow > 2 || size.clippedPackages.length)

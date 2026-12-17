@@ -3,8 +3,9 @@ import { sandboxHeroPreload } from "@/lib/sandbox-hero";
 import { serializeJsonLd } from "@/lib/json-ld";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { IconArrowRight } from "@/components/icons";
-import { MediaTile, PageHero } from "@/components/page-hero";
+import { MediaTile, PageHero, type MediaTilePhoto } from "@/components/page-hero";
 import { ctaPrimary } from "@/components/ui";
+import { atmosphere, atmosphereSubjects } from "@/data/partner-photos";
 import { articles, type Article } from "@/data/ratgeber";
 import editorial from "@/data/editorial-guides.json";
 import editorialHead from "@/data/editorial-head.json";
@@ -39,10 +40,37 @@ const topics = Array.from(
   }),
 );
 
+function squareGuidePhoto(name: "foam-sq" | "polish-sq", alt: string): MediaTilePhoto {
+  const photo = `/media/dark/gen/${name}`;
+  const avif = `/media/pricing/${name}`;
+  return {
+    src: `${photo}-320.webp`,
+    srcSet: `${photo}-320.webp 320w, ${photo}-800.webp 800w`,
+    avifSrcSet: `${avif}-320.avif 320w, ${avif}-800.avif 800w`,
+    width: 320,
+    height: 320,
+    alt,
+  };
+}
+
+// Illustrations for the overview only. Article photos and their metadata stay independent.
+const guidePhotos: Partial<Record<string, MediaTilePhoto>> = {
+  "hol-und-bringservice": atmosphere("profile-wide", 1600, 681),
+  "fahrzeugaufbereitung-horb-am-neckar": atmosphere("studio-wide"),
+  "innenraumreinigung-komplettguide-auto": atmosphere("leather-wide"),
+  "lackkorrektur-swirls-kratzer-politur": atmosphere("hood-wide", 1600, 800),
+  "folieren-oder-lackieren": atmosphere("chrome-curves"),
+  "smart-repair-oder-lackkorrektur": atmosphere("inspection", 1024, 1536),
+  "keramikversiegelung-langzeitschutz": atmosphere("drops-wide"),
+  "keramikversiegelung-kosten": atmosphere("applicator", 1024, 1536),
+  "keramikversiegelung-pflege": squareGuidePhoto("foam-sq", "Reinigungsschaum auf schwarzem Fahrzeuglack"),
+  "keramikversiegelung-lackvorbereitung-pflege": squareGuidePhoto("polish-sq", atmosphereSubjects["polish-sq"]),
+};
+
 function GuideCard({ article }: { article: Article }) {
   return (
     <article className="relative min-w-0 border-b border-line pb-4">
-      <MediaTile src={article.image} alt={article.imageAlt ?? ""}>
+      <MediaTile src={article.image} alt={article.imageAlt ?? ""} photo={guidePhotos[article.slug]}>
         <p className="kicker">
           <time dateTime={article.date}>
             {new Date(article.date).toLocaleDateString("de-DE", {

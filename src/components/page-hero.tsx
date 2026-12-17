@@ -1,6 +1,7 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { cloneElement, isValidElement, type ReactElement, type ReactNode } from "react";
 import type { ShotName } from "./media";
+import type { SlotPhoto } from "./partner-landing";
 import { cn } from "@/lib/utils";
 import { heroAvifSrcSet, heroWebpSrcSet } from "@/data/media-src";
 import { pageHeroSizes } from "@/lib/seo";
@@ -190,8 +191,11 @@ export function PageHero({
   const lazyMedia = isValidElement(media) && media.type === "img"
     ? cloneElement(media as ReactElement<Record<string, unknown>>, { loading: "lazy", fetchPriority: "auto" })
     : media;
-  const ownPhoto = lazyMedia ?? (src || (shot && shot !== "atelier")
-    ? <PagePhoto shot={shot} src={src} alt={alt} sizes="(min-width: 1100px) 1000px, 92vw" />
+  // The workshop exterior and the façade reflection do not explain the service.
+  // A published editorial photo takes priority over these built-in fallbacks.
+  const fallbackPhoto = src ?? (shot ? `/media/${shot}.webp` : undefined);
+  const ownPhoto = lazyMedia ?? (fallbackPhoto && fallbackPhoto !== "/media/atelier.webp" && fallbackPhoto !== "/media/keramik.webp"
+    ? <PagePhoto src={fallbackPhoto} alt={alt} sizes="auto, (min-width: 1100px) 55vw, (min-width: 800px) 720px, 90vw" />
     : null);
   return (
     <>
@@ -231,28 +235,43 @@ export function PageHero({
   );
 }
 
+export type MediaTilePhoto = SlotPhoto & { avifSrcSet?: string };
+
 export function MediaTile({
   shot,
   src,
-  alt,
+  alt = "",
+  photo,
   children,
   className,
 }: {
   shot?: ShotName;
   src?: string;
-  alt: string;
+  alt?: string;
+  photo?: MediaTilePhoto;
   children: ReactNode;
   className?: string;
 }) {
+  const sizes = "auto, (min-width: 1356px) 570px, (min-width: 768px) 43vw, 90vw";
   return (
     <div className={cn("group flex h-full flex-col", className)}>
       <div className="aspect-[16/10] overflow-hidden rounded-[var(--r)]">
-        <PagePhoto
-          shot={shot}
-          src={src}
-          alt={alt}
-          sizes="(min-width: 1356px) 570px, (min-width: 768px) 43vw, 90vw"
-        />
+        {photo ? (
+          <picture className="block size-full">
+            {photo.avifSrcSet && <source type="image/avif" srcSet={photo.avifSrcSet} sizes={sizes} />}
+            <img
+              src={photo.src}
+              srcSet={photo.srcSet}
+              sizes={sizes}
+              alt={photo.alt}
+              width={photo.width}
+              height={photo.height}
+              loading="lazy"
+              decoding="async"
+              className="block size-full object-cover"
+            />
+          </picture>
+        ) : <PagePhoto shot={shot} src={src} alt={alt} sizes={sizes} />}
       </div>
       <div className="min-w-0 px-1 pt-5 pb-2 sm:pt-7">{children}</div>
     </div>

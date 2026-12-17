@@ -163,7 +163,7 @@ function ServicePage() {
         />
       ) : null}
       <PageHero
-        src={s.image}
+        src={s.slug === "lackdickenmessung" ? undefined : s.image}
         alt={hero?.alt ?? s.imageAlt}
         media={
           hero ? (

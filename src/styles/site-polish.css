@@ -572,8 +572,31 @@ html:has(.contact-options[open]), body:has(.contact-options[open]) { overflow: h
 [data-shell="public"] .inquiry-privacy:focus-visible { outline: 2px solid #f4f3ed; outline-offset: 3px; }
 [data-shell="public"] .inquiry-privacy[aria-invalid="true"] { border-color: #ff998d; }
 
-/* These two workshop photos share the same 1200×904 frame. Keep both
-   originals fixed and undistorted as the divider moves. */
+[data-shell="public"] .wgt {
+  --section-media-width: 720px;
+  --section-media-height: max(9rem, min(76vh, calc(100vh - var(--hdr) - 80px)));
+}
+@supports (height: 1svh) {
+  [data-shell="public"] .wgt {
+    --section-media-height: max(9rem, min(76svh, calc(100svh - var(--hdr) - 80px)));
+  }
+}
+/* At desktop widths the booking card occupies the second grid column. */
+@media (1080px <= width < 1100px) {
+  [data-shell="public"] .wgt {
+    --section-media-width: calc((100vw - 2 * var(--sb-pad) - clamp(36px, 5vw, 80px)) / 1.86);
+  }
+}
+@media (min-width: 1100px) {
+  [data-shell="public"] .wgt {
+    --section-media-width: calc((100vw - 2 * var(--sb-pad) - clamp(36px, 5vw, 80px)) * 7 / 12);
+  }
+}
+/* Keep both photos in their shared 1200×904 frame as the divider moves. */
+[data-shell="public"] .wgt main .section-comparison {
+  inline-size: min(100%, var(--section-media-width), 1200px, calc(var(--section-media-height) * 1200 / 904));
+  margin-inline: auto;
+}
 .paint-comparison { isolation: isolate; aspect-ratio: 1200 / 904; }
 .paint-comparison img[data-paint] {
   position: absolute;

@@ -16,7 +16,7 @@
 [data-shell="public"] .wgt.wgt-page.wgt-page main > :is(.phero, .pl-hero){counter-reset:sbsec}
 [data-shell="public"] .wgt.wgt-page.wgt-page main :where(.section, .editorial-reading, section.psvc-sec > .wrap) > h2:not(.sr-only),
 [data-shell="public"] .wgt.wgt-page.wgt-page main :where(.section, .editorial-reading, section.psvc-sec > .wrap) > section > h2:not(.sr-only){
-  padding-top:46px;counter-increment:sbsec;font-size:clamp(36px,5vw,80px);line-height:1.02;max-width:14ch;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word}
+  padding-top:38px;counter-increment:sbsec;font-size:var(--section-size);font-weight:400;line-height:1.12;max-width:24ch;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word}
 [data-shell="public"] .wgt.wgt-page.wgt-page main :where(.section, .editorial-reading, section.psvc-sec > .wrap) > h2:not(.sr-only)::before,
 [data-shell="public"] .wgt.wgt-page.wgt-page main :where(.section, .editorial-reading, section.psvc-sec > .wrap) > section > h2:not(.sr-only)::before{
   content:counter(sbsec, decimal-leading-zero);width:44px;height:auto;padding-top:18px;
@@ -26,12 +26,6 @@
    die Überschrift darin liest den Wert nur. */
 [data-shell="public"] .wgt.wgt-page.wgt-page main .cv-auto:has(:where(.section, .editorial-reading, section.psvc-sec > .wrap) > h2:not(.sr-only)){counter-increment:sbsec}
 [data-shell="public"] .wgt.wgt-page.wgt-page main .cv-auto :where(.section, .editorial-reading, section.psvc-sec > .wrap) > h2:not(.sr-only){counter-increment:none}
-/* Desktop: Kopf der Leistungsseite bestimmt nicht die Zeilenhöhe, damit Preis und Text
-   rechts direkt untereinander stehen (die linke Spalte ist darunter leer). */
-@media (min-width:1000px){
-  [data-shell="public"] .wgt.wgt-page.wgt-page main .editorial-reading > h2:not(.sr-only){margin-bottom:-480px}
-}
-
 /* ---------- Akkordeons: flache Zeilen mit „+“ statt Pfeil ---------- */
 [data-shell="public"] .wgt.wgt-page.wgt-page main details.group.border-y{margin-top:0;border-top:0;border-bottom:1px solid var(--sb-line)}
 [data-shell="public"] .wgt.wgt-page.wgt-page main :not(details) + details.group.border-y{margin-top:24px;border-top:1px solid var(--sb-line)}
@@ -75,7 +69,7 @@
 [data-shell="public"] .wgt.wgt-page.wgt-page main #ablauf > ol{border-top:1px solid var(--sb-line)}
 [data-shell="public"] .wgt.wgt-page.wgt-page main #ablauf > ol > li{grid-template-columns:auto minmax(0,1fr);column-gap:22px;padding:28px 0;border-top:0;border-bottom:1px solid var(--sb-line)}
 [data-shell="public"] .wgt.wgt-page.wgt-page main #ablauf > ol > li > span[aria-hidden="true"]{font:300 clamp(40px,5vw,72px)/.9 var(--sb-disp);color:rgba(255,255,255,.18);min-width:1.6em}
-[data-shell="public"] .wgt.wgt-page.wgt-page main #ablauf > ol > li h3{font-size:clamp(24px,2.4vw,36px)}
+[data-shell="public"] .wgt.wgt-page.wgt-page main #ablauf > ol > li h3{font-size:var(--subtitle-size)}
 [data-shell="public"] .wgt.wgt-page.wgt-page main #ablauf > ol > li p{color:#cfd0d3}
 @media (max-width:560px){
   [data-shell="public"] .wgt.wgt-page.wgt-page main #ablauf > ol > li{grid-template-columns:1fr;row-gap:8px}
@@ -92,13 +86,13 @@
 
 /* ---------- FAQ und Ratgeber-Übersicht: Themen als nummerierte Abschnitte (Sandbox) ---------- */
 [data-shell="public"] .wgt.wgt-page.wgt-page main :is(section[id^="faq-"], section[aria-labelledby^="thema-"], section[aria-labelledby="aktuell"]) > h2{
-  position:relative;margin:0;padding-top:46px;counter-increment:sbsec;font:300 clamp(36px,5vw,80px)/1.02 var(--sb-disp);letter-spacing:-.005em;
-  max-width:14ch;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word}
+  position:relative;margin:0;padding-top:38px;counter-increment:sbsec;font:400 var(--section-size)/1.12 var(--sb-disp);letter-spacing:-.005em;
+  max-width:24ch;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word}
 [data-shell="public"] .wgt.wgt-page.wgt-page main :is(section[id^="faq-"], section[aria-labelledby^="thema-"], section[aria-labelledby="aktuell"]) > h2::before{
   content:counter(sbsec, decimal-leading-zero);position:absolute;left:0;top:0;width:44px;padding-top:18px;border-top:1px solid rgba(255,255,255,.5);
   font:400 10px/1 var(--sb-sans);letter-spacing:.22em;color:var(--sb-mute);-webkit-text-fill-color:currentColor}
 [data-shell="public"] .wgt.wgt-page.wgt-page main :is(section[id^="faq-"], section[aria-labelledby^="thema-"], section[aria-labelledby="aktuell"]){
-  margin:0;padding-block:clamp(56px,7vw,110px);border-top:1px solid var(--sb-line)}
+  margin:0;padding-block:var(--section-space);border-top:1px solid var(--sb-line)}
 [data-shell="public"] .wgt.wgt-page.wgt-page main :is(section[id^="faq-"], section[aria-labelledby^="thema-"], section[aria-labelledby="aktuell"]) > h2 + *{margin-top:28px}
 /* FAQ: Themenliste entfällt wie in der Sandbox, Fragen laufen über die volle Breite. */
 [data-shell="public"] .wgt.wgt-page.wgt-page main .grid:has(> nav[aria-label="FAQ-Themen"]){display:block;padding-block:0}
@@ -116,7 +110,7 @@
 
 /* ---------- Sandbox-Abschnitt (SbSection, .sec der Sandbox): Kopf links, Inhalt rechts ---------- */
 [data-shell="public"] .wgt.wgt-page.wgt-page main .sb-sec{position:relative;display:grid;gap:clamp(22px,3vw,40px);margin:0;
-  padding:clamp(80px,11vw,170px) var(--sb-pad);border-top:1px solid var(--sb-line)}
+  padding:var(--section-space) var(--sb-pad);border-top:1px solid var(--sb-line)}
 [data-shell="public"] .wgt.wgt-page.wgt-page main .sb-sec--intro{border-top:0;padding-top:clamp(50px,7vw,100px)}
 /* Der allgemeine Akzentstrich über Abschnitten (main > section::before) fehlt in der Sandbox. */
 [data-shell="public"] .wgt.wgt-page.wgt-page main > .sb-sec::before{content:none}
@@ -126,8 +120,8 @@
   content:counter(sbsec, decimal-leading-zero);display:block;width:44px;padding-top:18px;border-top:1px solid rgba(255,255,255,.5);
   font:400 10px/1 var(--sb-sans);letter-spacing:.22em;color:var(--sb-mute)}
 [data-shell="public"] .wgt.wgt-page.wgt-page main .sb-sec__h > .kicker{margin:0}
-[data-shell="public"] .wgt.wgt-page.wgt-page main .sb-sec__h > h2{margin:18px 0 0;padding:0;font:300 clamp(36px,5vw,80px)/1.02 var(--sb-disp);
-  letter-spacing:-.005em;max-width:14ch;overflow-wrap:break-word;word-break:normal;hyphens:manual;-webkit-hyphens:manual;text-wrap:wrap}
+[data-shell="public"] .wgt.wgt-page.wgt-page main .sb-sec__h > h2{margin:18px 0 0;padding:0;font:400 var(--section-size)/1.12 var(--sb-disp);
+  letter-spacing:-.005em;max-width:24ch;overflow-wrap:break-word;word-break:normal;hyphens:manual;-webkit-hyphens:manual;text-wrap:balance}
 [data-shell="public"] .wgt.wgt-page.wgt-page main .sb-sec__h > h2::before{content:none}
 [data-shell="public"] .wgt.wgt-page.wgt-page main .sb-sec__c{display:grid;gap:22px;align-content:start;max-width:760px;min-width:0}
 [data-shell="public"] .wgt.wgt-page.wgt-page main .sb-sec__c > p{margin:0;color:var(--sb-copy);max-width:62ch}
@@ -140,7 +134,9 @@
   [data-shell="public"] .wgt.wgt-page.wgt-page main .sb-sec--intro > .sb-sec__c{grid-column:2}
 }
 /* Bild unter der Einleitung (.pfig). */
-[data-shell="public"] .wgt.wgt-page.wgt-page main .sb-fig{margin:0;border-radius:18px;overflow:hidden;background:var(--sb-bg2);aspect-ratio:16/10}
+[data-shell="public"] .wgt.wgt-page.wgt-page main .sb-fig{
+  inline-size:min(100%,var(--section-media-width),calc(var(--section-media-height) * 1.6));
+  margin:0;border-radius:18px;overflow:hidden;background:var(--sb-bg2);aspect-ratio:16/10}
 [data-shell="public"] .wgt.wgt-page.wgt-page main .sb-fig :is(img, picture){display:block;width:100%;height:100%;object-fit:cover}
 /* Aufklapper (.acc). */
 [data-shell="public"] .wgt.wgt-page.wgt-page main .sb-accs{display:grid;border-top:1px solid var(--sb-line)}
@@ -163,10 +159,10 @@
 [data-shell="public"] .wgt.wgt-page.wgt-page main .sb-steps > li{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:22px;row-gap:8px;padding:28px 0;
   border-bottom:1px solid var(--sb-line)}
 [data-shell="public"] .wgt.wgt-page.wgt-page main .sb-steps__n{grid-row:1 / span 4;font:300 clamp(40px,5vw,72px)/.9 var(--sb-disp);color:rgba(255,255,255,.18);min-width:1.6em}
-[data-shell="public"] .wgt.wgt-page.wgt-page main .sb-steps__h{margin:0;padding:0;font:300 clamp(24px,2.4vw,36px)/1.1 var(--sb-disp);max-width:none;overflow-wrap:break-word;word-break:normal;hyphens:manual;-webkit-hyphens:manual}
+[data-shell="public"] .wgt.wgt-page.wgt-page main .sb-steps__h{margin:0;padding:0;font:400 var(--subtitle-size)/1.16 var(--sb-disp);max-width:none;overflow-wrap:break-word;word-break:normal;hyphens:manual;-webkit-hyphens:manual}
 [data-shell="public"] .wgt.wgt-page.wgt-page main .sb-steps__h::before{content:none}
 /* Schritte als Hauptüberschrift (Qualität) in der Größe der Sandbox-h2. */
-[data-shell="public"] .wgt.wgt-page.wgt-page main h2.sb-steps__h{font-size:clamp(40px,6.2vw,96px);line-height:1.02}
+[data-shell="public"] .wgt.wgt-page.wgt-page main h2.sb-steps__h{font-size:var(--section-size);line-height:1.12}
 [data-shell="public"] .wgt.wgt-page.wgt-page main .sb-steps > li > p{margin:0;color:#cfd0d3}
 @media (max-width:560px){
   [data-shell="public"] .wgt.wgt-page.wgt-page main .sb-steps > li{grid-template-columns:minmax(0,1fr)}
@@ -185,4 +181,4 @@
   text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(255,255,255,.35)}
 /* Galerie: Titelbild und Vorher-Nachher-Regler in der rechten Spalte. */
 [data-shell="public"] .wgt.wgt-page.wgt-page main .sb-sec__c > .gallery-cover{border-radius:18px;overflow:hidden}
-[data-shell="public"] .wgt.wgt-page.wgt-page main .sb-sec__c > .gallery-comparison{display:block;padding:0;min-width:0;max-width:900px}
+[data-shell="public"] .wgt.wgt-page.wgt-page main .sb-sec__c > .gallery-comparison{display:block;padding:0;min-width:0}
