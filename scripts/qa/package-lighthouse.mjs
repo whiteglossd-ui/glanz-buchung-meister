@@ -49,6 +49,8 @@ for (const profile of ["mobile", "desktop"]) {
       assert.equal(lhr.finalDisplayedUrl, url);
       assert.ok(!lhr.runtimeError);
       await writeFile(".qa-output/packages/" + profile + "-" + slug + ".json", JSON.stringify(lhr));
+      const shifts = lhr.audits["layout-shift-elements"]?.details?.items ?? [];
+      console.log("Shifts",profile,slug,JSON.stringify(shifts.slice(0,4).map(s=>[s.node?.selector,s.score])));
       console.log(
         profile,
         slug,

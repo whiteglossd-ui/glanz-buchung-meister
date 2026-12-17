@@ -57,9 +57,13 @@ export function Configurator({
   const [calculatorPackage, setCalculatorPackage] = useBookingDraft<PackageId | undefined>(
     "calculator.packageId", isCalculator ? (initialPackage ?? "premium") : "premium",
   );
+  // Use the URL selection for SSR and the first hydration render. After mounting
+  // the shared choice owns subsequent changes, including manual corrections.
+  const [hydrated, setHydrated] = useState(false);
+  useEffect(() => setHydrated(true), []);
   const [packageId, setPackageId] = isCalculator
     ? [calculatorPackage, setCalculatorPackage] as const
-    : [choice.packageId, selectPackage] as const;
+    : [hydrated ? choice.packageId : (initialPackage ?? choice.packageId), selectPackage] as const;
   const classId = choice.classId;
   const stepsRef = useRef<HTMLElement>(null);
   const [{ step, extrasVisited, contactVisited }, setProgress] = useState({
@@ -349,6 +353,7 @@ export function Configurator({
     <form
       onSubmit={onSubmit}
       noValidate
+      data-hydrated={hydrated ? "true" : undefined}
       data-hide-whatsapp
       aria-labelledby="buchung-heading"
       className="booking-flow booking-editorial"

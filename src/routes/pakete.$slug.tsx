@@ -1,5 +1,6 @@
 import { createFileRoute, notFound, useRouterState } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { sandboxHeroPreload } from "@/lib/sandbox-hero";
 import { PageHero } from "@/components/page-hero";
 import { CityQuestions } from "@/components/city-questions";
 import { PackageLink } from "@/components/offer-facts";
@@ -52,6 +53,7 @@ export const Route = createFileRoute("/pakete/$slug")({
           title: heading(p),
           description: `${p.name} ab ${p.price} € für die Kompaktklasse ${site.vatNote} · ${p.duration}. ${p.kicker}. Zusatzleistungen wählen und anfragen.`,
           path: packagePath(p.id),
+          ...sandboxHeroPreload(packagePath(p.id)),
         })
       : {},
   component: PackageRoute,
@@ -61,6 +63,8 @@ function PackageRoute() {
   return <PackagePage key={pack.id} pack={pack} />;
 }
 export function PackagePage({ pack: p }: { pack: Package }) {
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
   const [ids, setIds] = useState<string[]>([]);
   const search = useRouterState({ select: (s) => s.location.searchStr });
   const params = campaignQuery(search);
@@ -226,7 +230,7 @@ export function PackagePage({ pack: p }: { pack: Package }) {
             ))}
           </tbody>
         </table>
-        <fieldset>
+        <fieldset disabled={!ready}>
           <legend className="heading-2">Zusatzleistungen wählen</legend>
           <p className="my-4">
             Für die Kompaktklasse {site.vatNote} Der Fahrzeugklassenfaktor gilt auch für Extras.

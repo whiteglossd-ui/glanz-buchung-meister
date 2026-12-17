@@ -67,7 +67,7 @@ try {
         results.push({ width, name, data });
         console.log(width, name, JSON.stringify(data));
       } catch (e) {
-        errors.push([width, name, e.message.split("\n").slice(0, 3).join(" ")]);
+        errors.push([width, name, e.message.split("\n").slice(0, 9).join(" ")]);
         console.error(...errors.at(-1));
         await capture("failure-" + errors.length).catch(() => {});
       }
@@ -121,6 +121,9 @@ try {
             0,
           );
         }
+        assert.ok((await page.locator(".mq__t").count()) <= 1);
+        await clearTarget(page.locator("main .phero a[href^='tel:']").first());
+        await page.locator("main fieldset:enabled").waitFor();
         const inputs = page.locator("main fieldset input[type=checkbox]");
         assert.equal(await inputs.count(), 11);
         const chosen = [];
@@ -141,9 +144,10 @@ try {
         await page.waitForURL((u) => u.hash === "#buchung");
         const url = new URL(page.url());
         assert.equal(url.searchParams.get("paket"), slug);
+        assert.equal(url.searchParams.get("utm_source"),"abnahme");
         assert.deepEqual(url.searchParams.get("extras").split(",").sort(), [...chosen].sort());
         await page.waitForFunction(
-          () => document.querySelector("#paket-formular input[name=paket]:checked") !== null,
+          () => document.querySelector("#paket-formular form[data-hydrated] input[name=paket]:checked") !== null,
         );
         const selected = page.locator("#paket-formular input[name=paket]:checked").first();
         assert.equal(await selected.inputValue(), id);

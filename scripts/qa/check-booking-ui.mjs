@@ -767,9 +767,12 @@ try {
       await page.locator('input[name="paket"][value="premium"]').check();
       await page.locator('#paket-keramik .pricing-actions a[href="/pakete/ceramic"]').click();
       await page.waitForURL(url => url.pathname === "/pakete/ceramic");
+      await page.locator("main fieldset:enabled").waitFor();
       const extras = page.locator("main fieldset input[type=checkbox]");
       assert.equal(await extras.count(), 11);
       await page.locator("main fieldset label").filter({hasText:"Ozon"}).locator("input").check();
+      await page.waitForFunction(() => [...document.querySelectorAll("main a[href]")].some(link =>
+        new URL(link.href).searchParams.get("extras") === "ozon"));
       await page.locator('main a[href*="paket=ceramic"][href*="extras=ozon"]').last().click();
       await page.waitForURL((url) =>
         url.pathname === "/" && url.hash === "#buchung" && url.searchParams.get("paket") === "ceramic" && url.searchParams.get("extras") === "ozon");

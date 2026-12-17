@@ -321,7 +321,14 @@ function DarkBooking({
   const [enteredPackage, setEnteredPackage] = useState(initialPackage);
   // A package deep link takes precedence on entry, then the visitor owns the selection.
   useEffect(() => {
-    if (initialPackage) chooseOnCard({ packageId: initialPackage });
+    if (initialPackage) {
+      chooseOnCard({ packageId: initialPackage });
+      // Package links arrive as a full document, outside the router's path-change event.
+      if (window.location.hash === "#buchung" && document.activeElement === document.body &&
+          !document.querySelector(".consent-banner")) {
+        document.getElementById("buchung-heading")?.focus({ preventScroll: true });
+      }
+    }
     setEnteredPackage(undefined);
   }, [initialPackage]);
   const packageId = enteredPackage ?? choice.packageId;
@@ -455,7 +462,7 @@ function DarkBooking({
           </noscript>
           <p className="quick-phone">Oder direkt anrufen: <a href={site.phoneHref}>{site.phoneDisplay}</a></p>
           <div id="paket-formular" ref={classic} tabIndex={-1} hidden={rundum || !classicOpen}>
-            {classicOpen && <LazyConfigurator eager initialCity={initialCity} />}
+            {classicOpen && <LazyConfigurator eager initialPackage={initialPackage} initialCity={initialCity} />}
           </div>
         </div>
       </div>
