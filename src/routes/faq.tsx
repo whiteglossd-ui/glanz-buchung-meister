@@ -1,3 +1,4 @@
+import { PackageLink } from "@/components/offer-facts";
 import { faqPageJsonLd } from "@/lib/page-schema";
 import { sandboxHeroPreload } from "@/lib/sandbox-hero";
 import { BOOKING_JUMP } from "@/lib/booking-anchor-focus";
@@ -7,7 +8,7 @@ import { PageHero } from "@/components/page-hero";
 import { ctaGhost, ctaPrimary } from "@/components/ui";
 import { holidayNotice } from "@/data/workshop-hours";
 import { leasingText, ratingText } from "@/data/offer-facts";
-import { faqs, site } from "@/data/site";
+import { faqs, packages, site } from "@/data/site";
 import editorial from "@/data/editorial-guides.json";
 import editorialHead from "@/data/editorial-head.json";
 import { listPublishedCms } from "@/lib/cms.functions";
@@ -97,6 +98,11 @@ function FaqPage() {
           </>
         }
       />
+        <nav aria-label="Paketdetails" className="flex flex-wrap gap-5 pt-8">
+          {packages.map((p) => (
+            <PackageLink key={p.id} pack={p}>{p.name} · Paketdetails</PackageLink>
+          ))}
+        </nav>
       <div className="wrap">
         <div className="grid items-start gap-10 py-12 lg:grid-cols-[minmax(12rem,1fr)_minmax(0,2.3fr)] lg:gap-16 lg:py-20">
           <nav aria-label="FAQ-Themen" className="border-t border-line pt-5">

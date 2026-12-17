@@ -30,13 +30,13 @@ import { BeforeAfterSlider, sectionComparisonSizes } from "@/components/before-a
 import { chooseOnCard, quickQuote, useBookingChoice } from "@/components/booking-choice";
 import { GoogleRating } from "@/components/google-rating";
 import { PackageKicker } from "@/components/package-kicker";
-import { eur } from "@/lib/utils";
+import { eur, money } from "@/lib/utils";
 import { heroText } from "@/components/hero-text";
 import { SloganMarquee } from "./slogan-marquee";
 import "./dark-hero.css";
 import "./home-partner.css";
 import "@/styles/sandbox-home.css";
-import { initDarkHome, tweenNumber } from "@/lib/dark-motion";
+import { initDarkHome } from "@/lib/dark-motion";
 
 function Lines({ text }: { text: string }) {
   return (
@@ -70,13 +70,7 @@ function Packages({ homePath }: { homePath: "/" | "/freudenstadt-lossburg" }) {
   const { classId } = useBookingChoice();
   const cls = vehicleClasses.find((item) => item.id === classId)!;
   const setCls = (vehicle: VehicleClass) => chooseOnCard({ classId: vehicle.id });
-  const listRef = useRef<HTMLDivElement>(null);
   const tabsRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    listRef.current?.querySelectorAll<HTMLElement>(".num").forEach((n) => {
-      tweenNumber(n, Number(n.dataset.base) * cls.factor);
-    });
-  }, [cls]);
   const onKey = (e: React.KeyboardEvent) => {
     if (!["ArrowRight", "ArrowLeft", "ArrowDown", "ArrowUp", "Home", "End"].includes(e.key)) return;
     e.preventDefault();
@@ -121,7 +115,7 @@ function Packages({ homePath }: { homePath: "/" | "/freudenstadt-lossburg" }) {
         </div>
       </div>
 
-      <div className="prows sh-pk__grid" ref={listRef}>
+      <div className="prows sh-pk__grid">
         {packages.map((p) => (
           <article key={p.id} className={`prow sh-pkg${p.featured ? " prow--rec sh-pkg--rec" : ""}`}>
             <div>
@@ -132,16 +126,21 @@ function Packages({ homePath }: { homePath: "/" | "/freudenstadt-lossburg" }) {
                 {p.duration}
                 {p.id === "keramik" ? " · Politur vor der Versiegelung inklusive" : ""}
               </p>
+              <ul className="prow__meta list-disc pl-5">
+                {(p.id === "basis" ? [0, 1, 2] : p.id === "premium" ? [2, 3, 4] : [1, 2, 3]).map((i) => (
+                  <li key={i}>{p.items[i]}</li>
+                ))}
+              </ul>
             </div>
             <div className="prow__price">
               <small>ab</small>
               <span>
-                <span className="num" data-base={p.price}>{p.price}</span> €
+                <span className="num">{money(p.price * cls.factor)}</span> €
               </span>
             </div>
             <div className="prow__act">
               <PackageLink pack={p} regional={regional} vehicle={cls.id} className={`btn ${p.featured ? "btn--solid" : "btn--line"}`}>
-                {p.name.replace(/^White-Gloss /, "")} ansehen
+                Paketdetails<span className="sr-only"> für {p.name}</span>
               </PackageLink>
               <Link className="sh-ul" to="/leistungen/$slug" params={{ slug: packageServiceSlug[p.id] }}>
                 {heroText(packageDetailLabel[p.id])} <span aria-hidden="true">→</span>

@@ -601,7 +601,7 @@ const packageById = (id: PackageId) => packages.find((p) => p.id === id)!;
 const packageFrom = (id: PackageId) => `${packageById(id).name} ab ${eur(packageById(id).price)}`;
 const extraPrice = (id: string) => eur(extras.find((e) => e.id === id)!.price);
 export const leasingFromPrice = 349;
-export const leasingLimit = "Wir können nicht garantieren, dass bei der Leasingrückgabe keine Nachzahlung anfällt.";
+export const leasingLimit = "Auch nach der Aufbereitung kann bei der Leasingrückgabe eine Nachzahlung anfallen.";
 
 export const services: ServicePage[] = [
   {

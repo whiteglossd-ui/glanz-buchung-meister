@@ -18,6 +18,7 @@ const MAX_FILE = 14 * 1024 * 1024;
 const MAX_TOTAL = 60 * 1024 * 1024;
 
 const pages = [
+  "/pakete/classic", "/pakete/signature", "/pakete/ceramic",
   "/", "/leistungen", "/preise", "/kontakt", "/galerie", "/abholservice",
   "/ratgeber", "/faq", "/ueber-uns", "/qualitaet", "/luxusfahrzeuge", "/b2b",
   "/folierung", "/lackierarbeiten", "/dellen-druecken", "/smart-repair", "/folierung-smart-repair",

@@ -72,5 +72,3 @@ export function initDarkHome(root: HTMLElement): () => void {
     root.classList.remove("is-ready");
   };
 }
-
-export { tweenNumber } from "@/lib/tween-number";

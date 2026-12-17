@@ -56,7 +56,7 @@ export const articleNavigation: Record<string, {
     related: ["innenraumreinigung-gerueche", "leasingrueckgabe-checkliste"],
   },
   "hol-und-bringservice": {
-    title: "Hol- und Bringservice in 9 Orten kostenlos",
+    title: "Abholung und Rückgabe – so läuft der Hol- und Bringservice",
     question: "Wie werden Abholung, Übergabe und Entfernungspreis abgestimmt?",
     service: "fahrzeugaufbereitung",
     related: ["fahrzeugaufbereitung-horb-am-neckar", "keramikversiegelung-kosten"],

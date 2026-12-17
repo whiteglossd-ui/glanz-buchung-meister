@@ -71,7 +71,7 @@ export function OfferFacts({ city }: { city?: City }) {
         {packages.map((p) => (
           <span key={p.id} className="block">
             <PackageLink city={city} pack={p}>
-              {p.name} ab {p.price} € für {place}
+              {p.name} ab {p.price} € für {place} · Paketdetails
             </PackageLink>{" "}
             · {p.duration}
           </span>

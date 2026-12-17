@@ -93,7 +93,7 @@ export function CityRegionalService({
                   {item.id === "keramik" && <span className="mt-2 block">Erst Lackdicke messen, dann mehrstufig polieren und den Lack korrigieren, zuletzt versiegeln. Politur vor der Versiegelung inklusive.</span>}
                 </p>
                 <span className="font-display text-lg">ab {eur(item.price)}</span>{" "}
-                <span className="sr-only">Paket mit Abholung in {city.name} ansehen</span>
+                <span className="underline">Paketdetails<span className="sr-only"> mit Abholung in {city.name}</span></span>
               </PackageLink>
             </li>
           ))}

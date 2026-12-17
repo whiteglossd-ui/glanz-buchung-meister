@@ -265,8 +265,19 @@ try {
   await runCheck(server, "flows", ["scripts/qa/check-flows.mjs"]);
   await prepareBrowserFixture({ runId, scenario: "browser-suite" });
   await runCheck(server, "sitemap", ["scripts/qa/check-sitemap.mjs"]);
-  await runCheck(server, "seo", ["scripts/qa/check-seo.mjs"]);
   const diagnosticFailures = [];
+  for (const [name,args,command] of [
+    ["packages",["scripts/qa/check-packages.mjs"],process.execPath],
+    ["package-lighthouse",["exec","--yes","--package=@lhci/cli@0.15.1","--","node","scripts/qa/package-lighthouse.mjs"],"npm"],
+    ["seo",["scripts/qa/check-seo.mjs"],process.execPath],
+  ]) {
+    try {
+      await runCheck(server,name,args,180_000,command);
+      if(name!=="seo") await printLogTail(name,45);
+    } catch(error) {
+      diagnosticFailures.push(error.message);
+    }
+  }
   // Run 43675310763 hit 180.054s after 36/40 successful new CTA reactivations,
   // plus 111 crawl cases. Their added geometry/wheel settling alone needs >=13.5s.
   // Give only this expanded suite 240s; every 10s wheel/arrival deadline stays.
@@ -308,6 +319,7 @@ try {
       log(`QA: ${error.message}`);
     }
     if (check.name === "lighthouse") {
+      await printLogTail("lighthouse",5);
       try {
         for (const line of await lighthouseDigest(outputRoot)) log(line);
       } catch (error) {
