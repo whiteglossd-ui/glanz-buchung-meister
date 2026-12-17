@@ -2,13 +2,13 @@ import { createFileRoute } from "@tanstack/react-router";
 import { HomePage } from "@/components/home-page";
 import { lossburgHome } from "@/data/home-location";
 import { scrollFilmPreloads } from "@/data/scroll-film";
-import { parseBookingSelection } from "@/lib/booking-selection";
+import { bookingQuery, parseBookingSelection } from "@/lib/booking-selection";
 import { pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/freudenstadt-lossburg")({
-  validateSearch: parseBookingSelection,
-  head: () => {
-    const head = pageHead(lossburgHome);
+  validateSearch: bookingQuery,
+  head: ({ match }) => {
+    const head = pageHead({ ...lossburgHome, robots: match.search.paket ? "noindex,follow" : undefined });
     return {
       ...head,
       // Do not inherit Horb coordinates for the separate Loßburg address.
@@ -28,6 +28,6 @@ export const Route = createFileRoute("/freudenstadt-lossburg")({
 });
 
 function RegionalHome() {
-  const { paket, ort } = Route.useSearch();
+  const { paket, ort } = parseBookingSelection(Route.useSearch());
   return <HomePage location="lossburg" initialPackage={paket} initialCity={ort} />;
 }

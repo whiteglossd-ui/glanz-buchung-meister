@@ -173,7 +173,7 @@ export const articles: Article[] = [
     cardText: "Wo übergibst du den Schlüssel, wann kommt das Auto zurück und wie berechnet sich die Abholung?",
     seoExcerpt: `So vereinbarst du die Abholung, Schlüsselübergabe und Rückgabe rund um Horb am Neckar. Welche Orte sind kostenlos und wann zählt die Entfernung?`,
     category: "Preise & Ablauf",
-    title: "So läuft der Hol- und Bringservice ab",
+    title: "Hol- und Bringservice in neun Orten kostenlos",
     excerpt:
       "Du übergibst uns den Schlüssel am vereinbarten Ort. Wir holen dein Auto ab und bringen es nach der Aufbereitung zurück.",
     date: "2026-06-22",

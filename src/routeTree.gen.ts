@@ -73,6 +73,7 @@ import { Route as ApiWhatsappWebhookRouteImport } from './routes/api/whatsapp-we
 import { Route as ApiZohoWebhookRouteImport } from './routes/api.zoho-webhook'
 import { Route as LeistungenIndexRouteImport } from './routes/leistungen.index'
 import { Route as LeistungenSlugRouteImport } from './routes/leistungen.$slug'
+import { Route as PaketeSlugRouteImport } from './routes/pakete.$slug'
 import { Route as RatgeberIndexRouteImport } from './routes/ratgeber.index'
 import { Route as RatgeberSlugRouteImport } from './routes/ratgeber.$slug'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
@@ -400,6 +401,11 @@ const LeistungenSlugRoute = LeistungenSlugRouteImport.update({
   path: '/$slug',
   getParentRoute: () => LeistungenRoute,
 } as any)
+const PaketeSlugRoute = PaketeSlugRouteImport.update({
+  id: '/pakete/$slug',
+  path: '/pakete/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RatgeberIndexRoute = RatgeberIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -493,6 +499,7 @@ export interface FileRoutesByFullPath {
   '/api/whatsapp-webhook': typeof ApiWhatsappWebhookRoute
   '/api/zoho-webhook': typeof ApiZohoWebhookRoute
   '/leistungen/$slug': typeof LeistungenSlugRouteWithChildren
+  '/pakete/$slug': typeof PaketeSlugRoute
   '/ratgeber/$slug': typeof RatgeberSlugRoute
   '/abholservice/': typeof AbholserviceIndexRoute
   '/admin/': typeof AdminIndexRoute
@@ -560,6 +567,7 @@ export interface FileRoutesByTo {
   '/api/studio-media-upload': typeof ApiStudioMediaUploadRoute
   '/api/whatsapp-webhook': typeof ApiWhatsappWebhookRoute
   '/api/zoho-webhook': typeof ApiZohoWebhookRoute
+  '/pakete/$slug': typeof PaketeSlugRoute
   '/ratgeber/$slug': typeof RatgeberSlugRoute
   '/abholservice': typeof AbholserviceIndexRoute
   '/admin': typeof AdminIndexRoute
@@ -633,6 +641,7 @@ export interface FileRoutesById {
   '/api/whatsapp-webhook': typeof ApiWhatsappWebhookRoute
   '/api/zoho-webhook': typeof ApiZohoWebhookRoute
   '/leistungen/$slug': typeof LeistungenSlugRouteWithChildren
+  '/pakete/$slug': typeof PaketeSlugRoute
   '/ratgeber/$slug': typeof RatgeberSlugRoute
   '/abholservice/': typeof AbholserviceIndexRoute
   '/admin/': typeof AdminIndexRoute
@@ -707,6 +716,7 @@ export interface FileRouteTypes {
     | '/api/whatsapp-webhook'
     | '/api/zoho-webhook'
     | '/leistungen/$slug'
+    | '/pakete/$slug'
     | '/ratgeber/$slug'
     | '/abholservice/'
     | '/admin/'
@@ -774,6 +784,7 @@ export interface FileRouteTypes {
     | '/api/studio-media-upload'
     | '/api/whatsapp-webhook'
     | '/api/zoho-webhook'
+    | '/pakete/$slug'
     | '/ratgeber/$slug'
     | '/abholservice'
     | '/admin'
@@ -846,6 +857,7 @@ export interface FileRouteTypes {
     | '/api/whatsapp-webhook'
     | '/api/zoho-webhook'
     | '/leistungen/$slug'
+    | '/pakete/$slug'
     | '/ratgeber/$slug'
     | '/abholservice/'
     | '/admin/'
@@ -900,6 +912,7 @@ export interface RootRouteChildren {
   ApiStudioMediaUploadRoute: typeof ApiStudioMediaUploadRoute
   ApiWhatsappWebhookRoute: typeof ApiWhatsappWebhookRoute
   ApiZohoWebhookRoute: typeof ApiZohoWebhookRoute
+  PaketeSlugRoute: typeof PaketeSlugRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiStudioMediaIdRoute: typeof ApiStudioMediaIdRoute
 }
@@ -1354,6 +1367,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LeistungenSlugRouteImport
       parentRoute: typeof LeistungenRoute
     }
+    '/pakete/$slug': {
+      id: '/pakete/$slug'
+      path: '/pakete/$slug'
+      fullPath: '/pakete/$slug'
+      preLoaderRoute: typeof PaketeSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/ratgeber/': {
       id: '/ratgeber/'
       path: '/'
@@ -1542,6 +1562,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiStudioMediaUploadRoute: ApiStudioMediaUploadRoute,
   ApiWhatsappWebhookRoute: ApiWhatsappWebhookRoute,
   ApiZohoWebhookRoute: ApiZohoWebhookRoute,
+  PaketeSlugRoute: PaketeSlugRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiStudioMediaIdRoute: ApiStudioMediaIdRoute,
 }

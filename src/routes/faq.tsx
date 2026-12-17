@@ -5,6 +5,8 @@ import { serializeJsonLd } from "@/lib/json-ld";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageHero } from "@/components/page-hero";
 import { ctaGhost, ctaPrimary } from "@/components/ui";
+import { holidayNotice } from "@/data/workshop-hours";
+import { leasingText, ratingText } from "@/data/offer-facts";
 import { faqs, site } from "@/data/site";
 import editorial from "@/data/editorial-guides.json";
 import editorialHead from "@/data/editorial-head.json";
@@ -54,7 +56,13 @@ function FaqPage() {
       seen.add(key);
       return true;
     });
-  const base = [...faqs, ...extraFaqs];
+  const holidays = holidayNotice();
+  const base = [
+    { group:"Kosten", q:"Was kostet die Leasingaufbereitung und kann trotzdem eine Nachzahlung anfallen?", a:leasingText },
+    { group:"Allgemein", q:"Wie wird White-Gloss bei Google bewertet?", a:ratingText },
+    ...(holidays ? [{group:"Allgemein", q:"Wann ist über Weihnachten und Neujahr geschlossen?",a:holidays}]:[]),
+    ...faqs, ...extraFaqs
+  ];
   const groups = [
     ...editorial.faq.groups.map((group) => ({ ...group, items: dedupe(group.items) })),
     ...[...new Set(base.map((f) => f.group))].map((title, i) => ({

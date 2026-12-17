@@ -54,7 +54,7 @@ export function HomeProcess({
       <ol aria-label="In vier Schritten zu deinem aufbereiteten Auto" data-stagger>
         <li data-stagger-item>
           <span aria-hidden="true">01</span>
-          <h3>Persönliche Beratung &amp; Festpreis</h3>
+          <h3>Persönliche Beratung &amp; Preis</h3>
           <p>
             Du schickst uns deine Anfrage. Wir besprechen den Zustand deines Autos und klären
             Pflegeumfang, Preis und Termin verbindlich. Erst wenn du zusagst, ist der Termin fest.

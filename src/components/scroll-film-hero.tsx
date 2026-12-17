@@ -386,7 +386,7 @@ export function ScrollFilmHero({
             </nav>
             <div className="scroll-film-trust" data-stagger>
               <p data-stagger-item>Dein Fahrzeug in guten Händen</p>
-              <span data-stagger-item>Persönliche Fahrzeugannahme · Ein fester Ansprechpartner · Transparente Festpreise</span>
+              <span data-stagger-item>Persönliche Fahrzeugannahme · Ein fester Ansprechpartner · Transparente Preise</span>
             </div>
           </div>
         </div>

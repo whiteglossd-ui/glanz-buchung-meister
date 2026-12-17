@@ -5,7 +5,7 @@ import {
   logoJsonLdHref,
 } from "@/data/media-src";
 import { site } from "@/data/site";
-import { googleProfile, googleRating } from "@/data/google-profile";
+
 import { lossburgFaqs, lossburgHandoverNote, lossburgHome, lossburgLocation } from "@/data/home-location";
 import { businessId, businessProfile, packageCatalogId, packagesOfferCatalog, websiteId } from "@/lib/page-schema";
 import { seoRobots } from "@/lib/seo-policy";
@@ -148,7 +148,7 @@ export function pageHead(opts: {
 
 const horbHomeMetadata = {
   path: "/",
-  title: `Fahrzeugaufbereitung in ${site.city} | ${site.legalName}`,
+  title: `Fahrzeugaufbereitung in ${site.city} und Loßburg | ${site.legalName}`,
   description:
     "Fahrzeugaufbereitung Horb am Neckar mit Hol- und Bringservice: Pakete ab 149 €, 4,9 von 5 Sternen (22 Google-Bewertungen). Annahme Horb & Loßburg.",
 };
@@ -238,11 +238,6 @@ export function localBusinessJsonLd(location: "horb" | "lossburg" = "horb") {
           url: absUrl(logoJsonLdHref),
           width: 760,
           height: 437,
-        },
-        aggregateRating: {
-          "@type": "AggregateRating",
-          ...googleRating,
-          url: googleProfile.url,
         },
         knowsLanguage: "de-DE",
         // Ein ausgewiesener Kontaktweg macht aus Nummer und Adresse eine

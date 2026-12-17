@@ -1,5 +1,5 @@
 import { lossburgLocation } from "../data/home-location.ts";
-import { cities, services } from "../data/site.ts";
+import { cities, services, packages, packageSlug } from "../data/site.ts";
 import { articleNavigation } from "./article-navigation.ts";
 import { citySeoCopy } from "./city-copy.ts";
 import { isConsolidatedService } from "./seo-policy.ts";
@@ -33,6 +33,11 @@ export function resolveSeoIntent(
 
 /** One primary intent per indexable URL. This is editorial mapping, not a ranking claim. */
 export const seoIntents: Record<string, SearchIntent> = {
+  ...Object.fromEntries(packages.map(p => [`/pakete/${packageSlug[p.id]}`, {
+    cluster: `white-gloss ${packageSlug[p.id]} paket`,
+    intent: "commercial" as const,
+    purpose: `${p.name} mit Zusatzleistungen auswählen und anfragen`,
+  }])),
   "/": {
     cluster: "fahrzeugaufbereitung horb",
     intent: "local",

@@ -8,7 +8,7 @@
 - **Meta Title**: Keramikversiegelung – Vorbereitung & Pflege für langanhaltenden Schutz | White Gloss
 - **Meta Description**: So bleibt Ihre Keramikversiegelung lange schön: ✓ Lackvorbereitung vor Versiegelung ✓ Richtige Pflege ✓ Nachbehandlung ✓ Vermeidung von Fehlern. Jetzt Beratungstermin vereinbaren!
 - **Focus Keywords**: keramikversiegelung pflege, keramikversiegelung vorbereitung, lackversiegelung haltbarkeit, keramikbeschichtung auto, nanopflege auto, detailing versiegelung
-- **Published**: Jetzt veröffentlichen
+- **Status**: Historischer Entwurf. Nicht importieren. Aktuelle Fassung siehe src/data/ratgeber.ts.
 
 ## Content (Markdown)
 

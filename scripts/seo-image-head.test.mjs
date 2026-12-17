@@ -65,9 +65,9 @@ test("pageHead preserves ordinary JPEG, WebP and default image metadata", () => 
   }
 });
 
-test("Jede Startseite beschreibt genau die lokale Werkstatt und bewertet ausschließlich den gemeinsamen Betrieb", () => {
+test("Jede Startseite beschreibt genau die lokale Werkstatt ohne eigene Google-Sterne im Schema", () => {
   for (const [location, path, title] of [
-    ["horb", "/", "Fahrzeugaufbereitung in Horb am Neckar | White-Gloss Detailing"],
+    ["horb", "/", "Fahrzeugaufbereitung in Horb am Neckar und Loßburg | White-Gloss Detailing"],
     ["lossburg", "/freudenstadt-lossburg", homeLocation.lossburgHome.title],
   ]) {
     const graph = exports.localBusinessJsonLd(location)["@graph"];
@@ -85,17 +85,9 @@ test("Jede Startseite beschreibt genau die lokale Werkstatt und bewertet ausschl
     assert.equal(pages[0].mainEntity["@id"], workshop["@id"]);
     assert.equal(workshop.address.addressLocality, location === "lossburg" ? "Loßburg" : "Horb am Neckar");
     const rated = graph.filter((item) => item.aggregateRating);
-    assert.equal(rated.length, 1);
-    const [publisher] = rated;
-    assert.equal(publisher["@id"], pageSchema.businessId);
+    assert.equal(rated.length, 0);
+    const publisher = graph.find(item => item["@id"] === pageSchema.businessId);
     assert.equal(publisher.name, profile.googleProfile.name);
-    assert.deepEqual(publisher.aggregateRating, {
-      "@type": "AggregateRating",
-      ratingValue: 4.9,
-      reviewCount: 22,
-      bestRating: 5,
-      url: profile.googleProfile.url,
-    });
     assert.equal(pages[0].description.includes("Neueröffnung"), location === "lossburg");
     const branch = location === "lossburg" ? workshop : publisher.department;
     assert.equal(branch["@id"], site.site.origin + homeLocation.lossburgHome.path + "#betrieb");

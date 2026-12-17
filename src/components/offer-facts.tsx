@@ -1,0 +1,123 @@
+import { useRouterState } from "@tanstack/react-router";
+import type { ReactNode } from "react";
+import {
+  cities,
+  packages,
+  pickupTierSummary,
+  site,
+  leasingFromPrice,
+  leasingLimit,
+  type City,
+  type Package,
+} from "@/data/site";
+import {
+  campaignQuery,
+  locationText,
+  packagePath,
+  pickupLine,
+  polishText,
+  ratingText,
+} from "@/data/offer-facts";
+
+export function PackageLink({
+  pack,
+  regional,
+  vehicle,
+  city,
+  children,
+  className = "underline",
+}: {
+  pack: Package;
+  vehicle?: string;
+  regional?: boolean;
+  city?: City;
+  children: ReactNode;
+  className?: string;
+}) {
+  const params = campaignQuery(useRouterState({ select: (s) => s.location.searchStr }));
+  if (city) params.set("ort", city.slug);
+  if (regional) params.set("standort", "lossburg");
+  if (vehicle && vehicle !== "kompakt") params.set("klasse", vehicle);
+  return (
+    <a className={className} href={packagePath(pack.id) + (params.size ? "?" + params : "")}>
+      {children}
+    </a>
+  );
+}
+
+// Editorial cross-links between pickup pages. These groups do not set prices.
+const relatedPlaces = [
+  ["horb-am-neckar", "empfingen", "sulz-am-neckar", "voehringen"],
+  ["dornstetten", "schopfloch", "freudenstadt", "baiersbronn"],
+  ["lossburg", "alpirsbach", "dornhan", "freudenstadt"],
+  ["nagold", "calw", "herrenberg"],
+  ["boeblingen", "sindelfingen", "herrenberg"],
+  ["tuebingen", "rottenburg-am-neckar", "reutlingen"],
+  ["oberndorf-am-neckar", "rottweil", "balingen"],
+];
+
+export function OfferFacts({ city }: { city?: City }) {
+  const related = city && relatedPlaces.find((group) => group.includes(city.slug));
+  const place = city?.name ?? "Horb und Loßburg";
+  return (
+    <div className="space-y-4 leading-relaxed text-muted">
+      <p>
+        {city ? pickupLine(city) : pickupTierSummary() + "."}{" "}
+        <a className="underline" href="/abholservice">
+          Abholorte und Kosten
+        </a>
+      </p>
+      <p>
+        {packages.map((p) => (
+          <span key={p.id} className="block">
+            <PackageLink city={city} pack={p}>
+              {p.name} ab {p.price} € für {place}
+            </PackageLink>{" "}
+            · {p.duration}
+          </span>
+        ))}
+        Kompaktklasse {site.vatNote}{" "}
+        <a className="underline" href="/preise">
+          Preise aller Fahrzeugklassen
+        </a>
+      </p>
+      {city && <h2 className="heading-3">Keramikversiegelung in {place}</h2>}
+      <p>
+        <a className="underline" href="/leistungen/keramikversiegelung">
+          Keramikversiegelung für {place} ab {packages[2].price} €
+        </a>{" "}
+        · {polishText}
+      </p>
+      {city && <h2 className="heading-3">Leasingaufbereitung für {place}</h2>}
+      <p>
+        <a className="underline" href="/leistungen/leasingrueckgabe">
+          Leasingaufbereitung ab {leasingFromPrice} € für {place}
+        </a>{" "}
+        · {leasingLimit}
+      </p>
+      {related && (
+        <p>
+          Weitere Abholorte ·{" "}
+          {cities
+            .filter((c) => c.slug !== city.slug && related.includes(c.slug))
+            .map((c) => (
+              <a key={c.slug} className="mr-3 underline" href={`/abholservice/${c.slug}`}>
+                {c.name}
+              </a>
+            ))}
+        </p>
+      )}
+      <p>{locationText}</p>
+      <p>
+        {ratingText} ·{" "}
+        <a className="underline" href={site.phoneHref}>
+          {site.phoneDisplay}
+        </a>{" "}
+        · {site.hoursLabel} ·{" "}
+        <a href="/kontakt" className="underline">
+          Kontakt
+        </a>
+      </p>
+    </div>
+  );
+}

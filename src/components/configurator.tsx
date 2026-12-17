@@ -3,6 +3,7 @@ import { Link, useMatch, useNavigate, useRouterState } from "@tanstack/react-rou
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from "react";
 import { bookingMeasurement } from "@/lib/openai-measurement";
 import {
+  parsePackageSearch,
   cities,
   paymentNote,
   extras,
@@ -32,6 +33,7 @@ import { useBookingDraft, useWorkshopDraft, clearBookingDraft, appliedBookingEnt
 import { berlinWallToUtc, defaultWorkEnd, rangesOverlap } from "@/lib/booking-time";
 import "@/styles/booking-editorial.css";
 import "@/styles/dark-booking.css";
+import { selectedExtras } from "@/data/offer-facts";
 import { lossburgLocation } from "@/data/home-location";
 
 const stepLabels = ["Fahrzeug & Paket", "Extras & Abholung", "Kontakt & Anfrage"] as const;
@@ -49,6 +51,7 @@ export function Configurator({
     select: ({ location }) =>
       location.pathname === formPath ? (location.state.__TSR_key ?? location.href) : null,
   });
+  const searchStr = useRouterState({ select: (s) => s.location.searchStr });
   const isCalculator = formPath === "/preise";
   const choice = useBookingChoice();
   const [calculatorPackage, setCalculatorPackage] = useBookingDraft<PackageId | undefined>(
@@ -141,6 +144,21 @@ export function Configurator({
     setPackageId,
     setCitySlug,
   ]);
+
+  useEffect(() => {
+    if (!entryKey || pending || savedReference) return;
+    const params = new URLSearchParams(searchStr);
+    const id = parsePackageSearch(params.get("paket"));
+    const raw = params.get("extras");
+    const key = JSON.stringify(["extras", entryKey]);
+    if (!id || raw === null || appliedBookingEntries.has(key)) return;
+    appliedBookingEntries.add(key);
+    const vehicle = vehicleClasses.find((v) => v.id === params.get("klasse"));
+    if (vehicle) selectClass(vehicle.id);
+    const selected = selectedExtras(id, raw);
+    setExtraIds(selected);
+    setExtrasOpen(selected.length > 0);
+  }, [entryKey, pending, savedReference, searchStr, setExtraIds]);
 
   useEffect(() => {
     setExtraIds((current) => {

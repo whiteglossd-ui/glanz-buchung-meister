@@ -1,3 +1,4 @@
+import { OfferFacts } from "@/components/offer-facts";
 import { BOOKING_JUMP } from "@/lib/booking-anchor-focus";
 import { sandboxHeroPreload } from "@/lib/sandbox-hero";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -17,7 +18,7 @@ export const Route = createFileRoute("/abholservice/")({
   component: AbholIndex,
   head: () =>
     pageHead({
-      title: `Hol- und Bringservice in Horb | ${site.name}`,
+      title: `Hol- und Bringservice in 9 Orten kostenlos | ${site.name}`,
       description: `Hol- und Bringservice für deine Fahrzeugaufbereitung in Horb und Loßburg. In neun Orten kostenlos, sonst Preis nach Entfernung ab Horb. Alle ${cities.length} Orte.`,
       path: "/abholservice",
       ...sandboxHeroPreload("/abholservice"),
@@ -46,6 +47,7 @@ function AbholIndex() {
       >
         <GoogleRating />
       </PageHero>
+      <div className="wrap py-8"><OfferFacts /></div>
       <section className="section mx-auto max-w-7xl px-4 sm:px-6">
         <h2 className="heading-2">Abholorte und Kosten</h2>
         <p className="mt-5 max-w-2xl leading-relaxed">
@@ -54,7 +56,7 @@ function AbholIndex() {
         <ServiceDetail title="Wie berechnet sich der Abholpreis?">
           <p className="mt-2 leading-relaxed text-muted">
             Die Kilometer und Fahrzeiten sind Richtwerte ab Horb am Neckar.
-            Für Classic und Signature zählt der Abholort. {pickupKeramikNote()}. Alle Preise {site.vatNote}
+            Außerhalb der neun kostenlosen Orte gilt der Preis nach Entfernung ab Horb am Neckar, ohne Festpreis. {pickupKeramikNote()}. Alle Preise {site.vatNote}
           </p>
           <p className="mt-3 leading-relaxed text-muted">
             Nenne uns deine Übergabeadresse und sag uns, wann du das Auto wieder brauchst.

@@ -16,6 +16,7 @@ export const site = {
   shortName: "White Gloss",
   /** Spelled exactly like the Google Business Profile; keep NAP data identical everywhere. */
   legalName: "White-Gloss Detailing",
+  slogan: "No Compromise. Only Results.",
   tagline: "Fahrzeugaufbereitung in Horb am Neckar.",
   owner: "Lars Hägele",
   /** Full legal name of the sole proprietor, required on invoices (§ 14 UStG). */
@@ -159,6 +160,8 @@ export const packages: Package[] = [
     ],
   },
 ];
+
+export const packageSlug = { basis: "classic", premium: "signature", keramik: "ceramic" } as const;
 
 export const packageSearchAlias: Record<string, PackageId> = {
   basis: "basis",
@@ -510,7 +513,7 @@ export function cityPickupPriceText(city: PickupCity, packageId?: PackageId) {
 }
 
 export function pickupTierSummary(): string {
-  return `Kostenlos in ${freePickupLocations}. Für alle anderen Orte gilt der Preis nach Entfernung. ${pickupAddressNote}`;
+  return `Kostenlos in ${freePickupLocations}. Für alle anderen Orte gilt der Preis nach Entfernung ab Horb am Neckar, ohne festen Tarif. ${pickupAddressNote}`;
 }
 
 export function pickupKeramikNote(): string {
@@ -598,6 +601,7 @@ const packageById = (id: PackageId) => packages.find((p) => p.id === id)!;
 const packageFrom = (id: PackageId) => `${packageById(id).name} ab ${eur(packageById(id).price)}`;
 const extraPrice = (id: string) => eur(extras.find((e) => e.id === id)!.price);
 export const leasingFromPrice = 349;
+export const leasingLimit = "Wir können nicht garantieren, dass bei der Leasingrückgabe keine Nachzahlung anfällt.";
 
 export const services: ServicePage[] = [
   {
@@ -871,7 +875,7 @@ export const services: ServicePage[] = [
     seoNav: "Keramikversiegelung",
     title: "Keramikversiegelung in Horb und Loßburg",
     nav: "Keramikversiegelung",
-    metaTitle: `Keramikversiegelung Horb ab ${eur(packageById("keramik").price)} – Politur inklusive, Hol- und Bringservice | White-Gloss Detailing`,
+    metaTitle: `Keramikversiegelung Horb & Loßburg ab ${eur(packageById("keramik").price)} – Politur inklusive | White-Gloss Detailing`,
     description:
       `Keramikversiegelung für dein Auto in Horb und Loßburg ab ${eur(packageById("keramik").price)}. Politur inklusive. Hol- und Bringservice in beiden Orten kostenlos.`,
     teaser: "Lackkorrektur und anschließende Keramikversiegelung.",
@@ -984,9 +988,9 @@ export const services: ServicePage[] = [
     seoNav: "Leasingaufbereitung",
     title: "Aufbereitung vor der Leasingrückgabe in Horb",
     nav: "Leasingaufbereitung",
-    metaTitle: "Leasingrückgabe: Auto aufbereiten in Horb, Loßburg & Freudenstadt | White-Gloss Detailing",
+    metaTitle: `Leasingaufbereitung ab ${leasingFromPrice} € in Horb, Loßburg & Freudenstadt – kostenlose Abholung`,
     description:
-      `Du möchtest unnötige Nachzahlungen vermeiden? Wir prüfen, reinigen und pflegen deinen Leasingrückläufer ab ${leasingFromPrice} €. Hol- und Bringservice auf Wunsch.`,
+      `Leasingrückläufer vor Rückgabe prüfen und reinigen ab ${leasingFromPrice} €. Keine Garantie auf null Nachzahlung. Hol- und Bringservice in 9 Orten kostenlos.`,
     teaser: "Wir prüfen Gebrauchsspuren und planen die Pflege passend zu deinem Rückgabetermin.",
     intro:
       `Du gibst dein privates Leasingauto zurück? Wir prüfen es vor der Rückgabe mit dir. Wir zeigen dir, welche Arbeiten sich lohnen, damit du unnötige Nachzahlungen vermeiden kannst. Leasingaufbereitung ab ${leasingFromPrice} €, auf Wunsch mit Hol- und Bringservice.`,
@@ -1144,7 +1148,7 @@ export const detailingFaqs = [
   {
     group: "Kosten",
     q: "Was kostet eine Fahrzeugaufbereitung bei White-Gloss Detailing?",
-    a: "Unsere Aufbereitungspakete starten transparent ab 149 € inkl. MwSt. Den genauen Umfang und Festpreis stimmen wir vorab persönlich anhand des Fahrzeugzustands mit dir ab – immer mit einem festen Ansprechpartner.",
+    a: "Unsere Aufbereitungspakete starten transparent ab 149 € inkl. MwSt. Den genauen Umfang und Preis stimmen wir vorab persönlich anhand des Fahrzeugzustands mit dir ab – immer mit einem festen Ansprechpartner.",
   },
   {
     group: "Allgemein",
@@ -1157,7 +1161,7 @@ export const faqs = [
   {
     group: "Kosten",
     q: "Was kostet eine Keramikversiegelung?",
-    a: "Bei White-Gloss Detailing beginnt die Keramikversiegelung im Paket White-Gloss Ceramic ab 899 €. Der endgültige Preis hängt von der Fahrzeugklasse und vom Zustand des Lacks ab. Den verbindlichen Preis nennen wir dir, nachdem wir das Fahrzeug gesehen haben.",
+    a: `White-Gloss Ceramic ab ${packageById("keramik").price} € für die Kompaktklasse ${site.vatNote} Die mehrstufige Politur und Lackkorrektur vor der Versiegelung ist inklusive. Dauer ${packageById("keramik").duration}. Der Endpreis hängt von Fahrzeugklasse und Lackzustand ab.`,
   },
   {
     group: "Dauer",

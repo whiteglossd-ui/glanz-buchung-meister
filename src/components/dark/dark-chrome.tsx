@@ -1,6 +1,7 @@
+import { PackageLink } from "@/components/offer-facts";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
-import { site, services, cities } from "@/data/site";
+import { site, services, cities, packages } from "@/data/site";
 import { holidayNotice, workshopCopy } from "@/data/workshop-hours";
 import { heroText } from "@/components/hero-text";
 import { CookieSettingsButton } from "@/components/consent-banner";
@@ -383,6 +384,10 @@ export function DarkFooter() {
           </div>
           <div id="seitenmenue" className="ft__cols" tabIndex={-1}>
             <noscript><a href="/">Startseite</a></noscript>
+            <nav aria-label="Pakete">
+              <p className="label">Pakete</p>
+              <ul>{packages.map(p => <li key={p.id}><PackageLink pack={p}>{p.name}</PackageLink></li>)}</ul>
+            </nav>
             {menuGroups.map((group) => (
               <nav key={group.title} aria-label={`${group.title} (Fußzeile)`}>
                 <p className="label">{group.title}</p>

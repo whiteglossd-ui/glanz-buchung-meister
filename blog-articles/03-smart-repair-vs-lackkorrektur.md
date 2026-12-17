@@ -8,7 +8,7 @@
 - **Meta Title**: Smart Repair vs. Lackkorrektur – Wann lohnt sich was? | White Gloss
 - **Meta Description**: ✓ Smart Repair ✓ Lackkorrektur ✓ Die Unterschiede bei Kratzern, Dellen & Steinschlag ✓ Wann sich welche Methode lohnt – inkl. Kostenvergleich und Entscheidungshilfe.
 - **Focus Keywords**: smart repair, lackkorrektur, kratzer entfernen, parkdelle, steinschlag reparatur, lack ausbessern, horb am neckar
-- **Published**: Jetzt veröffentlichen
+- **Status**: Historischer Entwurf. Nicht importieren. Aktuelle Fassung siehe src/data/ratgeber.ts.
 
 ## Content (Markdown)
 

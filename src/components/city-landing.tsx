@@ -1,3 +1,4 @@
+import { PackageLink, OfferFacts } from "@/components/offer-facts";
 import { serializeJsonLd } from "@/lib/json-ld";
 import { Link } from "@tanstack/react-router";
 import { BOOKING_JUMP } from "@/lib/booking-anchor-focus";
@@ -8,7 +9,6 @@ import { cityJsonLd, whatsappForCity } from "@/lib/city-seo";
 import {
   leasingFromPrice,
   packages,
-  packageServiceSlug,
   cityPickupPriceText,
   services,
   site,
@@ -28,6 +28,7 @@ import { PartnerCityLinks } from "@/components/partner-city-links";
 import { CityLocalProofSection } from "@/components/city-local-proof";
 import { WebsiteStudioContent } from "@/components/website-studio-content";
 import { studioHero, type PublishedStudioDocument } from "@/lib/studio-public";
+import { localQuestions } from "@/data/offer-facts";
 import { CityQuestions } from "@/components/city-questions";
 import { CityAreaGuide } from "@/components/city-area-guide";
 import { cityAreaFaqs, cityAreaFor, cityAreaJsonLd, cityAreaWorkshopLine } from "@/lib/city-area";
@@ -52,7 +53,8 @@ export function CityLanding({ city, serviceSlug, editorial }: { city: City; serv
     ...(logisticsFaq ? [{ q: logisticsFaq.question, a: logisticsFaq.answer }] : []),
     ...(proof?.faqs ?? []).map(({ question, answer }) => ({ q: question, a: answer })),
     ...areaFaqs,
-  ];
+    ...localQuestions(city),
+  ].filter((item,i,all)=>all.findIndex(other=>other.q===item.q)===i);
 
   return (
     <main id="main-content" data-pickup-city={city.slug} tabIndex={-1}>
@@ -80,7 +82,7 @@ export function CityLanding({ city, serviceSlug, editorial }: { city: City; serv
           { label: city.name },
         ]}
         kicker="Mit Hol- und Bringservice"
-        title={editorial?.content.title.trim() || copy.heading}
+        title={copy.heading}
         lead={editorial?.content.lead.trim() || city.blurb}
         actions={<>
           <Link to={request.leistung ? "/fahrzeug-zustand" : "/"} hash="buchung" hashScrollIntoView={BOOKING_JUMP} search={request} className={ctaPrimary}>
@@ -98,7 +100,7 @@ export function CityLanding({ city, serviceSlug, editorial }: { city: City; serv
           </p>
         )}
         <p className="mt-5 max-w-2xl text-muted">
-          {cityAreaPickupSentence(city)}
+          {cityAreaPickupSentence(city)} {copy.detail}
         </p>
         <GoogleRating />
       </PageHero>
@@ -110,6 +112,8 @@ export function CityLanding({ city, serviceSlug, editorial }: { city: City; serv
       )}
 
       <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
+        <h2 className="heading-3 mb-4">Autoaufbereitung für {city.name}</h2>
+        <OfferFacts city={city} />
         <p className="max-w-3xl leading-relaxed text-muted">{workshopCopy.pickup}</p>
       </div>
 
@@ -151,13 +155,11 @@ export function CityLanding({ city, serviceSlug, editorial }: { city: City; serv
                     ab {money(p.price)}&nbsp;€
                   </span>
                   <span className="block text-xs text-subtle">{site.vatNote}</span>
-                  <Link
-                    {...serviceAreaLink(packageServiceSlug[p.id], city.slug)}
-                    aria-label={`Paketdetails für ${p.name} mit Abholung in ${city.name}`}
+                  <PackageLink pack={p} city={city}
                     className="mt-3 inline-flex min-h-11 items-center text-sm text-fg hover:underline"
                   >
                     Paketdetails
-                  </Link>
+                  </PackageLink>
                 </p>
               </li>
             ))}

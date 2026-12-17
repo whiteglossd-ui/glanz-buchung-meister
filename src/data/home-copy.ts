@@ -1,6 +1,8 @@
+import { pickupTierSummary } from "./site.ts";
+
 export const homeCopy = {
   // Sichtbare H1 der Startseite: Keyword und Ort. Der Spruch (title) folgt als Unterzeile.
-  heading: "Fahrzeugaufbereitung in Horb am Neckar",
+  heading: "Fahrzeugaufbereitung in Horb am Neckar und Loßburg",
   title: "Gib uns den Schlüssel – wir kümmern uns um den Rest.",
   lead: "Fahrzeugaufbereitung in Horb am Neckar – mit Hol- und Bringservice. Ein Ansprechpartner, ein abgestimmter Ablauf und eine Rechnung.",
   body: "Ich bin Lars. Von der Abholung bis zur Rückgabe hast du einen Ansprechpartner. Ich prüfe Lack, Leder und Felgen und bespreche Pflege, Preis und Termin persönlich mit dir.",
@@ -48,7 +50,7 @@ export const workshopFaqs = [
   },
   {
     q: "Wo und wann können wir dein Fahrzeug abholen?",
-    a: "In Horb am Neckar, Vöhringen, Sulz am Neckar, Schopfloch, Dornstetten, Empfingen, Freudenstadt, Loßburg und Alpirsbach ist die Abholung kostenlos. Sonst zählt die Entfernung ab unserem morgendlichen Start in Horb am Neckar. Den Preis klären wir anhand deiner Adresse vor der Zusage. Nach vorheriger Absprache sind Termine und Abholungen auch außerhalb der Werkstattzeiten und am Wochenende möglich.",
+    a: `${pickupTierSummary()}. Nach vorheriger Absprache sind Termine und Abholungen auch außerhalb der Werkstattzeiten und am Wochenende möglich.`,
     href: "/abholservice",
     label: "Abholorte und Kosten prüfen",
   },

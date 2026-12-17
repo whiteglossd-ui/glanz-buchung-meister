@@ -239,7 +239,7 @@ export async function verifyRundumUi(page, { label, screenshot }) {
     : position.form.bottom <= position.promise.top,
     `${label}: service promise and form use the intended responsive split/stack: ${JSON.stringify(position)}`);
   assert.match(await intro.textContent(), /Pflege und Reparatur aus einer Hand/);
-  assert.match(await intro.textContent(), /Du kennst Leistungen und Festpreis, bevor du zusagst\./);
+  assert.match(await intro.textContent(), /Du kennst Leistungen und Preis, bevor du zusagst\./);
   const request = section.locator("#anfrage-heading").getByRole("link", { name: rundumModeName });
   assert.equal(await request.getAttribute("href"), "#rundum-anfrage");
   assert.equal(await request.getAttribute("aria-controls"), "rundum-formular");

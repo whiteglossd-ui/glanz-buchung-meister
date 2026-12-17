@@ -1,3 +1,4 @@
+import { OfferFacts } from "@/components/offer-facts";
 import { workshopFaqs } from "@/data/home-copy";
 
 export function WorkshopFacts() {
@@ -12,6 +13,7 @@ export function WorkshopFacts() {
           Auf Wunsch holen wir dein Auto ab und bringen es zurück. Wir prüfen jedes Fahrzeug einzeln unter Prüflicht.
           Ab 1. Januar 2027 ist die Werkstatt in Loßburg. Büro und Fahrzeugannahme bleiben in Horb.
         </p>
+        <OfferFacts />
         <div className="sh-accs">
           {workshopFaqs.map(({ q, a, href, label }) => (
             <details className="sh-acc faq" key={q}>

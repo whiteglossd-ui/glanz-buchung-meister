@@ -1,3 +1,4 @@
+import { PackageLink } from "@/components/offer-facts";
 import "@/styles/quick-booking.css";
 import { WorkshopFacts } from "@/components/workshop-facts";
 import { Link, useRouter } from "@tanstack/react-router";
@@ -95,7 +96,7 @@ function Packages({ homePath }: { homePath: "/" | "/freudenstadt-lossburg" }) {
             <Lines
               text={
                 regional
-                  ? "Pakete & Festpreise\nfür Loßburg & Freudenstadt"
+                  ? "Pakete & Preise\nfür Loßburg & Freudenstadt"
                   : "Welche Pflege passt\nzu deinem Auto?"
               }
             />
@@ -125,7 +126,7 @@ function Packages({ homePath }: { homePath: "/" | "/freudenstadt-lossburg" }) {
           <article key={p.id} className={`prow sh-pkg${p.featured ? " prow--rec sh-pkg--rec" : ""}`}>
             <div>
               <div className="sh-tagrow">{p.featured && <span className="sh-tag">Unsere Empfehlung</span>}</div>
-              <h3 className="prow__t">{p.name}</h3>
+              <h3 className="prow__t"><PackageLink pack={p} regional={regional} vehicle={cls.id} className="">{p.name}</PackageLink></h3>
               <p className="prow__d"><PackageKicker text={p.kicker} /></p>
               <p className="prow__meta">
                 {p.duration}
@@ -139,21 +140,9 @@ function Packages({ homePath }: { homePath: "/" | "/freudenstadt-lossburg" }) {
               </span>
             </div>
             <div className="prow__act">
-              <Link
-                to={homePath}
-                search={{ paket: p.id }}
-                rel="nofollow"
-                hash="buchung" hashScrollIntoView={BOOKING_JUMP}
-                className={`btn ${p.featured ? "btn--solid" : "btn--line"}`}
-                onClick={(event) => {
-                  if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
-                    chooseOnCard({ packageId: p.id });
-                  }
-                  focusBookingHeading(event);
-                }}
-              >
-                {p.name.replace(/^White-Gloss /, "")} wählen
-              </Link>
+              <PackageLink pack={p} regional={regional} vehicle={cls.id} className={`btn ${p.featured ? "btn--solid" : "btn--line"}`}>
+                {p.name.replace(/^White-Gloss /, "")} ansehen
+              </PackageLink>
               <Link className="sh-ul" to="/leistungen/$slug" params={{ slug: packageServiceSlug[p.id] }}>
                 {heroText(packageDetailLabel[p.id])} <span aria-hidden="true">→</span>
               </Link>
@@ -299,7 +288,7 @@ const homeTrack = {
 } as CSSProperties;
 
 const steps = [
-  ["Persönliche Beratung & Festpreis", "Schick uns deine Wünsche und gern ein Foto. Wir besprechen mit dir, welche Arbeiten sinnvoll sind und was sie kosten. Deinen Termin bestätigen wir persönlich."],
+  ["Persönliche Beratung & Preis", "Schick uns deine Wünsche und gern ein Foto. Wir besprechen mit dir, welche Arbeiten sinnvoll sind und was sie kosten. Deinen Termin bestätigen wir persönlich."],
   ["Abholung vereinbaren", "Du sagst uns, wo dein Auto steht. Wir vereinbaren die Uhrzeit und nennen dir den Abholpreis, bevor du zusagst."],
   ["Arbeiten abstimmen", "Lars dokumentiert den Zustand bei der Übergabe und koordiniert auch die vereinbarten Arbeiten der Partnerbetriebe."],
   ["Rückgabe und Pflegetipps", "Wir bringen dein Auto zurück, zeigen dir das Ergebnis und geben dir Tipps für die nächste Wäsche oder die Pflege der Sitze."],
@@ -388,7 +377,7 @@ function DarkBooking({
           {regional && (
             <p className="sh-end__p">Wähle dein Paket für Loßburg. Wir holen dein Auto kostenlos ab und bringen es zurück.</p>
           )}
-          <p className="sh-end__p">Du kennst Leistungen und Festpreis, bevor du zusagst. Wir bestätigen deinen Termin persönlich.</p>
+          <p className="sh-end__p">Du kennst Leistungen und Preis, bevor du zusagst. Wir bestätigen deinen Termin persönlich.</p>
           <p className="sh-end__alt">
             Lieber direkt? Telefon <a className="sh-ul" href={site.phoneHref}>{site.phoneDisplay}</a> ·{" "}
             <a className="sh-ul" href={site.whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp</a>
@@ -645,7 +634,7 @@ export function DarkHome({
                 <Fragment key={i}>{i > 0 && " "}<span className="sh-word">{word}</span></Fragment>
               ))}
             </h2>
-            <p className="sh-stmt__p">Du kennst Leistungen und Festpreis, bevor du zusagst. Wir bestätigen deinen Termin persönlich.</p>
+            <p className="sh-stmt__p">Du kennst Leistungen und Preis, bevor du zusagst. Wir bestätigen deinen Termin persönlich.</p>
           </div>
         </section>
 
@@ -774,7 +763,7 @@ export function DarkHome({
               ) : (
                 <Link className="sh-ul" to="/freudenstadt-lossburg">Standort Loßburg (Kreis Freudenstadt) <span aria-hidden="true">→</span></Link>
               )}
-              <Link className="sh-ul" to="/abholservice/$city" params={{ city: "lossburg" }}>Loßburg <span aria-hidden="true">→</span></Link>
+              <Link className="sh-ul" to="/abholservice/$city" params={{ city: "lossburg" }}>Fahrzeugaufbereitung mit Abholung in Loßburg <span aria-hidden="true">→</span></Link>
               <Link className="sh-ul" to="/abholservice/$city" params={{ city: "freudenstadt" }}>Freudenstadt <span aria-hidden="true">→</span></Link>
             </p>
           </div>

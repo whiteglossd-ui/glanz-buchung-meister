@@ -1,3 +1,5 @@
+import { leasingText } from "@/data/offer-facts";
+import { PackageLink } from "@/components/offer-facts";
 import { sandboxHeroPreload } from "@/lib/sandbox-hero";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { LazyConfigurator } from "@/components/lazy-configurator";
@@ -21,7 +23,7 @@ import { workshopCopy } from "@/data/workshop-hours";
 import { pageHead } from "@/lib/seo";
 import { faqPageJsonLd, pricePageJsonLd } from "@/lib/page-schema";
 import { serializeJsonLd } from "@/lib/json-ld";
-import { parseBookingSelection } from "@/lib/booking-selection";
+import { bookingQuery, parseBookingSelection } from "@/lib/booking-selection";
 import { eur, money } from "@/lib/utils";
 import { BOOKING_JUMP, focusBookingHeading } from "@/lib/booking-anchor-focus";
 import { ctaGhost, ctaPrimary, PriceLine } from "@/components/ui";
@@ -55,20 +57,21 @@ const pricingFaqs = [
 ] as const;
 
 export const Route = createFileRoute("/preise")({
-  validateSearch: parseBookingSelection,
+  validateSearch: bookingQuery,
   component: PreisePage,
-  head: () =>
+  head: ({ match }) =>
     pageHead({
-      title: `Preise für Fahrzeugaufbereitung in Horb | ${site.name}`,
+      title: `Preise für Fahrzeugaufbereitung in Horb und Loßburg | ${site.name}`,
       description:
         `Preise Fahrzeugaufbereitung: ${packages.map((p) => `${p.name.replace("White-Gloss ", "")} ab ${money(p.price)}\u00a0€`).join(", ")} inkl. MwSt. ${googleRating.ratingValue.toLocaleString("de-DE")} Sterne (${googleRating.reviewCount} Bewertungen), Hol- und Bringservice.`,
       path: "/preise",
+      robots: match.search.paket ? "noindex,follow" : undefined,
       ...sandboxHeroPreload("/preise"),
     }),
 });
 
 function PreisePage() {
-  const { paket, ort } = Route.useSearch();
+  const { paket, ort } = parseBookingSelection(Route.useSearch());
 
   return (
     <main id="main-content" tabIndex={-1}>
@@ -138,7 +141,7 @@ function PreisePage() {
                   {p.featured && <span className="pack__tag">Unsere Empfehlung</span>}
                 </picture>
                 <div className="pack__body">
-                  <h2 className="pricing-card-title">{p.name}</h2>
+                  <h2 className="pricing-card-title"><PackageLink pack={p} className="">{p.name}</PackageLink></h2>
                   <p className="pricing-card-copy"><PackageKicker text={p.kicker} /></p>
                   <p className="pack__price"><small>ab</small> {eur(p.price)}</p>
                   <p className="pricing-card-copy">
@@ -146,16 +149,7 @@ function PreisePage() {
                     {p.id === "keramik" ? " · Politur vor dem Versiegeln inklusive" : ""}
                   </p>
                   <div className="pricing-actions">
-                    <Link
-                      to="/"
-                      search={{ paket: p.id }}
-                      hash="buchung"
-                      hashScrollIntoView={BOOKING_JUMP}
-                      aria-label={`Termin anfragen für ${p.name}`}
-                      className={ctaPrimary}
-                    >
-                      Termin anfragen
-                    </Link>
+                    <PackageLink pack={p} className={ctaPrimary}>Paket ansehen</PackageLink>
                     <Link
                       to="/preise"
                       search={{ paket: p.id }}
@@ -208,6 +202,10 @@ function PreisePage() {
           </Link>
         </div>
 
+        <section className="pricing-section">
+          <h2 className="pricing-section-title"><a href="/leistungen/leasingrueckgabe">Vor der Leasingrückgabe</a></h2>
+          <p className="pricing-intro">{leasingText}</p>
+        </section>
         <section className="pricing-section" aria-labelledby="fahrzeugpreise-heading">
           <h2 id="fahrzeugpreise-heading" className="pricing-section-title">
             Fahrzeuggrößen und Beispielpreise
@@ -291,7 +289,7 @@ function PreisePage() {
                 </tr>
                 <tr>
                   <th scope="row">Alle anderen Orte</th>
-                  <td>Preis nach Entfernung. {pickupAddressNote}.</td>
+                  <td>Preis nach Entfernung ab Horb am Neckar, kein Festpreis. {pickupAddressNote}.</td>
                 </tr>
               </tbody>
             </table>

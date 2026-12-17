@@ -863,6 +863,45 @@ const APPROVED_LOCAL_PICKUP_BLOBS = Object.freeze({
   "src/routes/widerruf.tsx": "98750566addf03d0c4a144b4fe795afce596cdbd",
 });
 
+// 17.12.2026 – Paket- und Ortsseiten. Nur die beauftragten Inhaltsänderungen
+// im Arbeitsbranch festhalten. Keine Freigabe zur Veröffentlichung.
+const PACKAGE_PAGE_BLOBS = Object.freeze({
+  "public/llms.txt": "3b4a8f1ebd6c57afaecbcb300672f676350afd84",
+  "public/robots.txt": "4afdb8ed5513b9c7a1a91ab7f4e3adeba00f88bd",
+  "src/components/city-landing.tsx": "9abf424896be1923f4d238b1a4739b9137a68579",
+  "src/components/city-regional-service.tsx": "7c93184c5ebddaf488b8a371c87c5403199edc2f",
+  "src/components/configurator.tsx": "004802b25ba6e92589b323e9af0c40ea91ec991a",
+  "src/components/dark/dark-chrome.tsx": "04424ce89122793243784f350e9d602b61d552bd",
+  "src/components/dark/dark-home.tsx": "7bf8499259ea38be3b3eaf9752901ea9a4d734eb",
+  "src/components/dark/slogan-marquee.tsx": "8cb0567b42880aa9b4e018e3f5d808ff66532d54",
+  "src/components/home-booking.tsx": "a111a9d62a1188540ef5e7d6c8418b96b40e935a",
+  "src/components/home-process.tsx": "2f62cb548facbbe28a7c50e96b44690c8da11682",
+  "src/components/offer-facts.tsx": "f5a7c0fca9cc53ac56d0bb6e126b4fbc1f9aa13c",
+  "src/components/package-showcase.tsx": "42a087bbbbbe4ab9c9e807ea91874b3af2700774",
+  "src/components/sandbox-page-end.tsx": "f3d8338e032711b7154c16dfe44daa7c58ab279a",
+  "src/components/scroll-film-hero.tsx": "155281b934c26801449c85dfea0073cc505c2701",
+  "src/components/workshop-facts.tsx": "c190ca83008fce7bd3cf74a5483ef58bda2ab6fd",
+  "src/data/editorial-head.json": "5cd80fb69eac783fd63e0d9c7df8c126fa08016e",
+  "src/data/home-copy.ts": "cfbf5a2cf1f2f81ce22962fd7fd110d4c5e42f1e",
+  "src/data/home-location.ts": "fa60923301ae8536ae8f9762963d94fa12a2aaf7",
+  "src/data/offer-facts.ts": "9ed9ff8acd082ef1681ba303f22bd0edc3ce8307",
+  "src/data/ratgeber.ts": "af98c5f4e1a7a3b1440470a9fe1bf703a770d49e",
+  "src/data/site.ts": "4be823a04b85b366c22d656577d820e404400f17",
+  "src/data/sitemap-static.xml": "b34f5c96705934f0447a528ed510aefe91eaf784",
+  "src/lib/article-navigation.ts": "76d7d1b43a67f08f02e7804ea9d2e959e19b3ba3",
+  "src/lib/city-copy.ts": "c874189d885503b4f0ff391d211743db40b9c8dc",
+  "src/lib/seo-intents.ts": "720a3cb6b46ed3add1663c8ccfcefacb59059380",
+  "src/lib/seo.ts": "6653d8cd8e6d1849d931631fa6e5d06a3ee71f52",
+  "src/routes/abholservice.$city.tsx": "fc84090f878b6d5ca38c9e47e748ebcf078e9fd8",
+  "src/routes/abholservice.index.tsx": "9fccbf5403d7f68d641c531005a46501c907511c",
+  "src/routes/faq.tsx": "513cb6399236a2cfdd00562e6807399cbff4e83f",
+  "src/routes/index.tsx": "685289491419ff1cd567fc5467569726864f1446",
+  "src/routes/leistungen.$slug.index.tsx": "660b32bb27d92c5919233acb6d5b1678fcf70e1b",
+  "src/routes/leistungen.index.tsx": "6479afb6a08d5b3313fd9cd3c395516837eec754",
+  "src/routes/preise.tsx": "c818eed156d4c006a5aa0e98dea293656bf1bd38",
+  "src/routes/ratgeber.$slug.tsx": "eaad2ed9887951d402fa4961a6637b88ae8d0cce",
+});
+
 function sourceBlobId(source) {
   const bytes = Buffer.from(source.replace(/\r\n/g, "\n"), "utf8");
   return createHash("sha1").update(`blob ${bytes.length}\0`).update(bytes).digest("hex");
@@ -1173,7 +1212,7 @@ export function inspectDesignContent({
       throw new Error(`Invalid approved protected Rundum source: ${name}`);
   }
   const homeBlobs = approvedHomeBlobs ?? (commit === DESIGN_BASE
-    ? { ...APPROVED_HOME_BLOBS, ...APPROVED_SITE_AUDIT_BLOBS, ...APPROVED_SUBPAGE_BLOBS, ...APPROVED_PARTNER_SERVICES_BLOBS, ...APPROVED_LOSSBURG_BLOBS, ...APPROVED_HEADING_SPACE_BLOBS, ...APPROVED_GESAMTPRUEFUNG_BLOBS, ...APPROVED_LUXURY_PHOTOS_BLOBS, ...APPROVED_ONPAGE_FAHRZEUGAUFBEREITUNG_BLOBS, ...LOCAL_INQUIRY_CONTENT_BLOBS, ...GALLERY_BOOKING_BLOBS, ...LOCAL_SERVICE_CLARITY_BLOBS, ...HORB_HOMEPAGE_SCHEMA_BLOBS, ...APPROVED_LACKDICKENMESSUNG_BLOBS, ...HOME_SEOCHECK_BLOBS, ...SEOBILITY_DECEMBER_BLOBS, ...SEOBILITY_FOLLOWUP_BLOBS, ...GOOGLE_PROFILE_INQUIRY_BLOBS, ...APPROVED_LOSSBURG_JANUARY_FIRST_BLOBS, ...APPROVED_HERO_VIDEO_SEO_OPTIK_BLOBS, ...DECEMBER_CONTACT_BLOBS, ...DECEMBER_MERGED_BLOBS, ...APPROVED_DEC10_AUDIT_BLOBS, ...WORKSHOP_HOURS_BLOBS, ...APPROVED_SHOWCASE_BLOBS, ...APPROVED_SEO_WORKSHOP_BLOBS, ...APPROVED_LOSSBURG_HANDOVER_BLOBS, ...APPROVED_RATING_BLOBS, ...APPROVED_QUICK_BOOKING_BLOBS, ...APPROVED_LOSSBURG_RESTORED_DATE_BLOBS, ...DECEMBER_SITE_REVIEW_BLOBS, ...DECEMBER_META_TRACKING_BLOBS, ...DECEMBER_COMBINED_BLOBS, ...DECEMBER_CORRECTION_BLOBS, ...DECEMBER_SEO_CONVERSION_BLOBS, ...CERAMIC_CONTENT_BLOBS, ...PANEL_REQUEST_BLOBS, ...RUNDUM_ADVICE_BLOBS, ...LEASING_SEO_BLOBS, ...SANDBOX_EDITION_BLOBS, ...SANDBOX_LAYOUT_BLOBS, ...KORREKTUREN_V2_BLOBS, ...CITY_AREA_BLOBS, ...APPROVED_LOCAL_PICKUP_BLOBS }
+    ? { ...APPROVED_HOME_BLOBS, ...APPROVED_SITE_AUDIT_BLOBS, ...APPROVED_SUBPAGE_BLOBS, ...APPROVED_PARTNER_SERVICES_BLOBS, ...APPROVED_LOSSBURG_BLOBS, ...APPROVED_HEADING_SPACE_BLOBS, ...APPROVED_GESAMTPRUEFUNG_BLOBS, ...APPROVED_LUXURY_PHOTOS_BLOBS, ...APPROVED_ONPAGE_FAHRZEUGAUFBEREITUNG_BLOBS, ...LOCAL_INQUIRY_CONTENT_BLOBS, ...GALLERY_BOOKING_BLOBS, ...LOCAL_SERVICE_CLARITY_BLOBS, ...HORB_HOMEPAGE_SCHEMA_BLOBS, ...APPROVED_LACKDICKENMESSUNG_BLOBS, ...HOME_SEOCHECK_BLOBS, ...SEOBILITY_DECEMBER_BLOBS, ...SEOBILITY_FOLLOWUP_BLOBS, ...GOOGLE_PROFILE_INQUIRY_BLOBS, ...APPROVED_LOSSBURG_JANUARY_FIRST_BLOBS, ...APPROVED_HERO_VIDEO_SEO_OPTIK_BLOBS, ...DECEMBER_CONTACT_BLOBS, ...DECEMBER_MERGED_BLOBS, ...APPROVED_DEC10_AUDIT_BLOBS, ...WORKSHOP_HOURS_BLOBS, ...APPROVED_SHOWCASE_BLOBS, ...APPROVED_SEO_WORKSHOP_BLOBS, ...APPROVED_LOSSBURG_HANDOVER_BLOBS, ...APPROVED_RATING_BLOBS, ...APPROVED_QUICK_BOOKING_BLOBS, ...APPROVED_LOSSBURG_RESTORED_DATE_BLOBS, ...DECEMBER_SITE_REVIEW_BLOBS, ...DECEMBER_META_TRACKING_BLOBS, ...DECEMBER_COMBINED_BLOBS, ...DECEMBER_CORRECTION_BLOBS, ...DECEMBER_SEO_CONVERSION_BLOBS, ...CERAMIC_CONTENT_BLOBS, ...PANEL_REQUEST_BLOBS, ...RUNDUM_ADVICE_BLOBS, ...LEASING_SEO_BLOBS, ...SANDBOX_EDITION_BLOBS, ...SANDBOX_LAYOUT_BLOBS, ...KORREKTUREN_V2_BLOBS, ...CITY_AREA_BLOBS, ...APPROVED_LOCAL_PICKUP_BLOBS, ...PACKAGE_PAGE_BLOBS }
     : {});
   const failures = [];
   for (const [name, blobId] of Object.entries(homeBlobs)) {

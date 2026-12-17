@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
+import { PackageLink } from "./offer-facts";
 import { useState } from "react";
-import { packageServiceSlug, packages, site, vehicleClasses } from "@/data/site";
+import { packages, site, vehicleClasses } from "@/data/site";
 import { customerPhotos } from "@/data/customer-photos";
 import { eur } from "@/lib/utils";
 import { IconArrowRight } from "./icons";
@@ -76,14 +77,9 @@ export function PackageShowcase() {
                     <p className="wg-rail-terms">
                       {site.vatNote} · {pack.duration}
                     </p>
-                    <Link
-                      to="/leistungen/$slug"
-                      params={{ slug: packageServiceSlug[pack.id] }}
-                      className="atelier-text-link"
-                      aria-label={`Paket ${pack.name} ansehen`}
-                    >
+                    <PackageLink pack={pack} className="atelier-text-link">
                       Paket ansehen <IconArrowRight aria-hidden />
-                    </Link>
+                    </PackageLink>
                   </div>
                 </div>
               </>

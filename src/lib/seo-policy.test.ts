@@ -58,6 +58,8 @@ test("robots allows published Studio images while previews and private APIs rema
   assert.deepEqual(robots.slice(0, robots.indexOf("Allow: /")).trim().split(/\r?\n/), [
     "User-agent: *", "User-agent: GPTBot", "User-agent: ClaudeBot",
     "User-agent: PerplexityBot", "User-agent: Google-Extended",
+    "User-agent: OAI-SearchBot", "User-agent: ChatGPT-User", "User-agent: Claude-SearchBot",
+    "User-agent: Claude-User", "User-agent: Perplexity-User", "User-agent: Bingbot",
   ]);
   assert.doesNotMatch(robots.slice(robots.indexOf("Allow: /")), /^User-agent:/im);
   assert.ok(robots.includes("Sitemap: https://white-gloss.de/sitemap.xml"));

@@ -63,7 +63,7 @@ export const lossburgFaqs = [
       "In Loßburg und Freudenstadt ist die Abholung kostenlos. Sag uns, wo dein Auto steht und wann du es wieder brauchst. Alternativ kannst du es nach Termin bei unserer Fahrzeugannahme in Horb am Neckar abgeben.",
   },
   {
-    question: "Gelten in Loßburg dieselben Pakete und Festpreise wie in Horb?",
+    question: "Gelten in Loßburg dieselben Pakete und Einstiegspreise wie in Horb?",
     answer:
       "Ja. Für Classic, Signature und Ceramic gelten dieselben Preise wie in Horb. Den Umfang der Pflege und mögliche Zusatzarbeiten stimmen wir vorab mit dir ab.",
   },

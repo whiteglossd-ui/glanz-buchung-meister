@@ -211,7 +211,7 @@ await Promise.all(
         };
         schemas.forEach(walk);
         const text = plain(/<main\b[^>]*>([\s\S]*?)<\/main>/.exec(html)?.[1] || "");
-        check(ratings === (home ? 1 : 0), `${path}: unexpected number of ratings`);
+        check(ratings === 0, `${path}: unexpected number of ratings`);
         if (path === "/leistungen")
           check(text.includes("Ceramic dauert ca. 2 Tage"), `${path}: Ceramic duration missing`);
         if (home || service || ceramic || leasing || path === "/kontakt" || path.startsWith("/abholservice/") || path === "/leistungen" || path === "/preise") {
@@ -247,7 +247,7 @@ await Promise.all(
               text.includes("2–4 Wochen") && text.includes("keine Garantie") && outgoing.includes("/b2b"),
               `${path}: incomplete private leasing information`);
             for (const copy of [lead, meta("description")[0] ?? ""]) {
-              check(copy.includes("unnötige Nachzahlungen vermeiden") && copy.includes("ab 349 €") &&
+              check((copy.includes("unnötige Nachzahlungen vermeiden") || copy.includes("Keine Garantie auf null Nachzahlung")) && copy.includes("ab 349 €") &&
                 copy.includes("Hol- und Bringservice"), `${path}: leasing summary is incomplete`);
             }
           }

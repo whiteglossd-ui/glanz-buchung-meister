@@ -93,7 +93,7 @@ export function startingPrice(minPrice: number) {
   };
 }
 
-function breadcrumb(
+export function breadcrumb(
   entries: Array<{ name: string; path?: string }>,
   idPath: string,
 ): {

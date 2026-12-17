@@ -8,7 +8,7 @@
 - **Meta Title**: Fahrzeugaufbereitung Horb am Neckar – White Gloss Detailing
 - **Meta Description**: ✓ Fahrzeugaufbereitung in Horb am Neckar ✓ Lackkorrektur ✓ Keramikversiegelung ✓ Innenreinigung ✓ Abholservice in der Region. Jetzt Termin vereinbaren!
 - **Focus Keywords**: fahrzeugaufbereitung horb, fahrzeugaufbereitung horb am neckar, autopflege horb, lackaufbereitung horb, detailing horb, keramikversiegelung horb
-- **Published**: Jetzt veröffentlichen
+- **Status**: Historischer Entwurf. Nicht importieren. Aktuelle Fassung siehe src/data/ratgeber.ts.
 
 ## Content (Markdown)
 

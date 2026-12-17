@@ -273,7 +273,7 @@ test("home copy follows the new defaults and keeps each custom Studio field", ()
   assert.match(actions, /href="#ablauf"/);
   assert.match(actions, /Hol- &amp; Bringservice entdecken/);
   assert.ok(hero.indexOf("Dein Fahrzeug in guten Händen") > hero.indexOf(actions));
-  assert.match(hero, /Persönliche Fahrzeugannahme · Ein fester Ansprechpartner · Transparente Festpreise/);
+  assert.match(hero, /Persönliche Fahrzeugannahme · Ein fester Ansprechpartner · Transparente Preise/);
 });
 
 test("the local hero keeps both CTA destinations on the current location page", () => {

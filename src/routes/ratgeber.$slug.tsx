@@ -1,3 +1,4 @@
+import { OfferFacts } from "@/components/offer-facts";
 import { BOOKING_JUMP } from "@/lib/booking-anchor-focus";
 import { serializeJsonLd } from "@/lib/json-ld";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
@@ -165,6 +166,10 @@ function ArticlePage() {
             </p>
           ) : null}
           <GuideSections sections={a.sections} />
+          {a.slug === "hol-und-bringservice" && <>
+            <OfferFacts />
+            <p><a className="underline" href="/abholservice/alpirsbach">Abholung in Alpirsbach</a> · <a className="underline" href="/abholservice/freudenstadt">Abholung in Freudenstadt</a></p>
+          </>}
           {a.sources?.length ? (
             <aside
               aria-label="Weiterführende Quellen"

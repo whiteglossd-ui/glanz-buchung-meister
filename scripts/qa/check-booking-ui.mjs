@@ -765,10 +765,14 @@ try {
       await captureBookingStep(page, `standalone-preise-${width}.png`, { includeSteps: true });
       // A mounted price calculator must not consume the destination's choice.
       await page.locator('input[name="paket"][value="premium"]').check();
-      // Horb link; the second package link books Loßburg (owner request 28.11.2026).
-      await page.locator('#paket-keramik a[href^="/?"][href*="paket=keramik"]').click();
+      await page.locator('#paket-keramik .pricing-actions a[href="/pakete/ceramic"]').click();
+      await page.waitForURL(url => url.pathname === "/pakete/ceramic");
+      const extras = page.locator("main fieldset input[type=checkbox]");
+      assert.equal(await extras.count(), 11);
+      await page.locator("main fieldset label").filter({hasText:"Ozon"}).locator("input").check();
+      await page.locator('main a[href*="paket=ceramic"][href*="extras=ozon"]').last().click();
       await page.waitForURL((url) =>
-        url.pathname === "/" && url.hash === "#buchung" && url.searchParams.get("paket") === "keramik");
+        url.pathname === "/" && url.hash === "#buchung" && url.searchParams.get("paket") === "ceramic" && url.searchParams.get("extras") === "ozon");
       await page.waitForFunction(() =>
         document.querySelector('#paket-formular input[name="paket"][value="keramik"]')?.checked);
       assert.equal(await page.locator("#paket-formular #slot").count(), 0);
