@@ -105,7 +105,15 @@ export const Route = createRootRoute({
           <PrioritizedHeadContent />
           <link rel="stylesheet" href={forgeDesktopCss} media="(min-width: 960px)" />
         </head>
-        <body className="bg-bg text-fg">
+        <body className="bg-bg text-fg" {...(import.meta.env.VITE_WG_SANDBOX === "1" ? { "data-wg-sandbox": "1" } : {})}>
+          {import.meta.env.VITE_WG_SANDBOX === "1" && (
+            <>
+              <style>{`body[data-wg-sandbox] .hdr{top:42px}@media(max-width:700px){body[data-wg-sandbox] .hdr{top:64px}}`}</style>
+              <div role="status" style={{ position: "fixed", inset: "0 0 auto", zIndex: 80, background: "#3a2a12", color: "#f3e2c0", textAlign: "center", padding: "10px 16px", fontSize: "14px", lineHeight: 1.35 }}>
+                Sandbox · Kopie von white-gloss.de · zum Ausprobieren · keine echte Anfrage, keine E-Mail
+              </div>
+            </>
+          )}
           <PreviewHostBridge />
           <AuthProvider>
             <Shell />

@@ -13,6 +13,7 @@ import { deliverPanelIntake } from "@/lib/panel-intake";
 import { panelOnlyEnabled } from "@/lib/booking-backend";
 import { rundumInquirySchema, publicInquirySchema } from "@/lib/rundum-schema";
 import { saveRundumInquiry, saveTextInquiry } from "@/lib/rundum-workflow";
+import { sandboxInquiryReceipt } from "@/lib/booking-sandbox";
 
 export { publicBookingSchema };
 export type { PublicBookingInput } from "@/lib/booking-schema";
@@ -20,6 +21,8 @@ export type { PublicBookingInput } from "@/lib/booking-schema";
 export const createPublicBooking = createServerFn({ method: "POST" })
   .validator((input: unknown) => publicBookingSchema.parse(input))
   .handler(async ({ data }) => {
+    const sandbox = sandboxInquiryReceipt();
+    if (sandbox) return sandbox;
     assertSameSiteRequest();
     assertPublicPostLimit("booking");
     const sql = await getSql();
@@ -51,6 +54,8 @@ export const createPublicBooking = createServerFn({ method: "POST" })
 export const createPublicRundumInquiry = createServerFn({ method: "POST" })
   .validator((input: unknown) => rundumInquirySchema.parse(input))
   .handler(async ({ data }) => {
+    const sandbox = sandboxInquiryReceipt();
+    if (sandbox) return sandbox;
     assertSameSiteRequest();
     assertPublicPostLimit("rundum-inquiry", 6);
     const sql = await getSql();
@@ -63,6 +68,8 @@ export const createPublicRundumInquiry = createServerFn({ method: "POST" })
 export const createPublicPhotoInquiry = createServerFn({ method: "POST" })
   .validator((input: unknown) => publicInquirySchema.parse(input))
   .handler(async ({ data }) => {
+    const sandbox = sandboxInquiryReceipt();
+    if (sandbox) return { ok: true as const, ...sandbox };
     assertSameSiteRequest();
     assertPublicPostLimit("service-inquiry", 6);
     const sql = await getSql();
