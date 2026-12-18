@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+import { exportReview } from "./review-export.mjs";
 // Sandbox-Vorschau: speichert die serverseitig gerenderten Seiten des PR-Stands
 // samt CSS, Schriften und Medien als statische Dateien (.qa-output/preview/).
 // Läuft ausschließlich im isolierten Linux-GitHub-CI-Job (verify) gegen den
@@ -18,14 +20,16 @@ const MAX_FILE = 14 * 1024 * 1024;
 const MAX_TOTAL = 60 * 1024 * 1024;
 
 const pages = [
+  "/pakete/classic", "/pakete/signature", "/pakete/ceramic",
   "/", "/leistungen", "/preise", "/kontakt", "/galerie", "/abholservice",
   "/ratgeber", "/faq", "/ueber-uns", "/qualitaet", "/luxusfahrzeuge", "/b2b",
   "/folierung", "/lackierarbeiten", "/dellen-druecken", "/smart-repair", "/folierung-smart-repair",
 ];
 
+const runId = randomUUID();
 const server = spawn(process.execPath, ["scripts/qa/isolated-server.mjs"], {
   stdio: ["ignore", "inherit", "inherit"],
-  env: process.env,
+  env: { ...process.env, QA_RUN_ID: runId, WEBSITE_STUDIO_ENABLED: "true" },
 });
 const stop = () => { if (server.exitCode === null) server.kill("SIGTERM"); };
 process.once("exit", stop);
@@ -74,6 +78,7 @@ async function fetchAsset(path) {
 
 try {
   await ready();
+  await exportReview(runId);
   const extra = [];
   for (const page of pages) {
     const res = await fetch(qaBase + page, { signal: AbortSignal.timeout(20000) });

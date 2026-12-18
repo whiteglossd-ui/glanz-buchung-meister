@@ -92,10 +92,14 @@ jobs:
   # PGlite-Prüfungen vom Build und den Browser-/Performanceprüfungen getrennt.
   unit:
     runs-on: ubuntu-latest
+    # Root-owned temporary files for the ownership test, isolated from the host.
+    container: node:24-bookworm
     timeout-minutes: 10
     steps:
       - name: Checkout
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - name: Ausgechecktes Verzeichnis im CI-Container bestätigen
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
       - name: Node.js einrichten
         uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
@@ -163,7 +167,7 @@ jobs:
           npm run check:design-content
 
       - name: Strukturierte Daten aller Abholorte prüfen
-        run: npx vitest run src/lib/city-seo.test.ts
+        run: npx vitest run src/lib/city-seo.test.ts src/lib/catalog.test.ts
 
       - name: Qualitätsskripte syntaktisch prüfen
         run: |
@@ -212,13 +216,23 @@ jobs:
         timeout-minutes: 18
         run: node scripts/qa/run-checks.mjs
 
-      - name: Sandbox-Vorschau als statische Seiten exportieren
+      - name: Interaktive Sandbox prüfen und Seiten exportieren
         # Nur für PRs mit "[Sandbox" im Titel; eigener isolierter Server, keine echten Daten.
         # Läuft auch, wenn eine QA-Prüfung rot ist: Die Vorschau dient der Sichtprüfung
         # durch den Inhaber, ein Merge bleibt durch die roten Prüfungen gesperrt.
         if: ${{ !cancelled() && github.event_name == 'pull_request' && contains(github.event.pull_request.title, '[Sandbox') }}
         timeout-minutes: 5
         run: node scripts/qa/export-preview.mjs
+
+      - name: Interaktive Abnahmekopie sichern
+        if: ${{ !cancelled() && github.event_name == 'pull_request' && contains(github.event.pull_request.title, '[Sandbox') }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: White-Gloss-Vorschau
+          path: .review-package/
+          include-hidden-files: true
+          retention-days: 7
+          if-no-files-found: error
 
       - name: Kompakte visuelle Prüfnachweise ausgeben
         if: always()

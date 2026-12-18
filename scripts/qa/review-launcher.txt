@@ -1,0 +1,55 @@
+// Private Abnahmekopie. Keine Verbindung zum Produktivsystem.
+import { createServer } from "node:http";
+import { readFile, stat } from "node:fs/promises";
+import { createReadStream } from "node:fs";
+import { randomBytes } from "node:crypto";
+import { networkInterfaces } from "node:os";
+import { dirname, extname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+const root=join(dirname(fileURLToPath(import.meta.url)),"site");
+const routes=JSON.parse(await readFile(join(root,"routes.json"),"utf8"));
+const token=randomBytes(24).toString("hex");
+const wifi=process.argv.includes("--handy");
+const hosts=["127.0.0.1",...wifi?Object.values(networkInterfaces()).flat().filter(a=>a.family==="IPv4" && /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(a.address)).map(a=>a.address):[]];
+const types={".html":"text/html; charset=utf-8",".js":"text/javascript",".css":"text/css",".woff2":"font/woff2",".jpg":"image/jpeg",".png":"image/png",".webp":"image/webp",".svg":"image/svg+xml",".avif":"image/avif",".mp4":"video/mp4",".webm":"video/webm",".ico":"image/x-icon",".webmanifest":"application/manifest+json",".vcf":"text/vcard"};
+const server=createServer(async(req,res)=>{
+  const stop=status=>{res.writeHead(status);res.end()};
+  res.setHeader("X-Robots-Tag","noindex, nofollow, noarchive");
+  res.setHeader("Referrer-Policy","no-referrer");
+  res.setHeader("Content-Security-Policy","default-src 'self'; connect-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; form-action 'none'; frame-ancestors 'none'; object-src 'none'; worker-src 'none'; base-uri 'self'");
+  res.setHeader("Cache-Control","private, no-store");
+  try{
+    if(!hosts.some(host=>req.headers.host===host+":"+server.address().port))return stop(403);
+    if(!["GET","HEAD"].includes(req.method))return stop(405);
+    const url=new URL(req.url,"http://127.0.0.1");
+    if(url.pathname==="/start/"+token){
+      res.writeHead(303,{"Set-Cookie":"review="+token+"; Path=/; HttpOnly; SameSite=Strict; Max-Age=7200",Location:"/"});
+      return res.end();
+    }
+    if(!req.headers.cookie?.split(/; */).includes("review="+token))return stop(403);
+    const path=url.pathname;
+    const slug=url.searchParams.get("paket");
+    const page=Object.hasOwn(routes,path)?routes[path]:null;
+    let file;
+    if(page){
+      const variant=routes[path+"?paket="+slug];
+      file=join(root,"pages",variant||page);
+    }else if(/^\/(?:assets|fonts|media|videos)\/[a-zA-Z0-9._/-]+$/.test(path)&&!path.includes("..") || /^\/[a-zA-Z0-9.-]+\.(?:png|ico|svg|jpg|webmanifest|vcf)$/.test(path)){
+      file=join(root,path);
+    }else return stop(404);
+    const info=await stat(file);
+    if(!info.isFile())return stop(404);
+    const mime=types[extname(file)]||"application/octet-stream";
+    const range=/^bytes=(\d+)-(\d*)$/.exec(req.headers.range||"");
+    const start=range?Number(range[1]):0,end=range?.[2]?Math.min(+range[2],info.size-1):info.size-1;
+    if(start>end)return stop(416);
+    res.writeHead(range?206:200,{"Content-Type":mime,"Accept-Ranges":"bytes","Content-Length":end-start+1,...range?{"Content-Range":"bytes "+start+"-"+end+"/"+info.size}:{}});
+    if(req.method==="HEAD")return res.end();
+    createReadStream(file,{start,end}).on("error",()=>res.destroy()).pipe(res);
+  }catch{return stop(404)}
+});
+server.listen(0,wifi?"0.0.0.0":"127.0.0.1",()=>{
+  for(const host of hosts)console.log("http://"+host+":"+server.address().port+"/start/"+token);
+  console.log("Nur zur eigenen Prüfung. Ende nach zwei Stunden oder mit Strg+C.");
+});
+setTimeout(()=>process.exit(0),7200000).unref();

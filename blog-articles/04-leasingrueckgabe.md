@@ -8,7 +8,7 @@
 - **Meta Title**: Leasingrückgabe Aufbereitung – Mehrkosten vermeiden | White Gloss
 - **Meta Description**: ✓ Leasingrückgabe ohne Mehrkosten ✓ Schäden rechtzeitig erkennen ✓ Professionelle Aufbereitung ✓ Checkliste ✓ Kostenvergleich. Jetzt Termin buchen!
 - **Focus Keywords**: leasingrückgabe, leasing aufbereitung, leasingrückgabe schäden, leasingfahrzeug aufbereiten, leasingkosten sparen, horb am neckar
-- **Published**: Jetzt veröffentlichen
+- **Status**: Historischer Entwurf. Nicht importieren. Aktuelle Fassung siehe src/data/ratgeber.ts.
 
 ## Content (Markdown)
 

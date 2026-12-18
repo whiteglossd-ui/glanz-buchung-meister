@@ -6,7 +6,7 @@ import { assertIsolatedGithubCi } from "../hosting-policy.mjs";
 import { googleProfile, googleRating } from "../../src/data/google-profile.ts";
 import { consolidatedPaths, publicSeo, filterIndexableSitemap } from "../../src/lib/seo-policy.ts";
 import { resolveSeoIntent } from "../../src/lib/seo-intents.ts";
-import { cities, site } from "../../src/data/site.ts";
+import { cities, site, packages, packageSlug } from "../../src/data/site.ts";
 import { citySeoCopy } from "../../src/lib/city-copy.ts";
 import { qaBase } from "./ports.mjs";
 
@@ -211,7 +211,26 @@ await Promise.all(
         };
         schemas.forEach(walk);
         const text = plain(/<main\b[^>]*>([\s\S]*?)<\/main>/.exec(html)?.[1] || "");
-        check(ratings === (home ? 1 : 0), `${path}: unexpected number of ratings`);
+        const pack = packages.find(p=>path==="/pakete/"+packageSlug[p.id]);
+        if(pack){
+          const one = type => {
+            const values=nodes.filter(n=>n["@type"]===type);
+            check(values.length===1,path+" exactly one "+type);
+            return values[0];
+          };
+          const svc=one("Service"), offer=svc?.offers, faq=one("FAQPage"), trail=one("BreadcrumbList");
+          check(schemas.some(s=>s["@context"]==="https://schema.org") && svc?.url===site.origin+path &&
+            svc.name===pack.name && svc.provider?.["@type"] && svc.description,path+" service identity");
+          check(offer?.["@type"]==="Offer" && offer.url===svc.url && offer.priceCurrency==="EUR" &&
+            offer.priceSpecification?.["@type"]==="PriceSpecification" && offer.priceSpecification.minPrice===pack.price &&
+            offer.priceSpecification.priceCurrency==="EUR" && offer.priceSpecification.valueAddedTaxIncluded===true,path+" price");
+          check(faq?.mainEntity?.length>=4 && faq.mainEntity.every(q=>q["@type"]==="Question" && q.acceptedAnswer?.["@type"]==="Answer" &&
+            text.includes(q.name) && text.includes(q.acceptedAnswer.text.replace(/\s+/g," "))),path+" FAQ parity");
+          check(trail?.itemListElement?.length===3 && trail.itemListElement.every((v,i)=>v["@type"]==="ListItem" &&
+            v.position===i+1 && v.name && v.item===site.origin+["/","/preise",path][i]),path+" breadcrumbs");
+          console.log("SCHEMA",path,"Service Offer FAQPage BreadcrumbList",faq?.mainEntity?.length);
+        }
+        check(ratings === 0, `${path}: unexpected number of ratings`);
         if (path === "/leistungen")
           check(text.includes("Ceramic dauert ca. 2 Tage"), `${path}: Ceramic duration missing`);
         if (home || service || ceramic || leasing || path === "/kontakt" || path.startsWith("/abholservice/") || path === "/leistungen" || path === "/preise") {
@@ -247,7 +266,7 @@ await Promise.all(
               text.includes("2–4 Wochen") && text.includes("keine Garantie") && outgoing.includes("/b2b"),
               `${path}: incomplete private leasing information`);
             for (const copy of [lead, meta("description")[0] ?? ""]) {
-              check(copy.includes("unnötige Nachzahlungen vermeiden") && copy.includes("ab 349 €") &&
+              check((copy.includes("unnötige Nachzahlungen vermeiden") || copy.includes("Keine Garantie auf null Nachzahlung")) && copy.includes("ab 349 €") &&
                 copy.includes("Hol- und Bringservice"), `${path}: leasing summary is incomplete`);
             }
           }

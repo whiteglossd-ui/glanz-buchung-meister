@@ -1,0 +1,187 @@
+import { packageFocus } from "./package-focus.mjs";
+import { assertIsolatedGithubCi } from "../hosting-policy.mjs";
+import assert from "node:assert/strict";
+import { mkdir, writeFile } from "node:fs/promises";
+import { chromium } from "playwright";
+import { qaBase } from "./ports.mjs";
+import { qaClientHeaders } from "./client-identity.mjs";
+assertIsolatedGithubCi();
+assert.ok(process.env.QA_RUN_ID);
+assert.equal(process.env.FRONTEND_BASE_URL, qaBase);
+const out = ".qa-output/packages";
+await mkdir(out, { recursive: true });
+const packages = {
+  classic: ["basis", 149],
+  signature: ["premium", 349],
+  ceramic: ["keramik", 899],
+};
+const rates = {
+  felgen: 119,
+  ozon: 99,
+  motor: 99,
+  leder: 149,
+  alcantara: 99,
+  dachhimmel: 139,
+  glas: 99,
+  cabrio: 179,
+  tierhaar: 99,
+  "leder-repair": 139,
+  "stoff-loch": 119,
+};
+const errors = [],
+  results = [];
+const browser = await chromium.launch();
+try {
+  for (const width of [1366, 390]) {
+    const height = width === 390 ? 844 : 900;
+    const context = await browser.newContext({
+      viewport: { width, height },
+      serviceWorkers: "block",
+      reducedMotion: width === 390 ? "reduce" : "no-preference",
+      extraHTTPHeaders: qaClientHeaders("booking-ui", "packages-" + width),
+    });
+    await context.route("**/*", (route) =>
+      new URL(route.request().url()).origin === qaBase && route.request().method() === "GET"
+        ? route.continue()
+        : route.abort(),
+    );
+    const page = await context.newPage();
+    page.setDefaultTimeout(5000);
+    const capture = (name) =>
+      page.screenshot({ path: out + "/" + width + "-" + name + ".png", animations: "disabled" });
+    async function visit(path) {
+      await page.goto(qaBase + path, { waitUntil: "networkidle", timeout: 12000 });
+      const decline = page.getByRole("button", { name: "Ablehnen", exact: true });
+      if (await decline.isVisible()) await decline.click();
+    }
+    async function clearTarget(loc) {
+      await loc.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+      await loc.click({ trial: true });
+      assert.ok(
+        await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 2),
+        "overflow",
+      );
+    }
+    async function check(name, fn) {
+      try {
+        const data = await fn();
+        results.push({ width, name, data });
+        console.log(width, name, JSON.stringify(data));
+      } catch (e) {
+        errors.push([width, name, e.message.split("\n").slice(0, 9).join(" ")]);
+        console.error(...errors.at(-1));
+        await capture("failure-" + errors.length).catch(() => {});
+      }
+    }
+    for (const [path, selector] of [
+      ["/", ".sh-pkg .prow__act"],
+      ["/preise", ".pricing-actions"],
+      ["/abholservice/nagold", "main"],
+      ["/leistungen", "main"],
+      ["/faq", "main"],
+    ]) {
+      for (const slug of Object.keys(packages))
+        await check(path + " " + slug, async () => {
+          await visit(path);
+          let links = page.locator(selector + ' a[href^="/pakete/' + slug + '"]');
+          if (path.includes("abholservice")) links = links.filter({ hasText: "Paketdetails" });
+          const link = links.first();
+          await clearTarget(link);
+          if (path === "/") {
+            const card = page
+              .locator(".sh-pkg")
+              .filter({ has: page.locator('a[href^="/pakete/' + slug + '"]') })
+              .first();
+            assert.equal(await card.locator(".num").innerText(), String(packages[slug][1]));
+            assert.ok((await card.locator("li").count()) >= 3);
+            await capture(slug + "-card");
+          }
+          await link.click();
+          await page.waitForURL((u) => u.pathname === "/pakete/" + slug, {
+            waitUntil: "domcontentloaded",
+          });
+          return page.url().slice(qaBase.length);
+        });
+    }
+    for (const [slug, [id, base]] of Object.entries(packages))
+      await check("calculator " + slug, async () => {
+        await visit("/pakete/" + slug + "?utm_source=abnahme");
+        await capture(slug);
+        if (width === 390) {
+          const rect = await page.locator("nav.mobile-contact:visible").first().boundingBox();
+          assert.ok(
+            rect && Math.abs(rect.y + rect.height - height) < 3,
+            "bottom nav " + JSON.stringify(rect),
+          );
+          assert.equal(
+            await page
+              .locator(
+                "[data-site-header] .hdr__links:visible,[data-site-header] .hdr__menu:visible,[data-header-cta]:visible",
+              )
+              .count(),
+            0,
+          );
+        }
+        assert.ok((await page.locator(".mq__t").count()) <= 1);
+        await clearTarget(page.locator("main .phero a[href^='tel:']").first());
+        await page.locator("main fieldset:enabled").waitFor();
+        const inputs = page.locator("main fieldset input[type=checkbox]");
+        assert.equal(await inputs.count(), 11);
+        const chosen = [];
+        for (const [i, key] of Object.keys(rates).entries()) {
+          const input = inputs.nth(i);
+          const included = id === "keramik" && ["glas", "leder"].includes(key);
+          assert.equal(await input.isDisabled(), included, key);
+          if (!included) {
+            await clearTarget(input);
+            await input.press("Space");
+            chosen.push(key);
+          }
+          assert.ok(await input.isChecked(), key);
+        }
+        assert.ok(await page.locator("main [aria-live]").filter({hasText:"derselbe Arbeitsgang"}).first().isVisible());
+        const cta = page.locator('main a[href*="paket=' + slug + '"]').last();
+        await clearTarget(cta);
+        await cta.press("Enter");
+        await page.waitForURL((u) => u.hash === "#buchung");
+        const url = new URL(page.url());
+        assert.equal(url.searchParams.get("paket"), slug);
+        assert.equal(url.searchParams.get("utm_source"),"abnahme");
+        assert.deepEqual(url.searchParams.get("extras").split(",").sort(), [...chosen].sort());
+        await page.waitForFunction(
+          () => document.querySelector("#paket-formular form[data-hydrated] input[name=paket]:checked") !== null,
+        );
+        const selected = page.locator("#paket-formular input[name=paket]:checked").first();
+        assert.equal(await selected.inputValue(), id);
+        await clearTarget(selected);
+        await capture(slug + "-selection");
+        await page.getByRole("button", { name: "Weiter zu Extras & Abholung" }).press("Enter");
+        const box = page.locator("details.booking-extras");
+        if (!(await box.evaluate((el) => el.open))) await box.locator("summary").press("Enter");
+        for (const key of Object.keys(rates)) {
+          const field = page.locator("#extra-" + key);
+          assert.ok(await field.isChecked(), key);
+          assert.equal(await field.isDisabled(), !chosen.includes(key), key);
+        }
+        assert.ok(await page.locator("form [role=status]").filter({hasText:"derselbe Arbeitsgang"}).first().isVisible());
+        await page.getByRole("button", { name: "Weiter zu Kontakt & Anfrage" }).press("Enter");
+        const total = page
+          .locator("dt")
+          .filter({ hasText: "Gesamtpreis (Höchstbetrag)" })
+          .locator("xpath=following-sibling::dd[1]")
+          .first();
+        const amount = await total.innerText();
+        const expected = base + chosen.reduce((sum, key) => sum + rates[key], 0);
+        assert.equal(Number(amount.replace(/\D/g, "")), expected, amount);
+        await total.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+        await capture(slug + "-total");
+        return [url.search + url.hash, id, chosen.length, amount];
+      });
+    await packageFocus(page,"chromium",width);
+    await context.close();
+  }
+} finally {
+  await browser.close();
+  await writeFile(out + "/results.json", JSON.stringify({ results, errors }, null, 2));
+}
+assert.deepEqual(errors, []);

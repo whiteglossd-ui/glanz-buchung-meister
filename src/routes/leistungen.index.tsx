@@ -1,3 +1,5 @@
+import { prices } from "../data/prices.ts";
+import { OfferFacts } from "@/components/offer-facts";
 import { heroText } from "@/components/hero-text";
 import { sandboxHeroPreload } from "@/lib/sandbox-hero";
 import { BOOKING_JUMP } from "@/lib/booking-anchor-focus";
@@ -46,7 +48,7 @@ export const Route = createFileRoute("/leistungen/")({
     pageHead({
       title: `Autopflege in Horb und Loßburg – Leistungen | ${site.name}`,
       description:
-        "Fahrzeugaufbereitung in Horb und Loßburg ab 149 €. Vergleiche Innenreinigung, Lackpolitur, Keramik und Leasingaufbereitung mit Hol- und Bringservice.",
+        `Fahrzeugaufbereitung in Horb und Loßburg ab ${prices.basis} €. Vergleiche Innenreinigung, Lackpolitur, Keramik und Leasingaufbereitung mit Hol- und Bringservice.`,
       path: "/leistungen",
       ...sandboxHeroPreload("/leistungen"),
     }),
@@ -110,6 +112,7 @@ function LeistungenIndex() {
           ))}
         </nav>
       </PageHero>
+      <div className="wrap py-8"><OfferFacts /></div>
 
       <section id="pflege" className="border-t border-line">
         <div className="section mx-auto max-w-7xl px-4 sm:px-6 pt-16 pb-4">
@@ -278,7 +281,7 @@ function LeistungenIndex() {
       </section>
 
       <section id="abholung" className="section mx-auto max-w-7xl px-4 sm:px-6">
-        <p className="kicker">{cities.length} Abholorte</p>
+        <p className="kicker">{cities.length} Abholorte, davon 9 mit kostenlosem Hol- und Bringservice</p>
         <h2 className="heading-2 mt-4">{heroText("Hol- und Bringservice nach Ort")}</h2>
         <p className="mt-4 max-w-2xl text-muted">
           {pickupTierSummary()}.{" "}

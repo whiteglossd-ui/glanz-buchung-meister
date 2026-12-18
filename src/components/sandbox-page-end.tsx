@@ -6,7 +6,7 @@ import "@/styles/sandbox-pages.css";
 
 // Seiten mit eigenem Formular oder rein rechtlichem Inhalt: kein zweiter Terminblock.
 const NO_REQUEST_BLOCK = [
-  "/kontakt", "/preise", "/danke", "/auftragsstatus", "/fahrzeug-zustand", "/login",
+  "/pakete", "/kontakt", "/preise", "/danke", "/auftragsstatus", "/fahrzeug-zustand", "/login",
   "/agb", "/datenschutz", "/datenloeschung", "/impressum", "/widerruf", "/barrierefreiheit",
   "/folierung", "/lackierarbeiten", "/dellen-druecken", "/smart-repair",
 ];
@@ -33,7 +33,7 @@ export function SandboxPageEnd({ pathname }: { pathname: string }) {
             <h2 className="sp-end__title" id="sp-end-h">Gib uns den Schlüssel.</h2>
           </div>
           <div className="sp-end__body">
-            <p>Du kennst Leistungen und Festpreis, bevor du zusagst. Wir bestätigen deinen Termin persönlich.</p>
+            <p>Du kennst Leistungen und Preis, bevor du zusagst. Wir bestätigen deinen Termin persönlich.</p>
             <div className="sh-cta">
               <Link className="btn btn--solid" to={regional ? "/freudenstadt-lossburg" : "/"} hash="buchung" hashScrollIntoView={BOOKING_JUMP}>
                 Zum Anfrageformular <span aria-hidden="true">→</span>
@@ -74,7 +74,7 @@ function PageSlogan() {
   return (
     <div className="mq" aria-hidden="true" lang="en">
       <div className="mq__t" data-mq="">
-        {"No Compromise. Only Results. — ".repeat(3)}
+        {`${site.slogan} — `.repeat(3)}
       </div>
     </div>
   );

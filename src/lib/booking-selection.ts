@@ -26,6 +26,16 @@ export function parseBookingSelection(raw: Record<string, unknown>): BookingSele
   };
 }
 
+// Keep canonical public aliases in the URL. Resolve the storage ID at the form boundary.
+export function bookingQuery(raw: Record<string, unknown>) {
+  const clean = parseBookingSelection(raw);
+  const paket = raw.paket;
+  if (paket === "classic" || paket === "signature" || paket === "ceramic") {
+    return { ...clean, paket } as const;
+  }
+  return clean;
+}
+
 /** Only the three documented package services select a priced package. */
 export function serviceBookingSelection(slug: string, city?: string): BookingSelection {
   const service = services.find((item) => item.slug === slug);

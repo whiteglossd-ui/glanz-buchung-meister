@@ -8,7 +8,7 @@
 - **Meta Title**: Innenraumreinigung Komplettguide – Kosten & Ablauf | White Gloss
 - **Meta Description**: Komplettguide zur Auto-Innenraumreinigung: ✓ Komfortreinigung ✓ Tiefenreinigung ✓ Lederpflege ✓ Ozonbehandlung ✓ Kosten. Jetzt Termin buchen!
 - **Focus Keywords**: innenraumreinigung, auto innenreinigung, polsterreinigung, lederpflege auto, ozonbehandlung auto, fahrzeug innen sauber, horb am neckar
-- **Published**: Jetzt veröffentlichen
+- **Status**: Historischer Entwurf. Nicht importieren. Aktuelle Fassung siehe src/data/ratgeber.ts.
 
 ## Content (Markdown)
 

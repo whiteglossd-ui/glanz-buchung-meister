@@ -1,3 +1,4 @@
+import { OfferFacts } from "@/components/offer-facts";
 import { servicePageCopy } from "@/data/service-page-copy";
 import { sandboxHeroPreload } from "@/lib/sandbox-hero";
 import { BOOKING_JUMP } from "@/lib/booking-anchor-focus";
@@ -10,6 +11,7 @@ import { WhatsAppPhotoCta } from "@/components/whatsapp-photo-cta";
 import { ctaGhost, ctaPrimary, PriceLine } from "@/components/ui";
 import {
   cities,
+  leasingLimit,
   defaultRequestDetails,
   packageServiceSlug,
   packages,
@@ -78,7 +80,8 @@ function ServicePage() {
   const pageFaqs = isDetailing || isCeramic || isLeasing ? servicePageCopy[s.slug]?.questions : undefined;
   const hero = studioHero(document);
   const title = document?.content.title.trim() || s.title;
-  const lead = document?.content.lead.trim() || servicePageCopy[s.slug]?.intro || s.intro || s.teaser;
+  const intro = document?.content.lead.trim() || servicePageCopy[s.slug]?.intro || s.intro || s.teaser;
+  const lead = isLeasing ? `${intro} ${leasingLimit}` : intro;
   const { ort } = Route.useSearch();
   const request = serviceBookingSelection(s.slug, ort);
   const advisoryCta = s.advisoryOnly ? (
@@ -218,6 +221,13 @@ function ServicePage() {
       >
         {(isDetailing || isCeramic || isLeasing) && <GoogleRating />}
       </PageHero>
+      {(isCeramic || isLeasing) && <div className="wrap space-y-5 py-8">
+        {isCeramic && <>
+          <h2 className="heading-2">Keramikversiegelung in Freudenstadt</h2>
+          <p>Wir holen dein Auto in Freudenstadt kostenlos ab und bringen es zurück. <a className="underline" href="/pakete/ceramic">Ceramic mit Politur konfigurieren und anfragen</a></p>
+        </>}
+        <OfferFacts />
+      </div>}
       <EditorialLayout links={[
         { id: "umfang", label: "Leistungsumfang" },
         ...(!s.pendingApproval ? [

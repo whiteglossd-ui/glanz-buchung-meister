@@ -3,6 +3,7 @@ import { Link, useMatch, useNavigate, useRouterState } from "@tanstack/react-rou
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from "react";
 import { bookingMeasurement } from "@/lib/openai-measurement";
 import {
+  parsePackageSearch,
   cities,
   paymentNote,
   extras,
@@ -32,6 +33,8 @@ import { useBookingDraft, useWorkshopDraft, clearBookingDraft, appliedBookingEnt
 import { berlinWallToUtc, defaultWorkEnd, rangesOverlap } from "@/lib/booking-time";
 import "@/styles/booking-editorial.css";
 import "@/styles/dark-booking.css";
+import { ceramicWheels, surfaceNotice } from "@/data/prices";
+import { selectedExtras } from "@/data/offer-facts";
 import { lossburgLocation } from "@/data/home-location";
 
 const stepLabels = ["Fahrzeug & Paket", "Extras & Abholung", "Kontakt & Anfrage"] as const;
@@ -49,14 +52,19 @@ export function Configurator({
     select: ({ location }) =>
       location.pathname === formPath ? (location.state.__TSR_key ?? location.href) : null,
   });
+  const searchStr = useRouterState({ select: (s) => s.location.searchStr });
   const isCalculator = formPath === "/preise";
   const choice = useBookingChoice();
   const [calculatorPackage, setCalculatorPackage] = useBookingDraft<PackageId | undefined>(
     "calculator.packageId", isCalculator ? (initialPackage ?? "premium") : "premium",
   );
+  // Use the URL selection for SSR and the first hydration render. After mounting
+  // the shared choice owns subsequent changes, including manual corrections.
+  const [hydrated, setHydrated] = useState(false);
+  useEffect(() => setHydrated(true), []);
   const [packageId, setPackageId] = isCalculator
     ? [calculatorPackage, setCalculatorPackage] as const
-    : [choice.packageId, selectPackage] as const;
+    : [hydrated ? choice.packageId : (initialPackage ?? choice.packageId), selectPackage] as const;
   const classId = choice.classId;
   const stepsRef = useRef<HTMLElement>(null);
   const [{ step, extrasVisited, contactVisited }, setProgress] = useState({
@@ -141,6 +149,21 @@ export function Configurator({
     setPackageId,
     setCitySlug,
   ]);
+
+  useEffect(() => {
+    if (!entryKey || pending || savedReference) return;
+    const params = new URLSearchParams(searchStr);
+    const id = parsePackageSearch(params.get("paket"));
+    const raw = params.get("extras");
+    const key = JSON.stringify(["extras", entryKey]);
+    if (!id || raw === null || appliedBookingEntries.has(key)) return;
+    appliedBookingEntries.add(key);
+    const vehicle = vehicleClasses.find((v) => v.id === params.get("klasse"));
+    if (vehicle) selectClass(vehicle.id);
+    const selected = selectedExtras(id, raw);
+    setExtraIds(selected);
+    setExtrasOpen(selected.length > 0);
+  }, [entryKey, pending, savedReference, searchStr, setExtraIds]);
 
   useEffect(() => {
     setExtraIds((current) => {
@@ -331,6 +354,7 @@ export function Configurator({
     <form
       onSubmit={onSubmit}
       noValidate
+      data-hydrated={hydrated ? "true" : undefined}
       data-hide-whatsapp
       aria-labelledby="buchung-heading"
       className="booking-flow booking-editorial"
@@ -354,11 +378,11 @@ export function Configurator({
       </nav>
       <div className="booking-price" aria-live="polite" aria-atomic="true">
         <span>
-          {quote ? "Voraussichtlicher Gesamtpreis" : "Beratung"}
+          {quote?.maximum ? "Höchstbetrag" : quote ? "Voraussichtlicher Gesamtpreis" : "Beratung"}
           {quote?.pickupOnRequest ? " zzgl. Abholung nach Absprache" : ""}
           {quote && <small> {site.vatNote}</small>}
         </span>
-        <strong>{quote ? `ab ${eur(quote.total)}` : "Nach Beratung"}</strong>
+        <strong>{quote ? `${quote.maximum ? "" : "ab "}${eur(quote.total)}` : "Nach Beratung"}</strong>
       </div>
       <h3
         ref={stepHeading}
@@ -487,12 +511,9 @@ export function Configurator({
                                 onChange={() => toggleExtra(ex.id)}
                               />
                               <span>
-                                <span className="block text-sm text-fg">{ex.name}</span>
+                                <span className="block text-sm text-fg">{packageId === "keramik" && ex.id === "felgen" ? "Felgen-Demontage und Tiefenreinigung" : ex.name}</span>
                                 <span className="mt-0.5 block text-xs text-subtle">
-                                  {ex.hint}
-                                  {packageId === "keramik" && ex.id === "felgen"
-                                    ? " · Felgenversiegelung ist im Paket enthalten; dieses Extra umfasst zusätzlich die Demontage und Tiefenreinigung."
-                                    : ""}
+                                  {packageId === "keramik" && ex.id === "felgen" ? ceramicWheels : ex.hint}
                                   {packageId === "keramik" && ex.id === "leder"
                                     ? " · Lederpflege ist im Paket enthalten. Einen darüber hinausgehenden Aufwand stimmen wir nach der Begutachtung mit dir ab."
                                     : ""}
@@ -513,6 +534,7 @@ export function Configurator({
               </fieldset>
             </details>
 
+            {quote.maximum && <p role="status">{surfaceNotice}</p>}
             <Field tone="public" id="workshop" label="Standort">
               <select
                 disabled={pending || savedReference !== null}
@@ -561,7 +583,7 @@ export function Configurator({
           <>
             <p className="text-xs uppercase tracking-[0.16em] text-subtle">Unverbindliche Anfrage</p>
             <p className="font-display text-3xl text-fg" aria-live="polite">
-              ab {eur(quote.total)}
+              {quote.maximum ? "Höchstbetrag" : "ab"} {eur(quote.total)}
             </p>
             <p className="text-sm text-muted">
               {workshop === "lossburg" ? "Loßburg" : site.city} · {quote.klass.label} · {quote.pack.name}
@@ -808,6 +830,7 @@ export function Configurator({
             ) : null}
             <section aria-label="Zusammenfassung deiner Anfrage" className="border-y border-line py-5">
               <h4 className="text-lg font-medium">Deine Anfrage im Überblick</h4>
+              {quote.maximum && <p>{surfaceNotice}</p>}
               <dl className="booking-summary mt-3 text-sm">
                 <dt>Paket · {quote.klass.label}</dt>
                 <dd>
@@ -817,15 +840,15 @@ export function Configurator({
                   .filter((ex) => extraIds.includes(ex.id) && !extraIncluded(packageId, ex.id))
                   .map((ex) => (
                     <div key={ex.id}>
-                      <dt>{ex.name}</dt>
+                      <dt>{packageId === "keramik" && ex.id === "felgen" ? "Felgen-Demontage und Tiefenreinigung" : ex.name}</dt>
                       <dd>ab {eur(ex.price * quote.klass.factor)}</dd>
                     </div>
                   ))}
                 <dt>Abholung · {quote.city?.name}</dt>
                 <dd>{quote.pickupOnRequest ? "Preis nach Entfernung" : "kostenlos"}</dd>
-                <dt>Gesamtpreis (voraussichtlich)</dt>
+                <dt>{quote.maximum ? "Gesamtpreis (Höchstbetrag)" : "Gesamtpreis (voraussichtlich)"}</dt>
                 <dd>
-                  ab {eur(quote.total)}
+                  {quote.maximum ? "Höchstbetrag" : "ab"} {eur(quote.total)}
                   {quote.pickupOnRequest ? " zzgl. Abholung" : ""}
                 </dd>
                 <dt>Kontakt</dt>

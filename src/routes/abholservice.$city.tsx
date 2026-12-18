@@ -6,7 +6,7 @@ import { pageHead } from "@/lib/seo";
 import { citySeoCopy } from "@/lib/city-copy";
 import { parseBookingSelection } from "@/lib/booking-selection";
 import { loadPublicStudioDocument } from "@/lib/studio-public.functions";
-import { studioHero, studioMetadata } from "@/lib/studio-public";
+import { studioHero } from "@/lib/studio-public";
 
 export const Route = createFileRoute("/abholservice/$city")({
   component: CityPage,
@@ -24,7 +24,7 @@ export const Route = createFileRoute("/abholservice/$city")({
     const copy = citySeoCopy(loaderData.city);
     const hero = studioHero(loaderData.document);
     return pageHead({
-      ...studioMetadata(loaderData.document, copy),
+      title: copy.title, description: copy.description,
       path: `/abholservice/${loaderData.city.slug}`,
       ...(hero ? { image: hero.src } : {}),
       ...sandboxHeroPreload(`/abholservice/${loaderData.city.slug}`),

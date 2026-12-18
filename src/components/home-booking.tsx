@@ -64,7 +64,7 @@ export function HomeBooking({
             </li>
             <li data-stagger-item>
               <strong>Ein Angebot, das zu deinem Auto passt</strong>
-              <span>Du kennst Leistungen und Festpreis, bevor du zusagst.</span>
+              <span>Du kennst Leistungen und Preis, bevor du zusagst.</span>
             </li>
             <li data-stagger-item>
               <strong>Abholung passend zu deinem Alltag</strong>

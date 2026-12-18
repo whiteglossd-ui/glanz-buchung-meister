@@ -1,0 +1,59 @@
+import { googleRating } from "./google-profile.ts";
+import { lossburgAddressLabel, lossburgLocation } from "./home-location.ts";
+import {
+  cityPickupFee,
+  extras,
+  extraIncluded,
+  leasingFromPrice,
+  leasingLimit,
+  packages,
+  packageSlug,
+  site,
+  type City,
+  type PackageId,
+} from "./site.ts";
+
+export const ratingText = `${googleRating.ratingValue.toLocaleString("de-DE")} von ${googleRating.bestRating} · ${googleRating.reviewCount} Google-Bewertungen`;
+export const locationText = `Büro und Fahrzeugannahme bleiben in Horb am Neckar, ${site.street}, ${site.postalCode} ${site.city}. Werkstatt ab ${lossburgLocation.opening} in der ${lossburgAddressLabel}. Fahrzeugannahme in Horb und Loßburg nach Termin.`;
+export const polishText =
+  "Die mehrstufige Politur und Lackkorrektur vor der Keramikversiegelung ist inklusive.";
+export const leasingText = `Leasingaufbereitung ab ${leasingFromPrice} €. Vor der privaten Rückgabe prüfen wir dein Auto und besprechen, welche Arbeiten helfen können, unnötige Nachzahlungen zu vermeiden. ${leasingLimit}`;
+export const offerSummary = packages
+  .map((p) => `${p.name.replace("White-Gloss ", "")} ab ${p.price} € (${p.duration})`)
+  .join(", ");
+export const selectableExtras = extras.filter((e) => e.requestable !== false);
+export function selectedExtras(id: PackageId, raw: string) {
+  const keys = new Set(raw.split(","));
+  return selectableExtras
+    .filter((e) => keys.has(e.id) && !extraIncluded(id, e.id))
+    .map((e) => e.id);
+}
+export function packagePath(id: PackageId) {
+  return `/pakete/${packageSlug[id]}`;
+}
+export function campaignQuery(search: string) {
+  const params = new URLSearchParams(search);
+  for (const key of [...params.keys()])
+    if (!/^(utm_\w+|gclid|gbraid|wbraid)$/i.test(key)) params.delete(key);
+  return params;
+}
+export function pickupLine(city: City) {
+  return cityPickupFee(city) === 0
+    ? `In ${city.name} holen wir dein Auto kostenlos ab und bringen es kostenlos zurück.`
+    : `Für den Hol- und Bringservice in ${city.name} gilt der Preis nach Entfernung ab Horb am Neckar. Es gibt keinen Festpreis.`;
+}
+export function localQuestions(city: City) {
+  return [
+    { q: `Was kostet der Hol- und Bringservice in ${city.name}?`, a: pickupLine(city) },
+    {
+      q: `Welche Pakete gibt es für ${city.name} und wie lange dauern sie?`,
+      a: `${offerSummary}. Die Preise gelten für die Kompaktklasse ${site.vatNote}`,
+    },
+    {
+      q: `Was ist bei Ceramic für Kunden aus ${city.name} dabei?`,
+      a: `Ceramic ab ${packages[2].price} €. ${polishText}`,
+    },
+    { q: `Wie helft ihr vor einer Leasingrückgabe in ${city.name}?`, a: leasingText },
+    { q: `Wo kann ich mein Auto aus ${city.name} selbst abgeben?`, a: locationText },
+  ];
+}

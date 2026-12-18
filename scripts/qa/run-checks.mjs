@@ -256,7 +256,9 @@ try {
   const server = startNode("isolated-server", ["scripts/qa/isolated-server.mjs"]);
   await waitForReady(server);
   if (mode === "cross-browser") {
-    await runCheck(server, "cross-browser", ["scripts/qa/check-cross-browser.mjs"], 180_000);
+    await runCheck(server, "cross-browser", ["scripts/qa/check-cross-browser.mjs"], 240_000);
+    const crossLog = await readFile(resolve(outputRoot, "cross-browser.log"), "utf8");
+    for (const line of crossLog.split("\n").filter((line) => line.startsWith("FOCUS "))) log(line);
   } else if (mode === "studio") {
     await prepareBrowserFixture({ runId, scenario: "studio-suite" });
     await runCheck(server, "website-studio", ["scripts/qa/check-website-studio.mjs"], 180_000);
@@ -265,8 +267,19 @@ try {
   await runCheck(server, "flows", ["scripts/qa/check-flows.mjs"]);
   await prepareBrowserFixture({ runId, scenario: "browser-suite" });
   await runCheck(server, "sitemap", ["scripts/qa/check-sitemap.mjs"]);
-  await runCheck(server, "seo", ["scripts/qa/check-seo.mjs"]);
   const diagnosticFailures = [];
+  for (const [name,args,command] of [
+    ["packages",["scripts/qa/check-packages.mjs"],process.execPath],
+    ["package-lighthouse",["exec","--yes","--package=@lhci/cli@0.15.1","--","node","scripts/qa/package-lighthouse.mjs"],"npm"],
+    ["seo",["scripts/qa/check-seo.mjs"],process.execPath],
+  ]) {
+    try {
+      await runCheck(server,name,args,name==="package-lighthouse"?360_000:180_000,command);
+      await printLogTail(name,50);
+    } catch(error) {
+      diagnosticFailures.push(error.message);
+    }
+  }
   // Run 43675310763 hit 180.054s after 36/40 successful new CTA reactivations,
   // plus 111 crawl cases. Their added geometry/wheel settling alone needs >=13.5s.
   // Give only this expanded suite 240s; every 10s wheel/arrival deadline stays.
@@ -284,8 +297,13 @@ try {
     diagnosticFailures.push(error.message);
     log(`QA: ${error.message}`);
   }
-  await runCheck(server, "booking-ui", ["scripts/qa/check-booking-ui.mjs"]);
+  try {
+    await runCheck(server, "booking-ui", ["scripts/qa/check-booking-ui.mjs"]);
+  } catch (error) {
+    diagnosticFailures.push(error.message);
+  }
   await runCheck(server, "booking-recovery", ["scripts/qa/check-booking-recovery.mjs"]);
+  await printLogTail("booking-recovery",55);
   await runCheck(server, "consent-startup", ["scripts/qa/check-consent-startup.mjs"]);
   for (const check of [
     {
@@ -308,6 +326,7 @@ try {
       log(`QA: ${error.message}`);
     }
     if (check.name === "lighthouse") {
+      await printLogTail("lighthouse",5);
       try {
         for (const line of await lighthouseDigest(outputRoot)) log(line);
       } catch (error) {

@@ -91,3 +91,24 @@ test("included glass sealing and leather care are not charged again; wheel disas
   assert.equal(quoteTotal({ ...base, extraIds: ["glas", "felgen"] }).total, 1018);
   assert.equal(quoteTotal({ ...base, packageId: "basis", extraIds: ["glas"] }).extrasSum, 99);
 });
+
+test("package landing pages retain canonical slugs, filter extras and pass campaign parameters", async () => {
+  const { bookingQuery } = await import("./booking-selection.ts");
+  const { selectedExtras, campaignQuery, selectableExtras } = await import("../data/offer-facts.ts");
+  for (const [slug, id] of Object.entries({
+    classic: "basis", signature: "premium", ceramic: "keramik", basis: "basis", premium: "premium",
+  })) {
+    const query = bookingQuery({ paket: slug, ort: "lossburg" });
+    assert.equal(query.paket, slug);
+    assert.deepEqual(parseBookingSelection(query), { paket: id, ort: "lossburg" });
+  }
+  assert.equal(selectableExtras.length, 11);
+  const all = selectableExtras.map(e => e.id);
+  for (const id of ["basis", "premium", "keramik"] as const) {
+    assert.deepEqual(selectedExtras(id, ""), []);
+    assert.deepEqual(selectedExtras(id, [...all, "ozon", "keramik-ultra", "unknown"].join(",")),
+      all.filter(key => id !== "keramik" || !["glas", "leder"].includes(key)));
+  }
+  assert.equal(campaignQuery("?utm_source=ads&utm_medium=cpc&gclid=abc&email=test&paket=other").toString(),
+    "utm_source=ads&utm_medium=cpc&gclid=abc");
+});

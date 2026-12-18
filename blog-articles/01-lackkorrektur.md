@@ -8,7 +8,7 @@
 - **Meta Title**: Lackkorrektur bei Swirls und Kratzern – Kosten & Ablauf | White Gloss
 - **Meta Description**: Swirls, Kratzer und Hologramme im Lack entfernen: ✓ 1-Stufen bis 3-Stufen-Politur ✓ Kosten ✓ Ablauf ✓ Haltbarkeit. Jetzt Termin vereinbaren in Horb am Neckar.
 - **Focus Keywords**: lackkorrektur, swirls entfernen, kratzer im lack, politikosten, lackaufbereitung, hologramme lack, farbkorrektur auto, horb am neckar
-- **Published**: Jetzt veröffentlichen
+- **Status**: Historischer Entwurf. Nicht importieren. Aktuelle Fassung siehe src/data/ratgeber.ts.
 
 ## Content (Markdown)
 

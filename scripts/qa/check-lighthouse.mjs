@@ -6,7 +6,7 @@ import { access, mkdir, readFile, readdir, realpath, writeFile } from "node:fs/p
 import { createRequire } from "node:module";
 import { createHash, X509Certificate } from "node:crypto";
 import { connect } from "node:http2";
-import { delimiter, dirname, relative, resolve } from "node:path";
+import { dirname, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { qaBase, controlBase, lighthouseBase, tlsPort } from "./ports.mjs";
 
@@ -96,40 +96,7 @@ function median(values) {
   return [...values].sort((a, b) => a - b)[1];
 }
 
-async function existingLhciPackage() {
-  // npm exec exposes the already configured LHCI tool's executable through PATH.
-  // Resolve its dependencies from that package, without adding project packages.
-  for (const directory of (process.env.PATH || "").split(delimiter)) {
-    let executable;
-    try {
-      executable = await realpath(resolve(directory, "lhci"));
-    } catch {
-      continue;
-    }
-    let parent = dirname(executable);
-    for (let depth = 0; depth < 5; depth++) {
-      const packagePath = resolve(parent, "package.json");
-      try {
-        const pkg = JSON.parse(await readFile(packagePath, "utf8"));
-        if (pkg.name === "@lhci/cli") {
-          assert.equal(
-            pkg.version,
-            "0.15.1",
-            "Use the repository's existing pinned Lighthouse CI tool",
-          );
-          return packagePath;
-        }
-      } catch (error) {
-        if (error.code === "ERR_ASSERTION") throw error;
-      }
-      parent = dirname(parent);
-    }
-  }
-  throw new Error(
-    "Run through npm exec --yes --package=@lhci/cli@0.15.1 -- node scripts/qa/check-lighthouse.mjs",
-  );
-}
-
+import { existingLhciPackage } from "./lhci-tool.mjs";
 async function withinDeadline(operation, milliseconds) {
   abort.signal.throwIfAborted();
   let timer;
@@ -699,6 +666,7 @@ try {
     if (metrics["cumulative-layout-shift"].median > 0.1)
       failures.push(`${profile} CLS median > 0.1`);
     summary.profiles[profile] = { scores, metrics };
+    console.log("Home", profile, JSON.stringify(summary.profiles[profile]));
   }
   summary.targetAchieved = shortfalls.length === 0;
   summary.shortfalls = shortfalls;

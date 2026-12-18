@@ -1,3 +1,4 @@
+import { catalogSafe, publicEditorial } from "./catalog-protection.ts";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { authMiddleware } from "@/lib/auth/middleware";
@@ -145,7 +146,10 @@ export const getPublishedCmsDocument = createServerFn({ method: "GET" })
       const document = await store.getPublished(data.key);
       if (!document) return null;
       const { resolveCmsAssets } = await import("./studio-media.server");
-      return { ...document, assets: await resolveCmsAssets(sql, document.content) };
+      const content = publicEditorial(document.content);
+      const assets = (await resolveCmsAssets(sql, content)).filter(asset =>
+        catalogSafe([asset.alt, asset.caption].join(" ")));
+      return { ...document, content, assets };
     });
   });
 
@@ -154,7 +158,8 @@ export const listPublishedCms = createServerFn({ method: "GET" })
   .validator((input: unknown) => z.object({ kind: kindSchema }).parse(input))
   .handler(async ({ data }) => {
     const sql = await getSql();
-    return sql<CmsRow>`select id,kind,slug,title,body,extra,published,sort,created_at,updated_at from cms_items where shop_id=${SHOP} and kind=${data.kind} and published=true order by sort asc,id desc`;
+    const rows = await sql<CmsRow>`select id,kind,slug,title,body,extra,published,sort,created_at,updated_at from cms_items where shop_id=${SHOP} and kind=${data.kind} and published=true order by sort asc,id desc`;
+    return rows.filter(row => catalogSafe([row.title, row.body, row.extra].join(" ")));
   });
 
 export const listCms = createServerFn({ method: "GET" })

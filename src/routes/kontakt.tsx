@@ -1,3 +1,4 @@
+import { prices } from "../data/prices.ts";
 import { BOOKING_JUMP } from "@/lib/booking-anchor-focus";
 import { sandboxHeroPreload } from "@/lib/sandbox-hero";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -22,7 +23,7 @@ export const Route = createFileRoute("/kontakt")({
     pageHead({
       title: `Kontakt & Anfahrt: Horb und Loßburg | ${site.name}`,
       description:
-        "Kontakt & Annahme in Horb und Loßburg: Werkstatt Loßburg ab 1.1.2027, Hauptstraße 45. Hol- und Bringservice, Pakete ab 149 €, 4,9 Sterne. Termin anfragen.",
+        `Kontakt & Annahme in Horb und Loßburg: Werkstatt Loßburg ab 1.1.2027, Hauptstraße 45. Hol- und Bringservice, Pakete ab ${prices.basis} €, 4,9 Sterne. Termin anfragen.`,
       path: "/kontakt",
       ...sandboxHeroPreload("/kontakt"),
     }),

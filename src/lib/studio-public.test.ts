@@ -95,3 +95,18 @@ test("gallery selection preserves editorial order and excludes unresolved assets
     "An explicitly published empty selection must not revive removed images.",
   );
 });
+
+test("commercial facts always come from the catalogue, never from conflicting CMS fields", async () => {
+  const { publicEditorial, catalogSafe } = await import("./catalog-protection.ts");
+  const source = {
+    ...emptyCmsContent(), title: "Pflege vor dem Winter",
+    lead: "Classic für 1 €", body: "Alpirsbach ist nicht kostenlos. Nur acht Orte!",
+    metaTitle: "500 Bewertungen", metaDescription: "5,0 Sterne",
+    sections: [{id:"x", title:"Classic",body:"/pakete/ceramic"}],
+    faqs: [{question:"Abholung?",answer:"Alpirsbach 70 Euro"}],
+    images: [{assetId:"a",alt:"Signature",caption:"?paket=classic"}],
+  };
+  assert.deepEqual(publicEditorial(source), {...emptyCmsContent(), title: source.title});
+  assert.equal(catalogSafe("Falscher Link %2Fpakete%2Fsignature"),false);
+  assert.equal(source.body.includes("acht Orte"),true);
+});

@@ -1,5 +1,3 @@
-import { tweenNumber } from "@/lib/tween-number";
-
 /**
  * Scrollgekoppelte Kapitel der Startseite im Sandbox-Aufbau (15.12.2026):
  * Hero-Ausstieg, Statement Wort für Wort, Ablauf als fixiertes Kapitel,
@@ -151,12 +149,6 @@ function revealBlocks(root: HTMLElement, still: MediaQueryList, signal: AbortSig
       );
       running.add(animation);
       animation.onfinish = animation.oncancel = () => running.delete(animation);
-      target.querySelectorAll<HTMLElement>(".num").forEach((price) => {
-        // data-v trägt den gültigen Preis der gewählten Fahrzeugklasse.
-        const to = Number(price.dataset.v || price.dataset.base);
-        price.dataset.v = "1";
-        tweenNumber(price, to, 1100);
-      });
     }
   });
   root.querySelectorAll(BLOCKS).forEach((el) => {

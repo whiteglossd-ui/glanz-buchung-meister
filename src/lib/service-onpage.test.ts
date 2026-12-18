@@ -153,9 +153,9 @@ test("White-Gloss Ceramic keeps the quoted starting price, treatment order and A
     assert.match(text, /Keramikversiegelung.*Horb/);
     assert.match(text, /ab 899\s€/i);
     assert.match(text, /Politur inklusive/i);
-    assert.match(text, /Hol- und Bringservice/);
+    assert.match(text, /Loßburg/);
   }
-  assert.match(page.description, /Loßburg/);
+  assert.match(page.description, /Hol- und Bringservice/);
   assert.ok(page.description.length <= 155);
   const steps = copy?.steps ?? page.steps;
   assert.deepEqual(steps?.map((s) => s.title), [
@@ -181,7 +181,8 @@ test("private leasing covers the return check, price, handover and limits on sav
   assert.equal(page.fromPrice, 349);
   for (const text of [page.intro ?? "", page.description]) {
     assert.match(text, /ab 349\s€/);
-    assert.match(text, /unnötige Nachzahlungen vermeiden/);
+    if (text === page.description) assert.match(text, /Keine Garantie auf null Nachzahlung/);
+    else assert.match(text, /unnötige Nachzahlungen vermeiden/);
     assert.match(text, /Hol- und Bringservice/);
   }
   const answers = servicePageCopy.leasingrueckgabe?.questions?.map((q) => q.a).join(" ") ?? "";

@@ -1,3 +1,4 @@
+import * as priceData from "../src/data/prices.ts";
 import * as utils from "../src/lib/utils.ts";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -8,6 +9,7 @@ import * as React from "react";
 import * as lucide from "lucide-react";
 import * as jsxRuntime from "react/jsx-runtime";
 import { renderToStaticMarkup } from "react-dom/server";
+import * as offerFacts from "../src/data/offer-facts.ts";
 import * as siteData from "../src/data/site.ts";
 import * as workshopHours from "../src/data/workshop-hours.ts";
 import { contactCard } from "../src/data/contact-card.ts";
@@ -44,6 +46,7 @@ function loadSection(file, { hash = "", hydrated = false } = {}) {
     exports: module.exports,
     window: { location: { hash } },
     require(name) {
+      if (name === "@/data/prices" || name === "../data/prices.ts") return priceData;
       if (name === "react") return {
         ...React,
         useSyncExternalStore: (_subscribe, getSnapshot, getServerSnapshot) =>
@@ -130,7 +133,7 @@ test("the shared process has four distinct steps and retains its existing anchor
   assert.match(html, /id="ablauf"/);
   assert.match(html, /id="craft-heading"/);
   assert.equal((html.match(/<li(?:\s|>)/g) ?? []).length, 4);
-  assert.match(text(html), /Persönliche Beratung & Festpreis/);
+  assert.match(text(html), /Persönliche Beratung & Preis/);
   assert.match(text(html), /Hol- & Bringservice/);
   assert.match(text(html), /Ein fester Ansprechpartner für alles/);
   assert.match(text(html), /Übergabe mit Wow-Effekt/);
@@ -180,8 +183,16 @@ function evaluate(relativePath, dependencies, globals = {}) {
     { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX } },
   ).outputText, {
     ...(Object.keys(globals).length ? { window: globals } : {}),
+    URLSearchParams,
     exports: module.exports,
     require(name) {
+      if (name === "@/data/prices" || name === "../data/prices.ts") return priceData;
+      if (name === "@/data/site") return siteData;
+      if (name === "@/data/workshop-hours") return workshopHours;
+      if (name === "@/data/offer-facts") return offerFacts;
+      if (name === "@/components/offer-facts") return evaluate("components/offer-facts.tsx", {
+        "@tanstack/react-router": {useRouterState: () => ""},
+      });
       if (name in dependencies) return dependencies[name];
       if (name === "@/components/hero-text") return evaluate("components/hero-text.tsx", {});
       if (name === "@/lib/sandbox-hero") return evaluate("lib/sandbox-hero.ts", {});
@@ -222,7 +233,7 @@ test("the Loßburg route has its own canonical and truthful local metadata", () 
     "@/lib/seo": seo,
   });
   assert.equal(Route.path, "/freudenstadt-lossburg");
-  const head = Route.head();
+  const head = Route.head({match:{search:{}}});
   assert.equal(head.links.find((link) => link.rel === "canonical")?.href,
     "https://white-gloss.de/freudenstadt-lossburg");
   assert.match(head.meta.find((tag) => tag.title)?.title, /Loßburg.*Freudenstadt/);
@@ -359,7 +370,7 @@ test("prices expose every available extra and complete package details in the in
     "@/lib/utils": utils,
     "@/lib/booking-anchor-focus": { BOOKING_JUMP: false, focusBookingHeading: () => {} },
   });
-  assert.equal(Route.head().links.find((link) => link.rel === "canonical").href, siteData.site.origin + "/preise");
+  assert.equal(Route.head({match:{search:{}}}).links.find((link) => link.rel === "canonical").href, siteData.site.origin + "/preise");
   const html = render(Route.component);
   assertSignatureLink(html);
   assert.match(text(html), /★★★★★ 4,9 von 5 · 22 Google-Bewertungen/);
@@ -627,9 +638,8 @@ test("both home variants render one conversion flow and an accessible location c
     const publishers = business["@graph"].filter((item) => item["@id"] === pageSchema.businessId);
     assert.equal(publishers.length, 1);
     const [publisher] = publishers;
-    assert.deepEqual({ ...publisher.aggregateRating }, {
-      "@type": "AggregateRating", ratingValue: 4.9, bestRating: 5, reviewCount: 22, url: googleData.googleProfile.url,
-    });
+    assert.equal(publisher.aggregateRating, undefined);
+    for (const slug of ["classic", "signature", "ceramic"]) assert.ok(html.includes(`href="/pakete/${slug}${location==="lossburg"?"?standort=lossburg":""}"`));
     assert.match(text(html), /Hauptstraße 45, 72290 Loßburg/);
     assert.match(text(html), /Tiefgarage unter dem Kasino/);
     if (location === "lossburg") {

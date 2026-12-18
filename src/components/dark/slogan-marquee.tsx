@@ -1,7 +1,8 @@
+import { site } from "@/data/site";
 import { useEffect, useRef } from "react";
 
 /** Schriftband wie im Sandbox-Nachbau: Umriss-Schrift, die nur beim Scrollen seitlich gleitet. */
-const SLOGAN = "No Compromise. Only Results. — ";
+const SLOGAN = `${site.slogan} — `;
 
 export function SloganMarquee() {
   const track = useRef<HTMLDivElement>(null);

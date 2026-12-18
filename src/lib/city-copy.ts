@@ -52,12 +52,13 @@ export function citySeoCopy(city: City) {
     : city.slug === "lossburg"
       ? "Fahrzeugaufbereitung mit Abholung in Loßburg"
       : `Fahrzeugaufbereitung ${area ? "in" : "für"} ${city.name}`;
-  const pickup = cityPickupPriceText(city);
+  const free = cityPickupFee(city) === 0;
   const detail = localDetails[city.slug] ?? "Wir stimmen die Übergabe mit dir ab.";
   return {
-    title,
+    title: `Fahrzeugaufbereitung ${city.name} ab ${packages[0].price} € – ${free ? "kostenlose Abholung" : "Abholung nach Entfernung"}`,
     heading,
-    description: `Fahrzeugaufbereitung ${city.name} ab ${packages[0].price} €. Hol- und Bringservice: ${pickup}. ${detail}`,
+    detail,
+    description: `Fahrzeugaufbereitung ${city.name} ab ${packages[0].price} €. Hol- und Bringservice: ${free ? `kostenlos. Keramikversiegelung ab ${packages[2].price} €` : "Preis nach Entfernung ab Horb am Neckar, kein Festpreis"}.`,
     linkLabel: isHorb
       ? "Fahrzeugaufbereitung: Abholung in Horb"
       : `Fahrzeugaufbereitung ${area ? "in " : ""}${city.name}`,

@@ -1,3 +1,4 @@
+import { prices } from "./prices.ts";
 import { workshopCopy } from "./workshop-hours.ts";
 
 /**
@@ -31,7 +32,7 @@ export const lossburgHome = {
   path: "/freudenstadt-lossburg",
   title: "Fahrzeugaufbereitung Loßburg | Kreis Freudenstadt",
   description:
-    "Fahrzeugaufbereitung Loßburg: Neueröffnung 1.1.2027, Hauptstraße 45. Annahme Loßburg & Horb, Hol- und Bringservice, Pakete ab 149 €, 4,9 Sterne.",
+    `Fahrzeugaufbereitung Loßburg: Neueröffnung 1.1.2027, Hauptstraße 45. Annahme Loßburg & Horb, Hol- und Bringservice, Pakete ab ${prices.basis} €, 4,9 Sterne.`,
   locationLabel: "Loßburg · Freudenstadt · Nordschwarzwald",
   heading: "Neue Werkstatt für\nFahrzeugaufbereitung in Loßburg",
   lead: "Frag deinen Wunschtermin vorab an. In Loßburg und Freudenstadt holen wir dein Auto kostenlos ab und bringen es dir zurück.",
@@ -63,7 +64,7 @@ export const lossburgFaqs = [
       "In Loßburg und Freudenstadt ist die Abholung kostenlos. Sag uns, wo dein Auto steht und wann du es wieder brauchst. Alternativ kannst du es nach Termin bei unserer Fahrzeugannahme in Horb am Neckar abgeben.",
   },
   {
-    question: "Gelten in Loßburg dieselben Pakete und Festpreise wie in Horb?",
+    question: "Gelten in Loßburg dieselben Pakete und Einstiegspreise wie in Horb?",
     answer:
       "Ja. Für Classic, Signature und Ceramic gelten dieselben Preise wie in Horb. Den Umfang der Pflege und mögliche Zusatzarbeiten stimmen wir vorab mit dir ab.",
   },

@@ -84,11 +84,9 @@ lautete auf der Website bisher „White Gloss Detailing“; im Unternehmensprofi
 steht „White-Gloss Detailing“. Die Website ist jetzt angeglichen, nicht das
 Profil, damit am gut platzierten Maps-Eintrag nichts geändert werden muss.
 
-Einzugsgebiet: Die Website führt 19 Abholorte. Jede Ortsseite erklärt die
-angebotenen Leistungen, die Übergabe und dass gearbeitet wird ausschließlich in
-der Werkstatt in Horb. Ein Unternehmensprofil fasst bis zu 20 Servicegebiete;
-dort dieselben 19 Orte führen (Liste in
-[`google-unternehmensprofil-ausfuellen.md`](google-unternehmensprofil-ausfuellen.md)).
+Die Website führt 22 Abholorte, davon neun mit kostenlosem Hol- und Bringservice.
+Für andere Orte gilt der Preis nach Entfernung ab Horb am Neckar. Das Büro und
+die Annahme in Horb bleiben bestehen. Die Werkstatt in Loßburg startet am 1. Januar 2027.
 
 ## 5 – Unternehmensprofil: Aufgaben für den Inhaber
 
@@ -97,13 +95,12 @@ Das Profil lässt sich nicht aus dem Code pflegen. Das Ausfüllblatt
 ist auf den Website-Stand vom 17.10.2026 gebracht. Offen sind:
 
 1. **Name nicht ändern.** „White-Gloss Detailing“ bleibt; die Website folgt ihm.
-2. **Servicegebiete** auf die 20 Abholorte der Website bringen.
+2. **Servicegebiete** mit der aktuellen Ortsliste der Website abgleichen.
 3. **Leistungen prüfen:** „Scheinwerfer-Aufbereitung“ entfernen, falls
    eingetragen; die Website führt sie derzeit als nicht buchbar. Keine Texte mit
    „Desinfektion“, „jahrelang“ oder anderen Versprechen, die die Website nicht
    macht.
-4. **Produkte** mit den Paketnamen der Website: Basisreinigung, Reinigung &
-   Politur, Keramikschutz. Alte Namen wie „Basis Pflege“, „Premium Glanz“ oder
+4. **Produkte** mit den Paketnamen der Website: Classic, Signature und Ceramic. Alte Namen wie „Basis Pflege“, „Premium Glanz“ oder
    „High-End Keramik“ ersetzen.
 5. **Werkstattzeiten** von Montag bis Freitag 09:00–17:00 Uhr, Samstag und
    Sonntag geschlossen. Beratung, Annahme, Übergabe sowie Abholung und Rückgabe

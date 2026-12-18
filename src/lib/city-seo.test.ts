@@ -202,7 +202,7 @@ describe("city landing SEO", () => {
       assert.match(html, /Loßburg/);
       assert.match(html, /1\. Januar 2027/);
       assert.ok(html.includes(`href="/?ort=${slug}#buchung"`));
-      assert.ok(html.includes(`href="/?paket=keramik&amp;ort=${slug}#buchung"`));
+      assert.ok(html.includes(`href="/pakete/ceramic?ort=${slug}"`));
       assert.ok(html.includes(`href="/abholservice/${slug === "lossburg" ? "freudenstadt" : "lossburg"}"`));
     }
   });

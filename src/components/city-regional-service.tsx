@@ -1,3 +1,4 @@
+import { PackageLink } from "@/components/offer-facts";
 import { serializeJsonLd } from "@/lib/json-ld";
 import { faqPageJsonLd } from "@/lib/page-schema";
 import { Link } from "@tanstack/react-router";
@@ -83,10 +84,7 @@ export function CityRegionalService({
         <ul className="mt-8 divide-y divide-line border-y border-line">
           {packages.map((item) => (
             <li key={item.id}>
-              <Link
-                to="/"
-                search={{ paket: item.id, ort: city.slug }}
-                hash="buchung" hashScrollIntoView={BOOKING_JUMP}
+              <PackageLink pack={item} city={city}
                 className="group grid gap-2 py-5 md:grid-cols-[1fr_2fr_auto] md:items-center md:gap-6"
               >
                 <h3 className="font-display text-xl group-hover:underline">{item.name}</h3>
@@ -95,8 +93,8 @@ export function CityRegionalService({
                   {item.id === "keramik" && <span className="mt-2 block">Erst Lackdicke messen, dann mehrstufig polieren und den Lack korrigieren, zuletzt versiegeln. Politur vor der Versiegelung inklusive.</span>}
                 </p>
                 <span className="font-display text-lg">ab {eur(item.price)}</span>{" "}
-                <span className="sr-only">Paket mit Abholung in {city.name} anfragen</span>
-              </Link>
+                <span className="underline">Paketdetails<span className="sr-only"> mit Abholung in {city.name}</span></span>
+              </PackageLink>
             </li>
           ))}
         </ul>

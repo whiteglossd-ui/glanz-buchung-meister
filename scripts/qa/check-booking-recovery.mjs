@@ -1,3 +1,4 @@
+import {checkContacts,checkReceipt} from "./track-proof.mjs";
 // Real form recovery, confined to the existing isolated Linux GitHub runner.
 import { assertIsolatedGithubCi } from "../hosting-policy.mjs";
 assertIsolatedGithubCi();
@@ -49,6 +50,7 @@ async function scenario({ name, loseResponse }) {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
     serviceWorkers: "block", extraHTTPHeaders: qaClientHeaders("booking-ui", `recovery:${name}`) });
   const requests = { create: 0, photos: 0 }, errors = [], externalReads = new Set();
+  const network = [];
   let responseLost = false;
   const page = await context.newPage();
   page.on("pageerror", (error) => errors.push(error.message));
@@ -63,6 +65,11 @@ async function scenario({ name, loseResponse }) {
   await context.route("**/*", async (route) => {
     const request = route.request(), url = new URL(request.url());
     if (url.origin !== qaBase) {
+      if (/google|doubleclick/.test(url.hostname)) {
+        network.push(url.hostname+url.pathname);
+        if (url.hostname==="www.googletagmanager.com" && url.pathname==="/gtag/js")
+          return route.fulfill({ contentType:"application/javascript",body:"/* isolated loader, no network */" });
+      }
       if (["GET", "HEAD"].includes(request.method())) externalReads.add(request.url());
       else errors.push("Unexpected external write");
       return route.abort();
@@ -85,8 +92,15 @@ async function scenario({ name, loseResponse }) {
   });
   const fill = async () => {
     await page.goto(qaBase + "/#buchung", { waitUntil: "networkidle" });
-    const reject = page.getByRole("button", { name: "Ablehnen", exact: true });
+    assert.deepEqual(network,[]);
+    console.log("TRACK", name, "before decision or on rejected reload", "GA4=Ads=0");
+    const reject = page.getByRole("button", { name: loseResponse ? "Ablehnen" : "Akzeptieren", exact: true });
+    const loader = loseResponse ? null : page.waitForResponse(r=>r.url().startsWith("https://www.googletagmanager.com/gtag/js?"));
     if (await reject.isVisible().catch(() => false)) await reject.click();
+    if (loader) await loader;
+    if (!loseResponse) await page.waitForFunction(()=>window.dataLayer?.length>=4);
+    await page.waitForLoadState("networkidle");
+    await checkContacts(page,!loseResponse,network);
     await page.locator('.quick-links a[aria-controls="paket-formular"]').click();
     await page.locator("form.booking-flow").waitFor();
     assert.equal(await page.locator('form.booking-flow input[type="file"]').count(), 0);
@@ -100,6 +114,7 @@ async function scenario({ name, loseResponse }) {
   try {
     const before = await evidence();
     await fill();
+    await checkReceipt(page,false);
     await submitTwice();
     if (loseResponse) {
       await page.locator('form.booking-flow [role="alert"]').waitFor({ state: "visible" });
@@ -115,6 +130,9 @@ async function scenario({ name, loseResponse }) {
     assert.equal(await page.locator('input[type="file"]').count(), 0, "The public thank-you page contains no upload");
     const state = await settled(email), rows = state.tables.bookings.filter((row) => row.email === email);
     assert.equal(rows.length, 1);
+    await checkReceipt(page,!loseResponse);
+    assert.equal(network.length,loseResponse?0:1);
+    console.log("TRACK",name,"intercepted",JSON.stringify(network),"externalSent=0","saved=1","generate_lead=conversion="+Number(!loseResponse));
     const row = rows[0];
     assert.equal(state.tables.booking_events.filter((event) => String(event.booking_id) === String(row.id)).length, 1);
     assert.equal(state.panelIntakes.filter((item) => item.inquiry.email === email).length, 1, "Website retries reuse one panel handoff");
