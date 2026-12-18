@@ -139,7 +139,14 @@ try {
           }
           assert.ok(await input.isChecked(), key);
         }
-        assert.ok(await page.locator("main [aria-live]").filter({hasText:"derselbe Arbeitsgang"}).first().isVisible());
+        assert.ok(await page.locator("main [role=status]").filter({hasText:"derselbe Arbeitsgang"}).first().isVisible());
+        if (width === 390) {
+          await inputs.nth(6).evaluate(el => el.scrollIntoView({block: "center", behavior: "instant"}));
+          const sum = await page.locator(".package-total").boundingBox();
+          const nav = await page.locator("nav.mobile-contact:visible").boundingBox();
+          assert.ok(sum && nav && sum.y >= 0 && sum.y + sum.height < nav.y && sum.x >= 0 && sum.x + sum.width <= width,
+            JSON.stringify({sum,nav}));
+        }
         const cta = page.locator('main a[href*="paket=' + slug + '"]').last();
         await clearTarget(cta);
         await cta.press("Enter");
@@ -177,6 +184,39 @@ try {
         await capture(slug + "-total");
         return [url.search + url.hash, id, chosen.length, amount];
       });
+    for (const [slug, keys, expected] of [
+      ["classic", ["tierhaar"], 248],
+      ["signature", ["ozon"], 448],
+      ["ceramic", ["alcantara", "dachhimmel"], 1137],
+    ]) {
+      await check("package handoff " + slug, async () => {
+        await visit("/pakete/" + slug);
+        await page.locator("main fieldset:enabled").waitFor();
+        for (const key of keys) {
+          await page.locator("main fieldset input").nth(Object.keys(rates).indexOf(key)).press("Space");
+        }
+        await page.locator('main a[href*="paket=' + slug + '"]').last().press("Enter");
+        const form = page.locator("#paket-formular form[data-hydrated]");
+        await form.waitFor();
+        const matches = async (value) => {
+          const formatted = new Intl.NumberFormat("de-DE", {
+            minimumFractionDigits: Number.isInteger(value) ? 0 : 2,
+          }).format(value);
+          await page.waitForFunction(({formatted, maximum}) => {
+            const card = document.querySelector(".quick-total strong");
+            const formPrice = document.querySelector("#paket-formular .booking-price strong");
+            const read = el => el?.firstChild?.textContent?.replace(/\s/g," ");
+            const quick = (maximum ? "Höchstbetrag " : "ab ") + formatted + " €";
+            return read(card) === quick && read(formPrice) === (maximum ? "" : "ab ") + formatted + " €";
+          }, {formatted, maximum: slug === "ceramic"});
+        };
+        await matches(expected);
+        if (slug === "ceramic") assert.ok(await page.locator(".quick-card > div > [role=status]").filter({hasText:"derselbe Arbeitsgang"}).isVisible());
+        await page.locator(".quick-pills--vehicle button").nth(1).press("Enter");
+        await matches(expected * 1.25);
+        return {kompakt: expected, suv: expected * 1.25};
+      });
+    }
     await packageFocus(page,"chromium",width);
     await context.close();
   }

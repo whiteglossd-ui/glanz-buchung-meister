@@ -11,7 +11,11 @@ assertIsolatedGithubCi();
 const packageImages = [390, 1366].flatMap(width =>
   ["classic","signature","ceramic"].flatMap(slug =>
     ["", "-card", "-selection", "-total"].map(step => `packages/${width}-${slug}${step}.png`)));
+const qrScreenshots = [390, 1366].flatMap(width =>
+  ["start", "preise", "leistungen", "pakete-classic", "pakete-signature", "pakete-ceramic", "visitenkarte"]
+    .map(name => `qr-review/${name}-${width}.png`));
 const files = [
+  ...qrScreenshots,
   ...packageImages,
   ...[390, 1440].flatMap((width) => [`booking-ui/chromium-${width}-rundum-initial-first-visit.png`, `booking-ui/chromium-${width}-rundum-initial-consent-dismissed.png`]),
   ...[320, 768, 1024, 1440].flatMap((width) => [`booking-ui/chromium-${width}-rundum-intro.png`, `booking-ui/chromium-${width}-rundum-form.png`]),
@@ -44,7 +48,7 @@ const output = resolve(".qa-output/review-images");
 await mkdir(output, { recursive: true });
 let exported = 0;
 for (const file of files) {
-  if (exported >= 43 + packageImages.length) break;
+  if (exported >= 43 + packageImages.length + qrScreenshots.length) break;
   let source;
   try { source = await readFile(resolve(".qa-output", file)); }
   catch (error) {

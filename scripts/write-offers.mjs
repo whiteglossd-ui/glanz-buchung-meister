@@ -1,3 +1,4 @@
+import { originalLogoHref } from "../src/data/media-src.ts";
 import { fileURLToPath } from "node:url";
 import { ceramicWheels, surfaceNotice } from "../src/data/prices.ts";
 import { writeFileSync } from "node:fs";
@@ -53,6 +54,7 @@ export function offerFiles() {
     `- Telefon ${site.phoneDisplay} (${site.phoneHref.slice(4)}) · E-Mail ${site.email}`,
     `- ${workshopCopy.regular}`,
     `- ${holidayNotice(new Date("2026-12-17"))}`,
+    ...(originalLogoHref ? [`- [Offizielles Logo von White-Gloss Detailing](${site.origin}${originalLogoHref})`] : []),
     `- [Startseite](${site.origin}/)`,
     `- [Kontakt](${site.origin}/kontakt)`,
     `- [Standort Loßburg / Freudenstadt](${site.origin}/freudenstadt-lossburg) · Neueröffnung ${lossburgLocation.opening}`,

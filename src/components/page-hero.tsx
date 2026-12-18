@@ -1,3 +1,4 @@
+import { imageDescription } from "@/lib/image-description";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { cloneElement, isValidElement, type ReactElement, type ReactNode } from "react";
 import type { ShotName } from "./media";
@@ -101,7 +102,6 @@ export function PagePhoto({
 }) {
   const source = src ?? `/media/${shot ?? "hero"}.webp`;
   const imageProps = {
-    alt,
     sizes,
     loading: priority ? ("eager" as const) : ("lazy" as const),
     ...(priority ? { fetchPriority: "high" as const } : {}),
@@ -124,7 +124,7 @@ export function PagePhoto({
           srcSet={hero ? heroWebpSrcSet : variants("webp")}
           width={photo.width}
           height={photo.height}
-          alt={alt ? photo.alt : ""}
+          {...imageDescription(source, photo.alt)}
         />
       </picture>
     );
@@ -141,6 +141,7 @@ export function PagePhoto({
         srcSet={`${path}-480.webp 480w, ${path}-800.webp 800w, ${path}-full.webp ${size[0]}w`}
         width={size[0]}
         height={size[1]}
+        {...imageDescription(source, alt)}
         {...imageProps}
       />
     );
@@ -150,6 +151,7 @@ export function PagePhoto({
     <img
       src={source}
       {...(staticSize ? { width: staticSize[0], height: staticSize[1] } : {})}
+      {...imageDescription(source, alt)}
       {...imageProps}
     />
   );
@@ -218,7 +220,7 @@ export function PageHero({
                 sizes="100vw"
                 width={hero.width}
                 height={hero.height}
-                alt=""
+                alt="" aria-hidden="true"
                 loading={priority ? "eager" : "lazy"}
                 {...(priority ? { fetchPriority: "high" as const } : {})}
                 decoding="async"
@@ -263,7 +265,7 @@ export function MediaTile({
               src={photo.src}
               srcSet={photo.srcSet}
               sizes={sizes}
-              alt={photo.alt}
+              {...imageDescription(photo.src, photo.alt)}
               width={photo.width}
               height={photo.height}
               loading="lazy"

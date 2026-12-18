@@ -23,7 +23,9 @@ const { launch } = await import(pathToFileURL(createRequire(pkg).resolve("chrome
 const categories = ["performance", "accessibility", "best-practices", "seo"];
 await mkdir(".qa-output/packages", { recursive: true });
 for (const profile of ["mobile", "desktop"]) {
-  for (const slug of ["classic", "signature", "ceramic"]) {
+  for (const slug of ["classic", "signature", "ceramic", "visitenkarte"]) {
+    const path = slug === "visitenkarte" ? "/visitenkarte.html" : "/pakete/" + slug;
+    const scores = [];
     for (let sample = 1; sample <= 3; sample++) {
       const chrome = await launch({
         chromePath: chromium.executablePath(),
@@ -35,7 +37,7 @@ for (const profile of ["mobile", "desktop"]) {
         ],
       });
       try {
-        const url = lighthouseBase + "/pakete/" + slug;
+        const url = lighthouseBase + path;
         const { lhr, artifacts } = await lighthouse(
           url,
           {
@@ -53,6 +55,11 @@ for (const profile of ["mobile", "desktop"]) {
           ".qa-output/packages/" + profile + "-" + slug + "-" + sample + ".json",
           JSON.stringify(lhr),
         );
+        scores.push({
+          ...Object.fromEntries(categories.map(name => [name, Math.round(100 * lhr.categories[name].score)])),
+          lcp: lhr.audits["largest-contentful-paint"].numericValue,
+          cls: lhr.audits["cumulative-layout-shift"].numericValue,
+        });
         const settings = lhr.configSettings;
         if (sample === 1 && slug === "classic")
           console.log(
@@ -113,5 +120,16 @@ for (const profile of ["mobile", "desktop"]) {
         await chrome.kill();
       }
     }
+    const median = Object.fromEntries(Object.keys(scores[0]).map(key =>
+      [key, scores.map(row => row[key]).sort((a, b) => a - b)[1]]));
+    console.log("MEDIAN", profile, path, JSON.stringify(median));
+    if (profile === "mobile") {
+      assert.ok(median.performance >= 99, path + " performance median >=99");
+      assert.ok(median.lcp < 2500, path + " LCP median <2500 ms");
+    }
+    assert.ok(median.cls < 0.1, path + " CLS median <0.1");
+    assert.equal(median.accessibility, 100, path + " accessibility");
+    assert.equal(median["best-practices"], 100, path + " best practices");
+    if (slug !== "visitenkarte") assert.equal(median.seo, 100, path + " SEO");
   }
 }

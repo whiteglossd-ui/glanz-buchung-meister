@@ -1,3 +1,4 @@
+import { brandLogoHeight, originalLogoHref } from "@/data/media-src";
 import { PackageLink } from "@/components/offer-facts";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
@@ -208,8 +209,9 @@ export function DarkHeader() {
         srcSet={WORDMARK_SRCSET}
         sizes="(min-width: 640px) 196px, (min-width: 396px) 170px, 43vw"
         width="196"
-        height="30"
-        alt=""
+        height={brandLogoHeight(196, 30)}
+        style={originalLogoHref ? { width: "auto", height: "clamp(48px, 8vw, 64px)", aspectRatio: "auto" } : undefined}
+        alt={site.name}
         decoding="async"
       />
     </Link>
@@ -330,7 +332,8 @@ export function DarkFooter() {
                 srcSet={WORDMARK_SRCSET}
                 sizes="280px"
                 width="280"
-                height="43"
+                height={brandLogoHeight(280, 43)}
+                style={originalLogoHref ? { aspectRatio: "auto" } : undefined}
                 alt={site.name}
                 loading="lazy"
                 decoding="async"

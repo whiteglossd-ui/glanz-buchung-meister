@@ -4,7 +4,7 @@ export const googleProfile = {
   name: "White-Gloss Detailing",
   placeId: "ChIJt4HmUJZNl0cRclCPAX64s1Y",
   url: "https://www.google.com/maps?cid=6247539959424569458",
-  writeReviewUrl: "https://search.google.com/local/writereview?placeid=ChIJt4HmUJZNl0cRclCPAX64s1Y",
+  writeReviewUrl: "https://g.page/r/CXJQjwF-uLNWEAE/review",
 };
 
 // Vom Inhaber am 16.12.2026 bestätigter Stand für das gemeinsame Google-Profil.

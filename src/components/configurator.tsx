@@ -1,9 +1,8 @@
-import { selectClass, selectPackage, useBookingChoice } from "./booking-choice";
+import { selectCity, selectClass, selectExtras, selectPackage, transferredOptions, useBookingChoice } from "./booking-choice";
 import { Link, useMatch, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from "react";
 import { bookingMeasurement } from "@/lib/openai-measurement";
 import {
-  parsePackageSearch,
   cities,
   paymentNote,
   extras,
@@ -34,7 +33,6 @@ import { berlinWallToUtc, defaultWorkEnd, rangesOverlap } from "@/lib/booking-ti
 import "@/styles/booking-editorial.css";
 import "@/styles/dark-booking.css";
 import { ceramicWheels, surfaceNotice } from "@/data/prices";
-import { selectedExtras } from "@/data/offer-facts";
 import { lossburgLocation } from "@/data/home-location";
 
 const stepLabels = ["Fahrzeug & Paket", "Extras & Abholung", "Kontakt & Anfrage"] as const;
@@ -65,7 +63,8 @@ export function Configurator({
   const [packageId, setPackageId] = isCalculator
     ? [calculatorPackage, setCalculatorPackage] as const
     : [hydrated ? choice.packageId : (initialPackage ?? choice.packageId), selectPackage] as const;
-  const classId = choice.classId;
+  const entryOptions = useMemo(() => transferredOptions(initialPackage, searchStr), [initialPackage, searchStr]);
+  const classId = hydrated ? choice.classId : (entryOptions?.classId ?? choice.classId);
   const stepsRef = useRef<HTMLElement>(null);
   const [{ step, extrasVisited, contactVisited }, setProgress] = useState({
     step: 1,
@@ -90,10 +89,10 @@ export function Configurator({
   useEffect(() => {
     if (!isCalculator) setProgress((current) => ({ ...current, step: 1 }));
   }, [choice.revision, isCalculator]);
-  const [extraIds, setExtraIds] = useBookingDraft<string[]>("extraIds", []);
+  const extraIds = hydrated ? choice.extraIds : (entryOptions?.extraIds ?? choice.extraIds);
   // Opens for restored selections, then follows the customer's own toggling.
   const [extrasOpen, setExtrasOpen] = useState(() => extraIds.length > 0);
-  const [citySlug, setCitySlug] = useBookingDraft("citySlug", initialCity ?? "horb-am-neckar");
+  const citySlug = hydrated ? choice.citySlug : (initialCity ?? choice.citySlug);
   // Second location (owner request 28.11.2026): the page decides the default.
   const pageWorkshop = formPath === "/freudenstadt-lossburg" ? "lossburg" : "horb";
   const [workshop, setWorkshop] = useWorkshopDraft("workshop", pageWorkshop);
@@ -137,7 +136,7 @@ export function Configurator({
       { paket: initialPackage, ort: initialCity },
     );
     setPackageId(selection.packageId);
-    setCitySlug(selection.citySlug);
+    selectCity(selection.citySlug);
   }, [
     entryKey,
     initialPackage,
@@ -147,26 +146,20 @@ export function Configurator({
     pending,
     savedReference,
     setPackageId,
-    setCitySlug,
   ]);
 
   useEffect(() => {
     if (!entryKey || pending || savedReference) return;
-    const params = new URLSearchParams(searchStr);
-    const id = parsePackageSearch(params.get("paket"));
-    const raw = params.get("extras");
     const key = JSON.stringify(["extras", entryKey]);
-    if (!id || raw === null || appliedBookingEntries.has(key)) return;
+    if (!entryOptions || appliedBookingEntries.has(key)) return;
     appliedBookingEntries.add(key);
-    const vehicle = vehicleClasses.find((v) => v.id === params.get("klasse"));
-    if (vehicle) selectClass(vehicle.id);
-    const selected = selectedExtras(id, raw);
-    setExtraIds(selected);
-    setExtrasOpen(selected.length > 0);
-  }, [entryKey, pending, savedReference, searchStr, setExtraIds]);
+    selectClass(entryOptions.classId);
+    selectExtras(entryOptions.extraIds);
+    setExtrasOpen(entryOptions.extraIds.length > 0);
+  }, [entryKey, pending, savedReference, entryOptions]);
 
   useEffect(() => {
-    setExtraIds((current) => {
+    selectExtras((current) => {
       const remaining = current.filter(
         (id) =>
           extras.some((extra) => extra.id === id && extra.requestable !== false) &&
@@ -174,7 +167,7 @@ export function Configurator({
       );
       return remaining.length === current.length ? current : remaining;
     });
-  }, [packageId, setExtraIds]);
+  }, [packageId]);
 
   useEffect(() => {
     if (!contactVisited) return;
@@ -241,7 +234,7 @@ export function Configurator({
 
   function toggleExtra(id: string) {
     if (extraIncluded(packageId, id)) return;
-    setExtraIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+    selectExtras((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
   }
 
   async function finishSavedRequest(receipt: InquiryReceipt) {
@@ -560,7 +553,7 @@ export function Configurator({
                 id="city"
                 className={inputLine}
                 value={citySlug}
-                onChange={(e) => setCitySlug(e.target.value)}
+                onChange={(e) => selectCity(e.target.value)}
               >
                 {cities.map((c) => (
                   <option key={c.slug} value={c.slug}>

@@ -1,8 +1,7 @@
-import { site } from "@/data/site";
+import { SloganBand } from "@/components/slogan-band";
 import { useEffect, useRef } from "react";
 
 /** Schriftband wie im Sandbox-Nachbau: Umriss-Schrift, die nur beim Scrollen seitlich gleitet. */
-const SLOGAN = `${site.slogan} — `;
 
 export function SloganMarquee() {
   const track = useRef<HTMLDivElement>(null);
@@ -50,11 +49,5 @@ export function SloganMarquee() {
     };
   }, []);
 
-  return (
-    <div className="mq" aria-hidden="true" lang="en">
-      <div className="mq__t" ref={track} data-mq="">
-        {SLOGAN.repeat(3)}
-      </div>
-    </div>
-  );
+  return <SloganBand trackRef={track} />;
 }

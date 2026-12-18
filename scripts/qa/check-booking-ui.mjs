@@ -261,7 +261,7 @@ async function bookingLayout(page, { desktop, embedded }) {
 }
 
 // Sandbox layout (owner request 15.12.2026): the slogan is a thin outline band that
-// slides sideways only while the page scrolls. It is decorative and hidden from assistive tech.
+// slides sideways only while the page scrolls. It exposes the slogan once and draws the additional lettering with CSS.
 async function checkSloganMarquee(page, width) {
   const band = page.locator(".mq");
   assert.equal(await band.count(), 1, "The homepage has one slogan band");
@@ -272,7 +272,8 @@ async function checkSloganMarquee(page, width) {
     const track = element.querySelector(".mq__t");
     const style = getComputedStyle(track);
     return {
-      hidden: element.getAttribute("aria-hidden"),
+      accessible: !element.closest('[aria-hidden="true"], [hidden], [inert]'),
+      copies: getComputedStyle(track.querySelector('[data-slogan-copy][aria-hidden="true"]'), "::after").content,
       text: track.textContent,
       color: style.color,
       stroke: style.webkitTextStrokeWidth,
@@ -283,8 +284,9 @@ async function checkSloganMarquee(page, width) {
     };
   });
   const first = await read();
-  assert.equal(first.hidden, "true", "The decorative band is hidden from screen readers");
-  assert.match(first.text, /^(No Compromise\. Only Results\. — ){3}$/);
+  assert.equal(first.accessible, true, "The band exposes one slogan to assistive technology");
+  assert.equal(first.text, "No Compromise. Only Results.");
+  assert.equal(first.copies.match(/No Compromise\. Only Results\./g)?.length, 2, "Two further copies are visually rendered by CSS");
   assert.equal(first.color, "rgba(0, 0, 0, 0)", "The band uses outline lettering");
   assert.equal(first.stroke, "1px");
   assert.ok(first.overflow <= 0, "The slogan band never widens the page");
@@ -432,7 +434,7 @@ try {
     try {
       const response = await page.goto(`${qaBase}/`, { waitUntil: "networkidle" });
       const documentHtml = await response.text();
-      assert.equal(documentHtml.match(/<div class="mq" aria-hidden="true"/g)?.length, 1, "The server renders one decorative slogan band");
+      assert.equal(documentHtml.match(/<div class="mq" lang="en"/g)?.length, 1, "The server renders one accessible slogan band");
       assert.doesNotMatch(documentHtml, /class="ribbon__toggle"/, "The slogan band needs no pause button");
       results.push(await verifyInitialRundumHero(page, {
         label: `chromium-${width}`,

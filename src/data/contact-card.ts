@@ -1,4 +1,7 @@
-import { site } from "./site.ts";
+import { freePickupLocations, packages, site } from "./site.ts";
+import { googleProfile } from "./google-profile.ts";
+import { packagePath, ratingText } from "./offer-facts.ts";
+import { lossburgLocation } from "./home-location.ts";
 import { workshopCopy } from "./workshop-hours.ts";
 
 /**
@@ -8,7 +11,19 @@ import { workshopCopy } from "./workshop-hours.ts";
 export const contactCard = {
   name: site.legalName,
   owner: site.owner,
-  tagline: site.tagline,
+  tagline: `Fahrzeugaufbereitung in ${site.city} und ${lossburgLocation.name}`,
+  slogan: site.slogan,
+  rating: ratingText,
+  reviewUrl: googleProfile.writeReviewUrl,
+  packages: packages.map((pack) => ({
+    name: pack.name.replace("White-Gloss ", ""),
+    price: pack.price,
+    duration: pack.duration,
+    url: new URL(packagePath(pack.id), site.origin).href,
+  })),
+  vatNote: site.vatNote,
+  freePickupLocations,
+  location: lossburgLocation,
   hours: workshopCopy.compact,
   appointment: workshopCopy.policy,
   phone: site.phoneHref.replace(/^tel:/, ""),

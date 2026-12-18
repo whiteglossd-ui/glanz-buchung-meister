@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import {
   heroAvifSrcSet,
   heroWebpSrcSet,
+  brandLogoHeight,
   logoAvifSrcSet,
   logoWebpSrcSet,
 } from "@/data/media-src";
@@ -372,7 +373,7 @@ export function BrandMark({
         src={cfg.src}
         alt={altText}
         width={cfg.width}
-        height={cfg.height}
+        height={brandLogoHeight(cfg.width, cfg.height)}
         className={cn(
           cfg.className,
           "transition-[opacity,filter] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:opacity-80",

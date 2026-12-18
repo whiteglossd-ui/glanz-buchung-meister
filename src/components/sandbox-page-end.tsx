@@ -1,3 +1,4 @@
+import { SloganBand } from "@/components/slogan-band";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState, type ComponentType } from "react";
 import { site } from "@/data/site";
@@ -71,11 +72,5 @@ function PageSlogan() {
     };
   }, []);
   if (Band) return <Band />;
-  return (
-    <div className="mq" aria-hidden="true" lang="en">
-      <div className="mq__t" data-mq="">
-        {`${site.slogan} — `.repeat(3)}
-      </div>
-    </div>
-  );
+  return <SloganBand />;
 }

@@ -1,3 +1,4 @@
+import { imageDescription } from "@/lib/image-description";
 import { leasingText } from "@/data/offer-facts";
 import { ceramicWheels, surfaceNotice } from "@/data/prices";
 import { PackageLink } from "@/components/offer-facts";
@@ -137,7 +138,7 @@ function PreisePage() {
                     height={classic ? 160 : 320}
                     loading="lazy"
                     decoding="async"
-                    alt={alt}
+                    {...imageDescription(webpSmall, alt)}
                   />
                   {p.featured && <span className="pack__tag">Unsere Empfehlung</span>}
                 </picture>

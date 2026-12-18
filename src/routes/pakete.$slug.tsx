@@ -31,6 +31,7 @@ import { parseBookingSelection } from "@/lib/booking-selection";
 import { breadcrumb, businessProfile, faqPageJsonLd, startingPrice } from "@/lib/page-schema";
 import { serializeJsonLd } from "@/lib/json-ld";
 import { pageHead } from "@/lib/seo";
+import "@/styles/package-extras.css";
 import { eur } from "@/lib/utils";
 
 const fit = {
@@ -244,47 +245,49 @@ export function PackagePage({ pack: p }: { pack: Package }) {
             ))}
           </tbody>
         </table>
-        <fieldset disabled={!ready}>
-          <legend className="heading-2">Zusatzleistungen wählen</legend>
-          <p className="my-4">
-            Für die Kompaktklasse {site.vatNote} Der Fahrzeugklassenfaktor gilt auch für Extras.
-          </p>
-          <div className="grid gap-3 md:grid-cols-2">
-            {selectableExtras.map((e) => {
-              const included = extraIncluded(p.id, e.id);
-              return (
-                <label
-                  key={e.id}
-                  className="flex items-start gap-3 rounded-card border border-line bg-surface p-4"
-                >
-                  <input
-                    type="checkbox"
-                    className="mt-1 size-5 shrink-0"
-                    disabled={included}
-                    checked={included || ids.includes(e.id)}
-                    onChange={() =>
-                      setIds((prev) =>
-                        prev.includes(e.id) ? prev.filter((id) => id !== e.id) : [...prev, e.id],
-                      )
-                    }
-                  />
-                  <span>
-                    {ceramic && e.id === "felgen" ? ceramicWheels : (
-                      <>
-                        {e.name} · {included ? "Im Paket enthalten" : `ab ${eur(e.price)}`}
-                        <small className="block text-muted">{e.hint}</small>
-                      </>
-                    )}
-                  </span>
-                </label>
-              );
-            })}
+        <div className="package-extras">
+          <fieldset disabled={!ready}>
+            <legend className="heading-2">Zusatzleistungen wählen</legend>
+            <p className="my-4">
+              Für die Kompaktklasse {site.vatNote} Der Fahrzeugklassenfaktor gilt auch für Extras.
+            </p>
+            <div className="grid gap-3 md:grid-cols-2">
+              {selectableExtras.map((e) => {
+                const included = extraIncluded(p.id, e.id);
+                return (
+                  <label
+                    key={e.id}
+                    className="flex items-start gap-3 rounded-card border border-line bg-surface p-4"
+                  >
+                    <input
+                      type="checkbox"
+                      className="mt-1 size-5 shrink-0"
+                      disabled={included}
+                      checked={included || ids.includes(e.id)}
+                      onChange={() =>
+                        setIds((prev) =>
+                          prev.includes(e.id) ? prev.filter((id) => id !== e.id) : [...prev, e.id],
+                        )
+                      }
+                    />
+                    <span>
+                      {ceramic && e.id === "felgen" ? ceramicWheels : (
+                        <>
+                          {e.name} · {included ? "Im Paket enthalten" : `ab ${eur(e.price)}`}
+                          <small className="block text-muted">{e.hint}</small>
+                        </>
+                      )}
+                    </span>
+                  </label>
+                );
+              })}
+            </div>
+          </fieldset>
+          <div aria-live="polite" className="package-total mt-4">
+            <strong>{quote.maximum ? "Höchstbetrag" : "Online-Summe ab"} {eur(quote.total)}</strong>
+            {" · "}{quote.klass.label}{quote.pickupOnRequest && " zzgl. Abholung nach Absprache"}
           </div>
-        </fieldset>
-        <div aria-live="polite" className="mt-4">
-          <strong>{quote.maximum ? "Höchstbetrag" : "Online-Summe ab"} {eur(quote.total)}</strong>
-          {" · "}{quote.klass.label}{quote.pickupOnRequest && " zzgl. Abholung nach Absprache"}
-          {quote.maximum && <p>{surfaceNotice}</p>}
+          {quote.maximum && <p className="mt-3" role="status">{surfaceNotice}</p>}
         </div>
         <section>
           <h2 className="heading-2">Häufige Fragen</h2>
