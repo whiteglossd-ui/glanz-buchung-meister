@@ -146,6 +146,16 @@ export async function exportReview(runId) {
           price.querySelector("strong")?.textContent.replace(/\D/g, "") === "1256";
       });
       console.log("REVIEW", width, "Ceramic + Felgen 1018, + Alcantara + Dachhimmel 1256 maximum");
+      const writes = [];
+      page.on("request", (req) => {
+        if (!["GET", "HEAD"].includes(req.method())) writes.push(req.method());
+      });
+      await page.getByRole("button", { name: "Weiter zu Kontakt & Anfrage" }).press("Enter");
+      await page.locator('form.booking-flow button[type="submit"]').press("Enter");
+      await page.locator("form.booking-flow [data-simulation]").waitFor();
+      await page.waitForLoadState("networkidle");
+      assert.deepEqual(writes, []);
+      console.log("REVIEW", width, "simulation confirmed, writes=0");
       await context.close();
     }
   } finally {

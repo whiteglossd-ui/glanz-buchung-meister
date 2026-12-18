@@ -1,4 +1,4 @@
-import { prices, priceText } from "./prices.ts";
+import { vehicleFactors, prices, priceText } from "./prices.ts";
 import { extras, pickupKeramikNote, pickupTierSummary } from "./site.ts";
 import { workshopCopy } from "./workshop-hours.ts";
 import { eur } from "../lib/utils.ts";
@@ -279,7 +279,7 @@ export const articles: Article[] = [
         heading: "Was Politur kann – und wo sie endet",
         paragraphs: [
           "Feine Waschkratzer, auch Swirls genannt, liegen im Klarlack. Eine kontrollierte Politur trägt so wenig Material ab, dass das Licht wieder gleichmäßig reflektiert. Tiefe Kratzer bis zur Grundierung oder ins Blech schließt sie nicht.",
-          `Bei White-Gloss Detailing gehört die einstufige Lackpolitur zum Paket White-Gloss Signature ab ${prices.premium}\u00a0€. Mehrstufige Korrektur ist Teil des Pakets White-Gloss Ceramic ab ${prices.keramik}\u00a0€. Der Faktor SUV/Limousine beträgt 1,25, Transporter 1,55.`,
+          `Bei White-Gloss Detailing gehört die einstufige Lackpolitur zum Paket White-Gloss Signature ab ${prices.premium}\u00a0€. Mehrstufige Korrektur ist Teil des Pakets White-Gloss Ceramic ab ${prices.keramik}\u00a0€. Der Faktor SUV/Limousine beträgt ${vehicleFactors.suv.toLocaleString("de-DE")}, Transporter ${vehicleFactors.transporter.toLocaleString("de-DE")}.`,
           "Eine Spur am Türgriff kann anders aussehen als eine Schramme an der Ladekante. Zeig uns beide, auch wenn nur eine davon auf dem Foto deutlich zu sehen ist. Wir entscheiden am jeweiligen Bauteil, was sich mit einer Politur erreichen lässt.",
         ],
       },

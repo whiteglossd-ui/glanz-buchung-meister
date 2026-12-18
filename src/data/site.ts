@@ -1,4 +1,4 @@
-import { prices } from "./prices.ts";
+import { vehicleFactors, prices } from "./prices.ts";
 import { eur, money } from "../lib/utils.ts";
 import { lossburgAddressLabel, lossburgLocation } from "./home-location.ts";
 import { openingHours, workshopCopy } from "./workshop-hours.ts";
@@ -75,19 +75,19 @@ export const vehicleClasses: VehicleClass[] = [
     id: "kompakt",
     label: "Kompaktklasse",
     hint: "Kleinwagen und Kompaktwagen bis 4,30 m",
-    factor: 1,
+    factor: vehicleFactors.kompakt,
   },
   {
     id: "suv",
     label: "SUV / Limousine",
     hint: "Mittelklasse, Kombi, SUV bis 5,00 m",
-    factor: 1.25,
+    factor: vehicleFactors.suv,
   },
   {
     id: "transporter",
     label: "Transporter",
     hint: "Vans und Nutzfahrzeuge über 5,00 m; Grenzfälle klären wir vor Auftragsannahme",
-    factor: 1.55,
+    factor: vehicleFactors.transporter,
   },
 ];
 

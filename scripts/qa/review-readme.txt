@@ -21,6 +21,7 @@ Klickprüfung
   „Ceramic anfragen“ öffnet die Vorauswahl. Weiter zu den Extras und zur Summe.
 - Auf /preise auch den Rechner bedienen. Auf dem Handy die Leiste unten und
   Erreichbarkeit von Telefon, Anfrage und Extras prüfen. Tab, Leertaste, Enter.
-- Versand, externe Ziele, echte Verfügbarkeit, Uploads und Tracking sind gesperrt.
+- „Anfrage senden“ zeigt nur eine simulierte Bestätigung.
+  Echter Versand, externe Ziele, echte Verfügbarkeit, Uploads und Tracking sind gesperrt.
   /ueber-uns enthält ein gekennzeichnetes Testdokument. Die übrigen Seiten
   stammen aus dem PR-Build. Die Referenzbilder liegen separat im Bericht.

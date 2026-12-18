@@ -1,3 +1,5 @@
+export const vehicleFactors = { kompakt: 1, suv: 1.25, transporter: 1.55 } as const;
+
 // Euro, Kompaktklasse. Gleiche Beträge für verschiedene Arbeiten bleiben unabhängig.
 export const prices = {
   basis: 149,

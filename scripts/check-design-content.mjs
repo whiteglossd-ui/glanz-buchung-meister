@@ -885,8 +885,8 @@ const PACKAGE_PAGE_BLOBS = Object.freeze({
   "src/data/home-copy.ts": "cfbf5a2cf1f2f81ce22962fd7fd110d4c5e42f1e",
   "src/data/home-location.ts": "384a4396d9de2e8b11fc2f5396c84aecd4880f82",
   "src/data/offer-facts.ts": "9ed9ff8acd082ef1681ba303f22bd0edc3ce8307",
-  "src/data/ratgeber.ts": "3e09a50bca6ba0c2db3fea4699f9625bfa47a8b2",
-  "src/data/site.ts": "f19694e7f4680711487e0ca0e580e64b0a2bdc5a",
+  "src/data/ratgeber.ts": "ff979b0c466837084b1ec817054f63b57a9c8eb4",
+  "src/data/site.ts": "211c06f9de99bd5b10de039fa83cdafb716da998",
   "src/data/sitemap-static.xml": "b34f5c96705934f0447a528ed510aefe91eaf784",
   "src/lib/article-navigation.ts": "dd39326289775732a49eb35cfca1c4d20cc6fbba",
   "src/lib/city-copy.ts": "c874189d885503b4f0ff391d211743db40b9c8dc",
@@ -901,7 +901,7 @@ const PACKAGE_PAGE_BLOBS = Object.freeze({
   "src/routes/preise.tsx": "98d36afa1b38e14b178bec0ba3169f6e31205f64",
   "src/routes/ratgeber.$slug.tsx": "eaad2ed9887951d402fa4961a6637b88ae8d0cce",
   "src/routes/kontakt.tsx": "530af976512afa17a266ebb9f09c537a4e79b193",
-  "src/data/service-page-copy.ts": "2bc47b704c54e33437faab3f8c412396d1b584e6",
+  "src/data/service-page-copy.ts": "c8c2e00032e127b594488f0b28ffd02415965631",
   "src/data/editorial-guides.json": "45c6890027df5453b4e1a31bafc74c9221e36d86",
 });
 
