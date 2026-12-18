@@ -55,7 +55,11 @@ for (const file of files) {
     if (error.code === "ENOENT") { console.log(`REVIEW_IMAGE_MISSING:${file}`); continue; }
     throw error;
   }
-  const { data, info } = await sharp(source).resize({ width: 1200, height: 1500, fit: "inside", withoutEnlargement: true }).jpeg({ quality: 80 }).toBuffer({ resolveWithObject: true });
+  const picture = sharp(source);
+  // Preserve the requested 390/1366 pixel screenshots and full QR page heights.
+  if (!qrScreenshots.includes(file))
+    picture.resize({ width: 1200, height: 1500, fit: "inside", withoutEnlargement: true });
+  const { data, info } = await picture.jpeg({ quality: 80 }).toBuffer({ resolveWithObject: true });
   const name = file.replaceAll("/", "-").replace(/\.png$/, ".jpg");
   await writeFile(resolve(output, name), data);
   console.log("WG_REVIEW_IMAGE:" + JSON.stringify({ name, width: info.width, height: info.height, sha256: createHash("sha256").update(data).digest("hex"), data: data.toString("base64") }));
