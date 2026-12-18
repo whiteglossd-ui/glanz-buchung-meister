@@ -1,6 +1,6 @@
 import { createFileRoute, notFound, useRouterState } from "@tanstack/react-router";
 import { ceramicWheels, surfaceNotice } from "@/data/prices";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { sandboxHeroPreload } from "@/lib/sandbox-hero";
 import { PageHero } from "@/components/page-hero";
 import { CityQuestions } from "@/components/city-questions";
@@ -76,9 +76,14 @@ function PackageRoute() {
   const pack = Route.useLoaderData();
   return <PackagePage key={pack.id} pack={pack} />;
 }
-export function PackagePage({ pack: p }: { pack: Package }) {
+function ExtrasFieldset({ children }: { children: ReactNode }) {
+  // Enable the controls after hydration without re-rendering the entire page.
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
+  return <fieldset disabled={!ready}>{children}</fieldset>;
+}
+
+export function PackagePage({ pack: p }: { pack: Package }) {
   const [ids, setIds] = useState<string[]>([]);
   const search = useRouterState({ select: (s) => s.location.searchStr });
   const params = campaignQuery(search);
@@ -246,7 +251,7 @@ export function PackagePage({ pack: p }: { pack: Package }) {
           </tbody>
         </table>
         <div className="package-extras">
-          <fieldset disabled={!ready}>
+          <ExtrasFieldset>
             <legend className="heading-2">Zusatzleistungen wählen</legend>
             <p className="my-4">
               Für die Kompaktklasse {site.vatNote} Der Fahrzeugklassenfaktor gilt auch für Extras.
@@ -282,7 +287,7 @@ export function PackagePage({ pack: p }: { pack: Package }) {
                 );
               })}
             </div>
-          </fieldset>
+          </ExtrasFieldset>
           <div aria-live="polite" className="package-total mt-4">
             <strong>{quote.maximum ? "Höchstbetrag" : "Online-Summe ab"} {eur(quote.total)}</strong>
             {" · "}{quote.klass.label}{quote.pickupOnRequest && " zzgl. Abholung nach Absprache"}

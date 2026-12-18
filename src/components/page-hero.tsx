@@ -199,6 +199,20 @@ export function PageHero({
   const ownPhoto = lazyMedia ?? (fallbackPhoto && fallbackPhoto !== "/media/atelier.webp" && fallbackPhoto !== "/media/keramik.webp"
     ? <PagePhoto src={fallbackPhoto} alt={alt} sizes="auto, (min-width: 1100px) 55vw, (min-width: 800px) 720px, 90vw" />
     : null);
+  const heroPhoto = (
+    <img
+      src={hero.src}
+      srcSet={hero.srcSet}
+      sizes="100vw"
+      width={hero.width}
+      height={hero.height}
+      alt="" aria-hidden="true"
+      loading={priority ? "eager" : "lazy"}
+      {...(priority ? { fetchPriority: "high" as const } : {})}
+      decoding="async"
+      className="block size-full object-cover"
+    />
+  );
   return (
     <>
       <section className="phero page-hero">
@@ -214,18 +228,12 @@ export function PageHero({
           {/* Sandbox-Startbild (Inhaberauftrag 15.12.2026): dunkles Themenbild als Hintergrund. */}
           <figure className="phero__fig" aria-hidden="true">
             <div className="phero__frame">
-              <img
-                src={hero.src}
-                srcSet={hero.srcSet}
-                sizes="100vw"
-                width={hero.width}
-                height={hero.height}
-                alt="" aria-hidden="true"
-                loading={priority ? "eager" : "lazy"}
-                {...(priority ? { fetchPriority: "high" as const } : {})}
-                decoding="async"
-                className="block size-full object-cover"
-              />
+              {hero.avif ? (
+                <picture className="contents">
+                  <source type="image/avif" srcSet={hero.avif.srcSet} sizes="100vw" />
+                  {heroPhoto}
+                </picture>
+              ) : heroPhoto}
             </div>
           </figure>
         </div>
