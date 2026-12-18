@@ -4,6 +4,8 @@ import {
   heroPreloadMobile,
   heroPreloadWide,
   logoJsonLdHref,
+  originalLogoHref,
+  brandLogoHeight,
 } from "@/data/media-src";
 import { site } from "@/data/site";
 
@@ -16,7 +18,7 @@ export function absUrl(path: string) {
   return `${site.origin}${p}`;
 }
 
-const OG_IMAGE = "/media/hero.jpg";
+const OG_IMAGE = originalLogoHref ? "/media/brand/logo-og.png" : "/media/hero.jpg";
 
 // Width of the figure in the public two-column page header.
 export const pageHeroSizes = "(min-width: 1356px) 520px, (min-width: 821px) 39vw, 90vw";
@@ -126,11 +128,11 @@ export function pageHead(opts: {
         content:
           opts.image?.endsWith(".webp") || opts.image?.startsWith("/api/studio-media/")
             ? "image/webp"
-            : "image/jpeg",
+            : !opts.image && originalLogoHref ? "image/png" : "image/jpeg",
       },
       ...(!opts.image ? [
-        { property: "og:image:width", content: "1600" },
-        { property: "og:image:height", content: "907" },
+        { property: "og:image:width", content: originalLogoHref ? "1200" : "1600" },
+        { property: "og:image:height", content: originalLogoHref ? "630" : "907" },
       ] : []),
       { property: "og:image:alt", content: title },
       { name: "twitter:card", content: "summary_large_image" },
@@ -238,7 +240,7 @@ export function localBusinessJsonLd(location: "horb" | "lossburg" = "horb") {
           "@type": "ImageObject",
           url: absUrl(logoJsonLdHref),
           width: 760,
-          height: 437,
+          height: brandLogoHeight(760, 437),
         },
         knowsLanguage: "de-DE",
         // Ein ausgewiesener Kontaktweg macht aus Nummer und Adresse eine

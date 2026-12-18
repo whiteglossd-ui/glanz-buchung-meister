@@ -9,6 +9,7 @@ import {
   inlineScriptHashes,
   securityHeaderEntries,
 } from "../server/security-headers.ts";
+import { compressHtml } from "../server/html-compression.ts";
 import { responseCacheControl } from "../server/cache-policy.ts";
 import { renderInstallPage } from "./grok-pwa-plugin.mjs";
 import {
@@ -216,7 +217,7 @@ test("production installer supplies a static hash policy even when it bypasses d
     requestHost: (event) => event.req.headers.get("host"),
     applySecurityHeaders,
     inlineScriptHashes,
-    gzipHtml: (response) => response,
+    compressHtml,
   });
   const response = await middleware(
     {

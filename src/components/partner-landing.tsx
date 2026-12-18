@@ -1,3 +1,4 @@
+import { imageDescription } from "@/lib/image-description";
 import { businessProfile } from "@/lib/page-schema";
 import { Link } from "@tanstack/react-router";
 import { ServiceDetail } from "@/components/service-detail";
@@ -136,7 +137,7 @@ function OptionFigure({ option }: { option: LandingOption }) {
           src={option.photo.src}
           srcSet={option.photo.srcSet}
           sizes="(min-width: 1100px) 45vw, (min-width: 760px) 50vw, 100vw"
-          alt={option.photo.alt}
+          {...imageDescription(option.photo.src, option.photo.alt)}
           width={option.photo.width}
           height={option.photo.height}
           loading="lazy"
@@ -215,7 +216,7 @@ export function PartnerLanding({ config }: { config: PartnerLandingConfig }) {
             width={img.width}
             height={img.height}
             sizes="100vw"
-            alt=""
+            alt="" aria-hidden="true"
             loading="eager"
             fetchPriority="high"
             decoding="async"

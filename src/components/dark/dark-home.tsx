@@ -1,8 +1,8 @@
 import { PackageLink } from "@/components/offer-facts";
 import "@/styles/quick-booking.css";
 import { WorkshopFacts } from "@/components/workshop-facts";
-import { Link, useRouter } from "@tanstack/react-router";
-import { Fragment, useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type MouseEvent, type ReactNode, type RefObject } from "react";
+import { Link, useRouter, useRouterState } from "@tanstack/react-router";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type MouseEvent, type ReactNode, type RefObject } from "react";
 import {
   cities,
   packageServiceSlug,
@@ -27,7 +27,8 @@ import { lossburgAddressLabel, lossburgHandoverNote, lossburgLocation } from "@/
 import { pickupCardDistance, pickupCardLabel, pickupCardPrice } from "@/lib/city-copy";
 import { isConsolidatedService } from "@/lib/seo-policy";
 import { BeforeAfterSlider, sectionComparisonSizes } from "@/components/before-after-slider";
-import { chooseOnCard, quickQuote, useBookingChoice } from "@/components/booking-choice";
+import { surfaceNotice } from "@/data/prices";
+import { chooseOnCard, quickQuote, transferredOptions, useBookingChoice } from "@/components/booking-choice";
 import { GoogleRating } from "@/components/google-rating";
 import { PackageKicker } from "@/components/package-kicker";
 import { eur, money } from "@/lib/utils";
@@ -204,6 +205,7 @@ function Showcase() {
           ref={player}
           src="/videos/white-gloss-showcase.mp4"
           poster="/videos/white-gloss-showcase.webp"
+          {...{ loading: "lazy" }}
           width={720}
           height={1280}
           playsInline
@@ -318,11 +320,13 @@ function DarkBooking({
   const choice = useBookingChoice();
   const [opened, setOpened] = useState(Boolean(initialPackage));
   const classic = useRef<HTMLDivElement>(null);
+  const search = useRouterState({ select: (state) => state.location.searchStr });
+  const entryOptions = useMemo(() => transferredOptions(initialPackage, search), [initialPackage, search]);
   const [enteredPackage, setEnteredPackage] = useState(initialPackage);
   // A package deep link takes precedence on entry, then the visitor owns the selection.
   useEffect(() => {
     if (initialPackage) {
-      chooseOnCard({ packageId: initialPackage });
+      chooseOnCard({ packageId: initialPackage, ...entryOptions, ...(initialCity ? { citySlug: initialCity } : {}) });
       // Package links arrive as a full document, outside the router's path-change event.
       if (window.location.hash === "#buchung" && document.activeElement === document.body &&
           !document.querySelector(".consent-banner")) {
@@ -330,9 +334,12 @@ function DarkBooking({
       }
     }
     setEnteredPackage(undefined);
-  }, [initialPackage]);
+  }, [initialPackage, initialCity, entryOptions]);
   const packageId = enteredPackage ?? choice.packageId;
-  const quote = quickQuote({ packageId, classId: choice.classId }, regional);
+  const displayChoice = enteredPackage
+    ? { ...choice, ...entryOptions, packageId, citySlug: initialCity ?? choice.citySlug }
+    : choice;
+  const quote = quickQuote(displayChoice, regional);
   const subscribe = useCallback(
     (notify: () => void) => {
       const unsubscribe = router.history.subscribe(() => queueMicrotask(notify));
@@ -432,7 +439,7 @@ function DarkBooking({
               <legend>Fahrzeugklasse</legend>
               <div className="quick-pills quick-pills--vehicle">
                 {vehicleClasses.map((vehicle) => (
-                  <button key={vehicle.id} type="button" aria-pressed={choice.classId === vehicle.id}
+                  <button key={vehicle.id} type="button" aria-pressed={displayChoice.classId === vehicle.id}
                     onClick={() => chooseOnCard({ classId: vehicle.id })}>
                     {vehicle.label}
                   </button>
@@ -440,11 +447,12 @@ function DarkBooking({
               </div>
             </fieldset>
             <div className="quick-total" aria-live="polite" aria-atomic="true">
-              <span>{quote.label} · {quote.vehicle.label}</span>
-              <strong>{quote.price === undefined ? "Nach Beratung" : `ab ${eur(quote.price)}`}
+              <span>{quote.label} · {quote.vehicle.label}{quote.pickupOnRequest && " zzgl. Abholung nach Absprache"}</span>
+              <strong>{quote.price === undefined ? "Nach Beratung" : `${quote.maximum ? "Höchstbetrag" : "ab"} ${eur(quote.price)}`}
                 {quote.price !== undefined && <small>{site.vatNote}</small>}
               </strong>
             </div>
+            {quote.maximum && <p className="small" role="status">{surfaceNotice}</p>}
             <nav className="quick-links" aria-label="Art der Anfrage">
               <a className="quick-request" href="#paket-formular" data-keep-scroll onClick={selectMode}
                 aria-current={!rundum ? "location" : undefined} aria-expanded={classicOpen && !rundum} aria-controls="paket-formular">
@@ -563,7 +571,7 @@ export function DarkHome({
                 className="reel__poster"
                 src={blankPixel}
                 data-src={scrollFilm.desktopPoster}
-                alt=""
+                alt="" aria-hidden="true"
                 width={1280}
                 height={720}
                 decoding="async"
@@ -577,7 +585,7 @@ export function DarkHome({
               <source media={homeHero.mobileQuery} type="image/webp" srcSet={homeHero.mobile} />
               <img
                 src={homeHero.desktop}
-                alt=""
+                alt="" aria-hidden="true"
                 width={1082}
                 height={676}
                 fetchPriority="high"
@@ -673,7 +681,7 @@ export function DarkHome({
               <div className="sh-shots" aria-hidden="true">
                 {stepShots.map((shot, i) => (
                   <img key={shot.src} className={i === 0 ? "on" : undefined} src={shot.src} srcSet={shot.srcSet}
-                    sizes="(min-width: 900px) 46vw, 92vw" width={shot.width} height={shot.height} alt="" loading="lazy" decoding="async" />
+                    sizes="(min-width: 900px) 46vw, 92vw" width={shot.width} height={shot.height} alt="" aria-hidden="true" loading="lazy" decoding="async" />
                 ))}
               </div>
             </div>
@@ -901,7 +909,7 @@ export function DarkHome({
 function SandboxBackdrop({ name, side }: { name: string; side: "l" | "r" }) {
   return (
     <div className={`sbs__bg sbs__bg--${side}`} aria-hidden="true">
-      <img src={`/media/sandbox/bg-${name}.webp`} alt="" width="1400" height="788" loading="lazy" decoding="async" />
+      <img src={`/media/sandbox/bg-${name}.webp`} alt="" aria-hidden="true" width="1400" height="788" loading="lazy" decoding="async" />
     </div>
   );
 }

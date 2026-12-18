@@ -143,7 +143,9 @@ try {
       if (!accepted) assert.equal(external.length, 0, "Rejection and unavailable storage keep tracking off");
       else {
         await page.waitForFunction(() => !!document.querySelector('script[src^="https://www.googletagmanager.com/gtag/js"]'));
-        assert.ok(external.every((url) => url.startsWith("www.googletagmanager.com/gtag/js")));
+        await page.waitForLoadState("networkidle");
+        assert.deepEqual(external, ["www.googletagmanager.com/gtag/js"], scenario + ": exactly one intercepted tag loader");
+        assert.equal(await page.locator('script[src^="https://www.googletagmanager.com/gtag/js"]').count(), 1);
       }
       assert.deepEqual(pageErrors, [], scenario + ": no hydration or runtime errors");
       await page.screenshot({ path: output + "/" + scenario + "-after-reopen.png" });

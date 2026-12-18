@@ -21,21 +21,75 @@ const { default: desktop } = await import(
 );
 const { launch } = await import(pathToFileURL(createRequire(pkg).resolve("chrome-launcher")));
 const categories = ["performance", "accessibility", "best-practices", "seo"];
+const failures = [];
+const results = [];
+
+function qrDiagnostics(lhr, artifacts) {
+  const numeric = (id) => lhr.audits[id]?.numericValue ?? null;
+  const observed = lhr.audits.metrics?.details?.items?.[0] ?? {};
+  const lcp = artifacts.TraceElements?.find(
+    (item) => item.traceEventType === "largest-contentful-paint",
+  );
+  // For image LCP use the trace's image URL (including a responsive source),
+  // rather than assuming that the DOM src attribute was the downloaded file.
+  const imagePaint =
+    lcp?.type === "image"
+      ? artifacts.Trace.traceEvents.findLast(
+          (event) =>
+            event.name === "LargestImagePaint::Candidate" &&
+            event.args?.data?.DOMNodeId === lcp.nodeId,
+        )
+      : null;
+  const phases = lhr.audits["lcp-phases-insight"]?.details?.items?.find(
+    (item) => item.type === "table",
+  );
+  const failedSeo = lhr.categories.seo.auditRefs
+    .filter(({ id }) => {
+      const audit = lhr.audits[id];
+      return (
+        (typeof audit.score === "number" && audit.score < 1) || audit.scoreDisplayMode === "error"
+      );
+    })
+    .map(({ id }) => ({
+      id,
+      score: lhr.audits[id].score,
+      reason: lhr.audits[id].errorMessage ?? lhr.audits[id].displayValue,
+    }));
+  return {
+    fcpMs: numeric("first-contentful-paint"),
+    tbtMs: numeric("total-blocking-time"),
+    siMs: numeric("speed-index"),
+    simulatedLcpMs: numeric("largest-contentful-paint"),
+    observedLcpMs: observed.observedLargestContentfulPaint ?? null,
+    lcpSelector: lcp?.node?.selector ?? null,
+    lcpType: lcp?.type ?? null,
+    lcpResourceUrl: imagePaint?.args.data.imageUrl ?? null,
+    observedLcpPhasesMs: Object.fromEntries(
+      (phases?.items ?? []).map(({ phase, duration }) => [phase, duration]),
+    ),
+    failedSeo,
+  };
+}
+
 await mkdir(".qa-output/packages", { recursive: true });
 for (const profile of ["mobile", "desktop"]) {
-  for (const slug of ["classic", "signature", "ceramic"]) {
+  for (const slug of ["classic", "signature", "ceramic", "visitenkarte"]) {
+    const path = slug === "visitenkarte" ? "/visitenkarte.html" : "/pakete/" + slug;
+    const scores = [];
     for (let sample = 1; sample <= 3; sample++) {
-      const chrome = await launch({
-        chromePath: chromium.executablePath(),
-        chromeFlags: [
-          "--headless",
-          "--no-sandbox",
-          "--disable-dev-shm-usage",
-          "--ignore-certificate-errors-spki-list=" + transport.spkiPin,
-        ],
-      });
+      let chrome;
+      const label = `${profile} ${path} #${sample}`;
       try {
-        const url = lighthouseBase + "/pakete/" + slug;
+        chrome = await launch({
+          chromePath: chromium.executablePath(),
+          chromeFlags: [
+            "--headless",
+            "--no-sandbox",
+            "--disable-dev-shm-usage",
+            "--ignore-certificate-errors-spki-list=" + transport.spkiPin,
+          ],
+        });
+        const url = lighthouseBase + path;
         const { lhr, artifacts } = await lighthouse(
           url,
           {
@@ -47,12 +101,28 @@ for (const profile of ["mobile", "desktop"]) {
           },
           profile === "desktop" ? desktop : undefined,
         );
-        assert.equal(lhr.finalDisplayedUrl, url);
-        assert.ok(!lhr.runtimeError);
         await writeFile(
           ".qa-output/packages/" + profile + "-" + slug + "-" + sample + ".json",
           JSON.stringify(lhr),
         );
+        assert.equal(lhr.finalDisplayedUrl, url);
+        assert.ok(!lhr.runtimeError, lhr.runtimeError?.message);
+        const row = {
+          ...Object.fromEntries(
+            categories.map((name) => {
+              const score = lhr.categories[name]?.score;
+              assert.ok(Number.isFinite(score), `Missing ${name} score`);
+              return [name, Math.round(100 * score)];
+            }),
+          ),
+          lcp: lhr.audits["largest-contentful-paint"].numericValue,
+          cls: lhr.audits["cumulative-layout-shift"].numericValue,
+        };
+        assert.ok(Number.isFinite(row.cls) && Number.isFinite(row.lcp), "Missing CLS or LCP");
+        scores.push(row);
+        const diagnostics = slug === "visitenkarte" ? qrDiagnostics(lhr, artifacts) : undefined;
+        results.push({ profile, path, sample, ...row, diagnostics });
+        if (diagnostics) console.log("QR-DIAG", label, JSON.stringify(diagnostics));
         const settings = lhr.configSettings;
         if (sample === 1 && slug === "classic")
           console.log(
@@ -71,13 +141,19 @@ for (const profile of ["mobile", "desktop"]) {
             events.find(
               (e) => e.name === "navigationStart" && e.args?.data?.documentLoaderURL === url,
             )?.ts ?? events[0].ts;
-          const fonts = artifacts.DevtoolsLog.filter(m => m.method==="Network.responseReceived" && m.params.type==="Font")
-            .map(m => [Math.round(m.params.timestamp*1000-start/1000),new URL(m.params.response.url).pathname]);
-          console.log("FONT",profile,slug,JSON.stringify(fonts));
+          const fonts = artifacts.DevtoolsLog.filter(
+            (m) => m.method === "Network.responseReceived" && m.params.type === "Font",
+          ).map((m) => [
+            Math.round(m.params.timestamp * 1000 - start / 1000),
+            new URL(m.params.response.url).pathname,
+          ]);
+          console.log("FONT", profile, slug, JSON.stringify(fonts));
           const shifts = events
             .filter(
               (e) =>
-                e.name === "LayoutShift" && e.args?.data?.score > 0 && !e.args.data.had_recent_input,
+                e.name === "LayoutShift" &&
+                e.args?.data?.score > 0 &&
+                !e.args.data.had_recent_input,
             )
             .map((e) => [
               Math.round((e.ts - start) / 1000),
@@ -109,9 +185,46 @@ for (const profile of ["mobile", "desktop"]) {
           lhr.audits["largest-contentful-paint"].numericValue,
           lhr.audits["cumulative-layout-shift"].numericValue,
         );
+      } catch (error) {
+        failures.push(`${label}: ${error.message}`);
+        console.error("SAMPLE-ERROR", label, error.message);
       } finally {
-        await chrome.kill();
+        if (chrome) {
+          try {
+            await chrome.kill();
+          } catch (error) {
+            failures.push(`${label}: Chrome cleanup: ${error.message}`);
+          }
+        }
       }
     }
+    const label = `${profile} ${path}`;
+    if (scores.length !== 3) {
+      failures.push(`${label}: completed ${scores.length}/3 samples`);
+      continue;
+    }
+    const median = Object.fromEntries(
+      Object.keys(scores[0]).map((key) => [
+        key,
+        scores.map((row) => row[key]).sort((a, b) => a - b)[1],
+      ]),
+    );
+    console.log("MEDIAN", profile, path, JSON.stringify(median));
+    const requireMetric = (ok, expectation) => {
+      if (!ok) failures.push(`${label}: ${expectation}`);
+    };
+    if (profile === "mobile") {
+      requireMetric(median.performance >= 99, "performance median >=99");
+      requireMetric(median.lcp < 2500, "LCP median <2500 ms");
+    }
+    requireMetric(median.cls < 0.1, "CLS median <0.1");
+    requireMetric(median.accessibility === 100, "accessibility median 100");
+    requireMetric(median["best-practices"] === 100, "best-practices median 100");
+    if (slug !== "visitenkarte") requireMetric(median.seo === 100, "SEO median 100");
   }
 }
+await writeFile(
+  ".qa-output/packages/lighthouse-results.json",
+  JSON.stringify({ results, failures }, null, 2),
+);
+if (failures.length) throw Error(failures.join("\n"));

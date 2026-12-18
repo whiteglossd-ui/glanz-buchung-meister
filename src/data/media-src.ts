@@ -1,3 +1,7 @@
+import logoManifest from "./brand-logo.generated.json" with { type: "json" };
+
+const importedLogo = logoManifest as { width: number; height: number } | null;
+
 /* Fotos tauschen: Dateien in /public/media/ ersetzen, Dateinamen behalten.
    hero.jpg / hero.webp / hero-*.avif = Startbild
    lack, keramik, felgen, leder, finish, dellen, atelier, private = Slots
@@ -18,3 +22,14 @@ export const logoAvifSrcSet =
 export const logoWebpSrcSet =
   "/media/logo-176.webp 176w, /media/logo-280.webp 280w, /media/logo-352.webp 352w, /media/logo-440.webp 440w";
 export const logoJsonLdHref = "/media/logo-760.webp";
+
+// The import command records the original dimensions after writing all derivatives.
+export const originalLogoHref = importedLogo
+  ? "/media/brand/White-Gloss-Logo-Auto-korrigiert-transparent.png"
+  : null;
+
+export function brandLogoHeight(width: number, previousHeight: number) {
+  return importedLogo
+    ? Math.round((width * importedLogo.height) / importedLogo.width)
+    : previousHeight;
+}

@@ -1,3 +1,4 @@
+import { sectionFontPreloads } from "@/lib/public-font-preloads";
 import { prices } from "../data/prices.ts";
 import { createFileRoute } from "@tanstack/react-router";
 import { HomePage } from "@/components/home-page";
@@ -30,7 +31,7 @@ export const Route = createFileRoute("/")({
       robots: match.search.paket ? "noindex,follow" : undefined,
       ...(hero ? { image: hero.src } : {}),
     });
-    return { ...head, links: [...head.links, ...scrollFilmPreloads] };
+    return { ...head, links: [...head.links, ...scrollFilmPreloads, ...sectionFontPreloads] };
   },
 });
 

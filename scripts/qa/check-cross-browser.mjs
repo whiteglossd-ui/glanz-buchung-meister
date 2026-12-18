@@ -88,19 +88,19 @@ async function verifyContactCard(page, label) {
   const hours = page.getByRole("region", { name: "Werkstattzeiten" });
   assert.ok(await hours.isVisible(), `${label}: Werkstattzeiten auf der Visitenkarte`);
   assert.match((await hours.innerText()).replace(/\s+/g, " "), /Mo–Fr 09:00–17:00 Uhr · Sa & So geschlossen · Termine & Abholungen nach Absprache auch außerhalb der Zeiten & am Wochenende/);
-  const background = () => page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor);
-  assert.equal(await background(), "rgb(242, 243, 245)", `${label}: follows the device in System mode`);
-  const theme = page.getByRole("group", { name: "Darstellung" });
+  assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme), "dark",
+    `${label}: QR page uses the site's dark palette even in a light device theme`);
   await page.evaluate(() => document.fonts.ready);
-  for (const [name, color] of [["Dunkel", "rgb(9, 10, 13)"], ["Hell", "rgb(242, 243, 245)"]]) {
-    await theme.getByText(name, { exact: true }).click();
-    assert.ok(await theme.getByRole("radio", { name, exact: true }).isChecked());
-    assert.equal(await background(), color, `${label}: ${name} switches the palette`);
-    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${label}: ${name} fits the viewport`);
-    await screenshot(page, `${label}-visitenkarte-${name.toLowerCase()}.png`);
-  }
-  assert.equal(await page.getByRole("link", { name: /Kontakt speichern/ }).getAttribute("href"), "/visitenkarte.vcf");
-  report.checks.push(`${label}: contact card follows the device, switches themes and keeps its vCard link`);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${label}: QR layout fits the viewport`);
+  const actions = page.locator("nav.actions a");
+  assert.deepEqual(await actions.allTextContents(), ["Kontakt speichern", "Anrufen", "WhatsApp", "Termin anfragen", "Pakete und Preise"]);
+  await actions.first().focus();
+  await page.keyboard.press("Tab");
+  assert.ok(await actions.nth(1).evaluate(el => el.matches(":focus-visible") && parseFloat(getComputedStyle(el).outlineWidth) >= 2),
+    `${label}: QR keyboard focus is visible`);
+  assert.equal(await actions.first().getAttribute("href"), "/visitenkarte.vcf");
+  await screenshot(page, `${label}-visitenkarte-dunkel.png`);
+  report.checks.push(`${label}: dark contact card, five actions, visible keyboard focus and vCard download`);
 }
 
 try {

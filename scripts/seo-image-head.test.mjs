@@ -56,7 +56,7 @@ test("pageHead preserves ordinary JPEG, WebP and default image metadata", () => 
   for (const [image, expectedImage, type] of [
     ["/media/atelier.jpg", "/media/atelier.jpg", "image/jpeg"],
     ["/media/atelier-800.webp", "/media/atelier-800.webp", "image/webp"],
-    [undefined, "/media/hero.jpg", "image/jpeg"],
+    [undefined, media.originalLogoHref ? "/media/brand/logo-og.png" : "/media/hero.jpg", media.originalLogoHref ? "image/png" : "image/jpeg"],
     ["/api/studio-media-upload", "/api/studio-media-upload", "image/jpeg"],
     ["/media/other-extensionless-image", "/media/other-extensionless-image", "image/jpeg"],
   ]) {

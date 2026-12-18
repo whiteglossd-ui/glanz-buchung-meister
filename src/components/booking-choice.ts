@@ -1,8 +1,29 @@
 import { useSyncExternalStore } from "react";
-import { packages, vehicleClasses, type PackageId, type VehicleClass } from "@/data/site";
+import { selectedExtras } from "@/data/offer-facts";
+import { packages, quoteTotal, vehicleClasses, type PackageId, type VehicleClass } from "@/data/site";
 
-type Choice = { packageId: PackageId | undefined; classId: VehicleClass["id"]; revision: number };
-const defaults: Choice = { packageId: "premium", classId: "kompakt", revision: 0 };
+type Choice = {
+  packageId: PackageId | undefined;
+  classId: VehicleClass["id"];
+  extraIds: string[];
+  citySlug: string;
+  revision: number;
+};
+const defaults: Choice = {
+  packageId: "premium", classId: "kompakt", extraIds: [], citySlug: "horb-am-neckar", revision: 0,
+};
+
+export function transferredOptions(packageId: PackageId | undefined, search: string) {
+  if (!packageId) return undefined;
+  const params = new URLSearchParams(search);
+  const raw = params.get("extras");
+  if (raw === null) return undefined;
+  return {
+    extraIds: selectedExtras(packageId, raw),
+    classId: vehicleClasses.find((v) => v.id === params.get("klasse"))?.id ?? defaults.classId,
+  };
+}
+
 let choice = defaults;
 const listeners = new Set<() => void>();
 
@@ -30,8 +51,17 @@ export function selectClass(classId: Choice["classId"]) {
   update({ ...choice, classId });
 }
 
+export function selectExtras(value: string[] | ((previous: string[]) => string[])) {
+  const extraIds = typeof value === "function" ? value(choice.extraIds) : value;
+  if (extraIds !== choice.extraIds) update({ ...choice, extraIds });
+}
+
+export function selectCity(citySlug: string) {
+  if (citySlug !== choice.citySlug) update({ ...choice, citySlug });
+}
+
 // A new selection above the form returns it to step 1 without discarding its draft.
-export function chooseOnCard(next: Partial<Pick<Choice, "classId" | "packageId">>) {
+export function chooseOnCard(next: Partial<Omit<Choice, "revision">>) {
   update({ ...choice, ...next, revision: choice.revision + 1 });
 }
 
@@ -43,7 +73,11 @@ function whatsAppLink(lines: string[]) {
   return `https://wa.me/4915233540284?text=${encodeURIComponent(lines.join("\n"))}`;
 }
 
-export function quickQuote({ packageId, classId }: Pick<Choice, "packageId" | "classId">, regional: boolean) {
+export function quickQuote(
+  { packageId, classId, extraIds = [], citySlug }: Pick<Choice, "packageId" | "classId"> & Partial<Pick<Choice, "extraIds" | "citySlug">>,
+  regional: boolean,
+) {
+  const quote = packageId ? quoteTotal({ packageId, classId, extraIds, citySlug }) : undefined;
   const pack = packages.find((item) => item.id === packageId);
   const vehicle = vehicleClasses.find((item) => item.id === classId)!;
   const label = pack?.name.replace(/^White-Gloss /, "") ?? "Beratung";
@@ -54,7 +88,9 @@ export function quickQuote({ packageId, classId }: Pick<Choice, "packageId" | "c
   return {
     label,
     vehicle,
-    price: pack ? pack.price * vehicle.factor : undefined,
+    price: quote?.total,
+    maximum: quote?.maximum ?? false,
+    pickupOnRequest: quote?.pickupOnRequest ?? false,
     whatsapp: whatsAppLink([
       "Hallo White-Gloss Detailing, ich möchte eine Fahrzeugaufbereitung anfragen.",
       `Paket: ${label}`,

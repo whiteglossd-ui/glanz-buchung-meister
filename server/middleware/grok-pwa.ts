@@ -15,6 +15,7 @@
  *   runtime hook's return value, and `render:html` does not exist in Nitro v3.
  */
 import installPageTemplate from "../../scripts/install-page.html?raw";
+import { compressHtml } from "../html-compression";
 import { REVALIDATE_CACHE_CONTROL } from "../cache-policy";
 import { applySecurityHeaders, inlineScriptHashes } from "../security-headers";
 import { grokOgIdentity } from "virtual:grok-og-identity";
@@ -36,24 +37,6 @@ function requestHost(event: GrokPwaEvent): string {
   return (
     event.req.headers.get("x-forwarded-host") ?? event.req.headers.get("host") ?? event.url.host
   );
-}
-
-function gzipHtml(response: Response, acceptEncoding: string): Response {
-  if (!response.body) return response;
-  if (response.headers.get("content-encoding")) return response;
-  if (!/\bgzip\b/i.test(acceptEncoding)) return response;
-  if (typeof CompressionStream === "undefined") return response;
-  const headers = new Headers(response.headers);
-  headers.set("content-encoding", "gzip");
-  const vary = headers.get("vary");
-  if (!vary) headers.set("vary", "Accept-Encoding");
-  else if (!/accept-encoding/i.test(vary)) headers.append("vary", "Accept-Encoding");
-  headers.delete("content-length");
-  return new Response(response.body.pipeThrough(new CompressionStream("gzip")), {
-    status: response.status,
-    statusText: response.statusText,
-    headers,
-  });
 }
 
 function injectHeadStreaming(response: Response, host: string): Response {
@@ -120,7 +103,7 @@ export default async function grokPwaMiddleware(
       hsts: true,
       scriptHashes: inlineScriptHashes(html),
     });
-    return gzipHtml(
+    return compressHtml(
       new Response(html, {
         headers,
       }),
@@ -137,7 +120,7 @@ export default async function grokPwaMiddleware(
     String(result.headers.get("content-type") ?? "").includes("text/html") &&
     !result.headers.get("content-encoding")
   ) {
-    return gzipHtml(injectHeadStreaming(result, requestHost(event)), acceptEncoding);
+    return compressHtml(injectHeadStreaming(result, requestHost(event)), acceptEncoding);
   }
   return result;
 }

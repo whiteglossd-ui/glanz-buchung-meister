@@ -11,7 +11,11 @@ assertIsolatedGithubCi();
 const packageImages = [390, 1366].flatMap(width =>
   ["classic","signature","ceramic"].flatMap(slug =>
     ["", "-card", "-selection", "-total"].map(step => `packages/${width}-${slug}${step}.png`)));
+const qrScreenshots = [390, 1366].flatMap(width =>
+  ["start", "preise", "leistungen", "pakete-classic", "pakete-signature", "pakete-ceramic", "visitenkarte"]
+    .map(name => `qr-review/${name}-${width}.png`));
 const files = [
+  ...qrScreenshots,
   ...packageImages,
   ...[390, 1440].flatMap((width) => [`booking-ui/chromium-${width}-rundum-initial-first-visit.png`, `booking-ui/chromium-${width}-rundum-initial-consent-dismissed.png`]),
   ...[320, 768, 1024, 1440].flatMap((width) => [`booking-ui/chromium-${width}-rundum-intro.png`, `booking-ui/chromium-${width}-rundum-form.png`]),
@@ -44,14 +48,18 @@ const output = resolve(".qa-output/review-images");
 await mkdir(output, { recursive: true });
 let exported = 0;
 for (const file of files) {
-  if (exported >= 43 + packageImages.length) break;
+  if (exported >= 43 + packageImages.length + qrScreenshots.length) break;
   let source;
   try { source = await readFile(resolve(".qa-output", file)); }
   catch (error) {
     if (error.code === "ENOENT") { console.log(`REVIEW_IMAGE_MISSING:${file}`); continue; }
     throw error;
   }
-  const { data, info } = await sharp(source).resize({ width: 1200, height: 1500, fit: "inside", withoutEnlargement: true }).jpeg({ quality: 80 }).toBuffer({ resolveWithObject: true });
+  const picture = sharp(source);
+  // Preserve the requested 390/1366 pixel screenshots and full QR page heights.
+  if (!qrScreenshots.includes(file))
+    picture.resize({ width: 1200, height: 1500, fit: "inside", withoutEnlargement: true });
+  const { data, info } = await picture.jpeg({ quality: 80 }).toBuffer({ resolveWithObject: true });
   const name = file.replaceAll("/", "-").replace(/\.png$/, ".jpg");
   await writeFile(resolve(output, name), data);
   console.log("WG_REVIEW_IMAGE:" + JSON.stringify({ name, width: info.width, height: info.height, sha256: createHash("sha256").update(data).digest("hex"), data: data.toString("base64") }));
