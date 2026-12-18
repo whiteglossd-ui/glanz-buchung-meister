@@ -1,3 +1,4 @@
+import { sectionFontPreloads } from "@/lib/public-font-preloads";
 import { createFileRoute, notFound, useRouterState } from "@tanstack/react-router";
 import { ceramicWheels, surfaceNotice } from "@/data/prices";
 import { useEffect, useState, type ReactNode } from "react";
@@ -61,14 +62,7 @@ export const Route = createFileRoute("/pakete/$slug")({
     });
     // The bottom-aligned hero shifts when a late face changes its line count.
     // The two primary weights already have global preloads in __root.
-    const fonts = ["barlow-300", "barlow-600", "barlow-500", "bc-400"].map(name => ({
-      rel: "preload" as const,
-      href: `/fonts/de-v1/${name}.woff2`,
-      as: "font",
-      type: "font/woff2",
-      crossOrigin: "anonymous" as const,
-    }));
-    return { ...head, links: [...head.links, ...fonts] };
+    return { ...head, links: [...head.links, ...sectionFontPreloads] };
   },
   component: PackageRoute,
 });

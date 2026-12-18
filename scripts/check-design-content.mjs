@@ -909,7 +909,7 @@ const PACKAGE_PAGE_BLOBS = Object.freeze({
 const QR_REVIEW_BLOBS = Object.freeze({
   "src/components/configurator.tsx": "56d0e6d3e88dcb37652b267cac71bb996d3c36f7",
   "src/components/dark/dark-chrome.tsx": "a23be9515f0528b6ec52be97bc6f8433a03cd4de",
-  "src/components/dark/dark-home.tsx": "cc1eb7d362ddf794509a3186d5724f2652ccf5e3",
+  "src/components/dark/dark-home.tsx": "b2eae378128cfd89af888c7084f026ea3db79456",
   "src/components/dark/slogan-marquee.tsx": "98744b832b348688c9058ec75392f1d591cb8c42",
   "src/components/full-service.tsx": "9a1e4b3d0b059167c99da72101803cd39200689a",
   "src/components/home-process.tsx": "9c80e26e57020f4c2ed5c903970813bae6c96870",
@@ -921,6 +921,7 @@ const QR_REVIEW_BLOBS = Object.freeze({
   "src/data/contact-card.ts": "7f9093dba7351581fc7831d9e4a945099a9cbef4",
   "src/data/google-profile.ts": "33867b9d7f8fd102a7afc6dcf442e0d2b0c570ba",
   "src/lib/seo.ts": "9f9da11811dadc9b256f0d04f49de1c74bbee43a",
+  "src/routes/index.tsx": "f8ac25fb421c1c95fb483676fbeaa30231a09633",
   "src/routes/leistungen.$slug.index.tsx": "324a3a966a03ecc7736629f7eb0173865772a688",
   "src/routes/preise.tsx": "f2359907b1f360afdf9729f245da5ec74437607a",
 });

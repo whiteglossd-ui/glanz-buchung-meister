@@ -205,6 +205,7 @@ function Showcase() {
           ref={player}
           src="/videos/white-gloss-showcase.mp4"
           poster="/videos/white-gloss-showcase.webp"
+          {...{ loading: "lazy" }}
           width={720}
           height={1280}
           playsInline

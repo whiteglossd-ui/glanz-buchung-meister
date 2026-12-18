@@ -188,6 +188,7 @@ function evaluate(relativePath, dependencies, globals = {}) {
     require(name) {
       if (name === "@/data/prices" || name === "../data/prices.ts") return priceData;
       if (name === "@/data/site") return siteData;
+      if (name === "@/lib/public-font-preloads") return evaluate("lib/public-font-preloads.ts", {});
       if (name === "@/lib/image-description") return evaluate("lib/image-description.ts", {});
       if (name === "@/components/slogan-band") return evaluate("components/slogan-band.tsx", {});
       if (name === "@/data/workshop-hours") return workshopHours;
