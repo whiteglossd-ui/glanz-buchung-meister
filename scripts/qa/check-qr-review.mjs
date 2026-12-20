@@ -36,6 +36,42 @@ async function isolatedContext(settings) {
   return context;
 }
 
+// A hero screenshot alone does not show the actions under the package cards.
+async function capturePackageCards(page, path, width, slug) {
+  const home = path === "/";
+  const cards = page.locator(home ? ".sh-pk__grid > article" : "#paketkatalog > li");
+  const actions = home ? ".prow__act" : ".pricing-actions";
+  assert.equal(await cards.count(), 3, path + " package cards");
+  // The desktop grid fits on one screen. At 390px each card is its own row.
+  const groups = width === 390 ? [[0], [1], [2]] : [[0, 1, 2]];
+  const packages = ["classic", "signature", "ceramic"];
+  for (const indices of groups) {
+    const first = cards.nth(indices[0]);
+    await first.evaluate(card => card.scrollIntoView({ block: "center", behavior: "instant" }));
+    const visibleActions = [];
+    for (const index of indices) {
+      const card = cards.nth(index);
+      const photo = card.locator("img");
+      if (await photo.count()) await photo.evaluate(img => img.decode());
+      const cta = card.locator(actions + ' a[href^="/pakete/' + packages[index] + '"]');
+      await cta.waitFor();
+      visibleActions.push(cta);
+    }
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    for (const cta of visibleActions) {
+      assert.ok(await cta.evaluate(anchor => {
+        const rect = anchor.getBoundingClientRect();
+        return rect.top >= 0 && rect.bottom <= innerHeight &&
+          anchor.contains(document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2));
+      }), path + " package detail action visible in screenshot");
+    }
+    const group = width === 390 ? "-" + packages[indices[0]] : "";
+    const filename = slug + "-karten" + group + "-" + width + ".png";
+    await page.screenshot({ path: output + "/" + filename, animations: "disabled" });
+    console.log("SCREEN", width, path, filename);
+  }
+}
+
 async function screenshots() {
   for (const width of [390, 1366]) {
     const context = await isolatedContext({ viewport: { width, height: width === 390 ? 844 : 900 } });
@@ -54,6 +90,7 @@ async function screenshots() {
           fullPage: path === cardPath,
         });
         console.log("SCREEN", width, path);
+        if (path === "/" || path === "/preise") await capturePackageCards(page, path, width, slug);
       }
     } finally { await context.close(); }
   }

@@ -78,7 +78,7 @@ export function PackageShowcase() {
                       {site.vatNote} · {pack.duration}
                     </p>
                     <PackageLink pack={pack} className="atelier-text-link">
-                      Paket ansehen <IconArrowRight aria-hidden />
+                      Paketdetails<span className="sr-only"> für {pack.name}</span> <IconArrowRight aria-hidden />
                     </PackageLink>
                   </div>
                 </div>

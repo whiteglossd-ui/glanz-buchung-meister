@@ -199,9 +199,6 @@ function evaluate(relativePath, dependencies, globals = {}) {
       if (name in dependencies) return dependencies[name];
       if (name === "@/components/hero-text") return evaluate("components/hero-text.tsx", {});
       if (name === "@/lib/sandbox-hero") return evaluate("lib/sandbox-hero.ts", {});
-      if (name === "@/components/package-kicker") return evaluate("components/package-kicker.tsx", {
-        "@tanstack/react-router": dependencies["@tanstack/react-router"],
-      });
       if (name === "react") return React;
       if (name === "react/jsx-runtime") return jsxRuntime;
       if (name.endsWith(".css")) return {};
@@ -375,10 +372,13 @@ test("Rundum opens the service form below three packages, advice uses WhatsApp w
   }
 });
 
-function assertSignatureLink(html) {
-  const links = [...html.matchAll(/<a\b[^>]*href="\/leistungen\/leasingrueckgabe"[^>]*>(.*?)<\/a>/gs)];
-  assert.equal(links.filter(([, label]) => text(label) === "ideal zur Leasingrückgabe").length, 1);
-  assert.ok(text(html).includes(siteData.packages.find((p) => p.id === "premium").kicker));
+function assertPackageCardCatalog(catalog) {
+  assert.ok(catalog, "The rendered package catalog must exist");
+  const links = [...catalog.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>(.*?)<\/a>/gs)];
+  assert.deepEqual(links.map(([, href]) => new URL(href, siteData.site.origin).pathname),
+    ["/pakete/classic", "/pakete/signature", "/pakete/ceramic"]);
+  for (const [, , label] of links) assert.match(text(label), /\bPaketdetails\b/);
+  assert.ok(text(catalog).includes(siteData.packages.find((p) => p.id === "premium").kicker));
 }
 
 test("prices expose every available extra and complete package details in the initial HTML", () => {
@@ -409,7 +409,7 @@ test("prices expose every available extra and complete package details in the in
   });
   assert.equal(Route.head({match:{search:{}}}).links.find((link) => link.rel === "canonical").href, siteData.site.origin + "/preise");
   const html = render(Route.component);
-  assertSignatureLink(html);
+  assertPackageCardCatalog(html.match(/<ol id="paketkatalog"[^>]*>(.*?)<\/ol>/s)?.[1]);
   assert.match(text(html), /★★★★★ 4,9 von 5 · 22 Google-Bewertungen/);
   assert.ok(html.includes(`href="${googleData.googleProfile.url}"`));
   assert.doesNotMatch(html, /<figcaption[^>]*>No Compromise/);
@@ -603,7 +603,7 @@ test("both home variants render one conversion flow and an accessible location c
   });
   for (const location of ["horb", "lossburg"]) {
     const html = render(HomePage, { location });
-    assertSignatureLink(html);
+    assertPackageCardCatalog(html.match(/<div class="prows sh-pk__grid">(.*?)<p class="sh-pk__note">/s)?.[1]);
     const booking = html.slice(html.indexOf('id="buchung"'), html.indexOf("</section>", html.indexOf('id="buchung"')));
     assert.ok(text(booking).includes(workshopHours.workshopCopy.booking));
     assert.equal(text(html).includes("Warum White-Gloss Detailing in Horb am Neckar?"), location === "horb");

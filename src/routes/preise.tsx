@@ -8,7 +8,7 @@ import { LazyConfigurator } from "@/components/lazy-configurator";
 import { WhatsAppPhotoCta } from "@/components/whatsapp-photo-cta";
 import { PageHero } from "@/components/page-hero";
 import { GoogleRating } from "@/components/google-rating";
-import { PackageKicker } from "@/components/package-kicker";
+import { heroText } from "@/components/hero-text";
 import {
   freePickupLocations,
   extras,
@@ -143,26 +143,17 @@ function PreisePage() {
                   {p.featured && <span className="pack__tag">Unsere Empfehlung</span>}
                 </picture>
                 <div className="pack__body">
-                  <h2 className="pricing-card-title"><PackageLink pack={p} className="">{p.name}</PackageLink></h2>
-                  <p className="pricing-card-copy"><PackageKicker text={p.kicker} /></p>
+                  <h2 className="pricing-card-title">{p.name}</h2>
+                  <p className="pricing-card-copy">{heroText(p.kicker)}</p>
                   <p className="pack__price"><small>ab</small> {eur(p.price)}</p>
                   <p className="pricing-card-copy">
                     {site.vatNote} · {p.duration}
                     {p.id === "keramik" ? " · Politur vor dem Versiegeln inklusive" : ""}
                   </p>
                   <div className="pricing-actions">
-                    <PackageLink pack={p} className={ctaPrimary}>Paket ansehen</PackageLink>
-                    <Link
-                      to="/preise"
-                      search={{ paket: p.id }}
-                      hash="buchung"
-                      hashScrollIntoView={BOOKING_JUMP}
-                      onClick={focusBookingHeading}
-                      className="tlink"
-                      aria-label={`${p.name} im Preisrechner öffnen`}
-                    >
-                      Im Preisrechner öffnen <span aria-hidden="true">→</span>
-                    </Link>
+                    <PackageLink pack={p} className={ctaPrimary}>
+                      Paketdetails<span className="sr-only"> für {p.name}</span>
+                    </PackageLink>
                   </div>
                   <details className="pack__det">
                     <summary className="min-h-11 items-center" aria-label={`Leistungsumfang von ${p.name}`}>

@@ -726,7 +726,6 @@ const LEASING_SEO_BLOBS = Object.freeze({
   "public/robots.txt": "0bae22670678f6c946cc13fc8bf4e43dba6d58d4",
   "src/components/city-regional-service.tsx": "f9d31ed141ed5dff58371e6df31f2ff23f8e7fbd",
   "src/components/dark/dark-home.tsx": "e3cce949a2525fe03547bf76d479bd4cc429d197",
-  "src/components/package-kicker.tsx": "2ed75fd198d8e85c65cb144319e4872424e3ad17",
   "src/components/partner-landing.tsx": "4b5d6064eac2865dbaa061d55ecc74dac85b1f55",
   "src/components/service-sections.tsx": "e88c0b863cf48f09e75c30a94bc76a16775aa308",
   "src/data/service-page-copy.ts": "219bb91d23bf339ffa53f3051d4d8cdd4bcf1025",
@@ -909,11 +908,12 @@ const PACKAGE_PAGE_BLOBS = Object.freeze({
 const QR_REVIEW_BLOBS = Object.freeze({
   "src/components/configurator.tsx": "56d0e6d3e88dcb37652b267cac71bb996d3c36f7",
   "src/components/dark/dark-chrome.tsx": "a23be9515f0528b6ec52be97bc6f8433a03cd4de",
-  "src/components/dark/dark-home.tsx": "b2eae378128cfd89af888c7084f026ea3db79456",
+  "src/components/dark/dark-home.tsx": "5c79d5d62d052cf5de734b221d6e936ec08e2a3c",
   "src/components/dark/slogan-marquee.tsx": "98744b832b348688c9058ec75392f1d591cb8c42",
   "src/components/full-service.tsx": "9a1e4b3d0b059167c99da72101803cd39200689a",
   "src/components/home-process.tsx": "9c80e26e57020f4c2ed5c903970813bae6c96870",
   "src/components/media.tsx": "f6a8e1cd1de48f217615f666ed856f3bbdcca4ca",
+  "src/components/package-showcase.tsx": "5ff78a6139465edb28d3c6db5c4086706b50758d",
   "src/components/page-hero.tsx": "9c40e6606d6f1cd5f95be8c7a4b99e9b6eda4b8e",
   "src/components/partner-landing.tsx": "7b9e216d111ea4840dbc923f8956848ca6a1a8a6",
   "src/components/sandbox-page-end.tsx": "c7fd110472bb54c6aa5c9c9fc1bf0d975c75ab08",
@@ -923,7 +923,7 @@ const QR_REVIEW_BLOBS = Object.freeze({
   "src/lib/seo.ts": "9f9da11811dadc9b256f0d04f49de1c74bbee43a",
   "src/routes/index.tsx": "f8ac25fb421c1c95fb483676fbeaa30231a09633",
   "src/routes/leistungen.$slug.index.tsx": "324a3a966a03ecc7736629f7eb0173865772a688",
-  "src/routes/preise.tsx": "f2359907b1f360afdf9729f245da5ec74437607a",
+  "src/routes/preise.tsx": "e89e12562f9ef15522330411942a9be528585db1",
 });
 
 function sourceBlobId(source) {

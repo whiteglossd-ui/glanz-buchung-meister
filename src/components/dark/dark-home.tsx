@@ -5,7 +5,6 @@ import { Link, useRouter, useRouterState } from "@tanstack/react-router";
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type MouseEvent, type ReactNode, type RefObject } from "react";
 import {
   cities,
-  packageServiceSlug,
   packages,
   pickupKeramikNote,
   pickupTierSummary,
@@ -30,7 +29,6 @@ import { BeforeAfterSlider, sectionComparisonSizes } from "@/components/before-a
 import { surfaceNotice } from "@/data/prices";
 import { chooseOnCard, quickQuote, transferredOptions, useBookingChoice } from "@/components/booking-choice";
 import { GoogleRating } from "@/components/google-rating";
-import { PackageKicker } from "@/components/package-kicker";
 import { eur, money } from "@/lib/utils";
 import { heroText } from "@/components/hero-text";
 import { SloganMarquee } from "./slogan-marquee";
@@ -59,12 +57,6 @@ const partnerLinks = [
   ["/dellen-druecken", "Dellen drücken"],
   ["/smart-repair", "Smart Repair"],
 ] as const;
-
-const packageDetailLabel: Record<PackageId, string> = {
-  basis: "Zur Innenraumreinigung",
-  premium: "Zur Lackkorrektur",
-  keramik: "Zur Keramikversiegelung",
-};
 
 function Packages({ homePath }: { homePath: "/" | "/freudenstadt-lossburg" }) {
   const regional = homePath === "/freudenstadt-lossburg";
@@ -121,8 +113,8 @@ function Packages({ homePath }: { homePath: "/" | "/freudenstadt-lossburg" }) {
           <article key={p.id} className={`prow sh-pkg${p.featured ? " prow--rec sh-pkg--rec" : ""}`}>
             <div>
               <div className="sh-tagrow">{p.featured && <span className="sh-tag">Unsere Empfehlung</span>}</div>
-              <h3 className="prow__t"><PackageLink pack={p} regional={regional} vehicle={cls.id} className="">{p.name}</PackageLink></h3>
-              <p className="prow__d"><PackageKicker text={p.kicker} /></p>
+              <h3 className="prow__t">{p.name}</h3>
+              <p className="prow__d">{heroText(p.kicker)}</p>
               <p className="prow__meta">
                 {p.duration}
                 {p.id === "keramik" ? " · Politur vor der Versiegelung inklusive" : ""}
@@ -143,9 +135,6 @@ function Packages({ homePath }: { homePath: "/" | "/freudenstadt-lossburg" }) {
               <PackageLink pack={p} regional={regional} vehicle={cls.id} className={`btn ${p.featured ? "btn--solid" : "btn--line"}`}>
                 Paketdetails<span className="sr-only"> für {p.name}</span>
               </PackageLink>
-              <Link className="sh-ul" to="/leistungen/$slug" params={{ slug: packageServiceSlug[p.id] }}>
-                {heroText(packageDetailLabel[p.id])} <span aria-hidden="true">→</span>
-              </Link>
             </div>
           </article>
         ))}

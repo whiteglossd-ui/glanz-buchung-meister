@@ -1,3 +1,5 @@
+import { cities } from "../../src/data/site.ts";
+import { verifyPackageLinks } from "./package-card-links.mjs";
 import { packageFocus } from "./package-focus.mjs";
 import { assertIsolatedGithubCi } from "../hosting-policy.mjs";
 import assert from "node:assert/strict";
@@ -73,6 +75,21 @@ try {
         await capture("failure-" + errors.length).catch(() => {});
       }
     }
+    const serviceSources = ["/leistungen", ...Object.keys(packages).map(slug => "/pakete/" + slug)];
+    if (width === 1366) {
+      for (const path of ["/", "/preise", "/freudenstadt-lossburg", ...cities.map(city => "/abholservice/" + city.slug), ...serviceSources]) {
+        await check("SSR package links " + path, async () => {
+          const response = await context.request.get(qaBase + path, { headers: { Accept: "text/html" }, maxRedirects: 0 });
+          assert.equal(response.status(), 200, path);
+          return verifyPackageLinks(page, path, await response.text());
+        });
+      }
+    }
+    const checkCurrentLinks = (path) => check("browser package links " + path, () => verifyPackageLinks(page, path));
+    for (const path of ["/freudenstadt-lossburg", "/abholservice/freudenstadt"]) {
+      await visit(path);
+      await checkCurrentLinks(path);
+    }
     for (const [path, selector] of [
       ["/", ".sh-pkg .prow__act"],
       ["/preise", ".pricing-actions"],
@@ -83,6 +100,7 @@ try {
       for (const slug of Object.keys(packages))
         await check(path + " " + slug, async () => {
           await visit(path);
+          if (slug === "classic" && path !== "/faq") await checkCurrentLinks(path);
           let links = page.locator(selector + ' a[href^="/pakete/' + slug + '"]');
           if (path.includes("abholservice")) links = links.filter({ hasText: "Paketdetails" });
           const link = links.first();
@@ -106,6 +124,7 @@ try {
     for (const [slug, [id, base]] of Object.entries(packages))
       await check("calculator " + slug, async () => {
         await visit("/pakete/" + slug + "?utm_source=abnahme");
+        await checkCurrentLinks("/pakete/" + slug);
         await capture(slug);
         if (width === 390) {
           const rect = await page.locator("nav.mobile-contact:visible").first().boundingBox();

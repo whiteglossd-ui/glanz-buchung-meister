@@ -16,6 +16,7 @@ import {
   packageSlug,
   pickupTierSummary,
   processSteps,
+  services,
   site,
   vehicleClasses,
   type Package,
@@ -92,6 +93,7 @@ export function PackagePage({ pack: p }: { pack: Package }) {
   const quote = quoteTotal({ packageId: p.id, classId: vehicle?.id ?? "kompakt", extraIds: ids, citySlug: ort });
   const ceramic = p.id === "keramik";
   const path = packagePath(p.id);
+  const service = services.find((item) => item.slug === packageServiceSlug[p.id])!;
   const price = `Ab ${p.price} € für die Kompaktklasse ${site.vatNote} · ${p.duration}`;
   const limit =
     "Fahrzeugklasse und Zustand beeinflussen den Endpreis. Nach der Prüfung stimmen wir die Arbeiten und den Preis mit dir ab.";
@@ -306,8 +308,8 @@ export function PackagePage({ pack: p }: { pack: Package }) {
                 {other.name}
               </PackageLink>
             ))}
-          <a href={`/leistungen/${packageServiceSlug[p.id]}`}>
-            {ceramic ? "Wie die Keramikversiegelung funktioniert" : p.searchLabel + " im Detail"}
+          <a href={`/leistungen/${service.slug}`}>
+            {service.nav} im Detail
           </a>
           <a href="/preise">Preise vergleichen</a>
           <a href="/abholservice">Hol- und Bringservice</a>

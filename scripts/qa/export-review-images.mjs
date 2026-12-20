@@ -11,9 +11,12 @@ assertIsolatedGithubCi();
 const packageImages = [390, 1366].flatMap(width =>
   ["classic","signature","ceramic"].flatMap(slug =>
     ["", "-card", "-selection", "-total"].map(step => `packages/${width}-${slug}${step}.png`)));
-const qrScreenshots = [390, 1366].flatMap(width =>
-  ["start", "preise", "leistungen", "pakete-classic", "pakete-signature", "pakete-ceramic", "visitenkarte"]
-    .map(name => `qr-review/${name}-${width}.png`));
+const qrScreenshots = [390, 1366].flatMap(width => {
+  const pages = ["start", "preise", "leistungen", "pakete-classic", "pakete-signature", "pakete-ceramic", "visitenkarte"];
+  const cardViews = ["start-karten", "preise-karten"].flatMap(name =>
+    width === 390 ? ["classic", "signature", "ceramic"].map(slug => name + "-" + slug) : [name]);
+  return [...pages, ...cardViews].map(name => `qr-review/${name}-${width}.png`);
+});
 const files = [
   ...qrScreenshots,
   ...packageImages,
