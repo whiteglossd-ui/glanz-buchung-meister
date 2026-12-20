@@ -14,15 +14,13 @@ if (process.argv.length !== 3 || basename(input) !== name)
 const root = fileURLToPath(new URL("../", import.meta.url));
 const source = await readFile(input);
 const { format, width, height, hasAlpha, pages } = await sharp(source).metadata();
-if (
-  format !== "png" ||
-  !width ||
-  !height ||
-  !hasAlpha ||
-  (pages ?? 1) !== 1 ||
-  (await sharp(source).stats()).isOpaque
-)
+if (format !== "png" || !hasAlpha || (pages ?? 1) !== 1)
   throw new Error("Als Quelle wird das transparente, einseitige Original-PNG benötigt.");
+if (width !== 2258 || height !== 1079)
+  throw new Error(`Das Original muss 2258 × 1079 Pixel haben. Geliefert wurden ${width} × ${height}.`);
+const stats = await sharp(source).stats();
+if (stats.isOpaque || stats.channels.at(-1).max === 0)
+  throw new Error("Das Original muss sichtbare und transparente Bildbereiche enthalten.");
 const digest = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const files = new Map([[`public/media/brand/${name}`, source]]);
 const transparent = { r: 0, g: 0, b: 0, alpha: 0 };
