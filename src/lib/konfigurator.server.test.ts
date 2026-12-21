@@ -47,10 +47,12 @@ test("Live: Testanfrage an das Panel, Server rechnet den Preis neu", async () =>
     modus: "live", model: PRICE_MODEL_V10, token, now,
     send: async (url, init) => {
       calls.push({ url, body: JSON.parse(String(init.body)), auth: new Headers(init.headers).get("authorization") ?? "" });
-      return Response.json({ saved: true, reference: "WG-1042", emailStatus: "not_configured" });
+      // Das Panel legt Testanfragen als synthetischen Auftrag mit TEST-Nummer an (Panel-Test K1).
+      return Response.json({ saved: true, test: true, reference: "TEST-1a2b3c4d", emailStatus: "not_configured" });
     },
   });
   assert.equal(r.status, "gesendet");
+  assert.equal(r.status === "gesendet" && r.referenz, "TEST-1a2b3c4d");
   assert.equal(calls.length, 1);
   assert.equal(calls[0].url, PANEL_INTAKE_ENDPOINT);
   assert.equal(calls[0].auth, `Bearer ${token}`);
@@ -64,4 +66,8 @@ test("Live: Testanfrage an das Panel, Server rechnet den Preis neu", async () =>
     /nicht übergeben/,
   );
   await assert.rejects(bearbeiteKonfiguratorAnfrage(anfrage, { modus: "live", model: PRICE_MODEL_V10, token: "", now }), /nicht eingerichtet/);
+  await assert.rejects(
+    bearbeiteKonfiguratorAnfrage(anfrage, { modus: "live", model: PRICE_MODEL_V10, token, now, send: async () => Response.json({ saved: true, reference: "<script>" }) }),
+    /nicht übergeben/,
+  );
 });

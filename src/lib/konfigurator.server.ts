@@ -57,7 +57,7 @@ export async function bearbeiteKonfiguratorAnfrage(
   });
   if (!response.ok) throw new Error("Die Anfrage konnte gerade nicht übergeben werden. Bitte später erneut versuchen.");
   const result = (await response.json()) as { saved?: unknown; reference?: unknown };
-  if (result.saved !== true || typeof result.reference !== "string" || !/^WG-\d+$/.test(result.reference))
+  if (result.saved !== true || typeof result.reference !== "string" || !/^(?:WG-\d+|TEST-[0-9a-f]{8})$/.test(result.reference))
     throw new Error("Die Anfrage konnte gerade nicht übergeben werden. Bitte später erneut versuchen.");
   return { status: "gesendet" as const, referenz: result.reference, ...antwort };
 }
