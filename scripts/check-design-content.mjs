@@ -597,7 +597,7 @@ const DECEMBER_SITE_REVIEW_BLOBS = Object.freeze({
   "src/components/partner-landing.tsx": "bf3adbe929268174bd89a56890172aa633bc5e9e",
   "src/components/photo-inquiry.tsx": "52751047209a7b3df1eafc207e9e76510c48281c",
   "src/components/regional-home-details.tsx": "2a6db0684f354004bcf778b8d60c919541beb8ae",
-  "src/components/rundum-service-form.tsx": "f4e9fdf6a0d782c3d564e5cc7adf33d1f5c2d9f2",
+  "src/components/rundum-service-form.tsx": "4bafc2289f0d31f7786745cdd7bb99e18f32fef3",
   "src/components/service-detail.tsx": "949b4b1d3a70a0dc522bbe228a8e226d8d19e037",
   "src/components/service-price-note.tsx": "5a621fd194954d46d454aec68c47cd0b2884513e",
   "src/components/site-chrome.tsx": "3f315bdedd8b7da41f5f27726ceba93816edce8e",
@@ -906,8 +906,8 @@ const PACKAGE_PAGE_BLOBS = Object.freeze({
 
 // Public content and design reviewed for the QR business card and accessibility updates.
 const QR_REVIEW_BLOBS = Object.freeze({
-  "src/components/configurator.tsx": "56d0e6d3e88dcb37652b267cac71bb996d3c36f7",
-  "src/components/dark/dark-chrome.tsx": "cc2630f2c96a8a8b81d653991253cd58eab7a372",
+  "src/components/configurator.tsx": "b5934abe20f3b7ff760f5eb6d6514aebdb82da2b",
+  "src/components/dark/dark-chrome.tsx": "d9677c4b88fb78a82db9bd41b0845499ab2bf8a9",
   "src/components/dark/dark-home.tsx": "5c79d5d62d052cf5de734b221d6e936ec08e2a3c",
   "src/components/dark/slogan-marquee.tsx": "98744b832b348688c9058ec75392f1d591cb8c42",
   "src/components/full-service.tsx": "9a1e4b3d0b059167c99da72101803cd39200689a",
@@ -930,7 +930,7 @@ const QR_REVIEW_BLOBS = Object.freeze({
 const WEEKEND_LOGO_CARD_BLOBS = Object.freeze({
   "public/llms.txt": "e5af4974e3c472f6b5baa4c4fa2b2fa669e78bde",
   "src/components/city-regional-service.tsx": "90c9574b1f3a5ee3bd787513fb7c88239af6c2cb",
-  "src/components/configurator.tsx": "94a200a657a83ce98f994a2b1a092421656b39a2",
+  "src/components/configurator.tsx": "b5934abe20f3b7ff760f5eb6d6514aebdb82da2b",
   "src/data/home-copy.ts": "379092590d6ff43535e933d449cad79fdb09a526",
   "src/data/site.ts": "86bbff89742fcacd7add1370506377a70846a231",
   "src/data/workshop-hours.ts": "60e4fa3473fa3539873d501c00866f48c1946db2",

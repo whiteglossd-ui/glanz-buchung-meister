@@ -68,18 +68,27 @@ describe("createPublicBooking past-date validation", () => {
 
   it("accepts today and a future date (Europe/Berlin)", () => {
     const today = berlinCalendarDate();
-    assert.equal(publicBookingSchema.safeParse(bookingInput(today)).success, true);
+    const weekday = new Date(`${today}T12:00:00Z`).getUTCDay();
+    assert.equal(
+      publicBookingSchema.safeParse(bookingInput(today)).success,
+      weekday !== 0 && weekday !== 6,
+    );
     assert.equal(publicBookingSchema.safeParse(bookingInput("2999-12-31")).success, true);
   });
 
-  it("lässt Wochenendwünsche ohne feste Uhrzeit für Abgabe und Abholung zu", () => {
+  it("rejects weekend preferred dates so no Saturday or Sunday request is stored", () => {
     for (const date of ["2999-04-06", "2999-04-07"]) {
       for (const citySlug of ["", "freudenstadt"]) {
-        const input = { ...bookingInput(date), slot: "", citySlug, note: "Bitte nach Feierabend" };
-        const request = publicBookingSchema.parse(input);
-        assert.equal(request.date, date);
-        assert.equal(request.slot, "");
-        assert.equal(request.note, input.note);
+        const result = publicBookingSchema.safeParse({
+          ...bookingInput(date),
+          slot: "",
+          citySlug,
+          note: "Bitte nach Feierabend",
+        });
+        assert.equal(result.success, false, date);
+        if (!result.success) {
+          assert.match(result.error.issues[0]?.message ?? "", /Montag bis Freitag/);
+        }
       }
     }
   });

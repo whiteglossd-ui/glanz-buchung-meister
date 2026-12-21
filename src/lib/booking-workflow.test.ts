@@ -256,10 +256,11 @@ test("no date, past date and weekend cannot be manually confirmed; completion re
       () => changeBookingStatus(sql, a.id, 1, "erledigt", "owner"),
       /Statuswechsel/,
     );
-    const b = await create(sql, input({ date: "2999-04-06" }));
+    const b = await create(sql, input({ date: "2999-04-01" }));
     await sql`update bookings set preferred_date='2000-01-01' where id=${b.id}`;
     await assert.rejects(() => confirmBookingManually(sql, b.id, 1, "owner"), /vergangener/);
-    const weekend = await create(sql, input({ date: "2999-04-06" }));
+    const weekend = await create(sql, input({ date: "2999-04-01" }));
+    await sql`update bookings set preferred_date='2999-04-06' where id=${weekend.id}`;
     await assert.rejects(
       () => confirmBookingManually(sql, weekend.id, 1, "owner"),
       /Montag bis Freitag/,

@@ -70,7 +70,7 @@ function form(overrides: Partial<PublicBookingInput> = {}): PublicBookingInput {
     street: "Musterstraße 1",
     postalCode: "72202",
     town: "Nagold",
-    date: "2999-10-12",
+    date: "2999-10-14",
     slot: "09:00",
     note: "Abholung gewünscht",
     packageId: "premium",
@@ -192,7 +192,7 @@ test("hub route: empty list is success; real form bookings map exactly", async (
   assert.equal(expected.pickupOnRequest, true);
   assert.equal(row.pickup_cents, 0);
   assert.ok(Number.isInteger(row.total_cents) && Number.isInteger(row.pickup_cents));
-  assert.equal(row.preferred_date, "2999-10-12");
+  assert.equal(row.preferred_date, "2999-10-14");
   assert.equal(row.preferred_slot, "09:00");
   assert.equal(row.address, "Musterstraße 1, 72202 Nagold");
   assert.equal(row.note, "Abholung gewünscht\nAbholung auf Anfrage – Preis nicht im gespeicherten Gesamtbetrag.");

@@ -728,18 +728,25 @@ export function Configurator({
                 </Field>
               </div>
             </details>
-            <Field tone="public" id="date" label="Wunschtermin (optional)">
+            <Field tone="public" id="date" label="Wunschtermin Mo–Fr (optional)">
               <input
                 disabled={pending || savedReference !== null}
                 id="date"
                 type="date"
                 {...fieldProps("date")}
+                aria-describedby={[fieldProps("date")["aria-describedby"], "date-hint"]
+                  .filter(Boolean)
+                  .join(" ")}
                 className={inputLine}
                 min={berlinCalendarDate()}
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
               />
               {fieldError("date")}
+              <p className="text-sm text-muted" id="date-hint">
+                Wunschtermine nur Montag bis Freitag. Termine und Abholung nur nach Absprache
+                innerhalb der Öffnungszeiten 09:00–17:00 Uhr.
+              </p>
               {date && blockedSlots.length > 0 ? (
                 <p className="text-xs text-muted">
                   Einige Zeiträume sind bereits belegt. Bitte wähle eine verfügbare Abgabezeit oder
