@@ -26,7 +26,7 @@ test("V10-Grundpreise: Classic 169, Signature 379, Ceramic 899, Leasing ab 349",
 const quote = (input: Record<string, unknown>) =>
   quoteV10({ vehicleClass: "kompakt", innen: "leicht", aussen: "leicht", lack: "leicht", ...input } as never);
 
-test("Kontrollbeispiele Lars (22.12.2026) exakt", () => {
+test("Kontrollbeispiele Lars (Etappe 4) exakt", () => {
   assert.equal(quote({ package: "classic" }).totalEur, 169);
   assert.equal(quote({ package: "classic", innen: "mittel" }).totalEur, 229);
   assert.equal(quote({ package: "classic", aussen: "mittel" }).totalEur, 199);

@@ -23,7 +23,7 @@ export const Route = createFileRoute("/konfigurator")({
 function KonfiguratorPage() {
   const stand = Route.useLoaderData();
   return (
-    <>
+    <main id="main-content" tabIndex={-1}>
       <PageHero
         shot="atelier"
         alt="Werkstatt von White-Gloss Detailing"
@@ -52,6 +52,6 @@ function KonfiguratorPage() {
           )}
         </div>
       </section>
-    </>
+    </main>
   );
 }
