@@ -5,6 +5,13 @@ export function isCalendarDate(value: string): boolean {
   return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
 }
 
+/** Saturday or Sunday of a real calendar day; invalid values are not weekends. */
+export function isWeekendCalendarDate(value: string): boolean {
+  if (!isCalendarDate(value)) return false;
+  const weekday = new Date(`${value}T12:00:00Z`).getUTCDay();
+  return weekday === 0 || weekday === 6;
+}
+
 export function berlinCalendarDate(now = new Date()): string {
   return new Intl.DateTimeFormat("en-CA", {
     timeZone: "Europe/Berlin",

@@ -53,6 +53,7 @@ export function offerFiles() {
     "",
     `- Telefon ${site.phoneDisplay} (${site.phoneHref.slice(4)}) · E-Mail ${site.email}`,
     `- ${workshopCopy.regular}`,
+    `- ${workshopCopy.notice}`,
     `- ${holidayNotice(new Date("2026-12-17"))}`,
     ...(originalLogoHref ? [`- [Offizielles Logo von White-Gloss Detailing](${site.origin}${originalLogoHref})`] : []),
     `- [Startseite](${site.origin}/)`,

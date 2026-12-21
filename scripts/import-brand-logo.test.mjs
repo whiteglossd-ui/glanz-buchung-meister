@@ -98,3 +98,13 @@ test("logo import preserves source bytes, transparency, image dimensions and ico
     await rm(temp, { recursive: true, force: true });
   }
 });
+
+test("public header serves the compact imported logo as a plain WebP image", async () => {
+  const source = await readFile(join(repo, "src/components/dark/dark-chrome.tsx"), "utf8");
+  assert.match(source, /src="\/media\/logo-176\.webp"/);
+  assert.match(source, /srcSet=\{logoWebpSrcSet\}/);
+  assert.match(source, /sizes=\{HEADER_LOGO_SIZES\}/);
+  assert.doesNotMatch(source, /logoAvifSrcSet/);
+  assert.doesNotMatch(source, /<picture>/);
+  assert.doesNotMatch(source, /wordmark-360\.webp/);
+});

@@ -104,7 +104,7 @@ ist auf den Website-Stand vom 17.10.2026 gebracht. Offen sind:
    „High-End Keramik“ ersetzen.
 5. **Werkstattzeiten** von Montag bis Freitag 09:00–17:00 Uhr, Samstag und
    Sonntag geschlossen. Beratung, Annahme, Übergabe sowie Abholung und Rückgabe
-   sind nach vorheriger Absprache auch außerhalb dieser Zeiten und am Wochenende möglich.
+   sind nur nach vorheriger Absprache innerhalb dieser Öffnungszeiten möglich.
 6. **Fotos:** eigene, aktuelle Bilder; Kennzeichen unkenntlich, Personen nur
    mit Einverständnis. Die 19 Kundenfotos der Website wurden am 17.10.2026
    durchgesehen: Kennzeichen sind abgedeckt oder nicht lesbar. Auf

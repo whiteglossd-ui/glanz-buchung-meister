@@ -87,7 +87,7 @@ async function verifyContactCard(page, label) {
   assert.equal(response.status(), 200, `${label}: the printed QR destination loads`);
   const hours = page.getByRole("region", { name: "Werkstattzeiten" });
   assert.ok(await hours.isVisible(), `${label}: Werkstattzeiten auf der Visitenkarte`);
-  assert.match((await hours.innerText()).replace(/\s+/g, " "), /Mo–Fr 09:00–17:00 Uhr · Sa & So geschlossen · Termine & Abholungen nach Absprache auch außerhalb der Zeiten & am Wochenende/);
+  assert.match((await hours.innerText()).replace(/\s+/g, " "), /Mo–Fr 09:00–17:00 Uhr · Sa & So geschlossen · Termine & Abholungen nur nach Absprache innerhalb der Öffnungszeiten/);
   assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme), "dark",
     `${label}: QR page uses the site's dark palette even in a light device theme`);
   await page.evaluate(() => document.fonts.ready);

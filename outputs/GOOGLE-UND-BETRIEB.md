@@ -29,7 +29,7 @@ Beschreibung zum Kopieren, nach Inhaberprüfung:
 > Keramikversiegelung, Lederpflege und der Vorbereitung auf eine
 > Leasingrückgabe. Wir bearbeiten jedes Fahrzeug einzeln in der Werkstatt
 > und nur nach Terminvereinbarung. Beratung, Annahme und Übergabe sind nach
-> vorheriger Absprache auch außerhalb der Werkstattzeiten und am Wochenende
+> vorheriger Absprache innerhalb der Öffnungszeiten Montag bis Freitag von 09:00 bis 17:00 Uhr
 > möglich. Das gilt auch für Abholung und Rückgabe durch unseren Hol- und Bringservice.
 
 Nur vorhandene, freigegebene Originalfotos verwenden. Die Auswahl und

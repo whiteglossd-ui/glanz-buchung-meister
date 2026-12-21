@@ -250,7 +250,7 @@ export function RundumServiceForm({ inquiry }: { inquiry?: PartnerInquiry }) {
           />
           <span>Ich wünsche den Hol- und Bringservice. Abholung und Kosten klären wir vorab.</span>
         </label>
-        <Field tone="public" id="rundum-date" label="Wunschtermin (optional)">
+        <Field tone="public" id="rundum-date" label="Wunschtermin Mo–Fr (optional)">
           <input
             id="rundum-date"
             name="date"
@@ -265,7 +265,9 @@ export function RundumServiceForm({ inquiry }: { inquiry?: PartnerInquiry }) {
           />
           {fieldError("date")}
           <p className="text-sm text-muted" id="rundum-date-hint">
-            Dein Wunschtermin ist unverbindlich. Wir bestätigen ihn persönlich.
+            Dein Wunschtermin ist unverbindlich und nur Montag bis Freitag möglich. Termine und
+            Abholung nur nach Absprache innerhalb der Öffnungszeiten 09:00–17:00 Uhr. Wir bestätigen
+            ihn persönlich.
             {workshop === "lossburg" && (
               <> Bis zur geplanten Neueröffnung am {lossburgLocation.opening} bieten wir
                 die Abholung zur Aufbereitung in Horb an.</>

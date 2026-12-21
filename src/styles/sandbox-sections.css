@@ -78,7 +78,7 @@
 
 /* Schriftband „No Compromise. Only Results." wie im Sandbox-Nachbau (Inhaberauftrag 15.12.2026) */
 [data-shell="public"] .wgt .mq{overflow:hidden;border-top:1px solid var(--sb-line);padding:clamp(30px,5vw,70px) 0}
-[data-shell="public"] .wgt .mq__t{white-space:nowrap;font:300 clamp(56px,10vw,170px)/1 var(--sb-disp);text-transform:uppercase;letter-spacing:.02em;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.35);will-change:transform;transition:none}
+[data-shell="public"] .wgt .mq__t{white-space:nowrap;font:300 clamp(56px,10vw,170px)/1 var(--sb-disp);letter-spacing:.02em;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.35);will-change:transform;transition:none}
 [data-shell="public"] .wgt .mq__t [data-slogan-copy]::after{content:" — " attr(data-slogan-copy) " — " attr(data-slogan-copy) " — "}
 @media (prefers-reduced-motion:reduce){[data-shell="public"] .wgt .mq__t{transform:none!important;will-change:auto}}
 

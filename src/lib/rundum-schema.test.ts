@@ -25,8 +25,11 @@ test("Rundum request needs only relevant details and no photos, phone, address o
     { text: "" },
     { vehicleModel: "" },
     { date: "2020-01-01" },
+    { date: "2999-04-06" },
+    { date: "2999-04-07" },
   ])
     assert.equal(rundumInquirySchema.safeParse({ ...valid, ...override }).success, false);
+  assert.equal(rundumInquirySchema.safeParse({ ...valid, date: "2999-04-01" }).success, true);
 });
 
 test("Rundum request accepts every offered service at once, including Folierung", () => {

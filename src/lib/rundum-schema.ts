@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { RUNDUM_SERVICES } from "./rundum-service.ts";
-import { berlinCalendarDate, isCalendarDate } from "./calendar-date.ts";
+import { berlinCalendarDate, isCalendarDate, isWeekendCalendarDate } from "./calendar-date.ts";
 import { isEmailAddress } from "./utils.ts";
 const email = z
   .string()
@@ -43,6 +43,10 @@ export const rundumInquirySchema = z.object({
     .refine(
       (v) => !v || (isCalendarDate(v) && v >= berlinCalendarDate()),
       "Bitte einen gültigen Wunschtermin ab heute wählen.",
+    )
+    .refine(
+      (v) => !v || !isWeekendCalendarDate(v),
+      "Bitte einen Wunschtermin von Montag bis Freitag wählen.",
     ),
 });
 export const publicInquirySchema = z.object({
