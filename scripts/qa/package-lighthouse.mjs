@@ -77,123 +77,146 @@ for (const profile of ["mobile", "desktop"]) {
     const path = slug === "visitenkarte" ? "/visitenkarte.html" : "/pakete/" + slug;
     const scores = [];
     for (let sample = 1; sample <= 3; sample++) {
-      let chrome;
       const label = `${profile} ${path} #${sample}`;
-      try {
-        chrome = await launch({
-          chromePath: chromium.executablePath(),
-          chromeFlags: [
-            "--headless",
-            "--no-sandbox",
-            "--disable-dev-shm-usage",
-            "--ignore-certificate-errors-spki-list=" + transport.spkiPin,
-          ],
-        });
-        const url = lighthouseBase + path;
-        const { lhr, artifacts } = await lighthouse(
-          url,
-          {
-            port: chrome.port,
-            onlyCategories: categories,
-            throttlingMethod: "simulate",
-            logLevel: "error",
-            extraHeaders: { "x-forwarded-host": "white-gloss.de" },
-          },
-          profile === "desktop" ? desktop : undefined,
-        );
-        await writeFile(
-          ".qa-output/packages/" + profile + "-" + slug + "-" + sample + ".json",
-          JSON.stringify(lhr),
-        );
-        assert.equal(lhr.finalDisplayedUrl, url);
-        assert.ok(!lhr.runtimeError, lhr.runtimeError?.message);
-        const row = {
-          ...Object.fromEntries(
-            categories.map((name) => {
-              const score = lhr.categories[name]?.score;
-              assert.ok(Number.isFinite(score), `Missing ${name} score`);
-              return [name, Math.round(100 * score)];
-            }),
-          ),
-          lcp: lhr.audits["largest-contentful-paint"].numericValue,
-          cls: lhr.audits["cumulative-layout-shift"].numericValue,
-        };
-        assert.ok(Number.isFinite(row.cls) && Number.isFinite(row.lcp), "Missing CLS or LCP");
-        scores.push(row);
-        const diagnostics = slug === "visitenkarte" ? qrDiagnostics(lhr, artifacts) : undefined;
-        results.push({ profile, path, sample, ...row, diagnostics });
-        if (diagnostics) console.log("QR-DIAG", label, JSON.stringify(diagnostics));
-        const settings = lhr.configSettings;
-        if (sample === 1 && slug === "classic")
-          console.log(
-            "CONFIG",
-            profile,
-            JSON.stringify([
-              lhr.lighthouseVersion,
-              settings.screenEmulation,
-              settings.throttling,
-              settings.disableStorageReset,
-            ]),
+      let recorded = false;
+      // Same recovery as homepage Lighthouse: NO_NAVSTART is an incomplete
+      // Chrome trace, not a score. Keep three valid samples and every threshold.
+      for (let attempt = 1; attempt <= 2 && !recorded; attempt++) {
+        let chrome;
+        try {
+          chrome = await launch({
+            chromePath: chromium.executablePath(),
+            chromeFlags: [
+              "--headless",
+              "--no-sandbox",
+              "--disable-dev-shm-usage",
+              "--ignore-certificate-errors-spki-list=" + transport.spkiPin,
+            ],
+          });
+          const url = lighthouseBase + path;
+          const { lhr, artifacts } = await lighthouse(
+            url,
+            {
+              port: chrome.port,
+              onlyCategories: categories,
+              throttlingMethod: "simulate",
+              logLevel: "error",
+              extraHeaders: { "x-forwarded-host": "white-gloss.de" },
+            },
+            profile === "desktop" ? desktop : undefined,
           );
-        if (sample === 1) {
-          const events = artifacts.Trace.traceEvents;
-          const start =
-            events.find(
-              (e) => e.name === "navigationStart" && e.args?.data?.documentLoaderURL === url,
-            )?.ts ?? events[0].ts;
-          const fonts = artifacts.DevtoolsLog.filter(
-            (m) => m.method === "Network.responseReceived" && m.params.type === "Font",
-          ).map((m) => [
-            Math.round(m.params.timestamp * 1000 - start / 1000),
-            new URL(m.params.response.url).pathname,
-          ]);
-          console.log("FONT", profile, slug, JSON.stringify(fonts));
-          const shifts = events
-            .filter(
-              (e) =>
-                e.name === "LayoutShift" &&
-                e.args?.data?.score > 0 &&
-                !e.args.data.had_recent_input,
-            )
-            .map((e) => [
-              Math.round((e.ts - start) / 1000),
-              e.args.data.score,
-              e.args.data.impacted_nodes?.map((n) => [n.debug_name, n.old_rect, n.new_rect]),
+          const invalidNavstart = lhr.runtimeError?.code === "NO_NAVSTART" && attempt === 1;
+          await writeFile(
+            ".qa-output/packages/" +
+              profile +
+              "-" +
+              slug +
+              "-" +
+              sample +
+              (invalidNavstart ? "-invalid-" + attempt : "") +
+              ".json",
+            JSON.stringify(lhr),
+          );
+          if (invalidNavstart) {
+            console.log(
+              "SAMPLE-RETRY",
+              label,
+              "missing navigation trace; preserve invalid report and retry once",
+            );
+            continue;
+          }
+          assert.equal(lhr.finalDisplayedUrl, url);
+          assert.ok(!lhr.runtimeError, lhr.runtimeError?.message);
+          const row = {
+            ...Object.fromEntries(
+              categories.map((name) => {
+                const score = lhr.categories[name]?.score;
+                assert.ok(Number.isFinite(score), `Missing ${name} score`);
+                return [name, Math.round(100 * score)];
+              }),
+            ),
+            lcp: lhr.audits["largest-contentful-paint"].numericValue,
+            cls: lhr.audits["cumulative-layout-shift"].numericValue,
+          };
+          assert.ok(Number.isFinite(row.cls) && Number.isFinite(row.lcp), "Missing CLS or LCP");
+          scores.push(row);
+          const diagnostics = slug === "visitenkarte" ? qrDiagnostics(lhr, artifacts) : undefined;
+          results.push({ profile, path, sample, ...row, diagnostics });
+          if (diagnostics) console.log("QR-DIAG", label, JSON.stringify(diagnostics));
+          const settings = lhr.configSettings;
+          if (sample === 1 && slug === "classic")
+            console.log(
+              "CONFIG",
+              profile,
+              JSON.stringify([
+                lhr.lighthouseVersion,
+                settings.screenEmulation,
+                settings.throttling,
+                settings.disableStorageReset,
+              ]),
+            );
+          if (sample === 1) {
+            const events = artifacts.Trace.traceEvents;
+            const start =
+              events.find(
+                (e) => e.name === "navigationStart" && e.args?.data?.documentLoaderURL === url,
+              )?.ts ?? events[0].ts;
+            const fonts = artifacts.DevtoolsLog.filter(
+              (m) => m.method === "Network.responseReceived" && m.params.type === "Font",
+            ).map((m) => [
+              Math.round(m.params.timestamp * 1000 - start / 1000),
+              new URL(m.params.response.url).pathname,
             ]);
-          console.log("SHIFT", profile, slug, JSON.stringify(shifts).slice(0, 2400));
+            console.log("FONT", profile, slug, JSON.stringify(fonts));
+            const shifts = events
+              .filter(
+                (e) =>
+                  e.name === "LayoutShift" &&
+                  e.args?.data?.score > 0 &&
+                  !e.args.data.had_recent_input,
+              )
+              .map((e) => [
+                Math.round((e.ts - start) / 1000),
+                e.args.data.score,
+                e.args.data.impacted_nodes?.map((n) => [n.debug_name, n.old_rect, n.new_rect]),
+              ]);
+            console.log("SHIFT", profile, slug, JSON.stringify(shifts).slice(0, 2400));
+            console.log(
+              "CULPRITS",
+              profile,
+              slug,
+              JSON.stringify(
+                lhr.audits["cls-culprits-insight"]?.details ??
+                  lhr.audits["layout-shifts"]?.details ??
+                  {},
+              ).slice(0, 1700),
+            );
+            await writeFile(
+              ".qa-output/packages/" + profile + "-" + slug + "-shifts.json",
+              JSON.stringify(shifts),
+            );
+          }
           console.log(
-            "CULPRITS",
+            "SAMPLE",
             profile,
             slug,
-            JSON.stringify(
-              lhr.audits["cls-culprits-insight"]?.details ??
-                lhr.audits["layout-shifts"]?.details ??
-                {},
-            ).slice(0, 1700),
+            sample,
+            ...categories.map((c) => Math.round(lhr.categories[c].score * 100)),
+            lhr.audits["largest-contentful-paint"].numericValue,
+            lhr.audits["cumulative-layout-shift"].numericValue,
           );
-          await writeFile(
-            ".qa-output/packages/" + profile + "-" + slug + "-shifts.json",
-            JSON.stringify(shifts),
-          );
-        }
-        console.log(
-          "SAMPLE",
-          profile,
-          slug,
-          sample,
-          ...categories.map((c) => Math.round(lhr.categories[c].score * 100)),
-          lhr.audits["largest-contentful-paint"].numericValue,
-          lhr.audits["cumulative-layout-shift"].numericValue,
-        );
-      } catch (error) {
-        failures.push(`${label}: ${error.message}`);
-        console.error("SAMPLE-ERROR", label, error.message);
-      } finally {
-        if (chrome) {
-          try {
-            await chrome.kill();
-          } catch (error) {
-            failures.push(`${label}: Chrome cleanup: ${error.message}`);
+          recorded = true;
+        } catch (error) {
+          failures.push(`${label}: ${error.message}`);
+          console.error("SAMPLE-ERROR", label, error.message);
+          recorded = true;
+        } finally {
+          if (chrome) {
+            try {
+              await chrome.kill();
+            } catch (error) {
+              failures.push(`${label}: Chrome cleanup: ${error.message}`);
+            }
           }
         }
       }
