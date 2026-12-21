@@ -932,7 +932,7 @@ const WEEKEND_LOGO_CARD_BLOBS = Object.freeze({
   "src/components/city-regional-service.tsx": "90c9574b1f3a5ee3bd787513fb7c88239af6c2cb",
   "src/components/configurator.tsx": "94a200a657a83ce98f994a2b1a092421656b39a2",
   "src/data/home-copy.ts": "379092590d6ff43535e933d449cad79fdb09a526",
-  "src/data/site.ts": "34f615405609532a5d7f6290029cd426800dedf3",
+  "src/data/site.ts": "86bbff89742fcacd7add1370506377a70846a231",
   "src/data/workshop-hours.ts": "60e4fa3473fa3539873d501c00866f48c1946db2",
 });
 

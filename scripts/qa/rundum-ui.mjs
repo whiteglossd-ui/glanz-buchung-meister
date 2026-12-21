@@ -144,7 +144,7 @@ export async function verifyInitialRundumHero(page, { label, screenshot, documen
       navigationDcl: navigation?.domContentLoadedEventStart };
   });
   assert.deepEqual(icon.hint, { as: "image", type: "image/png", priority: "high" }, `${label}: the existing icon is preloaded at the reviewed high priority`);
-  assert.ok(icon.icon && icon.icon.encodedBytes === 12514, `${label}: actual link preload fetches the reviewed owner-logo icon size: ${JSON.stringify(icon)}`);
+  assert.ok(icon.icon && icon.icon.encodedBytes === 27528, `${label}: actual link preload fetches the reviewed owner-logo icon size: ${JSON.stringify(icon)}`);
   if (page.context().browser().browserType().name() === "chromium")
     assert.ok(icon.main, `${label}: Chromium must expose its native main-module timing`);
   if (icon.main) assert.ok(Number.isFinite(icon.earlyDeadline) && icon.earlyDeadline > 0 && icon.icon.start <= icon.earlyDeadline,

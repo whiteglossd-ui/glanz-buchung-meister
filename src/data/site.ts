@@ -1144,7 +1144,7 @@ export const detailingFaqs = [
   },
   {
     group: "Werkstatt & Termine",
-    q: "Sind Termine und Abholungen außerhalb von 09:00–17:00 Uhr oder am Wochenende möglich?",
+    q: "Sind Termine und Abholungen außerhalb der Werkstattzeiten Montag bis Freitag von 09:00 bis 17:00 Uhr möglich?",
     a: "Nein. Montag bis Freitag von 09:00 bis 17:00 Uhr sind unsere regulären Werkstattzeiten. Samstag und Sonntag ist die Werkstatt geschlossen. Termine zur Beratung, Fahrzeugannahme, Übergabe sowie Abholungen über unseren Hol- und Bringservice sind nur nach vorheriger Absprache innerhalb dieser Öffnungszeiten möglich.",
   },
   {
