@@ -356,11 +356,10 @@ html:has([data-shell="public"]){background:#07080a;-webkit-tap-highlight-color:t
   [data-shell="public"]:has(.consent-banner) .wgt .reel__ch--0 .hero__rating{top:calc(96px + env(safe-area-inset-top));bottom:auto}
 }
 
-/* Inhaber-Logo (Auftrag 15.12.2026): freigestellter Schriftzug statt Text-Wortmarke */
-[data-shell="public"] .wgt img.logo--img{display:block;width:clamp(132px,43vw,170px);max-width:none;height:auto;aspect-ratio:1618/246}
-@media (min-width:640px){[data-shell="public"] .wgt img.logo--img{width:196px}}
+/* Importiertes Inhaber-Logo 2258×1079 mit Slogan; Kopfhöhe wie im Markup. */
+[data-shell="public"] .wgt img.logo--img{display:block;width:auto;max-width:none;height:clamp(48px,8vw,64px);aspect-ratio:2258/1079}
 [data-shell="public"] .wgt .foot--sb .ft__brand .logo--foot{display:block;margin:0}
-[data-shell="public"] .wgt .foot--sb .ft__brand .logo--foot img{display:block;width:280px;max-width:100%;height:auto;aspect-ratio:1618/246}
+[data-shell="public"] .wgt .foot--sb .ft__brand .logo--foot img{display:block;width:280px;max-width:100%;height:auto;aspect-ratio:2258/1079}
 
 /* Startseite (16.12.2026): H1 mit Keyword und Ort, der Spruch folgt direkt darunter als Unterzeile.
    „Fahrzeugaufbereitung“ ist ein langes Wort: die H1 darf deshalb die volle Breite nutzen. */

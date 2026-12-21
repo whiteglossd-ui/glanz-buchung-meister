@@ -907,7 +907,7 @@ const PACKAGE_PAGE_BLOBS = Object.freeze({
 // Public content and design reviewed for the QR business card and accessibility updates.
 const QR_REVIEW_BLOBS = Object.freeze({
   "src/components/configurator.tsx": "56d0e6d3e88dcb37652b267cac71bb996d3c36f7",
-  "src/components/dark/dark-chrome.tsx": "a23be9515f0528b6ec52be97bc6f8433a03cd4de",
+  "src/components/dark/dark-chrome.tsx": "cc2630f2c96a8a8b81d653991253cd58eab7a372",
   "src/components/dark/dark-home.tsx": "5c79d5d62d052cf5de734b221d6e936ec08e2a3c",
   "src/components/dark/slogan-marquee.tsx": "98744b832b348688c9058ec75392f1d591cb8c42",
   "src/components/full-service.tsx": "9a1e4b3d0b059167c99da72101803cd39200689a",
