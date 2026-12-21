@@ -27,6 +27,12 @@ test("the printed QR address exposes the current contact and package targets in 
     html.includes(contactCard.freePickupLocations) && html.includes(contactCard.location.street),
   );
   assert.equal(html.split(contactCard.slogan).length - 1, 1);
+  assert.match(html, /<p class="slogan">No Compromise\. Only Results\.<\/p>/);
+  assert.doesNotMatch(html, /class="sr">No Compromise/);
+  assert.match(html, /Hauptstraße 45/);
+  assert.match(html, /Werkstatt ab 01\.01\.2027/);
+  assert.match(html, /Büro und Fahrzeugannahme/);
+  assert.doesNotMatch(html, /Wochenende/);
   assert.doesNotMatch(html, /<form\b|googletagmanager|gtag\(/i);
 });
 

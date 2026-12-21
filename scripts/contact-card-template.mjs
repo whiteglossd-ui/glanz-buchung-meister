@@ -133,7 +133,7 @@ export function renderContactCard(contact, brandImage = null) {
         <h1>${h(c.name)}</h1>
         <p class="tagline">${h(c.tagline)}</p>
         <p class="rating">${h(contact.rating)}</p>
-        <p class="${logo ? "sr" : "slogan"}">${h(contact.slogan)}</p>
+        <p class="slogan">${h(contact.slogan)}</p>
       </header>
       <nav class="actions" id="kontakt" aria-label="Kontaktmöglichkeiten">
         ${action("/visitenkarte.vcf", "Kontakt speichern", "contact", true)}
@@ -164,7 +164,7 @@ export function renderContactCard(contact, brandImage = null) {
         </div>
         <div>
           <h3>${h(loc.name)}</h3>
-          <p class="copy">Werkstatt ab ${h(loc.opening)}</p>
+          <p class="copy">Werkstatt ab 01.01.2027</p>
           <address>${h(loc.street)}<br>${h(loc.postalCode)} ${h(loc.name)}</address>
           <p class="copy">Annahme nach bestätigtem Termin in der Tiefgarage unter dem Kasino.</p>
         </div>
