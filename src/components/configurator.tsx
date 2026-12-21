@@ -787,7 +787,7 @@ export function Configurator({
             <Field tone="public" id="note" label="Wie ist der Zustand deines Fahrzeugs? (optional)">
               <p id="note-hint" className="text-xs text-muted">
                 Beschreibe Flecken, Kratzer oder Gerüche. Passt keine Abgabezeit? Lass das Feld
-                oben frei und nenne uns hier deine Wunschzeit, auch am Wochenende.
+                oben frei und nenne uns hier deine Wunschzeit innerhalb der Öffnungszeiten Montag bis Freitag von 09:00 bis 17:00 Uhr.
               </p>
               <textarea
                 disabled={pending || savedReference !== null}

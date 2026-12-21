@@ -92,7 +92,8 @@ describe("city landing SEO", () => {
   it("trennt in den FAQ Werkstattzeiten und individuell vereinbarte Ausnahmen", () => {
     const answers = faqs.filter(({ group }) => group === "Werkstatt & Termine").map(({ a }) => a);
     assert.ok(answers.some((a) => /Samstag und Sonntag.*geschlossen.*nur nach Terminvereinbarung/.test(a)));
-    assert.ok(answers.some((a) => /Abholungen über unseren Hol- und Bringservice.*nach vorheriger Absprache.*außerhalb.*Wochenende/.test(a)));
+    assert.ok(answers.some((a) => /Abholungen über unseren Hol- und Bringservice.*nur nach vorheriger Absprache innerhalb dieser Öffnungszeiten/.test(a)));
+    assert.ok(answers.every((a) => !/Wochenende möglich/.test(a)));
   });
 
   it("offers personal advice over WhatsApp without asking for public photos", () => {
@@ -160,7 +161,8 @@ describe("city landing SEO", () => {
       });
       await router.load();
       const html = renderToStaticMarkup(createElement(RouterProvider, { router }));
-      assert.match(html, /Abholung und Rückgabe.*nach vorheriger Absprache.*außerhalb der Werkstattzeiten und am Wochenende/i, slug);
+      assert.match(html, /Abholung und Rückgabe.*nur nach vorheriger Absprache innerhalb der Öffnungszeiten/i, slug);
+      assert.doesNotMatch(html, /am Wochenende möglich/i, slug);
       assert.equal((html.match(/<h1[ >]/g) ?? []).length, 1);
       assert.equal((html.match(/data-city-whatsapp/g) ?? []).length, 1, slug);
       const content = html.replace(/<script[^>]*>[\s\S]*?<\/script>/g, "").replace(/<[^>]+>/g, "");

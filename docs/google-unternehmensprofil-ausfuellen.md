@@ -107,7 +107,7 @@ White-Gloss Detailing in Horb am Neckar bietet Innen- und Außenreinigung, Lackk
 
 Wir bearbeiten jedes Fahrzeug einzeln und nur nach Terminvereinbarung. Unsere Werkstatt ist Montag bis Freitag von 09:00 bis 17:00 Uhr geöffnet, Samstag und Sonntag regulär geschlossen.
 
-Beratung, Fahrzeugannahme und Übergabe sind nach vorheriger Absprache auch außerhalb der Werkstattzeiten und am Wochenende möglich. Das gilt auch für unseren Hol- und Bringservice. Wir holen dein Auto ab und bringen es zurück, unter anderem in Nagold, Rottenburg, Freudenstadt, Tübingen, Reutlingen, Böblingen und Rottweil.
+Beratung, Fahrzeugannahme und Übergabe sind nur nach vorheriger Absprache innerhalb der Öffnungszeiten Montag bis Freitag von 09:00 bis 17:00 Uhr möglich. Das gilt auch für unseren Hol- und Bringservice. Wir holen dein Auto ab und bringen es zurück, unter anderem in Nagold, Rottenburg, Freudenstadt, Tübingen, Reutlingen, Böblingen und Rottweil.
 ```
 
 Keine Telefonnummer und keine Werbeversprechen in die Beschreibung.
@@ -220,11 +220,11 @@ Zeit nötig sein. Den Rahmen stimmen wir bei der Terminvereinbarung ab.
 **Holt ihr mein Auto auch am Wochenende ab?**
 
 ```
-Ja. Abholung und Rückgabe stimmen wir individuell mit dir ab, nach vorheriger
-Absprache auch außerhalb der Werkstattzeiten und am Wochenende. In neun
-Orten ist der Hol- und Bringservice kostenlos. Für andere Adressen gilt der
-Preis nach Entfernung ab Horb am Neckar, ohne Festpreis. Die vollständige
-Liste steht auf https://white-gloss.de/abholservice.
+Nein. Abholung und Rückgabe stimmen wir individuell mit dir ab, nur nach
+vorheriger Absprache innerhalb der Öffnungszeiten Montag bis Freitag von
+09:00 bis 17:00 Uhr. In neun Orten ist der Hol- und Bringservice kostenlos.
+Für andere Adressen gilt der Preis nach Entfernung ab Horb am Neckar, ohne
+Festpreis. Die vollständige Liste steht auf https://white-gloss.de/abholservice.
 ```
 
 **Was kostet eine Keramikversiegelung?**
