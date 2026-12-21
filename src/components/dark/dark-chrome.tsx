@@ -1,4 +1,4 @@
-import { brandLogoHeight, logoAvifSrcSet, logoWebpSrcSet, originalLogoHref } from "@/data/media-src";
+import { brandLogoHeight, logoWebpSrcSet, originalLogoHref } from "@/data/media-src";
 import { PackageLink } from "@/components/offer-facts";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
@@ -205,20 +205,18 @@ export function DarkHeader() {
   const logo = (onClick?: () => void) => (
     <Link to={homePath} className="hdr__logo" data-site-logo onClick={onClick} preload={onClick ? false : undefined} aria-label={`${site.name} – zur Startseite`}>
       {/* Inhaber-Logo (Auftrag 15.12.2026): Schriftzug als Bild; der Name steht im aria-label. */}
-      <picture>
-        <source type="image/avif" srcSet={logoAvifSrcSet} sizes={HEADER_LOGO_SIZES} />
-        <source type="image/webp" srcSet={logoWebpSrcSet} sizes={HEADER_LOGO_SIZES} />
-        <img
-          className="logo logo--img"
-          src="/media/logo-176.webp"
-          sizes={HEADER_LOGO_SIZES}
-          width={176}
-          height={brandLogoHeight(176, 101)}
-          style={originalLogoHref ? { width: "auto", height: "clamp(48px, 8vw, 64px)", aspectRatio: "auto" } : undefined}
-          alt={site.name}
-          decoding="async"
-        />
-      </picture>
+      {/* Compact WebP wie das vorherige Wortmarken-img: Firefox erreichte mit picture/AVIF kein networkidle. */}
+      <img
+        className="logo logo--img"
+        src="/media/logo-176.webp"
+        srcSet={logoWebpSrcSet}
+        sizes={HEADER_LOGO_SIZES}
+        width={176}
+        height={brandLogoHeight(176, 101)}
+        style={originalLogoHref ? { width: "auto", height: "clamp(48px, 8vw, 64px)", aspectRatio: "auto" } : undefined}
+        alt={site.name}
+        decoding="async"
+      />
     </Link>
   );
 
