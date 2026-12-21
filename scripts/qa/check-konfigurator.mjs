@@ -1,0 +1,186 @@
+// Etappe 4: kompletter Konfigurator-Ablauf im isolierten Prüfserver (Vorschau, sendet nichts nach außen).
+// Prüft die Kontrollbeispiele in der echten Oberfläche und legt je Schritt ein Bild für 390 und 1366 px ab.
+import assert from "node:assert/strict";
+import { mkdir, writeFile } from "node:fs/promises";
+import { chromium } from "playwright";
+import { assertIsolatedGithubCi } from "../hosting-policy.mjs";
+import { qaClientHeaders } from "./client-identity.mjs";
+import { qaBase } from "./ports.mjs";
+
+assertIsolatedGithubCi();
+assert.equal(process.env.FRONTEND_BASE_URL, qaBase);
+
+const output = ".qa-output/konfigurator";
+await mkdir(output, { recursive: true });
+const browser = await chromium.launch();
+const problems = [];
+const results = [];
+
+// Werktag in 14 bis 20 Tagen, damit das Datum nie auf ein Wochenende fällt und immer in der Zukunft liegt.
+function weekday(offset) {
+  const d = new Date(Date.now() + offset * 86_400_000);
+  while (d.getUTCDay() === 0 || d.getUTCDay() === 6) d.setUTCDate(d.getUTCDate() + 1);
+  return d.toISOString().slice(0, 10);
+}
+function saturday() {
+  const d = new Date(Date.now() + 14 * 86_400_000);
+  while (d.getUTCDay() !== 6) d.setUTCDate(d.getUTCDate() + 1);
+  return d.toISOString().slice(0, 10);
+}
+
+async function flow(width, height) {
+  const context = await browser.newContext({
+    viewport: { width, height },
+    deviceScaleFactor: 1,
+    serviceWorkers: "block",
+    reducedMotion: "reduce",
+    extraHTTPHeaders: qaClientHeaders("responsive", `konfigurator-${width}`),
+  });
+  // Nur der isolierte Prüfserver ist erreichbar; nichts verlässt diesen Lauf.
+  await context.route("**/*", (route) =>
+    new URL(route.request().url()).origin === qaBase ? route.continue() : route.abort(),
+  );
+  const page = await context.newPage();
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("console", (message) => {
+    if (message.type() === "error" && /hydration|Minified React error/i.test(message.text())) errors.push(message.text());
+  });
+  const shot = async (name) => {
+    await page.screenshot({ path: `${output}/${width}-${name}.png`, fullPage: true });
+  };
+  const price = () => page.locator("[data-laufender-preis]").getAttribute("data-laufender-preis");
+  const expectPrice = async (label, expected) => {
+    try {
+      await page.waitForFunction(
+        (value) => document.querySelector("[data-laufender-preis]")?.getAttribute("data-laufender-preis") === value,
+        expected,
+        { timeout: 5_000 },
+      );
+      results.push(`${width}px ${label}: ${expected}`);
+    } catch {
+      problems.push(`${width}px ${label}: erwartet ${expected}, angezeigt ${await price()}`);
+    }
+  };
+  const pick = (name, value) => page.locator(`label:has(input[name="${name}"][value="${value}"])`).first().click();
+  const step = (key) => page.waitForSelector(`[data-konfigurator-schritt="${key}"]`, { timeout: 5_000 });
+  const next = async (key) => {
+    await page.locator("[data-weiter]").click();
+    await step(key);
+  };
+  async function configure({ fahrzeug = "kompakt", innen = "leicht", aussen = "leicht", lack = "leicht", paket }) {
+    await page.locator(".kf-steps__btn").first().click();
+    await step("auto");
+    await pick("fahrzeug", fahrzeug);
+    await next("zustand");
+    await pick("innen", innen);
+    await pick("aussen", aussen);
+    await pick("lack", lack);
+    await next("paket");
+    await pick("paket", paket);
+  }
+
+  const response = await page.goto(`${qaBase}/konfigurator`, { waitUntil: "networkidle" });
+  assert.equal(response?.status(), 200);
+  assert.equal(await page.locator("h1").count(), 1);
+  assert.match((await page.locator('meta[name="robots"]').getAttribute("content")) ?? "", /noindex/);
+  await step("auto");
+  // Hydration abwarten: Erst wenn React den Klick übernimmt, trägt die Karte data-checked.
+  for (let tries = 0; ; tries += 1) {
+    await pick("fahrzeug", "kleinwagen");
+    if (await page.locator('label[data-option="kleinwagen"][data-checked]').count()) break;
+    if (tries > 40) throw new Error(`${width}px Seite reagiert nicht (Hydration)`);
+    await page.waitForTimeout(250);
+  }
+  await pick("fahrzeug", "kompakt");
+  await expectPrice("Start (Einstieg)", "ab 169 €");
+  await page.locator('label:has(input[name="fahrzeug"])').first().waitFor();
+  await page.fill('input[maxlength="60"] >> nth=0', "Testmarke");
+  await page.fill('input[maxlength="60"] >> nth=1', "Modell");
+  await shot("1-auto");
+
+  // Kontrollbeispiele Lars, exakt über die Oberfläche.
+  await configure({ paket: "classic" });
+  await expectPrice("Classic Kompakt leicht", "169 €");
+  await configure({ innen: "mittel", paket: "classic" });
+  await expectPrice("Classic + Innen mittel", "229 €");
+  await configure({ aussen: "mittel", paket: "classic" });
+  await expectPrice("Classic + Außen mittel", "199 €");
+  await configure({ fahrzeug: "mittelklasse", innen: "mittel", aussen: "mittel", lack: "mittel", paket: "signature" });
+  await expectPrice("SUV Signature mittel", "649 €");
+  const time = await page.locator(".kf-sum__time").textContent();
+  if (!time?.includes("ca. 7–8 Std.")) problems.push(`${width}px SUV Signature Dauer: ${time}`);
+  await configure({ paket: "ceramic" });
+  await expectPrice("Ceramic Kompakt leicht", "899 €");
+  await configure({ innen: "mittel", aussen: "mittel", paket: "leasing" });
+  await expectPrice("Leasing kompakt mittel", "ab 439 €");
+  await configure({ fahrzeug: "van_transporter", innen: "stark", paket: "ceramic" });
+  await expectPrice("Transporter + Ceramic + stark", "Preis nach Prüfung");
+  await configure({ fahrzeug: "luxus", paket: "classic" });
+  await expectPrice("Luxus", "Preis nach Prüfung");
+  await configure({ fahrzeug: "oldtimer", paket: "signature" });
+  await expectPrice("Oldtimer", "Preis nach Prüfung");
+
+  // Bilderstrecke: kompletter Ablauf eines typischen Kunden.
+  await page.locator(".kf-steps__btn").first().click();
+  await step("auto");
+  await pick("fahrzeug", "kompakt");
+  await next("zustand");
+  await pick("innen", "mittel");
+  await pick("aussen", "leicht");
+  await pick("lack", "mittel");
+  await shot("2-zustand");
+  await next("paket");
+  await pick("paket", "signature");
+  await expectPrice("Bilderstrecke Signature", "519 €");
+  await shot("3-paket");
+  await next("extras");
+  await page.locator('[data-option="tierhaare"] [data-stufe="leicht"]').click();
+  await expectPrice("Bilderstrecke + Tierhaare leicht", "549 €");
+  await shot("4-wuensche");
+  await next("abholung");
+  const places = await page.locator('.kf-place input[name="abholung"]').count();
+  if (places !== 11) problems.push(`${width}px Abholung: ${places} Optionen statt 11 (selbst, 9 kostenlos, anderer Ort)`);
+  const free = await page.locator(".kf-place__price", { hasText: "kostenlos" }).count();
+  if (free !== 9) problems.push(`${width}px Abholung: ${free} kostenlose Orte statt 9`);
+  await page.locator('[data-option="freudenstadt"]').click();
+  await shot("5-abholung");
+  await next("kontakt");
+  await page.fill('input[autocomplete="name"]', "Synthetische Prüfanfrage");
+  await page.fill('input[autocomplete="email"]', "pruefung@example.invalid");
+  await page.fill('input[type="date"]', saturday());
+  await page.locator(".kf-consent input").check();
+  await page.locator("[data-senden]").click();
+  const weekendError = await page.locator(".kf-error").textContent({ timeout: 5_000 }).catch(() => "");
+  if (!/Montag bis Freitag/.test(weekendError ?? "")) problems.push(`${width}px Wochenende nicht abgelehnt: ${weekendError}`);
+  else results.push(`${width}px Wochenendtermin abgelehnt`);
+  await page.fill('input[type="date"]', weekday(14));
+  await shot("6-kontakt");
+  await page.locator("[data-senden]").click();
+  await page.waitForSelector('[data-konfigurator-ergebnis="vorschau"]', { timeout: 10_000 }).catch(() => {
+    problems.push(`${width}px Ergebnis „Vorschau“ fehlt`);
+  });
+  const endPrice = await page.locator("[data-preis-ende]").getAttribute("data-preis-ende").catch(() => null);
+  if (endPrice !== "549 €") problems.push(`${width}px Endpreis ${endPrice} statt 549 €`);
+  await shot("7-ergebnis");
+
+  // Keine Centpreise, nur ganze Euro mit 9er-Endung oder „nach Prüfung“.
+  const body = await page.locator("main").innerText();
+  if (/\d,\d{2}\s?€/.test(body)) problems.push(`${width}px Centbetrag gefunden`);
+  if (errors.length) problems.push(`${width}px Fehler im Browser: ${errors.join(" | ").slice(0, 300)}`);
+  await context.close();
+}
+
+try {
+  await flow(390, 844);
+  await flow(1366, 900);
+} finally {
+  await browser.close();
+}
+await writeFile(`${output}/ergebnis.txt`, [...results, ...problems.map((p) => "FEHLER " + p)].join("\n") + "\n");
+for (const line of results) console.log("OK " + line);
+if (problems.length) {
+  for (const line of problems) console.error("FEHLER " + line);
+  process.exit(1);
+}
+console.log(`KONFIGURATOR ${results.length} Prüfungen bestanden, Bilder in ${output}`);

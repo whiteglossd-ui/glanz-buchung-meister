@@ -23,5 +23,12 @@ Klickprüfung
   Erreichbarkeit von Telefon, Anfrage und Extras prüfen. Tab, Leertaste, Enter.
 - „Anfrage senden“ zeigt nur eine simulierte Bestätigung.
   Echter Versand, externe Ziele, echte Verfügbarkeit, Uploads und Tracking sind gesperrt.
-  /ueber-uns enthält ein gekennzeichnetes Testdokument. Die übrigen Seiten
+  /ueber-uns enthält ein gekennzeichnetes Testdokument.
+- Konfigurator (Etappe 4, Vorschau mit geplanten V10-Preisen, nicht live):
+  /konfigurator direkt in die Adresszeile hinter den /start/…-Schlüssel tippen.
+  Auto wählen, Zustand innen/außen/Lack, Paket, Wünsche, Hol-/Bringservice,
+  Kontakt. Prüfwerte Kompakt: Classic 169, Innen mittel 229, Außen mittel 199,
+  Ceramic 899, Leasing innen+außen mittel ab 439. SUV (Mittelklasse) Signature
+  alles mittel 649. Transporter+Ceramic+stark, Luxus, Oldtimer: Preis nach Prüfung.
+  Samstag als Wunschtag wird abgelehnt. „Anfrage senden“ sendet hier nichts. Die übrigen Seiten
   stammen aus dem PR-Build. Die Referenzbilder liegen separat im Bericht.
