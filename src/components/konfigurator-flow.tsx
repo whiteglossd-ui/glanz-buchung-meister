@@ -14,6 +14,7 @@ import {
   STARTAUSWAHL,
   ZUSTAND_EXTRAS,
   ZUSTAND_ZEILEN,
+  bringtNach,
   extraKarten,
   gueltigeExtras,
   klasseFuer,
@@ -159,7 +160,7 @@ export function KonfiguratorFlow({
   async function absenden(event: React.FormEvent) {
     event.preventDefault();
     if (laeuft.current) return;
-    const ungueltig = kontaktFehler(kontakt);
+    const ungueltig = kontaktFehler(kontakt, new Date(), bringtNach(auswahl));
     setFehler(ungueltig?.text ?? "");
     setFehlerFeld(ungueltig?.feld ?? null);
     if (ungueltig) {

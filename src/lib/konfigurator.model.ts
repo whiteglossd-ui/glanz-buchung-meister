@@ -412,8 +412,14 @@ export function istWunschtagErlaubt(tag: string, heute = new Date()) {
   return tage >= 1 && tage <= 366 && wochentag >= 1 && wochentag <= 5;
 }
 
-/** Erster Fehler in den Kontaktangaben oder null. Browser und Server prüfen gleich, die Grenzen passen zur Annahme im Panel. */
-export function kontaktFehler(k: Kontakt, heute = new Date()): { feld: keyof Kontakt; text: string } | null {
+/** Annahmeort, zu dem der Kunde sein Auto selbst bringt. Bei Abholung zählt der Annahmeort nicht. */
+export const bringtNach = (a: Auswahl): AnnahmeKey | null => (a.abholung === "" ? a.annahme : null);
+
+/**
+ * Erster Fehler in den Kontaktangaben oder null. Browser und Server prüfen gleich, die Grenzen passen zur Annahme im Panel.
+ * Loßburg: Vor der Eröffnung gibt es dort keine Übergabe, also auch keinen Wunschtag.
+ */
+export function kontaktFehler(k: Kontakt, heute = new Date(), annahme: AnnahmeKey | null = null): { feld: keyof Kontakt; text: string } | null {
   const name = k.name.trim();
   const email = k.email.trim();
   const telefon = k.telefon.trim();
@@ -423,6 +429,8 @@ export function kontaktFehler(k: Kontakt, heute = new Date()): { feld: keyof Kon
     return { feld: "telefon", text: "Bitte gib deine Telefonnummer mit 6 bis 40 Zeichen an oder lass das Feld leer." };
   if (k.wunschtag !== "" && !istWunschtagErlaubt(k.wunschtag, heute))
     return { feld: "wunschtag", text: "Wunschtermine gibt es nur Montag bis Freitag, frühestens ab morgen. An Feiertagen sowie am 24. und 31. Dezember ist geschlossen." };
+  if (k.wunschtag !== "" && annahme === "lossburg" && k.wunschtag < lossburgLocation.openingIso)
+    return { feld: "wunschtag", text: `Die Werkstatt in Loßburg öffnet am ${lossburgLocation.opening}. Bitte wähle einen späteren Tag oder die Übergabe in Horb.` };
   if (k.datenschutz !== true) return { feld: "datenschutz", text: "Bitte bestätige den Datenschutz-Hinweis." };
   return null;
 }
@@ -471,7 +479,7 @@ export function pruefeAnfrage(raw: unknown, model: PriceModel, heute = new Date(
   need(a.abholung === "" || a.abholung === "andere" || ABHOL_ORTE.some((o) => o.slug === a.abholung), "Unbekannter Abholort.");
   need(keys(k, ["name", "email", "telefon", "nachricht", "wunschtag", "datenschutz"]), "Unbekannte Kontaktangaben.");
   need(kurz(k.name, 200) && kurz(k.email, 200) && kurz(k.telefon, 60) && kurz(k.nachricht, 1500) && kurz(k.wunschtag, 10), "Angabe zu lang.");
-  const fehler = kontaktFehler(k, heute);
+  const fehler = kontaktFehler(k, heute, bringtNach(a));
   need(!fehler, fehler?.text ?? "");
   // Die Engine wirft bei unbekannten Extras, falschen Stufen oder Extras, die es beim Paket nicht gibt.
   const q = quoteV10(engineEingabe(a, model, paket), model);

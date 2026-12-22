@@ -8,6 +8,7 @@ import {
   AUFBAUTEN,
   KONFIGURATOR_SCHRITTE,
   ZUSTAND_ZEILEN,
+  bringtNach,
   klasseFuer,
   STARTAUSWAHL,
   extraKarten,
@@ -288,6 +289,27 @@ test("Wunschtag: Feiertage in Baden-Württemberg, 24.12. und 31.12. gesperrt wie
   }
   assert.equal(istWunschtagErlaubt("2027-01-07", new Date("2026-12-22T10:00:00.000Z")), true, "Werktag nach dem Feiertag");
   assert.deepEqual([feiertag("2028-04-17"), feiertag("2026-05-14"), feiertag("2027-03-28"), feiertag("kein Datum")], ["Ostermontag", "Christi Himmelfahrt", null, null]);
+});
+
+// Codex-Befund zu PR #128: Eine Anfrage für Loßburg vor der Eröffnung führte zu einer Übergabe an einer Werkstatt, die es noch nicht gibt.
+test("Loßburg: Wunschtag erst ab der Eröffnung am 1. Januar 2027, Browser und Server gleich", () => {
+  const heute = new Date("2026-12-22T10:00:00.000Z");
+  const anfrage = (auswahl: Partial<Auswahl>, wunschtag: string) => ({
+    kennung: "00000000-0000-4000-8000-000000000007", website: "", auswahl: mit({ paket: "classic", ...auswahl }),
+    kontakt: { name: "Synthetische Anfrage", email: "test@example.invalid", telefon: "", nachricht: "", wunschtag, datenschutz: true },
+  });
+  const montagVorher = "2026-12-28";
+  assert.equal(istWunschtagErlaubt(montagVorher, heute), true, "in Horb ein normaler Werktag");
+  assert.throws(() => pruefeAnfrage(anfrage({ annahme: "lossburg" }, montagVorher), m, heute), /Loßburg öffnet am 1\. Januar 2027/);
+  for (const [auswahl, tag] of [
+    [{ annahme: "lossburg" }, "2027-01-04"], // erster Werktag nach der Eröffnung
+    [{ annahme: "lossburg" }, ""], // ohne Wunschtag: Termin wird vereinbart
+    [{ annahme: "horb" }, montagVorher],
+    [{ annahme: "lossburg", abholung: ABHOL_ORTE[0].slug }, montagVorher], // Abholung: Der Annahmeort zählt nicht
+  ] as [Partial<Auswahl>, string][]) assert.equal(pruefeAnfrage(anfrage(auswahl, tag), m, heute).inquiry.preferred_date, tag);
+  const { kontakt } = anfrage({}, montagVorher);
+  assert.equal(kontaktFehler(kontakt, heute, bringtNach(mit({ annahme: "lossburg" })))?.feld, "wunschtag");
+  assert.equal(kontaktFehler(kontakt, heute, bringtNach(mit({ annahme: "lossburg", abholung: ABHOL_ORTE[0].slug }))), null);
 });
 
 test("Wunschtag: „heute“ ist das deutsche Datum, auch kurz nach Mitternacht (UTC noch gestern)", () => {
