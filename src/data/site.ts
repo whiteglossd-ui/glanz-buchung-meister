@@ -1,4 +1,4 @@
-import { aufNeun, klassenPreis, prices, stufenPreise, vehicleFactors } from "./prices.ts";
+import { aufNeun, klassenPreis, onPriceChange, priced, prices, stufenPreise, vehicleFactors } from "./prices.ts";
 import { eur } from "../lib/utils.ts";
 import { lossburgAddressLabel, lossburgLocation } from "./home-location.ts";
 import { openingHours, workshopCopy } from "./workshop-hours.ts";
@@ -70,7 +70,7 @@ export type VehicleClass = {
   factor: number;
 };
 
-export const vehicleClasses: VehicleClass[] = [
+export const vehicleClasses: VehicleClass[] = priced(() => [
   {
     id: "kompakt",
     label: "Kompaktklasse",
@@ -89,7 +89,7 @@ export const vehicleClasses: VehicleClass[] = [
     hint: "Vans und Nutzfahrzeuge über 5,00 m; Grenzfälle klären wir vor Auftragsannahme",
     factor: vehicleFactors.transporter,
   },
-];
+]);
 
 export type PackageId = "basis" | "premium" | "keramik";
 
@@ -106,7 +106,7 @@ export type Package = {
   items: string[];
 };
 
-export const packages: Package[] = [
+export const packages: Package[] = priced(() => [
   {
     id: "basis",
     kicker: "Innen- und Außenreinigung",
@@ -160,7 +160,7 @@ export const packages: Package[] = [
       "Lederpflege und Tiefenimprägnierung im Innenraum",
     ],
   },
-];
+]);
 
 export const packageSlug = { basis: "classic", premium: "signature", keramik: "ceramic" } as const;
 
@@ -212,7 +212,7 @@ export type Extra = {
   retired?: boolean;
 };
 
-export const extras: Extra[] = [
+export const extras: Extra[] = priced(() => [
   {
     id: "felgen",
     name: "Felgenreinigung und Versiegelung",
@@ -312,7 +312,7 @@ export const extras: Extra[] = [
     group: "reparatur",
     inspect: true,
   },
-];
+]);
 
 export type City = {
   slug: string;
@@ -611,10 +611,13 @@ export const defaultRequestDetails = [
 const packageById = (id: PackageId) => packages.find((p) => p.id === id)!;
 const packageFrom = (id: PackageId) => `${packageById(id).name} ab ${eur(packageById(id).price)}`;
 const extraPrice = (id: string) => eur(extras.find((e) => e.id === id)!.price);
-export const leasingFromPrice = prices.leasing;
+export let leasingFromPrice: number = prices.leasing;
+onPriceChange(() => {
+  leasingFromPrice = prices.leasing;
+});
 export const leasingLimit = "Auch nach der Aufbereitung kann bei der Leasingrückgabe eine Nachzahlung anfallen.";
 
-export const services: ServicePage[] = [
+export const services: ServicePage[] = priced(() => [
   {
     slug: "fahrzeugaufbereitung",
     seoNav: "Fahrzeugaufbereitung",
@@ -1142,10 +1145,10 @@ export const services: ServicePage[] = [
       "Für Fahrzeuge im Straßenverkehr bieten wir kein Schleifen, Polieren oder Versiegeln der Abdeckscheibe an. Auch bei einem Oldtimer ist die Bezeichnung als Sammlerfahrzeug keine Ausnahme.",
     ],
   },
-];
+]);
 
 // Shared by the FAQ page and the Freudenstadt pickup page (HTML and JSON-LD).
-export const detailingFaqs = [
+export const detailingFaqs = priced(() => [
   {
     group: "Abholservice",
     q: "Bietet White-Gloss Detailing Fahrzeugaufbereitung und Hol- und Bringservice auch für Freudenstadt und Loßburg an?",
@@ -1166,9 +1169,9 @@ export const detailingFaqs = [
     q: "Bietet ihr auch Dellenentfernung, Autofolierung, Lackierarbeiten oder Scheinwerfer-Service an?",
     a: "Ja. Wir koordinieren die Arbeiten mit spezialisierten Partnerbetrieben. Bei Fahrzeugen im Straßenverkehr prüft ein Meisterpartner die Scheinwerfer und tauscht sie bei Bedarf nach deiner Zustimmung aus. Eine zusätzliche Bearbeitung kommt nur für reine Ausstellungsobjekte ohne Teilnahme am öffentlichen Straßenverkehr infrage.",
   },
-];
+]);
 
-export const faqs = [
+export const faqs = priced(() => [
   {
     group: "Kosten",
     q: "Was kostet eine Keramikversiegelung?",
@@ -1274,7 +1277,7 @@ export const faqs = [
     a: `Unsere Werkstatt ist ${openingHours.daysLabel} von ${openingHours.opens} bis ${openingHours.closes}\u00a0Uhr geöffnet. Samstag und Sonntag ist sie regulär geschlossen. ${workshopCopy.policy}`,
   },
   ...detailingFaqs,
-];
+]);
 
 export const processSteps = [
   {

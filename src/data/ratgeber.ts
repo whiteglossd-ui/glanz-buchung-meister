@@ -1,4 +1,4 @@
-import { klassenPreis, prices, priceText, vehicleFactors } from "./prices.ts";
+import { klassenPreis, priced, prices, priceText, vehicleFactors } from "./prices.ts";
 import { extras, pickupKeramikNote, pickupTierSummary } from "./site.ts";
 import { workshopCopy } from "./workshop-hours.ts";
 import { eur } from "../lib/utils.ts";
@@ -25,7 +25,7 @@ export type Article = {
   sections: { heading: string; paragraphs: string[] }[];
 } & Partial<Pick<EditorialArticle, "seoTitle" | "imageAlt" | "category" | "link" | "related" | "sources">>;
 
-export const articles: Article[] = [
+export const articles: Article[] = priced(() => [
   ...(JSON.parse(priceText(JSON.stringify(editorial.blog.articles))) as EditorialArticle[]),
   {
     slug: "keramikversiegelung-langzeitschutz",
@@ -446,7 +446,7 @@ export const articles: Article[] = [
       },
     ],
   },
-];
+]);
 
 export function getArticle(slug: string) {
   return articles.find((a) => a.slug === slug);

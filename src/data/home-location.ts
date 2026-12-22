@@ -1,4 +1,4 @@
-import { prices } from "./prices.ts";
+import { priced, prices } from "./prices.ts";
 import { workshopCopy } from "./workshop-hours.ts";
 
 /**
@@ -28,7 +28,7 @@ export function workshopOpeningRequestNote(workshop: string | null | undefined):
     : "";
 }
 
-export const lossburgHome = {
+export const lossburgHome = priced(() => ({
   path: "/freudenstadt-lossburg",
   title: "Fahrzeugaufbereitung Loßburg | Kreis Freudenstadt",
   description:
@@ -36,7 +36,7 @@ export const lossburgHome = {
   locationLabel: "Loßburg · Freudenstadt · Nordschwarzwald",
   heading: "Neue Werkstatt für\nFahrzeugaufbereitung in Loßburg",
   lead: "Frag deinen Wunschtermin vorab an. In Loßburg und Freudenstadt holen wir dein Auto kostenlos ab und bringen es dir zurück.",
-} as const;
+} as const));
 
 export const lossburgServiceCities = [
   "Loßburg",

@@ -1,6 +1,6 @@
 import { imageDescription } from "@/lib/image-description";
 import { leasingText } from "@/data/offer-facts";
-import { ceramicWheels, klassenPreis, surfaceNotice } from "@/data/prices";
+import { ceramicWheels, klassenPreis, priced, surfaceNotice } from "@/data/prices";
 import { PackageLink } from "@/components/offer-facts";
 import { sandboxHeroPreload } from "@/lib/sandbox-hero";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -40,7 +40,7 @@ const packagePhotos = {
 
 const packageImageSizes = "auto, (max-width: 699px) 90vw, (max-width: 999px) 43vw, 490px";
 
-const pricingFaqs = [
+const pricingFaqs = priced(() => [
   {
     question: "Warum sind die Paketpreise als „ab“-Preise angegeben?",
     answer:
@@ -56,7 +56,7 @@ const pricingFaqs = [
     answer:
       `Nein. Für den Hol- und Bringservice zählt der Abholort. ${pickupTierSummary()}. ${pickupKeramikNote()}.`,
   },
-] as const;
+] as const);
 
 export const Route = createFileRoute("/preise")({
   validateSearch: bookingQuery,

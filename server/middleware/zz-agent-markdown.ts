@@ -1,4 +1,6 @@
 import llms from "../../public/llms.txt?raw";
+import { serverFetch } from "nitro/app";
+import { liveLlms } from "../live-llms.ts";
 import {
   addAgentLinkHeader,
   markdownResponse,
@@ -15,7 +17,10 @@ export default async function agentMarkdown(
   const { method, headers } = event.req;
   const accept = headers.get("accept");
   const home = markdownResponse(pathname, method, accept, llms);
-  if (home) return home;
+  if (home) {
+    const live = await liveLlms(serverFetch, event.url.href);
+    return live ? markdownResponse(pathname, method, accept, await live.text()) : home;
+  }
   if (wantsPageMarkdown(pathname, method, accept)) {
     // Start renders only HTML requests; render the page as HTML, then convert it.
     try {

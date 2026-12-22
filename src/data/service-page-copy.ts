@@ -1,4 +1,4 @@
-import { klassenPreis, prices, vehicleFactors } from "./prices.ts";
+import { klassenPreis, priced, prices, vehicleFactors } from "./prices.ts";
 import { lossburgAddressLabel, lossburgLocation } from "./home-location.ts";
 import { leasingFromPrice, site, type ServicePage } from "./site.ts";
 
@@ -14,7 +14,7 @@ type ServiceCopy = Pick<Partial<ServicePage>, "intro" | "steps"> & {
 };
 
 /** Editorial text for the public service pages. Prices and package contents come from the catalog. */
-export const servicePageCopy: Partial<Record<string, ServiceCopy>> = {
+export const servicePageCopy: Partial<Record<string, ServiceCopy>> = priced(() => ({
   fahrzeugaufbereitung: {
     photoHint: "Zeig uns den Wagen von außen und die Stellen, die dir im Innenraum auffallen. Sag dazu, ob du ihn im Alltag weiterfährst, verkaufst oder zurückgibst.",
     questions: [
@@ -137,4 +137,4 @@ export const servicePageCopy: Partial<Record<string, ServiceCopy>> = {
     photoHint: "Schick uns ein Bild der Fahrzeugfront und eine Nahaufnahme. Schreib dazu, auf welcher Seite dir die Veränderung aufgefallen ist.",
     intro: "Ist die Abdeckscheibe matt oder beschädigt? Für Fahrzeuge im Straßenverkehr koordinieren wir die Prüfung und bei Bedarf den Austausch über unseren Meisterpartner.",
   },
-};
+}));

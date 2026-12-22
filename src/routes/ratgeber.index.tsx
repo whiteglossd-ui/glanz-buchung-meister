@@ -6,6 +6,7 @@ import { IconArrowRight } from "@/components/icons";
 import { MediaTile, PageHero, type MediaTilePhoto } from "@/components/page-hero";
 import { ctaPrimary } from "@/components/ui";
 import { atmosphere, atmosphereSubjects } from "@/data/partner-photos";
+import { priced } from "@/data/prices";
 import { articles, type Article } from "@/data/ratgeber";
 import editorial from "@/data/editorial-guides.json";
 import editorialHead from "@/data/editorial-head.json";
@@ -31,14 +32,14 @@ export const Route = createFileRoute("/ratgeber/")({
     }),
 });
 
-const topics = Array.from(
+const topics = priced(() => Array.from(
   new Set(articles.map((a) => a.category ?? "Weitere Themen")),
   (category, index) => ({
     category,
     id: `thema-${index + 1}`,
     entries: articles.filter((a) => (a.category ?? "Weitere Themen") === category),
   }),
-);
+));
 
 function squareGuidePhoto(name: "foam-sq" | "polish-sq", alt: string): MediaTilePhoto {
   const photo = `/media/dark/gen/${name}`;

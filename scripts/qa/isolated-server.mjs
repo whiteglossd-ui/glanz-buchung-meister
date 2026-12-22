@@ -69,6 +69,9 @@ process.env.ADMIN_WHATSAPP_NUMBER = "+490000000000";
 const state = {
   mails: [],
   panelIntakes: [],
+  // Im Panel veröffentlichte Preise (nachgestellt) und die Fassung, die die Webseite zuletzt gemeldet hat.
+  webseiteLive: null,
+  webseiteRevision: null,
   failPanel: false,
   whatsapp: [],
   uploads: [],
@@ -103,6 +106,22 @@ globalThis.fetch = async (input, init) => {
     if (!existing) state.panelIntakes.push(saved);
     // This sink proves the website's handoff, not the real panel/email implementation.
     return Response.json({ saved: true, reference: saved.reference, emailStatus: saved.emailStatus });
+  }
+  if (url.origin === "https://panel.white-gloss.de" && url.pathname === "/api/website/live") {
+    const headers = new Headers(init?.headers);
+    if ((init?.method ?? "GET") !== "GET" || headers.get("authorization") !== "Bearer " + process.env.HUB_SYNC_TOKEN) {
+      state.blocked.push(url.origin + url.pathname);
+      throw new Error("Unexpected unauthenticated panel price request in isolated verification");
+    }
+    if (state.failPanel) return Response.json({ error: "Simulated panel outage" }, { status: 503 });
+    state.webseiteRevision = Number(headers.get("x-white-gloss-revision"));
+    const raw = JSON.stringify({ protocol: "white-gloss-webseite/v1", issuedAt: new Date().toISOString(), live: state.webseiteLive });
+    return new Response(raw, {
+      headers: {
+        "content-type": "application/json",
+        "x-white-gloss-signatur": createHmac("sha256", process.env.HUB_SYNC_TOKEN).update(raw).digest("hex"),
+      },
+    });
   }
   if (url.hostname === "api.resend.com") {
     state.mails.push(JSON.parse(init.body));
@@ -198,6 +217,7 @@ createServer(async (req, res) => {
       }
       for (const key of ["failMail", "failWhatsApp", "failStorage", "failCms", "failPanel"])
         if (typeof flags[key] === "boolean") state[key] = flags[key];
+      if (flags.webseiteLive) state.webseiteLive = flags.webseiteLive;
       if (Number.isInteger(flags.failStorageNth))
         state.failStorageAt = flags.failStorageNth
           ? state.storageAttempts + flags.failStorageNth

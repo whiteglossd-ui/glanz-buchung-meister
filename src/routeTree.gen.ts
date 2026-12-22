@@ -66,6 +66,7 @@ import { Route as ApiAvailabilityRouteImport } from './routes/api.availability'
 import { Route as ApiBitrixWorkshopRouteImport } from './routes/api/bitrix-workshop'
 import { Route as ApiGoogleReviewsRouteImport } from './routes/api.google-reviews'
 import { Route as ApiHubRouteImport } from './routes/api/hub'
+import { Route as ApiKiUebersichtRouteImport } from './routes/api/ki-uebersicht'
 import { Route as ApiOperatorRouteImport } from './routes/api.operator'
 import { Route as ApiPanelCatalogRouteImport } from './routes/api/panel-catalog'
 import { Route as ApiQontoWebhookRouteImport } from './routes/api/qonto-webhook'
@@ -368,6 +369,11 @@ const ApiHubRoute = ApiHubRouteImport.update({
   path: '/api/hub',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiKiUebersichtRoute = ApiKiUebersichtRouteImport.update({
+  id: '/api/ki-uebersicht',
+  path: '/api/ki-uebersicht',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiOperatorRoute = ApiOperatorRouteImport.update({
   id: '/api/operator',
   path: '/api/operator',
@@ -505,6 +511,7 @@ export interface FileRoutesByFullPath {
   '/api/bitrix-workshop': typeof ApiBitrixWorkshopRoute
   '/api/google-reviews': typeof ApiGoogleReviewsRoute
   '/api/hub': typeof ApiHubRoute
+  '/api/ki-uebersicht': typeof ApiKiUebersichtRoute
   '/api/operator': typeof ApiOperatorRoute
   '/api/panel-catalog': typeof ApiPanelCatalogRoute
   '/api/qonto-webhook': typeof ApiQontoWebhookRoute
@@ -576,6 +583,7 @@ export interface FileRoutesByTo {
   '/api/bitrix-workshop': typeof ApiBitrixWorkshopRoute
   '/api/google-reviews': typeof ApiGoogleReviewsRoute
   '/api/hub': typeof ApiHubRoute
+  '/api/ki-uebersicht': typeof ApiKiUebersichtRoute
   '/api/operator': typeof ApiOperatorRoute
   '/api/panel-catalog': typeof ApiPanelCatalogRoute
   '/api/qonto-webhook': typeof ApiQontoWebhookRoute
@@ -651,6 +659,7 @@ export interface FileRoutesById {
   '/api/bitrix-workshop': typeof ApiBitrixWorkshopRoute
   '/api/google-reviews': typeof ApiGoogleReviewsRoute
   '/api/hub': typeof ApiHubRoute
+  '/api/ki-uebersicht': typeof ApiKiUebersichtRoute
   '/api/operator': typeof ApiOperatorRoute
   '/api/panel-catalog': typeof ApiPanelCatalogRoute
   '/api/qonto-webhook': typeof ApiQontoWebhookRoute
@@ -728,6 +737,7 @@ export interface FileRouteTypes {
     | '/api/bitrix-workshop'
     | '/api/google-reviews'
     | '/api/hub'
+    | '/api/ki-uebersicht'
     | '/api/operator'
     | '/api/panel-catalog'
     | '/api/qonto-webhook'
@@ -799,6 +809,7 @@ export interface FileRouteTypes {
     | '/api/bitrix-workshop'
     | '/api/google-reviews'
     | '/api/hub'
+    | '/api/ki-uebersicht'
     | '/api/operator'
     | '/api/panel-catalog'
     | '/api/qonto-webhook'
@@ -873,6 +884,7 @@ export interface FileRouteTypes {
     | '/api/bitrix-workshop'
     | '/api/google-reviews'
     | '/api/hub'
+    | '/api/ki-uebersicht'
     | '/api/operator'
     | '/api/panel-catalog'
     | '/api/qonto-webhook'
@@ -931,6 +943,7 @@ export interface RootRouteChildren {
   ApiBitrixWorkshopRoute: typeof ApiBitrixWorkshopRoute
   ApiGoogleReviewsRoute: typeof ApiGoogleReviewsRoute
   ApiHubRoute: typeof ApiHubRoute
+  ApiKiUebersichtRoute: typeof ApiKiUebersichtRoute
   ApiOperatorRoute: typeof ApiOperatorRoute
   ApiPanelCatalogRoute: typeof ApiPanelCatalogRoute
   ApiQontoWebhookRoute: typeof ApiQontoWebhookRoute
@@ -1344,6 +1357,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiHubRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/ki-uebersicht': {
+      id: '/api/ki-uebersicht'
+      path: '/api/ki-uebersicht'
+      fullPath: '/api/ki-uebersicht'
+      preLoaderRoute: typeof ApiKiUebersichtRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/operator': {
       id: '/api/operator'
       path: '/api/operator'
@@ -1597,6 +1617,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiBitrixWorkshopRoute: ApiBitrixWorkshopRoute,
   ApiGoogleReviewsRoute: ApiGoogleReviewsRoute,
   ApiHubRoute: ApiHubRoute,
+  ApiKiUebersichtRoute: ApiKiUebersichtRoute,
   ApiOperatorRoute: ApiOperatorRoute,
   ApiPanelCatalogRoute: ApiPanelCatalogRoute,
   ApiQontoWebhookRoute: ApiQontoWebhookRoute,

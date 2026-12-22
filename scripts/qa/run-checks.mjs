@@ -338,6 +338,13 @@ try {
       }
     }
   }
+  // Zuletzt, weil danach Testpreise gelten: Preise aus dem Panel auf Webseite, Rechner und KI-Dateien.
+  try {
+    await runCheck(server, "panel-preise", ["--experimental-strip-types", "scripts/qa/check-panel-preise.mjs"], 300_000);
+  } catch (error) {
+    diagnosticFailures.push(error.message);
+  }
+  await printLogTail("panel-preise", 60);
   if (diagnosticFailures.length) throw new Error(diagnosticFailures.join("; "));
   }
   summary.status = "passed";
