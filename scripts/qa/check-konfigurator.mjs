@@ -90,18 +90,21 @@ async function flow(width, height) {
     await pick("paket", paket);
   }
 
-  const response = await page.goto(`${qaBase}/konfigurator`, { waitUntil: "networkidle" });
-  assert.equal(response?.status(), 200);
+  // Seite frisch laden (ohne Paketwahl) und Hydration abwarten: Erst wenn React den Klick übernimmt, steht aria-pressed auf true.
+  async function open() {
+    const response = await page.goto(`${qaBase}/konfigurator`, { waitUntil: "networkidle" });
+    assert.equal(response?.status(), 200);
+    await step("zustand");
+    for (let tries = 0; ; tries += 1) {
+      await page.locator('[data-aufbau="kleinwagen"]').click();
+      if ((await page.locator('[data-aufbau="kleinwagen"]').getAttribute("aria-pressed")) === "true") break;
+      if (tries > 40) throw new Error(`${width}px Seite reagiert nicht (Hydration)`);
+      await page.waitForTimeout(250);
+    }
+  }
+  await open();
   assert.equal(await page.locator("h1").count(), 1);
   assert.match((await page.locator('meta[name="robots"]').getAttribute("content")) ?? "", /noindex/);
-  await step("zustand");
-  // Hydration abwarten: Erst wenn React den Klick übernimmt, steht aria-pressed auf true.
-  for (let tries = 0; ; tries += 1) {
-    await page.locator('[data-aufbau="kleinwagen"]').click();
-    if ((await page.locator('[data-aufbau="kleinwagen"]').getAttribute("aria-pressed")) === "true") break;
-    if (tries > 40) throw new Error(`${width}px Seite reagiert nicht (Hydration)`);
-    await page.waitForTimeout(250);
-  }
   await page.locator('[data-aufbau="kompakt"]').click();
   await expectPrice("Start (Einstieg)", "ab 169 €");
   const tabs = await page.locator(".kf-steps__btn").allTextContents();
@@ -136,7 +139,9 @@ async function flow(width, height) {
   if (!/^Richtwert \d+ €$/.test(guide ?? "")) problems.push(`${width}px Stark ohne Richtwert: ${guide}`);
   else results.push(`${width}px Stark als Richtwert: ${guide}`);
 
-  // Bilderstrecke: kompletter Ablauf eines typischen Kunden, je Schritt ein Bild.
+  // Bilderstrecke: kompletter Ablauf eines typischen Kunden, je Schritt ein Bild. Frisch geladen: noch kein Paket gewählt,
+  // der Laufpreis zeigt den Einstieg mit „ab“ (Classic). Ohne Neuladen bliebe das Paket der Kontrollbeispiele gewählt.
+  await open();
   await page.locator(".kf-steps__btn").first().click();
   await step("zustand");
   await page.locator('[data-aufbau="kompakt"]').click();
