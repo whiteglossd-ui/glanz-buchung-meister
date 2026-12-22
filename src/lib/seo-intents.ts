@@ -63,6 +63,11 @@ export const seoIntents: Record<string, SearchIntent> = {
     intent: "commercial",
     purpose: "Paketumfang, Einstiegspreise und Kalkulation vergleichen",
   },
+  "/konfigurator": {
+    cluster: "preisrechner fahrzeugaufbereitung",
+    intent: "commercial",
+    purpose: "Preis und Dauer nach Fahrzeug, Zustand und Wünschen berechnen und direkt anfragen",
+  },
   "/abholservice": {
     cluster: "autoaufbereitung hol und bringservice",
     intent: "commercial",

@@ -21,7 +21,7 @@ const booking = {
   date: "",
   note: "",
 };
-const today = "2026-09-06";
+const today = "2026-09-07";
 
 describe("public form feedback before submitting", () => {
   it("identifies short or whitespace-only contact values instead of sending a doomed request", () => {
@@ -81,6 +81,29 @@ describe("public form feedback before submitting", () => {
       today,
     );
     assert.deepEqual(Object.keys(errors).sort(), ["date", "email", "note", "privacy"]);
+  });
+
+  it("rejects weekends and public holidays on the public booking and Rundum forms", () => {
+    // Saturday, Sunday, Christmas Eve (Thursday), Epiphany (Wednesday, public holiday in Baden-Württemberg).
+    for (const date of ["2026-09-12", "2026-09-13", "2026-12-24", "2027-01-06"]) {
+      assert.match(bookingFormErrors({ ...booking, date }, today).date ?? "", /Montag bis Freitag/);
+      assert.match(
+        rundumInquiryErrors(
+          {
+            ...contact,
+            phone: "",
+            text: "Delle an der Tür",
+            services: ["Dellenentfernung"],
+            vehicleMake: "Test",
+            vehicleModel: "Modell",
+            date,
+          },
+          today,
+        ).date ?? "",
+        /Montag bis Freitag/,
+      );
+    }
+    assert.equal(bookingFormErrors({ ...booking, date: "2026-09-08" }, today).date, undefined);
   });
 
   it("accepts description inquiries without photos and makes only email mandatory for account access", () => {

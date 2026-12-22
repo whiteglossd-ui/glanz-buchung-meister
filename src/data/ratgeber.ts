@@ -1,4 +1,4 @@
-import { vehicleFactors, prices, priceText } from "./prices.ts";
+import { klassenPreis, prices, priceText, vehicleFactors } from "./prices.ts";
 import { extras, pickupKeramikNote, pickupTierSummary } from "./site.ts";
 import { workshopCopy } from "./workshop-hours.ts";
 import { eur } from "../lib/utils.ts";
@@ -87,7 +87,7 @@ export const articles: Article[] = [
         heading: "Was den Preis beeinflusst",
         paragraphs: [
           `Der Einstiegspreis von ${prices.keramik}\u00a0€ für White-Gloss Ceramic gilt für die Kompaktklasse inklusive MwSt. Wir prüfen vorab, welche Lackkorrektur möglich und sinnvoll ist.`,
-          "Für größere Fahrzeuge gilt ein fester Faktor. Viele Waschkratzer und alte Wachsschichten können die Vorbereitung verlängern. Bei Steinschlägen prüfen wir, ob sich der Lack überhaupt polieren lässt.",
+          `Für SUV und Limousinen beginnt das Paket bei ${klassenPreis(prices.keramik, vehicleFactors.suv).toLocaleString("de-DE")}\u00a0€, für Transporter bei ${klassenPreis(prices.keramik, vehicleFactors.transporter).toLocaleString("de-DE")}\u00a0€. Viele Waschkratzer und alte Wachsschichten können die Vorbereitung verlängern. Bei Steinschlägen prüfen wir, ob sich der Lack überhaupt polieren lässt.`,
         ],
       },
       {
@@ -279,7 +279,7 @@ export const articles: Article[] = [
         heading: "Was Politur kann – und wo sie endet",
         paragraphs: [
           "Feine Waschkratzer, auch Swirls genannt, liegen im Klarlack. Eine kontrollierte Politur trägt so wenig Material ab, dass das Licht wieder gleichmäßig reflektiert. Tiefe Kratzer bis zur Grundierung oder ins Blech schließt sie nicht.",
-          `Bei White-Gloss Detailing gehört die einstufige Lackpolitur zum Paket White-Gloss Signature ab ${prices.premium}\u00a0€. Mehrstufige Korrektur ist Teil des Pakets White-Gloss Ceramic ab ${prices.keramik}\u00a0€. Der Faktor SUV/Limousine beträgt ${vehicleFactors.suv.toLocaleString("de-DE")}, Transporter ${vehicleFactors.transporter.toLocaleString("de-DE")}.`,
+          `Bei White-Gloss Detailing gehört die einstufige Lackpolitur zum Paket White-Gloss Signature ab ${prices.premium}\u00a0€. Mehrstufige Korrektur ist Teil des Pakets White-Gloss Ceramic ab ${prices.keramik}\u00a0€. Für SUV und Limousinen kostet Signature ab ${klassenPreis(prices.premium, vehicleFactors.suv)}\u00a0€, für Transporter ab ${klassenPreis(prices.premium, vehicleFactors.transporter)}\u00a0€.`,
           "Eine Spur am Türgriff kann anders aussehen als eine Schramme an der Ladekante. Zeig uns beide, auch wenn nur eine davon auf dem Foto deutlich zu sehen ist. Wir entscheiden am jeweiligen Bauteil, was sich mit einer Politur erreichen lässt.",
         ],
       },

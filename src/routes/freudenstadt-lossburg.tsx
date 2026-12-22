@@ -1,3 +1,4 @@
+import { sectionFontPreloads } from "@/lib/public-font-preloads";
 import { createFileRoute } from "@tanstack/react-router";
 import { HomePage } from "@/components/home-page";
 import { lossburgHome } from "@/data/home-location";
@@ -21,7 +22,7 @@ export const Route = createFileRoute("/freudenstadt-lossburg")({
         ),
         { name: "geo.placename", content: "Loßburg, Freudenstadt, Nordschwarzwald" },
       ],
-      links: [...head.links, ...scrollFilmPreloads],
+      links: [...head.links, ...scrollFilmPreloads, ...sectionFontPreloads],
     };
   },
   component: RegionalHome,

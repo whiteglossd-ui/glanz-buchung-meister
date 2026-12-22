@@ -1,0 +1,17 @@
+/* Keep the current subtotal readable while selecting extras on a phone. */
+@media (max-width: 639px) and (min-height: 480px) {
+  .package-extras .package-total {
+    position: sticky;
+    bottom: var(--bottom-clearance);
+    z-index: 1;
+    padding: .65rem .85rem;
+    border: 1px solid var(--sb-line);
+    border-radius: .75rem;
+    background: var(--sb-bg);
+    scroll-margin-bottom: var(--bottom-clearance);
+  }
+
+  .package-extras input {
+    scroll-margin-bottom: 5rem;
+  }
+}

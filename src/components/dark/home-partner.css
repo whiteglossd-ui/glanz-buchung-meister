@@ -1,10 +1,4 @@
 /* Partner service cards: homepage block and the partner landing pages. */
-.wgt .hpart {
-  margin-top: clamp(56px, 8vw, 96px);
-}
-.wgt .hpart__title {
-  max-width: 18em;
-}
 .wgt .hpart__grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -102,9 +96,6 @@
 .wgt .home-disclosure[open] {
   padding-bottom: 16px;
 }
-.wgt .hpart > .home-disclosure {
-  margin-top: clamp(20px, 3vw, 36px);
-}
 
 .wgt .services + .home-disclosure {
   margin-top: clamp(24px, 4vw, 48px);
@@ -115,58 +106,4 @@
 .wgt .services .lead-r a {
   text-decoration: underline;
   text-underline-offset: 0.18em;
-}
-
-.wgt .hpart__more {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 10px 32px;
-  align-items: center;
-}
-@media (min-width: 900px) {
-  .wgt .hpart__more {
-    grid-template-columns: max-content minmax(0, 1fr);
-  }
-}
-.wgt .hpart__more-t {
-  margin: 8px 0 0;
-  font-size: 12px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--ink-3);
-}
-@media (min-width: 900px) {
-  .wgt .hpart__more-t {
-    margin: 0;
-  }
-}
-.wgt .hpart__links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.wgt .hpart__links a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 16px;
-  border: 1px solid var(--line-2);
-  border-radius: 999px;
-  color: var(--ink-2);
-  font-size: 14px;
-  text-decoration: none;
-  transition: border-color 0.25s var(--ease), color 0.25s var(--ease);
-}
-@media (hover: hover) {
-  .wgt .hpart__links a:hover {
-    border-color: var(--ink-3);
-    color: var(--ink);
-  }
-}
-.wgt .hpart__links a:focus-visible {
-  outline: 2px solid var(--ink);
-  outline-offset: 2px;
 }

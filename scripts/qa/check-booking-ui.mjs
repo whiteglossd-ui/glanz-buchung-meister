@@ -82,6 +82,12 @@ async function checkStepOffset(page, number) {
   }, number, { timeout: 5000 });
 }
 
+// Preissystem V10 (Lars, 22.12.2026), bewusst als feste Zahlen: Paketpreis × Fahrzeugklasse, volle Euro mit Endziffer 9.
+const classPrices = {
+  basis: { kompakt: "169", suv: "209", transporter: "259" },
+  premium: { kompakt: "379", suv: "469", transporter: "589" },
+  keramik: { kompakt: "899", suv: "1.119", transporter: "1.389" },
+};
 async function verifyQuickBooking(page) {
   const card = page.locator(".quick-card");
   const packButtons = card.locator(".quick-pills").first();
@@ -94,9 +100,7 @@ async function verifyQuickBooking(page) {
     for (const vehicle of vehicleClasses) {
       await classButtons.getByRole("button", { name: vehicle.label, exact: true }).click();
       await verifyQuickContacts(page, { pack: name, vehicle: vehicle.label });
-      const expected = pack ? "ab " + (pack.price * vehicle.factor).toLocaleString("de-DE", {
-        minimumFractionDigits: vehicle.factor === 1 ? 0 : 2, maximumFractionDigits: 2,
-      }) + " €" : "Nach Beratung";
+      const expected = pack ? `ab ${classPrices[pack.id][vehicle.id]} €` : "Nach Beratung";
       assert.equal(flat(await card.locator(".quick-total span").textContent()), name + " · " + vehicle.label);
       assert.ok(flat(await card.locator(".quick-total strong").textContent()).startsWith(expected), expected);
       assert.equal(await card.locator('input[name="paket"]:checked').inputValue(), pack?.id ?? "offen");
@@ -261,7 +265,7 @@ async function bookingLayout(page, { desktop, embedded }) {
 }
 
 // Sandbox layout (owner request 15.12.2026): the slogan is a thin outline band that
-// slides sideways only while the page scrolls. It is decorative and hidden from assistive tech.
+// slides sideways only while the page scrolls. It exposes the slogan once and draws the additional lettering with CSS.
 async function checkSloganMarquee(page, width) {
   const band = page.locator(".mq");
   assert.equal(await band.count(), 1, "The homepage has one slogan band");
@@ -272,7 +276,8 @@ async function checkSloganMarquee(page, width) {
     const track = element.querySelector(".mq__t");
     const style = getComputedStyle(track);
     return {
-      hidden: element.getAttribute("aria-hidden"),
+      accessible: !element.closest('[aria-hidden="true"], [hidden], [inert]'),
+      copies: getComputedStyle(track.querySelector('[data-slogan-copy][aria-hidden="true"]'), "::after").content,
       text: track.textContent,
       color: style.color,
       stroke: style.webkitTextStrokeWidth,
@@ -283,8 +288,9 @@ async function checkSloganMarquee(page, width) {
     };
   });
   const first = await read();
-  assert.equal(first.hidden, "true", "The decorative band is hidden from screen readers");
-  assert.match(first.text, /^(No Compromise\. Only Results\. — ){3}$/);
+  assert.equal(first.accessible, true, "The band exposes one slogan to assistive technology");
+  assert.equal(first.text, "No Compromise. Only Results.");
+  assert.equal(first.copies.match(/No Compromise\. Only Results\./g)?.length, 2, "Two further copies are visually rendered by CSS");
   assert.equal(first.color, "rgba(0, 0, 0, 0)", "The band uses outline lettering");
   assert.equal(first.stroke, "1px");
   assert.ok(first.overflow <= 0, "The slogan band never widens the page");
@@ -311,10 +317,10 @@ async function checkMediaCollections(page, width) {
   assert.equal(await packages.locator("img").count(), 0, "Package rows carry no images");
   const firstPrice = packages.locator(".prow__price .num").first();
   await packages.getByRole("radio", { name: "SUV / Limousine", exact: true }).click();
-  await page.waitForFunction(() => document.querySelector("#preise .prow__price .num")?.textContent?.trim() === "186,25");
+  await page.waitForFunction(() => document.querySelector("#preise .prow__price .num")?.textContent?.trim() === "209");
   await packages.getByRole("radio", { name: "Kompaktklasse", exact: true }).click();
-  await page.waitForFunction(() => document.querySelector("#preise .prow__price .num")?.textContent?.trim() === "149");
-  assert.equal(flat(await firstPrice.textContent()), "149");
+  await page.waitForFunction(() => document.querySelector("#preise .prow__price .num")?.textContent?.trim() === "169");
+  assert.equal(flat(await firstPrice.textContent()), "169");
 
   const resultSection = page.locator("#ergebnisse");
   // The paint comparison follows the gallery as its own chapter.
@@ -432,7 +438,7 @@ try {
     try {
       const response = await page.goto(`${qaBase}/`, { waitUntil: "networkidle" });
       const documentHtml = await response.text();
-      assert.equal(documentHtml.match(/<div class="mq" aria-hidden="true"/g)?.length, 1, "The server renders one decorative slogan band");
+      assert.equal(documentHtml.match(/<div class="mq" lang="en"/g)?.length, 1, "The server renders one accessible slogan band");
       assert.doesNotMatch(documentHtml, /class="ribbon__toggle"/, "The slogan band needs no pause button");
       results.push(await verifyInitialRundumHero(page, {
         label: `chromium-${width}`,
@@ -602,15 +608,15 @@ try {
     results.push("All 11 bookable extras render with their production IDs");
 
     await page.locator("#extra-felgen").check();
-    await expectText(page, total, "468 €", "Kompakt · White-Gloss Signature + Felgen");
+    await expectText(page, total, "499 €", "Kompakt · White-Gloss Signature + Felgen");
     await step(1);
     await page.locator('input[name="klasse"][value="suv"]').check();
-    await expectText(page, total, "585 €", "SUV · White-Gloss Signature + Felgen");
+    await expectText(page, total, "589 €", "SUV · White-Gloss Signature + Felgen");
     await captureBookingStep(page, "desktop-1280-auswahl.png", { includeSteps: true });
 
     await step(2);
     await page.locator("#extra-leder").check();
-    await expectText(page, total, "771,25 €", "SUV · Politur + Felgen + Lederpflege");
+    await expectText(page, total, "739 €", "SUV · Politur + Felgen + Lederpflege");
     await step(1);
     await page.locator('input[name="paket"][value="keramik"]').check();
     await step(2);
@@ -618,25 +624,25 @@ try {
       assert.ok(await page.locator(`#extra-${id}`).isChecked(), `${id} shown as included`);
       assert.ok(await page.locator(`#extra-${id}`).isDisabled(), `${id} not selectable twice`);
     }
-    await expectText(page, total, "1.272,50 €", "SUV · White-Gloss Ceramic + Felgen, Leder inklusive");
+    await expectText(page, total, "1.239 €", "SUV · White-Gloss Ceramic + Felgen, Leder inklusive");
     await step(1);
     await page.locator('input[name="paket"][value="premium"]').check();
     await step(2);
     assert.equal(await page.locator("#extra-leder").isChecked(), false, "Included extra dropped");
-    await expectText(page, total, "585 €", "Back to White-Gloss Signature without leftover extras");
+    await expectText(page, total, "589 €", "Back to White-Gloss Signature without leftover extras");
 
     await step(1);
     await page.locator('input[name="klasse"][value="kompakt"]').check();
     await step(2);
     await page.selectOption("#city", "nagold");
-    await expectText(page, total, "468 €", "Kompakt · Politur + Felgen · Abholung Nagold nach Entfernung");
+    await expectText(page, total, "499 €", "Kompakt · Politur + Felgen · Abholung Nagold nach Entfernung");
     await expectText(page, ".booking-price", "zzgl. Abholung nach Absprache", "Nagold needs address");
     await page.selectOption("#city", "sindelfingen");
-    await expectText(page, total, "468 €", "Sindelfingen needs address");
+    await expectText(page, total, "499 €", "Sindelfingen needs address");
     await expectText(page, ".booking-price", "zzgl. Abholung nach Absprache", "Pickup on request");
     await step(1);
     await page.locator('input[name="paket"][value="keramik"]').check();
-    await expectText(page, total, "1.018 €", "Ceramic price before distance-based pickup");
+    await expectText(page, total, "1.019 €", "Ceramic price before distance-based pickup");
     await expectText(page, ".booking-price", "zzgl. Abholung nach Absprache", "Ceramic follows the same rule");
 
     assert.equal(assets.includes("/api/availability"), false, "Selecting packages and extras does not start a calendar read");
@@ -730,7 +736,7 @@ try {
       await extrasBox.locator("summary").click();
     await page.locator("#extra-ozon").check();
     await page.locator("#extra-leder").check();
-    await expectText(page, ".booking-price strong", "597 €", "Mobile total");
+    await expectText(page, ".booking-price strong", "579 €", "Mobile total");
     assert.ok((await overflow(page)) <= 2, "No horizontal overflow in the extras step");
     await placeBelowHeader(page, "form.booking-flow");
     await page.waitForFunction(

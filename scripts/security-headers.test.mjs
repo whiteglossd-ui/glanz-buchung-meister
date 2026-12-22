@@ -9,6 +9,7 @@ import {
   inlineScriptHashes,
   securityHeaderEntries,
 } from "../server/security-headers.ts";
+import { compressHtml } from "../server/html-compression.ts";
 import { responseCacheControl } from "../server/cache-policy.ts";
 import { renderInstallPage } from "./grok-pwa-plugin.mjs";
 import {
@@ -69,6 +70,21 @@ test("production script policy requires nonce/hash, retains required media and t
     headers.get("strict-transport-security"),
     "max-age=31536000; includeSubDomains; preload",
   );
+});
+
+test("Meta-Pixel: exakte Hosts in script-src, img-src und connect-src, keine Platzhalter", () => {
+  const headers = policy({ allowFraming: false, hsts: true, nonce: createScriptNonce() });
+  for (const csp of [headers.get("content-security-policy"), headers.get("content-security-policy-report-only")]) {
+    const directive = (name) => csp.split(";").map((part) => part.trim()).find((part) => part.startsWith(`${name} `)).split(/\s+/);
+    assert.ok(directive("script-src").includes("https://connect.facebook.net"));
+    assert.ok(directive("img-src").includes("https://www.facebook.com"));
+    assert.ok(directive("connect-src").includes("https://www.facebook.com"));
+    assert.ok(directive("connect-src").includes("https://connect.facebook.net"));
+    assert.doesNotMatch(csp, /\*\.facebook|\*\.fbcdn|facebook\.com\/tr/);
+    assert.ok(!directive("frame-src").some((source) => source.includes("facebook")));
+  }
+  const trial = headers.get("content-security-policy-report-only");
+  assert.doesNotMatch(trial, /grok\.com|'unsafe-eval'/, "Probe-Richtlinie bleibt enger");
 });
 
 test("framed preview retains its inline/bootstrap allowance and has no COOP or HSTS", () => {
@@ -216,7 +232,7 @@ test("production installer supplies a static hash policy even when it bypasses d
     requestHost: (event) => event.req.headers.get("host"),
     applySecurityHeaders,
     inlineScriptHashes,
-    gzipHtml: (response) => response,
+    compressHtml,
   });
   const response = await middleware(
     {

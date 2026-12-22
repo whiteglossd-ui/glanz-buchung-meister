@@ -1,5 +1,5 @@
 import { isEmailAddress } from "./utils.ts";
-import { isCalendarDate } from "./calendar-date.ts";
+import { isCalendarDate, isClosedCalendarDate } from "./calendar-date.ts";
 import { RUNDUM_SERVICES } from "./rundum-service.ts";
 
 export type PublicFormField =
@@ -69,6 +69,8 @@ export function bookingFormErrors(
   }
   if (values.date && (!isCalendarDate(values.date) || values.date < today)) {
     errors.date = "Bitte wähle heute oder ein späteres Datum.";
+  } else if (values.date && isClosedCalendarDate(values.date)) {
+    errors.date = "Bitte wähle einen Wunschtermin von Montag bis Freitag, keinen Feiertag.";
   }
   if (values.note.length > 2000)
     errors.note = "Bitte kürze deine Nachricht auf höchstens 2.000 Zeichen.";
@@ -113,5 +115,7 @@ export function rundumInquiryErrors(
   }
   if (values.date && (!isCalendarDate(values.date) || values.date < today))
     errors.date = "Bitte wähle heute oder ein späteres Datum.";
+  else if (values.date && isClosedCalendarDate(values.date))
+    errors.date = "Bitte wähle einen Wunschtermin von Montag bis Freitag, keinen Feiertag.";
   return errors;
 }

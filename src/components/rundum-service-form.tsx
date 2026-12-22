@@ -2,6 +2,7 @@ import { Link, useMatch, useRouter } from "@tanstack/react-router";
 import { useRef, useState, type FormEvent } from "react";
 import { createPublicRundumInquiry } from "@/lib/bookings.functions";
 import { queueBookingConversion } from "@/lib/googleTag";
+import { queueMetaLead } from "@/lib/metaPixel";
 import { createBookingRequestIdStore } from "@/lib/booking-request-id";
 import { berlinCalendarDate } from "@/lib/calendar-date";
 import { rundumInquiryErrors, type PublicFormErrors } from "@/lib/public-form-validation";
@@ -123,6 +124,7 @@ export function RundumServiceForm({ inquiry }: { inquiry?: PartnerInquiry }) {
       });
       setResult(saved);
       queueBookingConversion(saved.reference);
+      queueMetaLead(saved.reference, "rundum-service");
       clearBookingDraft(scope);
       requestIds.clear();
     } catch {
@@ -250,7 +252,7 @@ export function RundumServiceForm({ inquiry }: { inquiry?: PartnerInquiry }) {
           />
           <span>Ich wünsche den Hol- und Bringservice. Abholung und Kosten klären wir vorab.</span>
         </label>
-        <Field tone="public" id="rundum-date" label="Wunschtermin (optional)">
+        <Field tone="public" id="rundum-date" label="Wunschtermin Mo–Fr (optional)">
           <input
             id="rundum-date"
             name="date"
@@ -265,7 +267,9 @@ export function RundumServiceForm({ inquiry }: { inquiry?: PartnerInquiry }) {
           />
           {fieldError("date")}
           <p className="text-sm text-muted" id="rundum-date-hint">
-            Dein Wunschtermin ist unverbindlich. Wir bestätigen ihn persönlich.
+            Dein Wunschtermin ist unverbindlich und nur Montag bis Freitag möglich. Termine und
+            Abholung nur nach Absprache innerhalb der Öffnungszeiten 09:00–17:00 Uhr. Wir bestätigen
+            ihn persönlich.
             {workshop === "lossburg" && (
               <> Bis zur geplanten Neueröffnung am {lossburgLocation.opening} bieten wir
                 die Abholung zur Aufbereitung in Horb an.</>

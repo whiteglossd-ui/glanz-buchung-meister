@@ -1,5 +1,6 @@
+import { imageDescription } from "@/lib/image-description";
 import { leasingText } from "@/data/offer-facts";
-import { ceramicWheels, surfaceNotice } from "@/data/prices";
+import { ceramicWheels, klassenPreis, surfaceNotice } from "@/data/prices";
 import { PackageLink } from "@/components/offer-facts";
 import { sandboxHeroPreload } from "@/lib/sandbox-hero";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -7,7 +8,7 @@ import { LazyConfigurator } from "@/components/lazy-configurator";
 import { WhatsAppPhotoCta } from "@/components/whatsapp-photo-cta";
 import { PageHero } from "@/components/page-hero";
 import { GoogleRating } from "@/components/google-rating";
-import { PackageKicker } from "@/components/package-kicker";
+import { heroText } from "@/components/hero-text";
 import {
   freePickupLocations,
   extras,
@@ -26,7 +27,7 @@ import { faqPageJsonLd, pricePageJsonLd } from "@/lib/page-schema";
 import { serializeJsonLd } from "@/lib/json-ld";
 import { bookingQuery, parseBookingSelection } from "@/lib/booking-selection";
 import { eur, money } from "@/lib/utils";
-import { BOOKING_JUMP, focusBookingHeading } from "@/lib/booking-anchor-focus";
+import { BOOKING_JUMP } from "@/lib/booking-anchor-focus";
 import { ctaGhost, ctaPrimary, PriceLine } from "@/components/ui";
 import { lossburgAddressLabel, lossburgLocation } from "@/data/home-location";
 import "@/styles/pricing.css";
@@ -97,9 +98,9 @@ function PreisePage() {
         ]}
         actions={
           <>
-            <a href="#buchung" onClick={focusBookingHeading} className={ctaPrimary}>
+            <Link to="/konfigurator" className={ctaPrimary}>
               Preis direkt berechnen
-            </a>
+            </Link>
             <Link to="/freudenstadt-lossburg" hash="buchung" hashScrollIntoView={BOOKING_JUMP} className={ctaGhost}>
               Termin für Loßburg anfragen
             </Link>
@@ -137,31 +138,22 @@ function PreisePage() {
                     height={classic ? 160 : 320}
                     loading="lazy"
                     decoding="async"
-                    alt={alt}
+                    {...imageDescription(webpSmall, alt)}
                   />
                   {p.featured && <span className="pack__tag">Unsere Empfehlung</span>}
                 </picture>
                 <div className="pack__body">
-                  <h2 className="pricing-card-title"><PackageLink pack={p} className="">{p.name}</PackageLink></h2>
-                  <p className="pricing-card-copy"><PackageKicker text={p.kicker} /></p>
+                  <h2 className="pricing-card-title">{p.name}</h2>
+                  <p className="pricing-card-copy">{heroText(p.kicker)}</p>
                   <p className="pack__price"><small>ab</small> {eur(p.price)}</p>
                   <p className="pricing-card-copy">
                     {site.vatNote} · {p.duration}
                     {p.id === "keramik" ? " · Politur vor dem Versiegeln inklusive" : ""}
                   </p>
                   <div className="pricing-actions">
-                    <PackageLink pack={p} className={ctaPrimary}>Paket ansehen</PackageLink>
-                    <Link
-                      to="/preise"
-                      search={{ paket: p.id }}
-                      hash="buchung"
-                      hashScrollIntoView={BOOKING_JUMP}
-                      onClick={focusBookingHeading}
-                      className="tlink"
-                      aria-label={`${p.name} im Preisrechner öffnen`}
-                    >
-                      Im Preisrechner öffnen <span aria-hidden="true">→</span>
-                    </Link>
+                    <PackageLink pack={p} className={ctaPrimary}>
+                      Paketdetails<span className="sr-only"> für {p.name}</span>
+                    </PackageLink>
                   </div>
                   <details className="pack__det">
                     <summary className="min-h-11 items-center" aria-label={`Leistungsumfang von ${p.name}`}>
@@ -212,22 +204,19 @@ function PreisePage() {
             Fahrzeuggrößen und Beispielpreise
           </h2>
           <p className="pricing-intro">
-            Die Preise für Paket und Extras richten sich nach deiner Fahrzeugklasse.
+            Der Paketpreis richtet sich nach deiner Fahrzeugklasse. Zusatzleistungen kosten für jede Klasse gleich viel.
             Wenn mehr Arbeit nötig ist, besprechen wir die Kosten vorher mit dir.
           </p>
           <ul className="pricing-vehicles" role="list">
             {vehicleClasses.map((c) => (
               <li key={c.id} className="pricing-vehicle">
                 <h3 className="pricing-card-title">{c.label}</h3>
-                <p className="pricing-card-copy">
-                  {c.factor === 1 ? "Basispreis" : `×${c.factor.toString().replace(".", ",")}`}
-                </p>
                 <p className="pricing-card-copy">{c.hint}</p>
                 <dl className="class-prices">
                   {packages.map((p) => (
                     <div key={p.id}>
                       <dt>{p.name.replace(/^White-Gloss /, "")}</dt>
-                      <dd>ab {eur(p.price * c.factor)}</dd>
+                      <dd>ab {eur(klassenPreis(p.price, c.factor))}</dd>
                     </div>
                   ))}
                 </dl>
@@ -239,7 +228,7 @@ function PreisePage() {
         <section className="pricing-section" aria-labelledby="zusatzleistungen">
           <h2 id="zusatzleistungen" className="pricing-section-title">Zusatzleistungen</h2>
           <p className="pricing-intro">
-            Die Preise gelten für die Kompaktklasse {site.vatNote} Bei gekennzeichneten Arbeiten
+            Die Preise gelten für jede Fahrzeugklasse {site.vatNote} Bei gekennzeichneten Arbeiten
             prüfen wir vorher Material und Zustand am Fahrzeug.
           </p>
           <p className="pricing-intro">{ceramicWheels} {surfaceNotice}</p>
@@ -303,6 +292,11 @@ function PreisePage() {
             Preis berechnen
           </h2>
           <p className="pricing-intro mb-6">
+            Zustand, Politur und Dauer mit einrechnen?{" "}
+            <Link to="/konfigurator" className="underline underline-offset-4">
+              Zum Preis-Konfigurator
+            </Link>
+            <br />
             Du bist dir unsicher, was dein Auto braucht?{" "}
             <Link to="/" hash="rundum-anfrage" hashScrollIntoView={BOOKING_JUMP} className="underline underline-offset-4">
               Rundum-Service ohne Paketwahl anfragen

@@ -21,17 +21,16 @@ vi.mock("../data/prices.ts", async (load) => {
   return {
     ...real,
     vehicleFactors: { ...real.vehicleFactors, suv: 1.2 },
-    prices: { ...real.prices, keramik: 977, premium: 357 },
+    prices: { ...real.prices, keramik: 977, premium: 357, leasing: 359 },
   };
 });
 it("propagates a test-only ceramic price from the catalogue to every sales surface", async () => {
   const pack = packages.find((p) => p.id === "keramik")!;
   assert.equal(pack.price, 977);
-  assert.equal(leasingFromPrice, 357);
-  assert.equal(
-    Math.round(100 * quoteTotal({ packageId: "keramik", classId: "suv", extraIds: [] }).total),
-    117240,
-  );
+  // Leasing ist ein eigener Wert und folgt nicht dem Signature-Preis.
+  assert.equal(leasingFromPrice, 359);
+  // 977 × 1,2 = 1.172,40, nächste 9: 1.169 €.
+  assert.equal(quoteTotal({ packageId: "keramik", classId: "suv", extraIds: [] }).total, 1169);
   assert.match(pack.body, /977/);
   const root = createRootRoute();
   const route = createRoute({
@@ -52,20 +51,22 @@ it("propagates a test-only ceramic price from the catalogue to every sales surfa
   const html = renderToStaticMarkup(createElement(RouterProvider, { router }));
   assert.match(html, /<h1[^>]*>.*?977 €<\/h1>/);
   assert.match(html, /"minPrice":977/);
-  assert.match(html, /1\.172,40/);
+  assert.match(html, /1\.169/);
+  assert.doesNotMatch(html, /1\.172/);
   assert.match(JSON.stringify(pricePageJsonLd()), /"minPrice":977/);
   assert.match(JSON.stringify(faqs), /977/);
   await router.navigate({ to: "/preise" });
   assert.match(renderToStaticMarkup(createElement(RouterProvider, { router })), /977/);
   for (const file of offerFiles()) {
     assert.match(file, /White-Gloss Ceramic ab 977 €/);
-    assert.match(file, /Leasingaufbereitung ab 357 €/);
-    assert.ok(file.includes("SUV / Limousine Faktor 1,2\n"));
+    assert.match(file, /Leasingaufbereitung ab 359 €/);
+    assert.match(file, /- SUV \/ Limousine: Classic ab 199\s€, Signature ab 429\s€, Ceramic ab 1\.169\s€\n/);
   }
   const chosen = selectedExtras("keramik", "leder,glas,felgen,alcantara,dachhimmel");
   const q = quoteTotal({ packageId: "keramik", classId: "kompakt", extraIds: chosen });
   assert.deepEqual(chosen, ["felgen", "alcantara", "dachhimmel"]);
-  assert.equal(q.total, 977 + 119 + 99 + 139);
+  // 977 + 119 + 99 (höherer Betrag von Alcantara und Dachhimmel) = 1.195, nächste 9: 1.199 €.
+  assert.equal(q.total, 1199);
   assert.equal(q.maximum, true);
   assert.equal(
     quoteTotal({ packageId: "keramik", classId: "kompakt", extraIds: ["alcantara"] }).maximum,

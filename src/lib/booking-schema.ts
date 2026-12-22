@@ -1,14 +1,13 @@
 import { z } from "zod";
-import { berlinCalendarDate } from "./calendar-date.ts";
+import { berlinCalendarDate, isCalendarDate, isClosedCalendarDate } from "./calendar-date.ts";
 import { isEmailAddress } from "./utils.ts";
-import { isCalendarDate } from "./calendar-date.ts";
 import { extras, timeSlots } from "../data/site.ts";
 import { OPENAI_CONSENT_VERSION } from "./openai-measurement.ts";
 
 /**
  * Shared validation for the public booking form. Enforced on the server in
- * `createPublicBooking`; the same past-date rule lives client-side in
- * `configurator.tsx` only for immediate feedback. The past-date comparison
+ * `createPublicBooking`; the same past-date and weekday rules live client-side
+ * in `configurator.tsx` only for immediate feedback. The past-date comparison
  * uses Europe/Berlin calendar days, matching the client check.
  */
 const bookingFields = z.object({
@@ -67,6 +66,10 @@ const bookingFields = z.object({
 
 /** Online requests need an e-mail and a billing address; see public-form-validation. */
 export const publicBookingSchema = bookingFields.extend({
+  date: bookingFields.shape.date.refine(
+    (v) => !v || !isClosedCalendarDate(v),
+    "Bitte einen Wunschtermin von Montag bis Freitag wählen, keinen Feiertag.",
+  ),
   openAiMeasurement: z.object({
     consent: z.literal(OPENAI_CONSENT_VERSION),
     oppref: z.string().min(1).max(2048).refine((value) => value.trim().length > 0).optional(),

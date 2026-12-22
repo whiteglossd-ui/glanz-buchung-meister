@@ -1,3 +1,4 @@
+import { originalLogoHref } from "../src/data/media-src.ts";
 import { fileURLToPath } from "node:url";
 import { ceramicWheels, surfaceNotice } from "../src/data/prices.ts";
 import { writeFileSync } from "node:fs";
@@ -8,6 +9,7 @@ import {
   vehicleClasses,
   cities,
   cityPickupPriceText,
+  classPriceLine,
   pickupTierSummary,
 } from "../src/data/site.ts";
 import {
@@ -44,7 +46,7 @@ export function offerFiles() {
     `# ${site.name}`,
     "",
     `Werkstatt Loßburg · Neueröffnung ${lossburgLocation.opening} · ${lossburgAddressLabel}. Das Büro bleibt in ${site.city}, ${site.street}, ${site.postalCode} ${site.city}.`,
-    "Stand 17.12.2026",
+    "Stand 22.12.2026",
     "",
     `Fahrzeugannahme nach bestätigtem Termin in Horb und Loßburg möglich. Inhaber ${site.owner}.`,
     site.slogan,
@@ -52,7 +54,9 @@ export function offerFiles() {
     "",
     `- Telefon ${site.phoneDisplay} (${site.phoneHref.slice(4)}) · E-Mail ${site.email}`,
     `- ${workshopCopy.regular}`,
+    `- ${workshopCopy.notice}`,
     `- ${holidayNotice(new Date("2026-12-17"))}`,
+    ...(originalLogoHref ? [`- [Offizielles Logo von White-Gloss Detailing](${site.origin}${originalLogoHref})`] : []),
     `- [Startseite](${site.origin}/)`,
     `- [Kontakt](${site.origin}/kontakt)`,
     `- [Standort Loßburg / Freudenstadt](${site.origin}/freudenstadt-lossburg) · Neueröffnung ${lossburgLocation.opening}`,
@@ -60,11 +64,12 @@ export function offerFiles() {
     "## Pakete",
     "",
     `[Preise](${site.origin}/preise) für die Kompaktklasse ${site.vatNote}`,
+    `[Preis-Konfigurator](${site.origin}/konfigurator): Preis und Dauer nach Fahrzeug, Zustand und Wünschen berechnen, ohne Anmeldung.`,
     ...packages.map(
       (p) =>
         `- [${p.name} ab ${p.price} € · ${p.duration}](${site.origin}${packagePath(p.id)})${p.id === "keramik" ? " " + polishText : ""}`,
     ),
-    ...vehicleClasses.map((v) => `- ${v.label} Faktor ${v.factor.toLocaleString("de-DE")}`),
+    ...vehicleClasses.map((v) => `- ${v.label}: ${classPriceLine(v)}`),
     "",
     "## Zusatzleistungen",
     "",

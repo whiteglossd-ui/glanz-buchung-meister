@@ -223,8 +223,8 @@ function ServicePage() {
       </PageHero>
       {(isCeramic || isLeasing) && <div className="wrap space-y-5 py-8">
         {isCeramic && <>
-          <h2 className="heading-2">Keramikversiegelung in Freudenstadt</h2>
-          <p>Wir holen dein Auto in Freudenstadt kostenlos ab und bringen es zurück. <a className="underline" href="/pakete/ceramic">Ceramic mit Politur konfigurieren und anfragen</a></p>
+          <h2 className="heading-2">Keramikversiegelung für Freudenstadt, Loßburg und Horb</h2>
+          <p>Wir holen dein Auto in <a className="underline" href="/abholservice/freudenstadt">Freudenstadt</a> kostenlos ab und bringen es zurück.{" "}<a className="underline" href="/pakete/ceramic">Ceramic mit Politur konfigurieren und anfragen</a></p>
         </>}
         <OfferFacts />
       </div>}

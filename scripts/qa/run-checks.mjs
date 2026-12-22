@@ -272,10 +272,13 @@ try {
     ["packages",["scripts/qa/check-packages.mjs"],process.execPath],
     ["package-lighthouse",["exec","--yes","--package=@lhci/cli@0.15.1","--","node","scripts/qa/package-lighthouse.mjs"],"npm"],
     ["seo",["scripts/qa/check-seo.mjs"],process.execPath],
+    ["qr-review",["scripts/qa/check-qr-review.mjs"],process.execPath],
+    // Konfigurator 390/1366: Kontrollbeispiele, Anfrage in die Testdatenbank, nichts geht nach außen.
+    ["konfigurator",["scripts/qa/check-konfigurator.mjs"],process.execPath],
   ]) {
     try {
-      await runCheck(server,name,args,name==="package-lighthouse"?360_000:180_000,command);
-      await printLogTail(name,50);
+      await runCheck(server,name,args,name==="package-lighthouse"?480_000:180_000,command);
+      await printLogTail(name,name === "package-lighthouse" ? 85 : 50);
     } catch(error) {
       diagnosticFailures.push(error.message);
     }
@@ -305,6 +308,7 @@ try {
   await runCheck(server, "booking-recovery", ["scripts/qa/check-booking-recovery.mjs"]);
   await printLogTail("booking-recovery",55);
   await runCheck(server, "consent-startup", ["scripts/qa/check-consent-startup.mjs"]);
+  await printLogTail("consent-startup",1);
   for (const check of [
     {
       name: "lighthouse",

@@ -69,7 +69,7 @@ test("included ceramic services are omitted from stored paid extras", async () =
       input({ packageId: "keramik", extraIds: ["glas", "leder", "felgen"] }),
     );
     assert.deepEqual(JSON.parse(booking.extra_ids), ["felgen"]);
-    assert.equal(booking.total_cents, 101800);
+    assert.equal(booking.total_cents, 101900);
     assert.equal(booking.status, "neu");
   } finally {
     await pg.close();
@@ -256,10 +256,11 @@ test("no date, past date and weekend cannot be manually confirmed; completion re
       () => changeBookingStatus(sql, a.id, 1, "erledigt", "owner"),
       /Statuswechsel/,
     );
-    const b = await create(sql, input({ date: "2999-04-06" }));
+    const b = await create(sql, input({ date: "2999-04-01" }));
     await sql`update bookings set preferred_date='2000-01-01' where id=${b.id}`;
     await assert.rejects(() => confirmBookingManually(sql, b.id, 1, "owner"), /vergangener/);
-    const weekend = await create(sql, input({ date: "2999-04-06" }));
+    const weekend = await create(sql, input({ date: "2999-04-01" }));
+    await sql`update bookings set preferred_date='2999-04-06' where id=${weekend.id}`;
     await assert.rejects(
       () => confirmBookingManually(sql, weekend.id, 1, "owner"),
       /Montag bis Freitag/,

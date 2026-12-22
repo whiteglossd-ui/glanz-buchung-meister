@@ -1,5 +1,5 @@
-import { vehicleFactors, prices } from "./prices.ts";
-import { eur, money } from "../lib/utils.ts";
+import { aufNeun, klassenPreis, prices, stufenPreise, vehicleFactors } from "./prices.ts";
+import { eur } from "../lib/utils.ts";
 import { lossburgAddressLabel, lossburgLocation } from "./home-location.ts";
 import { openingHours, workshopCopy } from "./workshop-hours.ts";
 
@@ -223,7 +223,7 @@ export const extras: Extra[] = [
   {
     id: "ozon",
     name: "Geruchsbehandlung mit Ozon",
-    hint: "Ozonbehandlung gegen Nikotin-, Tier- und Feuchtigkeitsgerüche",
+    hint: `Ozonbehandlung gegen Nikotin-, Tier- und Feuchtigkeitsgerüche. ${stufenPreise.ozon}.`,
     price: prices.ozon,
     group: "pflege",
   },
@@ -251,7 +251,7 @@ export const extras: Extra[] = [
   {
     id: "dachhimmel",
     name: "Dachhimmelreinigung",
-    hint: "Entfernung von Flecken und Grauschleiern, soweit der Materialzustand es zulässt",
+    hint: `Entfernung von Flecken und Grauschleiern, soweit der Materialzustand es zulässt. ${stufenPreise.dachhimmel}.`,
     price: prices.dachhimmel,
     group: "pflege",
     inspect: true,
@@ -292,7 +292,7 @@ export const extras: Extra[] = [
   {
     id: "tierhaar",
     name: "Tierhaarentfernung",
-    hint: "Zusätzliche Entfernung von Tierhaaren aus Polstern, Teppichen und Kofferraum",
+    hint: `Zusätzliche Entfernung von Tierhaaren aus Polstern, Teppichen und Kofferraum. ${stufenPreise.tierhaar}.`,
     price: prices.tierhaar,
     group: "pflege",
   },
@@ -525,6 +525,15 @@ export function extraIncluded(packageId: PackageId | undefined, extraId: string)
   return packageId === "keramik" && (extraId === "glas" || extraId === "leder");
 }
 
+/** Ab-Preise aller Pakete für eine Fahrzeugklasse, z. B. „Classic ab 209 €, Signature ab 469 €, Ceramic ab 1.119 €“. */
+export function classPriceLine(klass: VehicleClass) {
+  return packages.map((p) => `${p.name.replace(/^White-Gloss /, "")} ab ${eur(klassenPreis(p.price, klass.factor))}`).join(", ");
+}
+
+/**
+ * Preissystem V10: Paketpreis × Fahrzeugklasse, Extras ohne Klassenaufschlag, Endpreis in ganzen Euro mit Endziffer 9.
+ * Alcantara und Dachhimmel können dieselbe Fläche betreffen: Es zählt nur der höhere Betrag. Gleiche Regeln wie im Konfigurator.
+ */
 export function quoteTotal(opts: {
   packageId: PackageId;
   classId: VehicleClass["id"];
@@ -533,22 +542,22 @@ export function quoteTotal(opts: {
 }) {
   const pack = packages.find((p) => p.id === opts.packageId)!;
   const klass = vehicleClasses.find((c) => c.id === opts.classId)!;
+  const maximum = opts.extraIds.includes("alcantara") && opts.extraIds.includes("dachhimmel");
   const extrasSum = extras
     .filter((e) => e.requestable !== false && opts.extraIds.includes(e.id) && !extraIncluded(opts.packageId, e.id))
-    .reduce((s, e) => s + e.price, 0);
+    .reduce((s, e) => s + e.price, 0) - (maximum ? Math.min(prices.alcantara, prices.dachhimmel) : 0);
   const city = opts.citySlug ? cities.find((c) => c.slug === opts.citySlug) : undefined;
   const pickup = city ? cityPickupFee(city, opts.packageId) : opts.citySlug ? null : 0;
-  const scaled = (pack.price + extrasSum) * klass.factor;
-  const pickupValue = pickup === null ? 0 : pickup;
+  const subtotal = aufNeun(pack.price * klass.factor + extrasSum);
   return {
     pack,
     klass,
     city,
     pickup,
-    maximum: opts.extraIds.includes("alcantara") && opts.extraIds.includes("dachhimmel"),
-    extrasSum: extrasSum * klass.factor,
-    subtotal: scaled,
-    total: scaled + pickupValue,
+    maximum,
+    extrasSum,
+    subtotal,
+    total: subtotal + (pickup ?? 0),
     pickupOnRequest: pickup === null,
   };
 }
@@ -602,7 +611,7 @@ export const defaultRequestDetails = [
 const packageById = (id: PackageId) => packages.find((p) => p.id === id)!;
 const packageFrom = (id: PackageId) => `${packageById(id).name} ab ${eur(packageById(id).price)}`;
 const extraPrice = (id: string) => eur(extras.find((e) => e.id === id)!.price);
-export const leasingFromPrice = prices.premium;
+export const leasingFromPrice = prices.leasing;
 export const leasingLimit = "Auch nach der Aufbereitung kann bei der Leasingrückgabe eine Nachzahlung anfallen.";
 
 export const services: ServicePage[] = [
@@ -657,8 +666,8 @@ export const services: ServicePage[] = [
           name: "Fahrzeugklasse",
           text: `Die Preise gelten für die ${vehicleClasses[0].label} inkl. MwSt. ${vehicleClasses
             .slice(1)
-            .map((klass) => `${klass.label}: Faktor ${money(klass.factor)}`)
-            .join(", ")}.`,
+            .map((klass) => `${klass.label}: ${classPriceLine(klass)}.`)
+            .join(" ")}`,
         },
       ],
     },
@@ -1144,8 +1153,8 @@ export const detailingFaqs = [
   },
   {
     group: "Werkstatt & Termine",
-    q: "Sind Termine und Abholungen auch außerhalb von 09:00–17:00 Uhr oder am Wochenende möglich?",
-    a: "Ja. Montag bis Freitag von 09:00 bis 17:00 Uhr sind unsere regulären Werkstattzeiten. Termine zur Beratung, Fahrzeugannahme, Übergabe sowie Abholungen über unseren Hol- und Bringservice sind nach vorheriger Absprache aber auch außerhalb dieser Zeiten und am Wochenende möglich.",
+    q: "Sind Termine und Abholungen außerhalb der Werkstattzeiten Montag bis Freitag von 09:00 bis 17:00 Uhr möglich?",
+    a: "Nein. Montag bis Freitag von 09:00 bis 17:00 Uhr sind unsere regulären Werkstattzeiten. Samstag und Sonntag ist die Werkstatt geschlossen. Termine zur Beratung, Fahrzeugannahme, Übergabe sowie Abholungen über unseren Hol- und Bringservice sind nur nach vorheriger Absprache innerhalb dieser Öffnungszeiten möglich.",
   },
   {
     group: "Kosten",
@@ -1181,7 +1190,7 @@ export const faqs = [
     a: `Für die ${vehicleClasses[0].label} beginnt die Aufbereitung mit ${packageFrom("basis")}. ${packageFrom("premium")} enthält zusätzlich Politur und Tiefenreinigung, ${packageFrom("keramik")} Lackkorrektur und Keramikversiegelung. Alle Preise inkl. MwSt.; für ${vehicleClasses
       .slice(1)
       .map((klass) => klass.label)
-      .join(" und ")} gilt ein Faktor auf Paket und Zusatzleistungen. Den verbindlichen Preis nennen wir nach der Prüfung des Fahrzeugs.`,
+      .join(" und ")} ist der Paketpreis höher, Zusatzleistungen kosten gleich viel. Den verbindlichen Preis nennen wir nach der Prüfung des Fahrzeugs.`,
   },
   {
     group: "Fahrzeugaufbereitung",
@@ -1226,7 +1235,7 @@ export const faqs = [
   {
     group: "Innenraumreinigung",
     q: "Bekommt ihr Gerüche aus dem Innenraum wieder heraus?",
-    a: `Wir prüfen zuerst die Geruchsursache und reinigen die betroffenen Materialien. Eine Ozonbehandlung kann ergänzend sinnvoll sein, ab ${prices.ozon}\u00a0€ inkl. MwSt. für die Kompaktklasse. Den Umfang stimmen wir vor Beginn mit dir ab.`,
+    a: `Wir prüfen zuerst die Geruchsursache und reinigen die betroffenen Materialien. Eine Ozonbehandlung kann ergänzend sinnvoll sein, ab ${prices.ozon}\u00a0€ inkl. MwSt. Den Umfang stimmen wir vor Beginn mit dir ab.`,
   },
   {
     group: "Lederreparatur",

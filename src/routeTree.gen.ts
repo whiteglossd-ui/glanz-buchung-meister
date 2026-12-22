@@ -28,6 +28,7 @@ import { Route as FolierungSmartRepairRouteImport } from './routes/folierung-sma
 import { Route as FreudenstadtLossburgRouteImport } from './routes/freudenstadt-lossburg'
 import { Route as GalerieRouteImport } from './routes/galerie'
 import { Route as ImpressumRouteImport } from './routes/impressum'
+import { Route as KonfiguratorRouteImport } from './routes/konfigurator'
 import { Route as KontaktRouteImport } from './routes/kontakt'
 import { Route as LackierarbeitenRouteImport } from './routes/lackierarbeiten'
 import { Route as LeistungenRouteImport } from './routes/leistungen'
@@ -77,6 +78,7 @@ import { Route as PaketeSlugRouteImport } from './routes/pakete.$slug'
 import { Route as RatgeberIndexRouteImport } from './routes/ratgeber.index'
 import { Route as RatgeberSlugRouteImport } from './routes/ratgeber.$slug'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
+import { Route as ApiFassungBildShaRouteImport } from './routes/api.fassung-bild.$sha'
 import { Route as ApiStudioMediaIdRouteImport } from './routes/api.studio-media.$id'
 import { Route as LeistungenSlugIndexRouteImport } from './routes/leistungen.$slug.index'
 import { Route as LeistungenSlugCityRouteImport } from './routes/leistungen.$slug.$city'
@@ -174,6 +176,11 @@ const GalerieRoute = GalerieRouteImport.update({
 const ImpressumRoute = ImpressumRouteImport.update({
   id: '/impressum',
   path: '/impressum',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const KonfiguratorRoute = KonfiguratorRouteImport.update({
+  id: '/konfigurator',
+  path: '/konfigurator',
   getParentRoute: () => rootRouteImport,
 } as any)
 const KontaktRoute = KontaktRouteImport.update({
@@ -421,6 +428,11 @@ const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   path: '/api/auth/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiFassungBildShaRoute = ApiFassungBildShaRouteImport.update({
+  id: '/api/fassung-bild/$sha',
+  path: '/api/fassung-bild/$sha',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiStudioMediaIdRoute = ApiStudioMediaIdRouteImport.update({
   id: '/api/studio-media/$id',
   path: '/api/studio-media/$id',
@@ -457,6 +469,7 @@ export interface FileRoutesByFullPath {
   '/freudenstadt-lossburg': typeof FreudenstadtLossburgRoute
   '/galerie': typeof GalerieRoute
   '/impressum': typeof ImpressumRoute
+  '/konfigurator': typeof KonfiguratorRoute
   '/kontakt': typeof KontaktRoute
   '/lackierarbeiten': typeof LackierarbeitenRoute
   '/leistungen': typeof LeistungenRouteWithChildren
@@ -506,6 +519,7 @@ export interface FileRoutesByFullPath {
   '/leistungen/': typeof LeistungenIndexRoute
   '/ratgeber/': typeof RatgeberIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/fassung-bild/$sha': typeof ApiFassungBildShaRoute
   '/api/studio-media/$id': typeof ApiStudioMediaIdRoute
   '/leistungen/$slug/$city': typeof LeistungenSlugCityRoute
   '/leistungen/$slug/': typeof LeistungenSlugIndexRoute
@@ -528,6 +542,7 @@ export interface FileRoutesByTo {
   '/freudenstadt-lossburg': typeof FreudenstadtLossburgRoute
   '/galerie': typeof GalerieRoute
   '/impressum': typeof ImpressumRoute
+  '/konfigurator': typeof KonfiguratorRoute
   '/kontakt': typeof KontaktRoute
   '/lackierarbeiten': typeof LackierarbeitenRoute
   '/login': typeof LoginRoute
@@ -574,6 +589,7 @@ export interface FileRoutesByTo {
   '/leistungen': typeof LeistungenIndexRoute
   '/ratgeber': typeof RatgeberIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/fassung-bild/$sha': typeof ApiFassungBildShaRoute
   '/api/studio-media/$id': typeof ApiStudioMediaIdRoute
   '/leistungen/$slug/$city': typeof LeistungenSlugCityRoute
   '/leistungen/$slug': typeof LeistungenSlugIndexRoute
@@ -599,6 +615,7 @@ export interface FileRoutesById {
   '/freudenstadt-lossburg': typeof FreudenstadtLossburgRoute
   '/galerie': typeof GalerieRoute
   '/impressum': typeof ImpressumRoute
+  '/konfigurator': typeof KonfiguratorRoute
   '/kontakt': typeof KontaktRoute
   '/lackierarbeiten': typeof LackierarbeitenRoute
   '/leistungen': typeof LeistungenRouteWithChildren
@@ -648,6 +665,7 @@ export interface FileRoutesById {
   '/leistungen/': typeof LeistungenIndexRoute
   '/ratgeber/': typeof RatgeberIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/fassung-bild/$sha': typeof ApiFassungBildShaRoute
   '/api/studio-media/$id': typeof ApiStudioMediaIdRoute
   '/leistungen/$slug/$city': typeof LeistungenSlugCityRoute
   '/leistungen/$slug/': typeof LeistungenSlugIndexRoute
@@ -674,6 +692,7 @@ export interface FileRouteTypes {
     | '/freudenstadt-lossburg'
     | '/galerie'
     | '/impressum'
+    | '/konfigurator'
     | '/kontakt'
     | '/lackierarbeiten'
     | '/leistungen'
@@ -723,6 +742,7 @@ export interface FileRouteTypes {
     | '/leistungen/'
     | '/ratgeber/'
     | '/api/auth/$'
+    | '/api/fassung-bild/$sha'
     | '/api/studio-media/$id'
     | '/leistungen/$slug/$city'
     | '/leistungen/$slug/'
@@ -745,6 +765,7 @@ export interface FileRouteTypes {
     | '/freudenstadt-lossburg'
     | '/galerie'
     | '/impressum'
+    | '/konfigurator'
     | '/kontakt'
     | '/lackierarbeiten'
     | '/login'
@@ -791,6 +812,7 @@ export interface FileRouteTypes {
     | '/leistungen'
     | '/ratgeber'
     | '/api/auth/$'
+    | '/api/fassung-bild/$sha'
     | '/api/studio-media/$id'
     | '/leistungen/$slug/$city'
     | '/leistungen/$slug'
@@ -815,6 +837,7 @@ export interface FileRouteTypes {
     | '/freudenstadt-lossburg'
     | '/galerie'
     | '/impressum'
+    | '/konfigurator'
     | '/kontakt'
     | '/lackierarbeiten'
     | '/leistungen'
@@ -864,6 +887,7 @@ export interface FileRouteTypes {
     | '/leistungen/'
     | '/ratgeber/'
     | '/api/auth/$'
+    | '/api/fassung-bild/$sha'
     | '/api/studio-media/$id'
     | '/leistungen/$slug/$city'
     | '/leistungen/$slug/'
@@ -889,6 +913,7 @@ export interface RootRouteChildren {
   FreudenstadtLossburgRoute: typeof FreudenstadtLossburgRoute
   GalerieRoute: typeof GalerieRoute
   ImpressumRoute: typeof ImpressumRoute
+  KonfiguratorRoute: typeof KonfiguratorRoute
   KontaktRoute: typeof KontaktRoute
   LackierarbeitenRoute: typeof LackierarbeitenRoute
   LeistungenRoute: typeof LeistungenRouteWithChildren
@@ -914,6 +939,7 @@ export interface RootRouteChildren {
   ApiZohoWebhookRoute: typeof ApiZohoWebhookRoute
   PaketeSlugRoute: typeof PaketeSlugRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
+  ApiFassungBildShaRoute: typeof ApiFassungBildShaRoute
   ApiStudioMediaIdRoute: typeof ApiStudioMediaIdRoute
 }
 
@@ -1050,6 +1076,13 @@ declare module '@tanstack/react-router' {
       path: '/impressum'
       fullPath: '/impressum'
       preLoaderRoute: typeof ImpressumRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/konfigurator': {
+      id: '/konfigurator'
+      path: '/konfigurator'
+      fullPath: '/konfigurator'
+      preLoaderRoute: typeof KonfiguratorRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/kontakt': {
@@ -1395,6 +1428,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAuthSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/fassung-bild/$sha': {
+      id: '/api/fassung-bild/$sha'
+      path: '/api/fassung-bild/$sha'
+      fullPath: '/api/fassung-bild/$sha'
+      preLoaderRoute: typeof ApiFassungBildShaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/studio-media/$id': {
       id: '/api/studio-media/$id'
       path: '/api/studio-media/$id'
@@ -1539,6 +1579,7 @@ const rootRouteChildren: RootRouteChildren = {
   FreudenstadtLossburgRoute: FreudenstadtLossburgRoute,
   GalerieRoute: GalerieRoute,
   ImpressumRoute: ImpressumRoute,
+  KonfiguratorRoute: KonfiguratorRoute,
   KontaktRoute: KontaktRoute,
   LackierarbeitenRoute: LackierarbeitenRoute,
   LeistungenRoute: LeistungenRouteWithChildren,
@@ -1564,6 +1605,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiZohoWebhookRoute: ApiZohoWebhookRoute,
   PaketeSlugRoute: PaketeSlugRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
+  ApiFassungBildShaRoute: ApiFassungBildShaRoute,
   ApiStudioMediaIdRoute: ApiStudioMediaIdRoute,
 }
 export const routeTree = rootRouteImport

@@ -151,8 +151,8 @@ function PrivacyPage() {
             Übermittlungen auf Standardvertragsklauseln der EU-Kommission.
           </p>
           <p>
-            Es wird kein Meta-Pixel geladen. Die gesonderte OpenAI-Anzeigenmessung ist nachfolgend
-            beschrieben.
+            Das Meta-Pixel ist in Abschnitt 6b beschrieben, die gesonderte OpenAI-Anzeigenmessung in
+            Abschnitt 6a.
           </p>
           <p>
             Technisch notwendige Speicherung kann im geschützten Betriebspanel zur Anmeldung und
@@ -194,6 +194,41 @@ function PrivacyPage() {
             dem Widerruf bleibt unberührt. Informationen zur Verarbeitung durch OpenAI finden Sie in
             der{" "}
             <a href="https://openai.com/policies/privacy-policy/">{heroText("OpenAI-Datenschutzerklärung")}</a>.
+          </p>
+        </section>
+
+        <section>
+          <h2>{heroText("6b. Meta-Pixel")}</h2>
+          <p>
+            Mit Ihrer Einwilligung setzen wir das Meta-Pixel ein (Meta Platforms Ireland Limited,
+            Merrion Road, Dublin 4, D04 X2K5, Irland; Datensatz-ID 1057840383604376). Es misst, wie gut
+            unsere Werbeanzeigen auf Facebook und Instagram wirken. Erfasst werden Seitenaufrufe, der
+            Aufruf unserer Paketseiten, eine erfolgreich gespeicherte Terminanfrage und Klicks auf
+            Telefon- oder WhatsApp-Links. Mit diesen Ereignissen senden wir keine Kontakt- oder
+            Fahrzeugangaben, keine Telefonnummern und keine Nachrichten. Wir nutzen keinen erweiterten
+            Abgleich mit Kundendaten (Advanced Matching).
+          </p>
+          <p>
+            Technisch erhält Meta dabei Angaben wie Ihre IP-Adresse, Browser- und Geräteangaben, die
+            Adresse der aufgerufenen Seite und eine Pixel-Kennung. Das Pixel speichert dafür das
+            Cookie _fbp (bis zu 90 Tage) und, wenn Sie über eine Meta-Anzeige kommen, das Cookie _fbc.
+            Meta kann diese Daten Ihrem Facebook- oder Instagram-Konto zuordnen und für eigene Zwecke
+            verwenden. Für das Erheben der Daten und ihre Übermittlung an Meta sind wir und Meta
+            gemeinsam verantwortlich (Art. 26 DSGVO, „Zusatz für Verantwortliche“ von Meta). Für die
+            weitere Verarbeitung ist Meta allein verantwortlich. Daten können in die USA übermittelt
+            werden. Meta Platforms, Inc. ist nach dem EU-US Data Privacy Framework zertifiziert.
+          </p>
+          <p>
+            Das Pixel wird erst geladen, nachdem Sie im Cookie-Banner „Akzeptieren“ gewählt haben
+            (§ 25 Abs. 1 TDDDG). Rechtsgrundlage ist Ihre Einwilligung, Art. 6 Abs. 1 lit. a DSGVO.
+            Ohne Einwilligung wird kein Meta-Skript geladen und kein Meta-Cookie gesetzt. Über
+            „Cookie-Einstellungen“ können Sie die Einwilligung jederzeit widerrufen. Ist das Pixel
+            geladen, lädt die Seite neu, das Pixel wird beendet und die Cookies _fbp und _fbc dieser
+            Website werden entfernt. Die Rechtmäßigkeit der Verarbeitung vor dem Widerruf bleibt
+            unberührt. Mehr in der{" "}
+            <a href="https://www.facebook.com/privacy/policy/">{heroText("Datenschutzrichtlinie von Meta")}</a>{" "}
+            und im{" "}
+            <a href="https://www.facebook.com/legal/controller_addendum">{heroText("Zusatz für Verantwortliche")}</a>.
           </p>
         </section>
 
@@ -259,10 +294,11 @@ function PrivacyPage() {
             Buchungshinweise zur Zustellung an den Inhaber.
           </p>
           <p>
-            Google Ads und gegebenenfalls Analytics werden erst nach Ihrer Einwilligung geladen.
+            Google Ads, gegebenenfalls Analytics und das Meta-Pixel werden erst nach Ihrer Einwilligung
+            geladen.
             Nach bewusstem Klick werden außerdem Google Ireland Limited (Karten, interne Anmeldung)
             beziehungsweise Meta Platforms Ireland Limited (WhatsApp, Instagram) aufgerufen. Die
-            jeweiligen Abläufe sind in den Abschnitten 5, 6 und 8 beschrieben.
+            jeweiligen Abläufe sind in den Abschnitten 5, 6, 6b und 8 beschrieben.
           </p>
         </section>
 

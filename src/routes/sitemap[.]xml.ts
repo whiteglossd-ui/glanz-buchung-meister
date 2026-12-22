@@ -18,12 +18,26 @@ const respond = createSitemapResponder({
   onFallback: () => console.warn("[sitemap] CMS unavailable; serving the static sitemap."),
 });
 
+// Nach einer Veröffentlichung im Panel bekommen die betroffenen Seiten das neue Datum.
+// Ohne veröffentlichte Fassung bleibt die Antwort dieselbe, byte-gleich. Fehler hier ändern nichts an der Sitemap.
+async function withFassung(pending: Promise<Response>) {
+  const response = await pending;
+  try {
+    const { fassungSitemapResponse, sharedFassungReader } = await import("@/lib/fassung.server");
+    const reader = sharedFassungReader();
+    void reader.maybeRefresh();
+    return await fassungSitemapResponse(response, reader.current(), site.origin);
+  } catch {
+    return response;
+  }
+}
+
 export const Route = createFileRoute("/sitemap.xml")({
   server: {
     handlers: {
-      GET: () => respond(),
+      GET: () => withFassung(respond()),
       HEAD: async () => {
-        const response = await respond();
+        const response = await withFassung(respond());
         return new Response(null, { status: response.status, headers: response.headers });
       },
     },

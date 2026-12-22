@@ -47,6 +47,11 @@
   min-inline-size: 0;
 }
 
+/* Das Classic-Foto ist 2:1, der Rahmen 4:3. Ohne feste Höhe bleibt darunter ein leerer Streifen. */
+[data-shell="public"] .wgt .pricing-content .pack__img img {
+  height: 100%;
+}
+
 [data-shell="public"] .wgt .pricing-content .pack__body {
   gap: .75rem;
 }

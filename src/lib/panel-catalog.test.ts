@@ -458,6 +458,15 @@ test("catalog references normalize ordinary path spaces and retain escaped query
   assert.equal(snapshot.pages[0].links?.[0], link);
 });
 
+test("business settings accept service location and brand colour, as the Panel sends them", () => {
+  const settings = { ...sample().settings, serviceLocation: "Horb und Loßburg", brandColor: "#0b0c0e" };
+  const read = (value: object) =>
+    parsePanelCatalogSnapshot(Buffer.from(JSON.stringify({ ...sample(), settings: value }))).settings;
+  assert.deepEqual(read(settings), settings);
+  assert.throws(() => read({ ...settings, serviceLocation: "x".repeat(101) }));
+  assert.throws(() => read({ ...settings, brandColor: "red" }));
+});
+
 test("catalog reference validation rejects unsafe paths, credentials, controls and oversized normalization", () => {
   for (const value of [
     null,

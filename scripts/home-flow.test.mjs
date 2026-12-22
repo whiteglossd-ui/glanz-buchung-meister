@@ -188,6 +188,9 @@ function evaluate(relativePath, dependencies, globals = {}) {
     require(name) {
       if (name === "@/data/prices" || name === "../data/prices.ts") return priceData;
       if (name === "@/data/site") return siteData;
+      if (name === "@/lib/public-font-preloads") return evaluate("lib/public-font-preloads.ts", {});
+      if (name === "@/lib/image-description") return evaluate("lib/image-description.ts", {});
+      if (name === "@/components/slogan-band") return evaluate("components/slogan-band.tsx", {});
       if (name === "@/data/workshop-hours") return workshopHours;
       if (name === "@/data/offer-facts") return offerFacts;
       if (name === "@/components/offer-facts") return evaluate("components/offer-facts.tsx", {
@@ -196,9 +199,6 @@ function evaluate(relativePath, dependencies, globals = {}) {
       if (name in dependencies) return dependencies[name];
       if (name === "@/components/hero-text") return evaluate("components/hero-text.tsx", {});
       if (name === "@/lib/sandbox-hero") return evaluate("lib/sandbox-hero.ts", {});
-      if (name === "@/components/package-kicker") return evaluate("components/package-kicker.tsx", {
-        "@tanstack/react-router": dependencies["@tanstack/react-router"],
-      });
       if (name === "react") return React;
       if (name === "react/jsx-runtime") return jsxRuntime;
       if (name.endsWith(".css")) return {};
@@ -243,20 +243,22 @@ test("the Loßburg route has its own canonical and truthful local metadata", () 
   assert.match(description, /Hauptstraße 45/);
   assert.match(description, /Annahme Loßburg & Horb/);
   assert.match(description, /Hol- und Bringservice/);
-  assert.match(description, /ab 149 €/);
+  assert.match(description, /ab 169 €/);
   assert.match(description, /4,9 Sterne/);
   assert.doesNotMatch(description, /Mitte\s+Januar/);
   assert.equal(head.meta.some((tag) => ["geo.position", "ICBM"].includes(tag.name)), false);
   assert.deepEqual(Route.validateSearch({ ort: "lossburg" }), { ort: "lossburg" });
 });
 
-function loadDarkHome({ hash = "", hydrated = false } = {}) {
+function loadDarkHome({ hash = "", search = "", hydrated = false } = {}) {
   const router = {
+    useRouterState: ({ select }) => select({ location: { searchStr: search } }),
     useRouter: () => ({ history: { subscribe: () => () => {} } }),
     Link: ({ to, params, search: _search, hash, hashScrollIntoView: _scroll, activeProps: _a, activeOptions: _o, children, ...props }) =>
       React.createElement("a", { ...props, href: routeHref(to, params, hash) }, children),
   };
   return evaluate("components/dark/dark-home.tsx", {
+    "@/data/prices": priceData,
     "./slogan-marquee": evaluate("components/dark/slogan-marquee.tsx", { react: React }),
     "@/components/workshop-facts": evaluate("components/workshop-facts.tsx", { "@/data/home-copy": homeCopy }),
     "@/components/google-rating": evaluate("components/google-rating.tsx", { "@/data/google-profile": googleData }),
@@ -286,7 +288,7 @@ function loadDarkHome({ hash = "", hydrated = false } = {}) {
         "data-eager": String(eager),
       }),
     },
-    "@/components/booking-choice": evaluate("components/booking-choice.ts", { "@/data/site": siteData }),
+    "@/components/booking-choice": evaluate("components/booking-choice.ts", { "@/data/site": siteData, "@/data/offer-facts": offerFacts }),
     "@/components/before-after-slider": { BeforeAfterSlider: () => React.createElement("div", { role: "slider" }) },
     "@/data/google-profile": googleData,
     "@/lib/utils": utils,
@@ -301,8 +303,40 @@ function routeHref(to, params, hash) {
   return hash ? `${path}#${hash}` : path;
 }
 
+test("quick card renders the transferred price and the shared-surface note before hydration", () => {
+  for (const [slug, extras, expected, shared] of [
+    ["classic", "tierhaar", "199", false],
+    ["signature", "ozon", "429", false],
+    ["ceramic", "alcantara,dachhimmel", "999", true],
+  ]) {
+    const search = "?" + new URLSearchParams({ paket: slug, klasse: "kompakt", extras });
+    const initialPackage = siteData.parsePackageSearch(slug);
+    const html = render(loadDarkHome({ search }).DarkHome, { location: "horb", initialPackage });
+    const card = html.match(/<div class="quick-total".*?<\/div>/s)?.[0];
+    assert.ok(card?.includes("ab " + expected + "\u00a0€"), card);
+    assert.equal(html.includes(priceData.surfaceNotice), shared);
+  }
+});
+
+test("card and form agree for every package, class and subset of extras", () => {
+  const { quickQuote } = evaluate("components/booking-choice.ts", { "@/data/site": siteData, "@/data/offer-facts": offerFacts });
+  for (const { id: packageId } of siteData.packages) {
+    for (const { id: classId } of siteData.vehicleClasses) {
+      for (let mask = 0; mask < 2 ** offerFacts.selectableExtras.length; mask++) {
+        const extraIds = offerFacts.selectableExtras.filter((_, i) => mask & (1 << i)).map(e => e.id);
+        const selection = { packageId, classId, extraIds, citySlug: "nagold" };
+        const card = quickQuote(selection, false);
+        const form = siteData.quoteTotal(selection);
+        assert.equal(card.price, form.total);
+        assert.equal(card.maximum, form.maximum);
+        assert.equal(card.pickupOnRequest, form.pickupOnRequest);
+      }
+    }
+  }
+});
+
 test("Rundum opens the service form below three packages, advice uses WhatsApp without a package or price", () => {
-  const { quickQuote } = evaluate("components/booking-choice.ts", { "@/data/site": siteData });
+  const { quickQuote } = evaluate("components/booking-choice.ts", { "@/data/site": siteData, "@/data/offer-facts": offerFacts });
   assert.equal(siteData.packages.length, 3);
   assert.deepEqual(bookingSelection.parseBookingSelection({ paket: "Rundum-Service" }), {});
   for (const regional of [false, true]) {
@@ -338,10 +372,13 @@ test("Rundum opens the service form below three packages, advice uses WhatsApp w
   }
 });
 
-function assertSignatureLink(html) {
-  const links = [...html.matchAll(/<a\b[^>]*href="\/leistungen\/leasingrueckgabe"[^>]*>(.*?)<\/a>/gs)];
-  assert.equal(links.filter(([, label]) => text(label) === "ideal zur Leasingrückgabe").length, 1);
-  assert.ok(text(html).includes(siteData.packages.find((p) => p.id === "premium").kicker));
+function assertPackageCardCatalog(catalog) {
+  assert.ok(catalog, "The rendered package catalog must exist");
+  const links = [...catalog.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>(.*?)<\/a>/gs)];
+  assert.deepEqual(links.map(([, href]) => new URL(href, siteData.site.origin).pathname),
+    ["/pakete/classic", "/pakete/signature", "/pakete/ceramic"]);
+  for (const [, , label] of links) assert.match(text(label), /\bPaketdetails\b/);
+  assert.ok(text(catalog).includes(siteData.packages.find((p) => p.id === "premium").kicker));
 }
 
 test("prices expose every available extra and complete package details in the initial HTML", () => {
@@ -372,7 +409,7 @@ test("prices expose every available extra and complete package details in the in
   });
   assert.equal(Route.head({match:{search:{}}}).links.find((link) => link.rel === "canonical").href, siteData.site.origin + "/preise");
   const html = render(Route.component);
-  assertSignatureLink(html);
+  assertPackageCardCatalog(html.match(/<ol id="paketkatalog"[^>]*>(.*?)<\/ol>/s)?.[1]);
   assert.match(text(html), /★★★★★ 4,9 von 5 · 22 Google-Bewertungen/);
   assert.ok(html.includes(`href="${googleData.googleProfile.url}"`));
   assert.doesNotMatch(html, /<figcaption[^>]*>No Compromise/);
@@ -474,6 +511,7 @@ test("the contact form needs JavaScript to send and keeps direct contact links w
       "@/lib/bookings.functions": {},
       "@/lib/public-form-validation": {},
       "@/lib/googleTag": {},
+      "@/lib/metaPixel": {},
       "@/lib/booking-request-id": { createBookingRequestIdStore: () => ({}) },
       "./public-form-feedback": evaluate("components/public-form-feedback.tsx", {}),
       "./inquiry-confirmation": {},
@@ -566,7 +604,7 @@ test("both home variants render one conversion flow and an accessible location c
   });
   for (const location of ["horb", "lossburg"]) {
     const html = render(HomePage, { location });
-    assertSignatureLink(html);
+    assertPackageCardCatalog(html.match(/<div class="prows sh-pk__grid">(.*?)<p class="sh-pk__note">/s)?.[1]);
     const booking = html.slice(html.indexOf('id="buchung"'), html.indexOf("</section>", html.indexOf('id="buchung"')));
     assert.ok(text(booking).includes(workshopHours.workshopCopy.booking));
     assert.equal(text(html).includes("Warum White-Gloss Detailing in Horb am Neckar?"), location === "horb");
@@ -575,8 +613,8 @@ test("both home variants render one conversion flow and an accessible location c
     assert.doesNotMatch(html, /class="loc__status">Geöffnet</);
     assert.equal((html.match(/<h1(?:\s|>)/g) ?? []).length, 1);
     assert.equal((html.match(/<div class="reel__chapter/g) ?? []).length, 2);
-    // Sandbox layout (owner request 15.12.2026): the slogan is a decorative outline band without image or pause button.
-    assert.match(html, /<div class="mq" aria-hidden="true" lang="en"><div class="mq__t" data-mq="">No Compromise\. Only Results\. — /);
+    // The same slogan is read once with JavaScript or plain server HTML.
+    assert.match(html, /<div class="mq" lang="en"><div class="mq__t" data-mq="">No Compromise\. Only Results\.<span aria-hidden="true" data-slogan-copy=/);
     assert.doesNotMatch(html, /ribbon__toggle|headlight-wide/, "The former headlight block is gone");
     const videos = html.match(/<video\b[^>]*>/gi) ?? [];
     assert.equal(videos.length, 1, "Die Startseite enthält nur den Kundenfilm.");
@@ -603,7 +641,7 @@ test("both home variants render one conversion flow and an accessible location c
     assert.doesNotMatch(html, /Erfahrungen unserer Kunden|Wir können nicht unabhängig überprüfen/);
     assert.match(html, /aria-pressed="true">Signature/);
     assert.match(html, /aria-pressed="true">Kompaktklasse/);
-    assert.match(html, /ab 349\s€<small>inkl\. 19 % MwSt\./);
+    assert.match(html, /ab 379\s€<small>inkl\. 19 % MwSt\./);
     const home = location === "horb" ? "/" : "/freudenstadt-lossburg";
     assert.ok(html.includes(`href="${home}#rundum-anfrage"`), `${location}: Rundum link stays on the location page`);
     const switcher = /<nav[^>]*aria-label="Standort wählen"[^>]*>([\s\S]*?)<\/nav>/.exec(html)?.[1];
@@ -693,7 +731,7 @@ test("both home variants render one conversion flow and an accessible location c
       assert.match(page.name, /Horb am Neckar/);
       assert.match(page.description, /Fahrzeugaufbereitung Horb am Neckar/);
       assert.match(page.description, /Hol- und Bringservice/);
-      assert.match(page.description, /ab 149 €/);
+      assert.match(page.description, /ab 169 €/);
       assert.match(page.description, /4,9 von 5 Sternen/);
       assert.doesNotMatch(page.description, /Neueröffnung|Mitte\s+Januar/);
     }
@@ -719,7 +757,7 @@ test("Loßburg keeps the confirmed public opening and does not change Horb reque
 });
 
 test("mobile navigation and the closed contact dialog preserve booking and contact targets in SSR", () => {
-  const choice = evaluate("components/booking-choice.ts", { "@/data/site": siteData });
+  const choice = evaluate("components/booking-choice.ts", { "@/data/site": siteData, "@/data/offer-facts": offerFacts });
   const citySeo = evaluate("lib/city-seo.ts", {
     "./city-logistics.ts": cityLogistics,
     "@/data/site": siteData, "@/lib/page-schema": pageSchema, "@/lib/seo": seo,

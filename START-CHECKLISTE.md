@@ -148,7 +148,7 @@ Der Schalter startet aus. Ohne Schlüssel passiert nichts. Testrechnung erst als
 
 ## 7. Öffnungszeiten und echte Terminlogik festlegen
 
-Reguläre Werkstattzeiten sind Mo–Fr 09:00–17:00 Uhr. Samstag und Sonntag ist die Werkstatt geschlossen. Jedes Fahrzeug wird einzeln nach Terminvereinbarung bearbeitet. Beratung, Annahme, Übergabe sowie Abholung und Rückgabe sind nach vorheriger Absprache auch außerhalb der Werkstattzeiten und am Wochenende möglich. Die Online-Anfrage bleibt unverbindlich.
+Reguläre Werkstattzeiten sind Mo–Fr 09:00–17:00 Uhr. Samstag und Sonntag ist die Werkstatt geschlossen. Jedes Fahrzeug wird einzeln nach Terminvereinbarung bearbeitet. Beratung, Annahme, Übergabe sowie Abholung und Rückgabe sind nur nach vorheriger Absprache innerhalb der Öffnungszeiten möglich. Die Online-Anfrage bleibt unverbindlich.
 
 Bitte entscheide vor dem Start:
 

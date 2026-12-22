@@ -41,7 +41,7 @@ describe("city landing SEO", () => {
     assert.equal(business.founder.name, "Lars Hägele");
     assert.equal(business.founder.jobTitle, "Inhaber");
     assert.equal(business.priceRange, "€€");
-    assert.match(business.description, /ab 149 € inkl\. MwSt\./);
+    assert.match(business.description, /ab 169 € inkl\. MwSt\./);
     assert.equal(business.paymentAccepted, "EC-Karte, Debitkarte, Kreditkarte (Visa, Mastercard, American Express), NFC-Zahlung");
     assert.deepEqual(business.sameAs, [googleProfile.url, site.instagram]);
     assert.equal(business.areaServed.length, 22);
@@ -92,7 +92,8 @@ describe("city landing SEO", () => {
   it("trennt in den FAQ Werkstattzeiten und individuell vereinbarte Ausnahmen", () => {
     const answers = faqs.filter(({ group }) => group === "Werkstatt & Termine").map(({ a }) => a);
     assert.ok(answers.some((a) => /Samstag und Sonntag.*geschlossen.*nur nach Terminvereinbarung/.test(a)));
-    assert.ok(answers.some((a) => /Abholungen über unseren Hol- und Bringservice.*nach vorheriger Absprache.*außerhalb.*Wochenende/.test(a)));
+    assert.ok(answers.some((a) => /Abholungen über unseren Hol- und Bringservice.*nur nach vorheriger Absprache innerhalb dieser Öffnungszeiten/.test(a)));
+    assert.ok(answers.every((a) => !/Wochenende möglich/.test(a)));
   });
 
   it("offers personal advice over WhatsApp without asking for public photos", () => {
@@ -160,7 +161,8 @@ describe("city landing SEO", () => {
       });
       await router.load();
       const html = renderToStaticMarkup(createElement(RouterProvider, { router }));
-      assert.match(html, /Abholung und Rückgabe.*nach vorheriger Absprache.*außerhalb der Werkstattzeiten und am Wochenende/i, slug);
+      assert.match(html, /Abholung und Rückgabe.*nur nach vorheriger Absprache innerhalb der Öffnungszeiten/i, slug);
+      assert.doesNotMatch(html, /am Wochenende möglich/i, slug);
       assert.equal((html.match(/<h1[ >]/g) ?? []).length, 1);
       assert.equal((html.match(/data-city-whatsapp/g) ?? []).length, 1, slug);
       const content = html.replace(/<script[^>]*>[\s\S]*?<\/script>/g, "").replace(/<[^>]+>/g, "");
@@ -278,7 +280,7 @@ describe("Ortsseiten mit eigenem Ortsabschnitt", () => {
       assert.ok(html.includes("Leasingrückgabe: Aufbereitung vor der Rückgabe"), slug);
       assert.ok(html.includes("Innenraumreinigung und Lederpflege"), slug);
       assert.ok(html.includes("4,9 von 5 · 22 Google-Bewertungen"), slug);
-      for (const price of ["149", "349", "899"]) assert.ok(html.includes(`ab ${price}`), `${slug} ${price}`);
+      for (const price of ["169", "379", "899"]) assert.ok(html.includes(`ab ${price}`), `${slug} ${price}`);
       assert.ok(html.includes("Politur vor der Versiegelung inklusive"), slug);
       for (const href of ["/preise", "/leistungen/keramikversiegelung", "/leistungen/leasingrueckgabe", "/kontakt", "/leistungen/innenraumreinigung"]) {
         assert.ok(html.includes(`href="${href}"`), `${slug} ${href}`);
@@ -317,7 +319,7 @@ describe("Ortsseiten mit eigenem Ortsabschnitt", () => {
       for (const node of graph) {
         assert.deepEqual(node.areaServed, { "@type": "City", name: city.name });
         assert.equal(node.provider["@id"], `${site.origin}/#betrieb`);
-        assert.ok(node.offers.priceSpecification.minPrice >= 149);
+        assert.ok(node.offers.priceSpecification.minPrice >= 169);
         assert.doesNotMatch(JSON.stringify(node), /warranty|Garantie|aggregateRating|reviewCount/i);
       }
     }

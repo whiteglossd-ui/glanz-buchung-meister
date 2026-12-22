@@ -47,7 +47,7 @@ const SIZES: Record<string, [number, number, number]> = {
   "towels": [533, 1024, 1536],
 };
 
-export type SandboxHero = { src: string; srcSet: string; width: number; height: number };
+export type SandboxHero = { src: string; srcSet: string; width: number; height: number; avif?: { src: string; srcSet: string } };
 
 export function sandboxHeroImage(pathname: string): SandboxHero {
   const path = pathname.toLowerCase();
@@ -56,6 +56,10 @@ export function sandboxHeroImage(pathname: string): SandboxHero {
     return {
       src: "/media/hero-gloss-1080.webp",
       srcSet: "/media/hero-gloss-720.webp 720w, /media/hero-gloss-1080.webp 1080w, /media/hero-gloss-1600.webp 1600w",
+      ...(path.startsWith("/pakete/") ? { avif: {
+        src: "/media/hero-gloss-1080.avif",
+        srcSet: "/media/hero-gloss-720.avif 720w, /media/hero-gloss-1080.avif 1080w, /media/hero-gloss-1600.avif 1600w",
+      } } : {}),
       width: 1600,
       height: 900,
     };
@@ -68,5 +72,6 @@ export function sandboxHeroImage(pathname: string): SandboxHero {
 /** Vorlade-Hinweis für pageHead: das sichtbare Startbild statt des Fotos darunter. */
 export function sandboxHeroPreload(pathname: string) {
   const hero = sandboxHeroImage(pathname);
-  return { preloadImage: hero.src, preloadSrcSet: hero.srcSet, preloadSizes: "100vw", preloadType: "image/webp" };
+  const image = hero.avif ?? hero;
+  return { preloadImage: image.src, preloadSrcSet: image.srcSet, preloadSizes: "100vw", preloadType: hero.avif ? "image/avif" : "image/webp" };
 }

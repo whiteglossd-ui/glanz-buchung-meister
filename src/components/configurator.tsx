@@ -1,9 +1,8 @@
-import { selectClass, selectPackage, useBookingChoice } from "./booking-choice";
+import { selectCity, selectClass, selectExtras, selectPackage, transferredOptions, useBookingChoice } from "./booking-choice";
 import { Link, useMatch, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from "react";
 import { bookingMeasurement } from "@/lib/openai-measurement";
 import {
-  parsePackageSearch,
   cities,
   paymentNote,
   extras,
@@ -23,6 +22,7 @@ import { bookingFormErrors } from "@/lib/public-form-validation";
 import { berlinCalendarDate, isCalendarDate } from "@/lib/calendar-date";
 import { ConsultationLabel } from "./consultation-label";
 import { queueBookingConversion } from "@/lib/googleTag";
+import { pauseMetaPixel, queueMetaLead } from "@/lib/metaPixel";
 import { bookingRequestId } from "@/lib/booking-request-id";
 import { applyBookingSelection } from "@/lib/booking-selection";
 import { usePublicFormErrors } from "./public-form-feedback";
@@ -33,8 +33,7 @@ import { useBookingDraft, useWorkshopDraft, clearBookingDraft, appliedBookingEnt
 import { berlinWallToUtc, defaultWorkEnd, rangesOverlap } from "@/lib/booking-time";
 import "@/styles/booking-editorial.css";
 import "@/styles/dark-booking.css";
-import { ceramicWheels, surfaceNotice } from "@/data/prices";
-import { selectedExtras } from "@/data/offer-facts";
+import { ceramicWheels, klassenPreis, surfaceNotice } from "@/data/prices";
 import { lossburgLocation } from "@/data/home-location";
 
 const stepLabels = ["Fahrzeug & Paket", "Extras & Abholung", "Kontakt & Anfrage"] as const;
@@ -65,7 +64,8 @@ export function Configurator({
   const [packageId, setPackageId] = isCalculator
     ? [calculatorPackage, setCalculatorPackage] as const
     : [hydrated ? choice.packageId : (initialPackage ?? choice.packageId), selectPackage] as const;
-  const classId = choice.classId;
+  const entryOptions = useMemo(() => transferredOptions(initialPackage, searchStr), [initialPackage, searchStr]);
+  const classId = hydrated ? choice.classId : (entryOptions?.classId ?? choice.classId);
   const stepsRef = useRef<HTMLElement>(null);
   const [{ step, extrasVisited, contactVisited }, setProgress] = useState({
     step: 1,
@@ -90,10 +90,10 @@ export function Configurator({
   useEffect(() => {
     if (!isCalculator) setProgress((current) => ({ ...current, step: 1 }));
   }, [choice.revision, isCalculator]);
-  const [extraIds, setExtraIds] = useBookingDraft<string[]>("extraIds", []);
+  const extraIds = hydrated ? choice.extraIds : (entryOptions?.extraIds ?? choice.extraIds);
   // Opens for restored selections, then follows the customer's own toggling.
   const [extrasOpen, setExtrasOpen] = useState(() => extraIds.length > 0);
-  const [citySlug, setCitySlug] = useBookingDraft("citySlug", initialCity ?? "horb-am-neckar");
+  const citySlug = hydrated ? choice.citySlug : (initialCity ?? choice.citySlug);
   // Second location (owner request 28.11.2026): the page decides the default.
   const pageWorkshop = formPath === "/freudenstadt-lossburg" ? "lossburg" : "horb";
   const [workshop, setWorkshop] = useWorkshopDraft("workshop", pageWorkshop);
@@ -137,7 +137,7 @@ export function Configurator({
       { paket: initialPackage, ort: initialCity },
     );
     setPackageId(selection.packageId);
-    setCitySlug(selection.citySlug);
+    selectCity(selection.citySlug);
   }, [
     entryKey,
     initialPackage,
@@ -147,26 +147,20 @@ export function Configurator({
     pending,
     savedReference,
     setPackageId,
-    setCitySlug,
   ]);
 
   useEffect(() => {
     if (!entryKey || pending || savedReference) return;
-    const params = new URLSearchParams(searchStr);
-    const id = parsePackageSearch(params.get("paket"));
-    const raw = params.get("extras");
     const key = JSON.stringify(["extras", entryKey]);
-    if (!id || raw === null || appliedBookingEntries.has(key)) return;
+    if (!entryOptions || appliedBookingEntries.has(key)) return;
     appliedBookingEntries.add(key);
-    const vehicle = vehicleClasses.find((v) => v.id === params.get("klasse"));
-    if (vehicle) selectClass(vehicle.id);
-    const selected = selectedExtras(id, raw);
-    setExtraIds(selected);
-    setExtrasOpen(selected.length > 0);
-  }, [entryKey, pending, savedReference, searchStr, setExtraIds]);
+    selectClass(entryOptions.classId);
+    selectExtras(entryOptions.extraIds);
+    setExtrasOpen(entryOptions.extraIds.length > 0);
+  }, [entryKey, pending, savedReference, entryOptions]);
 
   useEffect(() => {
-    setExtraIds((current) => {
+    selectExtras((current) => {
       const remaining = current.filter(
         (id) =>
           extras.some((extra) => extra.id === id && extra.requestable !== false) &&
@@ -174,7 +168,7 @@ export function Configurator({
       );
       return remaining.length === current.length ? current : remaining;
     });
-  }, [packageId, setExtraIds]);
+  }, [packageId]);
 
   useEffect(() => {
     if (!contactVisited) return;
@@ -241,10 +235,12 @@ export function Configurator({
 
   function toggleExtra(id: string) {
     if (extraIncluded(packageId, id)) return;
-    setExtraIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+    selectExtras((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
   }
 
   async function finishSavedRequest(receipt: InquiryReceipt) {
+    // Die Danke-Adresse trägt die Vorgangsnummer: Meta-Pixel vorher pausieren (Lead ist schon gesendet).
+    pauseMetaPixel();
     await navigate({
       to: "/danke",
       search: {
@@ -338,6 +334,7 @@ export function Configurator({
       saved.current = created;
       setSavedReference(created.reference);
       queueBookingConversion(created.reference);
+      queueMetaLead(created.reference, "terminanfrage");
       await finishSavedRequest(created);
     } catch {
       setError(
@@ -378,11 +375,11 @@ export function Configurator({
       </nav>
       <div className="booking-price" aria-live="polite" aria-atomic="true">
         <span>
-          {quote?.maximum ? "Höchstbetrag" : quote ? "Voraussichtlicher Gesamtpreis" : "Beratung"}
+          {quote ? "Voraussichtlicher Gesamtpreis" : "Beratung"}
           {quote?.pickupOnRequest ? " zzgl. Abholung nach Absprache" : ""}
           {quote && <small> {site.vatNote}</small>}
         </span>
-        <strong>{quote ? `${quote.maximum ? "" : "ab "}${eur(quote.total)}` : "Nach Beratung"}</strong>
+        <strong>{quote ? `ab ${eur(quote.total)}` : "Nach Beratung"}</strong>
       </div>
       <h3
         ref={stepHeading}
@@ -419,7 +416,7 @@ export function Configurator({
                     {p.searchLabel}
                   </span>
                   <span className="block text-sm text-muted">
-                    ab {eur(p.price * vehicleClass.factor)} · {p.duration}
+                    ab {eur(klassenPreis(p.price, vehicleClass.factor))} · {p.duration}
                   </span>
                   <span className="mt-1 block text-xs leading-relaxed text-subtle">{p.kicker}</span>
                 </span>
@@ -524,7 +521,7 @@ export function Configurator({
                             <span className="shrink-0 pt-0.5 text-sm tabular-nums text-muted">
                               {extraIncluded(packageId, ex.id)
                                 ? "Im Paket enthalten"
-                                : `ab ${eur(ex.price * quote.klass.factor)}`}
+                                : `ab ${eur(ex.price)}`}
                             </span>
                           </label>
                         ))}
@@ -560,7 +557,7 @@ export function Configurator({
                 id="city"
                 className={inputLine}
                 value={citySlug}
-                onChange={(e) => setCitySlug(e.target.value)}
+                onChange={(e) => selectCity(e.target.value)}
               >
                 {cities.map((c) => (
                   <option key={c.slug} value={c.slug}>
@@ -583,14 +580,14 @@ export function Configurator({
           <>
             <p className="text-xs uppercase tracking-[0.16em] text-subtle">Unverbindliche Anfrage</p>
             <p className="font-display text-3xl text-fg" aria-live="polite">
-              {quote.maximum ? "Höchstbetrag" : "ab"} {eur(quote.total)}
+              ab {eur(quote.total)}
             </p>
             <p className="text-sm text-muted">
               {workshop === "lossburg" ? "Loßburg" : site.city} · {quote.klass.label} · {quote.pack.name}
               {quote.pickupOnRequest ? " · zzgl. Abholung nach Entfernung" : " · Abholung kostenlos"}
             </p>
             <p className="text-xs text-subtle">
-              Voraussichtlicher Preis {site.vatNote} Falls dein Auto mehr Arbeit braucht,
+              Voraussichtlicher Preis {site.vatNote} Der Gesamtpreis ist auf volle Euro gerundet. Falls dein Auto mehr Arbeit braucht,
               klären wir den Aufpreis vorab mit dir.{" "}
               {paymentNote}
             </p>
@@ -735,18 +732,25 @@ export function Configurator({
                 </Field>
               </div>
             </details>
-            <Field tone="public" id="date" label="Wunschtermin (optional)">
+            <Field tone="public" id="date" label="Wunschtermin Mo–Fr (optional)">
               <input
                 disabled={pending || savedReference !== null}
                 id="date"
                 type="date"
                 {...fieldProps("date")}
+                aria-describedby={[fieldProps("date")["aria-describedby"], "date-hint"]
+                  .filter(Boolean)
+                  .join(" ")}
                 className={inputLine}
                 min={berlinCalendarDate()}
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
               />
               {fieldError("date")}
+              <p className="text-sm text-muted" id="date-hint">
+                Wunschtermine nur Montag bis Freitag. Termine und Abholung nur nach Absprache
+                innerhalb der Öffnungszeiten 09:00–17:00 Uhr.
+              </p>
               {date && blockedSlots.length > 0 ? (
                 <p className="text-xs text-muted">
                   Einige Zeiträume sind bereits belegt. Bitte wähle eine verfügbare Abgabezeit oder
@@ -794,7 +798,7 @@ export function Configurator({
             <Field tone="public" id="note" label="Wie ist der Zustand deines Fahrzeugs? (optional)">
               <p id="note-hint" className="text-xs text-muted">
                 Beschreibe Flecken, Kratzer oder Gerüche. Passt keine Abgabezeit? Lass das Feld
-                oben frei und nenne uns hier deine Wunschzeit, auch am Wochenende.
+                oben frei und nenne uns hier deine Wunschzeit innerhalb der Öffnungszeiten Montag bis Freitag von 09:00 bis 17:00 Uhr.
               </p>
               <textarea
                 disabled={pending || savedReference !== null}
@@ -834,21 +838,21 @@ export function Configurator({
               <dl className="booking-summary mt-3 text-sm">
                 <dt>Paket · {quote.klass.label}</dt>
                 <dd>
-                  {quote.pack.name} · ab {eur(quote.pack.price * quote.klass.factor)}
+                  {quote.pack.name} · ab {eur(klassenPreis(quote.pack.price, quote.klass.factor))}
                 </dd>
                 {extras
                   .filter((ex) => extraIds.includes(ex.id) && !extraIncluded(packageId, ex.id))
                   .map((ex) => (
                     <div key={ex.id}>
                       <dt>{packageId === "keramik" && ex.id === "felgen" ? "Felgen-Demontage und Tiefenreinigung" : ex.name}</dt>
-                      <dd>ab {eur(ex.price * quote.klass.factor)}</dd>
+                      <dd>ab {eur(ex.price)}</dd>
                     </div>
                   ))}
                 <dt>Abholung · {quote.city?.name}</dt>
                 <dd>{quote.pickupOnRequest ? "Preis nach Entfernung" : "kostenlos"}</dd>
-                <dt>{quote.maximum ? "Gesamtpreis (Höchstbetrag)" : "Gesamtpreis (voraussichtlich)"}</dt>
+                <dt>Gesamtpreis (voraussichtlich)</dt>
                 <dd>
-                  {quote.maximum ? "Höchstbetrag" : "ab"} {eur(quote.total)}
+                  ab {eur(quote.total)}
                   {quote.pickupOnRequest ? " zzgl. Abholung" : ""}
                 </dd>
                 <dt>Kontakt</dt>

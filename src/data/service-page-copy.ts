@@ -1,4 +1,4 @@
-import { vehicleFactors, prices } from "./prices.ts";
+import { klassenPreis, prices, vehicleFactors } from "./prices.ts";
 import { lossburgAddressLabel, lossburgLocation } from "./home-location.ts";
 import { leasingFromPrice, site, type ServicePage } from "./site.ts";
 
@@ -45,7 +45,7 @@ export const servicePageCopy: Partial<Record<string, ServiceCopy>> = {
       },
       {
         q: "Was kostet Keramikversiegelung bei White-Gloss?",
-        a: `White-Gloss Ceramic kostet ab ${prices.keramik} € inkl. 19 % MwSt. für die Kompaktklasse. Für SUV/Limousine gilt der Faktor ${vehicleFactors.suv.toLocaleString("de-DE")}, für Transporter der Faktor ${vehicleFactors.transporter.toLocaleString("de-DE")}. Den verbindlichen Preis nennen wir nach Prüfung deines Fahrzeugs vor Arbeitsbeginn.`,
+        a: `White-Gloss Ceramic kostet ab ${prices.keramik} € inkl. 19 % MwSt. für die Kompaktklasse. Für SUV/Limousine kostet es ab ${klassenPreis(prices.keramik, vehicleFactors.suv).toLocaleString("de-DE")} €, für Transporter ab ${klassenPreis(prices.keramik, vehicleFactors.transporter).toLocaleString("de-DE")} €. Den verbindlichen Preis nennen wir nach Prüfung deines Fahrzeugs vor Arbeitsbeginn.`,
       },
       {
         q: "Verschwinden Kratzer durch die Keramik?",

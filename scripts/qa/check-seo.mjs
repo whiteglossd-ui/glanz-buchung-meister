@@ -1,5 +1,6 @@
 // Read-only HTTP crawl. Does not launch a browser/server or submit a form.
 import assert from "node:assert/strict";
+import { imageInventory } from "./image-inventory.mjs";
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { resolve } from "node:path";
 import { assertIsolatedGithubCi } from "../hosting-policy.mjs";
@@ -23,6 +24,7 @@ const paths = [...new Set([...locations(inventory).map((url) => new URL(url).pat
 const expectedSitemap = new Set(locations(filterIndexableSitemap(inventory)));
 const failures = [];
 const pages = [];
+const imageRows = [];
 const check = (ok, message) => {
   if (!ok) failures.push(message);
 };
@@ -98,6 +100,12 @@ await Promise.all(
           continue;
         }
         const html = await response.text();
+        if (sitemapUrls.includes(site.origin + path)) {
+          for (const image of imageInventory(html)) {
+            imageRows.push({ path, ...image });
+            check(image.category !== "unresolved", path + ": missing or conflicting alt/aria-hidden for " + image.src);
+          }
+        }
         const tags = [...html.matchAll(/<meta\b[^>]*>/g)].map((m) => m[0]);
         const meta = (key) =>
           tags
@@ -272,6 +280,10 @@ await Promise.all(
           }
         }
         if (ceramic) {
+          const localHeading = "Keramikversiegelung für Freudenstadt, Loßburg und Horb";
+          check([...html.matchAll(/<h2\b[^>]*>([\s\S]*?)<\/h2>/g)].some((m) => plain(m[1]) === localHeading)
+            && outgoing.includes("/abholservice/freudenstadt") && outgoing.includes("/pakete/ceramic"),
+            `${path}: regional heading and links to pickup and Ceramic`);
           check(lead.includes("ab 899 € inkl. 19 % MwSt.") && lead.includes("ca. 2 Tage") &&
             lead.includes("Politur vor der Versiegelung inklusive") && text.includes("Hol- und Bringservice"),
             `${path}: incomplete Ceramic intro`);
@@ -373,7 +385,12 @@ for (let i = 0; i < local.length; i++)
         bothIndexable: a.seo === "index" && b.seo === "index",
       });
   }
+const imageTotals = Object.fromEntries(["described", "decorative", "unresolved"].map(
+  key => [key, imageRows.filter(row => row.category === key).length],
+));
+console.log("ALT", sitemapUrls.length, "Sitemap pages", imageRows.length, "images", JSON.stringify(imageTotals));
 const report = {
+  images: { total: imageRows.length, ...imageTotals, occurrences: imageRows },
   checkedAt: new Date().toISOString(),
   base,
   requests: paths.length,

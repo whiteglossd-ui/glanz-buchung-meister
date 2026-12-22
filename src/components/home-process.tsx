@@ -32,7 +32,7 @@ export function HomeProcess({
                 src={photo.backdrop}
                 width={384}
                 height={216}
-                alt=""
+                alt="" aria-hidden="true"
                 loading="lazy"
                 decoding="async"
               />
@@ -43,7 +43,7 @@ export function HomeProcess({
                 sizes="(min-width: 960px) 33vh, 72vw"
                 width={photo.width}
                 height={photo.height}
-                alt=""
+                alt="" aria-hidden="true"
                 loading="lazy"
                 decoding="async"
               />

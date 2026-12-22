@@ -11,6 +11,7 @@ import { WhatsAppFloat } from "./whatsapp-float";
 import { RouteFocus } from "./route-focus";
 import { InstagramBadge } from "./instagram-badge";
 import { trackContactClick, trackCtaInteraction } from "@/lib/googleTag";
+import { isMetaPixelLoaded, metaPixelPathAllowed, pauseMetaPixel, trackMetaContact } from "@/lib/metaPixel";
 import { useMagnetic } from "@/lib/studio-motion";
 import { SmoothScroll } from "./smooth-scroll";
 import { focusBookingHeading } from "@/lib/booking-anchor-focus";
@@ -536,10 +537,18 @@ export function Shell() {
   });
   const isDarkHome = shownPath === "/" || shownPath.replace(/\/$/, "") === "/freudenstadt-lossburg";
 
+  // Anmeldung/Admin: ein geladenes Meta-Pixel würde Admin-Adressen mitlesen. Neu laden entlädt es;
+  // dort gibt es kein Banner, also lädt es nicht wieder.
+  useEffect(() => {
+    if (isApp && isMetaPixelLoaded()) window.location.reload();
+  }, [isApp]);
+
   function trackLink(event: MouseEvent<HTMLDivElement>) {
     const link = event.target instanceof Element ? event.target.closest("a[href]") : null;
     if (!(link instanceof HTMLAnchorElement)) return;
     const url = new URL(link.href);
+    // Links auf /danke, /auftragsstatus, /login, /admin: Metas automatische PageView vorher sperren.
+    if (url.origin === window.location.origin && !metaPixelPathAllowed(url.pathname)) pauseMetaPixel();
     const channel = url.protocol === "tel:" ? "phone"
       : ["wa.me", "api.whatsapp.com"].includes(url.hostname) ? "whatsapp"
       : url.hostname === "www.instagram.com" ? "instagram"
@@ -554,6 +563,7 @@ export function Shell() {
     // cta_click bleibt unverändert; E-Mail war dort bisher nicht enthalten.
     if (channel === "phone" || channel === "whatsapp") {
       trackContactClick(channel, placement);
+      trackMetaContact(channel);
     } else if (url.protocol === "mailto:") {
       trackContactClick("email", placement);
     }

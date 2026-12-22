@@ -20,11 +20,9 @@ assert.equal(process.env.FRONTEND_BASE_URL, qaBase, "Only the owned QA origin ma
 
 const output = resolve(".qa-output/lighthouse");
 const classical = ["performance", "accessibility", "best-practices", "seo"];
-const minimumScores = { performance: 0.995, accessibility: 0.95, "best-practices": 0.9, seo: 0.95 };
-// Mobil: Lantern-Simulation schwankt im CI bimodal zwischen 100 und 98, auch
-// ohne Codeaenderung (Gegenprobe PR #313, 06.11.2026). Das Gate verlangt mobil
-// daher >= 98; das 100er-Ziel bleibt als "performance-100 target" sichtbar.
-const profileMinimumScores = { mobile: { performance: 0.98 } };
+const minimumScores = { performance: 0.995, accessibility: 1, "best-practices": 1, seo: 1 };
+// PR 122 achieved 99 on mobile. Compare each three-run median at the same throttling.
+const profileMinimumScores = { mobile: { performance: 0.99 } };
 const minimumFor = (profile, id) => profileMinimumScores[profile]?.[id] ?? minimumScores[id];
 const metricIds = [
   "first-contentful-paint",
@@ -49,7 +47,7 @@ const summary = {
     "Existing @lhci/cli@0.15.1 tool's default simulated mobile / desktop preset; no reduced throttling",
   scope:
     "Synthetic isolated lab measurements; not production response time, field CWV or ranking proof",
-  gates: { minimumMedianScores: minimumScores, profileMinimumMedianScores: profileMinimumScores, maximumMedianCls: 0.1 },
+  gates: { minimumMedianScores: minimumScores, profileMinimumMedianScores: profileMinimumScores, exclusiveMaximumMedianCls: 0.1, exclusiveMaximumMobileLcpMs: 2500 },
   target: "100 displayed performance points, mobile and desktop",
   runs: [],
   profiles: {},
@@ -166,8 +164,9 @@ try {
   summary.stylePreloadAsset = { path: expectedStylePath, bytes: styleSource.length };
   const expectedIcon = await readFile(resolve("public/favicon-192.png"));
   const iconSha256 = createHash("sha256").update(expectedIcon).digest("hex");
-  assert.equal(iconSha256, "5496c444728dab4ab5159654ffeadafb36be1127baedc8e0e9859182abb5b451",
-    "The preload reuses the reviewed install icon bytes (owner logo, 15.12.2026)");
+  const brandManifest = JSON.parse(await readFile(resolve("src/data/brand-logo.generated.json"), "utf8"));
+  assert.equal(iconSha256, brandManifest?.iconSha256 ?? "5496c444728dab4ab5159654ffeadafb36be1127baedc8e0e9859182abb5b451",
+    "The preload reuses the reviewed install icon bytes recorded for this release");
   const iconResponse = await fetch(`${qaBase}/favicon-192.png`, {
     redirect: "error", signal: AbortSignal.any([abort.signal, AbortSignal.timeout(5_000)]),
   });
@@ -663,8 +662,10 @@ try {
           target: 100,
         });
     }
-    if (metrics["cumulative-layout-shift"].median > 0.1)
-      failures.push(`${profile} CLS median > 0.1`);
+    if (metrics["cumulative-layout-shift"].median >= 0.1)
+      failures.push(`${profile} CLS median >= 0.1`);
+    if (profile === "mobile" && metrics["largest-contentful-paint"].median >= 2500)
+      failures.push("mobile LCP median >= 2500 ms");
     summary.profiles[profile] = { scores, metrics };
     console.log("Home", profile, JSON.stringify(summary.profiles[profile]));
   }

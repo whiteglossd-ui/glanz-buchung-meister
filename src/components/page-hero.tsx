@@ -1,3 +1,4 @@
+import { imageDescription } from "@/lib/image-description";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { cloneElement, isValidElement, type ReactElement, type ReactNode } from "react";
 import type { ShotName } from "./media";
@@ -101,7 +102,6 @@ export function PagePhoto({
 }) {
   const source = src ?? `/media/${shot ?? "hero"}.webp`;
   const imageProps = {
-    alt,
     sizes,
     loading: priority ? ("eager" as const) : ("lazy" as const),
     ...(priority ? { fetchPriority: "high" as const } : {}),
@@ -124,7 +124,7 @@ export function PagePhoto({
           srcSet={hero ? heroWebpSrcSet : variants("webp")}
           width={photo.width}
           height={photo.height}
-          alt={alt ? photo.alt : ""}
+          {...imageDescription(source, photo.alt)}
         />
       </picture>
     );
@@ -141,6 +141,7 @@ export function PagePhoto({
         srcSet={`${path}-480.webp 480w, ${path}-800.webp 800w, ${path}-full.webp ${size[0]}w`}
         width={size[0]}
         height={size[1]}
+        {...imageDescription(source, alt)}
         {...imageProps}
       />
     );
@@ -150,6 +151,7 @@ export function PagePhoto({
     <img
       src={source}
       {...(staticSize ? { width: staticSize[0], height: staticSize[1] } : {})}
+      {...imageDescription(source, alt)}
       {...imageProps}
     />
   );
@@ -197,6 +199,20 @@ export function PageHero({
   const ownPhoto = lazyMedia ?? (fallbackPhoto && fallbackPhoto !== "/media/atelier.webp" && fallbackPhoto !== "/media/keramik.webp"
     ? <PagePhoto src={fallbackPhoto} alt={alt} sizes="auto, (min-width: 1100px) 55vw, (min-width: 800px) 720px, 90vw" />
     : null);
+  const heroPhoto = (
+    <img
+      src={hero.src}
+      srcSet={hero.srcSet}
+      sizes="100vw"
+      width={hero.width}
+      height={hero.height}
+      alt="" aria-hidden="true"
+      loading={priority ? "eager" : "lazy"}
+      {...(priority ? { fetchPriority: "high" as const } : {})}
+      decoding="async"
+      className="block size-full object-cover"
+    />
+  );
   return (
     <>
       <section className="phero page-hero">
@@ -212,18 +228,12 @@ export function PageHero({
           {/* Sandbox-Startbild (Inhaberauftrag 15.12.2026): dunkles Themenbild als Hintergrund. */}
           <figure className="phero__fig" aria-hidden="true">
             <div className="phero__frame">
-              <img
-                src={hero.src}
-                srcSet={hero.srcSet}
-                sizes="100vw"
-                width={hero.width}
-                height={hero.height}
-                alt=""
-                loading={priority ? "eager" : "lazy"}
-                {...(priority ? { fetchPriority: "high" as const } : {})}
-                decoding="async"
-                className="block size-full object-cover"
-              />
+              {hero.avif ? (
+                <picture className="contents">
+                  <source type="image/avif" srcSet={hero.avif.srcSet} sizes="100vw" />
+                  {heroPhoto}
+                </picture>
+              ) : heroPhoto}
             </div>
           </figure>
         </div>
@@ -263,7 +273,7 @@ export function MediaTile({
               src={photo.src}
               srcSet={photo.srcSet}
               sizes={sizes}
-              alt={photo.alt}
+              {...imageDescription(photo.src, photo.alt)}
               width={photo.width}
               height={photo.height}
               loading="lazy"

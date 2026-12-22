@@ -31,7 +31,7 @@ try {
     const content = text(html);
     assert.ok(!content.includes("Std.."));
     if (service.fromPrice) assert.match(content, /Kompaktklasse/);
-    if (service.slug === "innenraumreinigung") assert.match(content, /textile Tiefenreinigung.*Reinigung &amp; Politur.*349/);
+    if (service.slug === "innenraumreinigung") assert.match(content, /textile Tiefenreinigung.*Reinigung &amp; Politur.*379/);
     if (service.pendingApproval) {
       assert.match(content, /nicht buchbar/);
       assert.ok(!content.includes("ab 99"));
