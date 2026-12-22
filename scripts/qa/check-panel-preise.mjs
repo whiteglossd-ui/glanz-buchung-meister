@@ -22,7 +22,7 @@ await mkdir(output, { recursive: true });
 const headers = qaClientHeaders("responsive", "panel-preise");
 const SEITEN = [
   "/", "/preise", "/konfigurator", "/leistungen", "/leistungen/fahrzeugaufbereitung", "/leistungen/leasingrueckgabe",
-  "/leistungen/keramikversiegelung", "/leistungen/innenreinigung", "/pakete/classic", "/pakete/signature", "/pakete/ceramic",
+  "/leistungen/keramikversiegelung", "/leistungen/innenraumreinigung", "/pakete/classic", "/pakete/signature", "/pakete/ceramic",
   "/freudenstadt-lossburg", "/faq", "/ratgeber", "/kontakt", "/abholservice/horb-am-neckar", "/llms.txt", "/llms-full.txt",
 ];
 // Beträge, die es heute auf keiner Seite gibt.
