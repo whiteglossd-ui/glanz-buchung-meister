@@ -85,6 +85,8 @@ test("Stark ist immer ein Richtwert, auch beim Lack ohne Politur und ohne Paketw
   const lack = zusammenfassung(mit({ paket: "classic", lack: "stark" }));
   assert.ok(lack.hinweise.some((h) => /enthält keine Politur/.test(h)));
   assert.equal(lack.zeilen.length, 1, "kein offener Aufpreis für den Lack ohne Politur");
+  const offen = zusammenfassung(mit({ paket: null, lack: "mittel" }));
+  assert.ok(!offen.hinweise.some((h) => /keine Politur/.test(h)) && offen.zeilen.length === 2, "vor der Paketwahl bleibt der Lackaufpreis offen");
 });
 
 test("Kein Online-Preis und keine Dauer: Luxus, Oldtimer, Transporter mit Ceramic und starkem Zustand", () => {

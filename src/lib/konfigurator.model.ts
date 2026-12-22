@@ -264,11 +264,13 @@ export function zusammenfassung(a: Auswahl): Zusammenfassung {
   const paket = a.paket ?? "classic";
   const klasse = preisklasse(a);
   const gewaehlt = gewaehlteExtras(a, paket);
-  const erhoeht = ZUSTAND_ZEILEN.filter((z) => !istExtraZeile(z.key) && zustandWert(z, a) !== "leicht" && (z.key !== "lack" || mitPolitur(paket)));
+  // Vor der Paketwahl ist offen, ob der Lack zählt.
+  const lackZaehlt = !a.paket || mitPolitur(paket);
+  const erhoeht = ZUSTAND_ZEILEN.filter((z) => !istExtraZeile(z.key) && zustandWert(z, a) !== "leicht" && (z.key !== "lack" || lackZaehlt));
   // „Stark“ ist immer ein Richtwert, auch beim Lack ohne Politur: Den Aufwand sehen wir erst am Auto.
   const stark = [a.innen, a.sitze, a.aussen, a.lack].includes("stark");
   const hinweise: string[] = [];
-  if (!mitPolitur(paket) && a.lack !== "leicht")
+  if (!lackZaehlt && a.lack !== "leicht")
     hinweise.push(`Der Lackzustand ändert den Preis bei ${paketName(paket)} nicht, denn das Paket enthält keine Politur.`);
 
   if (!klasse || (paket === "ceramic" && klasse.id === "transporter" && stark)) {

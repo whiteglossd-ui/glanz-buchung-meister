@@ -42,7 +42,7 @@ async function nachweis() {
 async function flow(width, height) {
   const context = await browser.newContext({
     viewport: { width, height },
-    deviceScaleFactor: 1,
+    deviceScaleFactor: 2,
     serviceWorkers: "block",
     reducedMotion: "reduce",
     extraHTTPHeaders: qaClientHeaders("responsive", `konfigurator-${width}`),
@@ -58,7 +58,17 @@ async function flow(width, height) {
     if (message.type() === "error" && /hydration|Minified React error/i.test(message.text())) errors.push(message.text());
   });
   const shot = async (name) => {
-    await page.screenshot({ path: `${output}/${width}-${name}.png`, fullPage: true });
+    // Bild für Bild durch den Rechner, so wie ein Kunde ihn sieht. Ganzseitige Bilder ließen feste Leisten und Texte aus.
+    const [top, bottom] = await page.locator(".kf").evaluate((node) => {
+      const box = node.getBoundingClientRect();
+      return [box.top + scrollY - 90, box.bottom + scrollY];
+    });
+    const schritt = height - 260;
+    for (let i = 0; i === 0 || top + i * schritt + 200 < bottom; i += 1) {
+      await page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), top + i * schritt);
+      await page.waitForTimeout(150);
+      await page.screenshot({ path: `${output}/${width}-${name}-${i + 1}.png` });
+    }
   };
   // Preis, Adressen und Knöpfe müssen auf jeder Breite ganz im Bild stehen, auch auf kleinen Handys und Tablets.
   const passt = async (label) => {
@@ -121,6 +131,8 @@ async function flow(width, height) {
   }
   // Der Knopf auf der Startseite ist der einzige Weg zum Rechner; er führt wirklich dorthin.
   await page.goto(qaBase + "/", { waitUntil: "networkidle" });
+  // Cookie-Hinweis ablehnen, damit er auf den Bildern nichts verdeckt.
+  await page.getByRole("button", { name: "Ablehnen", exact: true }).click();
   const knopf = page.locator('a[href="/konfigurator"]');
   assert.equal(await knopf.count(), 1, "Genau ein Knopf zum Rechner auf der Startseite");
   assert.equal((await knopf.innerText()).trim(), "Preis berechnen");
