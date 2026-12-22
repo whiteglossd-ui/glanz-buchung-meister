@@ -28,7 +28,6 @@ import { Route as FolierungSmartRepairRouteImport } from './routes/folierung-sma
 import { Route as FreudenstadtLossburgRouteImport } from './routes/freudenstadt-lossburg'
 import { Route as GalerieRouteImport } from './routes/galerie'
 import { Route as ImpressumRouteImport } from './routes/impressum'
-import { Route as KonfiguratorRouteImport } from './routes/konfigurator'
 import { Route as KontaktRouteImport } from './routes/kontakt'
 import { Route as LackierarbeitenRouteImport } from './routes/lackierarbeiten'
 import { Route as LeistungenRouteImport } from './routes/leistungen'
@@ -175,11 +174,6 @@ const GalerieRoute = GalerieRouteImport.update({
 const ImpressumRoute = ImpressumRouteImport.update({
   id: '/impressum',
   path: '/impressum',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const KonfiguratorRoute = KonfiguratorRouteImport.update({
-  id: '/konfigurator',
-  path: '/konfigurator',
   getParentRoute: () => rootRouteImport,
 } as any)
 const KontaktRoute = KontaktRouteImport.update({
@@ -463,7 +457,6 @@ export interface FileRoutesByFullPath {
   '/freudenstadt-lossburg': typeof FreudenstadtLossburgRoute
   '/galerie': typeof GalerieRoute
   '/impressum': typeof ImpressumRoute
-  '/konfigurator': typeof KonfiguratorRoute
   '/kontakt': typeof KontaktRoute
   '/lackierarbeiten': typeof LackierarbeitenRoute
   '/leistungen': typeof LeistungenRouteWithChildren
@@ -535,7 +528,6 @@ export interface FileRoutesByTo {
   '/freudenstadt-lossburg': typeof FreudenstadtLossburgRoute
   '/galerie': typeof GalerieRoute
   '/impressum': typeof ImpressumRoute
-  '/konfigurator': typeof KonfiguratorRoute
   '/kontakt': typeof KontaktRoute
   '/lackierarbeiten': typeof LackierarbeitenRoute
   '/login': typeof LoginRoute
@@ -607,7 +599,6 @@ export interface FileRoutesById {
   '/freudenstadt-lossburg': typeof FreudenstadtLossburgRoute
   '/galerie': typeof GalerieRoute
   '/impressum': typeof ImpressumRoute
-  '/konfigurator': typeof KonfiguratorRoute
   '/kontakt': typeof KontaktRoute
   '/lackierarbeiten': typeof LackierarbeitenRoute
   '/leistungen': typeof LeistungenRouteWithChildren
@@ -683,7 +674,6 @@ export interface FileRouteTypes {
     | '/freudenstadt-lossburg'
     | '/galerie'
     | '/impressum'
-    | '/konfigurator'
     | '/kontakt'
     | '/lackierarbeiten'
     | '/leistungen'
@@ -755,7 +745,6 @@ export interface FileRouteTypes {
     | '/freudenstadt-lossburg'
     | '/galerie'
     | '/impressum'
-    | '/konfigurator'
     | '/kontakt'
     | '/lackierarbeiten'
     | '/login'
@@ -826,7 +815,6 @@ export interface FileRouteTypes {
     | '/freudenstadt-lossburg'
     | '/galerie'
     | '/impressum'
-    | '/konfigurator'
     | '/kontakt'
     | '/lackierarbeiten'
     | '/leistungen'
@@ -901,7 +889,6 @@ export interface RootRouteChildren {
   FreudenstadtLossburgRoute: typeof FreudenstadtLossburgRoute
   GalerieRoute: typeof GalerieRoute
   ImpressumRoute: typeof ImpressumRoute
-  KonfiguratorRoute: typeof KonfiguratorRoute
   KontaktRoute: typeof KontaktRoute
   LackierarbeitenRoute: typeof LackierarbeitenRoute
   LeistungenRoute: typeof LeistungenRouteWithChildren
@@ -1063,13 +1050,6 @@ declare module '@tanstack/react-router' {
       path: '/impressum'
       fullPath: '/impressum'
       preLoaderRoute: typeof ImpressumRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/konfigurator': {
-      id: '/konfigurator'
-      path: '/konfigurator'
-      fullPath: '/konfigurator'
-      preLoaderRoute: typeof KonfiguratorRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/kontakt': {
@@ -1559,7 +1539,6 @@ const rootRouteChildren: RootRouteChildren = {
   FreudenstadtLossburgRoute: FreudenstadtLossburgRoute,
   GalerieRoute: GalerieRoute,
   ImpressumRoute: ImpressumRoute,
-  KonfiguratorRoute: KonfiguratorRoute,
   KontaktRoute: KontaktRoute,
   LackierarbeitenRoute: LackierarbeitenRoute,
   LeistungenRoute: LeistungenRouteWithChildren,
