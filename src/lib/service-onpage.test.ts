@@ -171,7 +171,7 @@ test("White-Gloss Ceramic keeps the quoted starting price, treatment order and A
   assert.equal(answer("Ist die Politur vor der Keramikversiegelung inklusive?"),
     "Ja, mehrstufige Politur und Lackkorrektur nach Lackdickenmessung sind im Ceramic-Paket ab 899 € enthalten.");
   assert.match(answer("Was kostet Keramikversiegelung bei White-Gloss?"),
-    /ab 899\s€.*Kompaktklasse.*SUV\/Limousine.*1,25.*Transporter.*1,55.*Prüfung.*vor Arbeitsbeginn/);
+    /ab 899\s€.*Kompaktklasse.*SUV\/Limousine.*ab 1\.119\s€.*Transporter.*ab 1\.389\s€.*Prüfung.*vor Arbeitsbeginn/);
   assert.doesNotMatch(JSON.stringify({ page, copy, summary }), /garantie|\d+\s*Jahr|(?:1[.\s]?800|3[.\s]?000)\s*€/i);
 });
 

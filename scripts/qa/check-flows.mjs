@@ -118,7 +118,7 @@ assert.ok(booking.body.result?.reference, JSON.stringify(booking.body));
 assert.equal(booking.body.result.confirmed, false);
 // A legacy status cookie may remain; the public upload endpoint rejects it below.
 let state = await evidence();
-assert.equal(state.tables.bookings.at(-1).total_cents, 34900);
+assert.equal(state.tables.bookings.at(-1).total_cents, 37900);
 assert.equal(state.tables.bookings.at(-1).status, "neu");
 assert.equal(state.mails.length, 2);
 assert.equal(state.whatsapp.length, 1);

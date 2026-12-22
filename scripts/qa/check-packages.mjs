@@ -13,23 +13,25 @@ assert.equal(process.env.FRONTEND_BASE_URL, qaBase);
 const out = ".qa-output/packages";
 await mkdir(out, { recursive: true });
 const packages = {
-  classic: ["basis", 149],
-  signature: ["premium", 349],
+  classic: ["basis", 169],
+  signature: ["premium", 379],
   ceramic: ["keramik", 899],
 };
 const rates = {
   felgen: 119,
-  ozon: 99,
+  ozon: 50,
   motor: 99,
   leder: 149,
   alcantara: 99,
-  dachhimmel: 139,
+  dachhimmel: 39,
   glas: 99,
   cabrio: 179,
-  tierhaar: 99,
+  tierhaar: 30,
   "leder-repair": 139,
   "stoff-loch": 119,
 };
+// Nächste Endziffer 9, Gleichstand nach oben (hier nur volle Euro).
+const nine = (euro) => Math.floor((euro - 4) / 10) * 10 + 9;
 const errors = [],
   results = [];
 const browser = await chromium.launch();
@@ -158,7 +160,7 @@ try {
           }
           assert.ok(await input.isChecked(), key);
         }
-        assert.ok(await page.locator("main [role=status]").filter({hasText:"derselbe Arbeitsgang"}).first().isVisible());
+        assert.ok(await page.locator("main [role=status]").filter({hasText:"denselben Arbeitsgang"}).first().isVisible());
         if (width === 390) {
           await inputs.nth(6).evaluate(el => el.scrollIntoView({block: "center", behavior: "instant"}));
           const sum = await page.locator(".package-total").boundingBox();
@@ -189,24 +191,26 @@ try {
           assert.ok(await field.isChecked(), key);
           assert.equal(await field.isDisabled(), !chosen.includes(key), key);
         }
-        assert.ok(await page.locator("form [role=status]").filter({hasText:"derselbe Arbeitsgang"}).first().isVisible());
+        assert.ok(await page.locator("form [role=status]").filter({hasText:"denselben Arbeitsgang"}).first().isVisible());
         await page.getByRole("button", { name: "Weiter zu Kontakt & Anfrage" }).press("Enter");
         const total = page
           .locator("dt")
-          .filter({ hasText: "Gesamtpreis (Höchstbetrag)" })
+          .filter({ hasText: "Gesamtpreis (voraussichtlich)" })
           .locator("xpath=following-sibling::dd[1]")
           .first();
         const amount = await total.innerText();
-        const expected = base + chosen.reduce((sum, key) => sum + rates[key], 0);
+        // Preissystem V10: von Alcantara und Dachhimmel zählt nur der höhere Betrag, volle Euro mit Endziffer 9.
+        const expected = nine(base + chosen.reduce((sum, key) => sum + rates[key], 0) - rates.dachhimmel);
         assert.equal(Number(amount.replace(/\D/g, "")), expected, amount);
         await total.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
         await capture(slug + "-total");
         return [url.search + url.hash, id, chosen.length, amount];
       });
-    for (const [slug, keys, expected] of [
-      ["classic", ["tierhaar"], 248],
-      ["signature", ["ozon"], 448],
-      ["ceramic", ["alcantara", "dachhimmel"], 1137],
+    for (const [slug, keys, expected, expectedSuv] of [
+      // Kompaktklasse, dann SUV / Limousine: (Paket × 1,25) + Extras, gerundet auf die nächste 9.
+      ["classic", ["tierhaar"], 199, 239],
+      ["signature", ["ozon"], 429, 519],
+      ["ceramic", ["alcantara", "dachhimmel"], 999, 1219],
     ]) {
       await check("package handoff " + slug, async () => {
         await visit("/pakete/" + slug);
@@ -218,22 +222,19 @@ try {
         const form = page.locator("#paket-formular form[data-hydrated]");
         await form.waitFor();
         const matches = async (value) => {
-          const formatted = new Intl.NumberFormat("de-DE", {
-            minimumFractionDigits: Number.isInteger(value) ? 0 : 2,
-          }).format(value);
-          await page.waitForFunction(({formatted, maximum}) => {
+          const formatted = new Intl.NumberFormat("de-DE").format(value);
+          await page.waitForFunction((formatted) => {
             const card = document.querySelector(".quick-total strong");
             const formPrice = document.querySelector("#paket-formular .booking-price strong");
             const read = el => el?.firstChild?.textContent?.replace(/\s/g," ");
-            const quick = (maximum ? "Höchstbetrag " : "ab ") + formatted + " €";
-            return read(card) === quick && read(formPrice) === (maximum ? "" : "ab ") + formatted + " €";
-          }, {formatted, maximum: slug === "ceramic"});
+            return [card, formPrice].every((el) => read(el) === "ab " + formatted + " €");
+          }, formatted);
         };
         await matches(expected);
-        if (slug === "ceramic") assert.ok(await page.locator(".quick-card > div > [role=status]").filter({hasText:"derselbe Arbeitsgang"}).isVisible());
+        if (slug === "ceramic") assert.ok(await page.locator(".quick-card > div > [role=status]").filter({hasText:"denselben Arbeitsgang"}).isVisible());
         await page.locator(".quick-pills--vehicle button").nth(1).press("Enter");
-        await matches(expected * 1.25);
-        return {kompakt: expected, suv: expected * 1.25};
+        await matches(expectedSuv);
+        return {kompakt: expected, suv: expectedSuv};
       });
     }
     await packageFocus(page,"chromium",width);

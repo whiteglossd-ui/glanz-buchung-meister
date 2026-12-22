@@ -33,7 +33,7 @@ import { useBookingDraft, useWorkshopDraft, clearBookingDraft, appliedBookingEnt
 import { berlinWallToUtc, defaultWorkEnd, rangesOverlap } from "@/lib/booking-time";
 import "@/styles/booking-editorial.css";
 import "@/styles/dark-booking.css";
-import { ceramicWheels, surfaceNotice } from "@/data/prices";
+import { ceramicWheels, klassenPreis, surfaceNotice } from "@/data/prices";
 import { lossburgLocation } from "@/data/home-location";
 
 const stepLabels = ["Fahrzeug & Paket", "Extras & Abholung", "Kontakt & Anfrage"] as const;
@@ -375,11 +375,11 @@ export function Configurator({
       </nav>
       <div className="booking-price" aria-live="polite" aria-atomic="true">
         <span>
-          {quote?.maximum ? "Höchstbetrag" : quote ? "Voraussichtlicher Gesamtpreis" : "Beratung"}
+          {quote ? "Voraussichtlicher Gesamtpreis" : "Beratung"}
           {quote?.pickupOnRequest ? " zzgl. Abholung nach Absprache" : ""}
           {quote && <small> {site.vatNote}</small>}
         </span>
-        <strong>{quote ? `${quote.maximum ? "" : "ab "}${eur(quote.total)}` : "Nach Beratung"}</strong>
+        <strong>{quote ? `ab ${eur(quote.total)}` : "Nach Beratung"}</strong>
       </div>
       <h3
         ref={stepHeading}
@@ -416,7 +416,7 @@ export function Configurator({
                     {p.searchLabel}
                   </span>
                   <span className="block text-sm text-muted">
-                    ab {eur(p.price * vehicleClass.factor)} · {p.duration}
+                    ab {eur(klassenPreis(p.price, vehicleClass.factor))} · {p.duration}
                   </span>
                   <span className="mt-1 block text-xs leading-relaxed text-subtle">{p.kicker}</span>
                 </span>
@@ -521,7 +521,7 @@ export function Configurator({
                             <span className="shrink-0 pt-0.5 text-sm tabular-nums text-muted">
                               {extraIncluded(packageId, ex.id)
                                 ? "Im Paket enthalten"
-                                : `ab ${eur(ex.price * quote.klass.factor)}`}
+                                : `ab ${eur(ex.price)}`}
                             </span>
                           </label>
                         ))}
@@ -580,14 +580,14 @@ export function Configurator({
           <>
             <p className="text-xs uppercase tracking-[0.16em] text-subtle">Unverbindliche Anfrage</p>
             <p className="font-display text-3xl text-fg" aria-live="polite">
-              {quote.maximum ? "Höchstbetrag" : "ab"} {eur(quote.total)}
+              ab {eur(quote.total)}
             </p>
             <p className="text-sm text-muted">
               {workshop === "lossburg" ? "Loßburg" : site.city} · {quote.klass.label} · {quote.pack.name}
               {quote.pickupOnRequest ? " · zzgl. Abholung nach Entfernung" : " · Abholung kostenlos"}
             </p>
             <p className="text-xs text-subtle">
-              Voraussichtlicher Preis {site.vatNote} Falls dein Auto mehr Arbeit braucht,
+              Voraussichtlicher Preis {site.vatNote} Der Gesamtpreis ist auf volle Euro gerundet. Falls dein Auto mehr Arbeit braucht,
               klären wir den Aufpreis vorab mit dir.{" "}
               {paymentNote}
             </p>
@@ -838,21 +838,21 @@ export function Configurator({
               <dl className="booking-summary mt-3 text-sm">
                 <dt>Paket · {quote.klass.label}</dt>
                 <dd>
-                  {quote.pack.name} · ab {eur(quote.pack.price * quote.klass.factor)}
+                  {quote.pack.name} · ab {eur(klassenPreis(quote.pack.price, quote.klass.factor))}
                 </dd>
                 {extras
                   .filter((ex) => extraIds.includes(ex.id) && !extraIncluded(packageId, ex.id))
                   .map((ex) => (
                     <div key={ex.id}>
                       <dt>{packageId === "keramik" && ex.id === "felgen" ? "Felgen-Demontage und Tiefenreinigung" : ex.name}</dt>
-                      <dd>ab {eur(ex.price * quote.klass.factor)}</dd>
+                      <dd>ab {eur(ex.price)}</dd>
                     </div>
                   ))}
                 <dt>Abholung · {quote.city?.name}</dt>
                 <dd>{quote.pickupOnRequest ? "Preis nach Entfernung" : "kostenlos"}</dd>
-                <dt>{quote.maximum ? "Gesamtpreis (Höchstbetrag)" : "Gesamtpreis (voraussichtlich)"}</dt>
+                <dt>Gesamtpreis (voraussichtlich)</dt>
                 <dd>
-                  {quote.maximum ? "Höchstbetrag" : "ab"} {eur(quote.total)}
+                  ab {eur(quote.total)}
                   {quote.pickupOnRequest ? " zzgl. Abholung" : ""}
                 </dd>
                 <dt>Kontakt</dt>

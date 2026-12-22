@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { berlinCalendarDate, isCalendarDate, isWeekendCalendarDate } from "./calendar-date.ts";
+import { berlinCalendarDate, isCalendarDate, isClosedCalendarDate } from "./calendar-date.ts";
 import { isEmailAddress } from "./utils.ts";
 import { extras, timeSlots } from "../data/site.ts";
 import { OPENAI_CONSENT_VERSION } from "./openai-measurement.ts";
@@ -67,8 +67,8 @@ const bookingFields = z.object({
 /** Online requests need an e-mail and a billing address; see public-form-validation. */
 export const publicBookingSchema = bookingFields.extend({
   date: bookingFields.shape.date.refine(
-    (v) => !v || !isWeekendCalendarDate(v),
-    "Bitte einen Wunschtermin von Montag bis Freitag wählen.",
+    (v) => !v || !isClosedCalendarDate(v),
+    "Bitte einen Wunschtermin von Montag bis Freitag wählen, keinen Feiertag.",
   ),
   openAiMeasurement: z.object({
     consent: z.literal(OPENAI_CONSENT_VERSION),

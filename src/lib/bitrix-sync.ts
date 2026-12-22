@@ -9,6 +9,7 @@ import {
   extras,
   packages,
   cityPickupFee,
+  quoteTotal,
   vehicleClasses,
   type PackageId,
 } from "../data/site.ts";
@@ -204,19 +205,25 @@ export function bookingLineItems(
   productMap: Record<string, number>,
 ): BitrixLineItem[] {
   const pack = packages.find((p) => p.id === booking.package_id);
-  const klass = vehicleClasses.find((v) => v.id === booking.class_id);
-  const factor = klass?.factor ?? 1;
+  const klass = vehicleClasses.find((v) => v.id === booking.class_id) ?? vehicleClasses[0];
+  const extraIds = parseExtraIds(booking.extra_ids);
   const items: BitrixLineItem[] = [];
   const packId = productMap[booking.package_id];
   if (pack && packId) {
+    // Preissystem V10 rundet erst die Summe. Die Rundung steht beim Paket, damit alle Positionen genau die Summe ergeben.
+    const quote = quoteTotal({ packageId: pack.id, classId: klass.id, extraIds });
     items.push({
       catalogId: booking.package_id,
       productId: packId,
       name: pack.name,
-      price: Math.round(pack.price * factor * 100) / 100,
+      price: quote.subtotal - quote.extrasSum,
     });
   }
-  for (const extraId of parseExtraIds(booking.extra_ids)) {
+  // Alcantara und Dachhimmel: Nur der höhere Betrag zählt, die andere Position bleibt sichtbar mit 0 €.
+  const both = ["alcantara", "dachhimmel"].every((id) => extraIds.includes(id));
+  const amount = (id: string) => extras.find((e) => e.id === id)?.price ?? 0;
+  const free = both ? (amount("alcantara") > amount("dachhimmel") ? "dachhimmel" : "alcantara") : "";
+  for (const extraId of extraIds) {
     const extra = extras.find((e) => e.id === extraId);
     const productId = productMap[extraId];
     if (!extra || !productId) continue;
@@ -224,7 +231,7 @@ export function bookingLineItems(
       catalogId: extraId,
       productId,
       name: extra.name,
-      price: Math.round(extra.price * factor * 100) / 100,
+      price: extraId === free ? 0 : extra.price,
     });
   }
   const pickupCents = Math.max(0, booking.pickup_cents | 0);

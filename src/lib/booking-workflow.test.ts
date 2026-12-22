@@ -69,7 +69,7 @@ test("included ceramic services are omitted from stored paid extras", async () =
       input({ packageId: "keramik", extraIds: ["glas", "leder", "felgen"] }),
     );
     assert.deepEqual(JSON.parse(booking.extra_ids), ["felgen"]);
-    assert.equal(booking.total_cents, 101800);
+    assert.equal(booking.total_cents, 101900);
     assert.equal(booking.status, "neu");
   } finally {
     await pg.close();

@@ -40,12 +40,11 @@ export async function exportReview(runId) {
   const xml = filterIndexableSitemap(await readFile("src/data/sitemap-static.xml", "utf8"));
   const paths = Array.from(xml.matchAll(/<loc>(.*?)<\/loc>/g), (m) => new URL(m[1]).pathname);
   const routes = {};
-  assert.equal(new Set(paths).size, 74);
+  assert.equal(new Set(paths).size, 75);
+  assert.ok(paths.includes("/konfigurator"));
   for (const path of [
     ...paths,
     "/ueber-uns",
-    // Etappe 4: Konfigurator-Vorschau (nicht in der Sitemap, noindex).
-    "/konfigurator",
     ...["/", "/preise", "/freudenstadt-lossburg"].flatMap((p) =>
       ["classic", "signature", "ceramic", "basis", "premium"].map((k) => p + "?paket=" + k),
     ),
@@ -61,7 +60,7 @@ export async function exportReview(runId) {
       console.log("CMS protected: synthetic conflicting home removed");
     }
     if (path === "/ueber-uns") assert.ok(html.includes("Vorschautext"));
-    if (path === "/konfigurator") assert.ok(html.includes("data-konfigurator-schritt"), "Konfigurator-Vorschau fehlt");
+    if (path === "/konfigurator") assert.ok(html.includes("data-konfigurator-schritt"), "Konfigurator fehlt");
     const filename = Object.keys(routes).length + ".html";
     routes[path] = filename;
     await writeFile(
@@ -91,7 +90,7 @@ export async function exportReview(runId) {
       assert.equal((await res.text()).match(/<h1\b/g)?.length, 1, path);
     }
     assert.equal((await fetch(origin + "/", { method: "POST", headers: { cookie } })).status, 405);
-    console.log("REVIEW 74/74 HTTP 200, H1=1, /ueber-uns 200, private 403, writes 405");
+    console.log("REVIEW 75/75 HTTP 200, H1=1, /ueber-uns 200, private 403, writes 405");
     for (const width of [390, 1366]) {
       const context = await browser.newContext({
         viewport: { width, height: 900 },
@@ -139,16 +138,14 @@ export async function exportReview(runId) {
       await page.waitForFunction(
         () =>
           document.querySelector(".booking-price strong")?.textContent.replace(/\D/g, "") ===
-          "1018",
+          "1019",
       );
       for (const id of ["alcantara", "dachhimmel"])
         await page.locator("#extra-" + id).press("Space");
-      await page.waitForFunction(() => {
-        const price = document.querySelector(".booking-price");
-        return price?.textContent.includes("Höchstbetrag") &&
-          price.querySelector("strong")?.textContent.replace(/\D/g, "") === "1256";
-      });
-      console.log("REVIEW", width, "Ceramic + Felgen 1018, + Alcantara + Dachhimmel 1256 maximum");
+      // 899 + 119 + 99 (nur der höhere Betrag von Alcantara und Dachhimmel) = 1.117, nächste 9: 1.119 €.
+      await page.waitForFunction(() =>
+        document.querySelector(".booking-price strong")?.textContent.replace(/\D/g, "") === "1119");
+      console.log("REVIEW", width, "Ceramic + Felgen 1019, + Alcantara + Dachhimmel 1119");
       const writes = [];
       page.on("request", (req) => {
         if (!["GET", "HEAD"].includes(req.method())) writes.push(req.method());

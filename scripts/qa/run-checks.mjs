@@ -273,7 +273,7 @@ try {
     ["package-lighthouse",["exec","--yes","--package=@lhci/cli@0.15.1","--","node","scripts/qa/package-lighthouse.mjs"],"npm"],
     ["seo",["scripts/qa/check-seo.mjs"],process.execPath],
     ["qr-review",["scripts/qa/check-qr-review.mjs"],process.execPath],
-    // Etappe 4: Konfigurator-Ablauf 390/1366 mit Kontrollbeispielen (Vorschau, sendet nichts).
+    // Konfigurator 390/1366: Kontrollbeispiele, Anfrage in die Testdatenbank, nichts geht nach außen.
     ["konfigurator",["scripts/qa/check-konfigurator.mjs"],process.execPath],
   ]) {
     try {

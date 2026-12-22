@@ -7,7 +7,6 @@ import {
   fassungServiceSchema,
   type FassungState,
   type FotoEintrag,
-  type KarteInhalt,
   type PriceModel,
 } from "./fassung.server.ts";
 import { probeInhalte, probeSeitenInhalte } from "./fassung-probe.server.ts";
@@ -16,66 +15,48 @@ import { pruefeAnfrage, type GepruefteAnfrage } from "./konfigurator.model.ts";
 import type { PanelHandoff } from "./panel-intake.ts";
 import { isIsolatedGithubCi } from "../../scripts/hosting-policy.mjs";
 
-/**
- * Etappe 4, Server: Wann die Seite den Konfigurator zeigt und wohin eine Anfrage geht.
- * - „vorschau“: nur im isolierten Prüfserver (`KONFIGURATOR_VORSCHAU=1`), V10-Testpreise, nichts wird gesendet.
- * - „live“: erst mit einer veröffentlichten Fassung aus dem Panel (V10-Gate offen). Heute nie.
- * - „aus“: alles andere. Seite sagt „in Vorbereitung“, noindex, nicht in der Sitemap.
- */
-export type KonfiguratorModus = "vorschau" | "live" | "aus";
-
-export function konfiguratorModus(
-  env: { KONFIGURATOR_VORSCHAU?: string },
-  fassung: FassungState,
-  isolatedCi: boolean = isIsolatedGithubCi(),
-): KonfiguratorModus {
-  // Doppelt gesichert: Der Schalter wirkt nur im isolierten GitHub-Prüflauf, nie auf dem Webseiten-Server.
-  if (env.KONFIGURATOR_VORSCHAU === "1" && isolatedCi) return "vorschau";
-  return fassung.source === "fassung" ? "live" : "aus";
-}
+/** Beispiel-Inhalte (`?probe=fassung`) gibt es nur im isolierten GitHub-Prüflauf, nie auf dem Webseiten-Server. */
+export const probeErlaubt = (env: { KONFIGURATOR_PROBE?: string }, isolatedCi: boolean = isIsolatedGithubCi()) =>
+  env.KONFIGURATOR_PROBE === "1" && isolatedCi;
 
 /**
- * Stand der Seite. Etappe 7: dazu Erklärungen und Fotos (`inhalte`) und das Schema, beides nur aus der Live-Fassung.
- * Vorschau zeigt Probe-Inhalte nur auf Wunsch (`probe`), damit beide Bilder entstehen: eins zu eins und mit Fassung.
+ * Stand der Seite (live seit der Freigabe von Lars, 22.12.2026). Preise, Texte, Fotos und FAQ kommen aus der im Panel
+ * veröffentlichten Fassung. Ohne Fassung gelten die eingebauten V10-Preise und die eingebauten Texte.
  */
 export function konfiguratorStand(
-  env: { KONFIGURATOR_VORSCHAU?: string },
+  env: { KONFIGURATOR_PROBE?: string },
   fassung: FassungState,
   isolatedCi?: boolean,
   options: { probe?: boolean; photo?: (sha256: string) => FotoEintrag | null } = {},
 ) {
-  const modus = konfiguratorModus(env, fassung, isolatedCi);
-  const leer: Record<string, KarteInhalt> = {};
-  // Etappe 7T: „seite“ = Texte, SEO und FAQ aus der Fassung (leer = eingebaute Texte), „faqSchema“ nur mit veröffentlichter FAQ.
-  if (modus === "aus") return { modus, priceModel: null, revision: null, inhalte: leer, schema: null, seite: KEINE_SEITENINHALTE, faqSchema: null };
-  if (modus === "live" && fassung.source === "fassung") {
-    const seite = fassungSeitenInhalte(fassung);
-    return {
-      modus,
-      priceModel: fassung.priceModel,
-      revision: fassung.revision,
-      inhalte: fassungInhalte(fassung, options.photo ?? (() => null)),
-      schema: fassungServiceSchema(fassung, { name: site.name, url: site.origin }),
-      seite,
-      faqSchema: faqSchema(seite.faq),
-    };
-  }
-  const seite = options.probe ? probeSeitenInhalte() : KEINE_SEITENINHALTE;
-  return { modus, priceModel: PRICE_MODEL_V10 as PriceModel, revision: null, inhalte: options.probe ? probeInhalte() : leer, schema: null, seite, faqSchema: null };
+  const probe = options.probe === true && probeErlaubt(env, isolatedCi);
+  const seite = probe ? probeSeitenInhalte() : fassungSeitenInhalte(fassung);
+  return {
+    priceModel: fassung.source === "fassung" ? fassung.priceModel : (PRICE_MODEL_V10 as PriceModel),
+    revision: fassung.source === "fassung" ? fassung.revision : null,
+    inhalte: probe ? probeInhalte() : fassungInhalte(fassung, options.photo ?? (() => null)),
+    schema: fassungServiceSchema(fassung, { name: site.name, url: site.origin }),
+    seite: seite.faq.length || Object.keys(seite.texte).length ? seite : KEINE_SEITENINHALTE,
+    // Beispiel-FAQ bekommt kein Markup.
+    faqSchema: probe ? null : faqSchema(seite.faq),
+  };
 }
 
 /**
- * Anfrage prüfen und (nur live) übergeben. Der Server rechnet den Preis selbst neu.
+ * Anfrage prüfen und übergeben. Der Server rechnet den Preis selbst neu.
  * `uebergabe` speichert zuerst dauerhaft und gibt dann den Stand der Übergabe an das Panel zurück.
  */
 export async function bearbeiteKonfiguratorAnfrage(
   raw: unknown,
-  options: { modus: KonfiguratorModus; model: PriceModel | null; uebergabe: (anfrage: GepruefteAnfrage) => Promise<PanelHandoff>; now?: Date },
+  options: { model: PriceModel; uebergabe: (anfrage: GepruefteAnfrage) => Promise<PanelHandoff>; now?: Date },
 ) {
-  if (options.modus === "aus" || !options.model) throw new Error("Der Konfigurator ist noch nicht freigegeben.");
   const geprueft = pruefeAnfrage(raw, options.model, options.now);
-  const antwort = { preisText: geprueft.zusammenfassung.preisText, dauerText: geprueft.zusammenfassung.dauerText };
-  if (options.modus === "vorschau") return { status: "vorschau" as const, ...antwort };
   const { reference, panelSaved, emailStatus } = await options.uebergabe(geprueft);
-  return { status: "gesendet" as const, referenz: reference, panelSaved, emailStatus, ...antwort };
+  return {
+    referenz: reference,
+    panelSaved,
+    emailStatus,
+    preisText: geprueft.zusammenfassung.preisText,
+    dauerText: geprueft.zusammenfassung.dauerText,
+  };
 }

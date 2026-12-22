@@ -243,7 +243,7 @@ test("the Loßburg route has its own canonical and truthful local metadata", () 
   assert.match(description, /Hauptstraße 45/);
   assert.match(description, /Annahme Loßburg & Horb/);
   assert.match(description, /Hol- und Bringservice/);
-  assert.match(description, /ab 149 €/);
+  assert.match(description, /ab 169 €/);
   assert.match(description, /4,9 Sterne/);
   assert.doesNotMatch(description, /Mitte\s+Januar/);
   assert.equal(head.meta.some((tag) => ["geo.position", "ICBM"].includes(tag.name)), false);
@@ -303,18 +303,18 @@ function routeHref(to, params, hash) {
   return hash ? `${path}#${hash}` : path;
 }
 
-test("quick card renders the transferred price and upper limit before hydration", () => {
-  for (const [slug, extras, expected, ceiling] of [
-    ["classic", "tierhaar", "248", false],
-    ["signature", "ozon", "448", false],
-    ["ceramic", "alcantara,dachhimmel", "1.137", true],
+test("quick card renders the transferred price and the shared-surface note before hydration", () => {
+  for (const [slug, extras, expected, shared] of [
+    ["classic", "tierhaar", "199", false],
+    ["signature", "ozon", "429", false],
+    ["ceramic", "alcantara,dachhimmel", "999", true],
   ]) {
     const search = "?" + new URLSearchParams({ paket: slug, klasse: "kompakt", extras });
     const initialPackage = siteData.parsePackageSearch(slug);
     const html = render(loadDarkHome({ search }).DarkHome, { location: "horb", initialPackage });
     const card = html.match(/<div class="quick-total".*?<\/div>/s)?.[0];
-    assert.ok(card?.includes((ceiling ? "Höchstbetrag " : "ab ") + expected + "\u00a0€"), card);
-    assert.equal(html.includes(priceData.surfaceNotice), ceiling);
+    assert.ok(card?.includes("ab " + expected + "\u00a0€"), card);
+    assert.equal(html.includes(priceData.surfaceNotice), shared);
   }
 });
 
@@ -641,7 +641,7 @@ test("both home variants render one conversion flow and an accessible location c
     assert.doesNotMatch(html, /Erfahrungen unserer Kunden|Wir können nicht unabhängig überprüfen/);
     assert.match(html, /aria-pressed="true">Signature/);
     assert.match(html, /aria-pressed="true">Kompaktklasse/);
-    assert.match(html, /ab 349\s€<small>inkl\. 19 % MwSt\./);
+    assert.match(html, /ab 379\s€<small>inkl\. 19 % MwSt\./);
     const home = location === "horb" ? "/" : "/freudenstadt-lossburg";
     assert.ok(html.includes(`href="${home}#rundum-anfrage"`), `${location}: Rundum link stays on the location page`);
     const switcher = /<nav[^>]*aria-label="Standort wählen"[^>]*>([\s\S]*?)<\/nav>/.exec(html)?.[1];
@@ -731,7 +731,7 @@ test("both home variants render one conversion flow and an accessible location c
       assert.match(page.name, /Horb am Neckar/);
       assert.match(page.description, /Fahrzeugaufbereitung Horb am Neckar/);
       assert.match(page.description, /Hol- und Bringservice/);
-      assert.match(page.description, /ab 149 €/);
+      assert.match(page.description, /ab 169 €/);
       assert.match(page.description, /4,9 von 5 Sternen/);
       assert.doesNotMatch(page.description, /Neueröffnung|Mitte\s+Januar/);
     }

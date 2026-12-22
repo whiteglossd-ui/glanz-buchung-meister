@@ -9,6 +9,7 @@ import {
   vehicleClasses,
   cities,
   cityPickupPriceText,
+  classPriceLine,
   pickupTierSummary,
 } from "../src/data/site.ts";
 import {
@@ -45,7 +46,7 @@ export function offerFiles() {
     `# ${site.name}`,
     "",
     `Werkstatt Loßburg · Neueröffnung ${lossburgLocation.opening} · ${lossburgAddressLabel}. Das Büro bleibt in ${site.city}, ${site.street}, ${site.postalCode} ${site.city}.`,
-    "Stand 17.12.2026",
+    "Stand 22.12.2026",
     "",
     `Fahrzeugannahme nach bestätigtem Termin in Horb und Loßburg möglich. Inhaber ${site.owner}.`,
     site.slogan,
@@ -63,11 +64,12 @@ export function offerFiles() {
     "## Pakete",
     "",
     `[Preise](${site.origin}/preise) für die Kompaktklasse ${site.vatNote}`,
+    `[Preis-Konfigurator](${site.origin}/konfigurator): Preis und Dauer nach Fahrzeug, Zustand und Wünschen berechnen, ohne Anmeldung.`,
     ...packages.map(
       (p) =>
         `- [${p.name} ab ${p.price} € · ${p.duration}](${site.origin}${packagePath(p.id)})${p.id === "keramik" ? " " + polishText : ""}`,
     ),
-    ...vehicleClasses.map((v) => `- ${v.label} Faktor ${v.factor.toLocaleString("de-DE")}`),
+    ...vehicleClasses.map((v) => `- ${v.label}: ${classPriceLine(v)}`),
     "",
     "## Zusatzleistungen",
     "",

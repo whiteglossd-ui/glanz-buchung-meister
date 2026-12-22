@@ -5,7 +5,7 @@ import { FASSUNG_FOTO_PFAD, type FotoEintrag, type KarteInhalt, type SeitenInhal
 /**
  * Etappe 7: Probe-Inhalte für den isolierten Prüfserver (`/konfigurator?probe=fassung`).
  * Zeigt, wie Erklärungen und Fotos aus einer veröffentlichten Fassung auf der Seite aussehen.
- * Nur in der Vorschau (KONFIGURATOR_VORSCHAU=1 im isolierten GitHub-Prüflauf), nie auf dem Webseiten-Server.
+ * Nur mit KONFIGURATOR_PROBE=1 im isolierten GitHub-Prüflauf, nie auf dem Webseiten-Server.
  * Fotos sind im Code erzeugte Farbverläufe, keine echten Bilder.
  */
 const PROBE = [

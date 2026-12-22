@@ -41,7 +41,7 @@ describe("city landing SEO", () => {
     assert.equal(business.founder.name, "Lars Hägele");
     assert.equal(business.founder.jobTitle, "Inhaber");
     assert.equal(business.priceRange, "€€");
-    assert.match(business.description, /ab 149 € inkl\. MwSt\./);
+    assert.match(business.description, /ab 169 € inkl\. MwSt\./);
     assert.equal(business.paymentAccepted, "EC-Karte, Debitkarte, Kreditkarte (Visa, Mastercard, American Express), NFC-Zahlung");
     assert.deepEqual(business.sameAs, [googleProfile.url, site.instagram]);
     assert.equal(business.areaServed.length, 22);
@@ -280,7 +280,7 @@ describe("Ortsseiten mit eigenem Ortsabschnitt", () => {
       assert.ok(html.includes("Leasingrückgabe: Aufbereitung vor der Rückgabe"), slug);
       assert.ok(html.includes("Innenraumreinigung und Lederpflege"), slug);
       assert.ok(html.includes("4,9 von 5 · 22 Google-Bewertungen"), slug);
-      for (const price of ["149", "349", "899"]) assert.ok(html.includes(`ab ${price}`), `${slug} ${price}`);
+      for (const price of ["169", "379", "899"]) assert.ok(html.includes(`ab ${price}`), `${slug} ${price}`);
       assert.ok(html.includes("Politur vor der Versiegelung inklusive"), slug);
       for (const href of ["/preise", "/leistungen/keramikversiegelung", "/leistungen/leasingrueckgabe", "/kontakt", "/leistungen/innenraumreinigung"]) {
         assert.ok(html.includes(`href="${href}"`), `${slug} ${href}`);
@@ -319,7 +319,7 @@ describe("Ortsseiten mit eigenem Ortsabschnitt", () => {
       for (const node of graph) {
         assert.deepEqual(node.areaServed, { "@type": "City", name: city.name });
         assert.equal(node.provider["@id"], `${site.origin}/#betrieb`);
-        assert.ok(node.offers.priceSpecification.minPrice >= 149);
+        assert.ok(node.offers.priceSpecification.minPrice >= 169);
         assert.doesNotMatch(JSON.stringify(node), /warranty|Garantie|aggregateRating|reviewCount/i);
       }
     }

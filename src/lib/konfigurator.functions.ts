@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 
-/** Stand für die Seite: Modus und Preismodell. Wartet nie auf das Panel (Lesekopie im Prozess). */
+/** Stand für die Seite: Preismodell, Texte und Fotos. Wartet nie auf das Panel (Lesekopie im Prozess). */
 export const getKonfiguratorStand = createServerFn({ method: "GET" })
   .validator((input: unknown) => ({ probe: (input as { probe?: unknown } | undefined)?.probe === true }))
   .handler(async ({ data }) => {
@@ -8,7 +8,7 @@ export const getKonfiguratorStand = createServerFn({ method: "GET" })
     const { konfiguratorStand } = await import("./konfigurator.server");
     const reader = sharedFassungReader();
     void reader.maybeRefresh();
-    // Probe wirkt nur in der Vorschau des isolierten Prüfservers (siehe konfiguratorModus).
+    // Probe wirkt nur im isolierten Prüfserver (siehe probeErlaubt).
     return konfiguratorStand(process.env, reader.current(), undefined, { probe: data.probe, photo: reader.photo });
   });
 
@@ -19,13 +19,11 @@ export const sendeKonfiguratorAnfrage = createServerFn({ method: "POST" })
     const { assertSameSiteRequest } = await import("./auth/isolation.server");
     const { assertPublicPostLimit } = await import("./rate-limit");
     assertSameSiteRequest();
-    assertPublicPostLimit("konfigurator", 6);
+    assertPublicPostLimit("konfigurator", 5);
     const { sharedFassungReader } = await import("./fassung.server");
     const { bearbeiteKonfiguratorAnfrage, konfiguratorStand } = await import("./konfigurator.server");
-    const stand = konfiguratorStand(process.env, sharedFassungReader().current());
     return bearbeiteKonfiguratorAnfrage(data, {
-      modus: stand.modus,
-      model: stand.priceModel,
+      model: konfiguratorStand(process.env, sharedFassungReader().current()).priceModel,
       uebergabe: async (anfrage) => {
         const { getSql } = await import("./db");
         const { saveKonfiguratorAnfrage } = await import("./konfigurator-workflow");

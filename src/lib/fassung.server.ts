@@ -1,11 +1,11 @@
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
-import { validatePriceModel } from "./price-engine-v10.mjs";
+import { PRICE_MODEL_V10, validatePriceModel } from "./price-engine-v10.mjs";
 
 /**
  * Etappe 3: veröffentlichte Fassung aus der Panel-Zentrale (Protokoll neben `white-gloss-catalog/v1`).
  * Das Panel signiert den Text mit dem Website-Schlüssel (HMAC-SHA-256, wie der Katalog-Kanal).
- * Leser-Reihenfolge: gültige Lesekopie → letzte gültige Lesekopie → eingebauter Stand.
- * Solange das V10-Gate im Panel zu ist, sendet das Panel immer „live: keiner“, die Webseite bleibt beim eingebauten Stand.
+ * Leser-Reihenfolge: gültige Lesekopie → letzte gültige Lesekopie → eingebauter Stand (V10-Preise im Code).
+ * Ohne Veröffentlichung im Panel sendet das Panel „live: keiner“, die Webseite bleibt beim eingebauten Stand.
  * Etappe 7 (O-6-1): v2 trägt „karten“ (Erklärung und Foto je Preis-Eintrag aus dem Panel-Editor). v1 bleibt lesbar (ohne Karten).
  */
 export const FASSUNG_PROTOCOL = "white-gloss-fassung/v2" as const;
@@ -318,18 +318,18 @@ export function fassungBildResponse(sha256: string, entry: FotoEintrag | null, m
 
 const PACKAGE_ORDER = ["classic", "signature", "ceramic", "leasing"] as const;
 export type OfferFacts = {
-  revision: number;
-  publishedAt: string;
+  /** Freigabe-Nummer und Zeitpunkt der veröffentlichten Fassung; `null` = eingebauter Stand. */
+  revision: number | null;
+  publishedAt: string | null;
   offers: { key: (typeof PACKAGE_ORDER)[number]; label: string; priceEur: number; from: boolean }[];
 };
 
-/** Eine Quelle für Schema, llms.txt und Sitemap. `null` = eingebauter Stand gilt unverändert. */
-export function fassungOfferFacts(state: FassungState): OfferFacts | null {
-  if (state.source !== "fassung") return null;
-  const packages = state.priceModel.packages;
+/** Eine Quelle für Schema und llms.txt: die veröffentlichte Fassung, sonst die eingebauten V10-Preise. */
+export function fassungOfferFacts(state: FassungState): OfferFacts {
+  const { packages } = state.source === "fassung" ? state.priceModel : (PRICE_MODEL_V10 as PriceModel);
   return {
-    revision: state.revision,
-    publishedAt: state.publishedAt,
+    revision: state.source === "fassung" ? state.revision : null,
+    publishedAt: state.source === "fassung" ? state.publishedAt : null,
     offers: PACKAGE_ORDER.map((key) => ({
       key,
       label: packages[key].label,
@@ -356,48 +356,46 @@ export function offerSchema(facts: OfferFacts) {
 export function llmsPriceSection(facts: OfferFacts) {
   const lines = facts.offers.map((o) => `- ${o.label}: ${o.from ? "ab " : ""}${o.priceEur} € (Kompaktklasse, guter Zustand)`);
   return [
-    `## Preise (Freigabe ${facts.revision}, ${facts.publishedAt.slice(0, 10)})`,
+    facts.publishedAt ? `## Preise (Freigabe ${facts.revision}, ${facts.publishedAt.slice(0, 10)})` : "## Preise",
     ...lines,
     "- Starke Verschmutzung: Richtwert, verbindlicher Preis nach Prüfung des Fahrzeugs.",
     "- Luxusfahrzeuge und Oldtimer: Preis nach persönlicher Prüfung.",
   ].join("\n");
 }
 
-/** Der Konfigurator steht erst mit einer Live-Fassung in der Sitemap (Gate zu: Seite bleibt noindex). */
-export function fassungSitemapPaths(state: FassungState) {
-  return state.source === "fassung" ? ["/konfigurator"] : [];
-}
-
-/** Schema für den Konfigurator: nur mit Live-Fassung, Angebote aus derselben Quelle wie llms.txt und Sitemap. */
+/** Schema für den Konfigurator: Angebote aus derselben Quelle wie llms.txt. */
 export function fassungServiceSchema(state: FassungState, business: { name: string; url: string }) {
-  const facts = fassungOfferFacts(state);
-  if (!facts) return null;
   return {
     "@context": "https://schema.org",
     "@type": "Service",
     name: "Fahrzeugaufbereitung",
     serviceType: "Fahrzeugaufbereitung",
     provider: { "@type": "AutomotiveBusiness", name: business.name, url: business.url },
-    offers: offerSchema(facts),
+    offers: offerSchema(fassungOfferFacts(state)),
   };
 }
 
-/** Sitemap-Antwort mit den Pfaden der Fassung. Ohne Live-Fassung dieselbe Antwort (byte-gleich). */
+/** Seiten, deren Inhalt aus der veröffentlichten Fassung kommt. */
+const FASSUNG_SEITEN = new Set(["/konfigurator"]);
+
+/** Nach einer Veröffentlichung im Panel trägt die Sitemap für diese Seiten das neue Datum. Ohne Fassung bleibt sie byte-gleich. */
+export function fassungSitemap(xml: string, state: FassungState, origin: string) {
+  if (state.source !== "fassung") return xml;
+  const tag = state.publishedAt.slice(0, 10);
+  return xml.replace(/<loc>([^<]+)<\/loc>(?:<lastmod>([^<]+)<\/lastmod>)?/g, (eintrag, loc: string, stand: string | undefined) =>
+    loc.startsWith(origin) && FASSUNG_SEITEN.has(loc.slice(origin.length)) && !(stand && stand >= tag)
+      ? `<loc>${loc}</loc><lastmod>${tag}</lastmod>`
+      : eintrag,
+  );
+}
+
 export async function fassungSitemapResponse(response: Response, state: FassungState, origin: string) {
-  const paths = fassungSitemapPaths(state);
-  if (!paths.length || !response.ok) return response;
+  if (state.source !== "fassung" || !response.ok) return response;
   // Kopie lesen: Geht etwas schief, bleibt die ursprüngliche Antwort unberührt.
-  const xml = appendFassungSitemap(await response.clone().text(), paths, origin);
+  const xml = fassungSitemap(await response.clone().text(), state, origin);
   const headers = new Headers(response.headers);
   headers.delete("content-length");
   return new Response(xml, { status: response.status, headers });
-}
-
-/** Hängt Pfade aus der Fassung an die Sitemap an. Ohne Live-Fassung bleibt die Sitemap byte-gleich. */
-export function appendFassungSitemap(xml: string, paths: string[], origin: string) {
-  if (!paths.length) return xml;
-  const entries = paths.filter((path) => !xml.includes(`<loc>${origin}${path}</loc>`)).map((path) => `<url><loc>${origin}${path}</loc></url>`);
-  return entries.length ? xml.replace("</urlset>", `${entries.join("")}</urlset>`) : xml;
 }
 
 let shared: ReturnType<typeof createFassungReader> | null = null;
@@ -405,7 +403,7 @@ let shared: ReturnType<typeof createFassungReader> | null = null;
 export function sharedFassungReader() {
   const token = process.env.HUB_SYNC_TOKEN?.trim() ?? "";
   shared ??= createFassungReader({
-    secret: process.env.KONFIGURATOR_VORSCHAU === "1" ? "" : token,
+    secret: process.env.KONFIGURATOR_PROBE === "1" ? "" : token,
     fetchRaw: () => fetchFassungFromPanel(token),
     fetchPhoto: (sha256) => fetchPhotoFromPanel(token, sha256),
   });

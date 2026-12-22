@@ -18,8 +18,8 @@ const respond = createSitemapResponder({
   onFallback: () => console.warn("[sitemap] CMS unavailable; serving the static sitemap."),
 });
 
-// Etappe 7 (O-3/4-2): Pfade aus der Live-Fassung des Panels (heute nur /konfigurator).
-// Ohne Live-Fassung (V10-Gate zu) bleibt die Antwort dieselbe, byte-gleich. Fehler hier ändern nichts an der Sitemap.
+// Nach einer Veröffentlichung im Panel bekommen die betroffenen Seiten das neue Datum.
+// Ohne veröffentlichte Fassung bleibt die Antwort dieselbe, byte-gleich. Fehler hier ändern nichts an der Sitemap.
 async function withFassung(pending: Promise<Response>) {
   const response = await pending;
   try {

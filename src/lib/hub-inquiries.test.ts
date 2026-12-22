@@ -229,7 +229,7 @@ test("hub route: basis price in whole cents, optional fields never null", async 
     }),
   );
   const [row] = (await list(sql)).inquiries;
-  assert.equal(row.total_cents, 14900);
+  assert.equal(row.total_cents, 16900);
   assert.equal(row.pickup_cents, 0);
   assert.deepEqual(row.extra_ids, []);
   for (const key of ["vehicle", "city_slug", "note", "preferred_date", "preferred_slot"])

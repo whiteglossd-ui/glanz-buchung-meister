@@ -83,8 +83,9 @@ describe("public form feedback before submitting", () => {
     assert.deepEqual(Object.keys(errors).sort(), ["date", "email", "note", "privacy"]);
   });
 
-  it("rejects weekend preferred dates on the public booking and Rundum forms", () => {
-    for (const date of ["2026-09-12", "2026-09-13"]) {
+  it("rejects weekends and public holidays on the public booking and Rundum forms", () => {
+    // Saturday, Sunday, Christmas Eve (Thursday), Epiphany (Wednesday, public holiday in Baden-Württemberg).
+    for (const date of ["2026-09-12", "2026-09-13", "2026-12-24", "2027-01-06"]) {
       assert.match(bookingFormErrors({ ...booking, date }, today).date ?? "", /Montag bis Freitag/);
       assert.match(
         rundumInquiryErrors(

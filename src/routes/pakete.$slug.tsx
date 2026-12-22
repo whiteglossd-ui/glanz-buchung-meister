@@ -1,6 +1,6 @@
 import { sectionFontPreloads } from "@/lib/public-font-preloads";
 import { createFileRoute, notFound, useRouterState } from "@tanstack/react-router";
-import { ceramicWheels, surfaceNotice } from "@/data/prices";
+import { ceramicWheels, klassenPreis, surfaceNotice } from "@/data/prices";
 import { useEffect, useState, type ReactNode } from "react";
 import { sandboxHeroPreload } from "@/lib/sandbox-hero";
 import { PageHero } from "@/components/page-hero";
@@ -102,8 +102,8 @@ export function PackagePage({ pack: p }: { pack: Package }) {
     {
       q: "Wie wirkt sich die Fahrzeugklasse aus?",
       a:
-        vehicleClasses.map((v) => `${v.label} ab ${eur(p.price * v.factor)}`).join(", ") +
-        ". Die Faktoren gelten auch für Extras.",
+        vehicleClasses.map((v) => `${v.label} ab ${eur(klassenPreis(p.price, v.factor))}`).join(", ") +
+        ". Zusatzleistungen kosten für jede Fahrzeugklasse gleich viel.",
     },
     { q: "Welche Arbeiten sind enthalten?", a: p.items.join(" · ") + (ceramic ? ". " + ceramicWheels : "") },
     { q: "Wann passt das Paket nicht?", a: fit[p.id] },
@@ -230,7 +230,6 @@ export function PackagePage({ pack: p }: { pack: Package }) {
           <thead>
             <tr>
               <th>Fahrzeugklasse</th>
-              <th>Faktor</th>
               <th>Preis</th>
             </tr>
           </thead>
@@ -240,8 +239,7 @@ export function PackagePage({ pack: p }: { pack: Package }) {
                 <th scope="row" className="py-3">
                   {v.label}
                 </th>
-                <td>{v.factor.toLocaleString("de-DE")}</td>
-                <td>ab {eur(p.price * v.factor)}</td>
+                <td>ab {eur(klassenPreis(p.price, v.factor))}</td>
               </tr>
             ))}
           </tbody>
@@ -250,7 +248,7 @@ export function PackagePage({ pack: p }: { pack: Package }) {
           <ExtrasFieldset>
             <legend className="heading-2">Zusatzleistungen wählen</legend>
             <p className="my-4">
-              Für die Kompaktklasse {site.vatNote} Der Fahrzeugklassenfaktor gilt auch für Extras.
+              Preise {site.vatNote} Zusatzleistungen kosten für jede Fahrzeugklasse gleich viel.
             </p>
             <div className="grid gap-3 md:grid-cols-2">
               {selectableExtras.map((e) => {
@@ -285,7 +283,7 @@ export function PackagePage({ pack: p }: { pack: Package }) {
             </div>
           </ExtrasFieldset>
           <div aria-live="polite" className="package-total mt-4">
-            <strong>{quote.maximum ? "Höchstbetrag" : "Online-Summe ab"} {eur(quote.total)}</strong>
+            <strong>Online-Summe ab {eur(quote.total)}</strong>
             {" · "}{quote.klass.label}{quote.pickupOnRequest && " zzgl. Abholung nach Absprache"}
           </div>
           {quote.maximum && <p className="mt-3" role="status">{surfaceNotice}</p>}

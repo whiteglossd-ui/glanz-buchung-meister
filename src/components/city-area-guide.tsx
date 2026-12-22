@@ -102,8 +102,8 @@ export function CityAreaGuide({ city, area }: { city: City; area: CityAreaPage }
           </h2>
           <p className="mt-5 max-w-2xl leading-relaxed text-muted">
             Für private Leasingrückgaben prüfen wir das Auto vorher und richten alles Sinnvolle, damit möglichst wenig nachzuzahlen
-            ist. Eine Garantie auf null Nachzahlung geben wir nicht. Die Basis ist White-Gloss Signature ab {eur(leasingFromPrice)}{" "}
-            {site.vatNote}.
+            ist. Eine Garantie auf null Nachzahlung geben wir nicht. Die Leasingaufbereitung gibt es ab {eur(leasingFromPrice)}{" "}
+            {site.vatNote}
           </p>
           <p className="mt-4 max-w-2xl leading-relaxed text-muted">{area.leasing}</p>
           <Link to="/leistungen/$slug" params={{ slug: "leasingrueckgabe" }} className="mt-4 inline-flex min-h-11 items-center underline">

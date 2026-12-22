@@ -38,7 +38,7 @@ import "@/styles/konfigurator.css";
 // Aufbau, Ablauf und Bedienlogik nach Lars' Vorlage (preview.zip): Schrittleiste, drei Schritte, Seitenleiste
 // „Dein Preis“ (Handy: Leiste unten). Optik nur aus den Tokens der Webseite, Preise nur aus V10.
 
-type Ergebnis = Awaited<ReturnType<typeof sendeKonfiguratorAnfrage>> | { status: "kopie"; preisText: string; dauerText: string | null };
+type Ergebnis = Awaited<ReturnType<typeof sendeKonfiguratorAnfrage>>;
 
 const LEER: Kontakt = { name: "", email: "", telefon: "", nachricht: "", wunschtag: "", datenschutz: false };
 const KEINE_INHALTE: Inhalte = {};
@@ -99,12 +99,10 @@ function OptionKarte({
 
 export function KonfiguratorFlow({
   priceModel,
-  vorschau,
   inhalte = KEINE_INHALTE,
   texte = KEINE_TEXTE,
 }: {
   priceModel: PriceModel;
-  vorschau: boolean;
   inhalte?: Inhalte;
   /** Etappe 7T: Abschnittstexte aus der veröffentlichten Panel-Fassung (leer = nur eingebaute Texte). */
   texte?: Record<string, string>;
@@ -173,16 +171,12 @@ export function KonfiguratorFlow({
     try {
       const r = await sendeKonfiguratorAnfrage({ data: { kennung: anfrageId.get(), website, auswahl, kontakt } });
       setErgebnis(r);
-      if (r.status === "gesendet") {
-        anfrageId.clear();
-        queueBookingConversion(r.referenz);
-        queueMetaLead(r.referenz, "konfigurator");
-      }
+      anfrageId.clear();
+      queueBookingConversion(r.referenz);
+      queueMetaLead(r.referenz, "konfigurator");
       requestAnimationFrame(() => top.current?.scrollIntoView({ block: "start" }));
     } catch {
-      // In der Prüfkopie (Start.mjs) ist Senden abgeschaltet (HTTP 405): ehrlich melden, nichts vortäuschen.
-      if (vorschau) setErgebnis({ status: "kopie", preisText: summe.preisText, dauerText: summe.dauerText });
-      else setFehler("Der Eingang konnte noch nicht bestätigt werden. Du kannst dieselbe Anfrage erneut senden oder uns per WhatsApp kontaktieren.");
+      setFehler("Der Eingang konnte noch nicht bestätigt werden. Du kannst dieselbe Anfrage erneut senden oder uns per WhatsApp kontaktieren.");
     } finally {
       laeuft.current = false;
       setSendet(false);
@@ -196,25 +190,20 @@ export function KonfiguratorFlow({
 
   if (ergebnis) {
     return (
-      <div className="kf" ref={top} data-konfigurator-ergebnis={ergebnis.status}>
+      <div className="kf" ref={top} data-konfigurator-ergebnis={ergebnis.referenz}>
         <div className="kf-done">
-          <p className="kicker">{ergebnis.status === "gesendet" ? "Deine Anfrage" : "Vorschau"}</p>
-          <h2 className="kf-step__title">
-            {ergebnis.status === "gesendet" ? "Danke. Wir melden uns bei dir." : "Vorschau: Diese Anfrage wurde nicht gesendet."}
-          </h2>
+          <p className="kicker">Deine Anfrage</p>
+          <h2 className="kf-step__title">Danke. Wir melden uns bei dir.</h2>
           <p className="kf-done__price" data-preis-ende={ergebnis.preisText}>
             {ergebnis.preisText}
             {ergebnis.dauerText ? <span> · {ergebnis.dauerText}</span> : null}
           </p>
-          {ergebnis.status === "gesendet" ? (
-            <div className="kf-done__receipt">
-              <InquiryConfirmation reference={ergebnis.referenz} panelSaved={ergebnis.panelSaved} emailStatus={ergebnis.emailStatus} />
-            </div>
-          ) : null}
+          <div className="kf-done__receipt">
+            <InquiryConfirmation reference={ergebnis.referenz} panelSaved={ergebnis.panelSaved} emailStatus={ergebnis.emailStatus} />
+          </div>
           <ul className="kf-done__list">
             <li>Wir prüfen deine Angaben und melden uns mit Preis und Termin. Erst nach deiner Zusage wird daraus ein Auftrag.</li>
             <li>Ein Kundenkonto brauchst du dafür nicht. Ein Konto entsteht erst, nachdem du deine E-Mail-Adresse bestätigt hast.</li>
-            {ergebnis.status === "kopie" ? <li>Prüfkopie: Senden ist hier abgeschaltet, es wurden keine Daten übertragen.</li> : null}
           </ul>
           <div className="kf-nav">
             <button type="button" className={ctaGhost} onClick={() => { setErgebnis(null); setKontakt(LEER); setAuswahl(STARTAUSWAHL); gehe(0); }}>
@@ -533,7 +522,7 @@ export function KonfiguratorFlow({
                 <div className="kf-nav">
                   <button type="button" className={ctaGhost} onClick={() => gehe(1)}>Zurück</button>
                   <button type="submit" className={ctaPrimary} disabled={sendet} data-senden>
-                    {sendet ? "Wird gesendet …" : vorschau ? "Anfrage senden (Vorschau)" : "Anfrage senden"}
+                    {sendet ? "Wird gesendet …" : "Anfrage senden"}
                   </button>
                 </div>
               </form>

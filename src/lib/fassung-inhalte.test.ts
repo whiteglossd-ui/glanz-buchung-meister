@@ -184,38 +184,36 @@ test("Karten im Konfigurator: ohne Inhalte eins zu eins, mit Inhalten Text und F
   assert.equal(zeilenInhalt("aussen", inhalte), null);
 });
 
-test("Stand der Seite: aus ohne Inhalte, live mit Fassung-Inhalten und Schema, Vorschau nur mit Probe", () => {
+test("Stand der Seite: ohne Fassung eingebaute Texte, mit Fassung deren Inhalte, Beispiele nur im Prüfserver", () => {
   const state = { source: "fassung" as const, revision: 5, publishedAt: live().publishedAt, priceModel: PRICE_MODEL_V10, karten };
-  const aus = konfiguratorStand({}, { source: "eingebaut" }, false);
-  assert.deepEqual([aus.modus, aus.inhalte, aus.schema], ["aus", {}, null]);
-  const ausProbe = konfiguratorStand({}, { source: "eingebaut" }, false, { probe: true });
-  assert.deepEqual(ausProbe.inhalte, {}, "Probe wirkt nur in der Vorschau des isolierten Prüfservers");
+  assert.deepEqual(konfiguratorStand({}, { source: "eingebaut" }, false).inhalte, {});
+  assert.deepEqual(konfiguratorStand({}, { source: "eingebaut" }, false, { probe: true }).inhalte, {}, "Beispiele wirken nur im isolierten Prüfserver");
   const liveStand = konfiguratorStand({}, state, false, { photo: () => null, probe: true });
-  assert.equal(liveStand.modus, "live");
   assert.equal(liveStand.inhalte["paket:signature"]?.text, "Innen und außen gründlich, mit Lackpflege und Wachs.");
-  assert.equal(Object.values(liveStand.inhalte).some((item) => item.text?.startsWith("Beispieltext")), false, "keine Probe-Texte live");
-  assert.equal(liveStand.schema?.["@type"], "Service");
-  const vorschau = konfiguratorStand({ KONFIGURATOR_VORSCHAU: "1" }, { source: "eingebaut" }, true);
-  assert.deepEqual(vorschau.inhalte, {});
-  const probe = konfiguratorStand({ KONFIGURATOR_VORSCHAU: "1" }, { source: "eingebaut" }, true, { probe: true });
+  assert.equal(Object.values(liveStand.inhalte).some((item) => item.text?.startsWith("Beispieltext")), false, "keine Beispieltexte live");
+  assert.equal(liveStand.schema["@type"], "Service");
+  assert.deepEqual(konfiguratorStand({ KONFIGURATOR_PROBE: "1" }, { source: "eingebaut" }, true).inhalte, {});
+  const probe = konfiguratorStand({ KONFIGURATOR_PROBE: "1" }, { source: "eingebaut" }, true, { probe: true });
   assert.ok(probe.inhalte["paket:signature"]?.foto?.src.startsWith(FASSUNG_FOTO_PFAD));
-  assert.equal(probe.schema, null, "Vorschau hat kein Schema");
+  assert.equal(probe.seite.faq.length, 1);
+  assert.equal(probe.faqSchema, null, "Beispiel-FAQ bekommt kein Markup");
 });
 
-test("Schema und Sitemap: ohne Live-Fassung unverändert, mit Fassung aus derselben Quelle", async () => {
+test("Schema und Sitemap-Antwort: gleiche Preise mit und ohne Fassung, neues Datum erst nach Veröffentlichung", async () => {
   const state = { source: "fassung" as const, revision: 5, publishedAt: live().publishedAt, priceModel: PRICE_MODEL_V10, karten };
-  assert.equal(fassungServiceSchema({ source: "eingebaut" }, { name: "White-Gloss Detailing", url: "https://white-gloss.de" }), null);
-  const schema = fassungServiceSchema(state, { name: "White-Gloss Detailing", url: "https://white-gloss.de" });
-  assert.equal(schema?.["@context"], "https://schema.org");
-  assert.deepEqual(schema?.offers.map((o) => o.priceSpecification.price), ["169", "379", "899", "349"]);
-  const xml = '<?xml version="1.0"?><urlset><url><loc>https://white-gloss.de/</loc></url></urlset>';
+  const business = { name: "White-Gloss Detailing", url: "https://white-gloss.de" };
+  for (const quelle of [state, { source: "eingebaut" as const }]) {
+    const schema = fassungServiceSchema(quelle, business);
+    assert.equal(schema["@context"], "https://schema.org");
+    assert.deepEqual(schema.offers.map((o) => o.priceSpecification.price), ["169", "379", "899", "349"]);
+  }
+  const xml = '<?xml version="1.0"?><urlset><url><loc>https://white-gloss.de/konfigurator</loc></url></urlset>';
   const original = new Response(xml, { status: 200, headers: { "content-type": "application/xml; charset=utf-8", "content-length": String(xml.length) } });
   assert.equal(await fassungSitemapResponse(original, { source: "eingebaut" }, "https://white-gloss.de"), original, "ohne Fassung dieselbe Antwort");
-  const withPage = await fassungSitemapResponse(new Response(xml, original), state, "https://white-gloss.de");
-  const text = await withPage.text();
-  assert.equal(text.match(/<loc>https:\/\/white-gloss\.de\/konfigurator<\/loc>/g)?.length, 1);
-  assert.equal(withPage.headers.get("content-type"), "application/xml; charset=utf-8");
-  assert.equal(withPage.headers.get("content-length"), null, "Länge stimmt nach dem Anhängen nicht mehr, also weg");
+  const mitDatum = await fassungSitemapResponse(new Response(xml, original), state, "https://white-gloss.de");
+  assert.match(await mitDatum.text(), /konfigurator<\/loc><lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/);
+  assert.equal(mitDatum.headers.get("content-type"), "application/xml; charset=utf-8");
+  assert.equal(mitDatum.headers.get("content-length"), null, "Länge stimmt nach der Änderung nicht mehr, also weg");
 });
 
 test("Bild-Route: nur geprüfte Fotos, sonst 404; sichere Kopfzeilen; HEAD ohne Inhalt", async () => {
@@ -276,6 +274,6 @@ test("7T: Texte und FAQ werden genau geprüft; Platzhalter statt Preise; Fremdes
   const stand = konfiguratorStand({}, state);
   assert.equal(stand.seite.texte["seite:h1"], "Fahrzeugaufbereitung in Horb und Loßburg konfigurieren");
   assert.ok(stand.faqSchema);
-  const ohne = konfiguratorStand({ KONFIGURATOR_VORSCHAU: "true" }, { source: "eingebaut" }, true);
+  const ohne = konfiguratorStand({}, { source: "eingebaut" }, true);
   assert.deepEqual([ohne.seite, ohne.faqSchema], [{ texte: {}, faq: [] }, null]);
 });

@@ -49,6 +49,7 @@ const menuGroups: { title: string; label?: string; items: MenuItem[] }[] = [
     title: "Service",
     items: [
       { to: "/preise", label: "Preise" },
+      { to: "/konfigurator", label: "Preis-Konfigurator" },
       { to: "/abholservice", label: "Hol- und Bringservice" },
       { to: "/galerie", label: "Ergebnisse" },
       { to: "/qualitaet", label: "Arbeitsweise" },

@@ -3,6 +3,7 @@ import { cityAreaPickupSentence } from "./city-logistics.ts";
 import { lossburgLocation, lossburgAddressLabel, lossburgHandoverNote } from "../data/home-location.ts";
 import {
   cityPickupPriceText,
+  classPriceLine,
   leasingFromPrice,
   packages,
   site,
@@ -29,11 +30,10 @@ function packageLine() {
   return packages.map((p) => `${p.name.replace(/^White-Gloss /, "")} ab ${eur(p.price)} (${p.duration})`).join(", ");
 }
 
-function classFactors() {
+function largerClasses() {
   const suv = vehicleClasses.find((c) => c.id === "suv")!;
   const van = vehicleClasses.find((c) => c.id === "transporter")!;
-  const fmt = (n: number) => n.toLocaleString("de-DE");
-  return `SUV und Limousine Faktor ${fmt(suv.factor)}, Transporter Faktor ${fmt(van.factor)}`;
+  return `SUV und Limousine: ${classPriceLine(suv)}. Transporter: ${classPriceLine(van)}`;
 }
 
 /** Sichtbare Fragen und Antworten. Dieselbe Liste speist das FAQ-Schema. */
@@ -43,7 +43,6 @@ export function cityAreaFaqs(city: City): { q: string; a: string }[] {
   const pickup = cityAreaPickupSentence(city);
   const n = city.name;
   const keramik = packages.find((p) => p.id === "keramik")!;
-  const signature = packages.find((p) => p.id === "premium")!;
   return [
     {
       q: `Holt ihr mein Auto in ${n} ab?`,
@@ -51,7 +50,7 @@ export function cityAreaFaqs(city: City): { q: string; a: string }[] {
     },
     {
       q: `Was kostet eine Fahrzeugaufbereitung in ${n}?`,
-      a: `Kompaktklasse ${site.vatNote}: ${packageLine()}. ${classFactors()}. ${pickup} Den verbindlichen Preis nennen wir dir nach der Prüfung vor Arbeitsbeginn.`,
+      a: `Kompaktklasse ${site.vatNote}: ${packageLine()}. ${largerClasses()}. ${pickup} Den verbindlichen Preis nennen wir dir nach der Prüfung vor Arbeitsbeginn.`,
     },
     {
       q: `Wo gebe ich mein Auto ab, in Horb oder in Loßburg?`,
@@ -67,7 +66,7 @@ export function cityAreaFaqs(city: City): { q: string; a: string }[] {
     },
     {
       q: `Was kostet die Aufbereitung vor der Leasingrückgabe in ${n}?`,
-      a: `Für private Leasingrückgaben ist ${signature.name} ab ${eur(leasingFromPrice)} ${site.vatNote} die Basis. Wir prüfen das Auto vorher und richten alles Sinnvolle, damit möglichst wenig nachzuzahlen ist. Eine Garantie auf null Nachzahlung geben wir nicht. ${area.leasing}`,
+      a: `Die Leasingaufbereitung für private Rückgaben gibt es ab ${eur(leasingFromPrice)} ${site.vatNote} Wir prüfen das Auto vorher und richten alles Sinnvolle, damit möglichst wenig nachzuzahlen ist. Eine Garantie auf null Nachzahlung geben wir nicht. ${area.leasing}`,
     },
   ];
 }

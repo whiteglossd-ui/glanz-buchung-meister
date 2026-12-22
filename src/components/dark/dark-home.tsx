@@ -26,7 +26,7 @@ import { lossburgAddressLabel, lossburgHandoverNote, lossburgLocation } from "@/
 import { pickupCardDistance, pickupCardLabel, pickupCardPrice } from "@/lib/city-copy";
 import { isConsolidatedService } from "@/lib/seo-policy";
 import { BeforeAfterSlider, sectionComparisonSizes } from "@/components/before-after-slider";
-import { surfaceNotice } from "@/data/prices";
+import { klassenPreis, surfaceNotice } from "@/data/prices";
 import { chooseOnCard, quickQuote, transferredOptions, useBookingChoice } from "@/components/booking-choice";
 import { GoogleRating } from "@/components/google-rating";
 import { eur, money } from "@/lib/utils";
@@ -128,7 +128,7 @@ function Packages({ homePath }: { homePath: "/" | "/freudenstadt-lossburg" }) {
             <div className="prow__price">
               <small>ab</small>
               <span>
-                <span className="num">{money(p.price * cls.factor)}</span> €
+                <span className="num">{money(klassenPreis(p.price, cls.factor))}</span> €
               </span>
             </div>
             <div className="prow__act">
@@ -437,7 +437,7 @@ function DarkBooking({
             </fieldset>
             <div className="quick-total" aria-live="polite" aria-atomic="true">
               <span>{quote.label} · {quote.vehicle.label}{quote.pickupOnRequest && " zzgl. Abholung nach Absprache"}</span>
-              <strong>{quote.price === undefined ? "Nach Beratung" : `${quote.maximum ? "Höchstbetrag" : "ab"} ${eur(quote.price)}`}
+              <strong>{quote.price === undefined ? "Nach Beratung" : `ab ${eur(quote.price)}`}
                 {quote.price !== undefined && <small>{site.vatNote}</small>}
               </strong>
             </div>

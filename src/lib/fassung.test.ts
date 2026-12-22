@@ -4,17 +4,16 @@ import { test } from "node:test";
 import { PRICE_MODEL_V10 } from "./price-engine-v10.mjs";
 import {
   FASSUNG_PROTOCOL,
-  appendFassungSitemap,
   createFassungReader,
   fassungOfferFacts,
-  fassungSitemapPaths,
+  fassungSitemap,
   llmsPriceSection,
   offerSchema,
   verifyFassung,
 } from "./fassung.server.ts";
 
 // Etappe 3: Die Webseite liest die veröffentlichte Fassung aus der Panel-Zentrale.
-// Reihenfolge: gültige Lesekopie → letzte gültige Lesekopie → eingebauter Stand (heute live 149/349/899 €).
+// Reihenfolge: gültige Lesekopie → letzte gültige Lesekopie → eingebauter Stand (V10: 169/379/899 €).
 const secret = "synthetic-hub-secret-with-at-least-32-characters";
 const sign = (body: string, key = secret) => createHmac("sha256", key).update(body).digest("hex");
 const live = {
@@ -92,29 +91,32 @@ test("Leser ohne Schlüssel fragt nie und bleibt eingebaut", async () => {
   assert.deepEqual(reader.current(), { source: "eingebaut" });
 });
 
-test("Schema, llms.txt und Sitemap kommen aus derselben Quelle", () => {
-  assert.equal(fassungOfferFacts({ source: "eingebaut" }), null);
-  assert.deepEqual(fassungSitemapPaths({ source: "eingebaut" }), []);
+test("Schema und llms.txt kommen aus derselben Quelle, ohne Fassung aus den eingebauten V10-Preisen", () => {
   const state = { source: "fassung" as const, revision: 3, publishedAt: live.publishedAt, priceModel: PRICE_MODEL_V10, karten: [] };
-  const facts = fassungOfferFacts(state);
-  assert.ok(facts);
-  assert.deepEqual(
-    facts.offers.map((o) => [o.key, o.priceEur, o.from]),
-    [["classic", 169, false], ["signature", 379, false], ["ceramic", 899, false], ["leasing", 349, true]],
-  );
-  const schema = offerSchema(facts);
-  assert.deepEqual(schema.map((o) => Number(o.priceSpecification.price)), [169, 379, 899, 349]);
-  assert.ok(schema.every((o) => o.priceCurrency === "EUR"));
-  const llms = llmsPriceSection(facts);
-  for (const o of facts.offers) assert.ok(llms.includes(`${o.label}: ${o.from ? "ab " : ""}${o.priceEur} €`), o.key);
-  assert.match(llms, /Freigabe 3/);
-  assert.deepEqual(fassungSitemapPaths(state), ["/konfigurator"]);
+  for (const quelle of [state, { source: "eingebaut" as const }]) {
+    const facts = fassungOfferFacts(quelle);
+    assert.deepEqual(
+      facts.offers.map((o) => [o.key, o.priceEur, o.from]),
+      [["classic", 169, false], ["signature", 379, false], ["ceramic", 899, false], ["leasing", 349, true]],
+    );
+    const schema = offerSchema(facts);
+    assert.deepEqual(schema.map((o) => Number(o.priceSpecification.price)), [169, 379, 899, 349]);
+    assert.ok(schema.every((o) => o.priceCurrency === "EUR"));
+    const llms = llmsPriceSection(facts);
+    for (const o of facts.offers) assert.ok(llms.includes(`${o.label}: ${o.from ? "ab " : ""}${o.priceEur} €`), o.key);
+    // Freigabe-Nummer nur, wenn es wirklich eine gibt.
+    assert.equal(/Freigabe 3/.test(llms), quelle.source === "fassung");
+    assert.doesNotMatch(llms, /null/);
+  }
 });
 
-test("Sitemap: ohne Live-Fassung byte-gleich, mit Fassung genau ein Eintrag", () => {
-  const xml = '<?xml version="1.0"?><urlset><url><loc>https://white-gloss.de/</loc></url></urlset>';
-  assert.equal(appendFassungSitemap(xml, [], "https://white-gloss.de"), xml);
-  const once = appendFassungSitemap(xml, ["/konfigurator"], "https://white-gloss.de");
-  assert.equal(once.match(/konfigurator/g)?.length, 1);
-  assert.equal(appendFassungSitemap(once, ["/konfigurator"], "https://white-gloss.de"), once);
+test("Sitemap: ohne Fassung byte-gleich, eine Veröffentlichung im Panel setzt das Datum der betroffenen Seite", () => {
+  const origin = "https://white-gloss.de";
+  const xml = `<urlset><url><loc>${origin}/faq</loc><lastmod>2026-12-01</lastmod></url><url><loc>${origin}/konfigurator</loc><lastmod>2026-12-01</lastmod></url></urlset>`;
+  const state = { source: "fassung" as const, revision: 3, publishedAt: live.publishedAt, priceModel: PRICE_MODEL_V10, karten: [] };
+  assert.equal(fassungSitemap(xml, { source: "eingebaut" }, origin), xml);
+  assert.equal(fassungSitemap(xml, state, origin), xml.replace("konfigurator</loc><lastmod>2026-12-01", "konfigurator</loc><lastmod>2026-12-22"));
+  assert.equal(fassungSitemap(xml.replaceAll("<lastmod>2026-12-01</lastmod>", ""), state, origin).match(/<lastmod>/g)?.length, 1, "fehlendes Datum wird ergänzt");
+  const neuer = xml.replaceAll("2026-12-01", "2027-01-05");
+  assert.equal(fassungSitemap(neuer, state, origin), neuer, "ein neueres Datum bleibt");
 });

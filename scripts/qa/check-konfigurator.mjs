@@ -1,12 +1,13 @@
-// Etappe 4 (Aufbau nach Lars' Vorlage): kompletter Konfigurator-Ablauf im isolierten Prüfserver (Vorschau, sendet nichts nach außen).
-// Prüft die Kontrollbeispiele in der echten Oberfläche und legt je Schritt ein Bild für 390 und 1366 px ab.
+// Konfigurator (Aufbau nach Lars' Vorlage): kompletter Ablauf im isolierten Prüfserver mit dem Live-Stand der Seite.
+// Prüft die Kontrollbeispiele in der echten Oberfläche, sendet je Breite eine Testanfrage in die Testdatenbank
+// (Panel-Eingang nachgestellt, nichts verlässt den Lauf) und legt je Schritt ein Bild für 390 und 1366 px ab.
 import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
 import { chromium } from "playwright";
 import { feiertag } from "../../src/lib/feiertage.mjs";
 import { assertIsolatedGithubCi } from "../hosting-policy.mjs";
 import { qaClientHeaders } from "./client-identity.mjs";
-import { qaBase } from "./ports.mjs";
+import { controlBase, qaBase } from "./ports.mjs";
 
 assertIsolatedGithubCi();
 assert.equal(process.env.FRONTEND_BASE_URL, qaBase);
@@ -28,6 +29,12 @@ function saturday() {
   const d = new Date(Date.now() + 14 * 86_400_000);
   while (d.getUTCDay() !== 6) d.setUTCDate(d.getUTCDate() + 1);
   return d.toISOString().slice(0, 10);
+}
+
+async function nachweis() {
+  const response = await fetch(controlBase + "/evidence", { signal: AbortSignal.timeout(5_000) });
+  assert.equal(response.status, 200);
+  return response.json();
 }
 
 async function flow(width, height) {
@@ -106,7 +113,12 @@ async function flow(width, height) {
   }
   await open();
   assert.equal(await page.locator("h1").count(), 1);
-  assert.match((await page.locator('meta[name="robots"]').getAttribute("content")) ?? "", /noindex/);
+  const kopf = await page.evaluate(() => ({
+    robots: document.querySelector('meta[name="robots"]')?.getAttribute("content") ?? "",
+    canonical: document.querySelector('link[rel="canonical"]')?.getAttribute("href") ?? "",
+  }));
+  assert.doesNotMatch(kopf.robots, /noindex/, "Der Konfigurator ist live und soll gefunden werden");
+  assert.equal(kopf.canonical, "https://white-gloss.de/konfigurator");
   await page.locator('[data-aufbau="kompakt"]').click();
   await expectPrice("Start (Einstieg)", "ab 169 €");
   const tabs = await page.locator(".kf-steps__btn").allTextContents();
@@ -183,7 +195,8 @@ async function flow(width, height) {
   await page.locator('[data-option="freudenstadt"]').click();
   await shot("4-uebergabe");
   await page.fill('input[autocomplete="name"]', "Synthetische Prüfanfrage");
-  await page.fill('input[autocomplete="email"]', "pruefung@example.invalid");
+  const email = `konfigurator-${width}@example.invalid`;
+  await page.fill('input[autocomplete="email"]', email);
   await page.fill('input[type="date"]', saturday());
   await page.locator(".kf-consent input").check();
   await page.locator("[data-senden]").click();
@@ -213,10 +226,22 @@ async function flow(width, height) {
     else results.push(`${width}px Preisleiste frei über der Handy-Leiste`);
   }
   await shot("5-kontakt");
+  const vorher = await nachweis();
   await page.locator("[data-senden]").click();
-  await page.waitForSelector('[data-konfigurator-ergebnis="vorschau"]', { timeout: 10_000 }).catch(() => {
-    problems.push(`${width}px Ergebnis „Vorschau“ fehlt`);
+  await page.waitForSelector('[data-konfigurator-ergebnis^="WG-"]', { timeout: 10_000 }).catch(() => {
+    problems.push(`${width}px Bestätigung mit Vorgangsnummer fehlt`);
   });
+  // Genau eine Buchung und eine Übergabe an das Panel, Preis vom Server gerechnet, kein Zugriff nach außen.
+  const nachher = await nachweis();
+  const buchungen = nachher.tables.bookings.filter((row) => row.email === email);
+  const eingaenge = nachher.panelIntakes.filter((item) => item.inquiry.email === email);
+  const nummer = await page.locator("[data-konfigurator-ergebnis]").getAttribute("data-konfigurator-ergebnis").catch(() => null);
+  const eingang = eingaenge[0]?.inquiry;
+  if (buchungen.length !== 1 || eingaenge.length !== 1 || eingaenge[0].reference !== nummer || eingang.kind !== "konfigurator" ||
+    Number(eingang.total_cents) !== 54_900 || Number(buchungen[0].total_cents) !== 54_900)
+    problems.push(`${width}px Übergabe: ${buchungen.length} Buchungen, ${eingaenge.length} Eingänge, Nummer ${nummer}, ${eingang?.kind}, ${eingang?.total_cents} Cent`);
+  else results.push(`${width}px Anfrage gespeichert und an das Panel übergeben (Nummer ${nummer}, 549 €)`);
+  if (nachher.blocked.length !== vorher.blocked.length) problems.push(`${width}px Unerwarteter Zugriff nach außen: ${nachher.blocked.slice(vorher.blocked.length).join(", ")}`);
   const endPrice = await page.locator("[data-preis-ende]").getAttribute("data-preis-ende").catch(() => null);
   if (endPrice !== "549 €") problems.push(`${width}px Endpreis ${endPrice} statt 549 €`);
   await shot("6-ergebnis");
@@ -262,7 +287,7 @@ async function flow(width, height) {
   const faqMarkup = await page.locator('script[type="application/ld+json"]').evaluateAll((nodes) => nodes.some((node) => node.textContent?.includes("FAQPage")));
   if (!hero.startsWith("Beispieltext aus der Panel-Fassung") || !tipp.startsWith("Tipp: Beispieltext") || faqZahl !== 1 || faqMarkup)
     problems.push(`${width}px Fassung-Texte/FAQ: Einleitung „${hero.slice(0, 40)}“, Tipp „${tipp.slice(0, 40)}“, FAQ ${faqZahl}, FAQPage-Markup ${faqMarkup}`);
-  else results.push(`${width}px Mit Fassung: Einleitung, Abschnitts-Tipp und FAQ aus der Fassung, kein FAQPage-Markup in der Vorschau`);
+  else results.push(`${width}px Mit Fassung: Einleitung, Abschnitts-Tipp und FAQ aus der Fassung, kein FAQPage-Markup für Beispiele`);
   await shot("7-fassung-zustand");
   await next("leistungen");
   await pick("paket", "signature");
