@@ -71,6 +71,8 @@ const state = {
   panelIntakes: [],
   // Im Panel veröffentlichte Preise (nachgestellt) und die Fassung, die die Webseite zuletzt gemeldet hat.
   webseiteLive: null,
+  preisFassung: null,
+  preisRevision: null,
   webseiteRevision: null,
   webseiteFotos: {},
   failPanel: false,
@@ -121,6 +123,26 @@ globalThis.fetch = async (input, init) => {
       headers: {
         "content-type": "application/json",
         "x-white-gloss-signatur": createHmac("sha256", process.env.HUB_SYNC_TOKEN).update(raw).digest("hex"),
+      },
+    });
+  }
+  if (url.origin === "https://panel.white-gloss.de" && url.pathname === "/api/website/fassung") {
+    if (new Headers(init?.headers).get("authorization") !== "Bearer " + process.env.HUB_SYNC_TOKEN) {
+      state.blocked.push(url.origin + url.pathname);
+      throw new Error("Unexpected unauthenticated panel release request in isolated verification");
+    }
+    if (state.failPanel) return Response.json({ error: "Simulated panel outage" }, { status: 503 });
+    state.preisRevision = state.preisFassung?.revision ?? 0;
+    const raw = JSON.stringify({
+      protocol: "white-gloss-fassung/v2",
+      issuedAt: new Date().toISOString(),
+      gate: { open: Boolean(state.preisFassung) },
+      live: state.preisFassung,
+    });
+    return new Response(raw, {
+      headers: {
+        "content-type": "application/json",
+        "x-white-gloss-fassung": createHmac("sha256", process.env.HUB_SYNC_TOKEN).update(raw).digest("hex"),
       },
     });
   }
@@ -228,6 +250,7 @@ createServer(async (req, res) => {
       for (const key of ["failMail", "failWhatsApp", "failStorage", "failCms", "failPanel"])
         if (typeof flags[key] === "boolean") state[key] = flags[key];
       if (flags.webseiteLive) state.webseiteLive = flags.webseiteLive;
+      if (flags.preisFassung) state.preisFassung = flags.preisFassung;
       if (flags.webseiteFotos) state.webseiteFotos = flags.webseiteFotos;
       if (Number.isInteger(flags.failStorageNth))
         state.failStorageAt = flags.failStorageNth

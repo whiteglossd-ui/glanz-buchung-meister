@@ -8,7 +8,7 @@ import { createHash } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import { chromium } from "playwright";
 import sharp from "sharp";
-import { builtInPrices } from "../../src/data/prices.ts";
+import { PRICE_MODEL_V10 } from "../../src/lib/price-engine-v10.mjs";
 import plaetze from "../../src/data/foto-plaetze.generated.json" with { type: "json" };
 import { assertIsolatedGithubCi } from "../hosting-policy.mjs";
 import { qaClientHeaders } from "./client-identity.mjs";
@@ -26,8 +26,14 @@ const SEITEN = [
   "/freudenstadt-lossburg", "/faq", "/ratgeber", "/kontakt", "/abholservice/horb-am-neckar", "/llms.txt", "/llms-full.txt",
 ];
 // Beträge, die es heute auf keiner Seite gibt.
-const TESTPREISE = { ...builtInPrices, basis: 163, premium: 367, keramik: 917, ozon: 107, leder: 157 };
-const ALT = /(?<![\d.,])(?:149|349|899)(?:,00)?(?:\s|&nbsp;)?€/;
+const TESTMODELL = structuredClone(PRICE_MODEL_V10);
+for (const [key, preis] of Object.entries({ classic: 159, signature: 389, ceramic: 929, leasing: 359 }))
+  TESTMODELL.packages[key].basePriceEur = preis;
+TESTMODELL.extras.geruch.stages.deutlich = 57;
+TESTMODELL.extras.lederpflege.priceEur = 157;
+// Einzelpreise aus dem zweiten Kanal: Lederreparatur.
+const EINZELPREISE = { naht: 163 };
+const ALT = /(?<![\d.,])(?:169|379|899|349)(?:,00)?(?:\s|&nbsp;)?€/;
 const problems = [], results = [];
 
 async function seite(path) {
@@ -37,19 +43,28 @@ async function seite(path) {
   return (await response.text())
     .replace(/nonce="[^"]*"/g, "").replace(/nonce-[\w+/=]+/g, "").replace(/\b1[6-9]\d{11}\b/g, "ZEIT");
 }
+/** Der Konfigurator trägt zusätzlich die Freigabe-Nummer in seinen Daten. Dort zählt, was auf der Seite steht. */
+const sichtbar = (path, html) => path === "/konfigurator" ? html.replace(/<script\b[\s\S]*?<\/script>/g, "") : html;
 const alle = async () => Object.fromEntries(await Promise.all(SEITEN.map(async (path) => [path, await seite(path)])));
-async function veroeffentlichen(revision, preise, fotos = {}, webseiteFotos = {}) {
+async function veroeffentlichen(revision, priceModel, preise = {}, fotos = {}, webseiteFotos = {}) {
   const response = await fetch(controlBase + "/control", {
     method: "POST",
-    body: JSON.stringify({ webseiteFotos, webseiteLive: { revision, publishedAt: "2026-12-22T21:00:00.000Z", preise, fotos } }),
+    body: JSON.stringify({
+      webseiteFotos,
+      webseiteLive: { revision, publishedAt: "2026-12-22T21:00:00.000Z", preise, fotos },
+      preisFassung: { revision, payloadHash: "a".repeat(64), publishedAt: "2026-12-22T21:00:00.000Z", priceModel, karten: [] },
+    }),
     signal: AbortSignal.timeout(5_000),
   });
   assert.equal(response.status, 200);
   // Die Webseite fragt jede Minute und meldet danach die gezeigte Fassung zurück.
   for (const ende = Date.now() + 140_000; ; await new Promise((resolve) => setTimeout(resolve, 1_000))) {
     const evidence = await (await fetch(controlBase + "/evidence", { signal: AbortSignal.timeout(5_000) })).json();
-    if (evidence.webseiteRevision === revision) return;
-    if (Date.now() > ende) throw new Error(`Webseite hat Fassung ${revision} nicht übernommen (gemeldet: ${evidence.webseiteRevision})`);
+    if (evidence.webseiteRevision === revision && evidence.preisRevision === revision) {
+      await new Promise((resolve) => setTimeout(resolve, 1_000));
+      return;
+    }
+    if (Date.now() > ende) throw new Error(`Webseite hat Fassung ${revision} nicht übernommen (gemeldet: ${evidence.webseiteRevision}, Preise ${evidence.preisRevision})`);
   }
 }
 
@@ -81,8 +96,7 @@ async function bilder(stand) {
       };
       await texte("/preise");
       // Klick innerhalb der Seite: Der Browser baut die nächste Seite selbst und muss dieselben Preise kennen.
-      await page.goto(qaBase + "/", { waitUntil: "networkidle" });
-      await page.locator('a[href="/konfigurator"]').first().click();
+      await page.locator('main a[href="/konfigurator"]:visible').first().click();
       await page.waitForURL(qaBase + "/konfigurator");
       await page.waitForSelector('[data-konfigurator-schritt="zustand"]');
       await page.locator('[data-aufbau="kompakt"]').click();
@@ -90,8 +104,8 @@ async function bilder(stand) {
       await page.waitForSelector('[data-konfigurator-schritt="leistungen"]');
       await page.locator('label:has(input[name="paket"][value="classic"])').first().click();
       const preis = (await page.locator("[data-laufender-preis]").getAttribute("data-laufender-preis"))?.replaceAll("\u00a0", " ");
-      if (preis !== "ab 163 €") problems.push(`${width}px Rechner zeigt ${preis} statt ab 163 €`);
-      else results.push(`${width}px Rechner rechnet mit 163 €`);
+      if (!/^(?:ab )?159 €$/.test(preis ?? "")) problems.push(`${width}px Rechner zeigt ${preis} statt 159 €`);
+      else results.push(`${width}px Rechner rechnet mit 159 €`);
       await texte("/konfigurator");
       await page.screenshot({ path: `${output}/${width}-rechner-${stand}.png` });
     }
@@ -132,7 +146,7 @@ async function fotosPruefen() {
     `<svg width="2000" height="1400"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="#e8c66a"/><stop offset="1" stop-color="#2f6f8f"/></linearGradient></defs><rect width="2000" height="1400" fill="url(#g)"/><circle cx="1000" cy="700" r="380" fill="none" stroke="#fff" stroke-width="40"/><text x="1000" y="760" font-size="170" font-family="sans-serif" text-anchor="middle" fill="#fff">TESTFOTO</text></svg>`,
   )).jpeg({ quality: 88 }).toBuffer());
   const sha256 = createHash("sha256").update(foto).digest("hex");
-  await veroeffentlichen(3, TESTPREISE,
+  await veroeffentlichen(3, TESTMODELL, EINZELPREISE,
     Object.fromEntries(FOTOS.map((key) => [key, { sha256, fokus: [50, 50], alt: "Testfoto aus dem Panel" }])),
     { [sha256]: Buffer.from(foto).toString("base64") });
   for (const key of FOTOS) {
@@ -159,21 +173,21 @@ try {
   for (const path of SEITEN) if (heute[path] !== nochmal[path]) problems.push(`${path}: Antwort schwankt ohne Änderung, Vergleich nicht möglich`);
   await bilder("heute");
 
-  await veroeffentlichen(1, builtInPrices);
+  await veroeffentlichen(1, PRICE_MODEL_V10);
   const gleich = await alle();
   for (const path of SEITEN) {
-    if (gleich[path] === heute[path]) results.push(`${path}: mit den heutigen Panel-Preisen unverändert`);
+    if (sichtbar(path, gleich[path]) === sichtbar(path, heute[path])) results.push(`${path}: mit den heutigen Panel-Preisen unverändert`);
     else problems.push(`${path}: hat sich trotz gleicher Preise geändert`);
   }
 
-  await veroeffentlichen(2, TESTPREISE);
+  await veroeffentlichen(2, TESTMODELL, EINZELPREISE);
   const neu = await alle();
   for (const path of SEITEN) {
     const alt = neu[path].match(new RegExp(`.{0,60}${ALT.source}`));
     if (alt) problems.push(`${path}: alter Preis: ${alt[0]}`);
     else results.push(`${path}: kein alter Paketpreis`);
   }
-  for (const path of ["/", "/preise", "/llms.txt"]) if (!/163(?:\s|&nbsp;)?€/.test(neu[path])) problems.push(`${path}: neuer Preis 163 € fehlt`);
+  for (const path of ["/", "/preise", "/llms.txt"]) if (!/159(?:\s|&nbsp;)?€/.test(neu[path])) problems.push(`${path}: neuer Preis 159 € fehlt`);
   await bilder("neu");
   await fotosPruefen();
 } catch (error) {
