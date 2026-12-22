@@ -1,5 +1,6 @@
 import { quoteV10 } from "./price-engine-v10.mjs";
-import { cities, cityPickupFee, pickupAddressNote } from "../data/site.ts";
+import { cities, cityPickupFee, leasingLimit, pickupAddressNote } from "../data/site.ts";
+import { lossburgAddressLabel, lossburgLocation } from "../data/home-location.ts";
 import type { PriceModelV10 as PriceModel } from "./price-engine-v10.mjs";
 
 /**
@@ -65,7 +66,8 @@ export function klasseFuer(aufbau: AufbauKey, luxus: boolean) {
 /** Annahme bei „Selbst bringen“ (Fakten aus `src/data/site.ts`: Horb, Werkstatt Loßburg ab 1. Januar 2027). */
 export const ANNAHME_ORTE: { key: AnnahmeKey; titel: string; text: string }[] = [
   { key: "horb", titel: "Horb am Neckar", text: "Arnistal 27, 72160 Horb am Neckar · nach Termin" },
-  { key: "lossburg", titel: "Loßburg", text: "Unsere Werkstatt ab 1. Januar 2027 · nach Termin" },
+  // Vollständige Adresse aus `src/data/home-location.ts` (Gegenprüfung 22.12.2026).
+  { key: "lossburg", titel: "Loßburg", text: `${lossburgAddressLabel} · ${lossburgLocation.handover} · ab ${lossburgLocation.opening} · nach Termin` },
 ];
 
 export const STARTAUSWAHL: Auswahl = {
@@ -139,7 +141,8 @@ const PAKET_TEXT: Record<PaketKey, { erklaerung: string; tipp: string }> = {
     tipp: "Die Politur vor der Versiegelung ist im Preis enthalten.",
   },
   leasing: {
-    erklaerung: "Vor der privaten Rückgabe prüfen wir dein Auto und besprechen, welche Arbeiten helfen können, unnötige Nachzahlungen zu vermeiden.",
+    // Keine Nachzahlungsgarantie (Gegenprüfung 22.12.2026): gleicher Hinweis wie auf der Webseite (`leasingLimit`).
+    erklaerung: `Vor der privaten Rückgabe prüfen wir dein Auto und besprechen, welche Arbeiten sinnvoll sind. ${leasingLimit}`,
     tipp: "Früh vor dem Rückgabetermin anfragen, dann bleibt Zeit für alles Nötige.",
   },
 };
@@ -295,11 +298,12 @@ export function zusammenfassung(a: Auswahl, model: PriceModel): Zusammenfassung 
   return {
     paket,
     preisEur: q.status === "price" ? q.totalEur : null,
-    preisText: a.paket ? text : q.status === "price" ? `ab ${euro(q.totalEur ?? 0)}` : text,
+    // Ohne Paketwahl ist Classic der Einstieg („ab“). Bei „stark“ bleibt es ein Richtwert (Gegenprüfung 22.12.2026).
+    preisText: a.paket || q.status !== "price" || q.guideValue ? text : `ab ${euro(q.totalEur ?? 0)}`,
     dauerText: dauerFuer(a, model, paket),
     zeilen: q.lines.map((l: Quote["lines"][number]) => ({
       label: l.label,
-      betrag: l.included ? "inklusive" : l.withFactor ? "im Paketpreis" : l.amountCents === 0 ? "ohne Aufpreis" : `+${euro(l.amountCents / 100)}`,
+      betrag: l.included ? "inklusive" : l.maxAmount ? "im Höchstbetrag enthalten" : l.withFactor ? "im Paketpreis" : l.amountCents === 0 ? "ohne Aufpreis" : `+${euro(l.amountCents / 100)}`,
     })),
     hinweise,
   };
@@ -381,12 +385,23 @@ const keys = (v: unknown, list: string[]) =>
   Boolean(v) && typeof v === "object" && !Array.isArray(v) && Object.keys(v as object).sort().join() === [...list].sort().join();
 const kurz = (v: unknown, max: number) => typeof v === "string" && v.length <= max;
 
-/** Werktag (Mo–Fr), frühestens morgen, höchstens ein Jahr voraus. Keine Wochenendtermine. */
+/** Geschlossene Tage wie das Wochenende (Webseite, Fußzeile „Feiertage“): 24., 25., 26. und 31. Dezember, 1. Januar. */
+export const GESCHLOSSENE_TAGE = ["12-24", "12-25", "12-26", "12-31", "01-01"] as const;
+
+/** Heutiges Datum in Deutschland (Europe/Berlin), nicht in UTC: Nach Mitternacht ist sonst in UTC noch gestern. */
+export function heuteInDeutschland(jetzt = new Date()) {
+  const teile = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(jetzt);
+  const wert = (typ: string) => teile.find((t) => t.type === typ)?.value ?? "";
+  return `${wert("year")}-${wert("month")}-${wert("day")}`;
+}
+
+/** Werktag (Mo–Fr), kein geschlossener Tag, frühestens morgen (deutsche Zeit), höchstens ein Jahr voraus. */
 export function istWunschtagErlaubt(tag: string, heute = new Date()) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(tag)) return false;
   const d = new Date(`${tag}T12:00:00.000Z`);
   if (Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== tag) return false;
-  const start = new Date(`${heute.toISOString().slice(0, 10)}T12:00:00.000Z`);
+  if ((GESCHLOSSENE_TAGE as readonly string[]).includes(tag.slice(5))) return false;
+  const start = new Date(`${heuteInDeutschland(heute)}T12:00:00.000Z`);
   const tage = Math.round((d.getTime() - start.getTime()) / 86_400_000);
   const wochentag = d.getUTCDay();
   return tage >= 1 && tage <= 366 && wochentag >= 1 && wochentag <= 5;
@@ -409,7 +424,7 @@ export function pruefeAnfrage(raw: unknown, model: PriceModel, heute = new Date(
   need(kurz(k.name, 120) && k.name.trim().length >= 2, "Name fehlt.");
   need(kurz(k.email, 200) && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(k.email), "E-Mail fehlt.");
   need(kurz(k.telefon, 40) && kurz(k.nachricht, 1500), "Angabe zu lang.");
-  need(k.wunschtag === "" || istWunschtagErlaubt(k.wunschtag, heute), "Wunschtag nur Montag bis Freitag.");
+  need(k.wunschtag === "" || istWunschtagErlaubt(k.wunschtag, heute), "Wunschtag nur Montag bis Freitag, nicht an Feiertagen.");
   need(k.datenschutz === true, "Datenschutz-Hinweis nicht bestätigt.");
   // Die Engine wirft bei unbekannten Extras, falschen Stufen oder Extras, die es beim Paket nicht gibt.
   const q = quoteV10(engineEingabe(a, model, a.paket), model);

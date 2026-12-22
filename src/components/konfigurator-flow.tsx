@@ -132,7 +132,7 @@ export function KonfiguratorFlow({
     event.preventDefault();
     setFehler("");
     if (kontakt.wunschtag && !istWunschtagErlaubt(kontakt.wunschtag))
-      return setFehler("Wunschtermine gibt es nur Montag bis Freitag, frühestens ab morgen.");
+      return setFehler("Wunschtermine gibt es nur Montag bis Freitag, frühestens ab morgen. Am 24., 25., 26. und 31. Dezember und am 1. Januar ist geschlossen.");
     if (!kontakt.datenschutz) return setFehler("Bitte bestätige den Datenschutz-Hinweis.");
     setSendet(true);
     try {
@@ -460,7 +460,7 @@ export function KonfiguratorFlow({
                   <label className="kf-field"><span>Telefon (optional)</span>
                     <input type="tel" maxLength={40} autoComplete="tel" value={kontakt.telefon} onChange={(e) => setKontakt({ ...kontakt, telefon: e.target.value })} />
                   </label>
-                  <label className="kf-field"><span>Wunschtag (Mo–Fr, optional)</span>
+                  <label className="kf-field"><span>Wunschtag (Mo–Fr, ohne Feiertage, optional)</span>
                     <input type="date" value={kontakt.wunschtag} onChange={(e) => setKontakt({ ...kontakt, wunschtag: e.target.value })} />
                   </label>
                 </div>

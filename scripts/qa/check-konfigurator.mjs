@@ -19,7 +19,9 @@ const results = [];
 // Werktag in 14 bis 20 Tagen, damit das Datum nie auf ein Wochenende fällt und immer in der Zukunft liegt.
 function weekday(offset) {
   const d = new Date(Date.now() + offset * 86_400_000);
-  while (d.getUTCDay() === 0 || d.getUTCDay() === 6) d.setUTCDate(d.getUTCDate() + 1);
+  // Auch die geschlossenen Tage (24.–26.12., 31.12., 1.1.) überspringen, wie im Konfigurator.
+  const closed = (x) => ["12-24", "12-25", "12-26", "12-31", "01-01"].includes(x.toISOString().slice(5, 10));
+  while (d.getUTCDay() === 0 || d.getUTCDay() === 6 || closed(d)) d.setUTCDate(d.getUTCDate() + 1);
   return d.toISOString().slice(0, 10);
 }
 function saturday() {
