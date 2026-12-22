@@ -7,6 +7,7 @@ import { chromium } from "playwright";
 import { feiertag } from "../../src/lib/feiertage.mjs";
 import { assertIsolatedGithubCi } from "../hosting-policy.mjs";
 import { qaClientHeaders } from "./client-identity.mjs";
+import { cutOffContent } from "./cut-off.mjs";
 import { controlBase, qaBase } from "./ports.mjs";
 
 assertIsolatedGithubCi();
@@ -57,6 +58,15 @@ async function flow(width, height) {
   });
   const shot = async (name) => {
     await page.screenshot({ path: `${output}/${width}-${name}.png`, fullPage: true });
+  };
+  // Preis, Adressen und Knöpfe müssen auf jeder Breite ganz im Bild stehen, auch auf kleinen Handys und Tablets.
+  const passt = async (label) => {
+    const vorher = problems.length;
+    for (const breite of width < 640 ? [320, 360, width] : [768, 1024, width]) {
+      await page.setViewportSize({ width: breite, height });
+      for (const item of await cutOffContent(page, ".kf")) problems.push(`${breite}px ${label}: ${item}`);
+    }
+    if (problems.length === vorher) results.push(`${width}px ${label}: alles im Bild, auch bei ${width < 640 ? "320 und 360" : "768 und 1024"} px`);
   };
   const price = () => page.locator("[data-laufender-preis]").getAttribute("data-laufender-preis");
   const expectPrice = async (label, expected) => {
@@ -175,16 +185,19 @@ async function flow(width, height) {
   await page.fill('input[maxlength="60"] >> nth=0', "Testmarke");
   await page.fill('input[maxlength="60"] >> nth=1', "Modell");
   await expectPrice("Bilderstrecke Zustand (Einstieg mit Tierhaaren)", "ab 259 €");
+  await passt("Zustand");
   await shot("1-zustand");
   await next("leistungen");
   await pick("paket", "signature");
   await expectPrice("Bilderstrecke Signature + Tierhaare wenige", "549 €");
+  await passt("Leistungen");
   await shot("2-leistungen");
   await next("uebersicht");
   const total = await page.locator("[data-preis-gesamt]").getAttribute("data-preis-gesamt");
   if (total !== "549 €") problems.push(`${width}px Übersicht Gesamtpreis ${total} statt 549 €`);
   const annahme = await page.locator('input[name="annahme"]').count();
   if (annahme !== 2) problems.push(`${width}px Selbst bringen: ${annahme} Annahmeorte statt 2`);
+  await passt("Übersicht mit Selbst bringen");
   await shot("3-uebersicht");
   await page.locator('[data-uebergabe="abholung"]').click();
   const places = await page.locator('.kf-place input[name="abholung"]').count();
@@ -193,6 +206,7 @@ async function flow(width, height) {
   if (free !== 9) problems.push(`${width}px Abholung: ${free} kostenlose Orte statt 9`);
   else results.push(`${width}px Hol- und Bringservice: 9 kostenlose Orte`);
   await page.locator('[data-option="freudenstadt"]').click();
+  await passt("Übersicht mit Abholung");
   await shot("4-uebergabe");
   await page.fill('input[autocomplete="name"]', "Synthetische Prüfanfrage");
   const email = `konfigurator-${width}@example.invalid`;
@@ -244,6 +258,7 @@ async function flow(width, height) {
   if (nachher.blocked.length !== vorher.blocked.length) problems.push(`${width}px Unerwarteter Zugriff nach außen: ${nachher.blocked.slice(vorher.blocked.length).join(", ")}`);
   const endPrice = await page.locator("[data-preis-ende]").getAttribute("data-preis-ende").catch(() => null);
   if (endPrice !== "549 €") problems.push(`${width}px Endpreis ${endPrice} statt 549 €`);
+  await passt("Bestätigung");
   await shot("6-ergebnis");
 
   // Keine Centpreise, nur ganze Euro mit 9er-Endung oder „nach Prüfung“.

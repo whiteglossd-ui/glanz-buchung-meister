@@ -6,6 +6,7 @@ import { writeFile } from "node:fs/promises";
 import { chromium } from "playwright";
 import { qaBase } from "./ports.mjs";
 import { qaClientHeaders } from "./client-identity.mjs";
+import { cutOffContent } from "./cut-off.mjs";
 import { scrollHeroWithWheel } from "./hero-diagnostics.mjs";
 import { cities, services } from "../../src/data/site.ts";
 import { verifyMobileContact, verifyQuickContacts } from "./rundum-ui.mjs";
@@ -407,6 +408,8 @@ try {
           failures.push(`${path} @${width}: journey text has a duplicate sentence-ending period`);
         if (state.scroll > state.viewport + 2)
           failures.push(`${path} @${width}: horizontal overflow ${JSON.stringify(state)}`);
+        // `main` clips overflow, so scrollWidth alone misses content that ends outside the phone screen.
+        for (const item of await cutOffContent(page)) failures.push(`${path} @${width}: cut off on the right, ${item}`);
         if (path === "/") {
           const directory = page.locator("#abholung details:has(.sh-cities)");
           await directory.scrollIntoViewIfNeeded();

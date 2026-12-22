@@ -138,12 +138,18 @@ const settings = z.strictObject({
   street: plain(160).optional(),
   postalCode: plain(12).optional(),
   city: plain(80).optional(),
+  // Einsatzort aus den Betriebsdaten des Panels („Horb und Loßburg“). Ohne dieses Feld lehnt der Empfang jede Übertragung ab.
+  serviceLocation: plain(100).optional(),
   country: plain(80).optional(),
   website: reference.optional(),
   hoursLabel: plain(160).optional(),
   whatsapp: reference.optional(),
   instagram: reference.optional(),
   facebook: reference.optional(),
+  brandColor: z
+    .string()
+    .regex(/^#[a-f0-9]{6}$/i)
+    .optional(),
   logo: reference.optional(),
   profileImage: reference.optional(),
   description: plain(4000).optional(),

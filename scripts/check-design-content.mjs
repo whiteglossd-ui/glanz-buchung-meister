@@ -955,6 +955,7 @@ const V10_LIVE_BLOBS = Object.freeze({
   "src/components/dark/dark-home.tsx": "d8c0d991620b685d1a965a3e03d2053c0f30cd23",
   "src/components/package-showcase.tsx": "3e13656ab6376d7002026094246e23966f587ce6",
   "src/components/service-price-note.tsx": "0d12313572c87f4bd7706381889dcd951e3a534d",
+  "src/components/workshop-map.tsx": "e50b7b4b344375e294eee5427fa1e7bb39e1052e",
   "src/data/ratgeber.ts": "bb0618c83eb1860497835cc61b469de5dc91080f",
   "src/data/service-page-copy.ts": "ed75fec266409ff7d829adeff837e7b1c43a4fdb",
   "src/data/site.ts": "2e9a171d96123760df122f786b39f316129cd37d",
