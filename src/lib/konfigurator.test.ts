@@ -9,7 +9,10 @@ import {
   ZUSTAND_ZEILEN,
   klasseFuer,
   STARTAUSWAHL,
+  GESCHLOSSENE_TAGE,
   extraKarten,
+  heuteInDeutschland,
+  istWunschtagErlaubt,
   paketKarten,
   pruefeAnfrage,
   stufenKarten,
@@ -167,4 +170,59 @@ test("Anfrage-Prüfung: Server rechnet selbst, Wochenende und Fremdwerte werden 
   const luxus = pruefeAnfrage({ ...gut, auswahl: { ...gut.auswahl, fahrzeug: "luxus" } }, m, heute);
   assert.equal(luxus.preisEur, null);
   assert.equal(luxus.inquiry.total_cents, 0);
+});
+
+// Gegenprüfung Grok zu PR #126 (22.12.2026): echte Fehler, selbst geprüft.
+test("Höchstbetrag: Alcantara und Dachhimmel werden nicht addiert, der höhere Betrag zählt", () => {
+  const beide = zusammenfassung(mit({ paket: "classic", extras: { dachhimmel: "flecken", alcantara: true } }), m);
+  assert.equal(beide.preisEur, 269, "169 + max(79, 99) = 268 → 269, nicht 169 + 79 + 99");
+  assert.deepEqual(beide.zeilen.find((z) => z.label.startsWith("Dachhimmel"))?.betrag, "im Höchstbetrag enthalten");
+  assert.ok(beide.hinweise.some((h) => /Höchstbetrag/.test(h)));
+  const dachStark = zusammenfassung(mit({ paket: "classic", extras: { dachhimmel: "stark", alcantara: true } }), m);
+  assert.equal(dachStark.preisEur, 309, "169 + max(139, 99) = 308 → 309");
+  assert.equal(dachStark.zeilen.find((z) => z.label === "Alcantara")?.betrag, "im Höchstbetrag enthalten");
+  const nurAlcantara = zusammenfassung(mit({ paket: "classic", extras: { alcantara: true } }), m);
+  assert.equal(nurAlcantara.preisEur, 269);
+});
+
+test("Ohne Paketwahl: „ab“ nur ohne „stark“; bei „stark“ steht Richtwert", () => {
+  assert.equal(zusammenfassung(mit({ paket: null }), m).preisText, "ab 169 €");
+  const stark = zusammenfassung(mit({ paket: null, innen: "stark" }), m);
+  assert.match(stark.preisText, /^Richtwert /);
+  assert.doesNotMatch(stark.preisText, /^ab /);
+});
+
+test("Leasing: keine Nachzahlungsgarantie, Hinweis wie auf der Webseite", () => {
+  const leasing = paketKarten(mit({}), m).find((k) => k.key === "leasing");
+  assert.ok(leasing);
+  assert.match(leasing.erklaerung, /Nachzahlung anfallen/);
+  assert.doesNotMatch(leasing.erklaerung, /vermeiden/);
+});
+
+test("Loßburg: vollständige Adresse mit Annahmeort", () => {
+  const lossburg = ANNAHME_ORTE.find((o) => o.key === "lossburg");
+  assert.match(lossburg?.text ?? "", /Hauptstraße 45, 72290 Loßburg/);
+  assert.match(lossburg?.text ?? "", /Tiefgarage unter dem Kasino/);
+});
+
+test("Wunschtag: 24.–26.12., 31.12. und 1.1. gesperrt wie das Wochenende", () => {
+  const heute = new Date("2027-12-01T10:00:00.000Z");
+  assert.equal(istWunschtagErlaubt("2027-12-24", heute), false, "24.12. (Freitag)");
+  assert.equal(istWunschtagErlaubt("2027-12-31", heute), false, "31.12. (Freitag)");
+  assert.equal(istWunschtagErlaubt("2027-12-23", heute), true, "23.12. (Donnerstag) bleibt frei");
+  assert.equal(istWunschtagErlaubt("2027-12-27", heute), true, "27.12. (Montag) bleibt frei");
+  assert.equal(istWunschtagErlaubt("2026-12-24", new Date("2026-12-01T10:00:00.000Z")), false, "24.12.2026 (Donnerstag)");
+  assert.equal(istWunschtagErlaubt("2026-12-25", new Date("2026-12-01T10:00:00.000Z")), false);
+  assert.equal(istWunschtagErlaubt("2027-01-01", new Date("2026-12-01T10:00:00.000Z")), false, "1.1.2027 (Freitag)");
+  assert.deepEqual([...GESCHLOSSENE_TAGE], ["12-24", "12-25", "12-26", "12-31", "01-01"]);
+});
+
+test("Wunschtag: „heute“ ist das deutsche Datum, auch kurz nach Mitternacht (UTC noch gestern)", () => {
+  // Dienstag 12.01.2027, 00:30 Uhr in Deutschland = Montag 11.01.2027, 23:30 Uhr UTC.
+  const nachMitternacht = new Date("2027-01-11T23:30:00.000Z");
+  assert.equal(heuteInDeutschland(nachMitternacht), "2027-01-12");
+  assert.equal(istWunschtagErlaubt("2027-01-12", nachMitternacht), false, "heute ist kein Wunschtag mehr");
+  assert.equal(istWunschtagErlaubt("2027-01-13", nachMitternacht), true, "morgen ist erlaubt");
+  // Sommerzeit: 01.07.2027, 01:30 Uhr in Deutschland = 30.06.2027, 23:30 Uhr UTC.
+  assert.equal(heuteInDeutschland(new Date("2027-06-30T23:30:00.000Z")), "2027-07-01");
 });

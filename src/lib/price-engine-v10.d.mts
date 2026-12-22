@@ -34,6 +34,8 @@ export type QuoteLineV10 = {
   amountCents: number;
   withFactor: boolean;
   included?: boolean;
+  /** Im Höchstbetrag der Gruppe enthalten (z. B. Alcantara + Dachhimmel): 0 €, der höhere Betrag zählt. */
+  maxAmount?: boolean;
   kind?: string;
 };
 export type QuoteV10 = {
