@@ -269,9 +269,9 @@ function dauerFuer(a: Auswahl, model: PriceModel, paket: PaketKey): string | nul
 }
 
 type Quote = ReturnType<typeof quoteV10>;
-function preisText(q: Quote) {
+function preisText(q: Quote, richtwert: boolean) {
   if (q.status !== "price" || q.totalEur === null) return "Preis nach Prüfung";
-  if (q.guideValue) return `Richtwert ${euro(q.totalEur)}`;
+  if (richtwert) return `Richtwert ${euro(q.totalEur)}`;
   return `${q.fromPrice ? "ab " : ""}${euro(q.totalEur)}`;
 }
 
@@ -293,14 +293,20 @@ export function zusammenfassung(a: Auswahl, model: PriceModel): Zusammenfassung 
   const hinweise = [...q.notes];
   if (!lackZaehlt(model, paket) && a.lack !== "leicht")
     hinweise.push(`Lackzustand fließt bei ${model.packages[paket].label} nicht in den Preis ein, denn das Paket enthält keine Politur.`);
-  if (model.packages[paket].durations === null) hinweise.push("Die Dauer klären wir nach der Prüfung deines Autos.");
-  const text = preisText(q);
+  // Gegenprüfung Grok 22.12.2026: Starker Lack bleibt auch ohne Politur ein Richtwert, denn den Aufwand sehen wir erst am Auto.
+  const lackRichtwert = q.status === "price" && !lackZaehlt(model, paket) && a.lack === "stark";
+  if (lackRichtwert && !q.guideValue) hinweise.push("Richtwert: Bei starkem Lackzustand nennen wir den Endpreis nach der Prüfung.");
+  const richtwert = q.guideValue || lackRichtwert;
+  // Ohne Online-Preis (Luxus, Oldtimer, Transporter + Ceramic + stark) nennen wir auch keine Dauer.
+  const ohneDauer = model.packages[paket].durations === null || q.status !== "price";
+  if (ohneDauer) hinweise.push("Die Dauer klären wir nach der Prüfung deines Autos.");
+  const text = preisText(q, richtwert);
   return {
     paket,
     preisEur: q.status === "price" ? q.totalEur : null,
     // Ohne Paketwahl ist Classic der Einstieg („ab“). Bei „stark“ bleibt es ein Richtwert (Gegenprüfung 22.12.2026).
-    preisText: a.paket || q.status !== "price" || q.guideValue ? text : `ab ${euro(q.totalEur ?? 0)}`,
-    dauerText: dauerFuer(a, model, paket),
+    preisText: a.paket || q.status !== "price" || richtwert ? text : `ab ${euro(q.totalEur ?? 0)}`,
+    dauerText: ohneDauer ? null : dauerFuer(a, model, paket),
     zeilen: q.lines.map((l: Quote["lines"][number]) => ({
       label: l.label,
       betrag: l.included ? "inklusive" : l.maxAmount ? "im Höchstbetrag enthalten" : l.withFactor ? "im Paketpreis" : l.amountCents === 0 ? "ohne Aufpreis" : `+${euro(l.amountCents / 100)}`,
