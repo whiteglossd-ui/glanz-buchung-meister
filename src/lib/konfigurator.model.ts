@@ -336,8 +336,8 @@ export function extraKarten(a: Auswahl): Karte[] {
 
 /* ---------- Anfrage: Der Server prüft alles selbst und rechnet den Preis neu. ---------- */
 
-/** `abholort`: nur bei „Anderer Ort“, sonst leer. */
-export type Kontakt = { name: string; email: string; telefon: string; nachricht: string; wunschtag: string; abholort: string; datenschutz: boolean };
+/** `adresse`: nur bei Abholung, wie im heutigen Anfrageformular Pflicht. Bei „Anderer Ort“ mit Postleitzahl und Ort. */
+export type Kontakt = { name: string; email: string; telefon: string; nachricht: string; wunschtag: string; adresse: string; datenschutz: boolean };
 /** `kennung`: zufällige ID je Anfrage, damit Doppelklick und Wiederholung dieselbe Anfrage bleiben. `website`: Spam-Falle, bleibt leer. */
 export type KonfiguratorAnfrage = { kennung: string; website: string; auswahl: Auswahl; kontakt: Kontakt };
 
@@ -386,8 +386,8 @@ export function kontaktFehler(k: Kontakt, heute = new Date(), a: Pick<Auswahl, "
     return { feld: "wunschtag", text: "Wunschtermine gibt es nur Montag bis Freitag, frühestens ab morgen. An Feiertagen sowie am 24. und 31. Dezember ist geschlossen." };
   if (k.wunschtag !== "" && bringtNach(a) === "lossburg" && k.wunschtag < lossburgLocation.openingIso)
     return { feld: "wunschtag", text: `Die Werkstatt in Loßburg öffnet am ${lossburgLocation.opening}. Bitte wähle einen späteren Tag oder die Übergabe in Horb.` };
-  if (a.abholung === "andere" && (k.abholort.trim().length < 2 || k.abholort.trim().length > 120))
-    return { feld: "abholort", text: "Bitte gib an, wo wir dein Auto abholen sollen, am besten mit Postleitzahl und Ort." };
+  if (a.abholung !== "" && (k.adresse.trim().length < 3 || k.adresse.trim().length > 120))
+    return { feld: "adresse", text: `Bitte gib an, wo wir dein Auto abholen sollen: Straße und Hausnummer${a.abholung === "andere" ? ", Postleitzahl und Ort" : ""}.` };
   if (k.datenschutz !== true) return { feld: "datenschutz", text: "Bitte bestätige den Datenschutz-Hinweis." };
   return null;
 }
@@ -405,9 +405,9 @@ function anfrageText(a: Auswahl & { paket: PaketKey }, k: Kontakt, s: Zusammenfa
     `Preis laut Konfigurator: ${s.preisText}${s.dauerText ? `, Dauer ${s.dauerText}` : ""}`,
     s.zeilen.length ? `Preis im Einzelnen: ${s.zeilen.map((z) => `${z.label} ${z.betrag}`).join("; ")}` : "",
     a.abholung === "andere"
-      ? `Hol- und Bringservice: ${k.abholort.trim()}, Preis nach Entfernung`
+      ? `Hol- und Bringservice: ${k.adresse.trim()}, Preis nach Entfernung`
       : ortName
-        ? `Hol- und Bringservice: ${ortName} (kostenlos)`
+        ? `Hol- und Bringservice: ${k.adresse.trim()}, ${ortName} (kostenlos)`
         : `Selbst bringen: ${ANNAHME_ORTE.find((o) => o.key === a.annahme)?.titel}`,
     k.nachricht.trim() ? `Nachricht: ${k.nachricht.trim()}` : "",
   ].filter(Boolean).join("\n").replaceAll("\u00a0", " ");
@@ -430,8 +430,8 @@ export function pruefeAnfrage(raw: unknown, heute = new Date()) {
   need(Array.isArray(a.extras) && new Set(a.extras).size === a.extras.length, "Extras fehlen.");
   need(a.extras.every((id) => extras.some((e) => e.id === id && e.requestable !== false)), "Unbekannte Zusatzleistung.");
   need(a.abholung === "" || a.abholung === "andere" || ABHOL_ORTE.some((o) => o.slug === a.abholung), "Unbekannter Abholort.");
-  need(keys(k, ["name", "email", "telefon", "nachricht", "wunschtag", "abholort", "datenschutz"]), "Unbekannte Kontaktangaben.");
-  need(kurz(k.name, 200) && kurz(k.email, 200) && kurz(k.telefon, 60) && kurz(k.nachricht, 1500) && kurz(k.wunschtag, 10) && kurz(k.abholort, 200), "Angabe zu lang.");
+  need(keys(k, ["name", "email", "telefon", "nachricht", "wunschtag", "adresse", "datenschutz"]), "Unbekannte Kontaktangaben.");
+  need(kurz(k.name, 200) && kurz(k.email, 200) && kurz(k.telefon, 60) && kurz(k.nachricht, 1500) && kurz(k.wunschtag, 10) && kurz(k.adresse, 200), "Angabe zu lang.");
   const fehler = kontaktFehler(k, heute, a);
   need(!fehler, fehler?.text ?? "");
   const s = zusammenfassung(a);
@@ -443,7 +443,7 @@ export function pruefeAnfrage(raw: unknown, heute = new Date()) {
     /** Nur die Angaben des Kunden, ohne Preis: Eine Wiederholung nach einer Preisänderung bleibt dieselbe Anfrage. */
     angaben: {
       auswahl: { ...a, extras: gewaehlt.map((e) => e.id) },
-      kontakt: { name: k.name.trim(), email: k.email.trim(), telefon: k.telefon.trim(), nachricht: k.nachricht.trim(), wunschtag: k.wunschtag, abholort: a.abholung === "andere" ? k.abholort.trim() : "" },
+      kontakt: { name: k.name.trim(), email: k.email.trim(), telefon: k.telefon.trim(), nachricht: k.nachricht.trim(), wunschtag: k.wunschtag, adresse: a.abholung ? k.adresse.trim() : "" },
     },
     inquiry: {
       customer_name: k.name.trim(),
@@ -456,6 +456,8 @@ export function pruefeAnfrage(raw: unknown, heute = new Date()) {
       /** Klartext statt Kennung: Das Panel zeigt unbekannte Einträge unverändert an. */
       extra_ids: gewaehlt.map((e) => extraName(e, paket)),
       city_slug: ort?.slug ?? "",
+      customer_street: a.abholung ? k.adresse.trim() : "",
+      customer_city: ort?.name ?? "",
       note: anfrageText({ ...a, paket }, k, s, ort?.name),
       total_cents: s.preisCent ?? 0,
       preferred_date: k.wunschtag,

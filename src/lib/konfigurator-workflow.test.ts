@@ -31,7 +31,7 @@ const roh = (changes: Record<string, unknown> = {}) => ({
     ...STARTAUSWAHL, paket: "signature" as const, aufbau: "suv" as const, fahrzeug: "mittelklasse", innen: "mittel" as const, aussen: "mittel" as const, lack: "mittel" as const,
     marke: "Testmarke", modell: "Testmodell", extras: ["alcantara", "tierhaar"], abholung: "freudenstadt",
   },
-  kontakt: { name: "Synthetische Anfrage", email: "test@example.invalid", telefon: "", nachricht: "Kaffee auf dem Beifahrersitz", wunschtag: "2027-01-20", abholort: "", datenschutz: true },
+  kontakt: { name: "Synthetische Anfrage", email: "test@example.invalid", telefon: "", nachricht: "Kaffee auf dem Beifahrersitz", wunschtag: "2027-01-20", adresse: "Musterstraße 1", datenschutz: true },
   ...changes,
 });
 const geprueft = (daten: ReturnType<typeof roh>) => pruefeAnfrage(daten, jetzt);
@@ -53,6 +53,7 @@ test("Echte Anfrage: eine Buchung, ein Eintrag im Posteingang, eine Übergabe, a
   // (349 + 99 + 99) × 1,25 = 683,75 €, derselbe Betrag wie im heutigen Anfragerechner.
   assert.deepEqual([inquiry.total_cents, inquiry.pickup_cents, inquiry.preferred_date, inquiry.pickup_requested], [68375, 0, "2027-01-20", true]);
   assert.deepEqual([inquiry.vehicle, inquiry.vehicle_make, inquiry.vehicle_model, inquiry.requested_services], ["Testmarke Testmodell", "Testmarke", "Testmodell", []]);
+  assert.equal(inquiry.address, "Musterstraße 1, Freudenstadt");
   assert.match(inquiry.note, /Nachricht: Kaffee auf dem Beifahrersitz/);
   assert.ok(JSON.stringify({ inquiry }).length < 16_000);
 });

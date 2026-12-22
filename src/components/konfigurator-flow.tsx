@@ -38,7 +38,7 @@ import "@/styles/konfigurator.css";
 
 type Ergebnis = Awaited<ReturnType<typeof sendeKonfiguratorAnfrage>>;
 
-const LEER: Kontakt = { name: "", email: "", telefon: "", nachricht: "", wunschtag: "", abholort: "", datenschutz: false };
+const LEER: Kontakt = { name: "", email: "", telefon: "", nachricht: "", wunschtag: "", adresse: "", datenschutz: false };
 
 function OptionKarte({
   name,
@@ -409,9 +409,9 @@ export function KonfiguratorFlow() {
               <form ref={formular} className="kf-form" aria-labelledby="kf-kontakt" onSubmit={absenden} noValidate>
                 <h3 id="kf-kontakt" className="kf-sub">Wie erreichen wir dich?</h3>
                 <div className="kf-fields">
-                  {auswahl.abholung === "andere" ? (
-                    <label className="kf-field kf-field--wide"><span>Abholort (Postleitzahl und Ort)</span>
-                      <input {...kontaktFeld("abholort")} required maxLength={120} autoComplete="off" value={kontakt.abholort} onChange={(e) => setKontakt({ ...kontakt, abholort: e.target.value })} />
+                  {!selbst ? (
+                    <label className="kf-field kf-field--wide"><span>{auswahl.abholung === "andere" ? "Abholadresse (Straße, Hausnummer, Postleitzahl und Ort)" : "Abholadresse (Straße und Hausnummer)"}</span>
+                      <input {...kontaktFeld("adresse")} required minLength={3} maxLength={120} autoComplete="street-address" value={kontakt.adresse} onChange={(e) => setKontakt({ ...kontakt, adresse: e.target.value })} />
                     </label>
                   ) : null}
                   <label className="kf-field"><span>Name</span>

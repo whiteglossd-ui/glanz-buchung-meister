@@ -28,8 +28,8 @@ export async function saveKonfiguratorAnfrage(sql: Sql, anfrage: GepruefteAnfrag
       return { booking: existing as Row, replayed: true };
     }
     const [row] =
-      await tx<Row>`insert into bookings(shop_id,status,customer_name,phone,email,package_id,class_id,extra_ids,city_slug,total_cents,pickup_cents,note,preferred_date,vehicle_make,vehicle_model,request_key_hash,request_fingerprint,request_kind,requested_services,pickup_requested,intake_version,review_email_consent)
-      values('white-gloss','neu',${i.customer_name},${i.phone},${i.email},${i.package_id},${i.class_id},${JSON.stringify(i.extra_ids)},${i.city_slug || null},${i.total_cents},0,${i.note},${i.preferred_date || null},${i.vehicle_make || null},${i.vehicle_model || null},${key},${fingerprint},'konfigurator','[]',${i.pickup_requested},1,false) returning *`;
+      await tx<Row>`insert into bookings(shop_id,status,customer_name,phone,email,package_id,class_id,extra_ids,city_slug,total_cents,pickup_cents,note,preferred_date,vehicle_make,vehicle_model,customer_street,customer_city,request_key_hash,request_fingerprint,request_kind,requested_services,pickup_requested,intake_version,review_email_consent)
+      values('white-gloss','neu',${i.customer_name},${i.phone},${i.email},${i.package_id},${i.class_id},${JSON.stringify(i.extra_ids)},${i.city_slug || null},${i.total_cents},0,${i.note},${i.preferred_date || null},${i.vehicle_make || null},${i.vehicle_model || null},${i.customer_street || null},${i.customer_city || null},${key},${fingerprint},'konfigurator','[]',${i.pickup_requested},1,false) returning *`;
     await tx`insert into inbox_messages(shop_id,channel,sender,subject,body,booking_id) values('white-gloss','form',${i.customer_name},'Neue Anfrage aus dem Preis-Konfigurator',${i.note},${row.id})`;
     await queuePanelIntake(tx, row);
     return { booking: row, replayed: false };

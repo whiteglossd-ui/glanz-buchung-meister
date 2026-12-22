@@ -143,7 +143,7 @@ const gut = {
   kennung: "3f1c2b4a-5d6e-4f70-8a91-b2c3d4e5f607",
   website: "",
   auswahl: mit({ paket: "classic", innen: "mittel", abholung: "freudenstadt", marke: "Testmarke", modell: "Modell", extras: ["tierhaar", "motor"] }),
-  kontakt: { name: "Synthetische Anfrage", email: "test@example.invalid", telefon: "", nachricht: "", wunschtag: "2027-01-20", abholort: "", datenschutz: true },
+  kontakt: { name: "Synthetische Anfrage", email: "test@example.invalid", telefon: "", nachricht: "", wunschtag: "2027-01-20", adresse: "Musterstraße 1", datenschutz: true },
 };
 
 test("Anfrage: Der Server rechnet selbst, der Text ist für die Werkstatt lesbar", () => {
@@ -160,7 +160,7 @@ test("Anfrage: Der Server rechnet selbst, der Text ist für die Werkstatt lesbar
       "Paket: White-Gloss Classic",
       "Preis laut Konfigurator: ab 347 €, Dauer ca. 3 Std.",
       "Preis im Einzelnen: White-Gloss Classic · Kompaktklasse ab 149 €; Motorraumreinigung + ab 99 €; Tierhaarentfernung + ab 99 €; Innenraum: Mittel nach Prüfung",
-      "Hol- und Bringservice: Freudenstadt (kostenlos)",
+      "Hol- und Bringservice: Musterstraße 1, Freudenstadt (kostenlos)",
     ].join("\n"),
   );
   const luxus = pruefeAnfrage({ ...gut, auswahl: { ...gut.auswahl, fahrzeug: "luxus" } }, heute).inquiry;
@@ -191,7 +191,7 @@ test("Anfragetext bleibt auch mit allen Wünschen in der Grenze des Panels (2600
       paket: "leasing", aufbau: "cabrio", fahrzeug: "mittelklasse", innen: "stark", sitze: "stark", aussen: "stark", lack: "stark",
       marke: "M".repeat(60), modell: "O".repeat(60), abholung: "andere", extras: extras.filter((e) => e.requestable !== false).map((e) => e.id),
     }),
-    kontakt: { ...gut.kontakt, nachricht: "x".repeat(1500), wunschtag: "", abholort: "O".repeat(120) },
+    kontakt: { ...gut.kontakt, nachricht: "x".repeat(1500), wunschtag: "", adresse: "O".repeat(120) },
   }, heute).inquiry;
   assert.ok(voll.note.length <= 2600, `${voll.note.length} Zeichen`);
   assert.match(voll.note, /\nNachricht: x{1500}$/);
@@ -200,7 +200,7 @@ test("Anfragetext bleibt auch mit allen Wünschen in der Grenze des Panels (2600
 
 test("Kontakt: Browser und Server melden denselben ersten Fehler", () => {
   const heute = new Date("2026-12-21T12:00:00.000Z");
-  const ok = { name: "Synthetische Anfrage", email: "test@example.invalid", telefon: "", nachricht: "", wunschtag: "", abholort: "", datenschutz: true };
+  const ok = { name: "Synthetische Anfrage", email: "test@example.invalid", telefon: "", nachricht: "", wunschtag: "", adresse: "Musterstraße 1", datenschutz: true };
   assert.equal(kontaktFehler(ok, heute), null);
   assert.equal(kontaktFehler({ ...ok, name: " A " }, heute)?.feld, "name");
   assert.equal(kontaktFehler({ ...ok, email: "ohne-at" }, heute)?.feld, "email");
@@ -240,7 +240,7 @@ test("Loßburg: Wunschtag erst ab der Eröffnung am 1. Januar 2027, Browser und 
   const heute = new Date("2026-12-22T10:00:00.000Z");
   const anfrage = (auswahl: Partial<Auswahl>, wunschtag: string) => ({
     kennung: "00000000-0000-4000-8000-000000000007", website: "", auswahl: mit({ paket: "classic", ...auswahl }),
-    kontakt: { name: "Synthetische Anfrage", email: "test@example.invalid", telefon: "", nachricht: "", wunschtag, abholort: "", datenschutz: true },
+    kontakt: { name: "Synthetische Anfrage", email: "test@example.invalid", telefon: "", nachricht: "", wunschtag, adresse: "Musterstraße 1", datenschutz: true },
   });
   const montagVorher = "2026-12-28";
   assert.equal(istWunschtagErlaubt(montagVorher, heute), true, "in Horb ein normaler Werktag");
@@ -266,12 +266,15 @@ test("Wunschtag: „heute“ ist das deutsche Datum, auch kurz nach Mitternacht 
   assert.equal(heuteInDeutschland(new Date("2027-06-30T23:30:00.000Z")), "2027-07-01");
 });
 
-test("Anderer Abholort: Der Ort ist Pflicht und steht in der Anfrage", () => {
-  const anfrage = (abholung: string, abholort: string) => ({ ...gut, auswahl: { ...gut.auswahl, abholung }, kontakt: { ...gut.kontakt, abholort } });
-  assert.throws(() => pruefeAnfrage(anfrage("andere", " "), heute), /wo wir dein Auto abholen/);
-  assert.equal(kontaktFehler(gut.kontakt, heute, mit({ abholung: "andere" }))?.feld, "abholort");
-  const ok = pruefeAnfrage(anfrage("andere", " 72202 Nagold "), heute);
-  assert.match(ok.inquiry.note, /Hol- und Bringservice: 72202 Nagold, Preis nach Entfernung/);
-  assert.deepEqual([ok.inquiry.pickup_requested, ok.inquiry.city_slug], [true, ""]);
-  assert.equal(pruefeAnfrage(anfrage("freudenstadt", "Rest aus vorheriger Wahl"), heute).angaben.kontakt.abholort, "");
+test("Abholung: Die Adresse ist Pflicht und steht in der Anfrage; ohne Abholung wird sie nicht übernommen", () => {
+  const anfrage = (abholung: string, adresse: string) => ({ ...gut, auswahl: { ...gut.auswahl, abholung }, kontakt: { ...gut.kontakt, adresse } });
+  for (const abholung of ["andere", "freudenstadt"]) {
+    assert.throws(() => pruefeAnfrage(anfrage(abholung, " "), heute), /wo wir dein Auto abholen/);
+    assert.equal(kontaktFehler({ ...gut.kontakt, adresse: "" }, heute, mit({ abholung }))?.feld, "adresse");
+  }
+  const andere = pruefeAnfrage(anfrage("andere", " Musterweg 2, 72202 Nagold "), heute).inquiry;
+  assert.match(andere.note, /Hol- und Bringservice: Musterweg 2, 72202 Nagold, Preis nach Entfernung/);
+  assert.deepEqual([andere.pickup_requested, andere.city_slug, andere.customer_street, andere.customer_city], [true, "", "Musterweg 2, 72202 Nagold", ""]);
+  const selbst = pruefeAnfrage(anfrage("", "Rest aus vorheriger Wahl"), heute);
+  assert.deepEqual([selbst.angaben.kontakt.adresse, selbst.inquiry.customer_street], ["", ""]);
 });
