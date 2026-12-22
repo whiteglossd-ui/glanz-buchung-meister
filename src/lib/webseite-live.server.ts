@@ -1,21 +1,24 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { checkPriceOverrides, setPrices, type PriceOverrides } from "../data/prices.ts";
+import { setPhotoAlts } from "../data/foto-alt.ts";
 import type { Sql } from "./db.ts";
+import { FOTO_MAX_BYTES, checkFotos, createFotoSync, fotoTexte, type Fotos } from "./webseite-fotos.server.ts";
 
 /**
- * Preise, die der Betreiber im Panel für die Webseite veröffentlicht hat.
- * Reihenfolge: gültige Antwort des Panels → zuletzt gespeicherte Fassung in der Datenbank → eingebaute Preise.
+ * Preise und Fotos, die der Betreiber im Panel für die Webseite veröffentlicht hat.
+ * Reihenfolge: gültige Antwort des Panels → zuletzt gespeicherte Fassung in der Datenbank → eingebauter Stand.
  * Das Panel signiert den genauen Text (HMAC-SHA-256 mit dem Website-Schlüssel). Alles, was nicht genau passt,
  * wird verworfen; die Webseite behält dann ihren letzten gültigen Stand.
  */
 export const LIVE_PROTOCOL = "white-gloss-webseite/v1";
 export const LIVE_ENDPOINT = "https://panel.white-gloss.de/api/website/live";
+export const FOTO_ENDPOINT = "https://panel.white-gloss.de/api/website/foto/";
 export const LIVE_SIGNATURE_HEADER = "x-white-gloss-signatur";
-/** Die Webseite meldet mit jedem Abruf, welche Fassung sie gerade zeigt. */
+/** Die Webseite meldet mit jedem Abruf, welche Fassung sie gerade vollständig zeigt. */
 export const LIVE_REVISION_HEADER = "x-white-gloss-revision";
 export const LIVE_MAX_BYTES = 256 * 1024;
 
-export type LiveFassung = { revision: number; publishedAt: string; preise: PriceOverrides };
+export type LiveFassung = { revision: number; publishedAt: string; preise: PriceOverrides; fotos: Fotos };
 export type SignedText = { raw: string; signature: string };
 
 function need(ok: unknown, message: string): asserts ok {
@@ -34,12 +37,14 @@ export function verifyLive({ raw, signature }: SignedText, secret: string): Live
   const data = JSON.parse(raw) as { protocol?: unknown; live?: Record<string, unknown> | null };
   need(data?.protocol === LIVE_PROTOCOL && data.live !== undefined, "Falsches Protokoll.");
   if (data.live === null) return null;
-  const { revision, publishedAt, preise } = data.live;
+  const { revision, publishedAt, preise, fotos } = data.live;
   need(Number.isSafeInteger(revision) && (revision as number) >= 1, "Fassungsnummer fehlt.");
   need(typeof publishedAt === "string" && Number.isFinite(Date.parse(publishedAt)), "Zeitpunkt fehlt.");
   const prices = checkPriceOverrides(preise);
   need(prices, "Preise ungültig.");
-  return { revision: revision as number, publishedAt, preise: prices };
+  const photos = checkFotos(fotos);
+  need(photos, "Fotos ungültig.");
+  return { revision: revision as number, publishedAt, preise: prices, fotos: photos };
 }
 
 export function createLiveReader(options: {
@@ -48,19 +53,32 @@ export function createLiveReader(options: {
   load?: () => Promise<SignedText | null>;
   save?: (text: SignedText, revision: number) => Promise<void>;
   apply?: (live: LiveFassung) => void;
+  /** Fotos bereitstellen. `false`: noch nicht vollständig, beim nächsten Abruf erneut. */
+  syncFotos?: (fotos: Fotos) => Promise<boolean>;
 }) {
   const apply = options.apply ?? ((live) => void setPrices(live.preise));
   let current: LiveFassung | null = null;
+  let shown = 0;
   let running: Promise<void> | null = null;
 
   async function pull() {
-    const text = await options.fetchSigned(current?.revision ?? 0);
+    const text = await options.fetchSigned(shown);
     const next = verifyLive(text, options.secret);
-    // Ein leeres Panel nimmt nichts zurück: Einmal veröffentlichte Preise ersetzt nur eine neue Veröffentlichung.
-    if (!next || next.revision === current?.revision) return false;
-    apply(next);
-    current = next;
-    await options.save?.(text, next.revision).catch(() => undefined);
+    // Ein leeres Panel nimmt nichts zurück: Einmal Veröffentlichtes ersetzt nur eine neue Veröffentlichung.
+    if (!next) return false;
+    if (next.revision !== current?.revision) {
+      apply(next);
+      current = next;
+      await options.save?.(text, next.revision).catch(() => undefined);
+    }
+    return complete();
+  }
+  /** Preise gelten sofort, die Fassung gilt erst mit allen Fotos als übernommen. */
+  async function complete() {
+    if (!current || shown === current.revision) return false;
+    const { revision, fotos } = current;
+    if (options.syncFotos && !(await options.syncFotos(fotos))) return false;
+    shown = revision;
     return true;
   }
   /** Fehler und Ausfälle ändern nichts. Nach einer Übernahme folgt ein zweiter Abruf als Rückmeldung ans Panel. */
@@ -86,6 +104,8 @@ export function createLiveReader(options: {
         if (live) {
           apply(live);
           current = live;
+          // Schon umgerechnete Fotos liegen im Zwischenspeicher und stehen auch ohne Panel bereit.
+          await complete().catch(() => false);
         }
       } catch {
         // Gespeicherte Fassung unlesbar: Das Panel liefert gleich die aktuelle.
@@ -103,6 +123,19 @@ export async function fetchLiveFromPanel(token: string, revision: number, endpoi
   });
   need(response.ok, `http_${response.status}`);
   return { raw: await response.text(), signature: response.headers.get(LIVE_SIGNATURE_HEADER) ?? "" };
+}
+
+export async function fetchFotoFromPanel(token: string, sha256: string, endpoint = FOTO_ENDPOINT): Promise<Uint8Array> {
+  const response = await fetch(endpoint + sha256, {
+    redirect: "error",
+    signal: AbortSignal.timeout(30_000),
+    headers: { authorization: `Bearer ${token}`, accept: "image/jpeg" },
+  });
+  need(response.ok, `http_${response.status}`);
+  need(Number(response.headers.get("content-length") ?? 0) <= FOTO_MAX_BYTES, "Foto zu groß.");
+  const bytes = new Uint8Array(await response.arrayBuffer());
+  need(bytes.byteLength <= FOTO_MAX_BYTES, "Foto zu groß.");
+  return bytes;
 }
 
 const AREA = "webseite";
@@ -134,6 +167,11 @@ export function webseiteLiveReady(): Promise<void> {
     fetchSigned: (revision) => fetchLiveFromPanel(secret, revision),
     load: async () => loadLive(await sql()),
     save: async (text) => saveLive(await sql(), text),
+    apply: (next) => {
+      setPrices(next.preise);
+      setPhotoAlts(fotoTexte(next.fotos));
+    },
+    syncFotos: createFotoSync({ fetchFoto: (sha256) => fetchFotoFromPanel(secret, sha256) }),
   }));
   if (secret.length >= 32) setInterval(() => void live.refresh(), POLL_MS).unref();
   started = Promise.race([
