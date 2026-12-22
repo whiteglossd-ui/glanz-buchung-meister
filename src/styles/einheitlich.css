@@ -157,7 +157,7 @@
     /* Seitenfoto steht wie der Inhalt in der rechten Spalte. */
     & main .phero-photo{margin-inline:auto var(--sb-pad);padding-inline:0}
     /* Ratgeber: zwei Beiträge nebeneinander statt einer sehr langen Spalte. */
-    & main .sb-sec__c > .grid.gap-y-10:has(> article){grid-template-columns:repeat(2,minmax(0,1fr))}
+    & main .wrap > section > .grid.gap-y-10:has(> article){grid-template-columns:repeat(2,minmax(0,1fr))}
     & main .customer-photo-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:40px 24px}
     & main .wg-video-grid:not(.wg-video-grid--compact){gap:36px 24px}
   }
