@@ -170,6 +170,19 @@ async function flow(width, height) {
   if (!/^Richtwert \d+ €$/.test(guide ?? "")) problems.push(`${width}px Stark ohne Richtwert: ${guide}`);
   else results.push(`${width}px Stark als Richtwert: ${guide}`);
 
+  // Empfehlung bei Überhang: Classic mit Lederpflege und Alcantara (419 €) kostet mehr als Signature (379 €).
+  await configure({ paket: "classic" });
+  if (await page.locator("[data-empfehlung]").count()) problems.push(`${width}px Empfehlung ohne Überhang`);
+  await pick("extra-lederpflege", "lederpflege");
+  await pick("extra-alcantara", "alcantara");
+  const rat = await page.locator('[data-empfehlung="signature"]').innerText({ timeout: 5_000 }).catch(() => "");
+  if (!/379 €/.test(rat) || !/Nicht dabei: .*Lederpflege/.test(rat)) problems.push(`${width}px Empfehlung Signature fehlt: ${rat}`);
+  else results.push(`${width}px Empfehlung Signature bei teurerer Einzelwahl`);
+  await passt("Leistungen mit Empfehlung");
+  await shot("2b-empfehlung");
+  await page.locator("[data-empfehlung-waehlen]").click();
+  if (!(await page.locator('input[name="paket"][value="signature"]').isChecked())) problems.push(`${width}px Wechsel zu Signature klappt nicht`);
+
   // Bilderstrecke: kompletter Ablauf eines typischen Kunden, je Schritt ein Bild. Frisch geladen: noch kein Paket gewählt,
   // der Laufpreis zeigt den Einstieg mit „ab“ (Classic). Ohne Neuladen bliebe das Paket der Kontrollbeispiele gewählt.
   await open();
@@ -185,8 +198,20 @@ async function flow(width, height) {
   await page.fill('input[maxlength="60"] >> nth=0', "Testmarke");
   await page.fill('input[maxlength="60"] >> nth=1', "Modell");
   await expectPrice("Bilderstrecke Zustand (Einstieg mit Tierhaaren)", "ab 259 €");
-  await passt("Zustand");
+  // Übergabe steht im ersten Schritt (Zielbild Lars), Kontakt erst am Ende.
+  const annahme = await page.locator('input[name="annahme"]').count();
+  if (annahme !== 2) problems.push(`${width}px Selbst bringen: ${annahme} Annahmeorte statt 2`);
+  await passt("Zustand mit Selbst bringen");
   await shot("1-zustand");
+  await page.locator('[data-uebergabe="abholung"]').click();
+  const places = await page.locator('.kf-place input[name="abholung"]').count();
+  if (places !== 10) problems.push(`${width}px Abholung: ${places} Optionen statt 10 (9 kostenlos, anderer Ort)`);
+  const free = await page.locator(".kf-place__price", { hasText: "kostenlos" }).count();
+  if (free !== 9) problems.push(`${width}px Abholung: ${free} kostenlose Orte statt 9`);
+  else results.push(`${width}px Hol- und Bringservice: 9 kostenlose Orte`);
+  await page.locator('[data-option="freudenstadt"]').click();
+  await passt("Zustand mit Abholung");
+  await shot("4-uebergabe");
   await next("leistungen");
   await pick("paket", "signature");
   await expectPrice("Bilderstrecke Signature + Tierhaare wenige", "549 €");
@@ -195,19 +220,10 @@ async function flow(width, height) {
   await next("uebersicht");
   const total = await page.locator("[data-preis-gesamt]").getAttribute("data-preis-gesamt");
   if (total !== "549 €") problems.push(`${width}px Übersicht Gesamtpreis ${total} statt 549 €`);
-  const annahme = await page.locator('input[name="annahme"]').count();
-  if (annahme !== 2) problems.push(`${width}px Selbst bringen: ${annahme} Annahmeorte statt 2`);
-  await passt("Übersicht mit Selbst bringen");
+  const uebergabe = await page.locator("[data-uebergabe-zeile]").innerText();
+  if (!/Freudenstadt/.test(uebergabe) || !/kostenlos/.test(uebergabe)) problems.push(`${width}px Übersicht ohne Übergabe: ${uebergabe}`);
+  await passt("Übersicht");
   await shot("3-uebersicht");
-  await page.locator('[data-uebergabe="abholung"]').click();
-  const places = await page.locator('.kf-place input[name="abholung"]').count();
-  if (places !== 10) problems.push(`${width}px Abholung: ${places} Optionen statt 10 (9 kostenlos, anderer Ort)`);
-  const free = await page.locator(".kf-place__price", { hasText: "kostenlos" }).count();
-  if (free !== 9) problems.push(`${width}px Abholung: ${free} kostenlose Orte statt 9`);
-  else results.push(`${width}px Hol- und Bringservice: 9 kostenlose Orte`);
-  await page.locator('[data-option="freudenstadt"]').click();
-  await passt("Übersicht mit Abholung");
-  await shot("4-uebergabe");
   await page.fill('input[autocomplete="name"]', "Synthetische Prüfanfrage");
   const email = `konfigurator-${width}@example.invalid`;
   await page.fill('input[autocomplete="email"]', email);

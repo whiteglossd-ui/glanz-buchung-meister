@@ -9,6 +9,7 @@ import {
   KONFIGURATOR_SCHRITTE,
   ZUSTAND_ZEILEN,
   bringtNach,
+  empfehlung,
   fehltImKonfigurator,
   klasseFuer,
   STARTAUSWAHL,
@@ -411,4 +412,28 @@ test("Luxus, Oldtimer und Preis nach Prüfung: keine Dauer", () => {
   assert.equal(fahrzeugKarten(mit({ paket: "classic" }), m).find((k) => k.key === "luxus")?.dauerText ?? null, null);
   const van = zusammenfassung(mit({ aufbau: "van", fahrzeug: "van_transporter", paket: "ceramic", innen: "stark" }), m);
   assert.equal(van.dauerText, null, "Transporter Ceramic stark");
+});
+
+test("Empfehlung bei Überhang: größeres Paket nur, wenn die eigene Auswahl mindestens so viel kostet", () => {
+  assert.equal(empfehlung(mit({ paket: "classic", extras: { alcantara: true } }), m), null, "269 € liegt unter Signature 379 €");
+  const tipp = empfehlung(mit({ paket: "classic", extras: { alcantara: true, lederpflege: true } }), m);
+  assert.equal(tipp?.paket, "signature", "419 € liegt über Signature 379 €");
+  assert.equal(tipp?.preisText, "379 €");
+  assert.deepEqual(tipp?.fehlt.sort(), ["Alcantara", "Lederpflege"], "Nicht enthaltene Extras stehen offen dabei");
+  assert.equal(tipp?.preisMitExtras, zusammenfassung(mit({ paket: "signature", extras: { alcantara: true, lederpflege: true } }), m).preisText);
+  // Zustand zählt auf beiden Seiten gleich und löst allein keine Empfehlung aus.
+  assert.equal(empfehlung(mit({ paket: "classic", innen: "stark", aussen: "stark", extras: { tierhaare: "stark", geruch: "stark" } }), m), null);
+});
+
+test("Empfehlung: nie ohne Paket, bei Leasing, Ceramic oder ohne Online-Preis; enthaltene Extras fehlen nicht", () => {
+  const extras = { alcantara: true, lederpflege: true };
+  for (const change of [{ paket: null }, { paket: "leasing" }, { paket: "ceramic" }, { paket: "classic", fahrzeug: "luxus" }] as Partial<Auswahl>[])
+    assert.equal(empfehlung(mit({ ...change, extras }), m), null, JSON.stringify(change));
+  // Ceramic günstiger veröffentlicht: Lederpflege ist dort enthalten, Polymer durch die Keramikversiegelung ersetzt.
+  const guenstig = structuredClone(PRICE_MODEL_V10) as any;
+  guenstig.packages.ceramic.basePriceEur = 500;
+  const tipp = empfehlung(mit({ paket: "signature", extras: { lederpflege: true, polymer: true } }), guenstig);
+  assert.equal(tipp?.paket, "ceramic");
+  assert.deepEqual(tipp?.fehlt, []);
+  assert.equal(tipp?.preisMitExtras, null);
 });

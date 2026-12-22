@@ -15,6 +15,7 @@ import {
   ZUSTAND_EXTRAS,
   ZUSTAND_ZEILEN,
   bringtNach,
+  empfehlung,
   extraKarten,
   gueltigeExtras,
   klasseFuer,
@@ -284,6 +285,26 @@ export function KonfiguratorFlow({
   const politur = leistungsExtras.filter((k) => k.key === "politur_dreistufig" || k.key === "polymer");
   const weitere = leistungsExtras.filter((k) => !politur.includes(k));
   const selbst = auswahl.abholung === "";
+  const ort = selbst
+    ? `Selbst bringen, ${ANNAHME_ORTE.find((o) => o.key === auswahl.annahme)?.titel}`
+    : `Abholung ${ABHOL_ORTE.find((o) => o.slug === auswahl.abholung)?.name ?? "an anderem Ort"}`;
+  const abholPreis = selbst ? "" : auswahl.abholung === "andere" ? "Preis nach Entfernung" : "kostenlos";
+  const tipp = empfehlung(auswahl, priceModel);
+  const tippKarte = tipp ? (
+    <div className="kf-reco" role="status" data-empfehlung={tipp.paket}>
+      <p className="kf-reco__title">Deine Auswahl: {summe.preisText}. {tipp.titel} für dein Auto: {tipp.preisText}.</p>
+      <p>Dabei sind unter anderem: {tipp.dabei.join(", ")}.</p>
+      {tipp.preisMitExtras ? <p>Nicht dabei: {tipp.fehlt.join(", ")}. {tipp.titel} mit diesen Extras: {tipp.preisMitExtras}.</p> : null}
+      <button
+        type="button"
+        className={ctaGhost}
+        data-empfehlung-waehlen
+        onClick={() => setze({ paket: tipp.paket, extras: gueltigeExtras(auswahl.extras, priceModel, tipp.paket) })}
+      >
+        Zu {tipp.titel} wechseln
+      </button>
+    </div>
+  ) : null;
   const dock = [
     { label: "Leistungen wählen", onClick: () => gehe(1) },
     { label: "Zur Übersicht", onClick: () => gehe(2) },
@@ -358,6 +379,47 @@ export function KonfiguratorFlow({
               <AbschnittText texte={texte} abschnitt="aussen" />
               <AbschnittText texte={texte} abschnitt="lack" />
               <div className="kf-conds">{ZUSTAND_ZEILEN.filter((z) => z.gruppe === "aussen").map(zeile)}</div>
+              <h3 className="kf-sub">Übergabe</h3>
+              <AbschnittText texte={texte} abschnitt="uebergabe" />
+              <div className="kf-handover" role="radiogroup" aria-label="Übergabe">
+                <button type="button" role="radio" aria-checked={selbst} className="kf-choice" data-uebergabe="selbst" onClick={() => setze({ abholung: "" })}>
+                  <b>Selbst bringen</b><small>Übergabe in Horb oder Loßburg nach Termin.</small>
+                </button>
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={!selbst}
+                  className="kf-choice"
+                  data-uebergabe="abholung"
+                  onClick={() => { if (selbst) setze({ abholung: ABHOL_ORTE[0].slug }); }}
+                >
+                  <b>Hol- und Bringservice</b><small>Wir holen dein Auto ab und bringen es zurück.</small>
+                </button>
+              </div>
+              {selbst ? (
+                <fieldset className="kf-options">
+                  <legend className="kf-legend">Wo bringst du dein Auto vorbei?</legend>
+                  {ANNAHME_ORTE.map((o) => (
+                    <label className="kf-place kf-place--stack" key={o.key} data-option={o.key} data-checked={auswahl.annahme === o.key || undefined}>
+                      <input type="radio" name="annahme" checked={auswahl.annahme === o.key} onChange={() => setze({ annahme: o.key })} />
+                      <span className="kf-place__name">{o.titel}</span>
+                      <span className="kf-place__price">{o.text}</span>
+                    </label>
+                  ))}
+                </fieldset>
+              ) : (
+                <fieldset className="kf-options kf-options--places">
+                  <legend className="kf-legend">Wo holen wir dein Auto ab?</legend>
+                  <p className="kf-cond__hint kf-span">In diesen neun Orten ist der Hol- und Bringservice kostenlos. {ABHOL_HINWEIS}.</p>
+                  {[...ABHOL_ORTE.map((o) => ({ slug: o.slug, name: o.name, preis: "kostenlos" })), { slug: "andere", name: "Anderer Ort", preis: "Preis nach Entfernung" }].map((o) => (
+                    <label className="kf-place" key={o.slug} data-option={o.slug} data-checked={auswahl.abholung === o.slug || undefined}>
+                      <input type="radio" name="abholung" checked={auswahl.abholung === o.slug} onChange={() => setze({ abholung: o.slug })} />
+                      <span className="kf-place__name">{o.name}</span>
+                      <span className="kf-place__price">{o.preis}</span>
+                    </label>
+                  ))}
+                </fieldset>
+              )}
               <label className="kf-field kf-field--wide kf-note">
                 <span>Was sollten wir noch wissen? (optional)</span>
                 <textarea
@@ -417,6 +479,7 @@ export function KonfiguratorFlow({
               ) : (
                 <p className="kf-step__lead">Wähle ein Paket. Danach siehst du die passenden Zusatzleistungen.</p>
               )}
+              {tippKarte}
               {fehler ? <p className="kf-error" role="alert">{fehler}</p> : null}
               <div className="kf-nav">
                 <button type="button" className={ctaGhost} onClick={() => gehe(0)}>Zurück</button>
@@ -433,13 +496,15 @@ export function KonfiguratorFlow({
               <div className="kf-bill">
                 <ul className="kf-bill__lines">
                   {summe.zeilen.map((z) => <li key={z.label}><span>{z.label}</span><span>{z.betrag}</span></li>)}
-                  <li><span>Übergabe</span><span>{selbst ? "Selbst bringen" : auswahl.abholung === "andere" ? "Preis nach Entfernung" : "kostenlos"}</span></li>
+                  <li data-uebergabe-zeile><span>{ort}</span><span>{abholPreis || "nach Termin"}</span></li>
                 </ul>
                 <p className="kf-bill__total"><span>Gesamtpreis inkl. 19 % MwSt.</span><b data-preis-gesamt={summe.preisText}>{summe.preisText}</b></p>
                 <p className="kf-bill__time">{summe.dauerText ? `Dauer ${summe.dauerText}` : "Dauer nach Prüfung"}</p>
                 {summe.hinweise.map((h) => <p className="kf-sum__note" key={h}>{h}</p>)}
-                <button type="button" className="kf-link" onClick={() => gehe(1)}>Leistungen ändern</button>
+                <button type="button" className="kf-link" onClick={() => gehe(1)}>Leistungen ändern</button>{" "}
+                <button type="button" className="kf-link" onClick={() => gehe(0)}>Zustand oder Übergabe ändern</button>
               </div>
+              {tippKarte}
               <details className="kf-details kf-details--box">
                 <summary>Fahrzeugzustand</summary>
                 <ul>
@@ -449,47 +514,6 @@ export function KonfiguratorFlow({
                 </ul>
               </details>
 
-              <h3 className="kf-sub">Übergabe</h3>
-              <AbschnittText texte={texte} abschnitt="uebergabe" />
-              <div className="kf-handover" role="radiogroup" aria-label="Übergabe">
-                <button type="button" role="radio" aria-checked={selbst} className="kf-choice" data-uebergabe="selbst" onClick={() => setze({ abholung: "" })}>
-                  <b>Selbst bringen</b><small>Übergabe in Horb oder Loßburg nach Termin.</small>
-                </button>
-                <button
-                  type="button"
-                  role="radio"
-                  aria-checked={!selbst}
-                  className="kf-choice"
-                  data-uebergabe="abholung"
-                  onClick={() => { if (selbst) setze({ abholung: ABHOL_ORTE[0].slug }); }}
-                >
-                  <b>Hol- und Bringservice</b><small>Wir holen dein Auto ab und bringen es zurück.</small>
-                </button>
-              </div>
-              {selbst ? (
-                <fieldset className="kf-options">
-                  <legend className="kf-legend">Wo bringst du dein Auto vorbei?</legend>
-                  {ANNAHME_ORTE.map((o) => (
-                    <label className="kf-place kf-place--stack" key={o.key} data-option={o.key} data-checked={auswahl.annahme === o.key || undefined}>
-                      <input type="radio" name="annahme" checked={auswahl.annahme === o.key} onChange={() => setze({ annahme: o.key })} />
-                      <span className="kf-place__name">{o.titel}</span>
-                      <span className="kf-place__price">{o.text}</span>
-                    </label>
-                  ))}
-                </fieldset>
-              ) : (
-                <fieldset className="kf-options kf-options--places">
-                  <legend className="kf-legend">Wo holen wir dein Auto ab?</legend>
-                  <p className="kf-cond__hint kf-span">In diesen neun Orten ist der Hol- und Bringservice kostenlos. {ABHOL_HINWEIS}.</p>
-                  {[...ABHOL_ORTE.map((o) => ({ slug: o.slug, name: o.name, preis: "kostenlos" })), { slug: "andere", name: "Anderer Ort", preis: "Preis nach Entfernung" }].map((o) => (
-                    <label className="kf-place" key={o.slug} data-option={o.slug} data-checked={auswahl.abholung === o.slug || undefined}>
-                      <input type="radio" name="abholung" checked={auswahl.abholung === o.slug} onChange={() => setze({ abholung: o.slug })} />
-                      <span className="kf-place__name">{o.name}</span>
-                      <span className="kf-place__price">{o.preis}</span>
-                    </label>
-                  ))}
-                </fieldset>
-              )}
               <p className="kf-assure">
                 <b>Unverbindliche Einschätzung.</b> Wir sehen uns dein Auto an und bestätigen dir den Preis, bevor du zusagst.
               </p>
@@ -544,6 +568,7 @@ export function KonfiguratorFlow({
                   ...ZUSTAND_ZEILEN.map((z) => (
                     <li key={z.key}><span>{z.titel}</span><span>{(z.optionen.find((o) => o.key === wert(z)) ?? z.optionen[0]).titel}</span></li>
                   )),
+                  <li key="ort"><span>Übergabe</span><span>{ort}</span></li>,
                 ]
               : summe.zeilen.map((z) => <li key={z.label}><span>{z.label}</span><span>{z.betrag}</span></li>)}
           </ul>

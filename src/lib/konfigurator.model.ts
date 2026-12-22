@@ -348,6 +348,52 @@ export function gueltigeExtras(extras: Auswahl["extras"], model: PriceModel, pak
   return out;
 }
 
+export type Empfehlung = {
+  paket: PaketKey;
+  titel: string;
+  /** Preis des größeren Pakets für dasselbe Auto und denselben Zustand, ohne die Extras aus `fehlt`. */
+  preisText: string;
+  dabei: string[];
+  /** Gewählte Extras, die auch im größeren Paket extra kosten. */
+  fehlt: string[];
+  /** Preis des größeren Pakets mit allen gewählten Extras, nur wenn `fehlt` nicht leer ist. */
+  preisMitExtras: string | null;
+};
+
+/**
+ * Empfehlung bei Überhang (Zielbild Lars): Kostet die eigene Auswahl mindestens so viel wie ein größeres Paket,
+ * nennen wir dieses Paket. Was dort nicht enthalten ist, steht offen dabei, damit der Vergleich ehrlich bleibt.
+ * Leasing ist ein eigener Anlass und nimmt nicht teil. Preise nur aus der Engine.
+ */
+export function empfehlung(a: Auswahl, model: PriceModel): Empfehlung | null {
+  const reihe: PaketKey[] = ["classic", "signature", "ceramic"];
+  const start = a.paket ? reihe.indexOf(a.paket) : -1;
+  if (start < 0) return null;
+  const jetzt = zusammenfassung(a, model).preisEur;
+  if (jetzt === null) return null;
+  const gewaehlt = Object.entries(gueltigeExtras(a.extras, model, reihe[start]));
+  for (const paket of reihe.slice(start + 1).reverse()) {
+    const zustand = gewaehlt.filter(([key]) => (ZUSTAND_EXTRAS as readonly string[]).includes(key));
+    const fehlt = gewaehlt
+      .filter(([key]) => !(ZUSTAND_EXTRAS as readonly string[]).includes(key))
+      .map(([key]) => model.extras[key as keyof PriceModel["extras"]] as { label: string; includedIn?: string[]; kind?: string; onlyFor?: string[] })
+      // Enthaltene Extras fehlen nicht. Ein Schutzwechsel, den es dort nicht gibt, ist durch den Schutz des Pakets ersetzt.
+      .filter((extra) => !extra.includedIn?.includes(paket) && !(extra.kind === "schutzwechsel" && extra.onlyFor && !extra.onlyFor.includes(paket)))
+      .map((extra) => extra.label);
+    const ohne = zusammenfassung({ ...a, paket, extras: Object.fromEntries(zustand) }, model);
+    if (ohne.preisEur === null || jetzt < ohne.preisEur) continue;
+    return {
+      paket,
+      titel: model.packages[paket].label,
+      preisText: ohne.preisText,
+      dabei: PAKET_PUNKTE[paket].filter((punkt) => !punkt.startsWith("Alles aus")),
+      fehlt,
+      preisMitExtras: fehlt.length ? zusammenfassung({ ...a, paket }, model).preisText : null,
+    };
+  }
+  return null;
+}
+
 export function fahrzeugKarten(a: Auswahl, model: PriceModel): Karte[] {
   return Object.entries(model.vehicleClasses).map(([key, v]) => {
     const s = zusammenfassung({ ...a, fahrzeug: key }, model);
