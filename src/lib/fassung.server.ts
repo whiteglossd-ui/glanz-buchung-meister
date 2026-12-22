@@ -164,7 +164,18 @@ type PhotoFetcher = (sha256: string) => Promise<Uint8Array>;
  * Hält die Lesekopie im Prozess. Seitenaufrufe warten nie auf das Panel (D73): `current()` antwortet sofort,
  * `maybeRefresh()` fragt höchstens einmal je Frist. Fehler, falsche Signatur oder Panel-Ausfall ersetzen nichts.
  */
-export function createFassungReader(options: { secret: string; fetchRaw: Fetcher; fetchPhoto?: PhotoFetcher; now?: () => number; ttlMs?: number }) {
+export function createFassungReader(options: {
+  secret: string;
+  fetchRaw: Fetcher;
+  fetchPhoto?: PhotoFetcher;
+  now?: () => number;
+  ttlMs?: number;
+  /** Zuletzt übernommener Text aus der Datenbank: gilt nach einem Neustart, bis das Panel antwortet. */
+  load?: () => Promise<{ raw: string; signature: string } | null>;
+  save?: (text: { raw: string; signature: string }) => Promise<void>;
+  /** Läuft bei jedem neuen Stand, bevor eine Seite ihn zeigt. */
+  onChange?: (state: FassungState) => void;
+}) {
   const now = options.now ?? Date.now;
   const ttl = options.ttlMs ?? 5 * 60_000;
   let state: FassungState = { source: "eingebaut" };
@@ -193,27 +204,47 @@ export function createFassungReader(options: { secret: string; fetchRaw: Fetcher
   }
   let checkedAt = Number.NEGATIVE_INFINITY;
   let running: Promise<void> | null = null;
+  const stand = (value: FassungState) => (value.source === "fassung" ? value.revision : 0);
+  async function uebernehmen({ raw, signature }: { raw: string; signature: string }) {
+    const fassung = verifyFassung(raw, signature, options.secret);
+    const live = fassung.live;
+    // Erst alle Fotos prüfen, dann Fassung und Fotos zusammen tauschen: Die Seite zeigt nie ein Foto, das noch fehlt.
+    const nextPhotos = live ? await syncPhotos(live.karten) : new Map<string, FotoEintrag>();
+    const vorher = stand(state);
+    state = live
+      ? { source: "fassung", revision: live.revision, publishedAt: live.publishedAt, priceModel: live.priceModel, karten: live.karten, texte: live.texte, faq: live.faq }
+      : { source: "eingebaut" };
+    photos = nextPhotos;
+    if (stand(state) === vorher) return false;
+    options.onChange?.(state);
+    return true;
+  }
   async function refresh() {
     checkedAt = now();
     if (options.secret.length < 32) return;
     try {
-      const { raw, signature } = await options.fetchRaw();
-      const fassung = verifyFassung(raw, signature, options.secret);
-      const live = fassung.live;
-      // Erst alle Fotos prüfen, dann Fassung und Fotos zusammen tauschen: Die Seite zeigt nie ein Foto, das noch fehlt.
-      const nextPhotos = live ? await syncPhotos(live.karten) : new Map<string, FotoEintrag>();
-      state = live
-        ? { source: "fassung", revision: live.revision, publishedAt: live.publishedAt, priceModel: live.priceModel, karten: live.karten, texte: live.texte, faq: live.faq }
-        : { source: "eingebaut" };
-      photos = nextPhotos;
+      const text = await options.fetchRaw();
+      if (await uebernehmen(text)) await options.save?.(text).catch(() => undefined);
     } catch {
       // Letzte gültige Lesekopie bleibt; ohne sie gilt der eingebaute Stand.
     }
+  }
+  /** Beim Start des Servers: zuerst die gespeicherte Fassung, dann das Panel. */
+  async function start() {
+    if (options.secret.length < 32) return;
+    try {
+      const saved = await options.load?.();
+      if (saved) await uebernehmen(saved);
+    } catch {
+      // Gespeicherte Fassung unlesbar: Das Panel liefert gleich die aktuelle.
+    }
+    await refresh();
   }
   return {
     current: () => state,
     photo: (sha256: string): FotoEintrag | null => photos.get(sha256) ?? null,
     refresh,
+    start,
     maybeRefresh() {
       if (now() - checkedAt < ttl) return running ?? Promise.resolve();
       running ??= refresh().finally(() => {
@@ -405,12 +436,13 @@ export async function fassungSitemapResponse(response: Response, state: FassungS
 
 let shared: ReturnType<typeof createFassungReader> | null = null;
 /** Prozessweiter Leser. Ohne HUB_SYNC_TOKEN fragt er nie und bleibt beim eingebauten Stand. */
-export function sharedFassungReader() {
+export function sharedFassungReader(speicher: Pick<Parameters<typeof createFassungReader>[0], "load" | "save" | "onChange"> = {}) {
   const token = process.env.HUB_SYNC_TOKEN?.trim() ?? "";
   shared ??= createFassungReader({
     secret: process.env.KONFIGURATOR_PROBE === "1" ? "" : token,
     fetchRaw: () => fetchFassungFromPanel(token),
     fetchPhoto: (sha256) => fetchPhotoFromPanel(token, sha256),
+    ...speicher,
   });
   return shared;
 }

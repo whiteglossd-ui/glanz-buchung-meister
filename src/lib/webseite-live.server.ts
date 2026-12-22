@@ -2,6 +2,9 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import { checkPriceOverrides, setPrices, type PriceOverrides } from "../data/prices.ts";
 import { setPhotoAlts } from "../data/foto-alt.ts";
 import type { Sql } from "./db.ts";
+import { sharedFassungReader } from "./fassung.server.ts";
+import { seitenPreise } from "./modell-preise.ts";
+import type { PriceModelV10 } from "./price-engine-v10.mjs";
 import { FOTO_MAX_BYTES, checkFotos, createFotoSync, fotoTexte, type Fotos } from "./webseite-fotos.server.ts";
 
 /**
@@ -140,14 +143,16 @@ export async function fetchFotoFromPanel(token: string, sha256: string, endpoint
 
 const AREA = "webseite";
 const EVENT = "panel_fassung_uebernommen";
+/** Fassung aus „Webseite & Preise“: Preismodell, Texte und Fotos des Preis-Konfigurators. */
+export const MODELL_EVENT = "preis_fassung_uebernommen";
 
 /** Eine Zeile je übernommener Fassung im vorhandenen Ereignisprotokoll. Dafür ist keine neue Tabelle nötig. */
-export async function saveLive(sql: Sql, { raw, signature }: SignedText) {
-  await sql`insert into automation_events(area,event,context) values(${AREA},${EVENT},${JSON.stringify({ raw, signature })})`;
+export async function saveLive(sql: Sql, { raw, signature }: SignedText, event = EVENT) {
+  await sql`insert into automation_events(area,event,context) values(${AREA},${event},${JSON.stringify({ raw, signature })})`;
 }
-export async function loadLive(sql: Sql): Promise<SignedText | null> {
+export async function loadLive(sql: Sql, event = EVENT): Promise<SignedText | null> {
   const [row] = await sql<{ context: string }>`
-    select context from automation_events where shop_id='white-gloss' and area=${AREA} and event=${EVENT} order by id desc limit 1`;
+    select context from automation_events where shop_id='white-gloss' and area=${AREA} and event=${event} order by id desc limit 1`;
   return row ? (JSON.parse(row.context) as SignedText) : null;
 }
 
@@ -156,28 +161,44 @@ const POLL_MS = 60_000;
 const START_WAIT_MS = 2_500;
 let reader: ReturnType<typeof createLiveReader> | undefined;
 let started: Promise<void> | undefined;
+let modellStand: string | null = null;
 
 /** Vor jeder Antwort des Servers. Wartet nur beim allerersten Aufruf, danach fragt ein Zeitgeber im Hintergrund. */
 export function webseiteLiveReady(): Promise<void> {
   if (started) return started;
   const secret = (process.env.HUB_SYNC_TOKEN ?? "").trim();
   const sql = async () => (await import("./db.ts")).getSql();
+  let einzelpreise: PriceOverrides = {};
+  let modell: PriceModelV10 | null = null;
+  const preiseSetzen = () => void setPrices(seitenPreise(modell, einzelpreise));
+  const konfigurator = sharedFassungReader({
+    load: async () => loadLive(await sql(), MODELL_EVENT),
+    save: async (text) => saveLive(await sql(), text, MODELL_EVENT),
+    onChange: (state) => {
+      modell = state.source === "fassung" ? state.priceModel : null;
+      modellStand = state.source === "fassung" ? state.publishedAt : null;
+      preiseSetzen();
+    },
+  });
   const live = (reader = createLiveReader({
     secret,
     fetchSigned: (revision) => fetchLiveFromPanel(secret, revision),
     load: async () => loadLive(await sql()),
     save: async (text) => saveLive(await sql(), text),
     apply: (next) => {
-      setPrices(next.preise);
+      einzelpreise = next.preise;
+      preiseSetzen();
       setPhotoAlts(fotoTexte(next.fotos));
     },
     syncFotos: createFotoSync({ fetchFoto: (sha256) => fetchFotoFromPanel(secret, sha256) }),
   }));
-  if (secret.length >= 32) setInterval(() => void live.refresh(), POLL_MS).unref();
+  if (secret.length >= 32) setInterval(() => void Promise.all([live.refresh(), konfigurator.refresh()]), POLL_MS).unref();
   started = Promise.race([
-    live.start(),
+    Promise.all([live.start(), konfigurator.start()]).then(() => undefined),
     new Promise<void>((resolve) => setTimeout(resolve, START_WAIT_MS).unref()),
   ]);
   return started;
 }
-export const webseiteLive = () => reader?.current() ?? null;
+/** Zeitpunkt der letzten übernommenen Veröffentlichung, `null` ohne Veröffentlichung im Panel. */
+export const webseiteStand = () =>
+  [reader?.current()?.publishedAt, modellStand].filter((zeit) => typeof zeit === "string").sort((a, b) => Date.parse(a) - Date.parse(b)).at(-1) ?? null;

@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { priceOverrides } from "@/data/prices";
 import { offerFiles } from "@/lib/offer-files";
-import { webseiteLive } from "@/lib/webseite-live.server";
+import { webseiteStand } from "@/lib/webseite-live.server";
 
 /**
  * `/llms.txt` (und mit `?voll` `/llms-full.txt`) mit den veröffentlichten Panel-Preisen.
@@ -11,9 +11,9 @@ export const Route = createFileRoute("/api/ki-uebersicht")({
   server: {
     handlers: {
       GET: ({ request }) => {
-        const live = webseiteLive();
-        if (!live || !Object.keys(priceOverrides()).length) return new Response(null, { status: 204 });
-        const stand = new Date(live.publishedAt).toLocaleDateString("de-DE", {
+        const zeitpunkt = webseiteStand();
+        if (!zeitpunkt || !Object.keys(priceOverrides()).length) return new Response(null, { status: 204 });
+        const stand = new Date(zeitpunkt).toLocaleDateString("de-DE", {
           day: "2-digit", month: "2-digit", year: "numeric", timeZone: "Europe/Berlin",
         });
         const [short, full] = offerFiles(stand);
