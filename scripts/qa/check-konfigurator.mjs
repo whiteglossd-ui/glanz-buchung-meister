@@ -1,4 +1,4 @@
-// Etappe 4: kompletter Konfigurator-Ablauf im isolierten Prüfserver (Vorschau, sendet nichts nach außen).
+// Etappe 4 (Aufbau nach Lars' Vorlage): kompletter Konfigurator-Ablauf im isolierten Prüfserver (Vorschau, sendet nichts nach außen).
 // Prüft die Kontrollbeispiele in der echten Oberfläche und legt je Schritt ein Bild für 390 und 1366 px ab.
 import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
@@ -68,15 +68,25 @@ async function flow(width, height) {
     await page.locator("[data-weiter]").click();
     await step(key);
   };
-  async function configure({ fahrzeug = "kompakt", innen = "leicht", aussen = "leicht", lack = "leicht", paket }) {
+  const zustand = (zeile, wert) => page.locator(`[data-zustand="${zeile}/${wert}"]`).click();
+  async function luxus(on) {
+    const now = (await page.locator("[data-luxus]").getAttribute("aria-checked")) === "true";
+    if (now !== on) await page.locator("[data-luxus]").click();
+  }
+  // Ablauf wie Vorlage: Schritt 1 Zustand (Aufbau, Luxus, Bereiche), Schritt 2 Leistungen (Paket).
+  async function configure({ aufbau = "kompakt", lux = false, innen = "leicht", sitze = "leicht", aussen = "leicht", lack = "leicht", tierhaare = "keine", paket }) {
     await page.locator(".kf-steps__btn").first().click();
-    await step("auto");
-    await pick("fahrzeug", fahrzeug);
-    await next("zustand");
-    await pick("innen", innen);
-    await pick("aussen", aussen);
-    await pick("lack", lack);
-    await next("paket");
+    await step("zustand");
+    await page.locator(`[data-aufbau="${aufbau}"]`).click();
+    await luxus(lux);
+    await zustand("innen", innen);
+    await zustand("sitze", sitze);
+    await zustand("tierhaare", tierhaare);
+    await zustand("geruch", "keine");
+    await zustand("dachhimmel", "keine");
+    await zustand("aussen", aussen);
+    await zustand("lack", lack);
+    await next("leistungen");
     await pick("paket", paket);
   }
 
@@ -84,29 +94,30 @@ async function flow(width, height) {
   assert.equal(response?.status(), 200);
   assert.equal(await page.locator("h1").count(), 1);
   assert.match((await page.locator('meta[name="robots"]').getAttribute("content")) ?? "", /noindex/);
-  await step("auto");
-  // Hydration abwarten: Erst wenn React den Klick übernimmt, trägt die Karte data-checked.
+  await step("zustand");
+  // Hydration abwarten: Erst wenn React den Klick übernimmt, steht aria-pressed auf true.
   for (let tries = 0; ; tries += 1) {
-    await pick("fahrzeug", "kleinwagen");
-    if (await page.locator('label[data-option="kleinwagen"][data-checked]').count()) break;
+    await page.locator('[data-aufbau="kleinwagen"]').click();
+    if ((await page.locator('[data-aufbau="kleinwagen"]').getAttribute("aria-pressed")) === "true") break;
     if (tries > 40) throw new Error(`${width}px Seite reagiert nicht (Hydration)`);
     await page.waitForTimeout(250);
   }
-  await pick("fahrzeug", "kompakt");
+  await page.locator('[data-aufbau="kompakt"]').click();
   await expectPrice("Start (Einstieg)", "ab 169 €");
-  await page.locator('label:has(input[name="fahrzeug"])').first().waitFor();
-  await page.fill('input[maxlength="60"] >> nth=0', "Testmarke");
-  await page.fill('input[maxlength="60"] >> nth=1', "Modell");
-  await shot("1-auto");
+  const tabs = await page.locator(".kf-steps__btn").allTextContents();
+  if (tabs.join("|") !== "1Zustand|2Leistungen|3Übersicht") problems.push(`${width}px Schrittleiste: ${tabs.join("|")}`);
+  else results.push(`${width}px Schrittleiste Zustand · Leistungen · Übersicht`);
 
   // Kontrollbeispiele Lars, exakt über die Oberfläche.
   await configure({ paket: "classic" });
   await expectPrice("Classic Kompakt leicht", "169 €");
   await configure({ innen: "mittel", paket: "classic" });
   await expectPrice("Classic + Innen mittel", "229 €");
+  await configure({ sitze: "mittel", paket: "classic" });
+  await expectPrice("Classic + Sitzflecken (zählt wie Innen mittel)", "229 €");
   await configure({ aussen: "mittel", paket: "classic" });
   await expectPrice("Classic + Außen mittel", "199 €");
-  await configure({ fahrzeug: "mittelklasse", innen: "mittel", aussen: "mittel", lack: "mittel", paket: "signature" });
+  await configure({ aufbau: "suv", innen: "mittel", aussen: "mittel", lack: "mittel", paket: "signature" });
   await expectPrice("SUV Signature mittel", "649 €");
   const time = await page.locator(".kf-sum__time").textContent();
   if (!time?.includes("ca. 7–8 Std.")) problems.push(`${width}px SUV Signature Dauer: ${time}`);
@@ -114,38 +125,49 @@ async function flow(width, height) {
   await expectPrice("Ceramic Kompakt leicht", "899 €");
   await configure({ innen: "mittel", aussen: "mittel", paket: "leasing" });
   await expectPrice("Leasing kompakt mittel", "ab 439 €");
-  await configure({ fahrzeug: "van_transporter", innen: "stark", paket: "ceramic" });
+  await configure({ aufbau: "van", innen: "stark", paket: "ceramic" });
   await expectPrice("Transporter + Ceramic + stark", "Preis nach Prüfung");
-  await configure({ fahrzeug: "luxus", paket: "classic" });
+  await configure({ lux: true, paket: "classic" });
   await expectPrice("Luxus", "Preis nach Prüfung");
-  await configure({ fahrzeug: "oldtimer", paket: "signature" });
+  await configure({ aufbau: "oldtimer", paket: "signature" });
   await expectPrice("Oldtimer", "Preis nach Prüfung");
+  await configure({ innen: "stark", paket: "classic" });
+  const guide = await price();
+  if (!/^Richtwert \d+ €$/.test(guide ?? "")) problems.push(`${width}px Stark ohne Richtwert: ${guide}`);
+  else results.push(`${width}px Stark als Richtwert: ${guide}`);
 
-  // Bilderstrecke: kompletter Ablauf eines typischen Kunden.
+  // Bilderstrecke: kompletter Ablauf eines typischen Kunden, je Schritt ein Bild.
   await page.locator(".kf-steps__btn").first().click();
-  await step("auto");
-  await pick("fahrzeug", "kompakt");
-  await next("zustand");
-  await pick("innen", "mittel");
-  await pick("aussen", "leicht");
-  await pick("lack", "mittel");
-  await shot("2-zustand");
-  await next("paket");
+  await step("zustand");
+  await page.locator('[data-aufbau="kompakt"]').click();
+  await luxus(false);
+  await zustand("innen", "mittel");
+  await zustand("sitze", "leicht");
+  await zustand("tierhaare", "leicht");
+  await zustand("aussen", "leicht");
+  await zustand("lack", "mittel");
+  await page.fill('input[maxlength="60"] >> nth=0', "Testmarke");
+  await page.fill('input[maxlength="60"] >> nth=1', "Modell");
+  await expectPrice("Bilderstrecke Zustand (Einstieg mit Tierhaaren)", "ab 259 €");
+  await shot("1-zustand");
+  await next("leistungen");
   await pick("paket", "signature");
-  await expectPrice("Bilderstrecke Signature", "519 €");
-  await shot("3-paket");
-  await next("extras");
-  await page.locator('[data-option="tierhaare"] [data-stufe="leicht"]').click();
-  await expectPrice("Bilderstrecke + Tierhaare leicht", "549 €");
-  await shot("4-wuensche");
-  await next("abholung");
+  await expectPrice("Bilderstrecke Signature + Tierhaare wenige", "549 €");
+  await shot("2-leistungen");
+  await next("uebersicht");
+  const total = await page.locator("[data-preis-gesamt]").getAttribute("data-preis-gesamt");
+  if (total !== "549 €") problems.push(`${width}px Übersicht Gesamtpreis ${total} statt 549 €`);
+  const annahme = await page.locator('input[name="annahme"]').count();
+  if (annahme !== 2) problems.push(`${width}px Selbst bringen: ${annahme} Annahmeorte statt 2`);
+  await shot("3-uebersicht");
+  await page.locator('[data-uebergabe="abholung"]').click();
   const places = await page.locator('.kf-place input[name="abholung"]').count();
-  if (places !== 11) problems.push(`${width}px Abholung: ${places} Optionen statt 11 (selbst, 9 kostenlos, anderer Ort)`);
+  if (places !== 10) problems.push(`${width}px Abholung: ${places} Optionen statt 10 (9 kostenlos, anderer Ort)`);
   const free = await page.locator(".kf-place__price", { hasText: "kostenlos" }).count();
   if (free !== 9) problems.push(`${width}px Abholung: ${free} kostenlose Orte statt 9`);
+  else results.push(`${width}px Hol- und Bringservice: 9 kostenlose Orte`);
   await page.locator('[data-option="freudenstadt"]').click();
-  await shot("5-abholung");
-  await next("kontakt");
+  await shot("4-uebergabe");
   await page.fill('input[autocomplete="name"]', "Synthetische Prüfanfrage");
   await page.fill('input[autocomplete="email"]', "pruefung@example.invalid");
   await page.fill('input[type="date"]', saturday());
@@ -156,7 +178,7 @@ async function flow(width, height) {
   else results.push(`${width}px Wochenendtermin abgelehnt`);
   await page.fill('input[type="date"]', weekday(14));
   if (width < 640) {
-    // Handy: Die klebende Preisleiste darf nicht unter der Webseiten-Leiste (Menü · Termin · Kontakt) liegen.
+    // Handy: Die Preisleiste (Dock) darf nicht unter der Webseiten-Leiste (Menü · Termin · Kontakt) liegen.
     await page.evaluate(() => {
       const step = document.querySelector(".kf-step");
       if (step) window.scrollTo(0, step.getBoundingClientRect().top + window.scrollY - 80);
@@ -171,14 +193,14 @@ async function flow(width, height) {
     else if (overlap > 1) problems.push(`${width}px Preisleiste liegt ${Math.round(overlap)} px unter der Handy-Leiste`);
     else results.push(`${width}px Preisleiste frei über der Handy-Leiste`);
   }
-  await shot("6-kontakt");
+  await shot("5-kontakt");
   await page.locator("[data-senden]").click();
   await page.waitForSelector('[data-konfigurator-ergebnis="vorschau"]', { timeout: 10_000 }).catch(() => {
     problems.push(`${width}px Ergebnis „Vorschau“ fehlt`);
   });
   const endPrice = await page.locator("[data-preis-ende]").getAttribute("data-preis-ende").catch(() => null);
   if (endPrice !== "549 €") problems.push(`${width}px Endpreis ${endPrice} statt 549 €`);
-  await shot("7-ergebnis");
+  await shot("6-ergebnis");
 
   // Keine Centpreise, nur ganze Euro mit 9er-Endung oder „nach Prüfung“.
   const body = await page.locator("main").innerText();

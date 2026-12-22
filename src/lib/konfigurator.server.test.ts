@@ -12,7 +12,7 @@ import {
 const token = "synthetic-hub-secret-with-at-least-32-characters";
 const now = new Date("2026-12-21T12:00:00.000Z");
 const anfrage = {
-  auswahl: { ...STARTAUSWAHL, paket: "signature" as const, fahrzeug: "mittelklasse", innen: "mittel" as const, aussen: "mittel" as const, lack: "mittel" as const },
+  auswahl: { ...STARTAUSWAHL, paket: "signature" as const, aufbau: "suv" as const, fahrzeug: "mittelklasse", innen: "mittel" as const, aussen: "mittel" as const, lack: "mittel" as const },
   kontakt: { name: "Synthetische Anfrage", email: "test@example.invalid", telefon: "", nachricht: "", wunschtag: "", datenschutz: true },
 };
 const fassung = { source: "fassung" as const, revision: 4, publishedAt: "2026-12-22T08:00:00.000Z", priceModel: PRICE_MODEL_V10 };

@@ -8,43 +8,78 @@ import type { PriceModelV10 as PriceModel } from "./price-engine-v10.mjs";
  */
 export type Stufe = "leicht" | "mittel" | "stark";
 export type PaketKey = "classic" | "signature" | "ceramic" | "leasing";
+export type AufbauKey = "kleinwagen" | "kompakt" | "mittelklasse" | "limousine" | "suv" | "cabrio" | "van" | "oldtimer";
+export type AnnahmeKey = "horb" | "lossburg";
 export type Auswahl = {
+  /** Aufbau wie in der Vorlage (acht Karten); der Preis rechnet nur mit der V10-Klasse in `fahrzeug`. */
+  aufbau: AufbauKey;
   fahrzeug: string;
   marke: string;
   modell: string;
   innen: Stufe;
+  /** Sitzflecken: zählt wie die Vorlage über die höhere Stufe aus Innenraum und Sitzen, nie doppelt. */
+  sitze: Stufe;
   aussen: Stufe;
   lack: Stufe;
   paket: PaketKey | null;
   extras: Record<string, string | boolean>;
   abholung: string;
+  /** Nur bei „Selbst bringen“ (abholung leer): wo wir das Auto annehmen. */
+  annahme: AnnahmeKey;
 };
 export type Karte = { key: string; titel: string; erklaerung: string; tipp: string; preisText: string; dauerText?: string | null };
 
+/** Ablauf aus Lars' Vorlage (preview.zip): drei Schritte, Kontakt erst in der Übersicht. */
 export const KONFIGURATOR_SCHRITTE = [
-  { key: "auto", titel: "Dein Auto" },
   { key: "zustand", titel: "Zustand" },
-  { key: "paket", titel: "Paket" },
-  { key: "extras", titel: "Wünsche" },
-  { key: "abholung", titel: "Hol- & Bringservice" },
-  { key: "kontakt", titel: "Anfrage" },
+  { key: "leistungen", titel: "Leistungen" },
+  { key: "uebersicht", titel: "Übersicht" },
 ] as const;
 
+export const AUFBAUTEN: { key: AufbauKey; titel: string; beispiel: string; klasse: string }[] = [
+  { key: "kleinwagen", titel: "Kleinwagen", beispiel: "z. B. Fiat 500", klasse: "kleinwagen" },
+  { key: "kompakt", titel: "Kompaktklasse", beispiel: "z. B. VW Golf", klasse: "kompakt" },
+  { key: "mittelklasse", titel: "Mittelklasse", beispiel: "auch Kombis", klasse: "mittelklasse" },
+  { key: "limousine", titel: "Limousine", beispiel: "z. B. BMW 5er", klasse: "mittelklasse" },
+  { key: "suv", titel: "SUV / Geländewagen", beispiel: "z. B. VW Tiguan", klasse: "mittelklasse" },
+  { key: "cabrio", titel: "Cabrio", beispiel: "Stoff- oder Klappdach", klasse: "mittelklasse" },
+  { key: "van", titel: "Van / Transporter", beispiel: "z. B. VW Bus", klasse: "van_transporter" },
+  { key: "oldtimer", titel: "Oldtimer", beispiel: "Preis nach Prüfung", klasse: "oldtimer" },
+];
+
+/** V10-Klasse zum Aufbau; der Luxus-Schalter führt immer zu „Preis nach Prüfung“. */
+export function klasseFuer(aufbau: AufbauKey, luxus: boolean) {
+  if (luxus) return "luxus";
+  return AUFBAUTEN.find((x) => x.key === aufbau)?.klasse ?? "kompakt";
+}
+
+/** Annahme bei „Selbst bringen“ (Fakten aus `src/data/site.ts`: Horb, Werkstatt Loßburg ab 1. Januar 2027). */
+export const ANNAHME_ORTE: { key: AnnahmeKey; titel: string; text: string }[] = [
+  { key: "horb", titel: "Horb am Neckar", text: "Arnistal 27, 72160 Horb am Neckar · nach Termin" },
+  { key: "lossburg", titel: "Loßburg", text: "Unsere Werkstatt ab 1. Januar 2027 · nach Termin" },
+];
+
 export const STARTAUSWAHL: Auswahl = {
+  aufbau: "kompakt",
   fahrzeug: "kompakt",
   marke: "",
   modell: "",
   innen: "leicht",
+  sitze: "leicht",
   aussen: "leicht",
   lack: "leicht",
   paket: null,
   extras: {},
   abholung: "",
+  annahme: "horb",
 };
 
 const STUFEN: Stufe[] = ["leicht", "mittel", "stark"];
 const PAKETE: PaketKey[] = ["classic", "signature", "ceramic", "leasing"];
 const rang = (s: Stufe) => STUFEN.indexOf(s);
+const hoeher = (x: Stufe, y: Stufe) => (rang(y) > rang(x) ? y : x);
+/** Innenraum für die Engine: höhere Stufe aus Verschmutzung und Sitzflecken (Vorlage), Preis bleibt V10. */
+export const innenWirksam = (a: Pick<Auswahl, "innen" | "sitze">) => hoeher(a.innen, a.sitze);
 
 export const FAHRZEUG_TEXT: Record<string, { erklaerung: string; tipp: string }> = {
   kleinwagen: { erklaerung: "Kurze Fahrzeuge mit kleinem Innenraum.", tipp: "Unsicher zwischen zwei Klassen? Wähle die größere, wir prüfen vor Ort." },
@@ -71,6 +106,14 @@ const STUFEN_TEXT: Record<"innen" | "aussen" | "lack", Record<Stufe, { titel: st
     mittel: { titel: "Mittel", erklaerung: "Matter Lack, feine Kratzer und Waschspuren.", tipp: "Eine Politur bringt hier meist sichtbar mehr Glanz." },
     stark: { titel: "Stark", erklaerung: "Deutliche Kratzer, verwitterter Lack.", tipp: "Richtwert: Wie viel Korrektur möglich ist, sehen wir vor Ort." },
   },
+};
+
+/** „Was ist dabei?“ je Paket, nach den Paketbeschreibungen in `src/data/site.ts`. */
+export const PAKET_PUNKTE: Record<PaketKey, string[]> = {
+  classic: ["Handwäsche", "Innenraum", "Felgen, Reifen und Scheiben", "Sprühversiegelung", "Ohne Lackpolitur"],
+  signature: ["Alles aus Classic", "Gründliche Lackreinigung", "Einstufige Politur", "Tiefenreinigung von Innenraum und Textilien", "Wachs"],
+  ceramic: ["Lackdickenmessung", "Mehrstufige Politur und Lackkorrektur, inklusive", "Keramikversiegelung", "Glas- und Felgenversiegelung", "Lederpflege"],
+  leasing: ["Prüfung vor der privaten Rückgabe", "Reinigung innen und außen", "Gemeinsam besprechen, welche Arbeiten helfen"],
 };
 
 const PAKET_TEXT: Record<PaketKey, { erklaerung: string; tipp: string }> = {
@@ -108,6 +151,65 @@ const EXTRA_TEXT: Record<string, { erklaerung: string; tipp: string }> = {
 
 const STUFEN_NAMEN: Record<string, string> = { leicht: "Leicht", mittel: "Mittel", stark: "Stark", deutlich: "Deutlich", flecken: "Flecken" };
 
+/** Extras, die schon im Schritt „Zustand“ abgefragt werden (Vorlage). Preise nur aus V10. */
+export const ZUSTAND_EXTRAS = ["tierhaare", "geruch", "dachhimmel"] as const;
+export type ZustandZeile = {
+  key: "innen" | "sitze" | "aussen" | "lack" | (typeof ZUSTAND_EXTRAS)[number];
+  titel: string;
+  gruppe: "innen" | "aussen";
+  art: "stufe" | "extra";
+  optionen: { key: string; titel: string; erklaerung: string }[];
+};
+const stufenOptionen = (bereich: "innen" | "aussen" | "lack", titel?: Record<Stufe, string>) =>
+  STUFEN.map((stufe) => ({ key: stufe, titel: titel?.[stufe] ?? STUFEN_TEXT[bereich][stufe].titel, erklaerung: STUFEN_TEXT[bereich][stufe].erklaerung }));
+
+export const ZUSTAND_ZEILEN: ZustandZeile[] = [
+  { key: "innen", titel: "Innenraum", gruppe: "innen", art: "stufe", optionen: stufenOptionen("innen") },
+  {
+    key: "sitze", titel: "Sitzflecken", gruppe: "innen", art: "stufe", optionen: [
+      { key: "leicht", titel: "Keine", erklaerung: "Gebrauchsspuren, aber keine Flecken auf den Sitzen." },
+      { key: "mittel", titel: "Einzelne Flecken", erklaerung: "Einzelne Flecken, zum Beispiel Kaffee auf dem Beifahrersitz." },
+      { key: "stark", titel: "Starke Flecken", erklaerung: "Mehrere tief eingezogene Flecken. Richtwert: Den Endpreis nennen wir nach der Prüfung." },
+    ],
+  },
+  {
+    key: "tierhaare", titel: "Tierhaare", gruppe: "innen", art: "extra", optionen: [
+      { key: "", titel: "Keine", erklaerung: "Du siehst keine Tierhaare im Auto." },
+      { key: "leicht", titel: "Wenige", erklaerung: "Einzelne Haare auf Sitzen oder im Kofferraum." },
+      { key: "mittel", titel: "Mittel", erklaerung: "Haare sitzen in Polstern und Teppichen." },
+      { key: "stark", titel: "Stark", erklaerung: "Viele fest sitzende Haare im ganzen Auto. Richtwert nach Prüfung." },
+    ],
+  },
+  {
+    key: "geruch", titel: "Geruch", gruppe: "innen", art: "extra", optionen: [
+      { key: "", titel: "Keiner", erklaerung: "Im Auto riecht es neutral." },
+      { key: "leicht", titel: "Leicht", erklaerung: "Leichter Geruch, der beim Lüften verfliegt. Ohne Aufpreis." },
+      { key: "deutlich", titel: "Deutlich", erklaerung: "Der Geruch kommt nach dem Lüften zurück." },
+      { key: "stark", titel: "Stark", erklaerung: "Starker Geruch, zum Beispiel nach Rauch. Richtwert nach Prüfung." },
+    ],
+  },
+  {
+    key: "dachhimmel", titel: "Dachhimmel", gruppe: "innen", art: "extra", optionen: [
+      { key: "", titel: "Sauber", erklaerung: "Der Dachhimmel braucht keine eigene Reinigung." },
+      { key: "leicht", titel: "Leicht", erklaerung: "Leichte Verschmutzung am Dachhimmel." },
+      { key: "flecken", titel: "Flecken", erklaerung: "Einzelne Flecken am Dachhimmel." },
+      { key: "stark", titel: "Stark", erklaerung: "Die ganze Fläche ist verschmutzt. Wir sehen sie uns vor Ort an." },
+    ],
+  },
+  { key: "aussen", titel: "Außenwäsche", gruppe: "aussen", art: "stufe", optionen: stufenOptionen("aussen") },
+  { key: "lack", titel: "Lack", gruppe: "aussen", art: "stufe", optionen: stufenOptionen("lack", { leicht: "Gut erhalten", mittel: "Waschspuren", stark: "Stark beansprucht" }) },
+];
+
+/** Aufpreis-Text einer Zustands-Option, direkt aus dem V10-Modell. */
+export function zustandPreisText(zeile: ZustandZeile, option: string, model: PriceModel) {
+  if (zeile.art === "stufe" || !option) return "";
+  const extra = model.extras[zeile.key as keyof PriceModel["extras"]] as { stages?: Record<string, number>; fromStages?: string[]; guideStages?: string[] } | undefined;
+  const eur = extra?.stages?.[option];
+  if (eur === undefined) return "";
+  if (eur === 0) return "ohne Aufpreis";
+  return `${extra?.guideStages?.includes(option) ? "Richtwert " : ""}${extra?.fromStages?.includes(option) ? "ab " : ""}+${euro(eur)}`;
+}
+
 /** Die neun Orte mit kostenlosem Hol- und Bringservice (aus `src/data/site.ts`). */
 export const ABHOL_ORTE = cities
   .filter((city) => cityPickupFee(city) === 0)
@@ -124,7 +226,7 @@ function engineEingabe(a: Auswahl, model: PriceModel, paket: PaketKey) {
   return {
     package: paket,
     vehicleClass: a.fahrzeug,
-    innen: a.innen,
+    innen: innenWirksam(a),
     aussen: a.aussen,
     lack: lackZaehlt(model, paket) ? a.lack : "leicht",
     extras: a.extras,
@@ -134,7 +236,7 @@ function engineEingabe(a: Auswahl, model: PriceModel, paket: PaketKey) {
 function dauerFuer(a: Auswahl, model: PriceModel, paket: PaketKey): string | null {
   const dauer = model.packages[paket].durations;
   if (!dauer) return null; // O1: Leasing ohne Dauer.
-  const stufen = [a.innen, a.aussen, ...(lackZaehlt(model, paket) ? [a.lack] : [])];
+  const stufen = [innenWirksam(a), a.aussen, ...(lackZaehlt(model, paket) ? [a.lack] : [])];
   const hoechste = stufen.reduce((x, y) => (rang(y) > rang(x) ? y : x), "leicht" as Stufe); // O2
   return dauer[hoechste] ?? null;
 }
@@ -158,7 +260,8 @@ export type Zusammenfassung = {
 /** Laufender Preis und Zeit. Ohne Paketwahl zeigt der Konfigurator Classic als Einstieg („ab“). */
 export function zusammenfassung(a: Auswahl, model: PriceModel): Zusammenfassung {
   const paket = a.paket ?? "classic";
-  const extras = a.paket ? gueltigeExtras(a.extras, model, paket) : {};
+  // Zustands-Extras (Tierhaare, Geruch, Dachhimmel) zählen schon vor der Paketwahl mit, wie in der Vorlage.
+  const extras = gueltigeExtras(a.extras, model, paket);
   const q = quoteV10(engineEingabe({ ...a, extras }, model, paket), model);
   const hinweise = [...q.notes];
   if (!lackZaehlt(model, paket) && a.lack !== "leicht")
@@ -172,7 +275,7 @@ export function zusammenfassung(a: Auswahl, model: PriceModel): Zusammenfassung 
     dauerText: dauerFuer(a, model, paket),
     zeilen: q.lines.map((l: Quote["lines"][number]) => ({
       label: l.label,
-      betrag: l.included ? "inklusive" : l.withFactor ? "im Paketpreis" : `+${euro(l.amountCents / 100)}`,
+      betrag: l.included ? "inklusive" : l.withFactor ? "im Paketpreis" : l.amountCents === 0 ? "ohne Aufpreis" : `+${euro(l.amountCents / 100)}`,
     })),
     hinweise,
   };
@@ -267,8 +370,11 @@ export function pruefeAnfrage(raw: unknown, model: PriceModel, heute = new Date(
   const { auswahl: a, kontakt: k } = raw as KonfiguratorAnfrage;
   need(keys(a, Object.keys(STARTAUSWAHL)), "Unbekannte Auswahl.");
   need(Object.hasOwn(model.vehicleClasses, a.fahrzeug), "Unbekannte Fahrzeugklasse.");
+  need(AUFBAUTEN.some((x) => x.key === a.aufbau), "Unbekannter Aufbau.");
+  need(a.fahrzeug === "luxus" || a.fahrzeug === klasseFuer(a.aufbau, false), "Aufbau und Fahrzeugklasse passen nicht zusammen.");
+  need(ANNAHME_ORTE.some((o) => o.key === a.annahme), "Unbekannter Annahmeort.");
   need(kurz(a.marke, 60) && kurz(a.modell, 60), "Marke oder Modell zu lang.");
-  for (const s of [a.innen, a.aussen, a.lack]) need(STUFEN.includes(s), "Unbekannte Zustandsstufe.");
+  for (const s of [a.innen, a.sitze, a.aussen, a.lack]) need(STUFEN.includes(s), "Unbekannte Zustandsstufe.");
   need(a.paket !== null && PAKETE.includes(a.paket), "Paket fehlt.");
   need(a.extras && typeof a.extras === "object" && !Array.isArray(a.extras), "Extras fehlen.");
   need(a.abholung === "" || a.abholung === "andere" || ABHOL_ORTE.some((o) => o.slug === a.abholung), "Unbekannter Abholort.");
@@ -284,9 +390,14 @@ export function pruefeAnfrage(raw: unknown, model: PriceModel, heute = new Date(
   const ort = ABHOL_ORTE.find((o) => o.slug === a.abholung);
   const note = [
     "TEST · Konfigurator (Vorschau, kein echter Auftrag)",
-    `Zustand: innen ${a.innen}, außen ${a.aussen}, Lack ${a.lack}`,
+    `Fahrzeug: ${AUFBAUTEN.find((x) => x.key === a.aufbau)?.titel}${a.fahrzeug === "luxus" ? " (Luxusfahrzeug)" : ""}`,
+    `Zustand: innen ${a.innen}, Sitzflecken ${a.sitze}, außen ${a.aussen}, Lack ${a.lack}`,
     `Preis laut Konfigurator: ${s.preisText}${s.dauerText ? `, Dauer ${s.dauerText}` : ""}`,
-    a.abholung === "andere" ? "Hol- und Bringservice: anderer Ort, Preis nach Entfernung" : ort ? `Hol- und Bringservice: ${ort.name} (kostenlos)` : "",
+    a.abholung === "andere"
+      ? "Hol- und Bringservice: anderer Ort, Preis nach Entfernung"
+      : ort
+        ? `Hol- und Bringservice: ${ort.name} (kostenlos)`
+        : `Selbst bringen: ${ANNAHME_ORTE.find((o) => o.key === a.annahme)?.titel}`,
     k.nachricht.trim(),
   ].filter(Boolean).join("\n");
   return {

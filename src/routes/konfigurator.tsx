@@ -28,8 +28,8 @@ function KonfiguratorPage() {
         shot="atelier"
         alt="Werkstatt von White-Gloss Detailing"
         kicker={stand.modus === "vorschau" ? "Preis-Konfigurator · Vorschau" : "Preis-Konfigurator"}
-        title="Dein Preis in sechs Schritten."
-        lead="Auto angeben, Zustand einschätzen, Wünsche antippen. Preis und Dauer siehst du bei jedem Schritt."
+        title="Dein Preis in drei Schritten."
+        lead="Zustand angeben, Leistungen wählen, Übersicht prüfen. Preis und Dauer siehst du bei jedem Schritt."
         crumbs={[{ label: "Startseite", to: "/" }, { label: "Preis-Konfigurator" }]}
       />
       <section className="section">
