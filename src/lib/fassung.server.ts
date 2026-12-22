@@ -439,7 +439,7 @@ let shared: ReturnType<typeof createFassungReader> | null = null;
 export function sharedFassungReader(speicher: Pick<Parameters<typeof createFassungReader>[0], "load" | "save" | "onChange"> = {}) {
   const token = process.env.HUB_SYNC_TOKEN?.trim() ?? "";
   shared ??= createFassungReader({
-    secret: process.env.KONFIGURATOR_PROBE === "1" ? "" : token,
+    secret: token,
     fetchRaw: () => fetchFassungFromPanel(token),
     fetchPhoto: (sha256) => fetchPhotoFromPanel(token, sha256),
     ...speicher,

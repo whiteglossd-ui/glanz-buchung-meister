@@ -40,12 +40,13 @@ export type PriceOverrides = Partial<Prices>;
 /** Der Server schreibt veröffentlichte Preise vor allen Modulen in die Seite; Browser und Server zeigen dasselbe. */
 export const PRICE_GLOBAL = "__WG_PREISE__";
 
-/** Nur bekannte Preise in ganzen Euro von 1 bis 20.000. Alles andere ergibt `null`, dann bleibt der bisherige Stand. */
+const NIE_NULL = new Set(["basis", "premium", "keramik", "leasing", "faktorKompakt", "faktorSuv", "faktorTransporter"]);
+/** Nur bekannte Preise in ganzen Euro bis 20.000. Ein Extra darf 0 € kosten, Pakete und Faktoren nicht. Alles andere ergibt `null`, dann bleibt der bisherige Stand. */
 export function checkPriceOverrides(value: unknown): PriceOverrides | null {
   if (!value || typeof value !== "object" || Array.isArray(value)) return null;
   const entries = Object.entries(value);
   return entries.every(
-    ([key, price]) => Object.hasOwn(builtInPrices, key) && Number.isSafeInteger(price) && price >= 1 && price <= 20_000,
+    ([key, price]) => Object.hasOwn(builtInPrices, key) && Number.isSafeInteger(price) && price >= (NIE_NULL.has(key) ? 1 : 0) && price <= 20_000,
   )
     ? (Object.fromEntries(entries) as PriceOverrides)
     : null;

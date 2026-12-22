@@ -85,7 +85,8 @@ test("neue Preise erreichen jeden Text, kein alter Preis bleibt stehen", () => {
 
 test("nur bekannte Preise in ganzen Euro gelten", () => {
   assert.deepEqual(checkPriceOverrides({ basis: 159 }), { basis: 159 });
-  for (const value of [null, [], "x", { basis: 0 }, { basis: 149.5 }, { basis: "159" }, { basis: 20_001 }, { fremd: 10 }, { toString: 5 }])
+  assert.deepEqual(checkPriceOverrides({ ozon: 0 }), { ozon: 0 }, "Ein kostenloses Extra gilt auf Seite und im Rechner gleich");
+  for (const value of [null, [], "x", { basis: 0 }, { faktorSuv: 0 }, { ozon: -1 }, { basis: 149.5 }, { basis: "159" }, { basis: 20_001 }, { fremd: 10 }, { toString: 5 }])
     assert.equal(checkPriceOverrides(value), null);
   try {
     assert.equal(setPrices({ basis: 159 }), true);

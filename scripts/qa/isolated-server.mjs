@@ -29,7 +29,7 @@ process.env.BOOKING_OPERATIONS = "bitrix";
 process.env.REMINDER_CRON_SECRET = "isolated-qa-cron-secret-32-characters";
 process.env.HUB_SYNC_TOKEN = "isolated-qa-hub-sync-token-32-characters";
 // Beispiel-Inhalte für /konfigurator?probe=fassung, nur in diesem isolierten Prüfserver (siehe probeErlaubt).
-// Seite, Preise und Versand sind sonst genau der Live-Stand. Der Abruf der Panel-Fassung bleibt hier aus.
+// Seite, Preise und Versand sind sonst genau der Live-Stand. Das nachgestellte Panel hat zuerst nichts veröffentlicht.
 process.env.KONFIGURATOR_PROBE = "1";
 process.env.BETTER_AUTH_SECRET = randomBytes(48).toString("base64url");
 process.env.BETTER_AUTH_URL = qaBase;

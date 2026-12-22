@@ -41,7 +41,7 @@ async function seite(path) {
   assert.equal(response.status, 200, path);
   // Nonce und Zeitangaben sind bei jedem Abruf neu und gehören nicht zum Inhalt.
   return (await response.text())
-    .replace(/nonce="[^"]*"/g, "").replace(/nonce-[\w+/=]+/g, "").replace(/\b1[6-9]\d{11}\b/g, "ZEIT");
+    .replace(/nonce="[^"]*"/g, "").replace(/(property="csp-nonce" content=")[^"]*/g, "$1").replace(/nonce-[\w+/=]+/g, "").replace(/\b1[6-9]\d{11}\b/g, "ZEIT");
 }
 /** Der Konfigurator trägt zusätzlich die Freigabe-Nummer in seinen Daten. Dort zählt, was auf der Seite steht. */
 const sichtbar = (path, html) => path === "/konfigurator" ? html.replace(/<script\b[\s\S]*?<\/script>/g, "") : html;
