@@ -11,6 +11,7 @@ import {
   STARTAUSWAHL,
   GESCHLOSSENE_TAGE,
   extraKarten,
+  fahrzeugKarten,
   heuteInDeutschland,
   istWunschtagErlaubt,
   paketKarten,
@@ -91,7 +92,10 @@ test("Stark = Richtwert nach Prüfung, keine Centpreise, 9er-Endung", () => {
 
 test("Lack zählt nur bei Signature und Ceramic; Classic bleibt ohne Lackaufschlag", () => {
   const s = zusammenfassung(mit({ paket: "classic", lack: "stark" }), m);
-  assert.equal(s.preisText, "169 €");
+  // Kein Lackaufschlag, aber Richtwert (Gegenprüfung Grok 22.12.2026).
+  assert.equal(s.preisEur, 169);
+  assert.equal(s.preisText, "Richtwert 169 €");
+  assert.equal(zusammenfassung(mit({ paket: "classic", lack: "mittel" }), m).preisText, "169 €");
   assert.ok(s.hinweise.some((h) => /Lack/.test(h)));
 });
 
@@ -225,4 +229,40 @@ test("Wunschtag: „heute“ ist das deutsche Datum, auch kurz nach Mitternacht 
   assert.equal(istWunschtagErlaubt("2027-01-13", nachMitternacht), true, "morgen ist erlaubt");
   // Sommerzeit: 01.07.2027, 01:30 Uhr in Deutschland = 30.06.2027, 23:30 Uhr UTC.
   assert.equal(heuteInDeutschland(new Date("2027-06-30T23:30:00.000Z")), "2027-07-01");
+});
+
+// Gegenprüfung Grok, Runde 2 (22.12.2026): echte Fehler, selbst geprüft.
+test("Lack stark bei Classic und Leasing: Richtwert, auch wenn der Lack nicht in den Preis einfließt", () => {
+  for (const paket of ["classic", "leasing"] as const) {
+    const stark = zusammenfassung(mit({ paket, lack: "stark" }), m);
+    assert.match(stark.preisText, /^Richtwert /, paket);
+    assert.equal(stark.preisEur, zusammenfassung(mit({ paket }), m).preisEur, `${paket}: Preis selbst unverändert`);
+    assert.ok(stark.hinweise.some((h) => /Richtwert/.test(h)), paket);
+    assert.match(paketKarten(mit({ lack: "stark" }), m).find((k) => k.key === paket)?.preisText ?? "", /^Richtwert /);
+  }
+  assert.doesNotMatch(zusammenfassung(mit({ paket: "classic", lack: "mittel" }), m).preisText, /Richtwert/);
+  assert.match(zusammenfassung(mit({ paket: null, lack: "stark" }), m).preisText, /^Richtwert /, "ohne Paketwahl (Classic)");
+});
+
+test("Transporter + Ceramic + Extra auf „stark“: Preis nach Prüfung", () => {
+  const van = { aufbau: "van" as const, fahrzeug: klasseFuer("van", false) };
+  assert.equal(van.fahrzeug, "van_transporter");
+  for (const extra of ["tierhaare", "geruch", "dachhimmel"]) {
+    const s = zusammenfassung(mit({ ...van, paket: "ceramic", extras: { [extra]: "stark" } }), m);
+    assert.equal(s.preisText, "Preis nach Prüfung", extra);
+    assert.equal(s.preisEur, null);
+  }
+  assert.notEqual(zusammenfassung(mit({ ...van, paket: "ceramic", extras: { tierhaare: "mittel" } }), m).preisText, "Preis nach Prüfung");
+});
+
+test("Luxus, Oldtimer und Preis nach Prüfung: keine Dauer", () => {
+  for (const fahrzeug of ["luxus", "oldtimer"] as const) {
+    const s = zusammenfassung(mit({ fahrzeug, paket: "classic" }), m);
+    assert.equal(s.preisText, "Preis nach Prüfung");
+    assert.equal(s.dauerText, null, fahrzeug);
+    assert.ok(s.hinweise.some((h) => /Dauer klären wir nach der Prüfung/.test(h)), fahrzeug);
+  }
+  assert.equal(fahrzeugKarten(mit({ paket: "classic" }), m).find((k) => k.key === "luxus")?.dauerText ?? null, null);
+  const van = zusammenfassung(mit({ aufbau: "van", fahrzeug: "van_transporter", paket: "ceramic", innen: "stark" }), m);
+  assert.equal(van.dauerText, null, "Transporter Ceramic stark");
 });

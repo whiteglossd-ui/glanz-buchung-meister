@@ -132,8 +132,15 @@ async function flow(width, height) {
   await expectPrice("Leasing kompakt mittel", "ab 439 €");
   await configure({ aufbau: "van", innen: "stark", paket: "ceramic" });
   await expectPrice("Transporter + Ceramic + stark", "Preis nach Prüfung");
+  // Gegenprüfung Grok, Runde 2 (22.12.2026): Extra auf „stark“, Lack stark ohne Politur, Luxus ohne Dauer.
+  await configure({ aufbau: "van", tierhaare: "stark", paket: "ceramic" });
+  await expectPrice("Transporter + Ceramic + Tierhaare stark", "Preis nach Prüfung");
+  await configure({ lack: "stark", paket: "classic" });
+  await expectPrice("Classic + Lack stark", "Richtwert 169 €");
   await configure({ lux: true, paket: "classic" });
   await expectPrice("Luxus", "Preis nach Prüfung");
+  const luxusZeit = await page.locator(".kf-sum__time").textContent();
+  if (luxusZeit?.trim() !== "Dauer nach Prüfung") problems.push(`${width}px Luxus zeigt eine Dauer: ${luxusZeit}`);
   await configure({ aufbau: "oldtimer", paket: "signature" });
   await expectPrice("Oldtimer", "Preis nach Prüfung");
   await configure({ innen: "stark", paket: "classic" });
