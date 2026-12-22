@@ -3,15 +3,17 @@ import { test } from "node:test";
 import { PRICE_MODEL_V10 } from "./price-engine-v10.mjs";
 import { STARTAUSWAHL } from "./konfigurator.model.ts";
 import {
-  PANEL_INTAKE_ENDPOINT,
   bearbeiteKonfiguratorAnfrage,
   konfiguratorModus,
   konfiguratorStand,
 } from "./konfigurator.server.ts";
+import type { GepruefteAnfrage } from "./konfigurator.model.ts";
+import type { PanelHandoff } from "./panel-intake.ts";
 
-const token = "synthetic-hub-secret-with-at-least-32-characters";
 const now = new Date("2026-12-21T12:00:00.000Z");
 const anfrage = {
+  kennung: "3f1c2b4a-5d6e-4f70-8a91-b2c3d4e5f607",
+  website: "",
   auswahl: { ...STARTAUSWAHL, paket: "signature" as const, aufbau: "suv" as const, fahrzeug: "mittelklasse", innen: "mittel" as const, aussen: "mittel" as const, lack: "mittel" as const },
   kontakt: { name: "Synthetische Anfrage", email: "test@example.invalid", telefon: "", nachricht: "", wunschtag: "", datenschutz: true },
 };
@@ -31,43 +33,35 @@ test("Modus: Gate zu = aus; nur der Prüfserver zeigt die Vorschau; live erst mi
 test("Vorschau sendet nichts und nennt den Preis aus der Engine", async () => {
   let sent = false;
   const r = await bearbeiteKonfiguratorAnfrage(anfrage, {
-    modus: "vorschau", model: PRICE_MODEL_V10, token, now, send: async () => { sent = true; return Response.json({}); },
+    modus: "vorschau", model: PRICE_MODEL_V10, now, uebergabe: async () => { sent = true; return { panelSaved: true, reference: "WG-1" }; },
   });
   assert.equal(sent, false);
   assert.deepEqual(r, { status: "vorschau", preisText: "649 €", dauerText: "ca. 7–8 Std." });
 });
 
 test("Aus: keine Anfrage möglich", async () => {
-  await assert.rejects(bearbeiteKonfiguratorAnfrage(anfrage, { modus: "aus", model: null, token, now }), /nicht freigegeben/);
+  await assert.rejects(
+    bearbeiteKonfiguratorAnfrage(anfrage, { modus: "aus", model: null, now, uebergabe: async () => assert.fail("darf nicht übergeben") }),
+    /nicht freigegeben/,
+  );
 });
 
-test("Live: Testanfrage an das Panel, Server rechnet den Preis neu", async () => {
-  const calls: { url: string; body: { inquiry: Record<string, unknown> }; auth: string }[] = [];
-  const r = await bearbeiteKonfiguratorAnfrage(anfrage, {
-    modus: "live", model: PRICE_MODEL_V10, token, now,
-    send: async (url, init) => {
-      calls.push({ url, body: JSON.parse(String(init.body)), auth: new Headers(init.headers).get("authorization") ?? "" });
-      // Das Panel legt Testanfragen als synthetischen Auftrag mit TEST-Nummer an (Panel-Test K1).
-      return Response.json({ saved: true, test: true, reference: "TEST-1a2b3c4d", emailStatus: "not_configured" });
-    },
+test("Live: geprüfte Anfrage geht an die Übergabe, Preis rechnet der Server, Stand wird ehrlich gemeldet", async () => {
+  const gesehen: GepruefteAnfrage[] = [];
+  const live = (handoff: PanelHandoff) => bearbeiteKonfiguratorAnfrage(anfrage, {
+    modus: "live", model: PRICE_MODEL_V10, now, uebergabe: async (a) => { gesehen.push(a); return handoff; },
   });
-  assert.equal(r.status, "gesendet");
-  assert.equal(r.status === "gesendet" && r.referenz, "TEST-1a2b3c4d");
-  assert.equal(calls.length, 1);
-  assert.equal(calls[0].url, PANEL_INTAKE_ENDPOINT);
-  assert.equal(calls[0].auth, `Bearer ${token}`);
-  const i = calls[0].body.inquiry;
-  assert.equal(i.test, true);
-  assert.equal(i.request_kind, "konfigurator");
-  assert.equal(i.total_cents, 64900);
-  assert.ok(Number.isSafeInteger(i.id) && Number(i.id) > 1e12);
+  assert.deepEqual(await live({ panelSaved: true, reference: "WG-41", emailStatus: "accepted" }), {
+    status: "gesendet", referenz: "WG-41", panelSaved: true, emailStatus: "accepted", preisText: "649 €", dauerText: "ca. 7–8 Std.",
+  });
+  assert.equal(gesehen[0].inquiry.total_cents, 64900);
+  // Panel gerade nicht erreichbar: Die Anfrage ist gespeichert, die Übergabe steht noch aus.
+  assert.deepEqual(await live({ panelSaved: false, reference: "WG-42" }), {
+    status: "gesendet", referenz: "WG-42", panelSaved: false, emailStatus: undefined, preisText: "649 €", dauerText: "ca. 7–8 Std.",
+  });
+  // Ungültiges erreicht die Übergabe nie.
   await assert.rejects(
-    bearbeiteKonfiguratorAnfrage(anfrage, { modus: "live", model: PRICE_MODEL_V10, token, now, send: async () => new Response("x", { status: 500 }) }),
-    /nicht übergeben/,
-  );
-  await assert.rejects(bearbeiteKonfiguratorAnfrage(anfrage, { modus: "live", model: PRICE_MODEL_V10, token: "", now }), /nicht eingerichtet/);
-  await assert.rejects(
-    bearbeiteKonfiguratorAnfrage(anfrage, { modus: "live", model: PRICE_MODEL_V10, token, now, send: async () => Response.json({ saved: true, reference: "<script>" }) }),
-    /nicht übergeben/,
+    bearbeiteKonfiguratorAnfrage({ ...anfrage, website: "spam" }, { modus: "live", model: PRICE_MODEL_V10, now, uebergabe: async () => assert.fail("darf nicht übergeben") }),
+    /abgelehnt/,
   );
 });

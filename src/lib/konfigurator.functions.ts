@@ -12,18 +12,30 @@ export const getKonfiguratorStand = createServerFn({ method: "GET" })
     return konfiguratorStand(process.env, reader.current(), undefined, { probe: data.probe, photo: reader.photo });
   });
 
-/** Anfrage aus dem Konfigurator. Der Server prüft alles und rechnet den Preis selbst. */
+/** Anfrage aus dem Konfigurator. Der Server prüft alles, rechnet den Preis selbst und speichert vor der Übergabe an das Panel. */
 export const sendeKonfiguratorAnfrage = createServerFn({ method: "POST" })
   .validator((input: unknown) => input)
   .handler(async ({ data }) => {
+    const { assertSameSiteRequest } = await import("./auth/isolation.server");
     const { assertPublicPostLimit } = await import("./rate-limit");
-    assertPublicPostLimit("konfigurator", 5);
+    assertSameSiteRequest();
+    assertPublicPostLimit("konfigurator", 6);
     const { sharedFassungReader } = await import("./fassung.server");
     const { bearbeiteKonfiguratorAnfrage, konfiguratorStand } = await import("./konfigurator.server");
     const stand = konfiguratorStand(process.env, sharedFassungReader().current());
     return bearbeiteKonfiguratorAnfrage(data, {
       modus: stand.modus,
       model: stand.priceModel,
-      token: process.env.HUB_SYNC_TOKEN?.trim() ?? "",
+      uebergabe: async (anfrage) => {
+        const { getSql } = await import("./db");
+        const { saveKonfiguratorAnfrage } = await import("./konfigurator-workflow");
+        const { deliverPanelIntake } = await import("./panel-intake");
+        const { kickBookingDelivery } = await import("./booking-delivery");
+        const sql = await getSql();
+        const { booking } = await saveKonfiguratorAnfrage(sql, anfrage);
+        const handoff = await deliverPanelIntake(sql, Number(booking.id));
+        kickBookingDelivery(sql);
+        return handoff;
+      },
     });
   });

@@ -1,6 +1,8 @@
 import { useMemo, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
+import { InquiryConfirmation } from "@/components/inquiry-confirmation";
 import { ctaGhost, ctaPrimary } from "@/components/ui";
+import { createBookingRequestIdStore } from "@/lib/booking-request-id";
 import type { PriceModel } from "@/lib/fassung.server";
 import {
   ABHOL_HINWEIS,
@@ -14,8 +16,8 @@ import {
   ZUSTAND_ZEILEN,
   extraKarten,
   gueltigeExtras,
-  istWunschtagErlaubt,
   klasseFuer,
+  kontaktFehler,
   paketKarten,
   zeilenInhalt,
   zusammenfassung,
@@ -28,6 +30,7 @@ import {
   type PaketKey,
   type ZustandZeile,
 } from "@/lib/konfigurator.model";
+import { queueBookingConversion } from "@/lib/googleTag";
 import { sendeKonfiguratorAnfrage } from "@/lib/konfigurator.functions";
 import { queueMetaLead } from "@/lib/metaPixel";
 import "@/styles/konfigurator.css";
@@ -35,9 +38,7 @@ import "@/styles/konfigurator.css";
 // Aufbau, Ablauf und Bedienlogik nach Lars' Vorlage (preview.zip): Schrittleiste, drei Schritte, Seitenleiste
 // „Dein Preis“ (Handy: Leiste unten). Optik nur aus den Tokens der Webseite, Preise nur aus V10.
 
-type Ergebnis =
-  | { status: "vorschau" | "gesendet"; preisText: string; dauerText: string | null; referenz?: string }
-  | { status: "kopie" };
+type Ergebnis = Awaited<ReturnType<typeof sendeKonfiguratorAnfrage>> | { status: "kopie"; preisText: string; dauerText: string | null };
 
 const LEER: Kontakt = { name: "", email: "", telefon: "", nachricht: "", wunschtag: "", datenschutz: false };
 const KEINE_INHALTE: Inhalte = {};
@@ -111,9 +112,20 @@ export function KonfiguratorFlow({
   const [auswahl, setAuswahl] = useState<Auswahl>(STARTAUSWAHL);
   const [schritt, setSchritt] = useState(0);
   const [kontakt, setKontakt] = useState<Kontakt>(LEER);
+  const [website, setWebsite] = useState("");
   const [fehler, setFehler] = useState("");
+  const [fehlerFeld, setFehlerFeld] = useState<keyof Kontakt | null>(null);
   const [sendet, setSendet] = useState(false);
   const [ergebnis, setErgebnis] = useState<Ergebnis | null>(null);
+  const laeuft = useRef(false);
+  // Gleiche Kennung bei Doppelklick und Wiederholung: Aus einer Anfrage werden nie zwei. Gespeichert wird nur die Zufallsnummer.
+  const [anfrageId] = useState(() =>
+    createBookingRequestIdStore(
+      () => (typeof window === "undefined" ? null : window.sessionStorage),
+      () => crypto.randomUUID(),
+      "white-gloss.konfigurator-request.v1",
+    ),
+  );
   const top = useRef<HTMLDivElement>(null);
   const formular = useRef<HTMLFormElement>(null);
   const summe = useMemo(() => zusammenfassung(auswahl, priceModel), [auswahl, priceModel]);
@@ -148,40 +160,57 @@ export function KonfiguratorFlow({
 
   async function absenden(event: React.FormEvent) {
     event.preventDefault();
-    setFehler("");
-    if (kontakt.wunschtag && !istWunschtagErlaubt(kontakt.wunschtag))
-      return setFehler("Wunschtermine gibt es nur Montag bis Freitag, frühestens ab morgen. Am 24., 25., 26. und 31. Dezember und am 1. Januar ist geschlossen.");
-    if (!kontakt.datenschutz) return setFehler("Bitte bestätige den Datenschutz-Hinweis.");
+    if (laeuft.current) return;
+    const ungueltig = kontaktFehler(kontakt);
+    setFehler(ungueltig?.text ?? "");
+    setFehlerFeld(ungueltig?.feld ?? null);
+    if (ungueltig) {
+      (formular.current?.elements.namedItem(ungueltig.feld) as HTMLElement | null)?.focus();
+      return;
+    }
+    laeuft.current = true;
     setSendet(true);
     try {
-      const r = await sendeKonfiguratorAnfrage({ data: { auswahl, kontakt } });
+      const r = await sendeKonfiguratorAnfrage({ data: { kennung: anfrageId.get(), website, auswahl, kontakt } });
       setErgebnis(r);
-      // Lead nur für echte WG-Nummern; TEST-Nummern filtert queueMetaLead.
-      if (r.status === "gesendet" && r.referenz) queueMetaLead(r.referenz, "konfigurator");
-    } catch (error) {
-      // In der Prüfkopie (Start.mjs) ist Senden abgeschaltet (HTTP 405): ehrlich melden, nichts vortäuschen.
-      if (vorschau) setErgebnis({ status: "kopie" });
-      else setFehler(error instanceof Error ? error.message : "Die Anfrage konnte nicht gesendet werden.");
-    } finally {
-      setSendet(false);
+      if (r.status === "gesendet") {
+        anfrageId.clear();
+        queueBookingConversion(r.referenz);
+        queueMetaLead(r.referenz, "konfigurator");
+      }
       requestAnimationFrame(() => top.current?.scrollIntoView({ block: "start" }));
+    } catch {
+      // In der Prüfkopie (Start.mjs) ist Senden abgeschaltet (HTTP 405): ehrlich melden, nichts vortäuschen.
+      if (vorschau) setErgebnis({ status: "kopie", preisText: summe.preisText, dauerText: summe.dauerText });
+      else setFehler("Der Eingang konnte noch nicht bestätigt werden. Du kannst dieselbe Anfrage erneut senden oder uns per WhatsApp kontaktieren.");
+    } finally {
+      laeuft.current = false;
+      setSendet(false);
     }
   }
+  const kontaktFeld = (feld: keyof Kontakt) => ({
+    name: feld,
+    "aria-invalid": fehlerFeld === feld ? (true as const) : undefined,
+    "aria-describedby": fehlerFeld === feld ? "kf-kontakt-fehler" : undefined,
+  });
 
   if (ergebnis) {
     return (
       <div className="kf" ref={top} data-konfigurator-ergebnis={ergebnis.status}>
         <div className="kf-done">
-          <p className="kicker">{ergebnis.status === "gesendet" ? "Testanfrage übergeben" : "Vorschau"}</p>
+          <p className="kicker">{ergebnis.status === "gesendet" ? "Deine Anfrage" : "Vorschau"}</p>
           <h2 className="kf-step__title">
-            {ergebnis.status === "gesendet"
-              ? `Danke. Deine Anfrage ${ergebnis.referenz} liegt als Test bei White Gloss.`
-              : "Vorschau: Diese Anfrage wurde nicht gesendet."}
+            {ergebnis.status === "gesendet" ? "Danke. Wir melden uns bei dir." : "Vorschau: Diese Anfrage wurde nicht gesendet."}
           </h2>
-          <p className="kf-done__price" data-preis-ende={summe.preisText}>
-            {summe.preisText}
-            {summe.dauerText ? <span> · {summe.dauerText}</span> : null}
+          <p className="kf-done__price" data-preis-ende={ergebnis.preisText}>
+            {ergebnis.preisText}
+            {ergebnis.dauerText ? <span> · {ergebnis.dauerText}</span> : null}
           </p>
+          {ergebnis.status === "gesendet" ? (
+            <div className="kf-done__receipt">
+              <InquiryConfirmation reference={ergebnis.referenz} panelSaved={ergebnis.panelSaved} emailStatus={ergebnis.emailStatus} />
+            </div>
+          ) : null}
           <ul className="kf-done__list">
             <li>Wir prüfen deine Angaben und melden uns mit Preis und Termin. Erst nach deiner Zusage wird daraus ein Auftrag.</li>
             <li>Ein Kundenkonto brauchst du dafür nicht. Ein Konto entsteht erst, nachdem du deine E-Mail-Adresse bestätigt hast.</li>
@@ -480,23 +509,27 @@ export function KonfiguratorFlow({
                 <AbschnittText texte={texte} abschnitt="anfrage" />
                 <div className="kf-fields">
                   <label className="kf-field"><span>Name</span>
-                    <input required minLength={2} maxLength={120} autoComplete="name" value={kontakt.name} onChange={(e) => setKontakt({ ...kontakt, name: e.target.value })} />
+                    <input {...kontaktFeld("name")} required minLength={2} maxLength={120} autoComplete="name" value={kontakt.name} onChange={(e) => setKontakt({ ...kontakt, name: e.target.value })} />
                   </label>
                   <label className="kf-field"><span>E-Mail</span>
-                    <input required type="email" maxLength={200} autoComplete="email" value={kontakt.email} onChange={(e) => setKontakt({ ...kontakt, email: e.target.value })} />
+                    <input {...kontaktFeld("email")} required type="email" maxLength={160} autoComplete="email" value={kontakt.email} onChange={(e) => setKontakt({ ...kontakt, email: e.target.value })} />
                   </label>
                   <label className="kf-field"><span>Telefon (optional)</span>
-                    <input type="tel" maxLength={40} autoComplete="tel" value={kontakt.telefon} onChange={(e) => setKontakt({ ...kontakt, telefon: e.target.value })} />
+                    <input {...kontaktFeld("telefon")} type="tel" maxLength={40} autoComplete="tel" value={kontakt.telefon} onChange={(e) => setKontakt({ ...kontakt, telefon: e.target.value })} />
                   </label>
                   <label className="kf-field"><span>Wunschtag (Mo–Fr, ohne Feiertage, optional)</span>
-                    <input type="date" value={kontakt.wunschtag} onChange={(e) => setKontakt({ ...kontakt, wunschtag: e.target.value })} />
+                    <input {...kontaktFeld("wunschtag")} type="date" value={kontakt.wunschtag} onChange={(e) => setKontakt({ ...kontakt, wunschtag: e.target.value })} />
                   </label>
                 </div>
+                <div className="absolute -left-[9999px] h-0 w-0 overflow-hidden" aria-hidden="true">
+                  <label htmlFor="kf-website">Website</label>
+                  <input id="kf-website" name="website" tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} />
+                </div>
                 <label className="kf-consent">
-                  <input type="checkbox" checked={kontakt.datenschutz} onChange={(e) => setKontakt({ ...kontakt, datenschutz: e.target.checked })} />
+                  <input {...kontaktFeld("datenschutz")} type="checkbox" checked={kontakt.datenschutz} onChange={(e) => setKontakt({ ...kontakt, datenschutz: e.target.checked })} />
                   <span>Ich habe die <Link to="/datenschutz">Datenschutzerklärung</Link> gelesen. Meine Angaben werden nur für diese Anfrage verwendet.</span>
                 </label>
-                {fehler ? <p className="kf-error" role="alert">{fehler}</p> : null}
+                {fehler ? <p id="kf-kontakt-fehler" className="kf-error" role="alert">{fehler}</p> : null}
                 <div className="kf-nav">
                   <button type="button" className={ctaGhost} onClick={() => gehe(1)}>Zurück</button>
                   <button type="submit" className={ctaPrimary} disabled={sendet} data-senden>

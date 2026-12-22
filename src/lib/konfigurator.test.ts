@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { feiertag } from "./feiertage.mjs";
 import { PRICE_MODEL_V10 } from "./price-engine-v10.mjs";
 import {
   ABHOL_ORTE,
@@ -9,11 +10,11 @@ import {
   ZUSTAND_ZEILEN,
   klasseFuer,
   STARTAUSWAHL,
-  GESCHLOSSENE_TAGE,
   extraKarten,
   fahrzeugKarten,
   heuteInDeutschland,
   istWunschtagErlaubt,
+  kontaktFehler,
   paketKarten,
   pruefeAnfrage,
   stufenKarten,
@@ -135,18 +136,31 @@ test("Hol- und Bringservice: genau 9 kostenlose Orte", () => {
 
 test("Anfrage-Prüfung: Server rechnet selbst, Wochenende und Fremdwerte werden abgelehnt", () => {
   const gut = {
+    kennung: "3f1c2b4a-5d6e-4f70-8a91-b2c3d4e5f607",
+    website: "",
     auswahl: mit({ paket: "classic", innen: "mittel", abholung: "freudenstadt", marke: "Testmarke", modell: "Modell" }),
     kontakt: { name: "Synthetische Anfrage", email: "test@example.invalid", telefon: "", nachricht: "", wunschtag: "2027-01-20", datenschutz: true },
   };
   const heute = new Date("2026-12-21T12:00:00.000Z");
   const ok = pruefeAnfrage(gut, m, heute);
   assert.equal(ok.preisEur, 229);
-  assert.equal(ok.inquiry.request_kind, "konfigurator");
-  assert.equal(ok.inquiry.test, true);
+  assert.equal("test" in ok.inquiry, false, "echte Anfrage, keine Testanfrage");
   assert.equal(ok.inquiry.total_cents, 22900);
   assert.equal(ok.inquiry.pickup_requested, true);
   assert.equal(ok.inquiry.city_slug, "freudenstadt");
-  assert.match(ok.inquiry.note, /TEST · Konfigurator/);
+  assert.doesNotMatch(ok.inquiry.note, /TEST/);
+  assert.equal(
+    ok.inquiry.note,
+    [
+      "Anfrage aus dem Preis-Konfigurator",
+      "Fahrzeug: Kompaktklasse",
+      "Zustand: Innenraum Mittel, Sitzflecken Keine, Tierhaare Keine, Geruch Keiner, Dachhimmel Sauber, Außenwäsche Leicht, Lack Gut erhalten",
+      "Paket: Classic",
+      "Preis laut Konfigurator: 229 €, Dauer ca. 4 Std.",
+      "Preis im Einzelnen: Classic im Paketpreis; Innen mittel im Paketpreis",
+      "Hol- und Bringservice: Freudenstadt (kostenlos)",
+    ].join("\n"),
+  );
   const bad = [
     { ...gut, kontakt: { ...gut.kontakt, wunschtag: "2027-01-23" } },
     { ...gut, kontakt: { ...gut.kontakt, email: "kein-at" } },
@@ -156,6 +170,12 @@ test("Anfrage-Prüfung: Server rechnet selbst, Wochenende und Fremdwerte werden 
     { ...gut, auswahl: { ...gut.auswahl, abholung: "berlin" } },
     { ...gut, auswahl: { ...gut.auswahl, extras: { polymer: "ja" } } },
     { ...gut, preisEur: 1 },
+    { ...gut, kennung: "123" },
+    { ...gut, website: "https://spam.example" },
+    { ...gut, kontakt: { ...gut.kontakt, telefon: "abc" } },
+    { ...gut, kontakt: { ...gut.kontakt, telefon: "0745" } },
+    { ...gut, kontakt: { ...gut.kontakt, name: " x " } },
+    { ...gut, kontakt: { ...gut.kontakt, email: `${"a".repeat(150)}@example.invalid` } },
     { ...gut, kontakt: { ...gut.kontakt, wunschtag: "2026-12-18" } },
   ];
   for (const b of bad) assert.throws(() => pruefeAnfrage(b, m, heute), JSON.stringify(b).slice(0, 120));
@@ -169,11 +189,51 @@ test("Anfrage-Prüfung: Server rechnet selbst, Wochenende und Fremdwerte werden 
   assert.deepEqual(ANNAHME_ORTE.map((o) => o.key), ["horb", "lossburg"]);
   const selbst = pruefeAnfrage({ ...gut, auswahl: { ...gut.auswahl, abholung: "", annahme: "lossburg", sitze: "mittel" } }, m, heute);
   assert.match(selbst.inquiry.note, /Selbst bringen: Loßburg/);
-  assert.match(selbst.inquiry.note, /Sitzflecken mittel/);
+  assert.match(selbst.inquiry.note, /Sitzflecken Einzelne Flecken/);
   assert.equal(selbst.inquiry.pickup_requested, false);
   const luxus = pruefeAnfrage({ ...gut, auswahl: { ...gut.auswahl, fahrzeug: "luxus" } }, m, heute);
   assert.equal(luxus.preisEur, null);
   assert.equal(luxus.inquiry.total_cents, 0);
+});
+
+test("Anfrage-Text: alle Wünsche lesbar, auch ohne Online-Preis, nie länger als das Panel erlaubt", () => {
+  const heute = new Date("2026-12-21T12:00:00.000Z");
+  const kontakt = { name: "N".repeat(120), email: "test@example.invalid", telefon: "+49 7451 000000", nachricht: `  ${"x".repeat(1496)}  `, wunschtag: "", datenschutz: true };
+  const alles = {
+    kennung: "3f1c2b4a-5d6e-4f70-8a91-b2c3d4e5f607",
+    website: "",
+    auswahl: mit({
+      paket: "ceramic", aufbau: "suv", fahrzeug: "mittelklasse", innen: "stark", sitze: "stark", aussen: "stark", lack: "stark",
+      marke: "M".repeat(60), modell: "O".repeat(60), abholung: "andere",
+      extras: { tierhaare: "stark", geruch: "stark", dachhimmel: "stark", lederpflege: true, alcantara: true, felgen_ceramic: true, politur_dreistufig: true },
+    }),
+    kontakt,
+  };
+  const voll = pruefeAnfrage(alles, m, heute).inquiry;
+  assert.ok(voll.note.length <= 2600, `${voll.note.length} Zeichen`);
+  assert.match(voll.note, /Tierhaare Stark, Geruch Stark, Dachhimmel Stark/);
+  assert.match(voll.note, /Weitere Leistungen: Lederpflege, Alcantara, Felgen \(Demontage, Tiefenreinigung\), Dreistufige Politur/);
+  assert.match(voll.note, /Preis laut Konfigurator: Richtwert \d[\d.]* €, Dauer nach Prüfung/);
+  assert.match(voll.note, /Hol- und Bringservice: anderer Ort, Preis nach Entfernung/);
+  assert.match(voll.note, /\nNachricht: x{1496}$/);
+  assert.deepEqual([voll.vehicle_make.length, voll.vehicle_model.length, voll.city_slug, voll.pickup_requested], [60, 60, "", true]);
+  // Ohne Online-Preis fehlen die Preiszeilen; die Wünsche müssen trotzdem im Text stehen.
+  const luxus = pruefeAnfrage({ ...alles, auswahl: { ...alles.auswahl, fahrzeug: "luxus" }, kontakt: { ...kontakt, nachricht: "" } }, m, heute).inquiry;
+  assert.match(luxus.note, /Fahrzeug: SUV \/ Geländewagen \(Luxusfahrzeug\)/);
+  assert.match(luxus.note, /Weitere Leistungen: Lederpflege/);
+  assert.match(luxus.note, /Preis laut Konfigurator: Preis nach Prüfung$/m);
+  assert.doesNotMatch(luxus.note, /Preis im Einzelnen|Nachricht:/);
+});
+
+test("Kontakt: Browser und Server melden denselben ersten Fehler", () => {
+  const heute = new Date("2026-12-21T12:00:00.000Z");
+  const ok = { name: "Synthetische Anfrage", email: "test@example.invalid", telefon: "", nachricht: "", wunschtag: "", datenschutz: true };
+  assert.equal(kontaktFehler(ok, heute), null);
+  assert.equal(kontaktFehler({ ...ok, name: " A " }, heute)?.feld, "name");
+  assert.equal(kontaktFehler({ ...ok, email: "ohne-at" }, heute)?.feld, "email");
+  assert.equal(kontaktFehler({ ...ok, telefon: "0745" }, heute)?.feld, "telefon");
+  assert.equal(kontaktFehler({ ...ok, wunschtag: "2027-01-23" }, heute)?.feld, "wunschtag");
+  assert.equal(kontaktFehler({ ...ok, datenschutz: false }, heute)?.feld, "datenschutz");
 });
 
 // Gegenprüfung Grok zu PR #126 (22.12.2026): echte Fehler, selbst geprüft.
@@ -209,7 +269,7 @@ test("Loßburg: vollständige Adresse mit Annahmeort", () => {
   assert.match(lossburg?.text ?? "", /Tiefgarage unter dem Kasino/);
 });
 
-test("Wunschtag: 24.–26.12., 31.12. und 1.1. gesperrt wie das Wochenende", () => {
+test("Wunschtag: Feiertage in Baden-Württemberg, 24.12. und 31.12. gesperrt wie das Wochenende", () => {
   const heute = new Date("2027-12-01T10:00:00.000Z");
   assert.equal(istWunschtagErlaubt("2027-12-24", heute), false, "24.12. (Freitag)");
   assert.equal(istWunschtagErlaubt("2027-12-31", heute), false, "31.12. (Freitag)");
@@ -218,7 +278,16 @@ test("Wunschtag: 24.–26.12., 31.12. und 1.1. gesperrt wie das Wochenende", () 
   assert.equal(istWunschtagErlaubt("2026-12-24", new Date("2026-12-01T10:00:00.000Z")), false, "24.12.2026 (Donnerstag)");
   assert.equal(istWunschtagErlaubt("2026-12-25", new Date("2026-12-01T10:00:00.000Z")), false);
   assert.equal(istWunschtagErlaubt("2027-01-01", new Date("2026-12-01T10:00:00.000Z")), false, "1.1.2027 (Freitag)");
-  assert.deepEqual([...GESCHLOSSENE_TAGE], ["12-24", "12-25", "12-26", "12-31", "01-01"]);
+  // Plan Lars 22.12.2026: „Feiertage und Wochenende für Wunschtermine gesperrt.“ Bewegliche Feiertage 2027 (Ostern 28.03.).
+  for (const [tag, name] of [
+    ["2027-01-06", "Heilige Drei Könige"], ["2027-03-26", "Karfreitag"], ["2027-03-29", "Ostermontag"], ["2027-05-06", "Christi Himmelfahrt"],
+    ["2027-05-17", "Pfingstmontag"], ["2027-05-27", "Fronleichnam"], ["2027-11-01", "Allerheiligen"],
+  ]) {
+    assert.equal(feiertag(tag), name);
+    assert.equal(istWunschtagErlaubt(tag, new Date("2026-12-22T10:00:00.000Z")), false, name);
+  }
+  assert.equal(istWunschtagErlaubt("2027-01-07", new Date("2026-12-22T10:00:00.000Z")), true, "Werktag nach dem Feiertag");
+  assert.deepEqual([feiertag("2028-04-17"), feiertag("2026-05-14"), feiertag("2027-03-28"), feiertag("kein Datum")], ["Ostermontag", "Christi Himmelfahrt", null, null]);
 });
 
 test("Wunschtag: „heute“ ist das deutsche Datum, auch kurz nach Mitternacht (UTC noch gestern)", () => {

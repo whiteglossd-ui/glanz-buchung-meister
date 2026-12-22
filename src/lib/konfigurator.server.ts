@@ -1,4 +1,3 @@
-import { randomInt } from "node:crypto";
 import { PRICE_MODEL_V10 } from "./price-engine-v10.mjs";
 import {
   KEINE_SEITENINHALTE,
@@ -13,7 +12,8 @@ import {
 } from "./fassung.server.ts";
 import { probeInhalte, probeSeitenInhalte } from "./fassung-probe.server.ts";
 import { site } from "../data/site.ts";
-import { pruefeAnfrage } from "./konfigurator.model.ts";
+import { pruefeAnfrage, type GepruefteAnfrage } from "./konfigurator.model.ts";
+import type { PanelHandoff } from "./panel-intake.ts";
 import { isIsolatedGithubCi } from "../../scripts/hosting-policy.mjs";
 
 /**
@@ -23,7 +23,6 @@ import { isIsolatedGithubCi } from "../../scripts/hosting-policy.mjs";
  * - „aus“: alles andere. Seite sagt „in Vorbereitung“, noindex, nicht in der Sitemap.
  */
 export type KonfiguratorModus = "vorschau" | "live" | "aus";
-export const PANEL_INTAKE_ENDPOINT = "https://panel.white-gloss.de/api/website/intake";
 
 export function konfiguratorModus(
   env: { KONFIGURATOR_VORSCHAU?: string },
@@ -65,33 +64,18 @@ export function konfiguratorStand(
   return { modus, priceModel: PRICE_MODEL_V10 as PriceModel, revision: null, inhalte: options.probe ? probeInhalte() : leer, schema: null, seite, faqSchema: null };
 }
 
-/** Nummer für Testanfragen: aus der Uhrzeit, weit über den fortlaufenden echten Anfragenummern. */
-export function testAnfrageNummer(now = Date.now()) {
-  return now * 1000 + randomInt(1000);
-}
-
-type Sender = (url: string, init: RequestInit) => Promise<Response>;
-
+/**
+ * Anfrage prüfen und (nur live) übergeben. Der Server rechnet den Preis selbst neu.
+ * `uebergabe` speichert zuerst dauerhaft und gibt dann den Stand der Übergabe an das Panel zurück.
+ */
 export async function bearbeiteKonfiguratorAnfrage(
   raw: unknown,
-  options: { modus: KonfiguratorModus; model: PriceModel | null; token: string; send?: Sender; now?: Date },
+  options: { modus: KonfiguratorModus; model: PriceModel | null; uebergabe: (anfrage: GepruefteAnfrage) => Promise<PanelHandoff>; now?: Date },
 ) {
   if (options.modus === "aus" || !options.model) throw new Error("Der Konfigurator ist noch nicht freigegeben.");
   const geprueft = pruefeAnfrage(raw, options.model, options.now);
   const antwort = { preisText: geprueft.zusammenfassung.preisText, dauerText: geprueft.zusammenfassung.dauerText };
   if (options.modus === "vorschau") return { status: "vorschau" as const, ...antwort };
-  if (options.token.length < 32) throw new Error("Die Übergabe an White Gloss ist gerade nicht eingerichtet.");
-  const send = options.send ?? ((url, init) => fetch(url, init));
-  const response = await send(PANEL_INTAKE_ENDPOINT, {
-    method: "POST",
-    redirect: "error",
-    signal: AbortSignal.timeout(15_000),
-    headers: { "content-type": "application/json", authorization: `Bearer ${options.token}` },
-    body: JSON.stringify({ inquiry: { id: testAnfrageNummer(), ...geprueft.inquiry } }),
-  });
-  if (!response.ok) throw new Error("Die Anfrage konnte gerade nicht übergeben werden. Bitte später erneut versuchen.");
-  const result = (await response.json()) as { saved?: unknown; reference?: unknown };
-  if (result.saved !== true || typeof result.reference !== "string" || !/^(?:WG-\d+|TEST-[0-9a-f]{8})$/.test(result.reference))
-    throw new Error("Die Anfrage konnte gerade nicht übergeben werden. Bitte später erneut versuchen.");
-  return { status: "gesendet" as const, referenz: result.reference, ...antwort };
+  const { reference, panelSaved, emailStatus } = await options.uebergabe(geprueft);
+  return { status: "gesendet" as const, referenz: reference, panelSaved, emailStatus, ...antwort };
 }

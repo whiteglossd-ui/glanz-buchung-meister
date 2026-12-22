@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
 import { chromium } from "playwright";
+import { feiertag } from "../../src/lib/feiertage.mjs";
 import { assertIsolatedGithubCi } from "../hosting-policy.mjs";
 import { qaClientHeaders } from "./client-identity.mjs";
 import { qaBase } from "./ports.mjs";
@@ -19,9 +20,8 @@ const results = [];
 // Werktag in 14 bis 20 Tagen, damit das Datum nie auf ein Wochenende fällt und immer in der Zukunft liegt.
 function weekday(offset) {
   const d = new Date(Date.now() + offset * 86_400_000);
-  // Auch die geschlossenen Tage (24.–26.12., 31.12., 1.1.) überspringen, wie im Konfigurator.
-  const closed = (x) => ["12-24", "12-25", "12-26", "12-31", "01-01"].includes(x.toISOString().slice(5, 10));
-  while (d.getUTCDay() === 0 || d.getUTCDay() === 6 || closed(d)) d.setUTCDate(d.getUTCDate() + 1);
+  // Auch Feiertage und geschlossene Tage überspringen, wie im Konfigurator.
+  while (d.getUTCDay() === 0 || d.getUTCDay() === 6 || feiertag(d.toISOString().slice(0, 10))) d.setUTCDate(d.getUTCDate() + 1);
   return d.toISOString().slice(0, 10);
 }
 function saturday() {
@@ -190,6 +190,11 @@ async function flow(width, height) {
   const weekendError = await page.locator(".kf-error").textContent({ timeout: 5_000 }).catch(() => "");
   if (!/Montag bis Freitag/.test(weekendError ?? "")) problems.push(`${width}px Wochenende nicht abgelehnt: ${weekendError}`);
   else results.push(`${width}px Wochenendtermin abgelehnt`);
+  const feiertagsTag = [...Array(360).keys()].map((offset) => new Date(Date.now() + (offset + 2) * 86_400_000)).find((d) => ![0, 6].includes(d.getUTCDay()) && feiertag(d.toISOString().slice(0, 10)));
+  await page.fill('input[type="date"]', feiertagsTag.toISOString().slice(0, 10));
+  await page.locator("[data-senden]").click();
+  if (!/Feiertagen/.test((await page.locator(".kf-error").textContent({ timeout: 5_000 }).catch(() => "")) ?? "")) problems.push(`${width}px Feiertag nicht abgelehnt`);
+  else results.push(`${width}px Feiertag als Wunschtermin abgelehnt`);
   await page.fill('input[type="date"]', weekday(14));
   if (width < 640) {
     // Handy: Die Preisleiste (Dock) darf nicht unter der Webseiten-Leiste (Menü · Termin · Kontakt) liegen.

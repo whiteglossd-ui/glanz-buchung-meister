@@ -1,4 +1,5 @@
 import { quoteV10 } from "./price-engine-v10.mjs";
+import { feiertag } from "./feiertage.mjs";
 import { cities, cityPickupFee, leasingLimit, pickupAddressNote } from "../data/site.ts";
 import { lossburgAddressLabel, lossburgLocation } from "../data/home-location.ts";
 import type { PriceModelV10 as PriceModel } from "./price-engine-v10.mjs";
@@ -382,7 +383,8 @@ export function extraKarten(a: Auswahl, model: PriceModel, inhalte: Inhalte = {}
 /* ---------- Anfrage: Der Server prüft alles selbst und rechnet den Preis neu. ---------- */
 
 export type Kontakt = { name: string; email: string; telefon: string; nachricht: string; wunschtag: string; datenschutz: boolean };
-export type KonfiguratorAnfrage = { auswahl: Auswahl; kontakt: Kontakt };
+/** `kennung`: zufällige ID je Anfrage, damit Doppelklick und Wiederholung dieselbe Anfrage bleiben. `website`: Spam-Falle, bleibt leer. */
+export type KonfiguratorAnfrage = { kennung: string; website: string; auswahl: Auswahl; kontakt: Kontakt };
 
 function need(ok: unknown, message: string): asserts ok {
   if (!ok) throw new Error(message);
@@ -391,9 +393,6 @@ const keys = (v: unknown, list: string[]) =>
   Boolean(v) && typeof v === "object" && !Array.isArray(v) && Object.keys(v as object).sort().join() === [...list].sort().join();
 const kurz = (v: unknown, max: number) => typeof v === "string" && v.length <= max;
 
-/** Geschlossene Tage wie das Wochenende (Webseite, Fußzeile „Feiertage“): 24., 25., 26. und 31. Dezember, 1. Januar. */
-export const GESCHLOSSENE_TAGE = ["12-24", "12-25", "12-26", "12-31", "01-01"] as const;
-
 /** Heutiges Datum in Deutschland (Europe/Berlin), nicht in UTC: Nach Mitternacht ist sonst in UTC noch gestern. */
 export function heuteInDeutschland(jetzt = new Date()) {
   const teile = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(jetzt);
@@ -401,21 +400,64 @@ export function heuteInDeutschland(jetzt = new Date()) {
   return `${wert("year")}-${wert("month")}-${wert("day")}`;
 }
 
-/** Werktag (Mo–Fr), kein geschlossener Tag, frühestens morgen (deutsche Zeit), höchstens ein Jahr voraus. */
+/** Werktag (Mo–Fr), kein Feiertag oder geschlossener Tag, frühestens morgen (deutsche Zeit), höchstens ein Jahr voraus. */
 export function istWunschtagErlaubt(tag: string, heute = new Date()) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(tag)) return false;
   const d = new Date(`${tag}T12:00:00.000Z`);
   if (Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== tag) return false;
-  if ((GESCHLOSSENE_TAGE as readonly string[]).includes(tag.slice(5))) return false;
+  if (feiertag(tag)) return false;
   const start = new Date(`${heuteInDeutschland(heute)}T12:00:00.000Z`);
   const tage = Math.round((d.getTime() - start.getTime()) / 86_400_000);
   const wochentag = d.getUTCDay();
   return tage >= 1 && tage <= 366 && wochentag >= 1 && wochentag <= 5;
 }
 
+/** Erster Fehler in den Kontaktangaben oder null. Browser und Server prüfen gleich, die Grenzen passen zur Annahme im Panel. */
+export function kontaktFehler(k: Kontakt, heute = new Date()): { feld: keyof Kontakt; text: string } | null {
+  const name = k.name.trim();
+  const email = k.email.trim();
+  const telefon = k.telefon.trim();
+  if (name.length < 2 || name.length > 120) return { feld: "name", text: "Bitte gib deinen Namen mit 2 bis 120 Zeichen an." };
+  if (email.length > 160 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { feld: "email", text: "Bitte gib eine gültige E-Mail-Adresse an." };
+  if (telefon && !/^\+?[\d ()/.-]{6,40}$/.test(telefon))
+    return { feld: "telefon", text: "Bitte gib deine Telefonnummer mit 6 bis 40 Zeichen an oder lass das Feld leer." };
+  if (k.wunschtag !== "" && !istWunschtagErlaubt(k.wunschtag, heute))
+    return { feld: "wunschtag", text: "Wunschtermine gibt es nur Montag bis Freitag, frühestens ab morgen. An Feiertagen sowie am 24. und 31. Dezember ist geschlossen." };
+  if (k.datenschutz !== true) return { feld: "datenschutz", text: "Bitte bestätige den Datenschutz-Hinweis." };
+  return null;
+}
+
+/** Alles, was der Betreiber für den Auftrag wissen muss, in lesbaren Zeilen (höchstens 2600 Zeichen, Grenze im Panel). */
+function anfrageText(a: Auswahl & { paket: PaketKey }, k: Kontakt, model: PriceModel, s: Zusammenfassung, ortName: string | undefined) {
+  const zustand = ZUSTAND_ZEILEN.map((z) => {
+    const wert = z.art === "stufe" ? a[z.key as "innen" | "sitze" | "aussen" | "lack"] : ((a.extras[z.key] as string | undefined) ?? "");
+    return `${z.titel} ${(z.optionen.find((o) => o.key === wert) ?? z.optionen[0]).titel}`;
+  });
+  const weitere = Object.keys(gueltigeExtras(a.extras, model, a.paket))
+    .filter((key) => !(ZUSTAND_EXTRAS as readonly string[]).includes(key))
+    .map((key) => model.extras[key].label);
+  return [
+    "Anfrage aus dem Preis-Konfigurator",
+    `Fahrzeug: ${AUFBAUTEN.find((x) => x.key === a.aufbau)?.titel}${a.fahrzeug === "luxus" ? " (Luxusfahrzeug)" : ""}`,
+    `Zustand: ${zustand.join(", ")}`,
+    `Paket: ${model.packages[a.paket].label}`,
+    weitere.length ? `Weitere Leistungen: ${weitere.join(", ")}` : "",
+    `Preis laut Konfigurator: ${s.preisText}${s.dauerText ? `, Dauer ${s.dauerText}` : ""}`,
+    s.zeilen.length ? `Preis im Einzelnen: ${s.zeilen.map((z) => `${z.label} ${z.betrag}`).join("; ")}` : "",
+    a.abholung === "andere"
+      ? "Hol- und Bringservice: anderer Ort, Preis nach Entfernung"
+      : ortName
+        ? `Hol- und Bringservice: ${ortName} (kostenlos)`
+        : `Selbst bringen: ${ANNAHME_ORTE.find((o) => o.key === a.annahme)?.titel}`,
+    k.nachricht.trim() ? `Nachricht: ${k.nachricht.trim()}` : "",
+  ].filter(Boolean).join("\n");
+}
+
 export function pruefeAnfrage(raw: unknown, model: PriceModel, heute = new Date()) {
-  need(keys(raw, ["auswahl", "kontakt"]), "Unbekannter Aufbau.");
-  const { auswahl: a, kontakt: k } = raw as KonfiguratorAnfrage;
+  need(keys(raw, ["auswahl", "kennung", "kontakt", "website"]), "Unbekannter Aufbau.");
+  const { auswahl: a, kennung, kontakt: k, website } = raw as KonfiguratorAnfrage;
+  need(kurz(website, 200) && website.trim() === "", "Anfrage abgelehnt.");
+  need(kurz(kennung, 36) && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(kennung), "Anfragekennung fehlt.");
   need(keys(a, Object.keys(STARTAUSWAHL)), "Unbekannte Auswahl.");
   need(Object.hasOwn(model.vehicleClasses, a.fahrzeug), "Unbekannte Fahrzeugklasse.");
   need(AUFBAUTEN.some((x) => x.key === a.aufbau), "Unbekannter Aufbau.");
@@ -423,57 +465,43 @@ export function pruefeAnfrage(raw: unknown, model: PriceModel, heute = new Date(
   need(ANNAHME_ORTE.some((o) => o.key === a.annahme), "Unbekannter Annahmeort.");
   need(kurz(a.marke, 60) && kurz(a.modell, 60), "Marke oder Modell zu lang.");
   for (const s of [a.innen, a.sitze, a.aussen, a.lack]) need(STUFEN.includes(s), "Unbekannte Zustandsstufe.");
-  need(a.paket !== null && PAKETE.includes(a.paket), "Paket fehlt.");
+  const paket = a.paket;
+  need(paket !== null && PAKETE.includes(paket), "Paket fehlt.");
   need(a.extras && typeof a.extras === "object" && !Array.isArray(a.extras), "Extras fehlen.");
   need(a.abholung === "" || a.abholung === "andere" || ABHOL_ORTE.some((o) => o.slug === a.abholung), "Unbekannter Abholort.");
   need(keys(k, ["name", "email", "telefon", "nachricht", "wunschtag", "datenschutz"]), "Unbekannte Kontaktangaben.");
-  need(kurz(k.name, 120) && k.name.trim().length >= 2, "Name fehlt.");
-  need(kurz(k.email, 200) && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(k.email), "E-Mail fehlt.");
-  need(kurz(k.telefon, 40) && kurz(k.nachricht, 1500), "Angabe zu lang.");
-  need(k.wunschtag === "" || istWunschtagErlaubt(k.wunschtag, heute), "Wunschtag nur Montag bis Freitag, nicht an Feiertagen.");
-  need(k.datenschutz === true, "Datenschutz-Hinweis nicht bestätigt.");
+  need(kurz(k.name, 200) && kurz(k.email, 200) && kurz(k.telefon, 60) && kurz(k.nachricht, 1500) && kurz(k.wunschtag, 10), "Angabe zu lang.");
+  const fehler = kontaktFehler(k, heute);
+  need(!fehler, fehler?.text ?? "");
   // Die Engine wirft bei unbekannten Extras, falschen Stufen oder Extras, die es beim Paket nicht gibt.
-  const q = quoteV10(engineEingabe(a, model, a.paket), model);
+  const q = quoteV10(engineEingabe(a, model, paket), model);
   const s = zusammenfassung(a, model);
   const ort = ABHOL_ORTE.find((o) => o.slug === a.abholung);
-  const note = [
-    "TEST · Konfigurator (Vorschau, kein echter Auftrag)",
-    `Fahrzeug: ${AUFBAUTEN.find((x) => x.key === a.aufbau)?.titel}${a.fahrzeug === "luxus" ? " (Luxusfahrzeug)" : ""}`,
-    `Zustand: innen ${a.innen}, Sitzflecken ${a.sitze}, außen ${a.aussen}, Lack ${a.lack}`,
-    `Preis laut Konfigurator: ${s.preisText}${s.dauerText ? `, Dauer ${s.dauerText}` : ""}`,
-    a.abholung === "andere"
-      ? "Hol- und Bringservice: anderer Ort, Preis nach Entfernung"
-      : ort
-        ? `Hol- und Bringservice: ${ort.name} (kostenlos)`
-        : `Selbst bringen: ${ANNAHME_ORTE.find((o) => o.key === a.annahme)?.titel}`,
-    k.nachricht.trim(),
-  ].filter(Boolean).join("\n");
+  const extras = gueltigeExtras(a.extras, model, paket);
   return {
+    kennung,
     preisEur: q.status === "price" ? q.totalEur : null,
     zusammenfassung: s,
+    /** Nur die Angaben des Kunden, ohne Preis: Eine Wiederholung nach einer Preisänderung bleibt dieselbe Anfrage. */
+    angaben: {
+      auswahl: { ...a, extras: Object.fromEntries(Object.entries(extras).sort(([x], [y]) => (x < y ? -1 : 1))) },
+      kontakt: { name: k.name.trim(), email: k.email.trim(), telefon: k.telefon.trim(), nachricht: k.nachricht.trim(), wunschtag: k.wunschtag },
+    },
     inquiry: {
-      intake_version: 1 as const,
-      test: true as const,
-      request_kind: "konfigurator",
       customer_name: k.name.trim(),
       email: k.email.trim(),
       phone: k.telefon.trim(),
-      vehicle: [a.marke, a.modell].map((x) => x.trim()).filter(Boolean).join(" "),
       vehicle_make: a.marke.trim(),
       vehicle_model: a.modell.trim(),
-      package_id: a.paket,
+      package_id: paket,
       class_id: a.fahrzeug,
-      extra_ids: Object.keys(gueltigeExtras(a.extras, model, a.paket)),
+      extra_ids: Object.keys(extras),
       city_slug: ort?.slug ?? "",
-      note,
+      note: anfrageText({ ...a, paket }, k, model, s, ort?.name),
       total_cents: q.status === "price" && q.totalEur !== null ? q.totalEur * 100 : 0,
-      pickup_cents: 0,
       preferred_date: k.wunschtag,
-      preferred_slot: "",
-      address: "",
-      review_email_consent: false,
-      requested_services: [],
       pickup_requested: a.abholung !== "",
     },
   };
 }
+export type GepruefteAnfrage = ReturnType<typeof pruefeAnfrage>;

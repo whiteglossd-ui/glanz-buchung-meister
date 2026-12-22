@@ -357,7 +357,7 @@ describe("Meta Pixel: Anbindung im Code", () => {
     assert.match(read("src/components/configurator.tsx"), /queueBookingConversion\(created\.reference\);\s*queueMetaLead\(created\.reference, "terminanfrage"\);/);
     assert.match(read("src/components/photo-inquiry.tsx"), /queueBookingConversion\(result\.reference\);\s*queueMetaLead\(result\.reference, "fotoanfrage"\);/);
     assert.match(read("src/components/rundum-service-form.tsx"), /queueBookingConversion\(saved\.reference\);\s*queueMetaLead\(saved\.reference, "rundum-service"\);/);
-    assert.match(read("src/components/konfigurator-flow.tsx"), /if \(r\.status === "gesendet" && r\.referenz\) queueMetaLead\(r\.referenz, "konfigurator"\);/);
+    assert.match(read("src/components/konfigurator-flow.tsx"), /queueBookingConversion\(r\.referenz\);\s*queueMetaLead\(r\.referenz, "konfigurator"\);/);
     const card = read("scripts/contact-card-consent.ts");
     assert.match(card, /loadMetaPixel\(\)/);
     assert.match(card, /trackMetaContact\(channel\)/);
