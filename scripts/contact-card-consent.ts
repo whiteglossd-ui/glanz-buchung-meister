@@ -1,6 +1,7 @@
 // The printed QR destination is static. Reuse the website's choices and loader.
 import { getStoredConsent, onConsentChange, setStoredConsent } from "../src/lib/consent.ts";
 import { loadGoogleTag, stopGoogleTag, trackContactClick, trackCtaInteraction } from "../src/lib/googleTag.ts";
+import { loadMetaPixel, stopMetaPixel, trackMetaContact } from "../src/lib/metaPixel.ts";
 
 const panel = document.querySelector<HTMLElement>("#consent")!;
 const settings = document.querySelector<HTMLButtonElement>("#cookie-settings")!;
@@ -22,11 +23,20 @@ function dismiss() {
 settings.hidden = false;
 const choice = getStoredConsent();
 if (choice === null) show(false);
-if (choice === "accepted") loadGoogleTag();
+if (choice === "accepted") {
+  loadGoogleTag();
+  loadMetaPixel();
+}
 onConsentChange((next) => {
   dismiss();
-  if (next === "accepted") loadGoogleTag();
-  else if (stopGoogleTag()) window.location.reload();
+  if (next === "accepted") {
+    loadGoogleTag();
+    loadMetaPixel();
+    return;
+  }
+  const google = stopGoogleTag();
+  const meta = stopMetaPixel();
+  if (google || meta) window.location.reload();
 });
 accept.addEventListener("click", () => setStoredConsent("accepted"));
 reject.addEventListener("click", () => setStoredConsent("rejected"));
@@ -45,6 +55,7 @@ document.addEventListener("click", (event) => {
     const channel = url.protocol === "tel:" ? "phone" : "whatsapp";
     trackCtaInteraction(channel, "content");
     trackContactClick(channel, "content");
+    trackMetaContact(channel);
   } else if (url.protocol === "mailto:") {
     trackContactClick("email", "content");
   } else if (url.hostname === "www.instagram.com") {

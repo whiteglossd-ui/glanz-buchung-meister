@@ -511,6 +511,7 @@ test("the contact form needs JavaScript to send and keeps direct contact links w
       "@/lib/bookings.functions": {},
       "@/lib/public-form-validation": {},
       "@/lib/googleTag": {},
+      "@/lib/metaPixel": {},
       "@/lib/booking-request-id": { createBookingRequestIdStore: () => ({}) },
       "./public-form-feedback": evaluate("components/public-form-feedback.tsx", {}),
       "./inquiry-confirmation": {},

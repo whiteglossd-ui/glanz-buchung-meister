@@ -191,7 +191,7 @@ export function renderContactCard(contact, brandImage = null) {
   </main>
   <section class="consent" id="consent" role="dialog" aria-modal="false" aria-labelledby="consent-title" aria-describedby="consent-text" hidden>
     <strong id="consent-title">Cookie-Einstellungen</strong>
-    <p id="consent-text">Erst mit „Akzeptieren“ laden wir Google Ads und Google Analytics, um Werbung und Besuche auszuwerten. Mehr in der <a href="${url("/datenschutz")}">Datenschutzerklärung</a>.</p>
+    <p id="consent-text">Erst mit „Akzeptieren“ laden wir Google Ads, Google Analytics und das Meta-Pixel, um Werbung und Besuche auszuwerten. Mehr in der <a href="${url("/datenschutz")}">Datenschutzerklärung</a>.</p>
     <div class="consent-actions"><button class="action" id="reject" type="button">Ablehnen</button><button class="action primary" id="accept" type="button">Akzeptieren</button></div>
   </section>
 </body>

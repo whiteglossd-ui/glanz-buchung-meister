@@ -72,6 +72,21 @@ test("production script policy requires nonce/hash, retains required media and t
   );
 });
 
+test("Meta-Pixel: exakte Hosts in script-src, img-src und connect-src, keine Platzhalter", () => {
+  const headers = policy({ allowFraming: false, hsts: true, nonce: createScriptNonce() });
+  for (const csp of [headers.get("content-security-policy"), headers.get("content-security-policy-report-only")]) {
+    const directive = (name) => csp.split(";").map((part) => part.trim()).find((part) => part.startsWith(`${name} `)).split(/\s+/);
+    assert.ok(directive("script-src").includes("https://connect.facebook.net"));
+    assert.ok(directive("img-src").includes("https://www.facebook.com"));
+    assert.ok(directive("connect-src").includes("https://www.facebook.com"));
+    assert.ok(directive("connect-src").includes("https://connect.facebook.net"));
+    assert.doesNotMatch(csp, /\*\.facebook|\*\.fbcdn|facebook\.com\/tr/);
+    assert.ok(!directive("frame-src").some((source) => source.includes("facebook")));
+  }
+  const trial = headers.get("content-security-policy-report-only");
+  assert.doesNotMatch(trial, /grok\.com|'unsafe-eval'/, "Probe-Richtlinie bleibt enger");
+});
+
 test("framed preview retains its inline/bootstrap allowance and has no COOP or HSTS", () => {
   const headers = policy({ allowFraming: true, hsts: false });
   assert.match(headers.get("content-security-policy"), /script-src[^;]*'unsafe-inline'/);

@@ -29,6 +29,7 @@ import {
   type ZustandZeile,
 } from "@/lib/konfigurator.model";
 import { sendeKonfiguratorAnfrage } from "@/lib/konfigurator.functions";
+import { queueMetaLead } from "@/lib/metaPixel";
 import "@/styles/konfigurator.css";
 
 // Aufbau, Ablauf und Bedienlogik nach Lars' Vorlage (preview.zip): Schrittleiste, drei Schritte, Seitenleiste
@@ -155,6 +156,8 @@ export function KonfiguratorFlow({
     try {
       const r = await sendeKonfiguratorAnfrage({ data: { auswahl, kontakt } });
       setErgebnis(r);
+      // Lead nur für echte WG-Nummern; TEST-Nummern filtert queueMetaLead.
+      if (r.status === "gesendet" && r.referenz) queueMetaLead(r.referenz, "konfigurator");
     } catch (error) {
       // In der Prüfkopie (Start.mjs) ist Senden abgeschaltet (HTTP 405): ehrlich melden, nichts vortäuschen.
       if (vorschau) setErgebnis({ status: "kopie" });

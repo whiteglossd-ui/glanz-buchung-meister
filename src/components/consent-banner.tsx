@@ -1,7 +1,8 @@
-import { Link, useRouter } from "@tanstack/react-router";
+import { Link, useRouter, useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { CONSENT_INITIAL_LAYOUT_SCRIPT, CONSENT_INITIAL_STATE_SCRIPT, CONSENT_SETTINGS_EVENT, getStoredConsent, onConsentChange, setStoredConsent } from "@/lib/consent";
 import { loadGoogleTag, stopGoogleTag } from "@/lib/googleTag";
+import { loadMetaPixel, stopMetaPixel, syncMetaPixelRoute } from "@/lib/metaPixel";
 import { ctaGhost, ctaPrimary } from "./ui";
 
 /** Runs before body paint; it neither changes a saved choice nor loads tracking. */
@@ -17,8 +18,9 @@ export function CookieSettingsButton() {
 /**
  * Cookie-Einwilligung (§ 25 TDDDG). Erscheint nur, solange noch keine
  * Entscheidung in localStorage (`wg-consent`) liegt. Erst nach „Akzeptieren“
- * lädt {@link loadGoogleTag} den Google Tag (Ads/GA4) nach — vorher stellt
- * die Website keine Verbindung zu Google her.
+ * lädt {@link loadGoogleTag} den Google Tag (Ads/GA4) und {@link loadMetaPixel}
+ * das Meta-Pixel nach — vorher stellt die Website keine Verbindung zu Google
+ * oder Meta her.
  */
 export function ConsentBanner() {
   const nonce = useRouter().options.ssr?.nonce;
@@ -40,19 +42,33 @@ export function ConsentBanner() {
     setReady(true);
     if (existing === "accepted") {
       loadGoogleTag();
+      loadMetaPixel();
     }
     const openSettings = () => setVisible(true);
     window.addEventListener(CONSENT_SETTINGS_EVENT, openSettings);
     const unsubscribe = onConsentChange((choice) => {
       setAccepted(choice === "accepted");
-      if (choice === "accepted") loadGoogleTag();
-      else if (stopGoogleTag()) window.location.reload();
+      if (choice === "accepted") {
+        loadGoogleTag();
+        loadMetaPixel();
+        return;
+      }
+      // Beide Dienste stoppen, erst dann neu laden (kein Kurzschluss mit ||).
+      const google = stopGoogleTag();
+      const meta = stopMetaPixel();
+      if (google || meta) window.location.reload();
     });
     return () => {
       window.removeEventListener(CONSENT_SETTINGS_EVENT, openSettings);
       unsubscribe();
     };
   }, []);
+
+  // ViewContent auf Paketseiten und Nachladen nach gesperrten Seiten (/danke, /auftragsstatus).
+  const pathname = useRouterState({ select: (s) => (s.resolvedLocation ?? s.location).pathname });
+  useEffect(() => {
+    syncMetaPixelRoute(pathname);
+  }, [pathname]);
 
   useEffect(() => {
     if (!ready || !visible) return;
@@ -130,7 +146,7 @@ export function ConsentBanner() {
             Cookie-Einstellungen
           </p>
           <p id="consent-text" className="text-sm text-fg/80">
-            Erst mit „Akzeptieren“ laden wir Google Ads und Google Analytics, um Werbung und Besuche auszuwerten. Mehr in der{" "}
+            Erst mit „Akzeptieren“ laden wir Google Ads, Google Analytics und das Meta-Pixel, um Werbung und Besuche auszuwerten. Mehr in der{" "}
             <Link to="/datenschutz" className="underline underline-offset-2">
               Datenschutzerklärung
             </Link>

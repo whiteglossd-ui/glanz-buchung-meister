@@ -6,6 +6,7 @@ import { photoInquiryErrors } from "@/lib/public-form-validation";
 import { usePublicFormErrors } from "./public-form-feedback";
 import { InquiryConfirmation, type InquiryReceipt } from "./inquiry-confirmation";
 import { queueBookingConversion } from "@/lib/googleTag";
+import { queueMetaLead } from "@/lib/metaPixel";
 import { createBookingRequestIdStore } from "@/lib/booking-request-id";
 import { Button, Field, inputLine } from "./ui";
 import { useBookingDraft, clearBookingDraft } from "./booking-draft";
@@ -77,6 +78,7 @@ export function PhotoInquiry({
       });
       setSent(result);
       queueBookingConversion(result.reference);
+      queueMetaLead(result.reference, "fotoanfrage");
       clearBookingDraft(draft);
       requestIds.clear();
     } catch {

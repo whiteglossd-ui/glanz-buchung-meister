@@ -22,6 +22,7 @@ import { bookingFormErrors } from "@/lib/public-form-validation";
 import { berlinCalendarDate, isCalendarDate } from "@/lib/calendar-date";
 import { ConsultationLabel } from "./consultation-label";
 import { queueBookingConversion } from "@/lib/googleTag";
+import { queueMetaLead } from "@/lib/metaPixel";
 import { bookingRequestId } from "@/lib/booking-request-id";
 import { applyBookingSelection } from "@/lib/booking-selection";
 import { usePublicFormErrors } from "./public-form-feedback";
@@ -331,6 +332,7 @@ export function Configurator({
       saved.current = created;
       setSavedReference(created.reference);
       queueBookingConversion(created.reference);
+      queueMetaLead(created.reference, "terminanfrage");
       await finishSavedRequest(created);
     } catch {
       setError(
