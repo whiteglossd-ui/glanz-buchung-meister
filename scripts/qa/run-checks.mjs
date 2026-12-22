@@ -272,6 +272,8 @@ try {
     ["packages",["scripts/qa/check-packages.mjs"],process.execPath],
     ["package-lighthouse",["exec","--yes","--package=@lhci/cli@0.15.1","--","node","scripts/qa/package-lighthouse.mjs"],"npm"],
     ["seo",["scripts/qa/check-seo.mjs"],process.execPath],
+    // Preis-Konfigurator 390/1366: heutige Preise, Anfrage in die Testdatenbank, Bilder je Schritt. Nichts geht nach außen.
+    ["konfigurator",["--experimental-strip-types","scripts/qa/check-konfigurator.mjs"],process.execPath],
   ]) {
     try {
       await runCheck(server,name,args,name==="package-lighthouse"?360_000:180_000,command);

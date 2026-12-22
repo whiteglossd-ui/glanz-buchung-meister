@@ -35,6 +35,8 @@ export const helperPaths = new Set([
   "/danke",
   "/login",
   "/auftragsstatus",
+  // Läuft erst neben der bestehenden Seite; Freigabe für Google folgt gesondert.
+  "/konfigurator",
 ]);
 
 export const legacyHorbPath = "/autoaufbereitung-horb-am-neckar";

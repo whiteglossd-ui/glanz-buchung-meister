@@ -149,6 +149,11 @@ function Packages({ homePath }: { homePath: "/" | "/freudenstadt-lossburg" }) {
           </article>
         ))}
       </div>
+      {!regional && (
+        <p className="sh-pk__note">
+          <Link className="btn btn--solid" to="/konfigurator">Preis berechnen</Link>
+        </p>
+      )}
       <p className="sh-pk__note">
         <Link className="sh-ul" to="/preise">
           {heroText("Alle Preise und Zusatzleistungen")} <span aria-hidden="true">→</span>
