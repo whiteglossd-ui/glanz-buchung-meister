@@ -83,6 +83,31 @@ test("Leser: Start eingebaut, dann Lesekopie, Panel-Ausfall behält letzte gült
   assert.equal(reader.current().source, "fassung");
 });
 
+test("Fassung ohne ein festes Paket, eine Klasse oder eine Zustandsstufe gilt nicht: Die Seite behält den letzten gültigen Stand", async () => {
+  // Codex-Befund zu PR #128: Ohne „Leasing“ wäre /konfigurator beim Laden abgestürzt.
+  const ohne = (change: (model: any) => void) => {
+    const priceModel = structuredClone(PRICE_MODEL_V10);
+    change(priceModel);
+    return envelope({ live: { ...live, revision: 4, priceModel } });
+  };
+  const faelle: [string, RegExp][] = [
+    [ohne((x) => delete x.packages.leasing), /paket:leasing/],
+    [ohne((x) => delete x.vehicleClasses.kompakt), /klasse:kompakt/],
+    [ohne((x) => delete x.extras.dachhimmel.stages.leicht), /extra:dachhimmel:leicht/],
+  ];
+  let body = envelope();
+  const reader = createFassungReader({ secret, fetchRaw: async () => ({ raw: body, signature: sign(body) }) });
+  await reader.refresh();
+  for (const [raw, grund] of faelle) {
+    assert.throws(() => verifyFassung(raw, sign(raw), secret), grund);
+    body = raw;
+    await reader.refresh();
+    const state = reader.current();
+    assert.equal(state.source === "fassung" && state.revision, 3, "letzte gültige Fassung bleibt");
+    assert.equal(fassungOfferFacts(state).offers.length, 4);
+  }
+});
+
 test("Leser ohne Schlüssel fragt nie und bleibt eingebaut", async () => {
   let asked = false;
   const reader = createFassungReader({ secret: "", fetchRaw: async () => { asked = true; return { raw: closed, signature: sign(closed) }; } });

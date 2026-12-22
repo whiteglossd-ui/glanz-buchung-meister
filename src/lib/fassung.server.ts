@@ -1,4 +1,5 @@
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
+import { fehltImKonfigurator } from "./konfigurator.model.ts";
 import { PRICE_MODEL_V10, validatePriceModel } from "./price-engine-v10.mjs";
 
 /**
@@ -132,6 +133,10 @@ export function verifyFassung(raw: string, signature: string, secret: string): F
   need(isTimestamp(live.publishedAt), "Freigabezeit fehlt.");
   validatePriceModel(live.priceModel);
   need(live.priceModel.version === "V10", "Nur V10-Fassungen.");
+  // Ohne ein festes Paket, eine Klasse oder eine Zustandsstufe kann die Seite nicht rechnen. Das Panel lehnt das schon beim
+  // Speichern ab; hier bleibt sonst der letzte gültige Stand online.
+  const fehlt = fehltImKonfigurator(live.priceModel);
+  need(fehlt.length === 0, `Fassung unvollständig: ${fehlt.join(", ")}.`);
   if (v2) verifyKarten(live.karten);
   else live.karten = [];
   if (mitTexten) {

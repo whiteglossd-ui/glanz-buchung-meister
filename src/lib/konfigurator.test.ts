@@ -9,6 +9,7 @@ import {
   KONFIGURATOR_SCHRITTE,
   ZUSTAND_ZEILEN,
   bringtNach,
+  fehltImKonfigurator,
   klasseFuer,
   STARTAUSWAHL,
   extraKarten,
@@ -262,6 +263,60 @@ test("Leasing: keine Nachzahlungsgarantie, Hinweis wie auf der Webseite", () => 
   assert.ok(leasing);
   assert.match(leasing.erklaerung, /Nachzahlung anfallen/);
   assert.doesNotMatch(leasing.erklaerung, /vermeiden/);
+});
+
+/** V10-Modell mit einer Änderung, wie sie das Panel veröffentlichen könnte. */
+const modell = (change: (model: any) => void) => {
+  const model = structuredClone(PRICE_MODEL_V10) as any;
+  change(model);
+  return model as typeof PRICE_MODEL_V10;
+};
+
+test("Fester Bedarf der Seite: Jedes fehlende Paket, jede Klasse und jede Stufe der Zustandsfragen fällt auf", () => {
+  assert.deepEqual(fehltImKonfigurator(m), []);
+  const gefunden: string[] = [];
+  for (const key of Object.keys(m.packages)) gefunden.push(...fehltImKonfigurator(modell((x) => delete x.packages[key])));
+  for (const key of Object.keys(m.vehicleClasses)) gefunden.push(...fehltImKonfigurator(modell((x) => delete x.vehicleClasses[key])));
+  for (const [key, extra] of Object.entries(m.extras))
+    for (const stufe of Object.keys((extra as { stages?: object }).stages ?? {}))
+      gefunden.push(...fehltImKonfigurator(modell((x) => delete x.extras[key].stages[stufe])));
+  // Genau das, was V10 an Paketen, Klassen und Stufen hat. Das Panel prüft beim Speichern und Veröffentlichen dieselbe Liste.
+  assert.deepEqual(gefunden, [
+    "paket:classic", "paket:signature", "paket:ceramic", "paket:leasing",
+    "klasse:kleinwagen", "klasse:kompakt", "klasse:mittelklasse", "klasse:van_transporter", "klasse:luxus", "klasse:oldtimer",
+    "extra:tierhaare:leicht", "extra:tierhaare:mittel", "extra:tierhaare:stark",
+    "extra:geruch:leicht", "extra:geruch:deutlich", "extra:geruch:stark",
+    "extra:dachhimmel:leicht", "extra:dachhimmel:flecken", "extra:dachhimmel:stark",
+  ]);
+  assert.deepEqual(fehltImKonfigurator(modell((x) => delete x.extras.geruch)), ["extra:geruch:leicht", "extra:geruch:deutlich", "extra:geruch:stark"]);
+  // Leistungskarten sind nur an oder aus. Ein Extra mit Stufen ohne eigene Zustandsfrage könnte dort niemand richtig wählen.
+  assert.deepEqual(fehltImKonfigurator(modell((x) => (x.extras.kindersitz = { label: "Kindersitz", stages: { leicht: 29, stark: 59 } }))), ["frage:kindersitz"]);
+});
+
+test("Extras der Leistungskarten dürfen fehlen oder dazukommen: Die Seite rechnet weiter", () => {
+  const ohne = modell((x) => {
+    for (const key of ["lederpflege", "alcantara", "felgen_ceramic", "politur_dreistufig", "polymer"]) delete x.extras[key];
+    x.maxAmountGroups = [];
+  });
+  const mehr = modell((x) => {
+    x.extras.cabrioverdeck = { label: "Cabrioverdeck", priceEur: 179 };
+    x.extras.kindersitz = { label: "Kindersitz", priceEur: 0 };
+    for (const stufe of Object.keys(x.extras.geruch.stages)) x.extras.geruch.stages[stufe] = 0;
+  });
+  for (const model of [ohne, mehr]) {
+    assert.deepEqual(fehltImKonfigurator(model), []);
+    for (const aufbau of AUFBAUTEN)
+      for (const paket of [null, "classic", "signature", "ceramic", "leasing"] as const) {
+        const a = mit({ aufbau: aufbau.key, fahrzeug: aufbau.klasse, paket });
+        const karten = extraKarten(a, model);
+        // Jede wählbare Leistungskarte einmal anklicken.
+        const einzeln = karten.filter((k) => !k.stufen && k.preisText !== "inklusive").map((k) => zusammenfassung({ ...a, extras: { [k.key]: true } }, model));
+        const text = JSON.stringify([zusammenfassung(a, model), paketKarten(a, model), karten, einzeln]);
+        assert.doesNotMatch(text, /∞|NaN|undefined/, `${aufbau.key}/${paket}`);
+      }
+  }
+  const karte = (key: string) => extraKarten(mit({ paket: "classic" }), mehr).find((k) => k.key === key)?.preisText;
+  assert.deepEqual([karte("geruch"), karte("kindersitz"), karte("cabrioverdeck")], ["ohne Aufpreis", "ohne Aufpreis", "+179 €"]);
 });
 
 test("Loßburg: vollständige Adresse mit Annahmeort", () => {

@@ -228,6 +228,26 @@ export function zeilenInhalt(key: ZustandZeile["key"], inhalte: Inhalte) {
   return (kennung && inhalte[kennung]) || null;
 }
 
+/**
+ * Was die Seite fest braucht: vier Pakete, die Klassen aller Aufbauten samt Luxus und jede Stufe der Zustandsfragen.
+ * Ergebnis: Kennungen der fehlenden Einträge, leer = passt. Alle anderen Extras dürfen fehlen oder dazukommen,
+ * aber nur ohne Stufen: Die Leistungskarten kennen nur an oder aus, für Stufen fehlt dort die Frage.
+ */
+export function fehltImKonfigurator(model: PriceModel): string[] {
+  const klassen = new Set([...AUFBAUTEN.map((x) => x.klasse), "luxus"]);
+  const stufen = (key: ZustandZeile["key"]) => (model.extras[key as keyof PriceModel["extras"]] as { stages?: object } | undefined)?.stages ?? {};
+  return [
+    ...PAKETE.filter((key) => !Object.hasOwn(model.packages, key)).map((key) => `paket:${key}`),
+    ...[...klassen].filter((key) => !Object.hasOwn(model.vehicleClasses, key)).map((key) => `klasse:${key}`),
+    ...ZUSTAND_ZEILEN.filter((z) => z.art === "extra").flatMap((z) =>
+      z.optionen.filter((o) => o.key && !Object.hasOwn(stufen(z.key), o.key)).map((o) => `extra:${z.key}:${o.key}`),
+    ),
+    ...Object.entries(model.extras)
+      .filter(([key, extra]) => (extra as { stages?: object }).stages && !ZUSTAND_ZEILEN.some((z) => z.art === "extra" && z.key === key))
+      .map(([key]) => `frage:${key}`),
+  ];
+}
+
 /** Aufpreis-Text einer Zustands-Option, direkt aus dem V10-Modell. */
 export function zustandPreisText(zeile: ZustandZeile, option: string, model: PriceModel) {
   if (zeile.art === "stufe" || !option) return "";
@@ -371,11 +391,11 @@ export function extraKarten(a: Auswahl, model: PriceModel, inhalte: Inhalte = {}
         titel: STUFEN_NAMEN[stufe] ?? stufe,
         preisText: eur === 0 ? "ohne Aufpreis" : `${extra.fromStages?.includes(stufe) ? "ab " : ""}+${euro(eur)}`,
       }));
-      const min = Math.min(...Object.values(extra.stages).filter((eur) => eur > 0));
-      karten.push({ key, titel: extra.label, ...text, preisText: `ab +${euro(min)}`, stufen });
+      const bezahlt = Object.values(extra.stages).filter((eur) => eur > 0);
+      karten.push({ key, titel: extra.label, ...text, preisText: bezahlt.length ? `ab +${euro(Math.min(...bezahlt))}` : "ohne Aufpreis", stufen });
       continue;
     }
-    karten.push({ key, titel: extra.label, ...text, preisText: `${extra.from ? "ab " : ""}+${euro(extra.priceEur ?? 0)}`, stufen: null });
+    karten.push({ key, titel: extra.label, ...text, preisText: extra.priceEur ? `${extra.from ? "ab " : ""}+${euro(extra.priceEur)}` : "ohne Aufpreis", stufen: null });
   }
   return karten.map((karte) => mitInhalt(karte, inhalte[`extra:${karte.key}`]));
 }
