@@ -28,6 +28,9 @@ process.env.OPERATOR_ENFORCE = "1";
 process.env.BOOKING_OPERATIONS = "bitrix";
 process.env.REMINDER_CRON_SECRET = "isolated-qa-cron-secret-32-characters";
 process.env.HUB_SYNC_TOKEN = "isolated-qa-hub-sync-token-32-characters";
+// Etappe 4: Konfigurator-Vorschau nur in diesem isolierten Prüfserver (V10-Testpreise, sendet nichts).
+// Der Produktions-Build kennt diesen Schalter nicht; live erscheint der Konfigurator erst mit veröffentlichter Fassung.
+process.env.KONFIGURATOR_VORSCHAU = "1";
 process.env.BETTER_AUTH_SECRET = randomBytes(48).toString("base64url");
 process.env.BETTER_AUTH_URL = qaBase;
 process.env.QA_RUN_ID ||= randomUUID();

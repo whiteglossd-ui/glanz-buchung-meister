@@ -273,6 +273,8 @@ try {
     ["package-lighthouse",["exec","--yes","--package=@lhci/cli@0.15.1","--","node","scripts/qa/package-lighthouse.mjs"],"npm"],
     ["seo",["scripts/qa/check-seo.mjs"],process.execPath],
     ["qr-review",["scripts/qa/check-qr-review.mjs"],process.execPath],
+    // Etappe 4: Konfigurator-Ablauf 390/1366 mit Kontrollbeispielen (Vorschau, sendet nichts).
+    ["konfigurator",["scripts/qa/check-konfigurator.mjs"],process.execPath],
   ]) {
     try {
       await runCheck(server,name,args,name==="package-lighthouse"?480_000:180_000,command);

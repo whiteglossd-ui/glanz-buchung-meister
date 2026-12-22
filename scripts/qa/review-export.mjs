@@ -44,6 +44,8 @@ export async function exportReview(runId) {
   for (const path of [
     ...paths,
     "/ueber-uns",
+    // Etappe 4: Konfigurator-Vorschau (nicht in der Sitemap, noindex).
+    "/konfigurator",
     ...["/", "/preise", "/freudenstadt-lossburg"].flatMap((p) =>
       ["classic", "signature", "ceramic", "basis", "premium"].map((k) => p + "?paket=" + k),
     ),
@@ -59,6 +61,7 @@ export async function exportReview(runId) {
       console.log("CMS protected: synthetic conflicting home removed");
     }
     if (path === "/ueber-uns") assert.ok(html.includes("Vorschautext"));
+    if (path === "/konfigurator") assert.ok(html.includes("data-konfigurator-schritt"), "Konfigurator-Vorschau fehlt");
     const filename = Object.keys(routes).length + ".html";
     routes[path] = filename;
     await writeFile(
