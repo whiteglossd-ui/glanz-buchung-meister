@@ -387,7 +387,7 @@ export function kontaktFehler(k: Kontakt, heute = new Date(), a: Pick<Auswahl, "
   if (k.wunschtag !== "" && bringtNach(a) === "lossburg" && k.wunschtag < lossburgLocation.openingIso)
     return { feld: "wunschtag", text: `Die Werkstatt in Loßburg öffnet am ${lossburgLocation.opening}. Bitte wähle einen späteren Tag oder die Übergabe in Horb.` };
   if (a.abholung !== "" && (k.adresse.trim().length < 3 || k.adresse.trim().length > 120))
-    return { feld: "adresse", text: `Bitte gib an, wo wir dein Auto abholen sollen: Straße und Hausnummer${a.abholung === "andere" ? ", Postleitzahl und Ort" : ""}.` };
+    return { feld: "adresse", text: `Bitte gib an, wo wir dein Auto abholen sollen: Straße, Hausnummer${a.abholung === "andere" ? ", Postleitzahl und Ort" : " und Ortsteil"}.` };
   if (k.datenschutz !== true) return { feld: "datenschutz", text: "Bitte bestätige den Datenschutz-Hinweis." };
   return null;
 }

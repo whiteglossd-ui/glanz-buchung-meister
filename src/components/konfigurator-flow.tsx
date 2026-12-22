@@ -410,7 +410,7 @@ export function KonfiguratorFlow() {
                 <h3 id="kf-kontakt" className="kf-sub">Wie erreichen wir dich?</h3>
                 <div className="kf-fields">
                   {!selbst ? (
-                    <label className="kf-field kf-field--wide"><span>{auswahl.abholung === "andere" ? "Abholadresse (Straße, Hausnummer, Postleitzahl und Ort)" : "Abholadresse (Straße und Hausnummer)"}</span>
+                    <label className="kf-field kf-field--wide"><span>{auswahl.abholung === "andere" ? "Abholadresse (Straße, Hausnummer, Postleitzahl und Ort)" : "Abholadresse (Straße, Hausnummer und Ortsteil)"}</span>
                       <input {...kontaktFeld("adresse")} required minLength={3} maxLength={120} autoComplete="street-address" value={kontakt.adresse} onChange={(e) => setKontakt({ ...kontakt, adresse: e.target.value })} />
                     </label>
                   ) : null}
