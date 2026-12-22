@@ -44,34 +44,9 @@
   text-wrap: pretty;
 }
 
-[data-home="polish"] .workshop-links {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.4rem 1.5rem;
-  margin-top: 1.25rem;
-}
-
-[data-shell="public"] .workshop-links .atelier-text-link {
-  min-height: 2.75rem;
-  margin: 0;
-}
-
 @media (min-width: 960px) {
-  [data-shell="public"] .workshop-personal,
-  [data-shell="public"] .workshop-personal .film-chapter-media {
+  [data-shell="public"] .workshop-personal {
     min-height: clamp(28rem, 68svh, 48rem);
-  }
-}
-
-@media (max-width: 639px) {
-  [data-shell="public"] .workshop-personal .film-chapter-copy {
-    grid-row: 1;
-    padding-block: 2.75rem 2rem;
-  }
-
-  [data-shell="public"] .workshop-personal .film-chapter-media {
-    grid-row: 2;
   }
 }
 

@@ -25,9 +25,6 @@
 .customer-photo-category { font-size:.875rem; letter-spacing:.06em; overflow-wrap:anywhere; color:var(--color-muted); }
 .gallery-intro { padding-top:calc(var(--site-banner-height,0px) + 7rem); }
 .gallery-crumbs { display:flex; flex-wrap:wrap; gap:.125em min(.75rem, 3vw); font-size:.8125rem; color:var(--color-muted); }
-.gallery-intro-heading { display:grid; grid-template-columns:1.15fr 1fr; align-items:end; gap:3rem; padding-block:2.5rem; }
-.gallery-intro-heading .heading-page { font-size:clamp(2.75rem,5.4vw,5rem); font-weight:400; line-height:1.05; letter-spacing:-.035em; margin-top:1rem; }
-.gallery-intro-heading > div:last-child > p { color:var(--color-muted); line-height:1.65; max-width:42ch; font-size:1rem; margin-bottom:1.5rem; }
 .gallery-cover { margin:0; }
 .gallery-cover > picture { display:block; }
 .gallery-cover img { width:100%; height:auto; aspect-ratio:2.1; object-fit:cover; object-position:center bottom; }
@@ -43,12 +40,9 @@
 .customer-project-chapters p { margin-top:.75rem; color:var(--color-muted); line-height:1.65; font-size:1rem; }
 [data-gallery="curated"] #kundenbilder { padding-top:1rem; }
 [data-gallery="curated"] .heading-2 { font-size:clamp(2rem,3.6vw,3.5rem); line-height:1.12; font-weight:400; letter-spacing:-.025em; }
-.gallery-permission-note { font-size:.8125rem; color:var(--color-muted); line-height:1.65; margin-top:2rem; max-width:65ch; }
 @media(max-width:799px) {
   .gallery-intro { padding-top:calc(var(--site-banner-height,0px) + 6rem); }
-  .gallery-intro-heading,.customer-project-heading { grid-template-columns:minmax(0,1fr); gap:1.5rem; }
-  .gallery-intro-heading { padding-block:1.5rem 2rem; }
-  .gallery-intro-heading .heading-page { font-size:clamp(2.6rem,8vw,4rem); }
+  .customer-project-heading { grid-template-columns:minmax(0,1fr); gap:1.5rem; }
   .gallery-cover img { aspect-ratio:16/9; }
   .customer-project-chapters { grid-template-columns:minmax(0,1fr); gap:2rem; }
   .customer-project-chapters li { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:1.5rem; }
@@ -75,9 +69,6 @@
   align-items: center;
   padding-block: clamp(3rem, 8vw, 7rem);
 }
-.gallery-comparison-copy { max-inline-size: 34rem; }
-.wgt.wgt-page .gallery-comparison-copy h2 { margin-block: .9rem 1.25rem; }
-.wgt.wgt-page .gallery-comparison-copy p:last-child { color: var(--color-muted); line-height: 1.7; }
 .wgt.wgt-page .gallery-comparison [role="slider"] img { display: block; height: 100%; }
 [data-gallery="curated"] .customer-project { border-top: 1px solid var(--color-line); }
 @media (min-width: 800px) {
