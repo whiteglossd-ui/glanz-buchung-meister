@@ -19,6 +19,11 @@ import { getStoredConsent } from "./consent.ts";
  *   PageViews der Sitzung weg.
  * - Keine Ereignisse auf Seiten mit Vorgangsnummer, Zugangsschlüssel oder
  *   Anmeldung (`/auftragsstatus`, `/danke`, `/login`, `/admin`).
+ * - Vor einem Wechsel innerhalb der Seite auf eine dieser Seiten pausiert
+ *   `pauseMetaPixel()` das Pixel mit `consent revoke`. Laut fbevents.js stellt
+ *   Meta danach jeden Befehl, auch die automatische PageView, nur noch in
+ *   die Warteschlange und sendet erst nach `grant`. Ein `grant` gibt es in
+ *   dieser Sitzung nicht mehr, die Adresse mit Vorgangsnummer erreicht Meta nie.
  * - Ereignisse: PageView, ViewContent (Paketseiten), Lead (gespeicherte
  *   Terminanfrage), Contact (Telefon-/WhatsApp-Klick). Ohne Kontaktdaten,
  *   ohne Vorgangsnummer, ohne Ziel-Links.
@@ -57,6 +62,8 @@ const META_STORAGE_KEYS = ["lastExternalReferrer", "lastExternalReferrerTime"];
 export type MetaLeadSource = "terminanfrage" | "fotoanfrage" | "rundum-service" | "konfigurator";
 
 let pixelLoaded = false;
+// Nach pauseMetaPixel(): bis zum nächsten Seitenladen gesperrt, kein grant.
+let paused = false;
 let viewedPackage: string | null = null;
 // Kein Browser-Speicher vor der Einwilligung: offene Leads leben nur in dieser Seitensitzung.
 const pendingLeads = new Map<string, MetaLeadSource>();
@@ -81,6 +88,7 @@ export function isMetaPixelLoaded(): boolean {
 function canSend(): boolean {
   return (
     pixelLoaded &&
+    !paused &&
     typeof window !== "undefined" &&
     getStoredConsent() === "accepted" &&
     metaPixelPathAllowed(window.location.pathname) &&
@@ -140,6 +148,7 @@ export function loadMetaPixel(options?: { pixelId?: string | null; hostname?: st
   if (!pixelId) return false;
   if (!META_PIXEL_HOSTS.includes(options?.hostname ?? window.location.hostname)) return false;
   if (!metaPixelPathAllowed(window.location.pathname)) return false;
+  if (paused) return false;
 
   if (!pixelLoaded) {
     const fbq = ensureFbq();
@@ -172,12 +181,34 @@ export function trackMetaPackageView(pathname: string): boolean {
 
 /** Bei jedem Seitenwechsel: noch nicht geladen → laden versuchen, sonst Paketseite melden. */
 export function syncMetaPixelRoute(pathname: string): void {
+  if (paused) return;
   if (!pixelLoaded) {
     loadMetaPixel();
     return;
   }
   trackMetaPackageView(pathname);
   flushLeads();
+}
+
+/**
+ * Vor einer Navigation innerhalb der Seite auf eine gesperrte Seite aufrufen
+ * (z. B. /danke?vorgang=WG-…). Offene Leads vorher senden lassen.
+ */
+export function pauseMetaPixel(): void {
+  if (!pixelLoaded || paused || typeof window === "undefined") return;
+  paused = true;
+  try {
+    const fbq = window.fbq;
+    if (fbq && !fbq.callMethod) {
+      // fbevents.js lief noch nicht: Die Warteschlange würde erst auf der Danke-Seite
+      // abgearbeitet, mit deren Adresse. Lieber verwerfen (auch einen offenen Lead).
+      if (fbq.queue) fbq.queue.length = 0;
+      return;
+    }
+    fbq?.("consent", "revoke");
+  } catch {
+    /* Die Navigation darf nicht an der Messung scheitern. */
+  }
 }
 
 /** Nur nachdem der Server die Anfrage gespeichert und eine WG-Nummer geliefert hat. */
@@ -207,6 +238,7 @@ export function stopMetaPixel(): boolean {
     window.fbq = () => {};
   }
   pixelLoaded = false;
+  paused = false;
   viewedPackage = null;
   if (typeof document !== "undefined") {
     const host = window.location.hostname;
@@ -230,6 +262,7 @@ export function stopMetaPixel(): boolean {
 /** Nur für Tests: setzt den internen Zustand zurück. */
 export function __resetMetaPixelStateForTests(): void {
   pixelLoaded = false;
+  paused = false;
   viewedPackage = null;
   pendingLeads.clear();
   sentLeads.clear();

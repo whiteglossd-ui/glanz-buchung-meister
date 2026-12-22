@@ -10,6 +10,7 @@ import {
   isMetaPixelLoaded,
   loadMetaPixel,
   metaPixelPathAllowed,
+  pauseMetaPixel,
   queueMetaLead,
   resolveMetaPixelId,
   stopMetaPixel,
@@ -245,6 +246,63 @@ describe("Meta Pixel: Ereignisse", () => {
     };
     assert.equal(trackMetaContact("whatsapp"), false);
     assert.doesNotThrow(() => queueMetaLead("WG-9", "terminanfrage"));
+  });
+});
+
+describe("Meta Pixel: Pause vor Danke-Seite (Vorgangsnummer in der Adresse)", () => {
+  afterEach(uninstallFakeBrowser);
+
+  it("Lead geht vor der Pause raus, danach sperrt revoke Metas automatische PageViews für die Sitzung", () => {
+    const browser = installFakeBrowser({ pathname: "/kontakt" });
+    assert.equal(loadMetaPixel(), true);
+    // fbevents.js ist geladen: Meta setzt callMethod, Aufrufe gehen direkt durch.
+    const fbq = browser.fakeWindow.fbq as unknown as { callMethod?: (...args: unknown[]) => void; queue: unknown[][] };
+    fbq.callMethod = (...args: unknown[]) => void fbq.queue.push(args);
+    queueMetaLead("WG-77", "terminanfrage");
+    pauseMetaPixel();
+    const calls = browser.calls();
+    const leadAt = calls.findIndex((call) => call[1] === "Lead");
+    const revokeAt = calls.findIndex((call) => call[0] === "consent" && call[1] === "revoke");
+    assert.ok(leadAt >= 0 && revokeAt > leadAt, "erst Lead, dann revoke");
+    const before = calls.length;
+    for (const pathname of ["/danke", "/", "/pakete/classic"]) {
+      browser.fakeWindow.location.pathname = pathname;
+      syncMetaPixelRoute(pathname);
+    }
+    assert.equal(trackMetaContact("phone"), false);
+    assert.equal(trackMetaPackageView("/pakete/signature"), false);
+    queueMetaLead("WG-78", "terminanfrage");
+    assert.equal(loadMetaPixel(), false, "keine erneute Freigabe in derselben Sitzung");
+    assert.equal(browser.calls().length, before, "nach der Pause kein einziger fbq-Aufruf mehr");
+    assert.ok(!browser.calls().some((call) => call[0] === "consent" && call[1] === "grant"));
+    pauseMetaPixel();
+    assert.equal(browser.calls().length, before, "zweite Pause sendet kein zweites revoke");
+  });
+
+  it("fbevents.js noch nicht ausgeführt: Warteschlange wird verworfen, nichts erreicht Meta mit der Danke-Adresse", () => {
+    const browser = installFakeBrowser({ pathname: "/kontakt" });
+    assert.equal(loadMetaPixel(), true);
+    queueMetaLead("WG-79", "terminanfrage");
+    assert.ok(browser.calls().some((call) => call[1] === "Lead"));
+    pauseMetaPixel();
+    assert.deepEqual(browser.calls(), [], "init, PageView und Lead verworfen, bevor das Skript sie abarbeitet");
+    browser.fakeWindow.location.pathname = "/danke";
+    syncMetaPixelRoute("/danke");
+    assert.deepEqual(browser.calls(), []);
+  });
+
+  it("ohne geladenes Pixel tut die Pause nichts", () => {
+    const browser = installFakeBrowser({ consent: null });
+    pauseMetaPixel();
+    assert.equal(browser.fakeWindow.fbq, undefined);
+    browser.storage.set("wg-consent", "accepted");
+    assert.equal(loadMetaPixel(), true, "Pause vor dem Laden blockiert späteres Laden nicht");
+  });
+
+  it("Konfigurator pausiert vor der Navigation auf /danke, Seitenrahmen bei Links auf gesperrte Seiten", () => {
+    const read = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
+    assert.match(read("src/components/configurator.tsx"), /pauseMetaPixel\(\);\s*await navigate\(\{\s*to: "\/danke",/);
+    assert.match(read("src/components/site-chrome.tsx"), /url\.origin === window\.location\.origin && !metaPixelPathAllowed\(url\.pathname\)\) pauseMetaPixel\(\);/);
   });
 });
 

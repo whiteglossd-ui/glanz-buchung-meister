@@ -22,7 +22,7 @@ import { bookingFormErrors } from "@/lib/public-form-validation";
 import { berlinCalendarDate, isCalendarDate } from "@/lib/calendar-date";
 import { ConsultationLabel } from "./consultation-label";
 import { queueBookingConversion } from "@/lib/googleTag";
-import { queueMetaLead } from "@/lib/metaPixel";
+import { pauseMetaPixel, queueMetaLead } from "@/lib/metaPixel";
 import { bookingRequestId } from "@/lib/booking-request-id";
 import { applyBookingSelection } from "@/lib/booking-selection";
 import { usePublicFormErrors } from "./public-form-feedback";
@@ -239,6 +239,8 @@ export function Configurator({
   }
 
   async function finishSavedRequest(receipt: InquiryReceipt) {
+    // Die Danke-Adresse trägt die Vorgangsnummer: Meta-Pixel vorher pausieren (Lead ist schon gesendet).
+    pauseMetaPixel();
     await navigate({
       to: "/danke",
       search: {

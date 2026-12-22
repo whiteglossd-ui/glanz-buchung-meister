@@ -935,12 +935,13 @@ const FASSUNG_SITEMAP_BLOBS = Object.freeze({
 
 // 22.12.2026 – Lars-Entscheidung Meta (PR #128): Meta-Pixel erst nach Einwilligung. Banner und Datenschutz
 // nennen das Pixel (Abschnitt 6b), Anfrage-Formulare melden Lead, der Seitenrahmen meldet Contact und entlädt das Pixel vor Login/Admin.
+// Konfigurator und Seitenrahmen pausieren das Pixel vor /danke, /auftragsstatus, /login, /admin (Vorgangsnummer nie an Meta).
 const META_PIXEL_BLOBS = Object.freeze({
   "src/components/consent-banner.tsx": "2d642e0eee51266348af190b2eb1c3490f0145c0",
-  "src/components/configurator.tsx": "09011f00e395cceab2b787a19c838fdbe1c5dfc8",
+  "src/components/configurator.tsx": "765297d73b3ebdb498ec54ba95e1766a22f65a25",
   "src/components/photo-inquiry.tsx": "cfc33f45194040737af150213e2f43ab24c0befb",
   "src/components/rundum-service-form.tsx": "866703a188e0fddd12b4a3bd42c3098e54687166",
-  "src/components/site-chrome.tsx": "505819430ad22cfe40687e52611c282b45d836c9",
+  "src/components/site-chrome.tsx": "7e96fe0aa218fce9ab19dad52a3de5b9aab7a9c8",
   "src/routes/datenschutz.tsx": "a6363cff5449bd187114d0f981f4e769bcc37422",
 });
 

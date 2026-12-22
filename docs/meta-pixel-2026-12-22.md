@@ -47,9 +47,16 @@ Stand: **implementiert und getestet, nicht veröffentlicht.** Nichts live ohne L
 - Ob Metas Verlaufs-Hook auch `replaceState` meldet. Laut Testbericht ja.
 - Ob `autoConfig` den automatischen erweiterten Abgleich abschaltet. Laut Fachquellen nein: Einstellung im Events Manager.
 
-## Bekannte Grenze
+## Danke-Seite mit Vorgangsnummer (behoben, vorher Grenze)
 
-- Wechselt man mit geladenem Pixel innerhalb der Seite auf `/danke?vorgang=WG-…`, meldet Metas eigener Hook diesen Seitenaufruf mit Adresse. Darin steht die Vorgangsnummer, keine Kontaktdaten. Google erhält dieselbe Nummer heute schon als Transaktions-ID. Abschalten ginge nur mit `disablePushState` (dann fehlen alle weiteren PageViews) oder ohne Vorgangsnummer in der Adresse (Änderung am Buchungsablauf).
+- Problem: Metas Skript hängt sich an `pushState`/`replaceState` und meldet jeden Seitenwechsel innerhalb der Seite als PageView mit voller Adresse. Nach einer Terminanfrage wechselt der Konfigurator auf `/danke?vorgang=WG-…`.
+- Lösung: `pauseMetaPixel()` direkt vor diesem Wechsel (Konfigurator) und vor Klicks auf `/danke`, `/auftragsstatus`, `/login`, `/admin` (Seitenrahmen).
+  - Skript geladen: erst Lead, dann `fbq('consent','revoke')`. Laut öffentlichem `fbevents.js` (geprüft am 22.12.2026) landet danach jeder Befehl außer `consent`, auch die automatische PageView, nur noch in der Warteschlange. Gesendet wird erst nach `grant`. Ein `grant` gibt es in dieser Sitzung nicht.
+  - Skript noch nicht ausgeführt: Warteschlange wird verworfen (auch der Lead). Sonst würde Meta sie erst auf der Danke-Seite mit deren Adresse abarbeiten.
+  - Bis zum nächsten vollständigen Seitenladen sendet das Pixel nichts mehr. Folge: Nach einer Anfrage fehlen weitere PageViews dieser Sitzung. Bewusst so, Datenschutz vor Messung.
+- `disablePushState` hilft nicht: Das Skript liest den Wert nur einmal beim ersten Ereignis.
+- Tests: `metaPixel.test.ts`, Block „Pause vor Danke-Seite“ (4 Fälle, vorher rot).
+- Nicht verifiziert: Verhalten im echten Browser mit Metas Server. Erst mit Pixel Helper nach Freigabe prüfbar.
 
 ## Für Lars nach Freigabe
 

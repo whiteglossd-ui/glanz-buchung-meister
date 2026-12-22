@@ -11,7 +11,7 @@ import { WhatsAppFloat } from "./whatsapp-float";
 import { RouteFocus } from "./route-focus";
 import { InstagramBadge } from "./instagram-badge";
 import { trackContactClick, trackCtaInteraction } from "@/lib/googleTag";
-import { isMetaPixelLoaded, trackMetaContact } from "@/lib/metaPixel";
+import { isMetaPixelLoaded, metaPixelPathAllowed, pauseMetaPixel, trackMetaContact } from "@/lib/metaPixel";
 import { useMagnetic } from "@/lib/studio-motion";
 import { SmoothScroll } from "./smooth-scroll";
 import { focusBookingHeading } from "@/lib/booking-anchor-focus";
@@ -547,6 +547,8 @@ export function Shell() {
     const link = event.target instanceof Element ? event.target.closest("a[href]") : null;
     if (!(link instanceof HTMLAnchorElement)) return;
     const url = new URL(link.href);
+    // Links auf /danke, /auftragsstatus, /login, /admin: Metas automatische PageView vorher sperren.
+    if (url.origin === window.location.origin && !metaPixelPathAllowed(url.pathname)) pauseMetaPixel();
     const channel = url.protocol === "tel:" ? "phone"
       : ["wa.me", "api.whatsapp.com"].includes(url.hostname) ? "whatsapp"
       : url.hostname === "www.instagram.com" ? "instagram"
