@@ -17,10 +17,13 @@ import {
   istWunschtagErlaubt,
   klasseFuer,
   paketKarten,
+  zeilenInhalt,
   zusammenfassung,
   zustandPreisText,
   type Auswahl,
+  type Inhalte,
   type Karte,
+  type KarteFoto,
   type Kontakt,
   type PaketKey,
   type ZustandZeile,
@@ -36,6 +39,33 @@ type Ergebnis =
   | { status: "kopie" };
 
 const LEER: Kontakt = { name: "", email: "", telefon: "", nachricht: "", wunschtag: "", datenschutz: false };
+const KEINE_INHALTE: Inhalte = {};
+const KEINE_TEXTE: Record<string, string> = {};
+
+/** Erklärung und Tipp eines Abschnitts aus der Panel-Fassung. Ohne Fassung: nichts, die Seite bleibt eins zu eins. */
+function AbschnittText({ texte, abschnitt }: { texte: Record<string, string>; abschnitt: string }) {
+  const text = texte[`abschnitt:${abschnitt}:text`];
+  const tipp = texte[`abschnitt:${abschnitt}:tipp`];
+  if (!text && !tipp) return null;
+  return (
+    <div className="kf-abschnitt" data-fassung-text>
+      {text ? <p className="kf-step__lead">{text}</p> : null}
+      {tipp ? <p className="kf-cond__hint">Tipp: {tipp}</p> : null}
+    </div>
+  );
+}
+
+/**
+ * Etappe 7: Foto aus der Panel-Fassung. Nur wenn die Fassung eins liefert; sonst bleibt die Karte wie bisher.
+ * In der Auswahlkarte ist das Foto Schmuck (aria-hidden): Der Name der Option bleibt kurz, der Alt-Text bleibt im HTML.
+ */
+function KartenFoto({ foto }: { foto: KarteFoto }) {
+  return (
+    <span className="kf-card__media" aria-hidden="true">
+      <img src={foto.src} alt={foto.alt} width={foto.width} height={foto.height} loading="lazy" decoding="async" />
+    </span>
+  );
+}
 
 function OptionKarte({
   name,
@@ -53,6 +83,7 @@ function OptionKarte({
   return (
     <label className="kf-card" data-option={karte.key} data-checked={checked || undefined}>
       <input className="kf-card__input" type={type} name={name} value={karte.key} checked={checked} onChange={onSelect} />
+      {karte.foto ? <KartenFoto foto={karte.foto} /> : null}
       <span className="kf-card__head">
         <span className="kf-card__title">{karte.titel}</span>
         <span className="kf-card__price" data-preis={karte.preisText}>{karte.preisText}</span>
@@ -64,7 +95,18 @@ function OptionKarte({
   );
 }
 
-export function KonfiguratorFlow({ priceModel, vorschau }: { priceModel: PriceModel; vorschau: boolean }) {
+export function KonfiguratorFlow({
+  priceModel,
+  vorschau,
+  inhalte = KEINE_INHALTE,
+  texte = KEINE_TEXTE,
+}: {
+  priceModel: PriceModel;
+  vorschau: boolean;
+  inhalte?: Inhalte;
+  /** Etappe 7T: Abschnittstexte aus der veröffentlichten Panel-Fassung (leer = nur eingebaute Texte). */
+  texte?: Record<string, string>;
+}) {
   const [auswahl, setAuswahl] = useState<Auswahl>(STARTAUSWAHL);
   const [schritt, setSchritt] = useState(0);
   const [kontakt, setKontakt] = useState<Kontakt>(LEER);
@@ -157,9 +199,17 @@ export function KonfiguratorFlow({ priceModel, vorschau }: { priceModel: PriceMo
     const aktiv = wert(z);
     const gewaehlt = z.optionen.find((o) => o.key === aktiv) ?? z.optionen[0];
     const preis = zustandPreisText(z, aktiv, priceModel);
+    const inhalt = zeilenInhalt(z.key, inhalte);
     return (
       <div className="kf-cond" key={z.key} data-zeile={z.key}>
-        <p className="kf-cond__name">{z.titel}</p>
+        {inhalt?.foto ? (
+          <p className="kf-cond__name kf-cond__name--foto">
+            <img src={inhalt.foto.src} alt={inhalt.foto.alt} width={inhalt.foto.width} height={inhalt.foto.height} loading="lazy" decoding="async" />
+            <span>{z.titel}</span>
+          </p>
+        ) : (
+          <p className="kf-cond__name">{z.titel}</p>
+        )}
         <div className={`kf-levels kf-levels--${z.optionen.length}`} role="group" aria-label={z.titel}>
           {z.optionen.map((o) => (
             <button
@@ -178,14 +228,16 @@ export function KonfiguratorFlow({ priceModel, vorschau }: { priceModel: PriceMo
           {gewaehlt.erklaerung}
           {preis ? <b> {preis}</b> : null}
         </p>
+        {inhalt?.text ? <p className="kf-cond__hint kf-cond__lead" data-fassung-text>{inhalt.text}</p> : null}
       </div>
     );
   };
 
-  const leistungsExtras = extraKarten(auswahl, priceModel).filter((k) => !(ZUSTAND_EXTRAS as readonly string[]).includes(k.key));
+  const leistungsExtras = extraKarten(auswahl, priceModel, inhalte).filter((k) => !(ZUSTAND_EXTRAS as readonly string[]).includes(k.key));
   const extraKarte = (k: (typeof leistungsExtras)[number]) =>
     k.preisText === "inklusive" ? (
       <div className="kf-card" data-option={k.key} key={k.key} data-included>
+        {k.foto ? <KartenFoto foto={k.foto} /> : null}
         <span className="kf-card__head">
           <span className="kf-card__title">{k.titel}</span>
           <span className="kf-card__price">inklusive</span>
@@ -240,6 +292,7 @@ export function KonfiguratorFlow({ priceModel, vorschau }: { priceModel: PriceMo
           {aktuell.key === "zustand" ? (
             <section className="kf-step" aria-labelledby="kf-zustand">
               <h2 id="kf-zustand" className="kf-step__title">Welches Fahrzeug fährst du?</h2>
+              <AbschnittText texte={texte} abschnitt="fahrzeug" />
               <div className="kf-cars" role="group" aria-label="Fahrzeugklasse">
                 {AUFBAUTEN.map((x) => (
                   <button
@@ -276,9 +329,12 @@ export function KonfiguratorFlow({ priceModel, vorschau }: { priceModel: PriceMo
               </div>
 
               <h3 className="kf-sub">Wie sieht’s in deinem Auto aus?</h3>
+              <AbschnittText texte={texte} abschnitt="innen" />
               <p className="kf-step__lead">Wähle je Bereich die passende Stufe. Wir prüfen vor Ort und sagen dir, wenn sich etwas ändert.</p>
               <div className="kf-conds">{ZUSTAND_ZEILEN.filter((z) => z.gruppe === "innen").map(zeile)}</div>
               <h3 className="kf-sub">Außen &amp; Lack</h3>
+              <AbschnittText texte={texte} abschnitt="aussen" />
+              <AbschnittText texte={texte} abschnitt="lack" />
               <div className="kf-conds">{ZUSTAND_ZEILEN.filter((z) => z.gruppe === "aussen").map(zeile)}</div>
               <label className="kf-field kf-field--wide kf-note">
                 <span>Was sollten wir noch wissen? (optional)</span>
@@ -299,13 +355,14 @@ export function KonfiguratorFlow({ priceModel, vorschau }: { priceModel: PriceMo
           {aktuell.key === "leistungen" ? (
             <section className="kf-step" aria-labelledby="kf-leistungen">
               <h2 id="kf-leistungen" className="kf-step__title">Welche Pflege möchtest du?</h2>
+              <AbschnittText texte={texte} abschnitt="leistungen" />
               <p className="kf-step__lead">
                 {luxus ? "Luxusfahrzeug" : aufbau.titel} · Dein Zustand ist eingerechnet.{" "}
                 <button type="button" className="kf-link" onClick={() => gehe(0)}>Zustand ändern</button>
               </p>
               <h3 className="kf-sub">Innen und außen im Paket</h3>
               <div className="kf-pkgs" role="radiogroup" aria-label="Paket">
-                {paketKarten(auswahl, priceModel).map((k) => (
+                {paketKarten(auswahl, priceModel, inhalte).map((k) => (
                   <div className="kf-pkg" key={k.key}>
                     <OptionKarte
                       name="paket"
@@ -349,6 +406,7 @@ export function KonfiguratorFlow({ priceModel, vorschau }: { priceModel: PriceMo
           {aktuell.key === "uebersicht" && paket ? (
             <section className="kf-step" aria-labelledby="kf-uebersicht">
               <h2 id="kf-uebersicht" className="kf-step__title">Deine Aufbereitung</h2>
+              <AbschnittText texte={texte} abschnitt="uebersicht" />
               <p className="kf-step__lead">{luxus ? "Luxusfahrzeug" : aufbau.titel} · {priceModel.packages[paket].label}</p>
               <div className="kf-bill">
                 <ul className="kf-bill__lines">
@@ -370,6 +428,7 @@ export function KonfiguratorFlow({ priceModel, vorschau }: { priceModel: PriceMo
               </details>
 
               <h3 className="kf-sub">Übergabe</h3>
+              <AbschnittText texte={texte} abschnitt="uebergabe" />
               <div className="kf-handover" role="radiogroup" aria-label="Übergabe">
                 <button type="button" role="radio" aria-checked={selbst} className="kf-choice" data-uebergabe="selbst" onClick={() => setze({ abholung: "" })}>
                   <b>Selbst bringen</b><small>Übergabe in Horb oder Loßburg nach Termin.</small>
@@ -415,6 +474,7 @@ export function KonfiguratorFlow({ priceModel, vorschau }: { priceModel: PriceMo
 
               <form ref={formular} className="kf-form" aria-labelledby="kf-kontakt" onSubmit={absenden} noValidate>
                 <h3 id="kf-kontakt" className="kf-sub">Wie erreichen wir dich?</h3>
+                <AbschnittText texte={texte} abschnitt="anfrage" />
                 <div className="kf-fields">
                   <label className="kf-field"><span>Name</span>
                     <input required minLength={2} maxLength={120} autoComplete="name" value={kontakt.name} onChange={(e) => setKontakt({ ...kontakt, name: e.target.value })} />

@@ -28,7 +28,16 @@ export type Auswahl = {
   /** Nur bei „Selbst bringen“ (abholung leer): wo wir das Auto annehmen. */
   annahme: AnnahmeKey;
 };
-export type Karte = { key: string; titel: string; erklaerung: string; tipp: string; preisText: string; dauerText?: string | null };
+export type KarteFoto = { src: string; alt: string; width: number; height: number };
+/** Etappe 7: Erklärung und Foto aus der veröffentlichten Panel-Fassung, je Kennung wie im Editor (z. B. „paket:signature“). */
+export type Inhalte = Record<string, { text: string | null; foto: KarteFoto | null }>;
+export type Karte = { key: string; titel: string; erklaerung: string; tipp: string; preisText: string; dauerText?: string | null; foto?: KarteFoto };
+
+/** Text und Foto aus der Fassung, wo vorhanden. Ohne Inhalt bleibt die Karte unverändert (eins zu eins). */
+function mitInhalt<T extends Karte>(karte: T, inhalt: Inhalte[string] | undefined): T {
+  if (!inhalt) return karte;
+  return { ...karte, ...(inhalt.text ? { erklaerung: inhalt.text } : {}), ...(inhalt.foto ? { foto: inhalt.foto } : {}) };
+}
 
 /** Ablauf aus Lars' Vorlage (preview.zip): drei Schritte, Kontakt erst in der Übersicht. */
 export const KONFIGURATOR_SCHRITTE = [
@@ -203,6 +212,21 @@ export const ZUSTAND_ZEILEN: ZustandZeile[] = [
   { key: "lack", titel: "Lack", gruppe: "aussen", art: "stufe", optionen: stufenOptionen("lack", { leicht: "Gut erhalten", mittel: "Waschspuren", stark: "Stark beansprucht" }) },
 ];
 
+/** Zustandszeile ↔ Eintrag im Panel-Editor. Sitzflecken zählen wie der Innenraum und haben keinen eigenen Eintrag. */
+const ZEILEN_INHALT: Record<ZustandZeile["key"], string | null> = {
+  innen: "aufschlag:innen",
+  sitze: null,
+  aussen: "aufschlag:aussen",
+  lack: "aufschlag:lack",
+  tierhaare: "extra:tierhaare",
+  geruch: "extra:geruch",
+  dachhimmel: "extra:dachhimmel",
+};
+export function zeilenInhalt(key: ZustandZeile["key"], inhalte: Inhalte) {
+  const kennung = ZEILEN_INHALT[key];
+  return (kennung && inhalte[kennung]) || null;
+}
+
 /** Aufpreis-Text einer Zustands-Option, direkt aus dem V10-Modell. */
 export function zustandPreisText(zeile: ZustandZeile, option: string, model: PriceModel) {
   if (zeile.art === "stufe" || !option) return "";
@@ -317,16 +341,19 @@ export function stufenKarten(bereich: "innen" | "aussen" | "lack", a: Auswahl, m
   });
 }
 
-export function paketKarten(a: Auswahl, model: PriceModel): Karte[] {
+export function paketKarten(a: Auswahl, model: PriceModel, inhalte: Inhalte = {}): Karte[] {
   return PAKETE.map((paket) => {
     const s = zusammenfassung({ ...a, paket }, model);
-    return { key: paket, titel: model.packages[paket].label, ...PAKET_TEXT[paket], preisText: s.preisText, dauerText: s.dauerText };
+    return mitInhalt(
+      { key: paket, titel: model.packages[paket].label, ...PAKET_TEXT[paket], preisText: s.preisText, dauerText: s.dauerText },
+      inhalte[`paket:${paket}`],
+    );
   });
 }
 
 export type ExtraKarte = Karte & { stufen: { key: string; titel: string; preisText: string }[] | null };
 
-export function extraKarten(a: Auswahl, model: PriceModel): ExtraKarte[] {
+export function extraKarten(a: Auswahl, model: PriceModel, inhalte: Inhalte = {}): ExtraKarte[] {
   const paket = a.paket ?? "classic";
   const karten: ExtraKarte[] = [];
   for (const [key, raw] of Object.entries(model.extras)) {
@@ -349,7 +376,7 @@ export function extraKarten(a: Auswahl, model: PriceModel): ExtraKarte[] {
     }
     karten.push({ key, titel: extra.label, ...text, preisText: `${extra.from ? "ab " : ""}+${euro(extra.priceEur ?? 0)}`, stufen: null });
   }
-  return karten;
+  return karten.map((karte) => mitInhalt(karte, inhalte[`extra:${karte.key}`]));
 }
 
 /* ---------- Anfrage: Der Server prüft alles selbst und rechnet den Preis neu. ---------- */

@@ -93,8 +93,8 @@ async function flow(width, height) {
   }
 
   // Seite frisch laden (ohne Paketwahl) und Hydration abwarten: Erst wenn React den Klick übernimmt, steht aria-pressed auf true.
-  async function open() {
-    const response = await page.goto(`${qaBase}/konfigurator`, { waitUntil: "networkidle" });
+  async function open(path = "/konfigurator") {
+    const response = await page.goto(`${qaBase}${path}`, { waitUntil: "networkidle" });
     assert.equal(response?.status(), 200);
     await step("zustand");
     for (let tries = 0; ; tries += 1) {
@@ -219,6 +219,69 @@ async function flow(width, height) {
   // Keine Centpreise, nur ganze Euro mit 9er-Endung oder „nach Prüfung“.
   const body = await page.locator("main").innerText();
   if (/\d,\d{2}\s?€/.test(body)) problems.push(`${width}px Centbetrag gefunden`);
+
+  // Etappe 7: Erklärungen und Fotos aus der Panel-Fassung.
+  // Ohne Fassung: keine Fotos, keine Fassung-Texte, Optik eins zu eins wie oben.
+  const fassungElemente = () =>
+    page.locator('.kf-card__media, .kf-cond__name--foto, [data-fassung-text], [data-fassung-faq], img[src^="/api/fassung-bild/"]').count();
+  await open("/konfigurator");
+  await page.locator('[data-aufbau="kompakt"]').click();
+  const ohneZustand = await fassungElemente();
+  await next("leistungen");
+  await pick("paket", "signature");
+  const ohneLeistungen = await fassungElemente();
+  if (ohneZustand || ohneLeistungen) problems.push(`${width}px Ohne Fassung: ${ohneZustand + ohneLeistungen} Fassung-Elemente gefunden`);
+  else results.push(`${width}px Ohne Fassung eins zu eins (keine Fotos, eingebaute Texte)`);
+  // Mit Probe-Inhalten (nur Prüfserver): so sieht eine veröffentlichte Fassung mit Texten und Fotos aus.
+  await open("/konfigurator?probe=fassung");
+  await page.locator('[data-aufbau="kompakt"]').click();
+  const alleBilderGeladen = async () => {
+    await page.evaluate(() => document.querySelectorAll('img[loading="lazy"]').forEach((img) => { img.loading = "eager"; }));
+    return page
+      .waitForFunction(() => [...document.querySelectorAll('img[src^="/api/fassung-bild/"]')].every((img) => img.complete && img.naturalWidth > 0), null, { timeout: 10_000 })
+      .then(() => true, () => false);
+  };
+  const text = (selector) => page.locator(selector).first().innerText().catch(() => "");
+  const zeigt = (selector) => page.locator(selector).count();
+  if (!(await alleBilderGeladen())) problems.push(`${width}px Fassung-Fotos im Zustand laden nicht`);
+  if (!(await zeigt('[data-zeile="innen"] .kf-cond__name--foto img'))) problems.push(`${width}px Innenraum ohne Fassung-Foto`);
+  if (!(await text('[data-zeile="innen"] [data-fassung-text]')).startsWith("Beispieltext aus der Panel-Fassung")) problems.push(`${width}px Innenraum ohne Fassung-Text`);
+  if (!(await zeigt('[data-zeile="tierhaare"] .kf-cond__name--foto img')) || (await zeigt('[data-zeile="tierhaare"] [data-fassung-text]')))
+    problems.push(`${width}px Tierhaare: Foto fehlt oder Text ohne Fassung-Text`);
+  if (await zeigt('[data-zeile="sitze"] .kf-cond__name--foto')) problems.push(`${width}px Sitzflecken mit Foto (hat keinen Eintrag)`);
+  else results.push(`${width}px Mit Fassung: Zustand mit Foto und Erklärung (Innenraum, Tierhaare)`);
+  // Etappe 7T: Seitentexte, Abschnitts-Tipp und FAQ aus der Fassung; FAQPage-Markup nur bei echter (live) Fassung.
+  const hero = await text(".hero__lead");
+  const tipp = await text(".kf-abschnitt .kf-cond__hint");
+  const faqZahl = await zeigt("[data-fassung-faq] .kf-faq__item");
+  const faqMarkup = await page.locator('script[type="application/ld+json"]').evaluateAll((nodes) => nodes.some((node) => node.textContent?.includes("FAQPage")));
+  if (!hero.startsWith("Beispieltext aus der Panel-Fassung") || !tipp.startsWith("Tipp: Beispieltext") || faqZahl !== 1 || faqMarkup)
+    problems.push(`${width}px Fassung-Texte/FAQ: Einleitung „${hero.slice(0, 40)}“, Tipp „${tipp.slice(0, 40)}“, FAQ ${faqZahl}, FAQPage-Markup ${faqMarkup}`);
+  else results.push(`${width}px Mit Fassung: Einleitung, Abschnitts-Tipp und FAQ aus der Fassung, kein FAQPage-Markup in der Vorschau`);
+  await shot("7-fassung-zustand");
+  await next("leistungen");
+  await pick("paket", "signature");
+  await expectPrice("Mit Fassung-Inhalten Signature Kompakt leicht (Preis unverändert)", "379 €");
+  if (!(await alleBilderGeladen())) problems.push(`${width}px Fassung-Fotos in Leistungen laden nicht`);
+  const signatureText = await text('[data-option="signature"] .kf-card__text');
+  if (!(await zeigt('[data-option="signature"] .kf-card__media img')) || !signatureText.startsWith("Beispieltext aus der Panel-Fassung"))
+    problems.push(`${width}px Signature ohne Fassung-Foto oder -Text: ${signatureText.slice(0, 60)}`);
+  if ((await zeigt('[data-option="classic"] .kf-card__media')) || !(await text('[data-option="classic"] .kf-card__text')).startsWith("Handwäsche"))
+    problems.push(`${width}px Classic ohne Fassung-Inhalt nicht eins zu eins`);
+  if (!(await zeigt('[data-option="lederpflege"] .kf-card__media img')) || (await text('[data-option="lederpflege"] .kf-card__text')) !== "Reinigung und Pflege von Lederflächen.")
+    problems.push(`${width}px Lederpflege: Foto fehlt oder eingebauter Text ersetzt`);
+  else results.push(`${width}px Mit Fassung: Paket und Leistung mit Foto, fehlender Text bleibt eingebaut`);
+  await shot("8-fassung-leistungen");
+  await page.locator("[data-fassung-faq]").scrollIntoViewIfNeeded();
+  await page.locator("[data-fassung-faq] summary").first().click();
+  if (!(await text("[data-fassung-faq] .kf-faq__item p")).startsWith("Beispielantwort aus der Panel-Fassung")) problems.push(`${width}px FAQ-Antwort öffnet nicht`);
+  await shot("9-fassung-faq");
+  const src = await page.locator('[data-option="signature"] .kf-card__media img').getAttribute("src");
+  const bild = await page.request.get(`${qaBase}${src}`);
+  const fehlt = await page.request.get(`${qaBase}/api/fassung-bild/${"0".repeat(64)}`);
+  if (bild.status() !== 200 || bild.headers()["content-type"] !== "image/png" || bild.headers()["x-content-type-options"] !== "nosniff" || fehlt.status() !== 404)
+    problems.push(`${width}px Bild-Route: ${bild.status()} ${bild.headers()["content-type"]} / unbekannt ${fehlt.status()}`);
+  else results.push(`${width}px Bild-Route: geprüftes Foto 200 image/png, unbekannt 404`);
   if (errors.length) problems.push(`${width}px Fehler im Browser: ${errors.join(" | ").slice(0, 300)}`);
   await context.close();
 }

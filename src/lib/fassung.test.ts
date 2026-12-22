@@ -22,6 +22,7 @@ const live = {
   payloadHash: "a".repeat(64),
   publishedAt: "2026-12-22T08:00:00.000Z",
   priceModel: PRICE_MODEL_V10,
+  karten: [],
 };
 const envelope = (changes: Record<string, unknown> = {}) =>
   JSON.stringify({ protocol: FASSUNG_PROTOCOL, issuedAt: "2026-12-22T09:00:00.000Z", gate: { open: true }, live, ...changes });
@@ -94,7 +95,7 @@ test("Leser ohne Schlüssel fragt nie und bleibt eingebaut", async () => {
 test("Schema, llms.txt und Sitemap kommen aus derselben Quelle", () => {
   assert.equal(fassungOfferFacts({ source: "eingebaut" }), null);
   assert.deepEqual(fassungSitemapPaths({ source: "eingebaut" }), []);
-  const state = { source: "fassung" as const, revision: 3, publishedAt: live.publishedAt, priceModel: PRICE_MODEL_V10 };
+  const state = { source: "fassung" as const, revision: 3, publishedAt: live.publishedAt, priceModel: PRICE_MODEL_V10, karten: [] };
   const facts = fassungOfferFacts(state);
   assert.ok(facts);
   assert.deepEqual(
