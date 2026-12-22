@@ -1,5 +1,4 @@
 /* One geometry for service cards, before/after images and video previews. */
-.wg-home-packages,
 .wg-home-results,
 .wg-media-rail {
   --wg-rail-radius: 1rem;
@@ -7,7 +6,6 @@
   --wg-rail-ratio: 4 / 3;
 }
 
-.wg-home-packages,
 .wg-home-results {
   margin-block: clamp(4rem, 8vw, 7rem);
 }
@@ -26,15 +24,10 @@
   text-wrap: balance;
 }
 
-.wg-vehicle-switch,
 .wg-rail-nav {
   display: flex;
   flex-wrap: wrap;
   gap: 0.35rem;
-}
-
-.wg-vehicle-switch {
-  margin-block-end: 1rem;
 }
 
 .wg-rail-nav {
@@ -99,7 +92,6 @@
   outline-offset: 3px;
 }
 
-.wg-vehicle-switch button,
 .wg-rail-nav button {
   flex: 0 1 auto;
   min-height: 2.75rem;
@@ -110,7 +102,6 @@
   font: 500 0.875rem/1.25 var(--font-sans);
 }
 
-.wg-vehicle-switch button[aria-pressed="true"],
 .wg-rail-nav button[aria-current="true"] {
   background: var(--color-fg);
   color: var(--color-bg);
@@ -210,31 +201,6 @@
   margin: 0.6rem 0 0;
   color: var(--color-muted);
   line-height: 1.55;
-}
-
-.wg-package-detail {
-  margin-top: auto;
-  padding-top: 1.25rem;
-}
-
-.wg-rail-price {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.45rem;
-  padding-top: 0.8rem;
-  border-top: 1px solid var(--color-line);
-}
-
-.wg-rail-price strong {
-  font: 400 clamp(1.9rem, 3.2vw, 3rem)/1.1 var(--font-display);
-  font-variant-numeric: lining-nums tabular-nums;
-}
-
-.wg-rail-terms {
-  margin: 0.2rem 0 0.5rem;
-  font-size: 0.875rem;
-  color: var(--color-muted);
 }
 
 .wg-rail-card .wg-video-trigger:focus-visible {

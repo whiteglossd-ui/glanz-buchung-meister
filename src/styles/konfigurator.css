@@ -78,13 +78,12 @@
 .kf-legend{padding:0;margin:0 0 12px;font:500 11px/1.4 var(--ui);letter-spacing:.22em;text-transform:uppercase;color:var(--ink-2)}
 .kf-options{display:grid;gap:12px;margin:0 0 28px;padding:0;border:0;min-width:0}
 .kf-options>.kf-legend{grid-column:1/-1}
-@media (min-width:700px){.kf-options{grid-template-columns:repeat(2,minmax(0,1fr))}.kf-options--3{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:700px){.kf-options{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .kf-card{position:relative;display:flex;flex-direction:column;gap:8px;margin:0;padding:18px;border:1px solid var(--line);border-radius:var(--radius-card,4px);background:var(--card);color:var(--ink);cursor:pointer;min-width:0;transition:border-color .2s var(--ease-out-quart,ease)}
 .kf-card:hover{border-color:var(--line-2,rgba(255,255,255,.2))}
 .kf-card[data-checked]{border-color:var(--color-accent,#bfcee0);box-shadow:inset 0 0 0 1px var(--color-accent,#bfcee0)}
 .kf-card:has(.kf-card__input:focus-visible){outline:2px solid var(--color-accent,#bfcee0);outline-offset:2px}
 .kf-card[data-included]{cursor:default;opacity:.85}
-.kf-card--stages{cursor:default}
 .kf-card__input{position:absolute;opacity:0;pointer-events:none}
 .kf-card__head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;width:100%;padding:0}
 .kf-card__title{font:500 17px/1.3 var(--ui)}
@@ -93,11 +92,6 @@
 .kf-card__text{font:400 14px/1.55 var(--ui);color:var(--ink-2)}
 .kf-card__tip{font:400 13px/1.5 var(--ui);color:var(--ink-3,#999)}
 .kf-card__tip b{font-weight:500;color:var(--ink-2)}
-.kf-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
-.kf-chip{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:999px;font:400 13px/1 var(--ui);color:var(--ink-2);cursor:pointer}
-.kf-chip input{position:absolute;opacity:0;pointer-events:none}
-.kf-chip:has(input:checked){border-color:var(--color-accent,#bfcee0);color:var(--ink)}
-.kf-chip:has(input:focus-visible){outline:2px solid var(--color-accent,#bfcee0);outline-offset:2px}
 .kf-place{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:52px;padding:0 16px;border:1px solid var(--line);border-radius:var(--radius-card,4px);background:var(--card);cursor:pointer;font:400 15px/1.3 var(--ui);color:var(--ink)}
 .kf-place[data-checked]{border-color:var(--color-accent,#bfcee0);box-shadow:inset 0 0 0 1px var(--color-accent,#bfcee0)}
 .kf-place input{position:absolute;opacity:0;pointer-events:none}

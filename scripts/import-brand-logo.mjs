@@ -53,7 +53,8 @@ for (const size of [48, 180, 192, 512]) {
   let icon = sharp(source).resize(size - 2 * pad, size - 2 * pad, contain);
   if (pad)
     icon = icon.extend({ left: pad, right: pad, top: pad, bottom: pad, background: transparent });
-  const png = await icon.png().toBuffer();
+  // Das 192er-Icon lädt jede Seite früh: Farbpalette statt Vollfarbe, halbe Größe, kein sichtbarer Unterschied.
+  const png = await icon.png(size === 192 ? { palette: true, quality: 100, effort: 10 } : {}).toBuffer();
   if (size === 180) {
     files.set("public/apple-touch-icon.png", png);
     files.set("public/__grok/icon-180.png", png);
