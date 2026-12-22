@@ -155,6 +155,22 @@ async function flow(width, height) {
   if (!/Montag bis Freitag/.test(weekendError ?? "")) problems.push(`${width}px Wochenende nicht abgelehnt: ${weekendError}`);
   else results.push(`${width}px Wochenendtermin abgelehnt`);
   await page.fill('input[type="date"]', weekday(14));
+  if (width < 640) {
+    // Handy: Die klebende Preisleiste darf nicht unter der Webseiten-Leiste (Menü · Termin · Kontakt) liegen.
+    await page.evaluate(() => {
+      const step = document.querySelector(".kf-step");
+      if (step) window.scrollTo(0, step.getBoundingClientRect().top + window.scrollY - 80);
+    });
+    const overlap = await page.evaluate(() => {
+      const sum = document.querySelector(".kf-sum")?.getBoundingClientRect();
+      const bar = document.querySelector(".mobile-contact")?.getBoundingClientRect();
+      if (!sum || !bar || bar.height === 0) return null;
+      return sum.bottom - bar.top;
+    });
+    if (overlap === null) problems.push(`${width}px Preisleiste oder Handy-Leiste fehlt`);
+    else if (overlap > 1) problems.push(`${width}px Preisleiste liegt ${Math.round(overlap)} px unter der Handy-Leiste`);
+    else results.push(`${width}px Preisleiste frei über der Handy-Leiste`);
+  }
   await shot("6-kontakt");
   await page.locator("[data-senden]").click();
   await page.waitForSelector('[data-konfigurator-ergebnis="vorschau"]', { timeout: 10_000 }).catch(() => {

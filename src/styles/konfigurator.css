@@ -59,7 +59,7 @@
 .kf-sum__note{margin:8px 0 0;font:400 12px/1.5 var(--ui);color:var(--ink-3,#999)}
 /* Handy: Preis und Zeit bleiben unten sichtbar (sticky), die Details stehen unter dem Schritt. */
 @media (max-width:999px){
-  .kf-sum{position:sticky;bottom:0;z-index:5;padding:14px 16px;margin:0 calc(-1 * var(--pad,16px));border-left:0;border-right:0;border-radius:0;background:color-mix(in srgb,var(--card) 94%,transparent);backdrop-filter:blur(10px)}
+  .kf-sum{position:sticky;bottom:var(--bottom-bar,0px);z-index:5;padding:14px 16px;margin:0 calc(-1 * var(--pad,16px));border-left:0;border-right:0;border-radius:0;background:color-mix(in srgb,var(--card) 94%,transparent);backdrop-filter:blur(10px)}
   .kf-sum__lines,.kf-sum__note{display:none}
   .kf-sum__price{font-size:1.75rem}
   .kf-sum__time{margin:2px 0 0}
