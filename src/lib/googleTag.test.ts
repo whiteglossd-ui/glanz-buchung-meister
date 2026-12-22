@@ -222,6 +222,32 @@ describe("loadGoogleTag", () => {
     assert.deepEqual(fakeWindow.dataLayer, []);
   });
 
+  it("lädt nicht auf Seiten mit Zugangsschlüssel oder Anmeldung (Statuslink-Token nie an Google)", () => {
+    const { fakeWindow, appendedScripts } = installFakeBrowser();
+    for (const pathname of ["/auftragsstatus", "/auftragsstatus/", "/login", "/admin", "/admin/studio"]) {
+      fakeWindow.location = { hostname: "white-gloss.de", pathname };
+      assert.equal(loadGoogleTag({ adsId: DEFAULT_GOOGLE_ADS_ID }), false, pathname);
+    }
+    assert.equal(appendedScripts.length, 0, "kein gtag.js auf gesperrten Seiten");
+    assert.equal(fakeWindow.dataLayer, undefined, "kein dataLayer, also auch kein config-Aufruf mit der Adresse");
+  });
+
+  it("lädt weiter auf ähnlich benannten und normalen Seiten, auch nach einer gesperrten", () => {
+    const { fakeWindow, appendedScripts } = installFakeBrowser();
+    fakeWindow.location = { hostname: "white-gloss.de", pathname: "/auftragsstatus" };
+    assert.equal(loadGoogleTag({ adsId: DEFAULT_GOOGLE_ADS_ID }), false);
+    fakeWindow.location = { hostname: "white-gloss.de", pathname: "/auftragsstatus-info" };
+    assert.equal(loadGoogleTag({ adsId: DEFAULT_GOOGLE_ADS_ID }), true);
+    assert.equal(appendedScripts.length, 1);
+  });
+
+  it("Danke-Seite bleibt erlaubt (Conversion), nur ohne Zugangsschlüssel in der Adresse", () => {
+    const { fakeWindow, appendedScripts } = installFakeBrowser();
+    fakeWindow.location = { hostname: "white-gloss.de", pathname: "/danke" };
+    assert.equal(loadGoogleTag({ adsId: DEFAULT_GOOGLE_ADS_ID }), true);
+    assert.equal(appendedScripts.length, 1);
+  });
+
   it("lädt ohne window kein Skript", () => {
     const result = loadGoogleTag({ adsId: DEFAULT_GOOGLE_ADS_ID });
     assert.equal(result, false);
