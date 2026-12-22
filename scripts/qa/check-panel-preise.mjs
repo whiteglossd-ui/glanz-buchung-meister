@@ -1,11 +1,15 @@
-// Preise aus dem Panel: Prüfung am isolierten Prüfserver, das Panel ist nachgestellt.
+// Preise und Fotos aus dem Panel: Prüfung am isolierten Prüfserver, das Panel ist nachgestellt.
 // 1. Heutige Preise veröffentlicht: Jede Seite bleibt Zeichen für Zeichen gleich.
 // 2. Testpreise veröffentlicht: Webseite, Rechner und KI-Textdateien zeigen sie, kein alter Preis bleibt stehen.
+// 3. Fotos ausgetauscht: gleiche Adressen, gleiche Maße, gleiche Position und Größe auf der Seite.
 // Läuft als letzte Prüfung, weil danach die Testpreise gelten. Bilder für 390 und 1366 px, vorher und nachher.
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import { chromium } from "playwright";
+import sharp from "sharp";
 import { builtInPrices } from "../../src/data/prices.ts";
+import plaetze from "../../src/data/foto-plaetze.generated.json" with { type: "json" };
 import { assertIsolatedGithubCi } from "../hosting-policy.mjs";
 import { qaClientHeaders } from "./client-identity.mjs";
 import { controlBase, qaBase } from "./ports.mjs";
@@ -34,15 +38,15 @@ async function seite(path) {
     .replace(/nonce="[^"]*"/g, "").replace(/nonce-[\w+/=]+/g, "").replace(/\b1[6-9]\d{11}\b/g, "ZEIT");
 }
 const alle = async () => Object.fromEntries(await Promise.all(SEITEN.map(async (path) => [path, await seite(path)])));
-async function veroeffentlichen(revision, preise) {
+async function veroeffentlichen(revision, preise, fotos = {}, webseiteFotos = {}) {
   const response = await fetch(controlBase + "/control", {
     method: "POST",
-    body: JSON.stringify({ webseiteLive: { revision, publishedAt: "2026-12-22T21:00:00.000Z", preise } }),
+    body: JSON.stringify({ webseiteFotos, webseiteLive: { revision, publishedAt: "2026-12-22T21:00:00.000Z", preise, fotos } }),
     signal: AbortSignal.timeout(5_000),
   });
   assert.equal(response.status, 200);
   // Die Webseite fragt jede Minute und meldet danach die gezeigte Fassung zurück.
-  for (const ende = Date.now() + 80_000; ; await new Promise((resolve) => setTimeout(resolve, 1_000))) {
+  for (const ende = Date.now() + 140_000; ; await new Promise((resolve) => setTimeout(resolve, 1_000))) {
     const evidence = await (await fetch(controlBase + "/evidence", { signal: AbortSignal.timeout(5_000) })).json();
     if (evidence.webseiteRevision === revision) return;
     if (Date.now() > ende) throw new Error(`Webseite hat Fassung ${revision} nicht übernommen (gemeldet: ${evidence.webseiteRevision})`);
@@ -96,6 +100,58 @@ async function bilder(stand) {
   }
 }
 
+// Startbilder (Text darauf), Eigene Arbeiten und ein Leistungsbild.
+const FOTOS = ["start-handy", "start-computer", "arbeit-02", "lack"];
+async function lage(stand) {
+  const result = {};
+  for (const [width, height] of [[390, 844], [1366, 900]]) {
+    const context = await browser.newContext({
+      viewport: { width, height }, deviceScaleFactor: 2, serviceWorkers: "block", reducedMotion: "reduce", extraHTTPHeaders: headers,
+    });
+    await context.route("**/*", (route) => new URL(route.request().url()).origin === qaBase ? route.continue() : route.abort());
+    const page = await context.newPage();
+    await page.goto(qaBase + "/", { waitUntil: "networkidle" });
+    await page.getByRole("button", { name: "Ablehnen", exact: true }).click();
+    await page.waitForTimeout(400);
+    await page.screenshot({ path: `${output}/${width}-startseite-${stand}.png` });
+    result[width] = await page.evaluate(() => ({
+      hoehe: document.documentElement.scrollHeight,
+      bilder: [...document.querySelectorAll('img[src^="/media/"]')].map((img) => {
+        const box = img.getBoundingClientRect();
+        return [img.getAttribute("src"), Math.round(box.left), Math.round(box.top + scrollY), Math.round(box.width), Math.round(box.height)];
+      }),
+    }));
+    result[`texte${width}`] = await page.locator('img[src^="/media/dark/customer-selection/own-02"]').evaluateAll((items) => items.map((img) => img.alt).filter(Boolean));
+    await context.close();
+  }
+  return result;
+}
+async function fotosPruefen() {
+  const vorher = await lage("fotos-heute");
+  const foto = new Uint8Array(await sharp(Buffer.from(
+    `<svg width="2000" height="1400"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="#e8c66a"/><stop offset="1" stop-color="#2f6f8f"/></linearGradient></defs><rect width="2000" height="1400" fill="url(#g)"/><circle cx="1000" cy="700" r="380" fill="none" stroke="#fff" stroke-width="40"/><text x="1000" y="760" font-size="170" font-family="sans-serif" text-anchor="middle" fill="#fff">TESTFOTO</text></svg>`,
+  )).jpeg({ quality: 88 }).toBuffer());
+  const sha256 = createHash("sha256").update(foto).digest("hex");
+  await veroeffentlichen(3, TESTPREISE,
+    Object.fromEntries(FOTOS.map((key) => [key, { sha256, fokus: [50, 50], alt: "Testfoto aus dem Panel" }])),
+    { [sha256]: Buffer.from(foto).toString("base64") });
+  for (const key of FOTOS) {
+    for (const [path, [width, height]] of Object.entries(plaetze[key].dateien)) {
+      const response = await fetch(qaBase + path, { headers, signal: AbortSignal.timeout(20_000) });
+      const info = await sharp(Buffer.from(await response.arrayBuffer())).metadata();
+      if (response.status !== 200 || info.width !== width || info.height !== height) problems.push(`${path}: ${response.status}, ${info.width}×${info.height} statt ${width}×${height}`);
+      else if (response.headers.get("cache-control") !== "public, max-age=300, must-revalidate") problems.push(`${path}: eingebautes Foto statt des neuen`);
+    }
+    results.push(`${key}: neues Foto unter allen Adressen, Maße gleich`);
+  }
+  const nachher = await lage("fotos-neu");
+  for (const width of [390, 1366]) {
+    if (JSON.stringify(nachher[width]) === JSON.stringify(vorher[width])) results.push(`${width}px Startseite: Aufbau mit neuen Fotos gleich (${nachher[width].bilder.length} Bilder)`);
+    else problems.push(`${width}px Startseite: Aufbau hat sich mit neuen Fotos verändert`);
+    if (nachher[`texte${width}`].some((text) => text !== "Testfoto aus dem Panel")) problems.push(`${width}px: alte Bildbeschreibung: ${nachher[`texte${width}`]}`);
+  }
+}
+
 try {
   const heute = await alle();
   const nochmal = await alle();
@@ -119,6 +175,7 @@ try {
   }
   for (const path of ["/", "/preise", "/llms.txt"]) if (!/163(?:\s|&nbsp;)?€/.test(neu[path])) problems.push(`${path}: neuer Preis 163 € fehlt`);
   await bilder("neu");
+  await fotosPruefen();
 } catch (error) {
   problems.push(error instanceof Error ? error.message : String(error));
 } finally {

@@ -72,6 +72,7 @@ const state = {
   // Im Panel veröffentlichte Preise (nachgestellt) und die Fassung, die die Webseite zuletzt gemeldet hat.
   webseiteLive: null,
   webseiteRevision: null,
+  webseiteFotos: {},
   failPanel: false,
   whatsapp: [],
   uploads: [],
@@ -122,6 +123,15 @@ globalThis.fetch = async (input, init) => {
         "x-white-gloss-signatur": createHmac("sha256", process.env.HUB_SYNC_TOKEN).update(raw).digest("hex"),
       },
     });
+  }
+  if (url.origin === "https://panel.white-gloss.de" && url.pathname.startsWith("/api/website/foto/")) {
+    if (new Headers(init?.headers).get("authorization") !== "Bearer " + process.env.HUB_SYNC_TOKEN) {
+      state.blocked.push(url.origin + url.pathname);
+      throw new Error("Unexpected unauthenticated panel photo request in isolated verification");
+    }
+    const photo = state.webseiteFotos[url.pathname.slice("/api/website/foto/".length)];
+    if (!photo) return Response.json({ error: "Foto nicht gefunden." }, { status: 404 });
+    return new Response(Buffer.from(photo, "base64"), { headers: { "content-type": "image/jpeg" } });
   }
   if (url.hostname === "api.resend.com") {
     state.mails.push(JSON.parse(init.body));
@@ -218,6 +228,7 @@ createServer(async (req, res) => {
       for (const key of ["failMail", "failWhatsApp", "failStorage", "failCms", "failPanel"])
         if (typeof flags[key] === "boolean") state[key] = flags[key];
       if (flags.webseiteLive) state.webseiteLive = flags.webseiteLive;
+      if (flags.webseiteFotos) state.webseiteFotos = flags.webseiteFotos;
       if (Number.isInteger(flags.failStorageNth))
         state.failStorageAt = flags.failStorageNth
           ? state.storageAttempts + flags.failStorageNth

@@ -338,9 +338,9 @@ try {
       }
     }
   }
-  // Zuletzt, weil danach Testpreise gelten: Preise aus dem Panel auf Webseite, Rechner und KI-Dateien.
+  // Zuletzt, weil danach Testpreise gelten: Preise und Fotos aus dem Panel auf Webseite, Rechner und KI-Dateien.
   try {
-    await runCheck(server, "panel-preise", ["--experimental-strip-types", "scripts/qa/check-panel-preise.mjs"], 300_000);
+    await runCheck(server, "panel-preise", ["--experimental-strip-types", "scripts/qa/check-panel-preise.mjs"], 600_000);
   } catch (error) {
     diagnosticFailures.push(error.message);
   }
