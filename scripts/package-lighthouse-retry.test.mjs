@@ -13,6 +13,7 @@ test("package Lighthouse retries an incomplete NO_NAVSTART trace once and keeps 
   assert.match(source, /if \(scores\.length !== 3\)/);
   assert.match(source, /completed \$\{scores\.length\}\/3 samples/);
   assert.match(source, /requireMetric\(median\.performance >= 99, "performance median >=99"\)/);
-  assert.match(source, /assert\.ok\(!lhr\.runtimeError, lhr\.runtimeError\?\.message\)/);
+  assert.match(source, /assert\.ok\(!lhr\.runtimeError, JSON\.stringify\(lhr\.runtimeError\)\)/);
+  assert.equal(source.match(/runtimeError\?\.code/g).length, 1, "no other error code is retried");
   assert.match(homepage, /report\.runtimeError\?\.code === "NO_NAVSTART" && attempt === 1/);
 });

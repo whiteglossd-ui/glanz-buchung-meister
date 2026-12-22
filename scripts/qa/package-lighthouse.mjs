@@ -126,7 +126,7 @@ for (const profile of ["mobile", "desktop"]) {
             continue;
           }
           assert.equal(lhr.finalDisplayedUrl, url);
-          assert.ok(!lhr.runtimeError, lhr.runtimeError?.message);
+          assert.ok(!lhr.runtimeError, JSON.stringify(lhr.runtimeError));
           const row = {
             ...Object.fromEntries(
               categories.map((name) => {
