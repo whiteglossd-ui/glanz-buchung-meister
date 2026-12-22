@@ -216,7 +216,7 @@ async function flow(width, height) {
   // Etappe 7: Erklärungen und Fotos aus der Panel-Fassung.
   // Ohne Fassung: keine Fotos, keine Fassung-Texte, Optik eins zu eins wie oben.
   const fassungElemente = () =>
-    page.locator('.kf-card__media, .kf-cond__name--foto, [data-fassung-text], img[src^="/api/fassung-bild/"]').count();
+    page.locator('.kf-card__media, .kf-cond__name--foto, [data-fassung-text], [data-fassung-faq], img[src^="/api/fassung-bild/"]').count();
   await open("/konfigurator");
   await page.locator('[data-aufbau="kompakt"]').click();
   const ohneZustand = await fassungElemente();
@@ -243,6 +243,14 @@ async function flow(width, height) {
     problems.push(`${width}px Tierhaare: Foto fehlt oder Text ohne Fassung-Text`);
   if (await zeigt('[data-zeile="sitze"] .kf-cond__name--foto')) problems.push(`${width}px Sitzflecken mit Foto (hat keinen Eintrag)`);
   else results.push(`${width}px Mit Fassung: Zustand mit Foto und Erklärung (Innenraum, Tierhaare)`);
+  // Etappe 7T: Seitentexte, Abschnitts-Tipp und FAQ aus der Fassung; FAQPage-Markup nur bei echter (live) Fassung.
+  const hero = await text(".hero__lead");
+  const tipp = await text(".kf-abschnitt .kf-cond__hint");
+  const faqZahl = await zeigt("[data-fassung-faq] .kf-faq__item");
+  const faqMarkup = await page.locator('script[type="application/ld+json"]').evaluateAll((nodes) => nodes.some((node) => node.textContent?.includes("FAQPage")));
+  if (!hero.startsWith("Beispieltext aus der Panel-Fassung") || !tipp.startsWith("Tipp: Beispieltext") || faqZahl !== 1 || faqMarkup)
+    problems.push(`${width}px Fassung-Texte/FAQ: Einleitung „${hero.slice(0, 40)}“, Tipp „${tipp.slice(0, 40)}“, FAQ ${faqZahl}, FAQPage-Markup ${faqMarkup}`);
+  else results.push(`${width}px Mit Fassung: Einleitung, Abschnitts-Tipp und FAQ aus der Fassung, kein FAQPage-Markup in der Vorschau`);
   await shot("7-fassung-zustand");
   await next("leistungen");
   await pick("paket", "signature");
@@ -257,6 +265,10 @@ async function flow(width, height) {
     problems.push(`${width}px Lederpflege: Foto fehlt oder eingebauter Text ersetzt`);
   else results.push(`${width}px Mit Fassung: Paket und Leistung mit Foto, fehlender Text bleibt eingebaut`);
   await shot("8-fassung-leistungen");
+  await page.locator("[data-fassung-faq]").scrollIntoViewIfNeeded();
+  await page.locator("[data-fassung-faq] summary").first().click();
+  if (!(await text("[data-fassung-faq] .kf-faq__item p")).startsWith("Beispielantwort aus der Panel-Fassung")) problems.push(`${width}px FAQ-Antwort öffnet nicht`);
+  await shot("9-fassung-faq");
   const src = await page.locator('[data-option="signature"] .kf-card__media img').getAttribute("src");
   const bild = await page.request.get(`${qaBase}${src}`);
   const fehlt = await page.request.get(`${qaBase}/api/fassung-bild/${"0".repeat(64)}`);

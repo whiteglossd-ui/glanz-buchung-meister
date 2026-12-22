@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { deflateSync } from "node:zlib";
-import { FASSUNG_FOTO_PFAD, type FotoEintrag, type KarteInhalt } from "./fassung.server.ts";
+import { FASSUNG_FOTO_PFAD, type FotoEintrag, type KarteInhalt, type SeitenInhalte } from "./fassung.server.ts";
 
 /**
  * Etappe 7: Probe-Inhalte für den isolierten Prüfserver (`/konfigurator?probe=fassung`).
@@ -78,3 +78,17 @@ function build() {
 }
 export const probeInhalte = () => build().inhalte;
 export const probeFoto = (sha256: string) => build().fotos.get(sha256) ?? null;
+
+/** Etappe 7T: Probe-Texte und -FAQ (nur isolierte CI mit ?probe=1). Sichtbar als Beispiel, nie echte Inhalte. */
+export function probeSeitenInhalte(): SeitenInhalte {
+  return {
+    texte: {
+      "seite:intro": "Beispieltext aus der Panel-Fassung: Einleitung der Seite, im Panel bearbeitet und veröffentlicht.",
+      "abschnitt:innen:tipp": "Beispieltext aus der Panel-Fassung: Tipp zum Innenraum.",
+      "abschnitt:uebersicht:text": "Beispieltext aus der Panel-Fassung: Erklärung zur Übersicht.",
+    },
+    faq: [
+      { frage: "Beispielfrage aus der Panel-Fassung?", antwort: "Beispielantwort aus der Panel-Fassung. Im Panel als FAQ für /konfigurator veröffentlicht." },
+    ],
+  };
+}

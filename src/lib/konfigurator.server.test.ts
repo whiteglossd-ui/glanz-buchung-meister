@@ -24,7 +24,7 @@ test("Modus: Gate zu = aus; nur der Prüfserver zeigt die Vorschau; live erst mi
   // Schalter versehentlich auf dem Webseiten-Server gesetzt: keine Vorschau, V10 bleibt verborgen.
   assert.equal(konfiguratorModus({ KONFIGURATOR_VORSCHAU: "1" }, { source: "eingebaut" }, false), "aus");
   assert.equal(konfiguratorModus({}, fassung, false), "live");
-  assert.deepEqual(konfiguratorStand({}, { source: "eingebaut" }, true), { modus: "aus", priceModel: null, revision: null, inhalte: {}, schema: null });
+  assert.deepEqual(konfiguratorStand({}, { source: "eingebaut" }, true), { modus: "aus", priceModel: null, revision: null, inhalte: {}, schema: null, seite: { texte: {}, faq: [] }, faqSchema: null });
   assert.equal(konfiguratorStand({}, fassung, false).revision, 4);
 });
 

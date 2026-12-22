@@ -26,7 +26,12 @@ export const FASSUNG_ENDPOINT = "https://panel.white-gloss.de/api/website/fassun
 export type PriceModel = import("./price-engine-v10.mjs").PriceModelV10;
 export type FassungFoto = { sha256: string; mime: "image/jpeg" | "image/png"; width: number; height: number; alt: string };
 export type FassungKarte = { key: string; text: string | null; foto: FassungFoto | null };
-export type FassungLive = { revision: number; payloadHash: string; publishedAt: string; priceModel: PriceModel; karten: FassungKarte[] };
+/** Etappe 7T: Seiten-, SEO- und Abschnittstexte für /konfigurator (feste Schlüssel) und FAQ, aus dem Panel-Editor. */
+export const FASSUNG_TEXT_PATTERN =
+  /^(?:seite:(?:h1|intro)|seo:(?:titel|beschreibung)|abschnitt:(?:fahrzeug|innen|aussen|lack|leistungen|uebergabe|uebersicht|anfrage):(?:text|tipp))$/;
+export type FassungText = { key: string; text: string };
+export type FassungFaq = { frage: string; antwort: string };
+export type FassungLive = { revision: number; payloadHash: string; publishedAt: string; priceModel: PriceModel; karten: FassungKarte[]; texte: FassungText[]; faq: FassungFaq[] };
 export type Fassung = {
   protocol: typeof FASSUNG_PROTOCOL | typeof FASSUNG_PROTOCOL_V1;
   issuedAt: string;
@@ -34,7 +39,7 @@ export type Fassung = {
   live: FassungLive | null;
 };
 export type FassungState =
-  | { source: "fassung"; revision: number; publishedAt: string; priceModel: PriceModel; karten: FassungKarte[] }
+  | { source: "fassung"; revision: number; publishedAt: string; priceModel: PriceModel; karten: FassungKarte[]; texte?: FassungText[]; faq?: FassungFaq[] }
   | { source: "eingebaut" };
 export type FotoEintrag = { bytes: Uint8Array; mime: FassungFoto["mime"] };
 /** Inhalt einer Karte für die Seite: nur, was die Fassung wirklich liefert (sonst gilt der eingebaute Text). */
@@ -81,6 +86,28 @@ function verifyKarten(value: unknown): asserts value is FassungKarte[] {
 }
 
 /** Prüft Signatur, Größe und Aufbau. Wirft bei allem, was nicht genau dem Vertrag entspricht. */
+// Preise stehen im Panel nie im Text, nur als Platzhalter {preis:<paket>}. Andere geschweifte Klammern sind nicht erlaubt.
+const PLATZHALTER = /\{preis:[a-z0-9][a-z0-9_-]{0,39}\}/g;
+const nurPlatzhalter = (text: string) => !/[{}]/.test(text.replace(PLATZHALTER, ""));
+const freitext = (value: unknown, max: number) =>
+  typeof value === "string" && value.trim().length >= 1 && value.length <= max && !STEUERZEICHEN.test(value) && nurPlatzhalter(value);
+
+function verifyTexte(value: unknown): asserts value is FassungText[] {
+  need(Array.isArray(value) && value.length <= 64, "Texte fehlen.");
+  const seen = new Set<string>();
+  for (const item of value as FassungText[]) {
+    need(exactKeys(item, ["key", "text"]) && FASSUNG_TEXT_PATTERN.test(item.key) && !seen.has(item.key), "Text ungültig.");
+    need(freitext(item.text, 2000), "Text ungültig.");
+    seen.add(item.key);
+  }
+}
+
+function verifyFaq(value: unknown): asserts value is FassungFaq[] {
+  need(Array.isArray(value) && value.length <= 20, "FAQ fehlt.");
+  for (const item of value as FassungFaq[])
+    need(exactKeys(item, ["frage", "antwort"]) && freitext(item.frage, 300) && item.frage.trim().endsWith("?") && freitext(item.antwort, 2000), "FAQ ungültig.");
+}
+
 export function verifyFassung(raw: string, signature: string, secret: string): Fassung {
   need(typeof secret === "string" && secret.length >= 32, "Website-Schlüssel fehlt oder ist zu kurz.");
   need(typeof raw === "string" && Buffer.byteLength(raw) <= FASSUNG_MAX_BYTES, "Fassung zu groß.");
@@ -97,7 +124,9 @@ export function verifyFassung(raw: string, signature: string, secret: string): F
   const live = data.live;
   const v2 = data.protocol === FASSUNG_PROTOCOL;
   const keys = ["revision", "payloadHash", "publishedAt", "priceModel"];
-  need(exactKeys(live, v2 ? [...keys, "karten"] : keys), "Unbekannter Aufbau der Fassung.");
+  // v2 mit „texte“ und „faq“ (Etappe 7T) oder ohne beide (Etappe 7). Nie nur eins davon.
+  const mitTexten = v2 && Object.hasOwn(live, "texte");
+  need(exactKeys(live, v2 ? [...keys, "karten", ...(mitTexten ? ["texte", "faq"] : [])] : keys), "Unbekannter Aufbau der Fassung.");
   need(Number.isSafeInteger(live.revision) && live.revision >= 1, "Freigabe-Nummer fehlt.");
   need(/^[a-f0-9]{64}$/.test(live.payloadHash), "Prüfsumme fehlt.");
   need(isTimestamp(live.publishedAt), "Freigabezeit fehlt.");
@@ -105,6 +134,13 @@ export function verifyFassung(raw: string, signature: string, secret: string): F
   need(live.priceModel.version === "V10", "Nur V10-Fassungen.");
   if (v2) verifyKarten(live.karten);
   else live.karten = [];
+  if (mitTexten) {
+    verifyTexte(live.texte);
+    verifyFaq(live.faq);
+  } else {
+    live.texte = [];
+    live.faq = [];
+  }
   return data;
 }
 
@@ -162,7 +198,7 @@ export function createFassungReader(options: { secret: string; fetchRaw: Fetcher
       // Erst alle Fotos prüfen, dann Fassung und Fotos zusammen tauschen: Die Seite zeigt nie ein Foto, das noch fehlt.
       const nextPhotos = live ? await syncPhotos(live.karten) : new Map<string, FotoEintrag>();
       state = live
-        ? { source: "fassung", revision: live.revision, publishedAt: live.publishedAt, priceModel: live.priceModel, karten: live.karten }
+        ? { source: "fassung", revision: live.revision, publishedAt: live.publishedAt, priceModel: live.priceModel, karten: live.karten, texte: live.texte, faq: live.faq }
         : { source: "eingebaut" };
       photos = nextPhotos;
     } catch {
@@ -227,6 +263,50 @@ export function fassungInhalte(state: FassungState, photo: (sha256: string) => F
 }
 
 /** Antwort der Bild-Route der Webseite. Adresse = Prüfsumme, daher dürfen Browser einen Tag zwischenspeichern. */
+/** Platzhalter {preis:<paket>} durch den Grundpreis derselben Fassung ersetzen. Unbekanntes Paket: Text fällt weg. */
+export function preisEinsetzen(text: string, model: PriceModel): string | null {
+  let ok = true;
+  const out = text.replace(PLATZHALTER, (match) => {
+    const pkg = (model.packages as Record<string, { basePriceEur: number } | undefined>)[match.slice(7, -1)];
+    if (!pkg) {
+      ok = false;
+      return match;
+    }
+    return `${pkg.basePriceEur.toLocaleString("de-DE")} €`;
+  });
+  return ok ? out : null;
+}
+
+export type SeitenInhalte = { texte: Record<string, string>; faq: FassungFaq[] };
+export const KEINE_SEITENINHALTE: SeitenInhalte = { texte: {}, faq: [] };
+
+/** Etappe 7T: Texte und FAQ für /konfigurator, Preise aus derselben Fassung eingesetzt. Ohne Fassung: leer (eingebaute Texte). */
+export function fassungSeitenInhalte(state: FassungState): SeitenInhalte {
+  if (state.source !== "fassung") return KEINE_SEITENINHALTE;
+  const texte: Record<string, string> = {};
+  for (const { key, text } of state.texte ?? []) {
+    const value = preisEinsetzen(text, state.priceModel);
+    if (value) texte[key] = value;
+  }
+  const faq: FassungFaq[] = [];
+  for (const item of state.faq ?? []) {
+    const frage = preisEinsetzen(item.frage, state.priceModel);
+    const antwort = preisEinsetzen(item.antwort, state.priceModel);
+    if (frage && antwort) faq.push({ frage, antwort });
+  }
+  return { texte, faq };
+}
+
+/** FAQPage-Markup aus der veröffentlichten FAQ (kein Review- oder Sterne-Markup). */
+export function faqSchema(faq: FassungFaq[]) {
+  if (faq.length === 0) return null;
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faq.map((item) => ({ "@type": "Question", name: item.frage, acceptedAnswer: { "@type": "Answer", text: item.antwort } })),
+  };
+}
+
 export function fassungBildResponse(sha256: string, entry: FotoEintrag | null, method: string) {
   const base = { "X-Content-Type-Options": "nosniff", "Cross-Origin-Resource-Policy": "same-origin" };
   if (!SHA256.test(sha256) || !entry) return new Response(null, { status: 404, headers: { ...base, "Cache-Control": "no-store" } });

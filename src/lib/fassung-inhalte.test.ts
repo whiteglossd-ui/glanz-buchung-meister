@@ -233,3 +233,49 @@ test("Bild-Route: nur geprüfte Fotos, sonst 404; sichere Kopfzeilen; HEAD ohne 
   assert.equal(fassungBildResponse("../etc", { bytes: PNG, mime: "image/png" }, "GET").status, 404);
   assert.equal(fassungBildResponse(hash, null, "GET").headers.get("cache-control"), "no-store");
 });
+
+// Etappe 7T (Gegenprüfung Grok): Texte, FAQ und SEO aus dem Textpaket #125 über Panel-Editor und Fassung.
+test("7T: Texte und FAQ werden genau geprüft; Platzhalter statt Preise; Fremdes verwirft die ganze Fassung", async () => {
+  const { fassungSeitenInhalte, faqSchema, preisEinsetzen } = await import("./fassung.server.ts");
+  const texte = [
+    { key: "abschnitt:innen:tipp", text: "„Stark“ ist ein Richtwert, kein Festpreis." },
+    { key: "seite:h1", text: "Fahrzeugaufbereitung in Horb und Loßburg konfigurieren" },
+    { key: "seo:titel", text: "Fahrzeugaufbereitung Horb ab {preis:classic}" },
+  ];
+  const faq = [{ frage: "Was kostet die Keramikversiegelung?", antwort: "White-Gloss Ceramic beginnt ab {preis:ceramic}." }];
+  const mit = (t: unknown = texte, f: unknown = faq) => ({ ...live(), texte: t, faq: f });
+  const ok = verifyFassung(envelope(mit()), sign(envelope(mit())), secret);
+  assert.deepEqual([ok.live?.texte, ok.live?.faq], [texte, faq]);
+  // Ohne beide Felder (Panel Etappe 7) weiter lesbar; nur eins davon nicht.
+  assert.deepEqual(verifyFassung(envelope(), sign(envelope()), secret).live?.texte, []);
+  const { faq: _ohneFaq, ...nurTexte } = mit();
+  for (const bad of [
+    nurTexte,
+    mit([{ key: "abschnitt:fremd:text", text: "x" }]),
+    mit([{ key: "seite:h1", text: "doppelt" }, { key: "seite:h1", text: "doppelt" }]),
+    mit([{ key: "seite:h1", text: "Classic {kosten} 169" }]),
+    mit([{ key: "seite:h1", text: "Steuer\u0007zeichen" }]),
+    mit([{ key: "seite:h1", text: "  " }]),
+    mit(texte, [{ frage: "Ohne Fragezeichen", antwort: "x" }]),
+    mit(texte, [{ frage: "Frage?", antwort: "x", extra: 1 }]),
+  ])
+    assert.throws(() => verifyFassung(envelope(bad), sign(envelope(bad)), secret), JSON.stringify(bad).slice(0, 160));
+  // Preise aus derselben Fassung eingesetzt, unbekanntes Paket lässt den Text weg.
+  assert.equal(preisEinsetzen("ab {preis:classic}", PRICE_MODEL_V10), "ab 169 €");
+  assert.equal(preisEinsetzen("ab {preis:gold}", PRICE_MODEL_V10), null);
+  const state = { source: "fassung" as const, revision: 5, publishedAt: "2026-12-22T08:00:00.000Z", priceModel: PRICE_MODEL_V10, karten: [], texte, faq };
+  const seite = fassungSeitenInhalte(state);
+  assert.equal(seite.texte["seo:titel"], "Fahrzeugaufbereitung Horb ab 169 €");
+  assert.equal(seite.faq[0].antwort, "White-Gloss Ceramic beginnt ab 899 €.");
+  const schema = faqSchema(seite.faq) as { "@type": string; mainEntity: { name: string }[] };
+  assert.equal(schema["@type"], "FAQPage");
+  assert.equal(schema.mainEntity[0].name, "Was kostet die Keramikversiegelung?");
+  assert.doesNotMatch(JSON.stringify(schema), /Review|Rating/);
+  assert.equal(faqSchema([]), null);
+  // Stand: live mit Fassung trägt Texte und FAQ; ohne Fassung bleibt alles eingebaut (leer).
+  const stand = konfiguratorStand({}, state);
+  assert.equal(stand.seite.texte["seite:h1"], "Fahrzeugaufbereitung in Horb und Loßburg konfigurieren");
+  assert.ok(stand.faqSchema);
+  const ohne = konfiguratorStand({ KONFIGURATOR_VORSCHAU: "true" }, { source: "eingebaut" }, true);
+  assert.deepEqual([ohne.seite, ohne.faqSchema], [{ texte: {}, faq: [] }, null]);
+});

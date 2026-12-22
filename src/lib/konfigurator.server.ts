@@ -1,7 +1,17 @@
 import { randomInt } from "node:crypto";
 import { PRICE_MODEL_V10 } from "./price-engine-v10.mjs";
-import { fassungInhalte, fassungServiceSchema, type FassungState, type FotoEintrag, type KarteInhalt, type PriceModel } from "./fassung.server.ts";
-import { probeInhalte } from "./fassung-probe.server.ts";
+import {
+  KEINE_SEITENINHALTE,
+  faqSchema,
+  fassungInhalte,
+  fassungSeitenInhalte,
+  fassungServiceSchema,
+  type FassungState,
+  type FotoEintrag,
+  type KarteInhalt,
+  type PriceModel,
+} from "./fassung.server.ts";
+import { probeInhalte, probeSeitenInhalte } from "./fassung-probe.server.ts";
 import { site } from "../data/site.ts";
 import { pruefeAnfrage } from "./konfigurator.model.ts";
 import { isIsolatedGithubCi } from "../../scripts/hosting-policy.mjs";
@@ -37,16 +47,22 @@ export function konfiguratorStand(
 ) {
   const modus = konfiguratorModus(env, fassung, isolatedCi);
   const leer: Record<string, KarteInhalt> = {};
-  if (modus === "aus") return { modus, priceModel: null, revision: null, inhalte: leer, schema: null };
-  if (modus === "live" && fassung.source === "fassung")
+  // Etappe 7T: „seite“ = Texte, SEO und FAQ aus der Fassung (leer = eingebaute Texte), „faqSchema“ nur mit veröffentlichter FAQ.
+  if (modus === "aus") return { modus, priceModel: null, revision: null, inhalte: leer, schema: null, seite: KEINE_SEITENINHALTE, faqSchema: null };
+  if (modus === "live" && fassung.source === "fassung") {
+    const seite = fassungSeitenInhalte(fassung);
     return {
       modus,
       priceModel: fassung.priceModel,
       revision: fassung.revision,
       inhalte: fassungInhalte(fassung, options.photo ?? (() => null)),
       schema: fassungServiceSchema(fassung, { name: site.name, url: site.origin }),
+      seite,
+      faqSchema: faqSchema(seite.faq),
     };
-  return { modus, priceModel: PRICE_MODEL_V10 as PriceModel, revision: null, inhalte: options.probe ? probeInhalte() : leer, schema: null };
+  }
+  const seite = options.probe ? probeSeitenInhalte() : KEINE_SEITENINHALTE;
+  return { modus, priceModel: PRICE_MODEL_V10 as PriceModel, revision: null, inhalte: options.probe ? probeInhalte() : leer, schema: null, seite, faqSchema: null };
 }
 
 /** Nummer für Testanfragen: aus der Uhrzeit, weit über den fortlaufenden echten Anfragenummern. */

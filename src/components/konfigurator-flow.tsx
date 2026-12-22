@@ -40,6 +40,20 @@ type Ergebnis =
 
 const LEER: Kontakt = { name: "", email: "", telefon: "", nachricht: "", wunschtag: "", datenschutz: false };
 const KEINE_INHALTE: Inhalte = {};
+const KEINE_TEXTE: Record<string, string> = {};
+
+/** Erklärung und Tipp eines Abschnitts aus der Panel-Fassung. Ohne Fassung: nichts, die Seite bleibt eins zu eins. */
+function AbschnittText({ texte, abschnitt }: { texte: Record<string, string>; abschnitt: string }) {
+  const text = texte[`abschnitt:${abschnitt}:text`];
+  const tipp = texte[`abschnitt:${abschnitt}:tipp`];
+  if (!text && !tipp) return null;
+  return (
+    <div className="kf-abschnitt" data-fassung-text>
+      {text ? <p className="kf-step__lead">{text}</p> : null}
+      {tipp ? <p className="kf-cond__hint">Tipp: {tipp}</p> : null}
+    </div>
+  );
+}
 
 /**
  * Etappe 7: Foto aus der Panel-Fassung. Nur wenn die Fassung eins liefert; sonst bleibt die Karte wie bisher.
@@ -85,10 +99,13 @@ export function KonfiguratorFlow({
   priceModel,
   vorschau,
   inhalte = KEINE_INHALTE,
+  texte = KEINE_TEXTE,
 }: {
   priceModel: PriceModel;
   vorschau: boolean;
   inhalte?: Inhalte;
+  /** Etappe 7T: Abschnittstexte aus der veröffentlichten Panel-Fassung (leer = nur eingebaute Texte). */
+  texte?: Record<string, string>;
 }) {
   const [auswahl, setAuswahl] = useState<Auswahl>(STARTAUSWAHL);
   const [schritt, setSchritt] = useState(0);
@@ -275,6 +292,7 @@ export function KonfiguratorFlow({
           {aktuell.key === "zustand" ? (
             <section className="kf-step" aria-labelledby="kf-zustand">
               <h2 id="kf-zustand" className="kf-step__title">Welches Fahrzeug fährst du?</h2>
+              <AbschnittText texte={texte} abschnitt="fahrzeug" />
               <div className="kf-cars" role="group" aria-label="Fahrzeugklasse">
                 {AUFBAUTEN.map((x) => (
                   <button
@@ -311,9 +329,12 @@ export function KonfiguratorFlow({
               </div>
 
               <h3 className="kf-sub">Wie sieht’s in deinem Auto aus?</h3>
+              <AbschnittText texte={texte} abschnitt="innen" />
               <p className="kf-step__lead">Wähle je Bereich die passende Stufe. Wir prüfen vor Ort und sagen dir, wenn sich etwas ändert.</p>
               <div className="kf-conds">{ZUSTAND_ZEILEN.filter((z) => z.gruppe === "innen").map(zeile)}</div>
               <h3 className="kf-sub">Außen &amp; Lack</h3>
+              <AbschnittText texte={texte} abschnitt="aussen" />
+              <AbschnittText texte={texte} abschnitt="lack" />
               <div className="kf-conds">{ZUSTAND_ZEILEN.filter((z) => z.gruppe === "aussen").map(zeile)}</div>
               <label className="kf-field kf-field--wide kf-note">
                 <span>Was sollten wir noch wissen? (optional)</span>
@@ -334,6 +355,7 @@ export function KonfiguratorFlow({
           {aktuell.key === "leistungen" ? (
             <section className="kf-step" aria-labelledby="kf-leistungen">
               <h2 id="kf-leistungen" className="kf-step__title">Welche Pflege möchtest du?</h2>
+              <AbschnittText texte={texte} abschnitt="leistungen" />
               <p className="kf-step__lead">
                 {luxus ? "Luxusfahrzeug" : aufbau.titel} · Dein Zustand ist eingerechnet.{" "}
                 <button type="button" className="kf-link" onClick={() => gehe(0)}>Zustand ändern</button>
@@ -384,6 +406,7 @@ export function KonfiguratorFlow({
           {aktuell.key === "uebersicht" && paket ? (
             <section className="kf-step" aria-labelledby="kf-uebersicht">
               <h2 id="kf-uebersicht" className="kf-step__title">Deine Aufbereitung</h2>
+              <AbschnittText texte={texte} abschnitt="uebersicht" />
               <p className="kf-step__lead">{luxus ? "Luxusfahrzeug" : aufbau.titel} · {priceModel.packages[paket].label}</p>
               <div className="kf-bill">
                 <ul className="kf-bill__lines">
@@ -405,6 +428,7 @@ export function KonfiguratorFlow({
               </details>
 
               <h3 className="kf-sub">Übergabe</h3>
+              <AbschnittText texte={texte} abschnitt="uebergabe" />
               <div className="kf-handover" role="radiogroup" aria-label="Übergabe">
                 <button type="button" role="radio" aria-checked={selbst} className="kf-choice" data-uebergabe="selbst" onClick={() => setze({ abholung: "" })}>
                   <b>Selbst bringen</b><small>Übergabe in Horb oder Loßburg nach Termin.</small>
@@ -450,6 +474,7 @@ export function KonfiguratorFlow({
 
               <form ref={formular} className="kf-form" aria-labelledby="kf-kontakt" onSubmit={absenden} noValidate>
                 <h3 id="kf-kontakt" className="kf-sub">Wie erreichen wir dich?</h3>
+                <AbschnittText texte={texte} abschnitt="anfrage" />
                 <div className="kf-fields">
                   <label className="kf-field"><span>Name</span>
                     <input required minLength={2} maxLength={120} autoComplete="name" value={kontakt.name} onChange={(e) => setKontakt({ ...kontakt, name: e.target.value })} />
