@@ -78,13 +78,13 @@
   & dialog.menu .mn{gap:clamp(28px,3vw,44px);grid-template-columns:repeat(5,minmax(0,1fr))}
   & .mn__h{font-size:var(--label-size);line-height:1.3;margin:0 0 10px;padding:0 0 12px;border-bottom:1px solid var(--sb-line)}
   & .mn__g ul{gap:0}
-  & .mn__g a{display:flex;align-items:center;min-height:44px;padding:4px 0;font:400 var(--copy-size)/1.3 var(--sb-sans)}
+  & .mn__g a{display:flex;align-items:center;min-height:44px;padding:4px 0;font:400 1.25rem/1.2 var(--sb-disp)}
   @media (max-width:1100px){& dialog.menu .mn{grid-template-columns:repeat(3,minmax(0,1fr))}}
   @media (max-width:639px){
     & dialog.menu .mn{display:block;columns:2;column-gap:20px;padding-top:calc(var(--hdr,76px) + 14px + env(safe-area-inset-top))}
     & .mn__g{break-inside:avoid;margin:0 0 22px}
     & .mn__h{letter-spacing:.14em;margin-bottom:4px;padding-bottom:9px}
-    & .mn__g a{font-size:16px;line-height:1.2;min-height:44px;overflow-wrap:break-word}
+    & .mn__g a{font-size:18px;line-height:1.15;min-height:44px;overflow-wrap:break-word}
     & .mn__foot{column-span:all;padding-top:20px}
   }
 
@@ -115,10 +115,12 @@
   & main ul.flex.flex-wrap:has(> li > a[href^="/abholservice/"]){grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr))}
   & main ul:is(.flex.flex-wrap,.grid.grid-cols-1) > li:has(> a:is([href^="/abholservice/"],[href^="/leistungen/"])){display:flex}
   & main ul:is(.flex.flex-wrap,.grid.grid-cols-1) > li > a:is([href^="/abholservice/"],[href^="/leistungen/"]){display:flex;width:100%;border:0;border-bottom:1px solid var(--sb-line);padding:6px 0;font:400 var(--note-size)/1.35 var(--sb-sans)}
-  /* Abholorte mit Preis: Ort links, Preis rechts, in jeder Zeile gleich. */
-  & main li > a.group[href^="/abholservice/"]{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 16px;min-height:64px;padding:12px 0}
-  & main li > a.group[href^="/abholservice/"] .text-2xl{font:400 var(--copy-size)/1.3 var(--sb-sans);letter-spacing:normal;overflow-wrap:normal;word-break:normal}
-  & main li > a.group[href^="/abholservice/"] > span:last-child{max-width:9.5rem;justify-content:flex-end;text-align:right}
+  & main li > a.group[href^="/abholservice/"] .text-2xl{font-size:1.25rem;line-height:1.25;letter-spacing:normal;overflow-wrap:normal;word-break:normal}
+  /* Abholorte mit Preis am Handy: Ort links, Preis rechts, in jeder Zeile gleich. */
+  @media (max-width:999px){
+    & main li > a.group[href^="/abholservice/"]{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 16px;min-height:64px;padding:12px 0}
+    & main li > a.group[href^="/abholservice/"] > span:last-child{max-width:9.5rem;justify-content:flex-end;text-align:right}
+  }
   @media (max-width:639px){
     & main ul:is(.flex.flex-wrap,.grid.grid-cols-1):has(> li > a[href^="/abholservice/"]){grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}
     & main ul:is(.flex.flex-wrap,.grid.grid-cols-1) > li > a[href^="/abholservice/"]{min-height:52px;line-height:1.3}
@@ -157,6 +159,8 @@
     & main .customer-photo-filters button{flex:none}
   }
   @media (min-width:1000px){
+    /* Abholorte am PC: Preis immer unter dem Ort. */
+    & main li > a.group[href^="/abholservice/"] > span:last-child{flex-basis:100%}
     /* Seitenfoto steht wie der Inhalt in der rechten Spalte. */
     & main .phero-photo{margin-inline:0;padding-inline:var(--sb-pad)}
     & main .phero-photo:has(+ .editorial-layout) > *{margin-inline:auto 0;max-width:min(100%,712px)}
