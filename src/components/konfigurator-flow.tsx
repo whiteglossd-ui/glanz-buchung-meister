@@ -11,7 +11,6 @@ import {
   KONFIGURATOR_SCHRITTE,
   STARTAUSWAHL,
   ZUSTAND_ZEILEN,
-  bringtNach,
   extraKarten,
   extraUmschalten,
   klasseFuer,
@@ -39,7 +38,7 @@ import "@/styles/konfigurator.css";
 
 type Ergebnis = Awaited<ReturnType<typeof sendeKonfiguratorAnfrage>>;
 
-const LEER: Kontakt = { name: "", email: "", telefon: "", nachricht: "", wunschtag: "", datenschutz: false };
+const LEER: Kontakt = { name: "", email: "", telefon: "", nachricht: "", wunschtag: "", abholort: "", datenschutz: false };
 
 function OptionKarte({
   name,
@@ -109,7 +108,7 @@ export function KonfiguratorFlow() {
   async function absenden(event: React.FormEvent) {
     event.preventDefault();
     if (laeuft.current) return;
-    const ungueltig = kontaktFehler(kontakt, new Date(), bringtNach(auswahl));
+    const ungueltig = kontaktFehler(kontakt, new Date(), auswahl);
     setFehler(ungueltig?.text ?? "");
     setFehlerFeld(ungueltig?.feld ?? null);
     if (ungueltig) {
@@ -410,6 +409,11 @@ export function KonfiguratorFlow() {
               <form ref={formular} className="kf-form" aria-labelledby="kf-kontakt" onSubmit={absenden} noValidate>
                 <h3 id="kf-kontakt" className="kf-sub">Wie erreichen wir dich?</h3>
                 <div className="kf-fields">
+                  {auswahl.abholung === "andere" ? (
+                    <label className="kf-field kf-field--wide"><span>Abholort (Postleitzahl und Ort)</span>
+                      <input {...kontaktFeld("abholort")} required maxLength={120} autoComplete="off" value={kontakt.abholort} onChange={(e) => setKontakt({ ...kontakt, abholort: e.target.value })} />
+                    </label>
+                  ) : null}
                   <label className="kf-field"><span>Name</span>
                     <input {...kontaktFeld("name")} required minLength={2} maxLength={120} autoComplete="name" value={kontakt.name} onChange={(e) => setKontakt({ ...kontakt, name: e.target.value })} />
                   </label>

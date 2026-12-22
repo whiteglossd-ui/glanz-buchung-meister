@@ -334,7 +334,8 @@ export function extraKarten(a: Auswahl): Karte[] {
 
 /* ---------- Anfrage: Der Server prüft alles selbst und rechnet den Preis neu. ---------- */
 
-export type Kontakt = { name: string; email: string; telefon: string; nachricht: string; wunschtag: string; datenschutz: boolean };
+/** `abholort`: nur bei „Anderer Ort“, sonst leer. */
+export type Kontakt = { name: string; email: string; telefon: string; nachricht: string; wunschtag: string; abholort: string; datenschutz: boolean };
 /** `kennung`: zufällige ID je Anfrage, damit Doppelklick und Wiederholung dieselbe Anfrage bleiben. `website`: Spam-Falle, bleibt leer. */
 export type KonfiguratorAnfrage = { kennung: string; website: string; auswahl: Auswahl; kontakt: Kontakt };
 
@@ -365,13 +366,13 @@ export function istWunschtagErlaubt(tag: string, heute = new Date()) {
 }
 
 /** Annahmeort, zu dem der Kunde sein Auto selbst bringt. Bei Abholung zählt der Annahmeort nicht. */
-export const bringtNach = (a: Auswahl): AnnahmeKey | null => (a.abholung === "" ? a.annahme : null);
+const bringtNach = (a: Pick<Auswahl, "abholung" | "annahme">): AnnahmeKey | null => (a.abholung === "" ? a.annahme : null);
 
 /**
  * Erster Fehler in den Kontaktangaben oder null. Browser und Server prüfen gleich, die Grenzen passen zur Annahme im Panel.
  * Loßburg: Vor der Eröffnung gibt es dort keine Übergabe, also auch keinen Wunschtag.
  */
-export function kontaktFehler(k: Kontakt, heute = new Date(), annahme: AnnahmeKey | null = null): { feld: keyof Kontakt; text: string } | null {
+export function kontaktFehler(k: Kontakt, heute = new Date(), a: Pick<Auswahl, "abholung" | "annahme"> = STARTAUSWAHL): { feld: keyof Kontakt; text: string } | null {
   const name = k.name.trim();
   const email = k.email.trim();
   const telefon = k.telefon.trim();
@@ -381,8 +382,10 @@ export function kontaktFehler(k: Kontakt, heute = new Date(), annahme: AnnahmeKe
     return { feld: "telefon", text: "Bitte gib deine Telefonnummer mit 6 bis 40 Zeichen an oder lass das Feld leer." };
   if (k.wunschtag !== "" && !istWunschtagErlaubt(k.wunschtag, heute))
     return { feld: "wunschtag", text: "Wunschtermine gibt es nur Montag bis Freitag, frühestens ab morgen. An Feiertagen sowie am 24. und 31. Dezember ist geschlossen." };
-  if (k.wunschtag !== "" && annahme === "lossburg" && k.wunschtag < lossburgLocation.openingIso)
+  if (k.wunschtag !== "" && bringtNach(a) === "lossburg" && k.wunschtag < lossburgLocation.openingIso)
     return { feld: "wunschtag", text: `Die Werkstatt in Loßburg öffnet am ${lossburgLocation.opening}. Bitte wähle einen späteren Tag oder die Übergabe in Horb.` };
+  if (a.abholung === "andere" && (k.abholort.trim().length < 2 || k.abholort.trim().length > 120))
+    return { feld: "abholort", text: "Bitte gib an, wo wir dein Auto abholen sollen, am besten mit Postleitzahl und Ort." };
   if (k.datenschutz !== true) return { feld: "datenschutz", text: "Bitte bestätige den Datenschutz-Hinweis." };
   return null;
 }
@@ -395,11 +398,12 @@ function anfrageText(a: Auswahl & { paket: PaketKey }, k: Kontakt, s: Zusammenfa
     `Fahrzeug: ${AUFBAUTEN.find((x) => x.key === a.aufbau)?.titel}${a.fahrzeug === "luxus" ? " (Luxusfahrzeug)" : ""}`,
     `Zustand: ${ZUSTAND_ZEILEN.map((z) => `${z.titel} ${zustandOption(z, a).titel}`).join(", ")}`,
     `Paket: ${paketName(a.paket)}`,
-    weitere.length ? `Weitere Leistungen: ${weitere.join(", ")}` : "",
+    // Mit Online-Preis stehen die Leistungen schon in der Aufstellung.
+    weitere.length && !s.zeilen.length ? `Weitere Leistungen: ${weitere.join(", ")}` : "",
     `Preis laut Konfigurator: ${s.preisText}${s.dauerText ? `, Dauer ${s.dauerText}` : ""}`,
     s.zeilen.length ? `Preis im Einzelnen: ${s.zeilen.map((z) => `${z.label} ${z.betrag}`).join("; ")}` : "",
     a.abholung === "andere"
-      ? "Hol- und Bringservice: anderer Ort, Preis nach Entfernung"
+      ? `Hol- und Bringservice: ${k.abholort.trim()}, Preis nach Entfernung`
       : ortName
         ? `Hol- und Bringservice: ${ortName} (kostenlos)`
         : `Selbst bringen: ${ANNAHME_ORTE.find((o) => o.key === a.annahme)?.titel}`,
@@ -424,9 +428,9 @@ export function pruefeAnfrage(raw: unknown, heute = new Date()) {
   need(Array.isArray(a.extras) && new Set(a.extras).size === a.extras.length, "Extras fehlen.");
   need(a.extras.every((id) => extras.some((e) => e.id === id && e.requestable !== false)), "Unbekannte Zusatzleistung.");
   need(a.abholung === "" || a.abholung === "andere" || ABHOL_ORTE.some((o) => o.slug === a.abholung), "Unbekannter Abholort.");
-  need(keys(k, ["name", "email", "telefon", "nachricht", "wunschtag", "datenschutz"]), "Unbekannte Kontaktangaben.");
-  need(kurz(k.name, 200) && kurz(k.email, 200) && kurz(k.telefon, 60) && kurz(k.nachricht, 1500) && kurz(k.wunschtag, 10), "Angabe zu lang.");
-  const fehler = kontaktFehler(k, heute, bringtNach(a));
+  need(keys(k, ["name", "email", "telefon", "nachricht", "wunschtag", "abholort", "datenschutz"]), "Unbekannte Kontaktangaben.");
+  need(kurz(k.name, 200) && kurz(k.email, 200) && kurz(k.telefon, 60) && kurz(k.nachricht, 1500) && kurz(k.wunschtag, 10) && kurz(k.abholort, 200), "Angabe zu lang.");
+  const fehler = kontaktFehler(k, heute, a);
   need(!fehler, fehler?.text ?? "");
   const s = zusammenfassung(a);
   const ort = ABHOL_ORTE.find((o) => o.slug === a.abholung);
@@ -437,7 +441,7 @@ export function pruefeAnfrage(raw: unknown, heute = new Date()) {
     /** Nur die Angaben des Kunden, ohne Preis: Eine Wiederholung nach einer Preisänderung bleibt dieselbe Anfrage. */
     angaben: {
       auswahl: { ...a, extras: gewaehlt.map((e) => e.id) },
-      kontakt: { name: k.name.trim(), email: k.email.trim(), telefon: k.telefon.trim(), nachricht: k.nachricht.trim(), wunschtag: k.wunschtag },
+      kontakt: { name: k.name.trim(), email: k.email.trim(), telefon: k.telefon.trim(), nachricht: k.nachricht.trim(), wunschtag: k.wunschtag, abholort: a.abholung === "andere" ? k.abholort.trim() : "" },
     },
     inquiry: {
       customer_name: k.name.trim(),

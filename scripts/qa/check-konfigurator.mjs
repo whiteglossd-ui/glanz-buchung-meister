@@ -211,6 +211,8 @@ async function flow(width, height) {
   const free = await page.locator(".kf-place__price", { hasText: "kostenlos" }).count();
   if (free !== 9) problems.push(`${width}px Abholung: ${free} kostenlose Orte statt 9`);
   else results.push(`${width}px Hol- und Bringservice: 9 kostenlose Orte`);
+  await page.locator('[data-option="andere"]').click();
+  await page.locator('input[name="abholort"]').waitFor({ timeout: 5_000 }).catch(() => problems.push(`${width}px Anderer Ort: Feld für den Abholort fehlt`));
   await page.locator('[data-option="freudenstadt"]').click();
   await passt("Übersicht mit Abholung");
   await shot("4-uebergabe");

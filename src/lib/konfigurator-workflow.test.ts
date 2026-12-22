@@ -31,7 +31,7 @@ const roh = (changes: Record<string, unknown> = {}) => ({
     ...STARTAUSWAHL, paket: "signature" as const, aufbau: "suv" as const, fahrzeug: "mittelklasse", innen: "mittel" as const, aussen: "mittel" as const, lack: "mittel" as const,
     marke: "Testmarke", modell: "Testmodell", extras: ["alcantara", "tierhaar"], abholung: "freudenstadt",
   },
-  kontakt: { name: "Synthetische Anfrage", email: "test@example.invalid", telefon: "", nachricht: "Kaffee auf dem Beifahrersitz", wunschtag: "2027-01-20", datenschutz: true },
+  kontakt: { name: "Synthetische Anfrage", email: "test@example.invalid", telefon: "", nachricht: "Kaffee auf dem Beifahrersitz", wunschtag: "2027-01-20", abholort: "", datenschutz: true },
   ...changes,
 });
 const geprueft = (daten: ReturnType<typeof roh>) => pruefeAnfrage(daten, jetzt);
