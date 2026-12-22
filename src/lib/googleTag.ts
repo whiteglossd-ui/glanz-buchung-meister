@@ -136,9 +136,22 @@ function ensureDataLayer(): void {
  * Ohne konfigurierte ID (Ads deaktiviert und kein GA4 gesetzt) passiert
  * nichts.
  */
+/**
+ * Seiten, deren Adresse einen Zugangsschlüssel tragen kann (Statuslink aus der
+ * Kundenmail: /auftragsstatus?vorgang=…&token=…) oder die zur Anmeldung gehören.
+ * Der Standardaufruf `config` meldet die volle Adresse an Google, deshalb lädt
+ * der Tag hier gar nicht. Die Danke-Seite bleibt erlaubt (Conversion, kein Schlüssel).
+ */
+const GOOGLE_TAG_BLOCKED_PATH = /^\/(?:auftragsstatus|login|admin)(?:\/|$)/;
+
+export function googleTagPathAllowed(pathname: string): boolean {
+  return !GOOGLE_TAG_BLOCKED_PATH.test(pathname);
+}
+
 export function loadGoogleTag(options?: { adsId?: string | null; ga4Id?: string | null }): boolean {
   if (typeof window === "undefined" || typeof document === "undefined") return false;
   if (getStoredConsent() !== "accepted") return false;
+  if (!googleTagPathAllowed(window.location?.pathname ?? "/")) return false;
 
   const adsId =
     options && options.adsId !== undefined
