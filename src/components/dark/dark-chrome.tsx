@@ -209,12 +209,23 @@ export function DarkHeader() {
       {/* Compact WebP wie das vorherige Wortmarken-img: Firefox erreichte mit picture/AVIF kein networkidle. */}
       <img
         className="logo logo--img"
-        src="/media/logo-176.webp"
-        srcSet={logoWebpSrcSet}
-        sizes={HEADER_LOGO_SIZES}
-        width={176}
-        height={brandLogoHeight(176, 101)}
-        style={originalLogoHref ? { width: "auto", height: "clamp(48px, 8vw, 64px)", aspectRatio: "auto" } : undefined}
+        // Ohne Import (`brand-logo.generated.json` = null) bleibt der Schriftzug der Live-Seite.
+        {...(originalLogoHref
+          ? {
+              src: "/media/logo-176.webp",
+              srcSet: logoWebpSrcSet,
+              sizes: HEADER_LOGO_SIZES,
+              width: 176,
+              height: brandLogoHeight(176, 101),
+              style: { width: "auto", height: "clamp(48px, 8vw, 64px)", aspectRatio: "auto" },
+            }
+          : {
+              src: `${BRAND}/wordmark-360.webp`,
+              srcSet: WORDMARK_SRCSET,
+              sizes: "(min-width: 640px) 196px, (min-width: 396px) 170px, 43vw",
+              width: 196,
+              height: 30,
+            })}
         alt={site.name}
         decoding="async"
       />

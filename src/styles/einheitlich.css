@@ -54,6 +54,8 @@
 
   /* Ein Strich je Abschnittskopf: der zweite, allgemeine Akzentstrich entfällt. */
   & main > section::before{content:none}
+  /* Nach der Cookie-Auswahl erhält der Hauptbereich den Fokus. Sein Rahmen stand als weiße Linie quer über der Seite. */
+  & main#main-content:focus-visible{outline:none}
 
   /* Text und Bilder beginnen auf jeder Seite an derselben Kante wie Kopf und Logo. */
   & main :is(.section,.mx-auto.max-w-7xl).px-4,& main > .wrap,& main > section > .wrap:not(.phero__in){max-width:none;margin-inline:0;padding-inline:var(--sb-pad)}
@@ -138,6 +140,7 @@
   & main .wg-video-grid:not(.wg-video-grid--compact) > *{grid-column:auto}
   & main .wg-video-grid:not(.wg-video-grid--compact) .wg-video-poster{aspect-ratio:3/4;object-fit:cover}
   & main .wg-video-trigger{border-radius:14px}
+  & main .wg-video-copy :is(h3,h2) + p{margin-top:8px}
   & main .wg-video-meta{padding:20px 12px 12px;letter-spacing:.04em}
   & main .gallery-comparison .paint-comparison{border-radius:18px}
   & main .gallery-comparison{margin-inline-start:auto;margin-inline-end:0}
@@ -155,7 +158,8 @@
   }
   @media (min-width:1000px){
     /* Seitenfoto steht wie der Inhalt in der rechten Spalte. */
-    & main .phero-photo{margin-inline:auto var(--sb-pad);padding-inline:0}
+    & main .phero-photo{margin-inline:0;padding-inline:var(--sb-pad)}
+    & main .phero-photo:has(+ .editorial-layout) > *{margin-inline:auto 0;max-width:min(100%,712px)}
     /* Ratgeber: zwei Beiträge nebeneinander statt einer sehr langen Spalte. */
     & main .wrap > section > .grid.gap-y-10:has(> article){grid-template-columns:repeat(2,minmax(0,1fr))}
     & main .customer-photo-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:40px 24px}

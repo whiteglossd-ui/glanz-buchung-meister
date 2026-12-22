@@ -991,6 +991,8 @@ const PANEL_PREISE_BLOBS = Object.freeze({
   "src/components/before-after-slider.tsx": "da170ec47dba7e9fcd7f0b8e3241dd5c29ff192d",
   "src/components/customer-photo-gallery.tsx": "174bf3fa945b1ea22098fd29ba3a3fb5bee42167",
   "src/components/offer-facts.tsx": "86c593bbe8ea0c9b52e7dfe9093bb52fc1cb4ac2",
+  "src/components/dark/dark-chrome.tsx": "2ae31aa84fae67cf1b9d28a1af782381b1bb978b",
+  "public/llms.txt": "cb1f2ed92add484cbf8b399161c951a009b159ce",
 });
 
 function sourceBlobId(source) {

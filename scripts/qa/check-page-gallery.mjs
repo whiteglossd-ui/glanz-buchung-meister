@@ -69,6 +69,8 @@ try {
         const { context, page } = await open(`gallery-${path}`, "reduce");
         try {
           await visit(page, path);
+          // Abschnitte außerhalb des Bildschirms malt der Browser sonst nicht, auf dem Gesamtbild fehlen sie dann.
+          await page.addStyleTag({ content: "*{content-visibility:visible!important}" });
           await scrollThrough(page, 700, 50);
           const layout = await page.evaluate(() => ({
             overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
@@ -97,7 +99,9 @@ try {
           const before = await text(page);
           await scrollThrough(page, 120, 40);
           await page.waitForTimeout(2_500);
-          assert.deepEqual(await text(page), before, "headings keep their text after the entrance");
+          // Der Preisrechner lädt erst beim Scrollen und bringt eigene Überschriften mit.
+          const after = await text(page);
+          assert.deepEqual(before.filter((heading) => !after.includes(heading)), [], "headings keep their text after the entrance");
           const left = await page.evaluate(() => document.getAnimations()
             .filter(({ id }) => /^wg-(unfold|open|rise)$/.test(id)).length);
           assert.equal(left, 0, "no entrance stays behind at the end of the page");
