@@ -259,6 +259,7 @@ try {
     await runCheck(server, "cross-browser", ["scripts/qa/check-cross-browser.mjs"], 240_000);
     const crossLog = await readFile(resolve(outputRoot, "cross-browser.log"), "utf8");
     for (const line of crossLog.split("\n").filter((line) => line.startsWith("FOCUS "))) log(line);
+    await runCheck(server, "page-gallery", ["scripts/qa/check-page-gallery.mjs"], 420_000);
   } else if (mode === "studio") {
     await prepareBrowserFixture({ runId, scenario: "studio-suite" });
     await runCheck(server, "website-studio", ["scripts/qa/check-website-studio.mjs"], 180_000);

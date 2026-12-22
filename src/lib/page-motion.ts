@@ -32,15 +32,21 @@ const EXCLUDED = [
   ".sh-stp",
 ].join(",");
 
-function observeText(root: HTMLElement, motion: MediaQueryList, signal: AbortSignal) {
+type SplitWords = (title: HTMLElement) => { words: HTMLElement[]; restore: () => void } | undefined;
+
+function observeText(
+  root: HTMLElement,
+  motion: MediaQueryList,
+  signal: AbortSignal,
+  splitWords?: SplitWords,
+) {
   const compact = window.matchMedia(
     "(max-width: 820px), (max-height: 560px), (hover: none) and (pointer: coarse)",
   );
-  // Startseite im Sandbox-Aufbau: kräftigerer Auftritt, Titel fahren hinter einer Maske hoch.
-  const home = root.dataset?.home === "dark";
   const below = new WeakSet<Element>();
   const seen = new WeakSet<Element>();
   const running = new Set<Animation>();
+  const splits = new Set<() => void>();
   // Beim langsamen Scrollen soll die Entfaltung erst oberhalb der festen
   // Schnellnavigation beginnen. Einmal messen, nicht bei jedem Scrollschritt.
   const barHeight = document.querySelector<HTMLElement>(".mobile-contact")?.offsetHeight ?? 0;
@@ -48,6 +54,8 @@ function observeText(root: HTMLElement, motion: MediaQueryList, signal: AbortSig
   const stop = () => {
     running.forEach((animation) => animation.cancel());
     running.clear();
+    splits.forEach((restore) => restore());
+    splits.clear();
   };
   const observer = new IntersectionObserver((entries) => {
     for (const { target, isIntersecting, boundingClientRect: rect, rootBounds } of entries) {
@@ -73,7 +81,9 @@ function observeText(root: HTMLElement, motion: MediaQueryList, signal: AbortSig
         continue;
 
       const small = compact.matches;
-      const bold = home && !target.closest(".sh-end");
+      // Kräftiger Auftritt auf allen Seiten (Inhaberauftrag 22.12.2026), nur der
+      // Buchungsbereich bleibt ruhig. Titel fahren hinter einer Maske hoch.
+      const bold = !target.closest(".sh-end");
       const rise = title ? (small ? 9 : 14) : (small ? 8 : 12);
       const start: Keyframe = { opacity: 0.65, transform: `translateY(${rise}px)` };
       const end: Keyframe = { opacity: 1, transform: "translateY(0)" };
@@ -94,17 +104,28 @@ function observeText(root: HTMLElement, motion: MediaQueryList, signal: AbortSig
         start.transform += ` perspective(900px) rotateX(${small ? -1.5 : -2}deg)`;
         end.transform += " perspective(900px) rotateX(0deg)";
       }
+      const split = bold && target.matches("h2") ? splitWords?.(target as HTMLElement) : undefined;
+      if (split) splits.add(split.restore);
+      const parts = split?.words ?? [target];
       try {
-        const animation = target.animate([start, end], {
-          id: "wg-unfold",
-          duration: bold ? (title ? 1050 : 900) : small ? 520 : 610,
-          delay: title ? 0 : 80,
-          easing: bold ? "cubic-bezier(.23, 1, .32, 1)" : "cubic-bezier(.22, .72, .36, 1)",
-          fill: "backwards",
+        parts.forEach((part, index) => {
+          const animation = part.animate([start, end], {
+            id: "wg-unfold",
+            duration: bold ? (title ? 1050 : 900) : small ? 520 : 610,
+            delay: title ? Math.min(index, 12) * 35 : 80,
+            easing: bold ? "cubic-bezier(.23, 1, .32, 1)" : "cubic-bezier(.22, .72, .36, 1)",
+            fill: "backwards",
+          });
+          running.add(animation);
+          animation.onfinish = animation.oncancel = () => {
+            running.delete(animation);
+            if (!split || index < parts.length - 1) return;
+            split.restore();
+            splits.delete(split.restore);
+          };
         });
-        running.add(animation);
-        animation.onfinish = animation.oncancel = () => running.delete(animation);
       } catch {
+        split?.restore();
         // Teilweise unterstützte Keyframes dürfen die Lesbarkeit nicht ändern.
       }
     }
@@ -165,13 +186,22 @@ function observeBackgrounds(root: HTMLElement, motion: MediaQueryList, signal: A
     const distance = window.scrollY > 0 ? document.documentElement.scrollHeight - viewport : 0;
     const offsets = Array.from(visible, ([frame, el]) => {
       const { top, height } = frame.getBoundingClientRect();
-      return { el, value: layerOffset(top, height, viewport).toFixed(4) };
+      return {
+        frame,
+        el,
+        value: layerOffset(top, height, viewport).toFixed(4),
+        exit: Math.min(1, Math.max(0, -top / Math.max(1, height))).toFixed(3),
+      };
     });
     progress.style.setProperty(
       "--wg-sp",
       distance > 0 ? (window.scrollY / distance).toFixed(4) : "0",
     );
-    offsets.forEach(({ el, value }) => el.style.setProperty("--wg-depth", value));
+    offsets.forEach(({ frame, el, value, exit }) => {
+      el.style.setProperty("--wg-depth", value);
+      // Seitenkopf der Unterseiten: Bild und Text verlassen das Fenster versetzt.
+      if (frame.matches(".phero")) frame.style.setProperty("--sh-p", exit);
+    });
   };
   const request = () => {
     if (!frame && !motion.matches && !signal.aborted) frame = requestAnimationFrame(draw);
@@ -205,18 +235,21 @@ function observeBackgrounds(root: HTMLElement, motion: MediaQueryList, signal: A
   signal.addEventListener("abort", () => {
     observer.disconnect();
     cancelAnimationFrame(frame);
-    visible.forEach((el) => el.style.removeProperty("--wg-depth"));
+    visible.forEach((el, frame) => {
+      el.style.removeProperty("--wg-depth");
+      frame.style.removeProperty("--sh-p");
+    });
     progress.remove();
   });
 }
 
-export function observePageMotion(root: HTMLElement) {
+export function observePageMotion(root: HTMLElement, splitWords?: SplitWords) {
   if (typeof IntersectionObserver === "undefined" || typeof window.matchMedia !== "function")
     return;
   const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const controller = new AbortController();
   if (typeof Element.prototype.animate === "function" && typeof MutationObserver !== "undefined")
-    observeText(root, motion, controller.signal);
+    observeText(root, motion, controller.signal, splitWords);
   observeBackgrounds(root, motion, controller.signal);
   return () => controller.abort();
 }

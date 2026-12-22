@@ -162,12 +162,14 @@ async function verifyUnfold(page, reduced) {
     const title = document.querySelector("#preise-h");
     const states = () => [...document.querySelectorAll("main details")].map((el) => el.open);
     const initial = states();
+    const text = title.textContent;
     const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve));
     const starts = new Set();
     const sample = async (count) => {
       for (let i = 0; i < count; i++) {
         await nextFrame();
-        for (const animation of title.getAnimations()) {
+        // Der Titel fährt Wort für Wort hoch, die Animationen liegen auf den Wörtern.
+        for (const animation of title.getAnimations({ subtree: true })) {
           if (animation.id === "wg-unfold") starts.add(animation);
         }
       }
@@ -182,12 +184,12 @@ async function verifyUnfold(page, reduced) {
     window.scrollTo({ top: position, behavior: "instant" });
     await sample(8);
     const style = getComputedStyle(title);
-    const stable = style.clipPath === "none" && style.opacity === "1" && style.transform === "none";
+    const stable = title.textContent === text && title.children.length === 0 && style.clipPath === "none" && style.opacity === "1" && style.transform === "none";
     const depth = getComputedStyle(document.querySelector(".reel__poster")).transform;
     window.scrollTo({ top: 0, behavior: "instant" });
     return { first, count: starts.size, stable, initial, final: states(), depth };
   });
-  assert.equal(result.first, reduced ? 0 : 1, "First viewport entry respects motion preferences");
+  assert.ok(reduced ? result.first === 0 : result.first > 0, "First viewport entry respects motion preferences");
   assert.equal(result.count, result.first, "Re-entering the viewport never replays text motion");
   assert.ok(result.stable, "The returned heading stays completely visible without a mask");
   assert.deepEqual(result.final, result.initial, "Scroll never opens or closes disclosure panels");

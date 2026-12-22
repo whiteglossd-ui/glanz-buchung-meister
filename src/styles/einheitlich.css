@@ -1,0 +1,164 @@
+/*
+ * Einheitliche Größen, Menü, Ergebnisbilder und Handy-Ansicht (Inhaberauftrag 22.12.2026).
+ * Letzte öffentliche Stil-Schicht. Schriftarten, Farben, Texte und Links bleiben.
+ * Jeder Text hat genau eine von sieben Stufen; Einzelgrößen älterer Schichten entfallen.
+ *
+ *            Handy  PC
+ *  Titel     35     77    --title-size     (unverändert)
+ *  Abschnitt 28     44    --section-size   (unverändert)
+ *  Preis     32     44    --price-size     (unverändert)
+ *  Zwischen  22     28    --subtitle-size  (unverändert)
+ *  Text      16     18    --copy-size
+ *  Hinweis   15     16    --note-size
+ *  Rubrik    13     13    --label-size
+ */
+[data-shell="public"][data-shell][data-shell] .wgt.wgt{
+  --copy-size:clamp(1rem,.952rem + .2vw,1.125rem);
+  --note-size:clamp(.9375rem,.914rem + .1vw,1rem);
+  --label-size:.8125rem;
+  --number-size:clamp(2.125rem,1.2rem + 3.8vw,4.5rem);
+  /* Tailwind-Stufen in den Seiten folgen denselben Größen. */
+  --text-xs:var(--label-size);
+  --text-sm:var(--note-size);
+  --text-base:var(--copy-size);
+  --text-lg:var(--copy-size);
+  --text-xl:var(--subtitle-size);
+  --text-2xl:var(--subtitle-size);
+  --text-3xl:var(--price-size);
+  --text-4xl:var(--section-size);
+
+  & main :is(h2,.heading-2):not(.sr-only,.pricing-card-title,.h3--lg,summary *,.offer-facts *){font-size:var(--section-size)}
+  & main :is(h2.pricing-card-title,h2.h3--lg,h3,.h3,.booking-step-title,caption.heading-3,.sb-big,.sb-big a,.pl-facts__t,.hpart__name,.hero__slogan,
+    .prow__t,summary:not(.group *) > span:first-child:not(.sr-only,[aria-hidden])):not(.sr-only){font-size:var(--subtitle-size)}
+  & main details > summary:is(.guide-sum,:has(> svg.lucide-chevron-down),.sb-acc > *,.sh-acc > *){font-size:var(--subtitle-size)}
+  & main details > summary.guide-sum > h2{font-size:var(--subtitle-size)}
+  & main :is(.sh-lnk:not(.sh-lnk--s) a,details > summary,.pl-faq__plus,.pack-choice__name){font-size:var(--subtitle-size)}
+  & main .sh-lnk--s a{font-size:var(--copy-size)}
+  & main .sh-lnk a :is(small,span:not(:first-child)){font-size:var(--label-size)}
+  & main .sh-acc :is(a,p,li),& main .sh-acc :is(ul,ol) a{font-size:var(--copy-size)}
+  & main :is(p,li,.sh-cta) a.sh-ul{font-size:inherit}
+  & main legend.heading-2{font-size:var(--section-size)}
+  & main .pack__price{font-size:var(--price-size)}
+  & main :is(.hero__lead,.pl-hero__lead,.pl-split__text,.pl-guide__note,.sb-steps > li > p,.sh-stp > p,.muted:not(.small,.pl-photo-note),.svc a,.pack__body li,.wg-video-copy p,.pack li){font-size:var(--copy-size)}
+  & main :is(.sh-note,.sb-note,.prow__d,.prow__meta,.small,.customer-photo-count,.customer-photo-all,.wg-results-note,.loc__status,.booking-progress,.quick-pickup,.quick-phone,
+    .quick-whatsapp,.pl-photo-note,.sh-ul,.tlink,.sh-hs__all,.pricing-card-copy,figcaption,small,.ga-num,td,th){font-size:var(--note-size)}
+  & main :is(.kicker,.label,.sh-eyebrow,.sh-tag,.pack__tag,.hero__badge,.sh-loc__switch-l,.psvc__num,.hpart__num,.customer-photo-category,.wg-video-meta,.crumbs,.crumbs :is(a,i,span),
+    label.uppercase.uppercase,.quick-card legend,.booking-flow legend.text-xs){font-size:var(--label-size)}
+  & main :is(.sh-stp__n,.sb-steps__n,.pl-steps__n,#ablauf > ol > li > span[aria-hidden="true"]){font-size:var(--number-size)}
+  & main .hero__rating{font-size:var(--label-size)}
+  & main .hero__rating span{font-size:1em}
+  /* iOS vergrößert die Seite bei Feldern unter 16 px. */
+  & main :is(input:not([type="checkbox"],[type="radio"],[type="range"]),select,textarea){font-size:max(16px,var(--copy-size))}
+  /* Laufende Nummer über der Überschrift: lesbar statt 10 px. */
+  & main :is(.sb-sec__h,h2)::before{font-size:var(--label-size)}
+
+  /* Ein Strich je Abschnittskopf: der zweite, allgemeine Akzentstrich entfällt. */
+  & main > section::before{content:none}
+
+  /* Text und Bilder beginnen auf jeder Seite an derselben Kante wie Kopf und Logo. */
+  & main :is(.section,.mx-auto.max-w-7xl).px-4,& main > .wrap,& main > section > .wrap:not(.phero__in){max-width:none;margin-inline:0;padding-inline:var(--sb-pad)}
+  & main .group > .px-1{padding-inline:0}
+
+  & main > nav:not(.crumbs){padding-inline:var(--sb-pad)}
+  /* Raster dürfen auf schmalen Geräten schmaler werden als ihr Inhalt (Karte auf Kontakt lief aus dem Bild). */
+  & main .sb-sec__c{grid-template-columns:minmax(0,1fr)}
+  & main .sb-sec__c > :not(.customer-photo-filters),& main .workshop-map{min-inline-size:0;max-inline-size:100%}
+  & main :is(.pl-articles,.pl-inquiry__phone){margin-block-start:20px}
+  & main .pl-hero__title{margin-block:12px 14px}
+
+  /* Knöpfe und Pfeil-Links: eine Schreibweise auf allen Seiten. */
+  & :is(main,main ~ *,.mn__foot,.sh-end,.sbs) :is(.btn,.btn-primary,.btn-secondary,.tlink){font:500 var(--note-size)/1.35 var(--sb-sans);letter-spacing:normal;text-transform:none}
+  & main .tlink{font-weight:400}
+  & main aside .btn + .tlink{margin-inline-start:18px}
+  @media (max-width:639px){& main aside .btn + .tlink{margin:8px 0 0}}
+
+  /* ---------- Menü: gleiche Gruppen, eine Liste auf einen Blick ---------- */
+  & dialog.menu .mn{gap:clamp(28px,3vw,44px);grid-template-columns:repeat(5,minmax(0,1fr))}
+  & .mn__h{font-size:var(--label-size);line-height:1.3;margin:0 0 10px;padding:0 0 12px;border-bottom:1px solid var(--sb-line)}
+  & .mn__g ul{gap:0}
+  & .mn__g a{display:flex;align-items:center;min-height:44px;padding:4px 0;font:400 var(--copy-size)/1.3 var(--sb-sans)}
+  @media (max-width:1100px){& dialog.menu .mn{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  @media (max-width:639px){
+    & dialog.menu .mn{display:block;columns:2;column-gap:20px;padding-top:calc(var(--hdr,76px) + 14px + env(safe-area-inset-top))}
+    & .mn__g{break-inside:avoid;margin:0 0 22px}
+    & .mn__h{letter-spacing:.14em;margin-bottom:4px;padding-bottom:9px}
+    & .mn__g a{font-size:16px;line-height:1.2;min-height:44px;overflow-wrap:break-word}
+    & .mn__foot{column-span:all;padding-top:20px}
+  }
+
+  /* ---------- Fußzeile: am Handy zwei Spalten statt einer langen Liste ---------- */
+  & .foot--sb :is(.ft__cols,.ft__city) a{font-size:var(--note-size)}
+  & .foot--sb .ft__brand :is(p,address){font-size:var(--note-size)}
+  & .foot--sb .ft__brand p:not(.logo) small{font-size:var(--label-size)}
+  & .foot--sb .label{font-size:var(--label-size)}
+  & .foot--sb .ft__bot{font-size:12px}
+  @media (max-width:639px){
+    & .foot--sb .ft__cols{display:block;columns:2;column-gap:20px}
+    & .foot--sb .ft__cols > nav{break-inside:avoid;margin-bottom:28px}
+    & .foot--sb .ft__cols .label{letter-spacing:.14em}
+    & .foot--sb .ft__cols a{min-height:40px;line-height:1.3}
+    & .foot--sb .ft__city a{min-height:44px;line-height:1.3}
+  }
+
+  /* ---------- Angebotsblock: ruhige Zeilen statt unterstrichener Fließtext ---------- */
+  & main .offer-facts{display:grid;gap:0;border-top:1px solid var(--sb-line);font-size:var(--copy-size);line-height:1.5}
+  & main .offer-facts > *{margin:0;padding:16px 0;border-bottom:1px solid var(--sb-line);max-width:none}
+  & main .offer-facts > h2{padding:34px 0 14px;font-size:var(--subtitle-size)}
+  & main .offer-facts a{text-decoration-line:underline;text-decoration-color:rgba(255,255,255,.35);text-underline-offset:5px;text-decoration-thickness:1px}
+  & main .offer-facts > p > span.block{padding:0 0 12px}
+
+  /* ---------- Sprunglinks und Ortslisten ---------- */
+  & main .phero nav:not(.crumbs) a{font-size:var(--note-size)}
+  & main ul:is(.flex.flex-wrap,.grid.grid-cols-1):has(> li > a[href^="/abholservice/"],> li > a[href^="/leistungen/"]){display:grid;gap:0 32px;border-top:1px solid var(--sb-line)}
+  & main ul.flex.flex-wrap:has(> li > a[href^="/abholservice/"]){grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr))}
+  & main ul:is(.flex.flex-wrap,.grid.grid-cols-1) > li:has(> a:is([href^="/abholservice/"],[href^="/leistungen/"])){display:flex}
+  & main ul:is(.flex.flex-wrap,.grid.grid-cols-1) > li > a:is([href^="/abholservice/"],[href^="/leistungen/"]){display:flex;width:100%;border:0;border-bottom:1px solid var(--sb-line);padding:6px 0;font:400 var(--note-size)/1.35 var(--sb-sans)}
+  /* Abholorte mit Preis: Ort links, Preis rechts, in jeder Zeile gleich. */
+  & main li > a.group[href^="/abholservice/"]{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 16px;min-height:64px;padding:12px 0}
+  & main li > a.group[href^="/abholservice/"] .text-2xl{font:400 var(--copy-size)/1.3 var(--sb-sans);letter-spacing:normal;overflow-wrap:normal;word-break:normal}
+  & main li > a.group[href^="/abholservice/"] > span:last-child{max-width:9.5rem;justify-content:flex-end;text-align:right}
+  @media (max-width:639px){
+    & main ul:is(.flex.flex-wrap,.grid.grid-cols-1):has(> li > a[href^="/abholservice/"]){grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}
+    & main ul:is(.flex.flex-wrap,.grid.grid-cols-1) > li > a[href^="/abholservice/"]{min-height:52px;line-height:1.3}
+    & main ul:is(.flex.flex-wrap,.grid.grid-cols-1) > li > a[href^="/abholservice/"]::after{content:none}
+    /* Preise in Listen linksbündig wie alle anderen Preise. */
+    & main .ga-price,& main .ga-price > *{text-align:left;justify-self:start;align-items:flex-start;margin-inline:0}
+  }
+
+  /* ---------- Ergebnisse: gleich große Bilder in geraden Reihen ---------- */
+  & main .customer-photo-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 14px;align-items:start}
+  & main .customer-photo-grid > li{grid-column:auto}
+  & main .customer-photo-trigger{border-radius:14px}
+  & main .customer-photo-grid img{aspect-ratio:4/3;object-fit:cover}
+  & main .customer-photo-category{margin:14px 0 6px;letter-spacing:.06em;line-height:1.35}
+  & main .customer-photo-grid h3{margin:0;font-size:var(--subtitle-size)}
+  & main .customer-photo-enlarge{font-size:var(--label-size);border-radius:8px}
+  & main .customer-photo-filters button{border-radius:10px;font-size:var(--note-size)}
+  & main .wg-video-grid:not(.wg-video-grid--compact){grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 14px;align-items:start}
+  & main .wg-video-grid:not(.wg-video-grid--compact) > *{grid-column:auto}
+  & main .wg-video-grid:not(.wg-video-grid--compact) .wg-video-poster{aspect-ratio:3/4;object-fit:cover}
+  & main .wg-video-trigger{border-radius:14px}
+  & main .wg-video-meta{padding:20px 12px 12px;letter-spacing:.04em}
+  & main .gallery-comparison .paint-comparison{border-radius:18px}
+  & main .gallery-comparison{margin-inline-start:auto;margin-inline-end:0}
+  @media (max-width:639px){
+    & main .customer-photo-enlarge{display:none}
+    & main .customer-photo-grid h3{font-size:1.125rem;line-height:1.25;text-wrap:wrap;hyphens:manual}
+    & main .customer-photo-category{letter-spacing:0;text-transform:none}
+    & main .wg-video-play{width:48px;height:48px}
+    & main .wg-video-grid:not(.wg-video-grid--compact) .wg-video-meta > span:first-child:not(:last-child){display:none}
+    & main .wg-video-copy :is(h3,p){hyphens:auto;overflow-wrap:break-word}
+    & main .wg-video-copy h3{font-size:1.125rem;line-height:1.25}
+    & main .wg-video-copy p{font-size:var(--note-size);line-height:1.45}
+    & main .customer-photo-filters{flex-wrap:nowrap;overflow-x:auto;margin-inline:calc(-1 * var(--sb-pad));padding-inline:var(--sb-pad);scrollbar-width:none}
+    & main .customer-photo-filters button{flex:none}
+  }
+  @media (min-width:1000px){
+    /* Seitenfoto steht wie der Inhalt in der rechten Spalte. */
+    & main .phero-photo{margin-inline:auto var(--sb-pad);padding-inline:0}
+    /* Ratgeber: zwei Beiträge nebeneinander statt einer sehr langen Spalte. */
+    & main .sb-sec__c > .grid.gap-y-10:has(> article){grid-template-columns:repeat(2,minmax(0,1fr))}
+    & main .customer-photo-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:40px 24px}
+    & main .wg-video-grid:not(.wg-video-grid--compact){gap:36px 24px}
+  }
+}

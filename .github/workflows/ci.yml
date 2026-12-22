@@ -181,6 +181,7 @@ jobs:
           node --check scripts/qa/check-hero-stability.mjs
           node --check scripts/qa/check-website-studio.mjs
           node --check scripts/qa/check-cross-browser.mjs
+          node --check scripts/qa/check-page-gallery.mjs
           node --check lighthouserc.mobile.cjs
           node --check lighthouserc.desktop.cjs
           bash -n scripts/check-migrations.sh

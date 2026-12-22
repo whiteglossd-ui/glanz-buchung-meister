@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import test from "node:test";
 import ts from "typescript";
+import { scrollPosition } from "../src/lib/compare-gesture.ts";
 
 // Exercise the production hook effect without a website server or GSAP DOM.
 const source = ts.createSourceFile(
@@ -191,7 +192,7 @@ const pageMotion = ts.transpileModule(
   { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS } },
 ).outputText;
 
-function pageHarness({ width = 390, reduce = false, home } = {}) {
+function pageHarness({ width = 390, reduce = false } = {}) {
   const policies = Object.assign(new EventTarget(), { matches: reduce });
   const window = Object.assign(new EventTarget(), {
     matchMedia: (query) => query.includes("prefers-reduced-motion") ? policies : { matches: width <= 820 },
@@ -260,7 +261,6 @@ function pageHarness({ width = 390, reduce = false, home } = {}) {
     },
   });
   const dispose = exports.observePageMotion({
-    dataset: { home },
     querySelectorAll: (selector) => Object.values(nodes).filter((node) => node.matches(selector)),
   });
   const move = (item, top) => {
@@ -274,7 +274,7 @@ function pageHarness({ width = 390, reduce = false, home } = {}) {
   return { window, policies, enter, move, animations, dispose, layerOffset: exports.layerOffset };
 }
 
-for (const [width, rise, duration, tilt] of [[390, 9, 520, -1.5], [1440, 14, 610, -2]]) {
+for (const width of [390, 1440]) {
   test(`only fresh text blocks unfold at ${width}px, in reading order`, () => {
     const h = pageHarness({ width });
     h.move("lead", 300);
@@ -284,11 +284,11 @@ for (const [width, rise, duration, tilt] of [[390, 9, 520, -1.5], [1440, 14, 610
     h.enter("lead");
     assert.equal(h.animations.length, 2);
     const [heading, text] = h.animations;
-    assert.equal(heading.frames[0].transform, `translateY(${rise}px) perspective(900px) rotateX(${tilt}deg)`);
-    assert.equal(heading.frames[1].transform, "translateY(0) perspective(900px) rotateX(0deg)");
+    assert.equal(heading.frames[0].transform, "translateY(1.1em)");
+    assert.equal(heading.frames[1].transform, "translateY(0)");
     assert.ok(heading.frames[0].clipPath);
     assert.equal(text.frames[0].clipPath, undefined);
-    assert.equal(heading.options.duration, duration);
+    assert.equal(heading.options.duration, 1050);
     assert.equal(text.options.delay - heading.options.delay, 80);
     assert.equal(text.options.fill, "backwards", "No persistent styles once finished");
     h.window.dispatchEvent(new Event("focusin"));
@@ -311,8 +311,8 @@ test("chapter, package, process and service titles unfold once without moving ca
   h.dispose();
 });
 
-test("the home page uses the stronger sandbox entrance, except in the booking section", () => {
-  const h = pageHarness({ home: "dark" });
+test("every page uses the stronger entrance, except in the booking section", () => {
+  const h = pageHarness();
   for (const name of ["heading", "paragraph", "booking", "packageCard"]) h.enter(name);
   const [heading, text, booking] = h.animations;
   assert.equal(h.animations.length, 3, "Package cards move as a whole, not line by line");
@@ -377,4 +377,12 @@ test("the full travel of each background stays within its reserved edges", () =>
   assert.equal(halves.length, 2);
   assert.ok(halves[0] * 2 <= 36 && halves[1] * 2 <= 20);
   dispose();
+});
+
+test("the comparison divider reveals the result while scrolling down and stays within its frame", () => {
+  const stops = [900, 700, 500, 300, 100, -300].map((top) => scrollPosition(top, 400, 840));
+  assert.equal(stops[0], 88);
+  assert.equal(stops.at(-1), 12);
+  assert.deepEqual(stops, stops.toSorted((a, b) => b - a));
+  assert.equal(scrollPosition(100, 400, 0), 50);
 });

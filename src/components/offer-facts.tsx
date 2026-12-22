@@ -60,7 +60,7 @@ export function OfferFacts({ city }: { city?: City }) {
   const related = city && relatedPlaces.find((group) => group.includes(city.slug));
   const place = city?.name ?? "Horb und Loßburg";
   return (
-    <div className="space-y-4 leading-relaxed text-muted">
+    <div className="offer-facts leading-relaxed text-muted">
       <p>
         {city ? pickupLine(city) : pickupTierSummary() + "."}{" "}
         <a className="underline" href="/abholservice">

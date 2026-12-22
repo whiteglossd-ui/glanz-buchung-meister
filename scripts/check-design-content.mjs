@@ -981,13 +981,16 @@ const PANEL_PREISE_BLOBS = Object.freeze({
   "src/data/site.ts": "4ad9363be00680683ce2abed4e53edee3fd1b6c3",
   "src/data/home-location.ts": "37ff7a2a6e8100a5d58e57d3a915b3fb158dbd93",
   "src/lib/seo.ts": "7e1b9b5af53c072e8c92a7a9ab3dfee38cabb66e",
-  "src/routes/__root.tsx": "ad86f97b47fa2dcba37f91cd39d212086b207d79",
+  "src/routes/__root.tsx": "9df52c18b8c4677376a10c63702a217cf320cd7d",
   "src/routes/preise.tsx": "98e3a857b6bbd0f776d86964d311d1b645b78c03",
   "src/routes/ratgeber.index.tsx": "374db181811d1c348dae683f033974376759a7bb",
   "src/data/ratgeber.ts": "06580dcbfb4e3be74608f6a755eca58e7fb74a1e",
   "src/data/service-directory.ts": "64b2dcf963868ec5f69201e0dabdad1bf9d770d3",
   "src/data/service-page-copy.ts": "14d54b5e49369b676abbb30f9331033a69f5adda",
   "src/data/offer-facts.ts": "ebb666edc72cb58a11f09d6e8d015699b3662361",
+  "src/components/before-after-slider.tsx": "da170ec47dba7e9fcd7f0b8e3241dd5c29ff192d",
+  "src/components/customer-photo-gallery.tsx": "174bf3fa945b1ea22098fd29ba3a3fb5bee42167",
+  "src/components/offer-facts.tsx": "86c593bbe8ea0c9b52e7dfe9093bb52fc1cb4ac2",
 });
 
 function sourceBlobId(source) {
