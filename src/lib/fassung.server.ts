@@ -1,4 +1,4 @@
-import { createHmac, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { validatePriceModel } from "./price-engine-v10.mjs";
 
 /**
@@ -6,18 +6,39 @@ import { validatePriceModel } from "./price-engine-v10.mjs";
  * Das Panel signiert den Text mit dem Website-Schlüssel (HMAC-SHA-256, wie der Katalog-Kanal).
  * Leser-Reihenfolge: gültige Lesekopie → letzte gültige Lesekopie → eingebauter Stand.
  * Solange das V10-Gate im Panel zu ist, sendet das Panel immer „live: keiner“, die Webseite bleibt beim eingebauten Stand.
+ * Etappe 7 (O-6-1): v2 trägt „karten“ (Erklärung und Foto je Preis-Eintrag aus dem Panel-Editor). v1 bleibt lesbar (ohne Karten).
  */
-export const FASSUNG_PROTOCOL = "white-gloss-fassung/v1" as const;
+export const FASSUNG_PROTOCOL = "white-gloss-fassung/v2" as const;
+export const FASSUNG_PROTOCOL_V1 = "white-gloss-fassung/v1" as const;
+/** Kennung einer Karte wie im Panel-Editor (`preistext:<bereich>:<schlüssel>` ohne Präfix). */
+export const FASSUNG_KARTE_PATTERN = /^(?:paket|klasse|aufschlag|extra):[a-z0-9_]{1,60}$/;
+/** Webseite zeigt Fotos bis 3 MB (Mobil-Ladezeit); Speicher im Prozess höchstens 40 MB. */
+export const FASSUNG_FOTO_MAX_BYTES = 3 * 1024 * 1024;
+export const FASSUNG_FOTO_CACHE_BYTES = 40 * 1024 * 1024;
+export const FASSUNG_FOTO_PFAD = "/api/fassung-bild/";
+/** Längere Erklärungen passen nicht in eine Karte; dann bleibt der eingebaute Text. */
+export const KARTE_TEXT_MAX = 600;
+const PANEL_MEDIEN_ENDPOINT = "https://panel.white-gloss.de/api/website/medien/";
 export const FASSUNG_MAX_BYTES = 512 * 1024;
 export const FASSUNG_HEADER = "x-white-gloss-fassung";
 export const FASSUNG_ENDPOINT = "https://panel.white-gloss.de/api/website/fassung";
 
 export type PriceModel = import("./price-engine-v10.mjs").PriceModelV10;
-export type FassungLive = { revision: number; payloadHash: string; publishedAt: string; priceModel: PriceModel };
-export type Fassung = { protocol: typeof FASSUNG_PROTOCOL; issuedAt: string; gate: { open: boolean }; live: FassungLive | null };
+export type FassungFoto = { sha256: string; mime: "image/jpeg" | "image/png"; width: number; height: number; alt: string };
+export type FassungKarte = { key: string; text: string | null; foto: FassungFoto | null };
+export type FassungLive = { revision: number; payloadHash: string; publishedAt: string; priceModel: PriceModel; karten: FassungKarte[] };
+export type Fassung = {
+  protocol: typeof FASSUNG_PROTOCOL | typeof FASSUNG_PROTOCOL_V1;
+  issuedAt: string;
+  gate: { open: boolean };
+  live: FassungLive | null;
+};
 export type FassungState =
-  | { source: "fassung"; revision: number; publishedAt: string; priceModel: PriceModel }
+  | { source: "fassung"; revision: number; publishedAt: string; priceModel: PriceModel; karten: FassungKarte[] }
   | { source: "eingebaut" };
+export type FotoEintrag = { bytes: Uint8Array; mime: FassungFoto["mime"] };
+/** Inhalt einer Karte für die Seite: nur, was die Fassung wirklich liefert (sonst gilt der eingebaute Text). */
+export type KarteInhalt = { text: string | null; foto: { src: string; alt: string; width: number; height: number } | null };
 
 function need(ok: unknown, message: string): asserts ok {
   if (!ok) throw new Error(message);
@@ -30,6 +51,35 @@ const exactKeys = (value: unknown, keys: string[]) =>
   !Array.isArray(value) &&
   Object.keys(value as object).sort().join() === [...keys].sort().join();
 
+const SHA256 = /^[a-f0-9]{64}$/;
+/** Steuerzeichen außer Zeilenumbruch (Tab, Nullbyte, Escape …) haben in Karten nichts zu suchen. */
+const STEUERZEICHEN = { test: (text: string) => [...text].some((char) => { const code = char.charCodeAt(0); return (code < 32 && code !== 10) || code === 127; }) };
+const FOTO_TYPEN = new Set(["image/jpeg", "image/png"]);
+const isSide = (value: unknown) => Number.isSafeInteger(value) && (value as number) >= 1 && (value as number) <= 20_000;
+
+/** Karten der Fassung v2: genau der vereinbarte Aufbau, sonst gilt die ganze Fassung nicht. */
+function verifyKarten(value: unknown): asserts value is FassungKarte[] {
+  need(Array.isArray(value) && value.length <= 200, "Karten fehlen.");
+  const seen = new Set<string>();
+  for (const karte of value as FassungKarte[]) {
+    need(exactKeys(karte, ["key", "text", "foto"]), "Unbekannter Aufbau einer Karte.");
+    need(typeof karte.key === "string" && FASSUNG_KARTE_PATTERN.test(karte.key) && !seen.has(karte.key), "Kennung einer Karte ungültig.");
+    seen.add(karte.key);
+    // Panel erlaubt Texte bis 20 000 Zeichen; die Prüfung lehnt nichts ab, was das Panel gültig veröffentlicht.
+    need(
+      karte.text === null || (typeof karte.text === "string" && karte.text.length >= 1 && karte.text.length <= 20_000 && !STEUERZEICHEN.test(karte.text)),
+      "Text einer Karte ungültig.",
+    );
+    if (karte.foto === null) continue;
+    const f = karte.foto;
+    need(exactKeys(f, ["sha256", "mime", "width", "height", "alt"]), "Unbekannter Aufbau eines Fotos.");
+    need(typeof f.sha256 === "string" && SHA256.test(f.sha256), "Prüfsumme eines Fotos fehlt.");
+    need(FOTO_TYPEN.has(f.mime), "Bildtyp nicht erlaubt.");
+    need(isSide(f.width) && isSide(f.height), "Bildmaße ungültig.");
+    need(typeof f.alt === "string" && f.alt.trim().length >= 1 && f.alt.length <= 300 && !STEUERZEICHEN.test(f.alt), "Alt-Text fehlt.");
+  }
+}
+
 /** Prüft Signatur, Größe und Aufbau. Wirft bei allem, was nicht genau dem Vertrag entspricht. */
 export function verifyFassung(raw: string, signature: string, secret: string): Fassung {
   need(typeof secret === "string" && secret.length >= 32, "Website-Schlüssel fehlt oder ist zu kurz.");
@@ -39,31 +89,67 @@ export function verifyFassung(raw: string, signature: string, secret: string): F
   need(timingSafeEqual(expected, Buffer.from(signature, "hex")), "Signatur passt nicht.");
   const data = JSON.parse(raw) as Fassung;
   need(exactKeys(data, ["protocol", "issuedAt", "gate", "live"]), "Unbekannter Aufbau.");
-  need(data.protocol === FASSUNG_PROTOCOL, "Falsches Protokoll.");
+  need(data.protocol === FASSUNG_PROTOCOL || data.protocol === FASSUNG_PROTOCOL_V1, "Falsches Protokoll.");
   need(isTimestamp(data.issuedAt), "Zeitstempel fehlt.");
   need(exactKeys(data.gate, ["open"]) && typeof data.gate.open === "boolean", "Gate-Angabe fehlt.");
   if (data.live === null) return data;
   need(data.gate.open === true, "Bei geschlossenem Gate gibt es keine Live-Fassung.");
   const live = data.live;
-  need(exactKeys(live, ["revision", "payloadHash", "publishedAt", "priceModel"]), "Unbekannter Aufbau der Fassung.");
+  const v2 = data.protocol === FASSUNG_PROTOCOL;
+  const keys = ["revision", "payloadHash", "publishedAt", "priceModel"];
+  need(exactKeys(live, v2 ? [...keys, "karten"] : keys), "Unbekannter Aufbau der Fassung.");
   need(Number.isSafeInteger(live.revision) && live.revision >= 1, "Freigabe-Nummer fehlt.");
   need(/^[a-f0-9]{64}$/.test(live.payloadHash), "Prüfsumme fehlt.");
   need(isTimestamp(live.publishedAt), "Freigabezeit fehlt.");
   validatePriceModel(live.priceModel);
   need(live.priceModel.version === "V10", "Nur V10-Fassungen.");
+  if (v2) verifyKarten(live.karten);
+  else live.karten = [];
   return data;
 }
 
+/** Foto nur mit passender Prüfsumme, passendem Dateikopf und erlaubter Größe. */
+export function fotoGueltig(bytes: Uint8Array, foto: Pick<FassungFoto, "sha256" | "mime">) {
+  if (!(bytes instanceof Uint8Array) || bytes.byteLength < 8 || bytes.byteLength > FASSUNG_FOTO_MAX_BYTES) return false;
+  const head = (...values: number[]) => values.every((value, index) => bytes[index] === value);
+  const kopf = foto.mime === "image/png" ? head(0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a) : head(0xff, 0xd8, 0xff);
+  return kopf && createHash("sha256").update(bytes).digest("hex") === foto.sha256;
+}
+
 type Fetcher = () => Promise<{ raw: string; signature: string }>;
+type PhotoFetcher = (sha256: string) => Promise<Uint8Array>;
 
 /**
  * Hält die Lesekopie im Prozess. Seitenaufrufe warten nie auf das Panel (D73): `current()` antwortet sofort,
  * `maybeRefresh()` fragt höchstens einmal je Frist. Fehler, falsche Signatur oder Panel-Ausfall ersetzen nichts.
  */
-export function createFassungReader(options: { secret: string; fetchRaw: Fetcher; now?: () => number; ttlMs?: number }) {
+export function createFassungReader(options: { secret: string; fetchRaw: Fetcher; fetchPhoto?: PhotoFetcher; now?: () => number; ttlMs?: number }) {
   const now = options.now ?? Date.now;
   const ttl = options.ttlMs ?? 5 * 60_000;
   let state: FassungState = { source: "eingebaut" };
+  let photos = new Map<string, FotoEintrag>();
+  /** Holt fehlende Fotos der neuen Fassung. Ein Foto, das nicht geprüft ankommt, fehlt; die Karte zeigt dann kein Foto. */
+  async function syncPhotos(karten: FassungKarte[]) {
+    const next = new Map<string, FotoEintrag>();
+    let total = 0;
+    for (const { foto } of karten) {
+      if (!foto || next.has(foto.sha256)) continue;
+      let entry = photos.get(foto.sha256);
+      if (!entry && options.fetchPhoto) {
+        try {
+          const bytes = await options.fetchPhoto(foto.sha256);
+          if (fotoGueltig(bytes, foto)) entry = { bytes, mime: foto.mime };
+        } catch {
+          // Foto fehlt: eingebauter Zustand der Karte (ohne Foto).
+        }
+      }
+      if (entry && total + entry.bytes.byteLength <= FASSUNG_FOTO_CACHE_BYTES) {
+        next.set(foto.sha256, entry);
+        total += entry.bytes.byteLength;
+      }
+    }
+    return next;
+  }
   let checkedAt = Number.NEGATIVE_INFINITY;
   let running: Promise<void> | null = null;
   async function refresh() {
@@ -72,15 +158,20 @@ export function createFassungReader(options: { secret: string; fetchRaw: Fetcher
     try {
       const { raw, signature } = await options.fetchRaw();
       const fassung = verifyFassung(raw, signature, options.secret);
-      state = fassung.live
-        ? { source: "fassung", revision: fassung.live.revision, publishedAt: fassung.live.publishedAt, priceModel: fassung.live.priceModel }
+      const live = fassung.live;
+      // Erst alle Fotos prüfen, dann Fassung und Fotos zusammen tauschen: Die Seite zeigt nie ein Foto, das noch fehlt.
+      const nextPhotos = live ? await syncPhotos(live.karten) : new Map<string, FotoEintrag>();
+      state = live
+        ? { source: "fassung", revision: live.revision, publishedAt: live.publishedAt, priceModel: live.priceModel, karten: live.karten }
         : { source: "eingebaut" };
+      photos = nextPhotos;
     } catch {
       // Letzte gültige Lesekopie bleibt; ohne sie gilt der eingebaute Stand.
     }
   }
   return {
     current: () => state,
+    photo: (sha256: string): FotoEintrag | null => photos.get(sha256) ?? null,
     refresh,
     maybeRefresh() {
       if (now() - checkedAt < ttl) return running ?? Promise.resolve();
@@ -102,6 +193,47 @@ export async function fetchFassungFromPanel(token: string, endpoint = FASSUNG_EN
   need(response.ok, `http_${response.status}`);
   const raw = await response.text();
   return { raw, signature: response.headers.get(FASSUNG_HEADER) ?? "" };
+}
+
+/** Ein Foto beim Panel: nur serverseitig, nur Karten-Fotos der Live-Fassung, mit Frist und Größengrenze. */
+export async function fetchPhotoFromPanel(token: string, sha256: string, endpoint = PANEL_MEDIEN_ENDPOINT) {
+  need(SHA256.test(sha256), "Prüfsumme fehlt.");
+  const response = await fetch(endpoint + sha256, {
+    redirect: "error",
+    signal: AbortSignal.timeout(10_000),
+    headers: { authorization: `Bearer ${token}`, accept: "image/jpeg, image/png" },
+  });
+  need(response.ok, `http_${response.status}`);
+  need(Number(response.headers.get("content-length") ?? 0) <= FASSUNG_FOTO_MAX_BYTES, "Foto zu groß.");
+  const bytes = new Uint8Array(await response.arrayBuffer());
+  need(bytes.byteLength <= FASSUNG_FOTO_MAX_BYTES, "Foto zu groß.");
+  return bytes;
+}
+
+/**
+ * Inhalte der Karten für die Seite. Text nur bis KARTE_TEXT_MAX Zeichen, Foto nur, wenn die Bytes geprüft im Speicher sind.
+ * Ohne Live-Fassung leer: Die Seite zeigt ihre eingebauten Texte und keine Fotos (eins zu eins).
+ */
+export function fassungInhalte(state: FassungState, photo: (sha256: string) => FotoEintrag | null): Record<string, KarteInhalt> {
+  if (state.source !== "fassung") return {};
+  const inhalte: Record<string, KarteInhalt> = {};
+  for (const karte of state.karten) {
+    const text = karte.text !== null && karte.text.length <= KARTE_TEXT_MAX ? karte.text : null;
+    const f = karte.foto && photo(karte.foto.sha256) ? karte.foto : null;
+    if (text === null && f === null) continue;
+    inhalte[karte.key] = { text, foto: f ? { src: FASSUNG_FOTO_PFAD + f.sha256, alt: f.alt, width: f.width, height: f.height } : null };
+  }
+  return inhalte;
+}
+
+/** Antwort der Bild-Route der Webseite. Adresse = Prüfsumme, daher dürfen Browser einen Tag zwischenspeichern. */
+export function fassungBildResponse(sha256: string, entry: FotoEintrag | null, method: string) {
+  const base = { "X-Content-Type-Options": "nosniff", "Cross-Origin-Resource-Policy": "same-origin" };
+  if (!SHA256.test(sha256) || !entry) return new Response(null, { status: 404, headers: { ...base, "Cache-Control": "no-store" } });
+  return new Response(method === "HEAD" ? null : new Uint8Array(entry.bytes), {
+    status: 200,
+    headers: { ...base, "Content-Type": entry.mime, "Content-Length": String(entry.bytes.byteLength), "Cache-Control": "public, max-age=86400" },
+  });
 }
 
 const PACKAGE_ORDER = ["classic", "signature", "ceramic", "leasing"] as const;
@@ -156,6 +288,31 @@ export function fassungSitemapPaths(state: FassungState) {
   return state.source === "fassung" ? ["/konfigurator"] : [];
 }
 
+/** Schema für den Konfigurator: nur mit Live-Fassung, Angebote aus derselben Quelle wie llms.txt und Sitemap. */
+export function fassungServiceSchema(state: FassungState, business: { name: string; url: string }) {
+  const facts = fassungOfferFacts(state);
+  if (!facts) return null;
+  return {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    name: "Fahrzeugaufbereitung",
+    serviceType: "Fahrzeugaufbereitung",
+    provider: { "@type": "AutomotiveBusiness", name: business.name, url: business.url },
+    offers: offerSchema(facts),
+  };
+}
+
+/** Sitemap-Antwort mit den Pfaden der Fassung. Ohne Live-Fassung dieselbe Antwort (byte-gleich). */
+export async function fassungSitemapResponse(response: Response, state: FassungState, origin: string) {
+  const paths = fassungSitemapPaths(state);
+  if (!paths.length || !response.ok) return response;
+  // Kopie lesen: Geht etwas schief, bleibt die ursprüngliche Antwort unberührt.
+  const xml = appendFassungSitemap(await response.clone().text(), paths, origin);
+  const headers = new Headers(response.headers);
+  headers.delete("content-length");
+  return new Response(xml, { status: response.status, headers });
+}
+
 /** Hängt Pfade aus der Fassung an die Sitemap an. Ohne Live-Fassung bleibt die Sitemap byte-gleich. */
 export function appendFassungSitemap(xml: string, paths: string[], origin: string) {
   if (!paths.length) return xml;
@@ -170,6 +327,7 @@ export function sharedFassungReader() {
   shared ??= createFassungReader({
     secret: process.env.KONFIGURATOR_VORSCHAU === "1" ? "" : token,
     fetchRaw: () => fetchFassungFromPanel(token),
+    fetchPhoto: (sha256) => fetchPhotoFromPanel(token, sha256),
   });
   return shared;
 }

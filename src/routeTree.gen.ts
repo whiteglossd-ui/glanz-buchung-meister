@@ -78,6 +78,7 @@ import { Route as PaketeSlugRouteImport } from './routes/pakete.$slug'
 import { Route as RatgeberIndexRouteImport } from './routes/ratgeber.index'
 import { Route as RatgeberSlugRouteImport } from './routes/ratgeber.$slug'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
+import { Route as ApiFassungBildShaRouteImport } from './routes/api.fassung-bild.$sha'
 import { Route as ApiStudioMediaIdRouteImport } from './routes/api.studio-media.$id'
 import { Route as LeistungenSlugIndexRouteImport } from './routes/leistungen.$slug.index'
 import { Route as LeistungenSlugCityRouteImport } from './routes/leistungen.$slug.$city'
@@ -427,6 +428,11 @@ const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   path: '/api/auth/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiFassungBildShaRoute = ApiFassungBildShaRouteImport.update({
+  id: '/api/fassung-bild/$sha',
+  path: '/api/fassung-bild/$sha',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiStudioMediaIdRoute = ApiStudioMediaIdRouteImport.update({
   id: '/api/studio-media/$id',
   path: '/api/studio-media/$id',
@@ -513,6 +519,7 @@ export interface FileRoutesByFullPath {
   '/leistungen/': typeof LeistungenIndexRoute
   '/ratgeber/': typeof RatgeberIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/fassung-bild/$sha': typeof ApiFassungBildShaRoute
   '/api/studio-media/$id': typeof ApiStudioMediaIdRoute
   '/leistungen/$slug/$city': typeof LeistungenSlugCityRoute
   '/leistungen/$slug/': typeof LeistungenSlugIndexRoute
@@ -582,6 +589,7 @@ export interface FileRoutesByTo {
   '/leistungen': typeof LeistungenIndexRoute
   '/ratgeber': typeof RatgeberIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/fassung-bild/$sha': typeof ApiFassungBildShaRoute
   '/api/studio-media/$id': typeof ApiStudioMediaIdRoute
   '/leistungen/$slug/$city': typeof LeistungenSlugCityRoute
   '/leistungen/$slug': typeof LeistungenSlugIndexRoute
@@ -657,6 +665,7 @@ export interface FileRoutesById {
   '/leistungen/': typeof LeistungenIndexRoute
   '/ratgeber/': typeof RatgeberIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/fassung-bild/$sha': typeof ApiFassungBildShaRoute
   '/api/studio-media/$id': typeof ApiStudioMediaIdRoute
   '/leistungen/$slug/$city': typeof LeistungenSlugCityRoute
   '/leistungen/$slug/': typeof LeistungenSlugIndexRoute
@@ -733,6 +742,7 @@ export interface FileRouteTypes {
     | '/leistungen/'
     | '/ratgeber/'
     | '/api/auth/$'
+    | '/api/fassung-bild/$sha'
     | '/api/studio-media/$id'
     | '/leistungen/$slug/$city'
     | '/leistungen/$slug/'
@@ -802,6 +812,7 @@ export interface FileRouteTypes {
     | '/leistungen'
     | '/ratgeber'
     | '/api/auth/$'
+    | '/api/fassung-bild/$sha'
     | '/api/studio-media/$id'
     | '/leistungen/$slug/$city'
     | '/leistungen/$slug'
@@ -876,6 +887,7 @@ export interface FileRouteTypes {
     | '/leistungen/'
     | '/ratgeber/'
     | '/api/auth/$'
+    | '/api/fassung-bild/$sha'
     | '/api/studio-media/$id'
     | '/leistungen/$slug/$city'
     | '/leistungen/$slug/'
@@ -927,6 +939,7 @@ export interface RootRouteChildren {
   ApiZohoWebhookRoute: typeof ApiZohoWebhookRoute
   PaketeSlugRoute: typeof PaketeSlugRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
+  ApiFassungBildShaRoute: typeof ApiFassungBildShaRoute
   ApiStudioMediaIdRoute: typeof ApiStudioMediaIdRoute
 }
 
@@ -1415,6 +1428,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAuthSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/fassung-bild/$sha': {
+      id: '/api/fassung-bild/$sha'
+      path: '/api/fassung-bild/$sha'
+      fullPath: '/api/fassung-bild/$sha'
+      preLoaderRoute: typeof ApiFassungBildShaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/studio-media/$id': {
       id: '/api/studio-media/$id'
       path: '/api/studio-media/$id'
@@ -1585,6 +1605,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiZohoWebhookRoute: ApiZohoWebhookRoute,
   PaketeSlugRoute: PaketeSlugRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
+  ApiFassungBildShaRoute: ApiFassungBildShaRoute,
   ApiStudioMediaIdRoute: ApiStudioMediaIdRoute,
 }
 export const routeTree = rootRouteImport

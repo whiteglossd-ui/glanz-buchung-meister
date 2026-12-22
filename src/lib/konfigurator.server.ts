@@ -1,6 +1,8 @@
 import { randomInt } from "node:crypto";
 import { PRICE_MODEL_V10 } from "./price-engine-v10.mjs";
-import type { FassungState, PriceModel } from "./fassung.server.ts";
+import { fassungInhalte, fassungServiceSchema, type FassungState, type FotoEintrag, type KarteInhalt, type PriceModel } from "./fassung.server.ts";
+import { probeInhalte } from "./fassung-probe.server.ts";
+import { site } from "../data/site.ts";
 import { pruefeAnfrage } from "./konfigurator.model.ts";
 import { isIsolatedGithubCi } from "../../scripts/hosting-policy.mjs";
 
@@ -23,12 +25,28 @@ export function konfiguratorModus(
   return fassung.source === "fassung" ? "live" : "aus";
 }
 
-export function konfiguratorStand(env: { KONFIGURATOR_VORSCHAU?: string }, fassung: FassungState, isolatedCi?: boolean) {
+/**
+ * Stand der Seite. Etappe 7: dazu Erklärungen und Fotos (`inhalte`) und das Schema, beides nur aus der Live-Fassung.
+ * Vorschau zeigt Probe-Inhalte nur auf Wunsch (`probe`), damit beide Bilder entstehen: eins zu eins und mit Fassung.
+ */
+export function konfiguratorStand(
+  env: { KONFIGURATOR_VORSCHAU?: string },
+  fassung: FassungState,
+  isolatedCi?: boolean,
+  options: { probe?: boolean; photo?: (sha256: string) => FotoEintrag | null } = {},
+) {
   const modus = konfiguratorModus(env, fassung, isolatedCi);
-  if (modus === "aus") return { modus, priceModel: null, revision: null };
+  const leer: Record<string, KarteInhalt> = {};
+  if (modus === "aus") return { modus, priceModel: null, revision: null, inhalte: leer, schema: null };
   if (modus === "live" && fassung.source === "fassung")
-    return { modus, priceModel: fassung.priceModel, revision: fassung.revision };
-  return { modus, priceModel: PRICE_MODEL_V10 as PriceModel, revision: null };
+    return {
+      modus,
+      priceModel: fassung.priceModel,
+      revision: fassung.revision,
+      inhalte: fassungInhalte(fassung, options.photo ?? (() => null)),
+      schema: fassungServiceSchema(fassung, { name: site.name, url: site.origin }),
+    };
+  return { modus, priceModel: PRICE_MODEL_V10 as PriceModel, revision: null, inhalte: options.probe ? probeInhalte() : leer, schema: null };
 }
 
 /** Nummer für Testanfragen: aus der Uhrzeit, weit über den fortlaufenden echten Anfragenummern. */

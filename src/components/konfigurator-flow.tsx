@@ -17,10 +17,13 @@ import {
   istWunschtagErlaubt,
   klasseFuer,
   paketKarten,
+  zeilenInhalt,
   zusammenfassung,
   zustandPreisText,
   type Auswahl,
+  type Inhalte,
   type Karte,
+  type KarteFoto,
   type Kontakt,
   type PaketKey,
   type ZustandZeile,
@@ -36,6 +39,19 @@ type Ergebnis =
   | { status: "kopie" };
 
 const LEER: Kontakt = { name: "", email: "", telefon: "", nachricht: "", wunschtag: "", datenschutz: false };
+const KEINE_INHALTE: Inhalte = {};
+
+/**
+ * Etappe 7: Foto aus der Panel-Fassung. Nur wenn die Fassung eins liefert; sonst bleibt die Karte wie bisher.
+ * In der Auswahlkarte ist das Foto Schmuck (aria-hidden): Der Name der Option bleibt kurz, der Alt-Text bleibt im HTML.
+ */
+function KartenFoto({ foto }: { foto: KarteFoto }) {
+  return (
+    <span className="kf-card__media" aria-hidden="true">
+      <img src={foto.src} alt={foto.alt} width={foto.width} height={foto.height} loading="lazy" decoding="async" />
+    </span>
+  );
+}
 
 function OptionKarte({
   name,
@@ -53,6 +69,7 @@ function OptionKarte({
   return (
     <label className="kf-card" data-option={karte.key} data-checked={checked || undefined}>
       <input className="kf-card__input" type={type} name={name} value={karte.key} checked={checked} onChange={onSelect} />
+      {karte.foto ? <KartenFoto foto={karte.foto} /> : null}
       <span className="kf-card__head">
         <span className="kf-card__title">{karte.titel}</span>
         <span className="kf-card__price" data-preis={karte.preisText}>{karte.preisText}</span>
@@ -64,7 +81,15 @@ function OptionKarte({
   );
 }
 
-export function KonfiguratorFlow({ priceModel, vorschau }: { priceModel: PriceModel; vorschau: boolean }) {
+export function KonfiguratorFlow({
+  priceModel,
+  vorschau,
+  inhalte = KEINE_INHALTE,
+}: {
+  priceModel: PriceModel;
+  vorschau: boolean;
+  inhalte?: Inhalte;
+}) {
   const [auswahl, setAuswahl] = useState<Auswahl>(STARTAUSWAHL);
   const [schritt, setSchritt] = useState(0);
   const [kontakt, setKontakt] = useState<Kontakt>(LEER);
@@ -157,9 +182,17 @@ export function KonfiguratorFlow({ priceModel, vorschau }: { priceModel: PriceMo
     const aktiv = wert(z);
     const gewaehlt = z.optionen.find((o) => o.key === aktiv) ?? z.optionen[0];
     const preis = zustandPreisText(z, aktiv, priceModel);
+    const inhalt = zeilenInhalt(z.key, inhalte);
     return (
       <div className="kf-cond" key={z.key} data-zeile={z.key}>
-        <p className="kf-cond__name">{z.titel}</p>
+        {inhalt?.foto ? (
+          <p className="kf-cond__name kf-cond__name--foto">
+            <img src={inhalt.foto.src} alt={inhalt.foto.alt} width={inhalt.foto.width} height={inhalt.foto.height} loading="lazy" decoding="async" />
+            <span>{z.titel}</span>
+          </p>
+        ) : (
+          <p className="kf-cond__name">{z.titel}</p>
+        )}
         <div className={`kf-levels kf-levels--${z.optionen.length}`} role="group" aria-label={z.titel}>
           {z.optionen.map((o) => (
             <button
@@ -178,14 +211,16 @@ export function KonfiguratorFlow({ priceModel, vorschau }: { priceModel: PriceMo
           {gewaehlt.erklaerung}
           {preis ? <b> {preis}</b> : null}
         </p>
+        {inhalt?.text ? <p className="kf-cond__hint kf-cond__lead" data-fassung-text>{inhalt.text}</p> : null}
       </div>
     );
   };
 
-  const leistungsExtras = extraKarten(auswahl, priceModel).filter((k) => !(ZUSTAND_EXTRAS as readonly string[]).includes(k.key));
+  const leistungsExtras = extraKarten(auswahl, priceModel, inhalte).filter((k) => !(ZUSTAND_EXTRAS as readonly string[]).includes(k.key));
   const extraKarte = (k: (typeof leistungsExtras)[number]) =>
     k.preisText === "inklusive" ? (
       <div className="kf-card" data-option={k.key} key={k.key} data-included>
+        {k.foto ? <KartenFoto foto={k.foto} /> : null}
         <span className="kf-card__head">
           <span className="kf-card__title">{k.titel}</span>
           <span className="kf-card__price">inklusive</span>
@@ -305,7 +340,7 @@ export function KonfiguratorFlow({ priceModel, vorschau }: { priceModel: PriceMo
               </p>
               <h3 className="kf-sub">Innen und außen im Paket</h3>
               <div className="kf-pkgs" role="radiogroup" aria-label="Paket">
-                {paketKarten(auswahl, priceModel).map((k) => (
+                {paketKarten(auswahl, priceModel, inhalte).map((k) => (
                   <div className="kf-pkg" key={k.key}>
                     <OptionKarte
                       name="paket"

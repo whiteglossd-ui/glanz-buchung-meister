@@ -4,12 +4,17 @@ import { KonfiguratorFlow } from "@/components/konfigurator-flow";
 import { ctaPrimary } from "@/components/ui";
 import { site } from "@/data/site";
 import { pageHead } from "@/lib/seo";
+import { serializeJsonLd } from "@/lib/json-ld";
 import { getKonfiguratorStand } from "@/lib/konfigurator.functions";
 
 // Etappe 4: Preis-Konfigurator. Live erst mit veröffentlichter Fassung aus dem Panel (V10-Gate offen).
 // Bis dahin: „in Vorbereitung“, noindex, kein Eintrag in Sitemap und Menü. Vorschau nur im isolierten Prüfserver.
+// Etappe 7: Erklärungen und Fotos aus der Live-Fassung. `?probe=fassung` zeigt Probe-Inhalte, wirkt aber nur in der Vorschau
+// des isolierten Prüfservers (sonst ignoriert der Server den Wunsch).
 export const Route = createFileRoute("/konfigurator")({
-  loader: () => getKonfiguratorStand(),
+  validateSearch: (search: Record<string, unknown>): { probe?: "fassung" } => (search.probe === "fassung" ? { probe: "fassung" } : {}),
+  loaderDeps: ({ search }) => ({ probe: search.probe === "fassung" }),
+  loader: ({ deps }) => getKonfiguratorStand({ data: { probe: deps.probe } }),
   component: KonfiguratorPage,
   head: ({ loaderData }) =>
     pageHead({
@@ -24,6 +29,7 @@ function KonfiguratorPage() {
   const stand = Route.useLoaderData();
   return (
     <main id="main-content" tabIndex={-1}>
+      {stand.schema ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(stand.schema) }} /> : null}
       <PageHero
         shot="atelier"
         alt="Werkstatt von White-Gloss Detailing"
@@ -41,7 +47,7 @@ function KonfiguratorPage() {
                   Vorschau mit den geplanten V10-Preisen. Nichts davon ist live, eine Anfrage wird hier nicht gesendet.
                 </p>
               ) : null}
-              <KonfiguratorFlow priceModel={stand.priceModel} vorschau={stand.modus === "vorschau"} />
+              <KonfiguratorFlow priceModel={stand.priceModel} vorschau={stand.modus === "vorschau"} inhalte={stand.inhalte} />
             </>
           ) : (
             <div className="kf-later">
