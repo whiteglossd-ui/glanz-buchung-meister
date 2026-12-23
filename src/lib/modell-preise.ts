@@ -18,7 +18,8 @@ const QUELLEN = {
   tierhaarStark: (m) => m.extras.tierhaare?.stages?.stark,
   ozon: (m) => m.extras.geruch?.stages?.deutlich,
   ozonStark: (m) => m.extras.geruch?.stages?.stark,
-  dachhimmel: (m) => m.extras.dachhimmel?.stages?.leicht,
+  // Standard (Stufe „leicht“) ist in der Innenreinigung dabei und kostet 0 €. Der Ab-Preis beginnt bei Flecken.
+  dachhimmel: (m) => m.extras.dachhimmel?.stages?.flecken,
   dachhimmelFlecken: (m) => m.extras.dachhimmel?.stages?.flecken,
   dachhimmelStark: (m) => m.extras.dachhimmel?.stages?.stark,
   leder: (m) => m.extras.lederpflege?.priceEur,

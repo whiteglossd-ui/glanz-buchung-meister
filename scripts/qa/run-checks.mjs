@@ -264,9 +264,6 @@ try {
     await prepareBrowserFixture({ runId, scenario: "studio-suite" });
     await runCheck(server, "website-studio", ["scripts/qa/check-website-studio.mjs"], 180_000);
   } else {
-  // Vorübergehende Diagnose auf diesem Zweig, wird vor dem Merge entfernt. Der Lauf bleibt absichtlich rot.
-  await runCheck(server, "diagnose-haenger", ["scripts/qa/diagnose-haenger.mjs"], 480_000);
-  throw new Error("Nur Diagnose, keine Freigabe.");
   await runCheck(server, "frontend-ssr", ["--test", "scripts/frontend-ssr.test.mjs"]);
   await runCheck(server, "flows", ["scripts/qa/check-flows.mjs"]);
   await prepareBrowserFixture({ runId, scenario: "browser-suite" });

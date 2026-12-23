@@ -18,6 +18,7 @@ import {
   ZIELE,
   ZUSTAND_ZEILEN,
   abholungUnterMindestwert,
+  andereSitze,
   bausteinKarten,
   beantworte,
   beispielBild,
@@ -28,6 +29,7 @@ import {
   schalte,
   zeilenInhalt,
   zusammenfassung,
+  zeileFuer,
   zustandPreisText,
   type Auswahl,
   type BausteinKarte,
@@ -64,10 +66,20 @@ const BAUSTEIN_FOTO: Record<string, KarteFoto | undefined> = {
   innenreinigung: kundenfoto("customer-14", 1200, "Detailaufnahme der gereinigten Mittelkonsole eines BMW nach der Innenraumaufbereitung"),
   innen_intensiv: kundenfoto("customer-04", 1200, "Gereinigter BMW-Fond mit schwarzen Sitzen und roten Akzenten nach der Innenraumaufbereitung"),
   aussenwaesche: kundenfoto("customer-01", 1200, "Eingeschäumter schwarzer BMW während der Fahrzeugwäsche und Schaumpflege"),
-  felgen_tief: kundenfoto("customer-09", 1200, "Polierte Frontpartie mit aufbereitetem Leichtmetallrad und roter Bremse"),
+  felgen_ceramic: kundenfoto("customer-09", 1200, "Polierte Frontpartie mit aufbereitetem Leichtmetallrad und roter Bremse"),
   politur_einstufig: kundenfoto("customer-05", 1200, "Glänzende Frontpartie eines schwarzen BMW nach der Lackpolitur"),
   politur_mehrstufig: kundenfoto("customer-11", 1200, "Nahaufnahme einer polierten schwarzen Motorhaube mit klaren Reflexionen nach der Lackaufbereitung"),
+  aussen_intensiv: kundenfoto("customer-03", 1200, "Schwarzer BMW mit geöffneten Türen, Motorhaube und Heckklappe nach der Außenaufbereitung"),
+  keramik_1: kundenfoto("customer-07", 1200, "Schwarzer BMW im Seitenprofil mit gleichmäßig glänzendem Lack nach der Aufbereitung"),
   keramik: kundenfoto("ceramic-sclass", 1127, "Schwarze Mercedes-Benz S-Klasse mit spiegelndem Keramik-Finish und AMG-Felge in der Werkstatt"),
+};
+
+/** Kurze Regel über den Karten eines Bereichs. */
+const BEREICH_HINWEIS: Partial<Record<Baustein["bereich"], string>> = {
+  innen: "Dachhimmel Standard inklusive. Leder-Reinigung nach Größe, Leder-Pflege separat wählbar.",
+  aussen: "Wähle eine Stufe: Intensiv enthält alles aus der normalen Wäsche.",
+  lack: "Jede Politur setzt die Außenreinigung intensiv voraus und enthält schon eine Versiegelung.",
+  schutz: "Wähle einen Schutz. Bei Keramik sind Reinigung, Dekontamination und Politur schon dabei.",
 };
 
 /** Erklärung und Tipp eines Abschnitts aus der Panel-Fassung. Ohne Fassung: nichts, die Seite bleibt eins zu eins. */
@@ -95,12 +107,14 @@ function BausteinWahl({ karte, foto, onSelect }: { karte: BausteinKarte; foto?: 
         </span>
         <span className="kf-card__text">{karte.text}</span>
         {karte.rat ? <span className="kf-bau__passt" data-rat>{karte.rat}</span> : karte.passt && !karte.inklusive ? <span className="kf-bau__passt">{karte.passt}</span> : null}
+        {karte.dazu.length ? <span className="kf-bau__dazu" data-dazu>Dazu gehört: {karte.dazu.join(", ")}</span> : null}
+        {karte.entfaellt.length ? <span className="kf-bau__dazu">Dann entfällt: {karte.entfaellt.join(", ")}</span> : null}
       </span>
       {foto ? <img className="kf-bau__bild" src={foto.src} srcSet={foto.srcSet} sizes="72px" alt="" aria-hidden="true" width={foto.width} height={foto.height} loading="lazy" decoding="async" /> : null}
     </>
   );
   return (
-    <div className="kf-bau" data-baustein={karte.id} data-checked={karte.an || undefined} data-included={karte.inklusive || undefined}>
+    <div className="kf-bau" data-baustein={karte.id} data-checked={karte.an || undefined} data-included={karte.inklusive || undefined} data-stufe={karte.stufe || undefined}>
       {karte.inklusive ? (
         <div className="kf-bau__wahl">{inhalt}</div>
       ) : (
@@ -163,7 +177,8 @@ export function KonfiguratorFlow({
   /** Handy: Aufschlüsselung über der Preisleiste. */
   const [preisOffen, setPreisOffen] = useState(false);
   const summe = useMemo(() => zusammenfassung(auswahl, priceModel, bausteine), [auswahl, priceModel, bausteine]);
-  const offen = ZUSTAND_ZEILEN.filter((z) => PFLICHT_ZEILEN.includes(z.key) && !beantwortet.includes(z.key));
+  const zeilen = ZUSTAND_ZEILEN.map((z) => zeileFuer(z, auswahl));
+  const offen = zeilen.filter((z) => PFLICHT_ZEILEN.includes(z.key) && !beantwortet.includes(z.key));
   /** Solange Angaben fehlen, ist der Preis nur der Einstieg. */
   const laufend = offen.length && !summe.rueckruf && !/^(?:ab|Richtwert) /.test(summe.preisText) ? `ab ${summe.preisText}` : summe.preisText;
   const aktuell = KONFIGURATOR_SCHRITTE[schritt];
@@ -258,13 +273,16 @@ export function KonfiguratorFlow({
 
   /** Text zu einer Antwort: aus der Panel-Fassung, sonst der eingebaute. */
   const antwortText = (z: ZustandZeile, o: ZustandZeile["optionen"][number]) => texte[`option:${z.key}:${o.key || "keine"}`] ?? o.erklaerung;
-  const zeile = (z: ZustandZeile) => {
+  const zeile = (roh: ZustandZeile) => {
+    const z = zeileFuer(roh, auswahl);
+    /** Texte und Bilder aus dem Panel gelten für die Fragen mit eigener Kennung, die Leder-Fassung der Sitzfrage hat keine. */
+    const eigeneFrage = z.titel === roh.titel;
     const frei = istOffen(z);
     const aktiv = auswahl[z.key];
     const gewaehlt = z.optionen.find((o) => o.key === aktiv) ?? z.optionen[0];
     const preis = frei ? "" : zustandPreisText(z, aktiv, auswahl, priceModel);
     const inhalt = zeilenInhalt(z.key, inhalte);
-    const bilder = z.optionen.flatMap((o) => {
+    const bilder = !eigeneFrage ? [] : z.optionen.flatMap((o) => {
       const foto = inhalte[`option:${z.key}:${o.key || "keine"}`]?.foto;
       if (foto) return [{ option: o, src: foto.src, alt: foto.alt, eigen: true }];
       const src = beispielBild(z, o.key);
@@ -312,7 +330,7 @@ export function KonfiguratorFlow({
           ))}
         </div>
         <p className="kf-cond__hint">
-          {frei ? (texte[`frage:${z.key}`] ?? z.frage) : antwortText(z, gewaehlt)}
+          {frei ? ((eigeneFrage && texte[`frage:${z.key}`]) || z.frage) : eigeneFrage ? antwortText(z, gewaehlt) : gewaehlt.erklaerung}
           {preis ? <b> {preis}</b> : null}
         </p>
         {inhalt?.text ? <p className="kf-cond__hint kf-cond__lead" data-fassung-text>{inhalt.text}</p> : null}
@@ -475,25 +493,39 @@ export function KonfiguratorFlow({
                   </button>
                 ))}
               </div>
-              <h3 className="kf-sub">Das empfehlen wir dir</h3>
-              <p className="kf-step__lead">Aus Zustand und Ziel zusammengestellt und schon ausgewählt. Tippe ab, was du nicht möchtest. Jeder Preis gilt für dein Auto.</p>
-              <div className="kf-baus" data-empfehlungen>{karten.filter((k) => k.rat).map(bausteinWahl)}</div>
-              <h3 className="kf-sub">Möchtest du noch etwas dazunehmen?</h3>
-              {BEREICHE.map((bereich) => {
-                const liste = karten.filter((k) => k.bereich === bereich.key && !k.rat);
-                return liste.length ? (
-                  <details className="kf-bereich" key={bereich.key} data-bereich={bereich.key}>
-                    <summary>
-                      <span className="kf-bereich__titel">{bereich.titel}</span>
-                      <span className="kf-bereich__inhalt">{liste.map((k) => k.label).join(", ")}</span>
-                    </summary>
-                    {bereich.key === "reparatur" ? <p className="kf-cond__hint kf-regel">Ob sich eine Stelle reparieren lässt, sehen wir am Auto. Der Betrag ist ein Richtwert und steht nicht in deiner Summe.</p> : null}
-                    <div className="kf-baus">
-                      {liste.map(bausteinWahl)}
-                    </div>
-                  </details>
-                ) : null;
-              })}
+              <h3 className="kf-sub">Stell dir deine Aufbereitung zusammen</h3>
+              <p className="kf-step__lead">
+                {auswahl.ziel
+                  ? "Unsere Empfehlungen sind mit Grund markiert und schon ausgewählt. Tippe ab, was du nicht möchtest, oder nimm etwas dazu."
+                  : "Wähle oben dein Ziel, dann markieren wir passende Leistungen. Du kannst auch alles selbst auswählen."}{" "}
+                Jeder Preis gilt für dein Auto.
+              </p>
+              <div data-empfehlungen>
+                {BEREICHE.map((bereich) => {
+                  const liste = karten.filter((k) => k.bereich === bereich.key);
+                  if (!liste.length) return null;
+                  // Kernbereiche stehen offen da, seltene Extras und Reparaturen klappen auf.
+                  if (bereich.key !== "extra" && bereich.key !== "reparatur")
+                    return (
+                      <section className="kf-gruppe" key={bereich.key} data-bereich={bereich.key} aria-labelledby={`kf-bereich-${bereich.key}`}>
+                        <h4 id={`kf-bereich-${bereich.key}`} className="kf-gruppe__titel">{bereich.titel}</h4>
+                        {BEREICH_HINWEIS[bereich.key] ? <p className="kf-cond__hint kf-regel">{BEREICH_HINWEIS[bereich.key]}</p> : null}
+                        <div className="kf-baus">{liste.map(bausteinWahl)}</div>
+                        {andereSitze(auswahl, bausteine, bereich.key).map((satz) => <p className="kf-cond__hint kf-regel" data-andere-sitze key={satz}>{satz}</p>)}
+                      </section>
+                    );
+                  return (
+                    <details className="kf-bereich" key={bereich.key} data-bereich={bereich.key} open={liste.some((k) => k.rat) || undefined}>
+                      <summary>
+                        <span className="kf-bereich__titel">{bereich.titel}</span>
+                        <span className="kf-bereich__inhalt">{liste.map((k) => k.label).join(", ")}</span>
+                      </summary>
+                      {bereich.key === "reparatur" ? <p className="kf-cond__hint kf-regel">Ob sich eine Stelle reparieren lässt, sehen wir am Auto. Der Betrag ist ein Richtwert und steht nicht in deiner Summe.</p> : null}
+                      <div className="kf-baus">{liste.map(bausteinWahl)}</div>
+                    </details>
+                  );
+                })}
+              </div>
               <h3 className="kf-sub">Partnerleistungen auf Anfrage</h3>
               <p className="kf-step__lead">Diese Arbeiten übernehmen unsere Meister-Partner. Den Preis nennen wir dir nach der Prüfung, er steht nicht in deiner Summe.</p>
               <div className="kf-partner">
@@ -543,7 +575,7 @@ export function KonfiguratorFlow({
               <details className="kf-details kf-details--box">
                 <summary>Fahrzeugzustand</summary>
                 <ul>
-                  {ZUSTAND_ZEILEN.map((z) => (
+                  {zeilen.map((z) => (
                     <li key={z.key}><span>{z.titel}</span> <span>{stufenName(z)}</span></li>
                   ))}
                 </ul>

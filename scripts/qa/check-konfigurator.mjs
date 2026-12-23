@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
 import { chromium } from "playwright";
 import { feiertag } from "../../src/lib/feiertage.mjs";
+import { BAUSTEINE } from "../../src/lib/konfigurator-bausteine.mjs";
 import { assertIsolatedGithubCi } from "../hosting-policy.mjs";
 import { qaClientHeaders } from "./client-identity.mjs";
 import { cutOffContent } from "./cut-off.mjs";
@@ -96,7 +97,7 @@ async function flow(width, height) {
     await step(key);
   };
   const pflicht = async () => {
-    for (const zeile of ["innen", "aussen", "lack", "felgen"]) await zustand(zeile, "leicht");
+    for (const zeile of ["innen", "sitze", "aussen", "lack", "felgen"]) await zustand(zeile, "leicht");
     await zustand("material", "stoff");
     await zustand("leasing", "nein");
   };
@@ -139,7 +140,7 @@ async function flow(width, height) {
   assert.doesNotMatch(kopf.robots, /noindex/, "Der Konfigurator ist live und soll gefunden werden");
   assert.equal(kopf.canonical, "https://white-gloss.de/konfigurator");
   await page.locator('[data-aufbau="kompakt"]').click();
-  await expectPrice("Start (Einstieg)", "ab 169 €");
+  await expectPrice("Start (Einstieg)", "ab 129 €");
   const tabs = await page.locator(".kf-steps__btn").allTextContents();
   if (tabs.join("|") !== "1Zustand|2Leistungen|3Übersicht") problems.push(`${width}px Schrittleiste: ${tabs.join("|")}`);
   else results.push(`${width}px Schrittleiste Zustand · Leistungen · Übersicht`);
@@ -147,7 +148,7 @@ async function flow(width, height) {
   // Pflichtangaben: Ohne eigene Einschätzung geht es nicht weiter, die Seite nennt die offenen Bereiche.
   await page.locator("[data-weiter]").click();
   const offen = await page.locator(".kf-error").innerText({ timeout: 5_000 }).catch(() => "");
-  if (!/Innenraum, Sitzbezug, Außen, Felgen, Lack, Leasingrückgabe/.test(offen) || !(await page.locator('[data-konfigurator-schritt="zustand"]').count()))
+  if (!/Innenraum, Sitzbezug, Sitze, Außen, Felgen, Lack, Leasingrückgabe/.test(offen) || !(await page.locator('[data-konfigurator-schritt="zustand"]').count()))
     problems.push(`${width}px Offene Angaben nicht genannt: ${offen}`);
   else results.push(`${width}px Offene Angaben werden vor den Leistungen genannt`);
   // Beispielbilder: aufklappen, jedes Bild geladen und gekennzeichnet, ein Tipp aufs Bild wählt die Stufe.
@@ -170,22 +171,35 @@ async function flow(width, height) {
   for (const [label, eingabe, soll] of [
     ["Guter Zustand", {}, "169 €"],
     ["Innen mittel", { innen: "mittel" }, "229 €"],
-    ["Sitzflecken zählen wie Innen mittel", { sitze: "mittel" }, "229 €"],
-    ["Außen und Felgen mittel zählen einmal", { aussen: "mittel", felgen: "mittel" }, "199 €"],
-    ["Alles stark mit Tierhaaren und Geruch", { innen: "stark", aussen: "stark", tierhaare: "stark", geruch: "stark" }, "Richtwert 589 €"],
+    ["Sitzflecken: Stufe mittel zählt einmal, dazu Intensivreinigung", { innen: "mittel", sitze: "mittel" }, "289 €"],
+    ["Außen und Felgen mittel zählen einmal, Stufe intensiv", { aussen: "mittel", felgen: "mittel" }, "249 €"],
+    ["Alles stark mit Tierhaaren und Geruch", { innen: "stark", aussen: "stark", tierhaare: "stark", geruch: "stark" }, "Richtwert 639 €"],
     ["Nur innen, stark", { innen: "stark", ohne: ["aussenwaesche"] }, "Richtwert 229 €"],
-    ["SUV, Faktor 1,25", { aufbau: "suv", innen: "mittel" }, "289 €"],
-    ["Wie neu", { ziel: "wie_neu" }, "379 €"],
-    ["Wie neu, Lack unsicher", { ziel: "wie_neu", lack: "unsicher" }, "Richtwert 379 €"],
-    ["SUV wie neu, alles mittel", { aufbau: "suv", ziel: "wie_neu", innen: "mittel", aussen: "mittel", lack: "mittel" }, "649 €"],
-    ["Mehr Lackglanz", { ziel: "lackglanz" }, "319 €"],
+    ["SUV, Faktor 1,25", { aufbau: "suv", innen: "mittel" }, "279 €"],
+    ["Wie neu", { ziel: "wie_neu" }, "369 €"],
+    ["Wie neu, Lack unsicher", { ziel: "wie_neu", lack: "unsicher" }, "Richtwert 369 €"],
+    ["Wie neu, Lack stark: 2-Gang-Korrektur", { ziel: "wie_neu", lack: "stark" }, "Richtwert 639 €"],
+    ["SUV wie neu, alles mittel", { aufbau: "suv", ziel: "wie_neu", innen: "mittel", aussen: "mittel", lack: "mittel" }, "639 €"],
+    ["Mehr Lackglanz", { ziel: "lackglanz" }, "309 €"],
     ["Lack schützen", { ziel: "schutz" }, "199 €"],
-    ["Verkauf vorbereiten", { ziel: "verkauf" }, "259 €"],
+    ["Verkauf vorbereiten", { ziel: "verkauf" }, "279 €"],
     ["Leasingrückgabe mittel", { ziel: "leasing", innen: "mittel", aussen: "mittel" }, "ab 439 €"],
-    ["Keramikversiegelung", { dazu: ["keramik"] }, "899 €"],
-    ["Alcantara und Dachhimmel, gleiche Fläche einmal", { dachhimmel: "flecken", dazu: ["alcantara"] }, "ab 269 €"],
+    ["Keramik 3 bis 4 Jahre", { dazu: ["keramik"] }, "ab 899 €"],
+    ["Keramik 3 bis 4 Jahre, SUV", { aufbau: "suv", dazu: ["keramik"] }, "ab 1.119 €"],
+    ["Keramik 3 bis 4 Jahre, Transporter", { aufbau: "van", dazu: ["keramik"] }, "ab 1.389 €"],
+    ["Keramik nach Politur: Politur nicht doppelt", { ziel: "wie_neu", dazu: ["keramik"] }, "ab 899 €"],
+    ["Keramik, Lack mittel", { lack: "mittel", dazu: ["keramik"] }, "ab 979 €"],
+    ["Keramik, Lack stark: 3 Stufen", { lack: "stark", dazu: ["keramik"] }, "Richtwert 1.049 €"],
+    ["Keramik bis zu 1 Jahr, nur außen", { dazu: ["keramik_1"], ohne: ["innenreinigung"] }, "ab 649 €"],
+    ["Keramik bis zu 1 Jahr, nur außen, SUV", { aufbau: "suv", dazu: ["keramik_1"], ohne: ["innenreinigung"] }, "ab 809 €"],
+    ["Keramik bis zu 1 Jahr mit Innenreinigung", { dazu: ["keramik_1"] }, "ab 739 €"],
+    ["Dachhimmel Standard inklusive", { dachhimmel: "leicht" }, "169 €"],
+    ["Dachhimmel mit Flecken", { dachhimmel: "flecken" }, "209 €"],
+    ["Alcantara und Dachhimmel, gleiche Fläche einmal", { material: "alcantara", dachhimmel: "flecken", dazu: ["alcantara"] }, "ab 269 €"],
+    ["Leder-Reinigung ist inklusive", { material: "leder" }, "169 €"],
+    ["Leder-Pflege separat", { material: "leder", dazu: ["lederpflege"] }, "ab 319 €"],
+    ["Leder-Farbauffrischung separat", { material: "leder", dazu: ["lederfarbe"] }, "ab 269 €"],
     ["Reparatur steht nicht in der Summe", { dazu: ["lederreparatur"] }, "169 €"],
-    ["Starker Lack ohne Politur", { lack: "stark" }, "Richtwert 169 €"],
     ["Transporter mit Keramik, innen stark", { aufbau: "van", innen: "stark", dazu: ["keramik"] }, "Preis nach Prüfung"],
     ["Transporter mit Keramik, Tierhaare extrem", { aufbau: "van", tierhaare: "stark", dazu: ["keramik"] }, "Preis nach Prüfung"],
     ["Luxusfahrzeug", { lux: true }, "Preis nach Prüfung"],
@@ -196,13 +210,19 @@ async function flow(width, height) {
   }
 
   // Ratgeber: Empfehlungen aus Zustand und Ziel, jede mit Grund, vorgewählt und abwählbar.
-  await configure({ material: "leder", lack: "mittel", ziel: "wie_neu" });
+  await configure({ material: "leder", sitze: "mittel", lack: "mittel", ziel: "wie_neu" });
   const rat = await page.locator("[data-empfehlungen] [data-rat]").allInnerTexts();
   const leder = await page.locator('[data-baustein="lederpflege"] [data-rat]').innerText({ timeout: 5_000 }).catch(() => "");
   if (rat.length < 6 || !rat.every((text) => /^Empfohlen, weil .+\.$/.test(text)) || !/Leder/.test(leder)) problems.push(`${width}px Ratgeber: ${rat.join(" | ")}`);
   else results.push(`${width}px Ratgeber: ${rat.length} Empfehlungen, jede mit Grund`);
   await pick("lederpflege");
   if (await gewaehlt("lederpflege")) problems.push(`${width}px Empfehlung lässt sich nicht abwählen`);
+  // Außen-Stufe und Politur: Die Politur bringt „intensiv“ mit, zurück auf die normale Wäsche nimmt beide weg.
+  await pick("aussenwaesche");
+  if ((await gewaehlt("aussen_intensiv")) || (await gewaehlt("politur_einstufig"))) problems.push(`${width}px Normale Wäsche lässt Politur oder Intensiv stehen`);
+  await pick("politur_einstufig");
+  if (!(await gewaehlt("aussen_intensiv")) || (await gewaehlt("aussenwaesche"))) problems.push(`${width}px Politur bringt Außen intensiv nicht mit`);
+  else results.push(`${width}px Politur setzt Außen intensiv voraus, nur eine Außen-Stufe gewählt`);
   await pick("motorraum");
   if (!(await gewaehlt("motorraum"))) problems.push(`${width}px Baustein lässt sich nicht dazunehmen`);
   else results.push(`${width}px Empfehlung abgewählt, anderen Baustein dazugenommen`);
@@ -215,6 +235,17 @@ async function flow(width, height) {
     await page.screenshot({ path: `${output}/${width}-2c-aufschluesselung.png` });
     await page.locator(".kf-sum__mehr").click();
   }
+  // Bei Stoffsitzen gibt es keine Lederarbeiten, die Seite sagt, warum.
+  await configure({});
+  const andere = await page.locator("[data-andere-sitze]").allInnerTexts();
+  if ((await page.locator('[data-baustein^="leder"]:not([data-baustein="lederreparatur"])').count()) || !/^Nur bei Ledersitzen wählbar: .*Leder-Pflege.*Leder-Farbauffrischung/.test(andere.join(" ")))
+    problems.push(`${width}px Lederarbeiten bei Stoffsitzen: ${andere.join(" | ")}`);
+  else results.push(`${width}px ${andere.join(" ")}`);
+  // Keramik enthält Reinigung und Politur: Karten zeigen „inklusive“.
+  await pick("keramik_1");
+  for (const id of ["aussen_intensiv", "politur_mehrstufig"])
+    if ((await page.locator(`[data-baustein="${id}"] [data-preis]`).getAttribute("data-preis")) !== "inklusive") problems.push(`${width}px ${id} bei Keramik nicht inklusive`);
+  await shot("2d-keramik");
   // Luxus: Rückruf statt Festpreis, keine Beträge, Telefonnummer ist Pflicht.
   await configure({ lux: true });
   await next("uebersicht");
@@ -242,24 +273,24 @@ async function flow(width, height) {
   await zustand("aussen", "leicht");
   await zustand("lack", "mittel");
   await zustand("felgen", "leicht");
-  await expectPrice("Zustand mit offenen Angaben (Einstieg)", "ab 259 €");
+  await expectPrice("Zustand mit offenen Angaben (Einstieg)", "ab 219 €");
   await zustand("material", "stoff");
   await zustand("leasing", "nein");
   await page.fill('input[maxlength="60"] >> nth=0', "Testmarke");
   await page.fill('input[maxlength="60"] >> nth=1', "Modell");
-  await expectPrice("Bilderstrecke Zustand mit Tierhaaren", "259 €");
+  await expectPrice("Bilderstrecke Zustand mit Tierhaaren", "219 €");
   await passt("Zustand");
   await shot("1-zustand");
   await next("leistungen");
   await ziel("wie_neu");
-  await expectPrice("Bilderstrecke wie neu mit Tierhaaren", "549 €");
+  await expectPrice("Bilderstrecke wie neu mit Tierhaaren", "529 €");
   await page.locator('input[name="partner"][value="dellen"]').check();
-  await expectPrice("Partnerleistung ändert den Preis nicht", "549 €");
+  await expectPrice("Partnerleistung ändert den Preis nicht", "529 €");
   await passt("Leistungen");
   await shot("2-leistungen");
   await next("uebersicht");
   const total = await page.locator("[data-preis-gesamt]").getAttribute("data-preis-gesamt");
-  if (total !== "549 €") problems.push(`${width}px Übersicht Gesamtpreis ${total} statt 549 €`);
+  if (total !== "529 €") problems.push(`${width}px Übersicht Gesamtpreis ${total} statt 529 €`);
   // Übergabe steht in der Übersicht (Planung Lars), Kontakt am Ende.
   const annahme = await page.locator('input[name="annahme"]').count();
   if (annahme !== 2) problems.push(`${width}px Selbst bringen: ${annahme} Annahmeorte statt 2`);
@@ -321,12 +352,12 @@ async function flow(width, height) {
   const nummer = await page.locator("[data-konfigurator-ergebnis]").getAttribute("data-konfigurator-ergebnis").catch(() => null);
   const eingang = eingaenge[0]?.inquiry;
   if (buchungen.length !== 1 || eingaenge.length !== 1 || eingaenge[0].reference !== nummer || eingang.request_kind !== "konfigurator" ||
-    Number(eingang.total_cents) !== 54_900 || Number(buchungen[0].total_cents) !== 54_900)
+    Number(eingang.total_cents) !== 52_900 || Number(buchungen[0].total_cents) !== 52_900)
     problems.push(`${width}px Übergabe: ${buchungen.length} Buchungen, ${eingaenge.length} Eingänge, Nummer ${nummer}, ${eingang?.request_kind}, ${eingang?.total_cents} Cent`);
-  else results.push(`${width}px Anfrage gespeichert und an das Panel übergeben (Nummer ${nummer}, 549 €)`);
+  else results.push(`${width}px Anfrage gespeichert und an das Panel übergeben (Nummer ${nummer}, 529 €)`);
   if (nachher.blocked.length !== vorher.blocked.length) problems.push(`${width}px Unerwarteter Zugriff nach außen: ${nachher.blocked.slice(vorher.blocked.length).join(", ")}`);
   const endPrice = await page.locator("[data-preis-ende]").getAttribute("data-preis-ende").catch(() => null);
-  if (endPrice !== "549 €") problems.push(`${width}px Endpreis ${endPrice} statt 549 €`);
+  if (endPrice !== "529 €") problems.push(`${width}px Endpreis ${endPrice} statt 529 €`);
   await passt("Bestätigung");
   await shot("6-ergebnis");
 
@@ -386,7 +417,7 @@ async function flow(width, height) {
   await pflicht();
   await next("leistungen");
   await ziel("wie_neu");
-  await expectPrice("Mit Fassung-Inhalten wie neu (Preis unverändert)", "379 €");
+  await expectPrice("Mit Fassung-Inhalten wie neu (Preis unverändert)", "369 €");
   if (!(await alleBilderGeladen())) problems.push(`${width}px Fassung-Fotos in Leistungen laden nicht`);
   // Nicht empfohlene Bausteine liegen in zugeklappten Bereichen. Öffnen, sonst liefert innerText nichts.
   for (const bereich of await page.locator("details.kf-bereich > summary").all())
@@ -394,8 +425,8 @@ async function flow(width, height) {
   const motorraum = await text('[data-baustein="motorraum"] .kf-card__text');
   if (!(await zeigt('[data-baustein="motorraum"] img[src^="/api/fassung-bild/"]')) || !motorraum.startsWith("Beispieltext aus der Panel-Fassung"))
     problems.push(`${width}px Motorraum ohne Fassung-Foto oder -Text: ${motorraum.slice(0, 60)}`);
-  if (!(await zeigt('[data-baustein="lederpflege"] img[src^="/api/fassung-bild/"]')) || (await text('[data-baustein="lederpflege"] .kf-card__text')) !== "Reinigung und Imprägnierung aller Lederflächen.")
-    problems.push(`${width}px Lederpflege: Foto fehlt oder eingebauter Text ersetzt`);
+  if (!(await zeigt('[data-baustein="kunststoffpflege"] img[src^="/api/fassung-bild/"]')) || (await text('[data-baustein="kunststoffpflege"] .kf-card__text')) !== BAUSTEINE.find((b) => b.id === "kunststoffpflege").text)
+    problems.push(`${width}px Kunststoffpflege: Foto fehlt oder eingebauter Text ersetzt`);
   if (!(await text('[data-ziel="alltag"]')).includes("Beispieltext aus der Panel-Fassung")) problems.push(`${width}px Ziel ohne Fassung-Text`);
   else results.push(`${width}px Mit Fassung: Bausteine und Ziel mit Text und Foto, fehlender Text bleibt eingebaut`);
   await shot("8-fassung-leistungen");

@@ -35,6 +35,9 @@ for (const [key, preis] of Object.entries({ classic: 159, signature: 389, cerami
   TESTMODELL.packages[key].basePriceEur = preis;
 TESTMODELL.extras.geruch.stages.deutlich = 57;
 TESTMODELL.extras.lederpflege.priceEur = 157;
+// Bausteine haben eigene Preise: Innenreinigung 119 + Außen normal 39 = 158, gerundet 159 €. Keramik 929 statt 899 €.
+const mitPreis = { innenreinigung: 119, keramik: 929 };
+const TESTBAUSTEINE = BAUSTEINE.map((b) => (mitPreis[b.id] ? { ...b, preisEur: mitPreis[b.id] } : b));
 // Einzelpreise aus dem zweiten Kanal: Lederreparatur.
 const EINZELPREISE = { naht: 163 };
 const ALT = /(?<![\d.,])(?:169|379|899|349)(?:,00)?(?:\s|&nbsp;)?€/;
@@ -104,12 +107,15 @@ async function bilder(stand) {
       await page.waitForURL(qaBase + "/konfigurator");
       await page.waitForSelector('[data-konfigurator-schritt="zustand"]');
       await page.locator('[data-aufbau="kompakt"]').click();
-      for (const bereich of ["innen/leicht", "material/stoff", "aussen/leicht", "lack/leicht", "felgen/leicht", "leasing/nein"]) await page.locator(`[data-zustand="${bereich}"]`).click();
+      for (const bereich of ["innen/leicht", "material/stoff", "sitze/leicht", "aussen/leicht", "lack/leicht", "felgen/leicht", "leasing/nein"]) await page.locator(`[data-zustand="${bereich}"]`).click();
       await page.locator("[data-weiter]").click();
       await page.waitForSelector('[data-konfigurator-schritt="leistungen"]');
       const preis = (await page.locator("[data-laufender-preis]").getAttribute("data-laufender-preis"))?.replaceAll("\u00a0", " ");
       if (!/^(?:ab )?159 €$/.test(preis ?? "")) problems.push(`${width}px Rechner zeigt ${preis} statt 159 €`);
       else results.push(`${width}px Rechner rechnet mit 159 €`);
+      const keramik = (await page.locator('[data-baustein="keramik"]').innerText()).replaceAll("\u00a0", " ");
+      if (!keramik.includes("929 €")) problems.push(`${width}px Keramik ohne neuen Preis 929 €: ${keramik.slice(0, 160)}`);
+      else results.push(`${width}px Keramik mit neuem Preis 929 €`);
       await texte("/konfigurator");
       await page.screenshot({ path: `${output}/${width}-rechner-${stand}.png` });
     }
@@ -226,7 +232,7 @@ async function inhaltePruefen() {
   await page.goto(qaBase + "/konfigurator", { waitUntil: "networkidle" });
   await page.locator('[data-aufbau="kompakt"]').click();
   const frage = await page.locator('[data-zeile="innen"] .kf-cond__hint').first().innerText();
-  for (const antwort of ["innen/leicht", "material/stoff", "aussen/leicht", "lack/leicht", "felgen/leicht", "leasing/nein"]) await page.locator(`[data-zustand="${antwort}"]`).click();
+  for (const antwort of ["innen/leicht", "material/stoff", "sitze/leicht", "aussen/leicht", "lack/leicht", "felgen/leicht", "leasing/nein"]) await page.locator(`[data-zustand="${antwort}"]`).click();
   await page.locator("[data-weiter]").click();
   // Der Bereich „Extras“ ist zugeklappt. Erst öffnen, sonst liefert innerText nichts.
   await page.locator('details.kf-bereich:has([data-baustein="motorraum"]) > summary').click();
@@ -250,7 +256,7 @@ try {
     else problems.push(`${path}: hat sich trotz gleicher Preise geändert`);
   }
 
-  await veroeffentlichen(2, TESTMODELL, EINZELPREISE);
+  await veroeffentlichen(2, TESTMODELL, EINZELPREISE, {}, {}, {}, TESTBAUSTEINE);
   const neu = await alle();
   for (const path of SEITEN) {
     const alt = neu[path].match(new RegExp(`.{0,60}${ALT.source}`));

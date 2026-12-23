@@ -225,12 +225,20 @@
 .kf-bau__haken{flex:none;display:grid;place-items:center;width:22px;height:22px;border:1px solid var(--line-2,rgba(255,255,255,.2));border-radius:4px}
 .kf-bau[data-checked] .kf-bau__haken{background:var(--ink);border-color:var(--ink)}
 .kf-bau[data-checked] .kf-bau__haken::after{content:"";width:10px;height:5px;margin-top:-3px;border:solid var(--bg,#0b0c0e);border-width:0 0 2px 2px;transform:rotate(-45deg)}
-.kf-bau__text{display:grid;flex:1;gap:4px;min-width:0}
+.kf-bau__text{display:grid;grid-template-columns:minmax(0,1fr);flex:1;gap:4px;min-width:0}
 .kf-bau__kopf{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 12px}
+.kf-bau__kopf>.kf-card__title{min-width:0;hyphens:auto;overflow-wrap:anywhere}
 .kf-bau__passt{font:500 13px/1.4 var(--ui);color:var(--color-accent,#bfcee0)}
+.kf.kf .kf-bau__dazu{font:400 13px/1.4 var(--ui);color:var(--ink-2)}
+.kf-bau[data-stufe] .kf-bau__haken{border-radius:50%}
+.kf-gruppe{margin:0 0 24px}
+.kf.kf.kf .kf-gruppe__titel{margin:0 0 6px;color:var(--ink);font:500 18px/1.3 var(--ui);letter-spacing:0;text-transform:none}
+.kf-gruppe>.kf-regel{margin:0 0 10px}
 .kf-bau__bild{flex:none;width:64px;height:64px;object-fit:cover;object-position:50% 60%;border-radius:var(--radius-card,4px)}
 .kf.kf .kf-bau__tipp{margin:0;padding:0 18px 14px 54px}
 .kf-bau .kf-details{border-top:0}
+/* Der Name für Vorlesegeräte bricht um, sonst ragt er auf 320 px unsichtbar über den Rand. */
+.kf-bau .kf-details .sr-only{white-space:normal}
 .kf.kf.kf.kf .kf-bau .kf-details>summary{min-height:44px;padding:0 18px 0 54px;font-size:14px;color:var(--ink-2)}
 .kf.kf .kf-bau .kf-details ul{padding-left:72px}
 .kf-zwischen{color:var(--ink);font-weight:500}

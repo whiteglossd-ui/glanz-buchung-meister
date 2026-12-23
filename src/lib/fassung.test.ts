@@ -138,7 +138,7 @@ test("v4: Bausteine, Texte und Fotos aus dem Panel wirken, das Foto erst nach de
 
 test("v4: fehlerhafte Bausteine, Fotos oder Schlüssel lassen den letzten Stand online", () => {
   const klein = structuredClone(PRICE_MODEL_V10);
-  klein.packages.classic.basePriceEur = 80;
+  klein.packages.leasing.basePriceEur = 170; // Innen 89 und Außen intensiv 89 sind schon mehr.
   for (const raw of [
     v4({ bausteine: [] }),
     v4({ bausteine: aendere("motorraum", { preisEur: 99.5 }) }),

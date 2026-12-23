@@ -1,4 +1,4 @@
-import { BAUSTEINE, empfehle, ergaenze, rechne, type Baustein, type BausteinErgebnis } from "./konfigurator-bausteine.mjs";
+import { BAUSTEINE, empfehle, ergaenze, passtZumMaterial, rechne, type Baustein, type BausteinErgebnis } from "./konfigurator-bausteine.mjs";
 import { feiertag } from "./feiertage.mjs";
 import { priced } from "../data/prices.ts";
 import { cities, cityPickupFee, leasingLimit, pickupAddressNote } from "../data/site.ts";
@@ -15,7 +15,7 @@ export type Stufe = "leicht" | "mittel" | "stark";
 export type LackWahl = Stufe | "unsicher";
 export type PaketKey = "classic" | "signature" | "ceramic" | "leasing";
 export type AufbauKey = "kleinwagen" | "kompakt" | "mittelklasse" | "limousine" | "suv" | "cabrio" | "van" | "oldtimer";
-export type PartnerKey = "dellen" | "folierung" | "lackierung" | "smart-repair";
+export type PartnerKey = "dellen" | "folierung" | "lackierung" | "smart-repair" | "scheinwerfer";
 export type AnnahmeKey = "horb" | "lossburg";
 export type ZielKey = "alltag" | "wie_neu" | "lackglanz" | "schutz" | "leasing" | "verkauf";
 export type Bausteine = readonly Baustein[];
@@ -110,11 +110,13 @@ export const STARTAUSWAHL: Auswahl = {
 };
 
 /** Kernleistungen und Partnerleistungen bleiben getrennt: Diese Arbeiten führen Meister-Partner aus, den Preis gibt es nach der Prüfung. */
-export const PARTNER_LEISTUNGEN: { key: PartnerKey; titel: string; to: "/dellen-druecken" | "/folierung" | "/lackierarbeiten" | "/smart-repair" }[] = [
+export const PARTNER_LEISTUNGEN: { key: PartnerKey; titel: string; to: "/dellen-druecken" | "/folierung" | "/lackierarbeiten" | "/smart-repair" | "/leistungen/scheinwerferaufbereitung" }[] = [
   { key: "dellen", titel: "Dellenentfernung", to: "/dellen-druecken" },
   { key: "folierung", titel: "Autofolierung", to: "/folierung" },
   { key: "lackierung", titel: "Lackierarbeiten", to: "/lackierarbeiten" },
   { key: "smart-repair", titel: "Smart Repair", to: "/smart-repair" },
+  // Kein „aufbereiten“: Schleifen oder Polieren der Abdeckscheibe ist im Straßenverkehr nicht zulässig (siehe `scheinwerferaufbereitung` in site.ts).
+  { key: "scheinwerfer", titel: "Scheinwerfer prüfen", to: "/leistungen/scheinwerferaufbereitung" },
 ];
 
 /** Fragen zum Auto wie bei einer Begutachtung, je Bereich getrennt. */
@@ -142,15 +144,15 @@ export const ZUSTAND_ZEILEN: ZustandZeile[] = [
   {
     key: "material", titel: "Sitzbezug", gruppe: "innen", frage: "Woraus sind deine Sitze? Danach richtet sich die Pflege.", optionen: [
       { key: "stoff", titel: "Stoff", erklaerung: "Stoff reinigen wir mit dem Innenraum." },
-      { key: "leder", titel: "Leder", erklaerung: "Leder braucht eigene Pflege. Du findest sie bei den Leistungen." },
+      { key: "leder", titel: "Leder", erklaerung: "Leder reinigen wir mit dem Innenraum. Pflege und Farbauffrischung kannst du dazu wählen." },
       { key: "alcantara", titel: "Alcantara", erklaerung: "Alcantara reinigen wir faserschonend. Du findest das bei den Leistungen." },
     ],
   },
   {
-    key: "sitze", titel: "Sitzflecken", gruppe: "innen", bilder: true, optionen: [
-      { key: "leicht", titel: "Keine", erklaerung: "Gebrauchsspuren, aber keine Flecken auf den Sitzen." },
-      { key: "mittel", titel: "Einzelne Flecken", erklaerung: "Einzelne Flecken, zum Beispiel Kaffee auf dem Beifahrersitz." },
-      { key: "stark", titel: "Starke Flecken", erklaerung: `Mehrere tief eingezogene Flecken. ${RICHTWERT}` },
+    key: "sitze", titel: "Sitze", gruppe: "innen", bilder: true, frage: "Wie sehen deine Sitze aus?", optionen: [
+      { key: "leicht", titel: "Ohne Flecken", erklaerung: "Gebrauchsspuren, aber keine Flecken auf den Sitzen." },
+      { key: "mittel", titel: "Einzelne Flecken", erklaerung: "Einzelne Flecken, zum Beispiel Kaffee auf dem Beifahrersitz. Bei Leder: leicht abgegriffen." },
+      { key: "stark", titel: "Starke Flecken", erklaerung: `Mehrere tief eingezogene Flecken, bei Leder auch abgeriebene Farbe. ${RICHTWERT}` },
     ],
   },
   {
@@ -170,10 +172,10 @@ export const ZUSTAND_ZEILEN: ZustandZeile[] = [
   },
   {
     key: "dachhimmel", titel: "Dachhimmel", gruppe: "innen", bilder: true, optionen: [
-      { key: "", titel: "Sauber", erklaerung: "Der Dachhimmel braucht keine eigene Reinigung." },
-      { key: "leicht", titel: "Leicht", erklaerung: "Leichte Verschmutzung am Dachhimmel." },
-      { key: "flecken", titel: "Flecken", erklaerung: "Einzelne Flecken am Dachhimmel." },
-      { key: "stark", titel: "Stark", erklaerung: "Die ganze Fläche ist verschmutzt. Wir sehen sie uns vor Ort an." },
+      { key: "", titel: "Sauber", erklaerung: "Dachhimmel Standard inklusive: Wir reinigen ihn mit dem Innenraum." },
+      { key: "leicht", titel: "Leicht", erklaerung: "Leichte Verschmutzung. Das ist in der Innenreinigung inklusive." },
+      { key: "flecken", titel: "Flecken", erklaerung: "Einzelne Flecken am Dachhimmel brauchen mehr Aufwand." },
+      { key: "stark", titel: "Stark", erklaerung: `Die ganze Fläche ist verschmutzt. ${RICHTWERT}` },
     ],
   },
   {
@@ -214,6 +216,19 @@ export const ZUSTAND_ZEILEN: ZustandZeile[] = [
   },
 ];
 
+/** Leder verschleißt anders als Stoff: Bei Ledersitzen fragt der Ratgeber nach dem Zustand des Leders statt nach Flecken. */
+const LEDER_SITZE: Pick<ZustandZeile, "titel" | "frage" | "optionen"> = {
+  titel: "Ledersitze", frage: "Ist das Leder gepflegt oder schon rissig und abgerieben?", optionen: [
+    { key: "leicht", titel: "Gepflegt", erklaerung: "Das Leder ist glatt und nur leicht verschmutzt." },
+    { key: "mittel", titel: "Gebrauchsspuren", erklaerung: "Das Leder ist trocken, speckig oder an den Wangen verfärbt." },
+    { key: "stark", titel: "Stark beansprucht", erklaerung: `Risse, Abrieb oder verlorene Farbe. ${RICHTWERT}` },
+  ],
+};
+/** Die Frage, wie sie zu den bisherigen Antworten passt. Die Stufen und ihre Preise bleiben gleich. */
+export function zeileFuer(zeile: ZustandZeile, a: Pick<Auswahl, "material">): ZustandZeile {
+  return zeile.key === "sitze" && a.material === "leder" ? { ...zeile, ...LEDER_SITZE, bilder: undefined } : zeile;
+}
+
 /** Diese Bereiche muss der Kunde selbst einschätzen, bevor es zu den Leistungen geht. */
 export const PFLICHT_ZEILEN = ZUSTAND_ZEILEN.filter((z) => z.frage).map((z) => z.key);
 /** Beispielbild einer Stufe oder null. Für „Keine“, „Sauber“ und „Unsicher“ gibt es keins. */
@@ -241,9 +256,9 @@ const istZustandBaustein = (key: string): key is (typeof ZUSTAND_BAUSTEINE)[numb
 /** Was der Kunde erreichen möchte. Das Ziel entscheidet mit dem Zustand, was der Ratgeber empfiehlt. */
 export const ZIELE: { key: ZielKey; titel: string; text: string }[] = [
   { key: "alltag", titel: "Sauber für den Alltag", text: "Innen und außen gründlich sauber." },
-  { key: "wie_neu", titel: "Wie neu", text: "Tiefenreinigung innen, Politur und Wachs außen." },
-  { key: "lackglanz", titel: "Mehr Lackglanz", text: "Lack reinigen und polieren." },
-  { key: "schutz", titel: "Lack schützen", text: "Polymer-Schutz, auf Wunsch Keramik." },
+  { key: "wie_neu", titel: "Wie neu", text: "Tiefenreinigung innen, Politur mit Versiegelung außen." },
+  { key: "lackglanz", titel: "Mehr Lackglanz", text: "Lack gründlich reinigen, polieren und versiegeln." },
+  { key: "schutz", titel: "Lack schützen", text: "Versiegelung für den Lack, auf Wunsch Keramik." },
   { key: "leasing", titel: "Leasingrückgabe", text: `Vorbereiten, damit möglichst wenig nachzuzahlen ist. ${leasingLimit}` },
   { key: "verkauf", titel: "Verkauf vorbereiten", text: "Innen tief gereinigt, Lack ohne Ablagerungen." },
 ];
@@ -255,7 +270,10 @@ export const ZIELE: { key: ZielKey; titel: string; text: string }[] = [
 export function empfehlungen(a: Auswahl, liste: Bausteine = BAUSTEINE) {
   const { innen, sitze, material, tierhaare, geruch, dachhimmel, aussen, felgen, lack, versiegelung, leasing } = a;
   const zustand = { innen, sitze, material, tierhaare, geruch, dachhimmel, aussen, felgen, lack, versiegelung, leasing };
-  return new Map(empfehle({ ziele: a.ziel ? [a.ziel] : [], zustand }, liste).map(({ id, weil }) => [id, `Empfohlen, weil ${weil}.`]));
+  const rat = empfehle({ ziele: a.ziel ? [a.ziel] : [], zustand }, liste);
+  // Bringt eine Empfehlung die andere schon mit (Politur mit Versiegelung), zählt nur die größere.
+  const bleibt = bereinige(rat.map(({ id }) => id), liste);
+  return new Map(rat.filter(({ id }) => bleibt.includes(id)).map(({ id, weil }) => [id, `Empfohlen, weil ${weil}.`]));
 }
 
 /** Antwort eintragen. Ändert sie eine Empfehlung, folgt die Auswahl. Was der Kunde selbst an- oder abgewählt hat, bleibt. */
@@ -265,29 +283,42 @@ export function beantworte(a: Auswahl, key: ZustandKey, wert: string, liste: Bau
   if (key === "leasing" && a.ziel === "leasing") return mitZiel(neu, null, liste);
   const vorher = empfehlungen(a, liste);
   const jetzt = empfehlungen(neu, liste);
-  let bausteine = a.bausteine;
-  for (const id of vorher.keys()) if (!jetzt.has(id)) bausteine = ergaenze(bausteine, { ohne: id }, liste);
-  for (const id of jetzt.keys()) if (!vorher.has(id)) bausteine = ergaenze(bausteine, { dazu: id }, liste);
-  return { ...neu, bausteine };
+  // Passt ein Baustein nicht mehr zum Sitzbezug, fällt er hier weg.
+  let bausteine = ergaenze(a.bausteine, { material: neu.material }, liste);
+  for (const id of vorher.keys()) if (!jetzt.has(id)) bausteine = ergaenze(bausteine, { ohne: id, material: neu.material }, liste);
+  for (const id of jetzt.keys()) if (!vorher.has(id)) bausteine = ergaenze(bausteine, { dazu: id, material: neu.material }, liste);
+  return { ...neu, bausteine: bereinige(bausteine, liste) };
+}
+
+/**
+ * Politur und Versiegelung, die ein gewählter Baustein schon mitbringt, stehen nicht noch einmal in der Auswahl:
+ * Keramik ersetzt die Politur, jede Politur ersetzt die einzelne Versiegelung. Grundlagen wie „Außen intensiv“ bleiben.
+ */
+function bereinige(ids: string[], liste: Bausteine) {
+  const gewaehlt = liste.filter((b) => ids.includes(b.id));
+  return ids.filter((id) => {
+    const b = gewaehlt.find((x) => x.id === id);
+    return !b?.gruppe || !b.enthaltenIn.some((x) => ids.includes(x)) || gewaehlt.some((x) => x.braucht.includes(id));
+  });
 }
 
 /** Ziel wählen: Die Empfehlungen dafür sind vorgewählt. */
 export function mitZiel(a: Auswahl, ziel: ZielKey | null, liste: Bausteine = BAUSTEINE): Auswahl {
   const neu = { ...a, ziel };
-  return { ...neu, bausteine: ergaenze([...empfehlungen(neu, liste).keys()], {}, liste) };
+  return { ...neu, bausteine: bereinige(ergaenze([...empfehlungen(neu, liste).keys()], { material: a.material }, liste), liste) };
 }
 
 /** Baustein an- oder abwählen. Was dafür nötig ist oder sich ausschließt, regelt das Rechenmodul. */
 export function schalte(a: Auswahl, id: string, liste: Bausteine = BAUSTEINE): Auswahl {
-  return { ...a, bausteine: ergaenze(a.bausteine, a.bausteine.includes(id) ? { ohne: id } : { dazu: id }, liste) };
+  return { ...a, bausteine: bereinige(ergaenze(a.bausteine, { ...(a.bausteine.includes(id) ? { ohne: id } : { dazu: id }), material: a.material }, liste), liste) };
 }
 
 /** Nicht vorgewählt, passt aber zu einer Antwort. */
 function passtAuch(a: Auswahl, id: string) {
-  if (id === "lederpflege" && a.material === "leder") return "Passt zu deinen Ledersitzen";
+  if (id === "lederpflege" && a.material === "leder") return "Leder-Pflege separat wählbar";
   if (id === "alcantara" && a.material === "alcantara") return "Passt zu deinen Alcantara-Sitzen";
   if (id === "politur_mehrstufig" && a.lack === "stark") return "Passt zu deinem Lack";
-  if (id === "felgen_tief" && a.felgen === "stark") return "Passt zu deinen Felgen";
+  if (id === "felgen_ceramic" && a.felgen === "stark") return "Passt zu deinen Felgen";
   return null;
 }
 
@@ -345,6 +376,8 @@ export type Zusammenfassung = {
   /** Kein Online-Preis: Wir rufen zurück und nennen den Preis nach der Prüfung. */
   rueckruf: boolean;
   preisEur: number | null;
+  /** Nur Innenarbeiten gewählt, wichtig für die kostenlose Abholung. */
+  nurInnen: boolean;
   preisText: string;
   grundpreisText: string;
   grundpreis: PreisZeile[];
@@ -354,6 +387,17 @@ export type Zusammenfassung = {
   pruefung: PreisZeile[];
   hinweise: string[];
 };
+
+/**
+ * Bringt eine Leistung mehrere Stufen einer Gruppe mit (Keramik: beide Polituren), zählt für den Kunden nur die höchste:
+ * Kennung der höchsten enthaltenen Stufe, sonst die eigene.
+ */
+function hoechsteStufe(id: string, gewaehlt: readonly string[], liste: Bausteine) {
+  const b = liste.find((x) => x.id === id);
+  if (!b?.gruppe) return id;
+  const bringt = b.enthaltenIn.filter((x) => gewaehlt.includes(x));
+  return bringt.length ? ([...liste].reverse().find((x) => x.gruppe === b.gruppe && x.enthaltenIn.some((y) => bringt.includes(y)))?.id ?? id) : id;
+}
 
 const betrag = (eur: number) => (eur < 0 ? `−${euro(-eur)}` : `+${euro(eur)}`);
 
@@ -367,12 +411,16 @@ export function zusammenfassung(a: Auswahl, model: PriceModel, liste: Bausteine)
   return {
     rueckruf,
     preisEur: rueckruf ? null : r.totalEur,
+    nurInnen: r.nurInnen,
     preisText: rueckruf ? "Preis nach Prüfung" : r.richtwert ? `Richtwert ${summe}` : `${r.ab ? "ab " : ""}${summe}`,
-    grundpreisText: rueckruf ? "nach Prüfung" : euro(r.grundpreis.eur ?? 0),
+    grundpreisText: rueckruf ? "nach Prüfung" : r.grundpreis.eur ? euro(r.grundpreis.eur) : "inklusive",
     grundpreis: r.grundpreis.zeilen.map((z, i) => ({ key: z.key, label: z.label, betrag: z.inklusive ? "inklusive" : i ? betrag(z.eur) : euro(z.eur) })),
     bausteine: rueckruf
       ? a.bausteine.filter((id) => !r.pruefung.some((b) => b.id === id)).map((id) => ({ key: id, label: label(id), betrag: "nach Prüfung" }))
-      : r.bausteine.map((b) => ({ key: b.id, label: b.label, betrag: b.inklusive ? "inklusive" : b.imHoechstbetrag ? "im Höchstbetrag" : betrag(b.eur) })),
+      : r.bausteine.filter((b) => !b.inklusive || passtZumMaterial(liste.find((x) => x.id === b.id)!, a.material)).map((b) => ({ key: b.id, label: b.label, betrag: b.inklusive ? "inklusive" : b.imHoechstbetrag ? "im Höchstbetrag" : betrag(b.eur) }))
+        // Mitgebrachte Politur oder Versiegelung sichtbar machen, damit klar ist, dass sie nichts extra kostet.
+        .concat(liste.filter((b) => b.gruppe && !a.bausteine.includes(b.id) && hoechsteStufe(b.id, a.bausteine, liste) === b.id &&
+          b.enthaltenIn.some((id) => a.bausteine.includes(id) && liste.find((x) => x.id === id)?.gruppe !== b.gruppe)).map((b) => ({ key: b.id, label: b.label, betrag: "inklusive" }))),
     rundung: rueckruf || !r.rundungEur ? null : betrag(r.rundungEur),
     pruefung: [
       ...r.pruefung.map((b) => ({ key: b.id, label: b.label, betrag: `Richtwert ab ${euro(b.eur)}` })),
@@ -391,6 +439,12 @@ export type BausteinKarte = Baustein & {
   rat: string | null;
   /** Hinweis ohne Vorwahl: passt zu einer Antwort. */
   passt: string | null;
+  /** Was die Wahl automatisch mitbringt und noch nicht gewählt ist. */
+  dazu: string[];
+  /** Was mit dieser Wahl ersatzlos entfällt. */
+  entfaellt: string[];
+  /** Aus dieser Gruppe gilt nur eine Karte, die neue Wahl ersetzt die alte. */
+  stufe: boolean;
 };
 
 /** Alle Bausteine mit dem Preis für genau dieses Auto. */
@@ -399,14 +453,42 @@ export function bausteinKarten(a: Auswahl, model: PriceModel, liste: Bausteine):
   const rat = empfehlungen(a, liste);
   return liste
     // Partnerleistungen haben keinen Preis und stehen in ihrem eigenen Abschnitt.
-    .filter((b) => b.bereich !== "partner" && (!istZustandBaustein(b.id) || a[b.id]))
+    .filter((b) => b.bereich !== "partner" && hoechsteStufe(b.id, a.bausteine, liste) === b.id && (!istZustandBaustein(b.id) || (a[b.id] && kostet(b, a[b.id], model))) && passtZumMaterial(b, a.material))
     .map((b) => {
       const an = a.bausteine.includes(b.id);
-      const stand = an ? jetzt : rechne({ ...a, bausteine: ergaenze(a.bausteine, { dazu: b.id }, liste) }, model, liste);
-      // Wachs nach einer Politur und Ähnliches nennt das Rechenmodul nicht als Zeile, es kostet aber auch nichts mehr.
-      const inklusive = jetzt.bausteine.some((x) => x.id === b.id && x.inklusive) || (!an && b.gruppe !== null && b.enthaltenIn.some((id) => a.bausteine.includes(id)));
-      return { ...b, an: an || inklusive, inklusive, rat: rat.get(b.id) ?? null, passt: passtAuch(a, b.id), preisText: inklusive ? "inklusive" : kartenText(b, stand) };
+      const danach = an ? a.bausteine : ergaenze(a.bausteine, { dazu: b.id, material: a.material }, liste);
+      const stand = an ? jetzt : rechne({ ...a, bausteine: danach }, model, liste);
+      const gewaehlt = (id: string) => a.bausteine.includes(id);
+      const gruppe = (id: string) => liste.find((x) => x.id === id)?.gruppe ?? null;
+      const name = (id: string) => liste.find((x) => x.id === id)?.label ?? id;
+      // Eine Stufe derselben Gruppe bleibt wählbar, auch wenn die höhere sie enthält: So kommt der Kunde wieder zurück.
+      const inklusive = jetzt.bausteine.some((x) => x.id === b.id && x.inklusive) ||
+        (!an && b.enthaltenIn.some((id) => gewaehlt(id) && gruppe(id) !== b.gruppe));
+      return {
+        ...b,
+        an: an || inklusive,
+        inklusive,
+        rat: rat.get(b.id) ?? null,
+        passt: passtAuch(a, b.id),
+        dazu: an || inklusive ? [] : danach.filter((id) => id !== b.id && !gewaehlt(id) && !liste.find((x) => x.id === id)?.enthaltenIn.includes(b.id)).map(name),
+        entfaellt: an || inklusive ? [] : a.bausteine.filter((id) => !danach.includes(id) && !danach.some((x) => gruppe(x) !== null && gruppe(x) === gruppe(id))).map(name),
+        stufe: b.gruppe !== null && liste.some((x) => x.id !== b.id && x.gruppe === b.gruppe),
+        preisText: inklusive ? "inklusive" : kartenText(b, stand),
+      };
     });
+}
+/** Dachhimmel Standard ist in der Innenreinigung dabei: ohne Aufschlag keine eigene Karte. */
+const kostet = (b: Baustein, stufe: string, model: PriceModel) => (model.extras[b.preisQuelle as keyof PriceModel["extras"]] as { stages?: Record<string, number> })?.stages?.[stufe] !== 0;
+const SITZE_NAME: Record<string, string> = { stoff: "Stoffsitzen", leder: "Ledersitzen", alcantara: "Alcantara-Sitzen" };
+/** Arbeiten, die es nur bei anderen Sitzen gibt, als ein Satz je Material: „Nur bei Ledersitzen: Leder-Pflege, …“. */
+export function andereSitze(a: Auswahl, liste: Bausteine, bereich: Baustein["bereich"]): string[] {
+  const gruppen = new Map<string, string[]>();
+  for (const b of liste) {
+    if (b.bereich !== bereich || b.preisArt === "inklusive" || passtZumMaterial(b, a.material)) continue;
+    const sitze = (b.nurMaterial ?? []).map((m) => SITZE_NAME[m]).join(" oder ");
+    gruppen.set(sitze, [...(gruppen.get(sitze) ?? []), b.label]);
+  }
+  return [...gruppen].map(([sitze, namen]) => `Nur bei ${sitze} wählbar: ${namen.join(", ")}.`);
 }
 /** Preis auf der Karte: was dieser Baustein bei diesem Auto kostet, sein Zustands-Aufschlag ist schon dabei. */
 function kartenText(b: Baustein, r: BausteinErgebnis) {
@@ -425,7 +507,7 @@ function kartenText(b: Baustein, r: BausteinErgebnis) {
 /** Mindestwert für die kostenlose Abholung, nur bei reinen Innenarbeiten (Lars, 21. und 23.12.2026). */
 export const ABHOLUNG_MINDESTWERT_EUR = 200;
 export function abholungUnterMindestwert(a: Auswahl, s: Zusammenfassung) {
-  return a.abholung !== "" && a.abholung !== "andere" && s.preisEur !== null && s.preisEur < ABHOLUNG_MINDESTWERT_EUR && !a.bausteine.includes("aussenwaesche");
+  return a.abholung !== "" && a.abholung !== "andere" && s.preisEur !== null && s.preisEur < ABHOLUNG_MINDESTWERT_EUR && s.nurInnen;
 }
 
 /* ---------- Anfrage: Der Server prüft alles selbst und rechnet den Preis neu. ---------- */
@@ -492,7 +574,7 @@ function anfrageText(a: Auswahl, k: Kontakt, s: Zusammenfassung, ortName: string
   return text.length <= TEXT_MAX ? text : anfrageZeilen(a, k, s, ortName, false);
 }
 function anfrageZeilen(a: Auswahl, k: Kontakt, s: Zusammenfassung, ortName: string | undefined, einzeln: boolean) {
-  const zustand = ZUSTAND_ZEILEN.map((z) => `${z.titel} ${(z.optionen.find((o) => o.key === a[z.key]) ?? z.optionen[0]).titel}`);
+  const zustand = ZUSTAND_ZEILEN.map((zeile) => zeileFuer(zeile, a)).map((z) => `${z.titel} ${(z.optionen.find((o) => o.key === a[z.key]) ?? z.optionen[0]).titel}`);
   const zeilen = (liste: PreisZeile[]) => liste.map((z) => `${z.label} ${z.betrag}`).join("; ");
   // Was ein Baustein automatisch mitbringt, steht nicht noch einmal da.
   const gewaehlt = s.bausteine.filter((z) => a.bausteine.includes(z.key));

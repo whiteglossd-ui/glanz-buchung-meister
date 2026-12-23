@@ -12,7 +12,7 @@ import { FASSUNG_FOTO_PFAD, type FotoEintrag, type KarteInhalt, type SeitenInhal
 const PROBE = [
   { key: "baustein:motorraum", text: "Beispieltext aus der Panel-Fassung: Motorraum schonend reinigen.", von: [24, 30, 40], bis: [92, 104, 124], alt: "Probe-Foto Motorraum (Farbverlauf)" },
   // Nur Foto, kein Text: Die Karte behält ihren eingebauten Text.
-  { key: "baustein:lederpflege", text: null, von: [40, 28, 22], bis: [120, 92, 70], alt: "Probe-Foto Lederpflege (Farbverlauf)" },
+  { key: "baustein:kunststoffpflege", text: null, von: [40, 28, 22], bis: [120, 92, 70], alt: "Probe-Foto Kunststoffpflege (Farbverlauf)" },
   { key: "aufschlag:innen", text: "Beispieltext aus der Panel-Fassung: Wähle die Stufe, die deinem Innenraum am nächsten kommt.", von: [20, 26, 30], bis: [70, 86, 96], alt: "Probe-Foto Innenraum (Farbverlauf)" },
   { key: "option:aussen:mittel", text: null, von: [26, 34, 30], bis: [88, 112, 98], alt: "Probe-Foto Außen mittel (Farbverlauf)" },
   { key: "extra:tierhaare", text: null, von: [30, 30, 30], bis: [110, 110, 110], alt: "Probe-Foto Tierhaare (Farbverlauf)" },

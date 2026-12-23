@@ -61,35 +61,35 @@ test("Begutachtung: jeder Bereich getrennt, jede Antwort mit Beschreibung", () =
   for (const z of ZUSTAND_ZEILEN) for (const o of z.optionen) assert.ok(o.titel && o.erklaerung.length > 10, z.key + "/" + o.key);
   assert.deepEqual(ZUSTAND_ZEILEN.find((z) => z.key === "tierhaare")?.optionen.map((o) => o.titel), ["Keine", "Wenig", "Viel", "Extrem"]);
   assert.deepEqual(ZUSTAND_ZEILEN.find((z) => z.key === "geruch")?.optionen.map((o) => o.titel), ["Keiner", "Leicht", "Stark"]);
-  assert.deepEqual(PFLICHT_ZEILEN, ["innen", "material", "aussen", "felgen", "lack", "leasing"]);
+  assert.deepEqual(PFLICHT_ZEILEN, ["innen", "material", "sitze", "aussen", "felgen", "lack", "leasing"]);
 });
 
 test("Kontrollbeispiele Grundpreis nach Zustand, von Hand gerechnet", () => {
   const preis = (a: Auswahl) => zusammenfassung(a).preisText;
-  assert.equal(preis(mit({})), "169 €", "guter Zustand: 89 + 80");
-  assert.equal(preis(mit({ innen: "mittel" })), "229 €", "169 + 60");
-  assert.equal(preis(mit({ sitze: "mittel" })), "229 €", "Sitzflecken zählen wie Innen mittel");
-  assert.equal(preis(mit({ innen: "mittel", sitze: "mittel" })), "229 €", "und nur einmal");
-  assert.equal(preis(mit({ aussen: "mittel", felgen: "mittel" })), "199 €", "169 + 30, Felgen und Außen nur einmal");
-  assert.equal(preis(wie("classic", { innen: "stark", aussen: "stark", tierhaare: "stark", geruch: "stark" })), "Richtwert 589 €", "169 + 140 + 80 + 99 + 99 = 587");
-  assert.equal(preis(mit({ aufbau: "suv", fahrzeug: "mittelklasse", innen: "mittel" })), "289 €", "(169 + 60) × 1,25 = 286,25");
+  assert.equal(preis(mit({})), "129 €", "guter Zustand: 89 + 39 = 128");
+  assert.equal(preis(mit({ innen: "mittel" })), "189 €", "128 + 60 = 188");
+  assert.equal(preis(mit({ sitze: "mittel" })), "189 €", "Sitzflecken zählen wie Innen mittel");
+  assert.equal(preis(mit({ innen: "mittel", sitze: "mittel" })), "189 €", "und nur einmal");
+  assert.equal(preis(mit({ aussen: "mittel", felgen: "mittel" })), "159 €", "128 + 30, Felgen und Außen nur einmal");
+  assert.equal(preis(wie("classic", { innen: "stark", aussen: "stark", tierhaare: "stark", geruch: "stark" })), "Richtwert 589 €", "89 + 39 + 39 + 140 + 80 + 99 + 99 = 585");
+  assert.equal(preis(mit({ aufbau: "suv", fahrzeug: "mittelklasse", innen: "mittel" })), "239 €", "(128 + 60) × 1,25 = 235");
   assert.equal(preis(mit({ innen: "stark", bausteine: ["innenreinigung"] })), "Richtwert 229 €", "Innen stark einzeln: 89 + 140");
-  assert.equal(preis(wie("signature", { fahrzeug: "mittelklasse", innen: "mittel", aussen: "mittel", lack: "mittel" })), "649 €");
-  assert.equal(preis(wie("signature", { innen: "mittel", lack: "mittel", tierhaare: "leicht" })), "549 €");
-  assert.equal(preis(wie("leasing", { innen: "mittel", aussen: "mittel" })), "ab 439 €");
+  assert.equal(preis(wie("signature", { fahrzeug: "mittelklasse", innen: "mittel", aussen: "mittel", lack: "mittel" })), "639 €", "(367 + 60) × 1,25 + 30 + 75 = 638,75");
+  assert.equal(preis(wie("signature", { innen: "mittel", lack: "mittel", tierhaare: "leicht" })), "529 €", "367 + 60 + 75 + 30 = 532");
+  assert.equal(preis(wie("leasing", { innen: "mittel", aussen: "mittel" })), "ab 439 €", "349 + 60 + 30");
 });
 
 test("Grundpreis und Bausteine stehen getrennt, die Zeilen ergeben die Summe", () => {
   const s = zusammenfassung(wie("signature", { innen: "mittel", tierhaare: "leicht" }));
-  assert.equal(s.grundpreisText, "259 €", "89 + 60 + 80 + 30");
-  assert.deepEqual(s.bausteine.map((z) => [z.key, z.betrag]), [["innen_intensiv", "+60 €"], ["lackreinigung", "+30 €"], ["politur_einstufig", "+120 €"]]);
-  assert.equal(s.preisText, "469 €");
+  assert.equal(s.grundpreisText, "268 €", "89 + 60 + 89 + Tierhaare 30");
+  assert.deepEqual(s.bausteine.map((z) => [z.key, z.betrag]), [["innen_intensiv", "+60 €"], ["politur_einstufig", "+129 €"], ["polymer", "inklusive"]]);
+  assert.equal(s.preisText, "459 €", "268 + 60 + 129 = 457");
 });
 
 test("Ziele: jedes Ziel wählt Bausteine vor, danach ist alles frei änderbar", () => {
   assert.deepEqual(ZIELE.map((z) => z.titel), ["Sauber für den Alltag", "Wie neu", "Mehr Lackglanz", "Lack schützen", "Leasingrückgabe", "Verkauf vorbereiten"]);
   const preise = ZIELE.map((z) => zusammenfassung(mitZiel(mit({}), z.key)).preisText);
-  assert.deepEqual(preise, ["169 €", "379 €", "319 €", "199 €", "ab 349 €", "259 €"]);
+  assert.deepEqual(preise, ["169 €", "369 €", "309 €", "199 €", "ab 349 €", "279 €"]);
   const a = mitZiel(beantworte(mit({}), "tierhaare", "mittel"), "wie_neu");
   assert.ok(a.bausteine.includes("tierhaare"), "Zustand bleibt beim Zielwechsel erhalten");
   const ohne = schalte(a, "innen_intensiv");
@@ -105,7 +105,7 @@ test("Antworten steuern die Vorschläge: Tierhaare, Leder, Alcantara, Leasing", 
   const leasing = beantworte(mit({}), "leasing", "ja");
   assert.deepEqual([leasing.ziel, zusammenfassung(leasing).preisText], ["leasing", "ab 349 €"]);
   const zurueck = beantworte(leasing, "leasing", "nein");
-  assert.deepEqual([zurueck.ziel, zusammenfassung(zurueck).preisText], [null, "169 €"]);
+  assert.deepEqual([zurueck.ziel, zusammenfassung(zurueck).preisText], [null, "129 €"]);
 });
 
 test("Ratgeber: jede Empfehlung hat einen Grund, ist vorgewählt und lässt sich abwählen", () => {
@@ -120,10 +120,12 @@ test("Ratgeber: jede Empfehlung hat einen Grund, ist vorgewählt und lässt sich
           assert.ok(!schalte(a, k.id).bausteine.includes(k.id), k.id);
         }
       }
-  const leder = mitZiel(mit({ material: "leder" }), "wie_neu");
-  assert.equal(empfehlungen(leder).get("lederpflege"), "Empfohlen, weil deine Sitze aus Leder sind.");
-  assert.ok(leder.bausteine.includes("lederpflege"));
-  assert.equal(bausteinKarten(mitZiel(mit({ material: "leder" }), "alltag"), m, BAUSTEINE).find((k) => k.id === "lederpflege")?.passt, "Passt zu deinen Ledersitzen");
+  // Gepflegtes Leder braucht keine Pflege-Empfehlung, trockenes schon. Farbauffrischung nur bei starker Abnutzung.
+  const leder = (sitze: Auswahl["sitze"], ziel: "wie_neu" | "verkauf" = "wie_neu") => mitZiel(mit({ material: "leder", sitze }), ziel).bausteine;
+  assert.ok(!leder("leicht").includes("lederpflege") && leder("mittel").includes("lederpflege"));
+  assert.ok(!leder("mittel", "verkauf").includes("lederfarbe") && leder("stark", "verkauf").includes("lederfarbe"));
+  assert.match(empfehlungen(mitZiel(mit({ material: "leder", sitze: "mittel" }), "wie_neu")).get("lederpflege") ?? "", /^Empfohlen, weil .*(Leder|Sitze)/);
+  assert.equal(bausteinKarten(mitZiel(mit({ material: "leder" }), "alltag"), m, BAUSTEINE).find((k) => k.id === "lederpflege")?.passt, "Leder-Pflege separat wählbar");
 });
 
 test("Ratgeber: Eine spätere Antwort ändert nur ihre Empfehlung, eigene Klicks bleiben", () => {
@@ -138,7 +140,7 @@ test("Karten: eigener Preis je Baustein für genau dieses Auto, enthaltene Leist
   assert.equal(karte(mit({}), "lederpflege")?.preisText, "ab 149 €");
   assert.equal(karte(mit({}), "alcantara")?.preisText, "ab 99 €");
   assert.equal(karte(mit({}), "motorraum")?.preisText, "ab 99 €");
-  assert.equal(karte(mit({}), "polymer")?.preisText, "30 €");
+  assert.equal(karte(mit({}), "polymer")?.preisText, "69 €");
   assert.equal(karte(mit({ innen: "stark" }), "innenreinigung")?.preisText.replace(/^Richtwert /, ""), "229 €");
   assert.equal(karte(mit({}), "lederreparatur")?.preisText, "Richtwert ab 139 €");
   assert.equal(karte(mit({}), "tierhaare"), undefined, "ohne Tierhaare keine Karte");
@@ -156,12 +158,12 @@ test("Preis der Zustandsantworten: Innen wächst mit der Größe, Lack zählt nu
   assert.equal(zustandPreisText(zeile("tierhaare"), "mittel", mit({}), m), "+60 €");
   assert.equal(zustandPreisText(zeile("geruch"), "deutlich", mit({}), m), "+50 €");
   assert.equal(zustandPreisText(zeile("innen"), "stark", mit({ fahrzeug: "luxus" }), m), "", "Luxus ohne Beträge");
-  assert.equal(zusammenfassung(mit({ lack: "mittel" })).preisText, "169 €");
-  assert.equal(zusammenfassung(wie("signature", { lack: "mittel" })).preisText, "459 €", "379 + 75 = 454, Gleichstand nach oben");
+  assert.equal(zusammenfassung(mit({ lack: "mittel" })).preisText, "129 €");
+  assert.equal(zusammenfassung(wie("signature", { lack: "mittel" })).preisText, "439 €", "367 + 75 = 442");
 });
 
 test("Stark = Richtwert nach Prüfung, keine Centpreise, 9er-Endung", () => {
-  assert.equal(zusammenfassung(mit({ innen: "stark" })).preisText, "Richtwert 309 €");
+  assert.equal(zusammenfassung(mit({ innen: "stark" })).preisText, "Richtwert 269 €");
   for (const paket of ["classic", "signature", "ceramic", "leasing"] as const) {
     const s = zusammenfassung(wie(paket, { lack: "stark" }));
     assert.match(s.preisText, /^Richtwert /, paket);
@@ -177,9 +179,9 @@ test("Stark = Richtwert nach Prüfung, keine Centpreise, 9er-Endung", () => {
 
 test("Lack „Unsicher“: kein Aufschlag, aber Richtwert, wo der Lack zählt", () => {
   const s = zusammenfassung(wie("signature", { lack: "unsicher" }));
-  assert.equal(s.preisText, "Richtwert 379 €");
+  assert.equal(s.preisText, "Richtwert 369 €");
   assert.ok(s.hinweise.some((h) => /Prüfung/.test(h)));
-  assert.equal(zusammenfassung(mit({ lack: "unsicher" })).preisText, "169 €");
+  assert.equal(zusammenfassung(mit({ lack: "unsicher" })).preisText, "129 €");
 });
 
 test("Luxus, Oldtimer und Transporter mit Keramik und starkem Zustand: Rückruf statt Festpreis, keine Beträge", () => {
@@ -207,6 +209,7 @@ test("Kostenlose Abholung: Mindestwert 200 € nur bei reinen Innenarbeiten", ()
   assert.equal(faellt(mit({ abholung: "freudenstadt", bausteine: ["innenreinigung"] })), true, "89 €");
   assert.equal(faellt(mit({ abholung: "freudenstadt", innen: "stark", bausteine: ["innenreinigung"] })), false, "229 €");
   assert.equal(faellt(mit({ abholung: "freudenstadt" })), false, "innen und außen");
+  assert.equal(faellt(mit({ abholung: "freudenstadt", bausteine: ["innenreinigung", "aussen_intensiv"] })), false, "Außen intensiv zählt auch als Außenarbeit");
   assert.equal(faellt(mit({ bausteine: ["innenreinigung"] })), false, "selbst gebracht");
 });
 
@@ -232,9 +235,9 @@ test("Anfrage-Prüfung: Server rechnet selbst, Wochenende und Fremdwerte werden 
   };
   const heute = new Date("2026-12-21T12:00:00.000Z");
   const ok = pruefeAnfrage(gut, m, heute);
-  assert.equal(ok.preisEur, 229);
+  assert.equal(ok.preisEur, 189, "89 + 60 + 39 = 188");
   assert.equal("test" in ok.inquiry, false, "echte Anfrage, keine Testanfrage");
-  assert.equal(ok.inquiry.total_cents, 22900);
+  assert.equal(ok.inquiry.total_cents, 18900);
   assert.equal(ok.inquiry.pickup_requested, true);
   assert.equal(ok.inquiry.city_slug, "freudenstadt");
   assert.doesNotMatch(ok.inquiry.note, /TEST/);
@@ -243,9 +246,10 @@ test("Anfrage-Prüfung: Server rechnet selbst, Wochenende und Fremdwerte werden 
     [
       "Anfrage aus dem Preis-Konfigurator",
       "Fahrzeug: Kompaktklasse",
-      "Zustand: Innenraum Mittel, Sitzbezug Leder, Sitzflecken Keine, Tierhaare Keine, Geruch Keiner, Dachhimmel Sauber, Außen Leicht, Felgen Leicht, Lack Gut erhalten, Vorhandener Schutz Weiß nicht, Leasingrückgabe Nein",
-      "Preis laut Konfigurator: 229 €",
-      "Grundpreis nach Zustand 229 €: Innenreinigung 89 €; Zustand Innenraum +60 €; Außenwäsche +80 €",
+      "Zustand: Innenraum Mittel, Sitzbezug Leder, Ledersitze Gepflegt, Tierhaare Keine, Geruch Keiner, Dachhimmel Sauber, Außen Leicht, Felgen Leicht, Lack Gut erhalten, Vorhandener Schutz Weiß nicht, Leasingrückgabe Nein",
+      "Preis laut Konfigurator: 189 €",
+      "Grundpreis nach Zustand 188 €: Innenreinigung 89 €; Zustand Innenraum +60 €; Außen normal +39 €",
+      "Rundung: +1 €",
       "Hol- und Bringservice: Freudenstadt (kostenlos)",
     ].join("\n"),
   );
@@ -283,7 +287,7 @@ test("Anfrage-Prüfung: Server rechnet selbst, Wochenende und Fremdwerte werden 
   assert.deepEqual(ANNAHME_ORTE.map((o) => o.key), ["horb", "lossburg"]);
   const selbst = pruefeAnfrage({ ...gut, auswahl: { ...gut.auswahl, abholung: "", annahme: "lossburg", sitze: "mittel" } }, m, heute);
   assert.match(selbst.inquiry.note, /Selbst bringen: Loßburg/);
-  assert.match(selbst.inquiry.note, /Sitzflecken Einzelne Flecken/);
+  assert.match(selbst.inquiry.note, /Ledersitze Gebrauchsspuren/);
   assert.equal(selbst.inquiry.pickup_requested, false);
   // Rückruf statt Festpreis: ohne Telefonnummer geht es nicht.
   const ohneNummer = { ...gut, auswahl: { ...gut.auswahl, fahrzeug: "luxus" } };
@@ -444,7 +448,7 @@ test("Partnerleistungen: ohne Preis, stehen in der Anfrage, Unbekanntes und Dopp
   });
   const r = pruefeAnfrage(anfrage(["lackierung", "dellen"]), m);
   assert.match(r.inquiry.note, /Partnerleistungen auf Anfrage: Dellenentfernung, Lackierarbeiten\n/);
-  assert.equal(r.inquiry.total_cents, 16_900);
+  assert.equal(r.inquiry.total_cents, 12_900);
   assert.doesNotMatch(pruefeAnfrage(anfrage([]), m).inquiry.note, /Partner/);
   for (const falsch of [["motor"], ["dellen", "dellen"], "dellen", null]) assert.throws(() => pruefeAnfrage(anfrage(falsch), m), /Partnerleistung/);
 });

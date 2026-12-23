@@ -36,7 +36,7 @@ const roh = (changes: Record<string, unknown> = {}) => ({
   kontakt: { name: "Synthetische Anfrage", email: "test@example.invalid", telefon: "", nachricht: "Kaffee auf dem Beifahrersitz", wunschtag: "2027-01-20", datenschutz: true },
   ...changes,
 });
-const geprueft = (daten: ReturnType<typeof roh>, model = PRICE_MODEL_V10) => pruefeAnfrage(daten, model, BAUSTEINE, jetzt);
+const geprueft = (daten: ReturnType<typeof roh>, liste = BAUSTEINE) => pruefeAnfrage(daten, PRICE_MODEL_V10, liste, jetzt);
 
 test("Echte Anfrage: eine Buchung, ein Eintrag im Posteingang, eine Übergabe, auch bei Doppelklick und Wiederholung", async (t) => {
   const sql = await fixture(t), daten = roh();
@@ -50,10 +50,10 @@ test("Echte Anfrage: eine Buchung, ein Eintrag im Posteingang, eine Übergabe, a
   const inquiry = JSON.parse(job.payload);
   assert.deepEqual(
     [inquiry.request_kind, inquiry.intake_version, "test" in inquiry, inquiry.customer_name, inquiry.package_id, inquiry.class_id, inquiry.extra_ids, inquiry.city_slug],
-    ["konfigurator", 1, false, "Synthetische Anfrage", "bausteine", "mittelklasse", ["alcantara", "aussenwaesche", "innen_intensiv", "innenreinigung", "lackreinigung", "politur_einstufig", "tierhaare"], "freudenstadt"],
+    ["konfigurator", 1, false, "Synthetische Anfrage", "bausteine", "mittelklasse", ["alcantara", "aussen_intensiv", "innen_intensiv", "innenreinigung", "politur_einstufig", "tierhaare"], "freudenstadt"],
   );
-  // (379 + 60) × 1,25 + 30 + 75 + 99 + 30 = 782,75 → 779 € (nächste 9er-Endung).
-  assert.deepEqual([inquiry.total_cents, inquiry.pickup_cents, inquiry.preferred_date, inquiry.pickup_requested], [77900, 0, "2027-01-20", true]);
+  // (89 + 60 + 60 + 89 + 129 + 99 + 30) × 1,25 + 30 + 75 = 800 → 799 € (nächste 9er-Endung).
+  assert.deepEqual([inquiry.total_cents, inquiry.pickup_cents, inquiry.preferred_date, inquiry.pickup_requested], [79900, 0, "2027-01-20", true]);
   assert.deepEqual([inquiry.vehicle, inquiry.vehicle_make, inquiry.vehicle_model, inquiry.requested_services], ["Testmarke Testmodell", "Testmarke", "Testmodell", []]);
   assert.match(inquiry.note, /Nachricht: Kaffee auf dem Beifahrersitz/);
   assert.ok(JSON.stringify({ inquiry }).length < 16_000);
@@ -62,10 +62,10 @@ test("Echte Anfrage: eine Buchung, ein Eintrag im Posteingang, eine Übergabe, a
 test("Wiederholung nach Preisänderung bleibt dieselbe Anfrage; andere Angaben mit derselben Kennung werden abgelehnt", async (t) => {
   const sql = await fixture(t), daten = roh();
   const erste = await saveKonfiguratorAnfrage(sql, geprueft(daten));
-  const teurer = structuredClone(PRICE_MODEL_V10);
-  teurer.packages.signature.basePriceEur = 399;
+  const teurer = BAUSTEINE.map((b) => (b.id === "innenreinigung" ? { ...b, preisEur: 109 } : b));
+  assert.equal(geprueft(daten, teurer).inquiry.total_cents, 82900, "20 × 1,25 = 25 mehr: 825 → 829 €");
   const zweite = await saveKonfiguratorAnfrage(sql, geprueft(daten, teurer));
-  assert.deepEqual([zweite.replayed, zweite.booking.id, Number(zweite.booking.total_cents)], [true, erste.booking.id, 77900]);
+  assert.deepEqual([zweite.replayed, zweite.booking.id, Number(zweite.booking.total_cents)], [true, erste.booking.id, 79900]);
   // Reihenfolge der angeklickten Bausteine ändert nichts.
   const umgekehrt = { ...daten, auswahl: { ...daten.auswahl, bausteine: [...daten.auswahl.bausteine].reverse() } };
   assert.equal((await saveKonfiguratorAnfrage(sql, geprueft(umgekehrt))).replayed, true);

@@ -6,7 +6,7 @@ import { PRICE_MODEL_V10, quoteV10, roundToNine } from "./price-engine-v10.mjs";
 
 // Byte-gleich mit dem Panel (white-gloss-panel/src/price-engine-v10.mjs, Etappe 1).
 // Ändert sich die Engine, muss sie in beiden Repos gleich geändert und dieser Wert in beiden Tests nachgezogen werden.
-const PANEL_ENGINE_SHA256 = "4e7de5af1c18944d255a6b575e6bc6a300f1118945c2965428fc3406019ee4f2";
+const PANEL_ENGINE_SHA256 = "ed201e419c61f061165ee02eb863dd4ba65282039baff33b06a530c407c6a046";
 
 test("V10-Engine ist byte-gleich mit dem Panel", async () => {
   const bytes = await readFile(new URL("./price-engine-v10.mjs", import.meta.url));
