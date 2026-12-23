@@ -243,6 +243,12 @@ html:has([data-shell="public"]){background:#07080a;-webkit-tap-highlight-color:t
   [data-shell="public"] .wgt.wgt-page main:not(:has(.prose-legal))::before{left:-30%}
   [data-shell="public"] .wgt.wgt-page main:not(:has(.prose-legal))::after{right:-30%}
 }
+/* Beide Motive liegen unter dem ersten Bildschirm. Sie laden deshalb erst, wenn die Seite steht
+   (Merkmal setzt scroll-choreography), damit das Titelbild auf dem Handy nicht warten muss. */
+@media (scripting:enabled){
+  html:not([data-wg-atmo]) [data-shell="public"] .wgt.wgt-page main:not(:has(.prose-legal))::before,
+  html:not([data-wg-atmo]) [data-shell="public"] .wgt.wgt-page main:not(:has(.prose-legal))::after{background-image:none}
+}
 /* Undurchsichtige Flächen lassen den Schleier nicht durch: nur dort transparent, wo die Sandbox ihn zeigt. */
 [data-shell="public"] .wgt.wgt-page main :is(.editorial-layout,.section,section.cv-auto){background-color:transparent}
 

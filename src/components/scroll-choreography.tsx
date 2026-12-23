@@ -8,6 +8,13 @@ import "@/styles/page-motion.css";
 export function ScrollChoreography() {
   const pathname = useRouterState({ select: (s) => (s.resolvedLocation ?? s.location).pathname });
   useEffect(() => {
+    // Dekorative Hintergründe unter dem ersten Bildschirm laden erst nach dem Titelbild (sandbox-edition.css).
+    const zeigen = () => document.documentElement.setAttribute("data-wg-atmo", "");
+    if (document.readyState === "complete") return zeigen();
+    window.addEventListener("load", zeigen, { once: true });
+    return () => window.removeEventListener("load", zeigen);
+  }, []);
+  useEffect(() => {
     const main = document.querySelector<HTMLElement>('[data-shell="public"] main');
     if (!main) return;
     const stops = [observePageMotion(main, splitWords), observeReveals(main)];
