@@ -15,7 +15,7 @@ import {
   verifyFassung,
   type FassungKarte,
 } from "./fassung.server.ts";
-import { extraKarten, paketKarten, STARTAUSWAHL, zeilenInhalt, type Inhalte } from "./konfigurator.model.ts";
+import { zeilenInhalt, type Inhalte } from "./konfigurator.model.ts";
 import { konfiguratorStand } from "./konfigurator.server.ts";
 
 // Etappe 7 (O-6-1): Erklärungen und Fotos aus der veröffentlichten Panel-Fassung.
@@ -158,26 +158,11 @@ test("Sehr lange Erklärung (über 600 Zeichen) passt nicht in die Karte: eingeb
 });
 
 const inhalte: Inhalte = {
-  "paket:signature": { text: "Text aus der Fassung.", foto: { src: "/api/fassung-bild/x", alt: "Signature-Ergebnis", width: 1200, height: 800 } },
-  "extra:lederpflege": { text: null, foto: { src: "/api/fassung-bild/y", alt: "Lederpflege am Sitz", width: 1200, height: 800 } },
   "aufschlag:innen": { text: "Innenraum je Stufe.", foto: null },
   "extra:tierhaare": { text: "Tierhaare.", foto: null },
 };
 
-test("Karten im Konfigurator: ohne Inhalte eins zu eins, mit Inhalten Text und Foto aus der Fassung", () => {
-  const a = { ...STARTAUSWAHL, paket: "signature" as const };
-  assert.deepEqual(paketKarten(a, PRICE_MODEL_V10, {}), paketKarten(a, PRICE_MODEL_V10));
-  assert.ok(paketKarten(a, PRICE_MODEL_V10).every((k) => !("foto" in k)), "ohne Fassung kein Foto-Feld");
-  const mit = paketKarten(a, PRICE_MODEL_V10, inhalte);
-  const signature = mit.find((k) => k.key === "signature");
-  assert.equal(signature?.erklaerung, "Text aus der Fassung.");
-  assert.equal(signature?.foto?.alt, "Signature-Ergebnis");
-  assert.equal(signature?.tipp, paketKarten(a, PRICE_MODEL_V10).find((k) => k.key === "signature")?.tipp, "Tipp bleibt eingebaut");
-  assert.deepEqual(mit.find((k) => k.key === "classic"), paketKarten(a, PRICE_MODEL_V10).find((k) => k.key === "classic"));
-  const leder = extraKarten(a, PRICE_MODEL_V10, inhalte).find((k) => k.key === "lederpflege");
-  assert.equal(leder?.erklaerung, extraKarten(a, PRICE_MODEL_V10).find((k) => k.key === "lederpflege")?.erklaerung, "ohne Text bleibt der eingebaute");
-  assert.equal(leder?.foto?.src, "/api/fassung-bild/y");
-  assert.deepEqual(extraKarten(a, PRICE_MODEL_V10, {}), extraKarten(a, PRICE_MODEL_V10));
+test("Zustandsfragen: Text und Foto aus der Fassung, sonst bleibt der eingebaute Stand", () => {
   assert.equal(zeilenInhalt("innen", inhalte)?.text, "Innenraum je Stufe.");
   assert.equal(zeilenInhalt("tierhaare", inhalte)?.text, "Tierhaare.");
   assert.equal(zeilenInhalt("sitze", inhalte), null, "Sitzflecken haben keinen eigenen Eintrag im Editor");
@@ -194,7 +179,7 @@ test("Stand der Seite: ohne Fassung eingebaute Texte, mit Fassung deren Inhalte,
   assert.equal(liveStand.schema["@type"], "Service");
   assert.deepEqual(konfiguratorStand({ KONFIGURATOR_PROBE: "1" }, { source: "eingebaut" }, true).inhalte, {});
   const probe = konfiguratorStand({ KONFIGURATOR_PROBE: "1" }, { source: "eingebaut" }, true, { probe: true });
-  assert.ok(probe.inhalte["paket:signature"]?.foto?.src.startsWith(FASSUNG_FOTO_PFAD));
+  assert.ok(probe.bausteine.find((b) => b.id === "motorraum")?.foto?.src.startsWith(FASSUNG_FOTO_PFAD));
   assert.equal(probe.seite.faq.length, 1);
   assert.equal(probe.faqSchema, null, "Beispiel-FAQ bekommt kein Markup");
 });

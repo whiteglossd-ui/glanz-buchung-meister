@@ -1,12 +1,17 @@
 import assert from "node:assert/strict";
-import { createHmac } from "node:crypto";
+import { createHash, createHmac } from "node:crypto";
 import { test } from "node:test";
+import { BAUSTEINE } from "./konfigurator-bausteine.mjs";
 import { PRICE_MODEL_V10 } from "./price-engine-v10.mjs";
 import {
   FASSUNG_PROTOCOL,
+  FASSUNG_PROTOCOL_V4,
   createFassungReader,
+  fassungBausteine,
+  fassungInhalte,
   fassungOfferFacts,
   fassungSitemap,
+  fetchFassungFromPanel,
   llmsPriceSection,
   offerSchema,
   verifyFassung,
@@ -106,6 +111,61 @@ test("Fassung ohne ein festes Paket, eine Klasse oder eine Zustandsstufe gilt ni
     assert.equal(state.source === "fassung" && state.revision, 3, "letzte gültige Fassung bleibt");
     assert.equal(fassungOfferFacts(state).offers.length, 4);
   }
+});
+
+const v4 = (changes: Record<string, unknown> = {}) =>
+  envelope({ protocol: FASSUNG_PROTOCOL_V4, live: { ...live, texte: [], faq: [], inhalte: {}, bausteine: BAUSTEINE, fotos: [], ...changes } });
+const aendere = (id: string, changes: Record<string, unknown>) => BAUSTEINE.map((b) => (b.id === id ? { ...b, ...changes } : b));
+
+test("v4: Bausteine, Texte und Fotos aus dem Panel wirken, das Foto erst nach der Prüfung", async () => {
+  const bytes = new Uint8Array([0xff, 0xd8, 0xff, 1, 2, 3, 4, 5, 6]);
+  const foto = { sha256: createHash("sha256").update(bytes).digest("hex"), mime: "image/jpeg", width: 800, height: 600, alt: "Eigenes Foto" };
+  const raw = v4({
+    bausteine: aendere("motorraum", { preisEur: 119, foto }),
+    texte: [{ key: "frage:innen", text: "Eigene Frage?" }, { key: "option:geruch:keine", text: "Eigener Satz." }, { key: "ziel:wie_neu", text: "Eigenes Ziel." }],
+    fotos: [{ key: "option:innen:stark", foto }],
+  });
+  for (const geladen of [true, false]) {
+    const reader = createFassungReader({ secret, fetchRaw: async () => ({ raw, signature: sign(raw) }), fetchPhoto: async () => (geladen ? bytes : new Uint8Array(9)) });
+    await reader.refresh();
+    const motorraum = fassungBausteine(reader.current(), reader.photo).find((b) => b.id === "motorraum");
+    assert.equal(motorraum?.preisEur, 119);
+    assert.equal(motorraum?.foto?.alt, geladen ? "Eigenes Foto" : undefined);
+    assert.equal(fassungInhalte(reader.current(), reader.photo)["option:innen:stark"]?.foto?.alt, geladen ? "Eigenes Foto" : undefined);
+  }
+  assert.equal(fassungBausteine({ source: "eingebaut" }, () => null), BAUSTEINE);
+});
+
+test("v4: fehlerhafte Bausteine, Fotos oder Schlüssel lassen den letzten Stand online", () => {
+  const klein = structuredClone(PRICE_MODEL_V10);
+  klein.packages.classic.basePriceEur = 80;
+  for (const raw of [
+    v4({ bausteine: [] }),
+    v4({ bausteine: aendere("motorraum", { preisEur: 99.5 }) }),
+    v4({ bausteine: aendere("motorraum", { preis: 1 }) }),
+    v4({ bausteine: BAUSTEINE.filter((b) => b.id !== "tierhaare") }),
+    v4({ fotos: [{ key: "option:innen:stark", foto: null }] }),
+    v4({ fotos: [{ key: "paket:classic", foto: null }] }),
+    v4({ texte: [{ key: "option:innen", text: "Ohne Stufe" }] }),
+    v4({ priceModel: klein }),
+    envelope({ live: { ...live, priceModel: klein } }),
+  ]) assert.throws(() => verifyFassung(raw, sign(raw), secret), raw.slice(0, 80));
+  assert.equal(verifyFassung(v4(), sign(v4()), secret).live?.bausteine?.length, BAUSTEINE.length);
+});
+
+test("Älteres Panel: Kennt es v4 nicht, fragt die Webseite nach v3", async (t) => {
+  const gefragt: string[] = [];
+  let neu = false;
+  t.mock.method(globalThis, "fetch", async (url: unknown) => {
+    gefragt.push(String(url).slice(-4));
+    const raw = neu ? v4() : envelope();
+    return new Response(raw, { headers: { "x-white-gloss-fassung": sign(raw) } });
+  });
+  await fetchFassungFromPanel(secret);
+  assert.deepEqual(gefragt.splice(0), ["?v=4", "?v=3"]);
+  neu = true;
+  await fetchFassungFromPanel(secret);
+  assert.deepEqual(gefragt, ["?v=4"]);
 });
 
 test("Leser ohne Schlüssel fragt nie und bleibt eingebaut", async () => {

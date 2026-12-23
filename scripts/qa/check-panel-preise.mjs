@@ -2,13 +2,14 @@
 // 1. Heutige Preise veröffentlicht: Jede Seite bleibt Zeichen für Zeichen gleich.
 // 2. Testpreise veröffentlicht: Webseite, Rechner und KI-Textdateien zeigen sie, kein alter Preis bleibt stehen.
 // 3. Fotos ausgetauscht: gleiche Adressen, gleiche Maße, gleiche Position und Größe auf der Seite.
-// 4. Texte, Google-Angaben, Fragen, Öffnungszeiten und Abholorte geändert: Server und Browser zeigen dasselbe.
+// 4. Texte, Google-Angaben, Fragen, Öffnungszeiten, Abholorte und Bausteine des Konfigurators geändert: Server und Browser zeigen dasselbe.
 // Läuft als letzte Prüfung, weil danach die Testpreise gelten. Bilder für 390 und 1366 px, vorher und nachher.
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import { chromium } from "playwright";
 import sharp from "sharp";
+import { BAUSTEINE } from "../../src/lib/konfigurator-bausteine.mjs";
 import { PRICE_MODEL_V10 } from "../../src/lib/price-engine-v10.mjs";
 import { faqs } from "../../src/data/site.ts";
 import { panelFrageId } from "../../src/lib/panel-inhalte.server.ts";
@@ -49,13 +50,13 @@ async function seite(path) {
 /** Der Konfigurator trägt zusätzlich die Freigabe-Nummer in seinen Daten. Dort zählt, was auf der Seite steht. */
 const sichtbar = (path, html) => path === "/konfigurator" ? html.replace(/<script\b[\s\S]*?<\/script>/g, "") : html;
 const alle = async () => Object.fromEntries(await Promise.all(SEITEN.map(async (path) => [path, await seite(path)])));
-async function veroeffentlichen(revision, priceModel, preise = {}, fotos = {}, webseiteFotos = {}, inhalte) {
+async function veroeffentlichen(revision, priceModel, preise = {}, fotos = {}, webseiteFotos = {}, inhalte, bausteine) {
   const response = await fetch(controlBase + "/control", {
     method: "POST",
     body: JSON.stringify({
       webseiteFotos,
       webseiteLive: { revision, publishedAt: "2026-12-22T21:00:00.000Z", preise, fotos },
-      preisFassung: { revision, payloadHash: "a".repeat(64), publishedAt: "2026-12-22T21:00:00.000Z", priceModel, karten: [], ...(inhalte && { texte: [], faq: [], inhalte }) },
+      preisFassung: { revision, payloadHash: "a".repeat(64), publishedAt: "2026-12-22T21:00:00.000Z", priceModel, karten: [], ...(inhalte && { texte: bausteine ? [{ key: "frage:innen", text: FRAGE }] : [], faq: [], inhalte }), ...(bausteine && { bausteine }) },
     }),
     signal: AbortSignal.timeout(5_000),
   });
@@ -103,10 +104,9 @@ async function bilder(stand) {
       await page.waitForURL(qaBase + "/konfigurator");
       await page.waitForSelector('[data-konfigurator-schritt="zustand"]');
       await page.locator('[data-aufbau="kompakt"]').click();
-      for (const bereich of ["innen", "aussen", "lack", "felgen"]) await page.locator(`[data-zustand="${bereich}/leicht"]`).click();
+      for (const bereich of ["innen/leicht", "material/stoff", "aussen/leicht", "lack/leicht", "felgen/leicht", "leasing/nein"]) await page.locator(`[data-zustand="${bereich}"]`).click();
       await page.locator("[data-weiter]").click();
       await page.waitForSelector('[data-konfigurator-schritt="leistungen"]');
-      await page.locator('label:has(input[name="paket"][value="classic"])').first().click();
       const preis = (await page.locator("[data-laufender-preis]").getAttribute("data-laufender-preis"))?.replaceAll("\u00a0", " ");
       if (!/^(?:ab )?159 €$/.test(preis ?? "")) problems.push(`${width}px Rechner zeigt ${preis} statt 159 €`);
       else results.push(`${width}px Rechner rechnet mit 159 €`);
@@ -173,6 +173,8 @@ async function fotosPruefen() {
 // Vertrag v3: geänderte Texte, Google-Angaben, Fragen, Öffnungszeiten und Abholorte aus dem Panel.
 const seo = (path) => ({ path, title: "Prüftitel ab {preis:ceramic}", description: "Prüfbeschreibung aus dem Panel, lang genug für die Webseite und für Google." });
 const zeit = (day, opens = "09:00", closes = "17:00") => ({ day, label: day, closed: !opens, opens, closes, phoneReachable: true, note: null });
+// Konfigurator: Preis und Text eines Bausteins und eine Frage, im Panel geändert (Fassung v4).
+const FRAGE = "Prüftext: Wie sieht dein Innenraum aus?", MOTORRAUM = "Prüftext: Motorraum reinigen.";
 const INHALTE = {
   oeffnungszeiten: { geaendert: true, week: [zeit("mo"), zeit("di"), zeit("mi", "09:00", "16:00"), zeit("do"), zeit("fr"), zeit("sa", null, null), zeit("so", null, null)], specialDays: [] },
   abholorte: { geaendert: true, orte: [{ id: "freudenstadt", label: "Freudenstadt" }, { id: "nagold", label: "Nagold" }] },
@@ -195,7 +197,7 @@ const ERWARTET = {
   "/llms.txt": ["Mi: 09:00–16:00 Uhr"],
 };
 async function inhaltePruefen() {
-  await veroeffentlichen(4, TESTMODELL, EINZELPREISE, {}, {}, INHALTE);
+  await veroeffentlichen(4, TESTMODELL, EINZELPREISE, {}, {}, INHALTE, BAUSTEINE.map((b) => (b.id === "motorraum" ? { ...b, preisEur: 129, text: MOTORRAUM } : b)));
   const klar = (text) => text.replace(/&amp;/g, "&").replace(/<!-- -->|\u00ad/g, "").replace(/&nbsp;|\u00a0/g, " ");
   for (const [path, texte] of Object.entries(ERWARTET)) {
     const html = klar(await seite(path));
@@ -220,6 +222,15 @@ async function inhaltePruefen() {
     if (fehlt.length || errors.length) problems.push(`${path} im Browser: ${[...fehlt, ...errors].join(" | ").slice(0, 400)}`);
     else results.push(`${path}: im Browser derselbe Panel-Text`);
   }
+  // Konfigurator: Frage, Baustein-Text und -Preis aus dem Panel.
+  await page.goto(qaBase + "/konfigurator", { waitUntil: "networkidle" });
+  await page.locator('[data-aufbau="kompakt"]').click();
+  const frage = await page.locator('[data-zeile="innen"] .kf-cond__hint').first().innerText();
+  for (const antwort of ["innen/leicht", "material/stoff", "aussen/leicht", "lack/leicht", "felgen/leicht", "leasing/nein"]) await page.locator(`[data-zustand="${antwort}"]`).click();
+  await page.locator("[data-weiter]").click();
+  const karte = klar(await page.locator('[data-baustein="motorraum"]').innerText());
+  if (frage.trim() !== FRAGE || !karte.includes(MOTORRAUM) || !karte.includes("ab 129 €") || errors.length) problems.push(`/konfigurator: Frage „${frage}“, Karte „${karte.slice(0, 120)}“ ${errors.join(" | ").slice(0, 200)}`);
+  else results.push("/konfigurator: Frage, Text und Preis eines Bausteins aus dem Panel übernommen");
   await context.close();
 }
 
