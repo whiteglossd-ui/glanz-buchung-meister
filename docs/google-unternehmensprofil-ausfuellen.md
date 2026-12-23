@@ -144,37 +144,47 @@ Zusagen macht die Website nicht.
 Als Zusatzleistungen anlegbar: Felgenreinigung und Versiegelung,
 Motorraumreinigung, Scheibenversiegelung, Tierhaarentfernung.
 
-## 10 – Produkte (die drei Pakete)
+## 10 – Produkte (drei Pakete und Leasing)
 
-> **Vor dem Eintragen mit `/preise` abgleichen.** Die Preise lassen sich in
-> der Verwaltung überschreiben; die hier genannten sind die Grundwerte aus
-> dem Code. Ein Preis im Profil, der von der Website abweicht, ist
-> schlimmer als gar keiner.
+> **Vor dem Eintragen mit `/preise` abgleichen.** Die Preise kommen aus dem
+> Panel und lassen sich dort ändern. Stand hier: V10 vom 23. Dezember 2026.
+> Ein Preis im Profil, der von der Website abweicht, ist schlimmer als gar
+> keiner.
 
-Die Beträge gelten für die Kompaktklasse – deshalb durchgängig „ab“.
+Die Beträge gelten für die Kompaktklasse – deshalb durchgängig „ab“. Keine
+Arbeitsdauer und keine Haltbarkeit eintragen, beides hängt vom Fahrzeug ab.
 
-**Classic — ab 149 €** · ca. 3 Std.
+**White-Gloss Classic — ab 169 €** · Link: `https://white-gloss.de/pakete/classic`
 
 ```
 Handwäsche mit pH-neutralem Shampoo, Felgen- und Reifenreinigung, Innenraum
 saugen, entstauben und materialgerecht reinigen, Scheiben innen und außen,
-Sprühversiegelung mit einer Haltbarkeit von ca. 3 Monaten. Ohne Lackpolitur.
+Sprühversiegelung. Ohne Lackpolitur. Preis für die Kompaktklasse inkl. MwSt.
 ```
 
-**Signature — ab 349 €** · ca. 6 Std.
+**White-Gloss Signature — ab 379 €** · Link: `https://white-gloss.de/pakete/signature`
 
 ```
 Alle Leistungen der Classic, dazu Lackreinigung mit Reinigungsknete und
 Eisenentferner, einstufige Lackpolitur, Tiefenreinigung von Innenraum und
-Textilien sowie Wachs mit einer Haltbarkeit von ca. 6 Monaten.
+Textilien sowie Wachs. Preis für die Kompaktklasse inkl. MwSt.
 ```
 
-**Ceramic — ab 899 €** · ca. 2 Tage
+**White-Gloss Ceramic — ab 899 €** · Link: `https://white-gloss.de/pakete/ceramic`
 
 ```
-Reinigung und Innenraumpflege wie im Paket Signature, mehrstufige
-Lackkorrektur, Keramikversiegelung, Glas- und Felgenversiegelung, Lederpflege.
-Die mehrstufige Politur vor der Versiegelung ist inklusive.
+Reinigung und Innenraumpflege wie im Paket Signature, Lackdickenmessung,
+mehrstufige Politur und Lackkorrektur, Keramikversiegelung, Glas- und
+Felgenversiegelung, Lederpflege. Die Politur vor der Versiegelung ist
+inklusive. Kostenlose Abholung unter anderem in Freudenstadt und Loßburg.
+```
+
+**Leasingaufbereitung — ab 349 €** · Link: `https://white-gloss.de/leistungen/leasingrueckgabe`
+
+```
+Wir prüfen dein privates Leasingauto vor der Rückgabe und sagen dir, welche
+Arbeiten sich lohnen. Danach bereiten wir es wie vereinbart auf. Eine Garantie
+auf null Nachzahlung gibt es nicht.
 ```
 
 ## 11 – Attribute
@@ -212,9 +222,9 @@ beantworten:
 **Wie lange dauert eine Aufbereitung?**
 
 ```
-Das hängt vom Paket ab: Classic ca. 3 Stunden, Signature
-ca. 6 Stunden, Ceramic ca. 2 Tage. Bei starker Verschmutzung kann mehr
-Zeit nötig sein. Den Rahmen stimmen wir bei der Terminvereinbarung ab.
+Das hängt vom Zustand deines Autos und vom gewählten Paket ab. Im
+Preis-Konfigurator auf https://white-gloss.de/konfigurator siehst du Preis und
+voraussichtliche Zeit für dein Auto.
 ```
 
 **Holt ihr mein Auto auch am Wochenende ab?**

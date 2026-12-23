@@ -247,7 +247,7 @@ await Promise.all(
         }
         if (home || service || ceramic || leasing || path === "/preise") {
           const faqs = nodes.filter((node) => node["@type"] === "FAQPage");
-          const count = leasing ? 5 : path === "/freudenstadt-lossburg" || ceramic ? 4 : service ? 2 : 3;
+          const count = leasing ? 7 : ceramic ? 6 : path === "/freudenstadt-lossburg" ? 4 : service ? 2 : 3;
           check(faqs.length === 1 && faqs[0].mainEntity.length === count, `${path}: incomplete FAQPage`);
           for (const q of faqs[0]?.mainEntity ?? []) {
             check(q["@type"] === "Question" && q.acceptedAnswer?.["@type"] === "Answer" &&

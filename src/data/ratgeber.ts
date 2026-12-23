@@ -380,7 +380,7 @@ export const articles: Article[] = priced(() => [
         paragraphs: [
           "Nimm den Rückgabekatalog deines Leasinggebers zum Gespräch mit. Eine saubere Tür kann weiterhin eine Delle haben, und an einer frisch gereinigten Felge sieht man einen Bordsteinschaden weiterhin. Wir gehen die auffälligen Stellen mit dir durch. Dann kannst du entscheiden, wofür du vor der Abgabe noch Geld ausgeben möchtest.",
           `Das Paket White-Gloss Signature ab ${prices.premium}\u00a0€ umfasst die Innenraumreinigung und eine einstufige Lackpolitur. Das Paket White-Gloss Ceramic lohnt sich nur, wenn das Fahrzeug danach noch länger bleibt.`,
-          "Für Autohäuser und Flotten kalkulieren wir nach Fahrzeuganzahl und Zustand. Für Privatkunden aus Horb, Nagold, Rottenburg und Freudenstadt bieten wir den Hol- und Bringservice nach unserer Entfernungstabelle an.",
+          "Für Autohäuser und Flotten kalkulieren wir nach Fahrzeuganzahl und Zustand. In Horb und Freudenstadt holen wir dein Auto kostenlos ab, für Nagold und Rottenburg richtet sich der Preis nach der Entfernung.",
         ],
       },
     ],
