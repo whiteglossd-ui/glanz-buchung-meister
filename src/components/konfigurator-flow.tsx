@@ -273,7 +273,7 @@ export function KonfiguratorFlow({
           {inhalt?.foto ? (
             <img src={inhalt.foto.src} alt={inhalt.foto.alt} width={inhalt.foto.width} height={inhalt.foto.height} loading="lazy" decoding="async" />
           ) : vorschau ? (
-            <img src={vorschau.src} alt="" width={400} height={500} loading="lazy" decoding="async" />
+            <img src={vorschau.src} alt="" aria-hidden="true" width={400} height={500} loading="lazy" decoding="async" />
           ) : null}
           <span>
             {z.titel}
@@ -424,7 +424,7 @@ export function KonfiguratorFlow({
                     data-aufbau={x.key}
                     onClick={() => setze({ aufbau: x.key, fahrzeug: klasseFuer(x.key, luxus) })}
                   >
-                    <img className="kf-car__bild" src={`/media/konfigurator/auto-${x.key}.svg`} alt="" width={224} height={87} decoding="async" />
+                    <img className="kf-car__bild" src={`/media/konfigurator/auto-${x.key}.svg`} alt="" aria-hidden="true" width={224} height={87} decoding="async" />
                     <span className="kf-car__name">{x.titel}</span>
                     <span className="kf-car__sub">{x.beispiel}</span>
                   </button>

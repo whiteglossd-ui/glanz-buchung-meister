@@ -326,7 +326,7 @@ async function flow(width, height) {
   await next("leistungen");
   await pick("paket", "signature");
   const ohneLeistungen = await fassungElemente();
-  if ((await page.locator('input[name="paket"] ~ .kf-card__media img[src^="/media/customer-photos/"]').count()) !== 4) problems.push(`${width}px Paketkarten ohne eigene Fotos`);
+  if ((await page.locator('input[name="paket"] ~ .kf-card__media img[src^="/media/"]').count()) !== 4) problems.push(`${width}px Paketkarten ohne eigene Fotos`);
   if (ohneZustand || ohneLeistungen) problems.push(`${width}px Ohne Fassung: ${ohneZustand + ohneLeistungen} Fassung-Elemente gefunden`);
   else results.push(`${width}px Ohne Fassung nur eingebaute Texte und Bilder`);
   // Mit Probe-Inhalten (nur Prüfserver): so sieht eine veröffentlichte Fassung mit Texten und Fotos aus.

@@ -114,7 +114,7 @@ jobs:
 
   verify:
     runs-on: ${{ fromJSON((github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && vars.CI_RUNS_ON || '"ubuntu-latest"') }}
-    timeout-minutes: 25
+    timeout-minutes: 35
     defaults:
       run:
         shell: bash
@@ -214,7 +214,8 @@ jobs:
           fi
 
       - name: Isolierte SSR-, Buchungs-, SEO-, Mobil-, Lighthouse- und Heroabläufe prüfen
-        timeout-minutes: 18
+        # Konfigurator und Panel-Preise kommen dazu; Letztere warten zweimal auf den Abgleich mit dem Panel.
+        timeout-minutes: 27
         run: node scripts/qa/run-checks.mjs
 
       - name: Interaktive Sandbox prüfen und Seiten exportieren
