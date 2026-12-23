@@ -100,6 +100,7 @@ async function bilder(stand) {
       await page.waitForURL(qaBase + "/konfigurator");
       await page.waitForSelector('[data-konfigurator-schritt="zustand"]');
       await page.locator('[data-aufbau="kompakt"]').click();
+      for (const bereich of ["innen", "aussen", "lack", "felgen"]) await page.locator(`[data-zustand="${bereich}/leicht"]`).click();
       await page.locator("[data-weiter]").click();
       await page.waitForSelector('[data-konfigurator-schritt="leistungen"]');
       await page.locator('label:has(input[name="paket"][value="classic"])').first().click();

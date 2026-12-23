@@ -51,7 +51,7 @@ export const articles: Article[] = priced(() => [
         heading: "Was die Schicht leistet",
         paragraphs: [
           "Auf einem passend vorbereiteten Lack lässt die Beschichtung Wasser abperlen und erleichtert die Wäsche.",
-          "Im Paket White-Gloss Ceramic gehört die mehrstufige Lackkorrektur zur Vorbereitung. Welche Korrektur am Fahrzeug sinnvoll und möglich ist, prüfen wir am Lack. Rechne mit rund zwei Tagen. Die Politur vor der Versiegelung ist inklusive.",
+          "Im Paket White-Gloss Ceramic gehört die mehrstufige Lackkorrektur zur Vorbereitung. Welche Korrektur am Fahrzeug sinnvoll und möglich ist, prüfen wir am Lack. Wie lange das dauert, hängt vom Zustand des Lacks ab. Die Politur vor der Versiegelung ist inklusive.",
         ],
       },
       {
@@ -94,7 +94,7 @@ export const articles: Article[] = priced(() => [
         heading: "Wofür du bei der Versiegelung bezahlst",
         paragraphs: [
           "Der größte Teil der Zeit entfällt nicht auf das Auftragen der Keramik, sondern auf Reinigung, Entfernung von Ablagerungen und Lackkorrektur. Ohne diese Schritte haftet die Beschichtung ungleichmäßig.",
-          "Im Paket enthalten sind außerdem Glas- und Felgenversiegelung sowie Lederpflege. Die Politur vor der Versiegelung ist inklusive. Rechne mit rund zwei Tagen.",
+          "Im Paket enthalten sind außerdem Glas- und Felgenversiegelung sowie Lederpflege. Die Politur vor der Versiegelung ist inklusive. Wie lange wir brauchen, hängt vom Zustand des Lacks ab.",
         ],
       },
       {
@@ -432,7 +432,7 @@ export const articles: Article[] = priced(() => [
         heading: "Warum die Lackvorbereitung wichtig ist",
         paragraphs: [
           `Keramik verbindet sich mit sauberem, gleichmäßigem Klarlack. Deshalb gehört mehrstufige Korrektur ins Paket White-Gloss Ceramic ab ${prices.keramik}\u00a0€, nicht nur das Auftragen der Schicht.`,
-          `Rechne mit rund zwei Tagen. Glas- und Felgenversiegelung sowie Lederpflege sind enthalten. ${pickupKeramikNote()}.`,
+          `Wie lange wir brauchen, hängt vom Zustand des Lacks ab. Glas- und Felgenversiegelung sowie Lederpflege sind enthalten. ${pickupKeramikNote()}.`,
           "Erzähl uns vor dem Termin, ob du den Lack schon hast polieren oder beschichten lassen. Auch eine einzelne nachlackierte Tür ist eine hilfreiche Information. So können wir bei der Begutachtung gleich die betroffene Fläche mit dem benachbarten Bauteil vergleichen.",
         ],
       },

@@ -57,6 +57,5 @@ export async function bearbeiteKonfiguratorAnfrage(
     panelSaved,
     emailStatus,
     preisText: geprueft.zusammenfassung.preisText,
-    dauerText: geprueft.zusammenfassung.dauerText,
   };
 }

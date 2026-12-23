@@ -147,7 +147,7 @@ function PreisePage() {
                   <p className="pricing-card-copy">{heroText(p.kicker)}</p>
                   <p className="pack__price"><small>ab</small> {eur(p.price)}</p>
                   <p className="pricing-card-copy">
-                    {site.vatNote} · {p.duration}
+                    {site.vatNote}
                     {p.id === "keramik" ? " · Politur vor dem Versiegeln inklusive" : ""}
                   </p>
                   <div className="pricing-actions">
@@ -292,7 +292,7 @@ function PreisePage() {
             Preis berechnen
           </h2>
           <p className="pricing-intro mb-6">
-            Zustand, Politur und Dauer mit einrechnen?{" "}
+            Zustand und Politur mit einrechnen?{" "}
             <Link to="/konfigurator" className="underline underline-offset-4">
               Zum Preis-Konfigurator
             </Link>

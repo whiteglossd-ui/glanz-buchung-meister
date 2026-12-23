@@ -76,7 +76,7 @@ export function PackageShowcase() {
                       ab <strong>{eur(klassenPreis(pack.price, vehicle.factor))}</strong>
                     </p>
                     <p className="wg-rail-terms">
-                      {site.vatNote} · {pack.duration}
+                      {site.vatNote}
                     </p>
                     <PackageLink pack={pack} className="atelier-text-link">
                       Paketdetails<span className="sr-only"> für {pack.name}</span> <IconArrowRight aria-hidden />

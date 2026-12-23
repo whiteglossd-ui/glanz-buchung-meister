@@ -240,7 +240,7 @@ await Promise.all(
         }
         check(ratings === 0, `${path}: unexpected number of ratings`);
         if (path === "/leistungen")
-          check(text.includes("Ceramic dauert ca. 2 Tage"), `${path}: Ceramic duration missing`);
+          check(!/ca\. \d+ (Std|Tage)/.test(text), `${path}: Arbeitszeit genannt`);
         if (home || service || ceramic || leasing || path === "/kontakt" || path.startsWith("/abholservice/") || path === "/leistungen" || path === "/preise") {
           check(text.includes("★★★★★ 4,9 von 5 · 22 Google-Bewertungen"), `${path}: visible Google rating missing`);
         }
@@ -284,7 +284,7 @@ await Promise.all(
           check([...html.matchAll(/<h2\b[^>]*>([\s\S]*?)<\/h2>/g)].some((m) => plain(m[1]) === localHeading)
             && outgoing.includes("/abholservice/freudenstadt") && outgoing.includes("/pakete/ceramic"),
             `${path}: regional heading and links to pickup and Ceramic`);
-          check(lead.includes("ab 899 € inkl. 19 % MwSt.") && lead.includes("ca. 2 Tage") &&
+          check(lead.includes("ab 899 € inkl. 19 % MwSt.") && !lead.includes("ca. 2 Tage") &&
             lead.includes("Politur vor der Versiegelung inklusive") && text.includes("Hol- und Bringservice"),
             `${path}: incomplete Ceramic intro`);
           check((html.match(/class="mq__t"/g) ?? []).length === 1 && html.includes("No Compromise. Only Results.") &&

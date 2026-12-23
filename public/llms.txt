@@ -18,10 +18,10 @@ No Compromise. Only Results.
 ## Pakete
 
 [Preise](https://white-gloss.de/preise) für die Kompaktklasse inkl. 19 % MwSt.
-[Preis-Konfigurator](https://white-gloss.de/konfigurator): Preis und Dauer nach Fahrzeug, Zustand und Wünschen berechnen, ohne Anmeldung.
-- [White-Gloss Classic ab 169 € · ca. 3 Std.](https://white-gloss.de/pakete/classic)
-- [White-Gloss Signature ab 379 € · ca. 6 Std.](https://white-gloss.de/pakete/signature)
-- [White-Gloss Ceramic ab 899 € · ca. 2 Tage](https://white-gloss.de/pakete/ceramic) Die mehrstufige Politur und Lackkorrektur vor der Keramikversiegelung ist inklusive.
+[Preis-Konfigurator](https://white-gloss.de/konfigurator): Preis nach Fahrzeug, Zustand und Wünschen berechnen, ohne Anmeldung.
+- [White-Gloss Classic ab 169 €](https://white-gloss.de/pakete/classic)
+- [White-Gloss Signature ab 379 €](https://white-gloss.de/pakete/signature)
+- [White-Gloss Ceramic ab 899 €](https://white-gloss.de/pakete/ceramic) Die mehrstufige Politur und Lackkorrektur vor der Keramikversiegelung ist inklusive.
 - Kompaktklasse: Classic ab 169 €, Signature ab 379 €, Ceramic ab 899 €
 - SUV / Limousine: Classic ab 209 €, Signature ab 469 €, Ceramic ab 1.119 €
 - Transporter: Classic ab 259 €, Signature ab 589 €, Ceramic ab 1.389 €
@@ -48,7 +48,7 @@ Alcantara und Dachhimmel können dieselbe Fläche betreffen. Online zählt nur d
 - [Innenraumreinigung](https://white-gloss.de/leistungen/innenraumreinigung)
 - [Lackkorrektur](https://white-gloss.de/leistungen/lackkorrektur)
 - [Lackdickenmessung](https://white-gloss.de/leistungen/lackdickenmessung)
-- [Keramikversiegelung](https://white-gloss.de/leistungen/keramikversiegelung) · White-Gloss Ceramic ab 899 € inkl. 19 % MwSt. für die Kompaktklasse. Dauer ca. 2 Tage. Politur vor der Versiegelung inklusive.
+- [Keramikversiegelung](https://white-gloss.de/leistungen/keramikversiegelung) · White-Gloss Ceramic ab 899 € inkl. 19 % MwSt. für die Kompaktklasse. Politur vor der Versiegelung inklusive.
   - Zuerst die Lackdicke messen, dann mehrstufige Politur und Lackkorrektur, erst danach Keramikversiegelung.
 - [Lederpflege](https://white-gloss.de/leistungen/lederpflege)
 - [Leasingaufbereitung](https://white-gloss.de/leistungen/leasingrueckgabe) · Leasingaufbereitung ab 349 €. Vor der privaten Rückgabe prüfen wir dein Auto und besprechen, welche Arbeiten helfen können, unnötige Nachzahlungen zu vermeiden. Auch nach der Aufbereitung kann bei der Leasingrückgabe eine Nachzahlung anfallen.

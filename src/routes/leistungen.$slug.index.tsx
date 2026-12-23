@@ -372,8 +372,7 @@ function ServicePage() {
         {!s.advisoryOnly && <ServiceQuestions service={s} />}
         {!s.advisoryOnly && pack ? (
           <p className="mt-10 border border-line bg-surface p-5 text-sm leading-relaxed">
-            Paket {pack.name} ab {eur(pack.price)} {site.vatNote} ·{" "}
-            {pack.duration.replace(/\.$/, "")}.
+            Paket {pack.name} ab {eur(pack.price)} {site.vatNote}
           </p>
         ) : null}
         {!s.pendingApproval ? (

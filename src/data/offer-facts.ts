@@ -21,7 +21,7 @@ export const polishText =
 const leasingTextNow = () => `Leasingaufbereitung ab ${leasingFromPrice} €. Vor der privaten Rückgabe prüfen wir dein Auto und besprechen, welche Arbeiten helfen können, unnötige Nachzahlungen zu vermeiden. ${leasingLimit}`;
 export let leasingText = leasingTextNow();
 const offerSummaryNow = () => packages
-  .map((p) => `${p.name.replace("White-Gloss ", "")} ab ${p.price} € (${p.duration})`)
+  .map((p) => `${p.name.replace("White-Gloss ", "")} ab ${p.price} €`)
   .join(", ");
 export let offerSummary = offerSummaryNow();
 const selectableExtrasNow = () => extras.filter((e) => e.requestable !== false);
@@ -56,7 +56,7 @@ export function localQuestions(city: City) {
     { q: `Was kostet der Hol- und Bringservice in ${city.name}?`, a: pickupLine(city) },
     {
       q: `Welche Pakete gibt es für ${city.name} und wie lange dauern sie?`,
-      a: `${offerSummary}. Die Preise gelten für die Kompaktklasse ${site.vatNote}`,
+      a: `${offerSummary}. Die Preise gelten für die Kompaktklasse ${site.vatNote} Wie lange wir brauchen, hängt vom Zustand deines Autos ab.`,
     },
     {
       q: `Was ist bei Ceramic für Kunden aus ${city.name} dabei?`,

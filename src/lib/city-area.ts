@@ -27,7 +27,7 @@ export function cityAreaPickupPrice(city: City): string {
 }
 
 function packageLine() {
-  return packages.map((p) => `${p.name.replace(/^White-Gloss /, "")} ab ${eur(p.price)} (${p.duration})`).join(", ");
+  return packages.map((p) => `${p.name.replace(/^White-Gloss /, "")} ab ${eur(p.price)}`).join(", ");
 }
 
 function largerClasses() {
@@ -62,7 +62,7 @@ export function cityAreaFaqs(city: City): { q: string; a: string }[] {
     },
     {
       q: `Wer macht Keramikversiegelung in ${n}?`,
-      a: `White-Gloss Detailing macht die Keramikversiegelung für Kunden aus ${n}: ${keramik.name} ab ${eur(keramik.price)} ${site.vatNote} für die Kompaktklasse, Dauer ${keramik.duration}. Zuerst messen wir die Lackdicke, dann folgen mehrstufige Politur und Lackkorrektur, erst danach die Keramikversiegelung. Die Politur ist im Preis enthalten. ${pickup}`,
+      a: `White-Gloss Detailing macht die Keramikversiegelung für Kunden aus ${n}: ${keramik.name} ab ${eur(keramik.price)} ${site.vatNote} für die Kompaktklasse. Zuerst messen wir die Lackdicke, dann folgen mehrstufige Politur und Lackkorrektur, erst danach die Keramikversiegelung. Die Politur ist im Preis enthalten. ${pickup}`,
     },
     {
       q: `Was kostet die Aufbereitung vor der Leasingrückgabe in ${n}?`,

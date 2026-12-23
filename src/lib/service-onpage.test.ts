@@ -133,7 +133,8 @@ test("White-Gloss Ceramic keeps the quoted starting price, treatment order and A
   assert.equal(pack.name, "White-Gloss Ceramic");
   assert.equal(page.fromPrice, pack.price);
   assert.equal(pack.price, 899);
-  assert.equal(pack.duration, "ca. 2 Tage");
+  // Entscheidung Lars, 22.12.2026: keine Arbeitszeiten nennen, der Zustand entscheidet.
+  assert.ok(!("duration" in pack));
   assert.equal(page.title, "Keramikversiegelung in Horb und Loßburg");
   assert.equal(seoIntents["/leistungen/keramikversiegelung"].cluster, "keramikversiegelung horb");
   assert.equal(seoIntents["/"].cluster, "fahrzeugaufbereitung horb");
@@ -144,7 +145,7 @@ test("White-Gloss Ceramic keeps the quoted starting price, treatment order and A
     .split("](https://white-gloss.de/leistungen/keramikversiegelung)")[1]?.split(/\n(?:-|#)/)[0] ?? "";
   for (const text of [lead, summary]) {
     assert.match(text, /ab 899\s€ inkl\. 19 % MwSt\./);
-    assert.ok(text.includes("Kompaktklasse") && text.includes(pack.duration));
+    assert.ok(text.includes("Kompaktklasse") && !/ca\. \d+ (Std|Tage)/.test(text));
     assert.doesNotMatch(text, /bis \d+\s*km/i);
   }
   assert.match(lead, /Politur vor der Versiegelung inklusive/);

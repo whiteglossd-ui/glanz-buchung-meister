@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
 import { test } from "node:test";
 import { feiertag } from "./feiertage.mjs";
 import { PRICE_MODEL_V10 } from "./price-engine-v10.mjs";
@@ -7,7 +8,9 @@ import {
   ANNAHME_ORTE,
   AUFBAUTEN,
   KONFIGURATOR_SCHRITTE,
+  PFLICHT_ZEILEN,
   ZUSTAND_ZEILEN,
+  beispielBild,
   bringtNach,
   empfehlung,
   fehltImKonfigurator,
@@ -51,7 +54,7 @@ test("Zustand je Bereich: Sitzflecken heben den Innenraum auf die höhere Stufe,
   assert.equal(preis({ paket: "classic", innen: "mittel", sitze: "mittel" }), "229 €");
   assert.equal(preis({ paket: "classic", innen: "mittel", sitze: "stark" }), preis({ paket: "classic", innen: "stark" }));
   const keys = ZUSTAND_ZEILEN.map((z) => z.key);
-  assert.deepEqual(keys, ["innen", "sitze", "tierhaare", "geruch", "dachhimmel", "aussen", "lack"]);
+  assert.deepEqual(keys, ["innen", "sitze", "tierhaare", "geruch", "dachhimmel", "aussen", "lack", "felgen"]);
   for (const z of ZUSTAND_ZEILEN) for (const o of z.optionen) assert.ok(o.titel && o.erklaerung.length > 10, z.key + "/" + o.key);
   // Extras aus der Zustandsabfrage kommen nur aus V10 (keine eigenen Aufschläge).
   assert.equal(preis({ paket: "signature", innen: "mittel", lack: "mittel", extras: { tierhaare: "leicht" } }), "549 €");
@@ -64,11 +67,9 @@ test("Kontrollbeispiele über die Seitenlogik", () => {
   assert.equal(preis({ paket: "classic", aussen: "mittel" }).preisText, "199 €");
   const suv = preis({ paket: "signature", fahrzeug: "mittelklasse", innen: "mittel", aussen: "mittel", lack: "mittel" });
   assert.equal(suv.preisText, "649 €");
-  assert.equal(suv.dauerText, "ca. 7–8 Std.");
   assert.equal(preis({ paket: "ceramic" }).preisText, "899 €");
   const leasing = preis({ paket: "leasing", innen: "mittel", aussen: "mittel" });
   assert.equal(leasing.preisText, "ab 439 €");
-  assert.equal(leasing.dauerText, null, "O1: Leasing ohne Dauer");
   for (const a of [
     { paket: "ceramic" as const, fahrzeug: "van_transporter", lack: "stark" as const },
     { paket: "classic" as const, fahrzeug: "luxus" },
@@ -103,10 +104,13 @@ test("Lack zählt nur bei Signature und Ceramic; Classic bleibt ohne Lackaufschl
   assert.ok(s.hinweise.some((h) => /Lack/.test(h)));
 });
 
-test("Dauer: höchste Zustandsstufe bestimmt die Dauer (O2)", () => {
-  assert.equal(zusammenfassung(mit({ paket: "classic", aussen: "stark" }), m).dauerText, "ca. 5 Std.");
-  assert.equal(zusammenfassung(mit({ paket: "ceramic", lack: "mittel" }), m).dauerText, "ca. 2–3 Tage");
-  assert.equal(zusammenfassung(mit({ paket: null }), m).dauerText, "ca. 3 Std.");
+test("Keine Arbeitsdauer: weder Stunden noch Tage, in keiner Zusammenfassung und keiner Karte (Entscheidung Lars, 22.12.2026)", () => {
+  for (const paket of ["classic", "signature", "ceramic", "leasing", null] as const)
+    for (const aussen of ["leicht", "stark"] as const) {
+      const a = mit({ paket, aussen, lack: "mittel" });
+      const alles = JSON.stringify([zusammenfassung(a, m), paketKarten(a, m), extraKarten(a, m), fahrzeugKarten(a, m), stufenKarten("innen", a, m), ZUSTAND_ZEILEN]);
+      assert.doesNotMatch(alles, /\d\s*(?:Std|Stunde|Tage?\b|Minuten)|Dauer/, `${paket}/${aussen}`);
+    }
   assert.equal(zusammenfassung(mit({ paket: null }), m).preisText, "ab 169 €", "vor der Paketwahl: Classic als Einstieg");
 });
 
@@ -157,9 +161,9 @@ test("Anfrage-Prüfung: Server rechnet selbst, Wochenende und Fremdwerte werden 
     [
       "Anfrage aus dem Preis-Konfigurator",
       "Fahrzeug: Kompaktklasse",
-      "Zustand: Innenraum Mittel, Sitzflecken Keine, Tierhaare Keine, Geruch Keiner, Dachhimmel Sauber, Außenwäsche Leicht, Lack Gut erhalten",
+      "Zustand: Innenraum Mittel, Sitzflecken Keine, Tierhaare Keine, Geruch Keiner, Dachhimmel Sauber, Außenwäsche Leicht, Lack Gut erhalten, Felgen Leicht",
       "Paket: Classic",
-      "Preis laut Konfigurator: 229 €, Dauer ca. 4 Std.",
+      "Preis laut Konfigurator: 229 €",
       "Preis im Einzelnen: Classic im Paketpreis; Innen mittel im Paketpreis",
       "Hol- und Bringservice: Freudenstadt (kostenlos)",
     ].join("\n"),
@@ -216,7 +220,7 @@ test("Anfrage-Text: alle Wünsche lesbar, auch ohne Online-Preis, nie länger al
   assert.ok(voll.note.length <= 2600, `${voll.note.length} Zeichen`);
   assert.match(voll.note, /Tierhaare Stark, Geruch Stark, Dachhimmel Stark/);
   assert.match(voll.note, /Weitere Leistungen: Lederpflege, Alcantara, Felgen \(Demontage, Tiefenreinigung\), Dreistufige Politur/);
-  assert.match(voll.note, /Preis laut Konfigurator: Richtwert \d[\d.]* €, Dauer nach Prüfung/);
+  assert.match(voll.note, /Preis laut Konfigurator: Richtwert \d[\d.]* €\n/);
   assert.match(voll.note, /Hol- und Bringservice: anderer Ort, Preis nach Entfernung/);
   assert.match(voll.note, /\nNachricht: x{1496}$/);
   assert.deepEqual([voll.vehicle_make.length, voll.vehicle_model.length, voll.city_slug, voll.pickup_requested], [60, 60, "", true]);
@@ -402,16 +406,13 @@ test("Transporter + Ceramic + Extra auf „stark“: Preis nach Prüfung", () =>
   assert.notEqual(zusammenfassung(mit({ ...van, paket: "ceramic", extras: { tierhaare: "mittel" } }), m).preisText, "Preis nach Prüfung");
 });
 
-test("Luxus, Oldtimer und Preis nach Prüfung: keine Dauer", () => {
+test("Luxus und Oldtimer: Preis nach Prüfung", () => {
   for (const fahrzeug of ["luxus", "oldtimer"] as const) {
     const s = zusammenfassung(mit({ fahrzeug, paket: "classic" }), m);
     assert.equal(s.preisText, "Preis nach Prüfung");
-    assert.equal(s.dauerText, null, fahrzeug);
-    assert.ok(s.hinweise.some((h) => /Dauer klären wir nach der Prüfung/.test(h)), fahrzeug);
   }
-  assert.equal(fahrzeugKarten(mit({ paket: "classic" }), m).find((k) => k.key === "luxus")?.dauerText ?? null, null);
   const van = zusammenfassung(mit({ aufbau: "van", fahrzeug: "van_transporter", paket: "ceramic", innen: "stark" }), m);
-  assert.equal(van.dauerText, null, "Transporter Ceramic stark");
+  assert.equal(van.preisText, "Preis nach Prüfung", "Transporter Ceramic stark");
 });
 
 test("Empfehlung bei Überhang: größeres Paket nur, wenn die eigene Auswahl mindestens so viel kostet", () => {
@@ -436,4 +437,38 @@ test("Empfehlung: nie ohne Paket, bei Leasing, Ceramic oder ohne Online-Preis; e
   assert.equal(tipp?.paket, "ceramic");
   assert.deepEqual(tipp?.fehlt, []);
   assert.equal(tipp?.preisMitExtras, null);
+});
+
+test("Felgen: zählen mit der Außenwäsche über die höhere Stufe, nie doppelt", () => {
+  const preis = (a: Partial<Auswahl>) => zusammenfassung(mit({ paket: "classic", ...a }), m).preisText;
+  assert.equal(preis({ felgen: "mittel" }), preis({ aussen: "mittel" }));
+  assert.equal(preis({ felgen: "mittel", aussen: "mittel" }), "199 €");
+  assert.equal(preis({ felgen: "leicht", aussen: "stark" }), preis({ felgen: "stark", aussen: "stark" }));
+});
+
+test("Lack „Unsicher“: kein Aufschlag, aber Richtwert, wo der Lack zählt", () => {
+  const s = zusammenfassung(mit({ paket: "signature", lack: "unsicher" }), m);
+  assert.equal(s.preisText, "Richtwert 379 €");
+  assert.ok(s.hinweise.some((h) => /klären den Aufwand vorab/.test(h)));
+  assert.equal(zusammenfassung(mit({ paket: "classic", lack: "unsicher" }), m).preisText, "169 €");
+});
+
+test("Beispielbilder: jede Stufe mit Schaden hat ein Bild, jede Datei ist vorhanden", () => {
+  const bilder = ZUSTAND_ZEILEN.flatMap((z) => z.optionen.map((o) => beispielBild(z, o.key)).filter((src) => src !== null));
+  assert.equal(bilder.length, 21);
+  for (const src of [...bilder, ...AUFBAUTEN.map((x) => `/media/konfigurator/auto-${x.key}.svg`)]) assert.ok(existsSync(`public${src}`), src);
+  assert.deepEqual(PFLICHT_ZEILEN, ["innen", "aussen", "lack", "felgen"]);
+});
+
+test("Partnerleistungen: ohne Preis, stehen in der Anfrage, Unbekanntes und Doppeltes wird abgelehnt", () => {
+  const anfrage = (partner: unknown) => ({
+    kennung: "123e4567-e89b-42d3-a456-426614174000", website: "",
+    auswahl: { ...mit({ paket: "classic" }), partner },
+    kontakt: { name: "Test Kunde", email: "test@example.invalid", telefon: "", nachricht: "", wunschtag: "", datenschutz: true },
+  });
+  const r = pruefeAnfrage(anfrage(["lackierung", "dellen"]), m);
+  assert.match(r.inquiry.note, /Partnerleistungen auf Anfrage: Dellenentfernung, Lackierarbeiten\n/);
+  assert.equal(r.inquiry.total_cents, 16_900);
+  assert.doesNotMatch(pruefeAnfrage(anfrage([]), m).inquiry.note, /Partner/);
+  for (const falsch of [["motor"], ["dellen", "dellen"], "dellen", null]) assert.throws(() => pruefeAnfrage(anfrage(falsch), m), /Partnerleistung/);
 });

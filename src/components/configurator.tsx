@@ -416,7 +416,7 @@ export function Configurator({
                     {p.searchLabel}
                   </span>
                   <span className="block text-sm text-muted">
-                    ab {eur(klassenPreis(p.price, vehicleClass.factor))} · {p.duration}
+                    ab {eur(klassenPreis(p.price, vehicleClass.factor))}
                   </span>
                   <span className="mt-1 block text-xs leading-relaxed text-subtle">{p.kicker}</span>
                 </span>

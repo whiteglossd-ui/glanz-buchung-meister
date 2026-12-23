@@ -1337,5 +1337,215 @@
     907
    ]
   }
+ },
+ "beispiel-innen-leicht": {
+  "bereich": "Konfigurator",
+  "name": "Beispiel Innenraum: leicht",
+  "dateien": {
+   "/media/konfigurator/innen-leicht.webp": [
+    400,
+    500
+   ]
+  }
+ },
+ "beispiel-innen-mittel": {
+  "bereich": "Konfigurator",
+  "name": "Beispiel Innenraum: mittel",
+  "dateien": {
+   "/media/konfigurator/innen-mittel.webp": [
+    400,
+    500
+   ]
+  }
+ },
+ "beispiel-innen-stark": {
+  "bereich": "Konfigurator",
+  "name": "Beispiel Innenraum: stark",
+  "dateien": {
+   "/media/konfigurator/innen-stark.webp": [
+    400,
+    500
+   ]
+  }
+ },
+ "beispiel-sitze-leicht": {
+  "bereich": "Konfigurator",
+  "name": "Beispiel Sitzflecken: keine Flecken",
+  "dateien": {
+   "/media/konfigurator/sitze-leicht.webp": [
+    400,
+    500
+   ]
+  }
+ },
+ "beispiel-sitze-mittel": {
+  "bereich": "Konfigurator",
+  "name": "Beispiel Sitzflecken: mittel",
+  "dateien": {
+   "/media/konfigurator/sitze-mittel.webp": [
+    400,
+    500
+   ]
+  }
+ },
+ "beispiel-sitze-stark": {
+  "bereich": "Konfigurator",
+  "name": "Beispiel Sitzflecken: stark",
+  "dateien": {
+   "/media/konfigurator/sitze-stark.webp": [
+    400,
+    500
+   ]
+  }
+ },
+ "beispiel-tierhaare-leicht": {
+  "bereich": "Konfigurator",
+  "name": "Beispiel Tierhaare: leicht",
+  "dateien": {
+   "/media/konfigurator/tierhaare-leicht.webp": [
+    400,
+    500
+   ]
+  }
+ },
+ "beispiel-tierhaare-mittel": {
+  "bereich": "Konfigurator",
+  "name": "Beispiel Tierhaare: mittel",
+  "dateien": {
+   "/media/konfigurator/tierhaare-mittel.webp": [
+    400,
+    500
+   ]
+  }
+ },
+ "beispiel-tierhaare-stark": {
+  "bereich": "Konfigurator",
+  "name": "Beispiel Tierhaare: stark",
+  "dateien": {
+   "/media/konfigurator/tierhaare-stark.webp": [
+    400,
+    500
+   ]
+  }
+ },
+ "beispiel-dachhimmel-leicht": {
+  "bereich": "Konfigurator",
+  "name": "Beispiel Dachhimmel: leicht",
+  "dateien": {
+   "/media/konfigurator/dachhimmel-leicht.webp": [
+    400,
+    500
+   ]
+  }
+ },
+ "beispiel-dachhimmel-flecken": {
+  "bereich": "Konfigurator",
+  "name": "Beispiel Dachhimmel: Flecken",
+  "dateien": {
+   "/media/konfigurator/dachhimmel-flecken.webp": [
+    400,
+    500
+   ]
+  }
+ },
+ "beispiel-dachhimmel-stark": {
+  "bereich": "Konfigurator",
+  "name": "Beispiel Dachhimmel: stark",
+  "dateien": {
+   "/media/konfigurator/dachhimmel-stark.webp": [
+    400,
+    500
+   ]
+  }
+ },
+ "beispiel-aussen-leicht": {
+  "bereich": "Konfigurator",
+  "name": "Beispiel Außenwäsche: leicht",
+  "dateien": {
+   "/media/konfigurator/aussen-leicht.webp": [
+    400,
+    500
+   ]
+  }
+ },
+ "beispiel-aussen-mittel": {
+  "bereich": "Konfigurator",
+  "name": "Beispiel Außenwäsche: mittel",
+  "dateien": {
+   "/media/konfigurator/aussen-mittel.webp": [
+    400,
+    500
+   ]
+  }
+ },
+ "beispiel-aussen-stark": {
+  "bereich": "Konfigurator",
+  "name": "Beispiel Außenwäsche: stark",
+  "dateien": {
+   "/media/konfigurator/aussen-stark.webp": [
+    400,
+    500
+   ]
+  }
+ },
+ "beispiel-lack-leicht": {
+  "bereich": "Konfigurator",
+  "name": "Beispiel Lack: leicht",
+  "dateien": {
+   "/media/konfigurator/lack-leicht.webp": [
+    400,
+    500
+   ]
+  }
+ },
+ "beispiel-lack-mittel": {
+  "bereich": "Konfigurator",
+  "name": "Beispiel Lack: mittel",
+  "dateien": {
+   "/media/konfigurator/lack-mittel.webp": [
+    400,
+    500
+   ]
+  }
+ },
+ "beispiel-lack-stark": {
+  "bereich": "Konfigurator",
+  "name": "Beispiel Lack: stark",
+  "dateien": {
+   "/media/konfigurator/lack-stark.webp": [
+    400,
+    500
+   ]
+  }
+ },
+ "beispiel-felgen-leicht": {
+  "bereich": "Konfigurator",
+  "name": "Beispiel Felgen: leicht",
+  "dateien": {
+   "/media/konfigurator/felgen-leicht.webp": [
+    400,
+    500
+   ]
+  }
+ },
+ "beispiel-felgen-mittel": {
+  "bereich": "Konfigurator",
+  "name": "Beispiel Felgen: mittel",
+  "dateien": {
+   "/media/konfigurator/felgen-mittel.webp": [
+    400,
+    500
+   ]
+  }
+ },
+ "beispiel-felgen-stark": {
+  "bereich": "Konfigurator",
+  "name": "Beispiel Felgen: stark",
+  "dateien": {
+   "/media/konfigurator/felgen-stark.webp": [
+    400,
+    500
+   ]
+  }
  }
 }

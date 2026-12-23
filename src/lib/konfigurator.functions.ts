@@ -9,7 +9,10 @@ export const getKonfiguratorStand = createServerFn({ method: "GET" })
     const reader = sharedFassungReader();
     void reader.maybeRefresh();
     // Probe wirkt nur im isolierten Prüfserver (siehe probeErlaubt).
-    return konfiguratorStand(process.env, reader.current(), undefined, { probe: data.probe, photo: reader.photo });
+    const stand = konfiguratorStand(process.env, reader.current(), undefined, { probe: data.probe, photo: reader.photo });
+    // Im Panel ersetzte Beispielbilder: Dort steht kein Hinweis „KI-Beispiel“ mehr.
+    const { photoAlts } = await import("@/data/foto-alt");
+    return { ...stand, eigeneBilder: Object.keys(photoAlts()).filter((src) => src.startsWith("/media/konfigurator/")) };
   });
 
 /** Anfrage aus dem Konfigurator. Der Server prüft alles, rechnet den Preis selbst und speichert vor der Übergabe an das Panel. */

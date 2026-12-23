@@ -32,7 +32,7 @@
     .prow__t,summary:not(.group *) > span:first-child:not(.sr-only,[aria-hidden])):not(.sr-only){font-size:var(--subtitle-size)}
   & main details > summary:is(.guide-sum,:has(> svg.lucide-chevron-down),.sb-acc > *,.sh-acc > *){font-size:var(--subtitle-size)}
   & main details > summary.guide-sum > h2{font-size:var(--subtitle-size)}
-  & main :is(.sh-lnk:not(.sh-lnk--s) a,details > summary,.pl-faq__plus,.pack-choice__name){font-size:var(--subtitle-size)}
+  & main :is(.sh-lnk:not(.sh-lnk--s) a,details:not(.kf-details) > summary,.pl-faq__plus,.pack-choice__name){font-size:var(--subtitle-size)}
   & main .sh-lnk--s a{font-size:var(--copy-size)}
   & main .sh-lnk a :is(small,span:not(:first-child)){font-size:var(--label-size)}
   & main .sh-acc :is(a,p,li),& main .sh-acc :is(ul,ol) a{font-size:var(--copy-size)}

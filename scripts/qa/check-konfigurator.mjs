@@ -56,7 +56,9 @@ async function flow(width, height) {
   page.on("console", (message) => {
     if (message.type() === "error" && /hydration|Minified React error/i.test(message.text())) errors.push(message.text());
   });
+  const dauerTexte = [];
   const shot = async (name) => {
+    dauerTexte.push(await page.locator(".kf").innerText());
     await page.screenshot({ path: `${output}/${width}-${name}.png`, fullPage: true });
   };
   // Preis, Adressen und Knöpfe müssen auf jeder Breite ganz im Bild stehen, auch auf kleinen Handys und Tablets.
@@ -87,13 +89,16 @@ async function flow(width, height) {
     await page.locator("[data-weiter]").click();
     await step(key);
   };
+  const pflicht = async () => {
+    for (const zeile of ["innen", "aussen", "lack", "felgen"]) await zustand(zeile, "leicht");
+  };
   const zustand = (zeile, wert) => page.locator(`[data-zustand="${zeile}/${wert}"]`).click();
   async function luxus(on) {
     const now = (await page.locator("[data-luxus]").getAttribute("aria-checked")) === "true";
     if (now !== on) await page.locator("[data-luxus]").click();
   }
   // Ablauf wie Vorlage: Schritt 1 Zustand (Aufbau, Luxus, Bereiche), Schritt 2 Leistungen (Paket).
-  async function configure({ aufbau = "kompakt", lux = false, innen = "leicht", sitze = "leicht", aussen = "leicht", lack = "leicht", tierhaare = "keine", paket }) {
+  async function configure({ aufbau = "kompakt", lux = false, innen = "leicht", sitze = "leicht", aussen = "leicht", lack = "leicht", felgen = "leicht", tierhaare = "keine", paket }) {
     await page.locator(".kf-steps__btn").first().click();
     await step("zustand");
     await page.locator(`[data-aufbau="${aufbau}"]`).click();
@@ -105,6 +110,7 @@ async function flow(width, height) {
     await zustand("dachhimmel", "keine");
     await zustand("aussen", aussen);
     await zustand("lack", lack);
+    await zustand("felgen", felgen);
     await next("leistungen");
     await pick("paket", paket);
   }
@@ -135,6 +141,28 @@ async function flow(width, height) {
   if (tabs.join("|") !== "1Zustand|2Leistungen|3Übersicht") problems.push(`${width}px Schrittleiste: ${tabs.join("|")}`);
   else results.push(`${width}px Schrittleiste Zustand · Leistungen · Übersicht`);
 
+  // Pflichtangaben: Ohne eigene Einschätzung geht es nicht weiter, die Seite nennt die offenen Bereiche.
+  await page.locator("[data-weiter]").click();
+  const offen = await page.locator(".kf-error").innerText({ timeout: 5_000 }).catch(() => "");
+  if (!/Innenraum, Außenwäsche, Lack, Felgen/.test(offen) || !(await page.locator('[data-konfigurator-schritt="zustand"]').count()))
+    problems.push(`${width}px Offene Angaben nicht genannt: ${offen}`);
+  else results.push(`${width}px Offene Angaben werden vor den Leistungen genannt`);
+  // Beispielbilder: aufklappen, jedes Bild geladen und gekennzeichnet, ein Tipp aufs Bild wählt die Stufe.
+  await page.locator('[data-bilder="innen"]').click();
+  const bilder = page.locator('[data-zeile="innen"] .kf-bild');
+  const geladen = await page
+    .waitForFunction(() => [...document.querySelectorAll('[data-zeile="innen"] .kf-bild img')].every((img) => img.complete && img.naturalWidth > 0), null, { timeout: 10_000 })
+    .then(() => true, () => false);
+  const kennzeichen = await page.locator('[data-zeile="innen"] .kf-bild__ki').count();
+  await passt("Beispielbilder");
+  await shot("0-beispielbilder");
+  await bilder.nth(1).click();
+  const gewaehlt = await page.locator('[data-zustand="innen/mittel"]').getAttribute("aria-pressed");
+  if ((await bilder.count()) !== 3 || !geladen || kennzeichen !== 3 || gewaehlt !== "true")
+    problems.push(`${width}px Beispielbilder: ${await bilder.count()} Bilder, geladen ${geladen}, ${kennzeichen} Hinweise, Stufe gewählt ${gewaehlt}`);
+  else results.push(`${width}px Beispielbilder: drei Bilder mit Hinweis „KI-Beispiel“, Tipp wählt die Stufe`);
+  await page.locator('[data-bilder="innen"]').click();
+
   // Kontrollbeispiele Lars, exakt über die Oberfläche.
   await configure({ paket: "classic" });
   await expectPrice("Classic Kompakt leicht", "169 €");
@@ -144,25 +172,25 @@ async function flow(width, height) {
   await expectPrice("Classic + Sitzflecken (zählt wie Innen mittel)", "229 €");
   await configure({ aussen: "mittel", paket: "classic" });
   await expectPrice("Classic + Außen mittel", "199 €");
+  await configure({ aussen: "mittel", felgen: "mittel", paket: "classic" });
+  await expectPrice("Classic + Außen und Felgen mittel (zählt einmal)", "199 €");
+  await configure({ lack: "unsicher", paket: "signature" });
+  await expectPrice("Signature + Lack unsicher", "Richtwert 379 €");
   await configure({ aufbau: "suv", innen: "mittel", aussen: "mittel", lack: "mittel", paket: "signature" });
   await expectPrice("SUV Signature mittel", "649 €");
-  const time = await page.locator(".kf-sum__time").textContent();
-  if (!time?.includes("ca. 7–8 Std.")) problems.push(`${width}px SUV Signature Dauer: ${time}`);
   await configure({ paket: "ceramic" });
   await expectPrice("Ceramic Kompakt leicht", "899 €");
   await configure({ innen: "mittel", aussen: "mittel", paket: "leasing" });
   await expectPrice("Leasing kompakt mittel", "ab 439 €");
   await configure({ aufbau: "van", innen: "stark", paket: "ceramic" });
   await expectPrice("Transporter + Ceramic + stark", "Preis nach Prüfung");
-  // Gegenprüfung Grok, Runde 2 (22.12.2026): Extra auf „stark“, Lack stark ohne Politur, Luxus ohne Dauer.
+  // Gegenprüfung Grok, Runde 2 (22.12.2026): Extra auf „stark“, Lack stark ohne Politur.
   await configure({ aufbau: "van", tierhaare: "stark", paket: "ceramic" });
   await expectPrice("Transporter + Ceramic + Tierhaare stark", "Preis nach Prüfung");
   await configure({ lack: "stark", paket: "classic" });
   await expectPrice("Classic + Lack stark", "Richtwert 169 €");
   await configure({ lux: true, paket: "classic" });
   await expectPrice("Luxus", "Preis nach Prüfung");
-  const luxusZeit = await page.locator(".kf-sum__time").textContent();
-  if (luxusZeit?.trim() !== "Dauer nach Prüfung") problems.push(`${width}px Luxus zeigt eine Dauer: ${luxusZeit}`);
   await configure({ aufbau: "oldtimer", paket: "signature" });
   await expectPrice("Oldtimer", "Preis nach Prüfung");
   await configure({ innen: "stark", paket: "classic" });
@@ -195,14 +223,26 @@ async function flow(width, height) {
   await zustand("tierhaare", "leicht");
   await zustand("aussen", "leicht");
   await zustand("lack", "mittel");
+  await zustand("felgen", "leicht");
   await page.fill('input[maxlength="60"] >> nth=0', "Testmarke");
   await page.fill('input[maxlength="60"] >> nth=1', "Modell");
   await expectPrice("Bilderstrecke Zustand (Einstieg mit Tierhaaren)", "ab 259 €");
-  // Übergabe steht im ersten Schritt (Zielbild Lars), Kontakt erst am Ende.
+  await passt("Zustand");
+  await shot("1-zustand");
+  await next("leistungen");
+  await pick("paket", "signature");
+  await expectPrice("Bilderstrecke Signature + Tierhaare wenige", "549 €");
+  await page.locator('input[name="partner"][value="dellen"]').check();
+  await expectPrice("Partnerleistung ändert den Preis nicht", "549 €");
+  await passt("Leistungen");
+  await shot("2-leistungen");
+  await next("uebersicht");
+  const total = await page.locator("[data-preis-gesamt]").getAttribute("data-preis-gesamt");
+  if (total !== "549 €") problems.push(`${width}px Übersicht Gesamtpreis ${total} statt 549 €`);
+  // Übergabe steht in der Übersicht (Planung Lars), Kontakt am Ende.
   const annahme = await page.locator('input[name="annahme"]').count();
   if (annahme !== 2) problems.push(`${width}px Selbst bringen: ${annahme} Annahmeorte statt 2`);
-  await passt("Zustand mit Selbst bringen");
-  await shot("1-zustand");
+  await passt("Übersicht mit Selbst bringen");
   await page.locator('[data-uebergabe="abholung"]').click();
   const places = await page.locator('.kf-place input[name="abholung"]').count();
   if (places !== 10) problems.push(`${width}px Abholung: ${places} Optionen statt 10 (9 kostenlos, anderer Ort)`);
@@ -210,18 +250,10 @@ async function flow(width, height) {
   if (free !== 9) problems.push(`${width}px Abholung: ${free} kostenlose Orte statt 9`);
   else results.push(`${width}px Hol- und Bringservice: 9 kostenlose Orte`);
   await page.locator('[data-option="freudenstadt"]').click();
-  await passt("Zustand mit Abholung");
-  await shot("4-uebergabe");
-  await next("leistungen");
-  await pick("paket", "signature");
-  await expectPrice("Bilderstrecke Signature + Tierhaare wenige", "549 €");
-  await passt("Leistungen");
-  await shot("2-leistungen");
-  await next("uebersicht");
-  const total = await page.locator("[data-preis-gesamt]").getAttribute("data-preis-gesamt");
-  if (total !== "549 €") problems.push(`${width}px Übersicht Gesamtpreis ${total} statt 549 €`);
-  const uebergabe = await page.locator("[data-uebergabe-zeile]").innerText();
+    const uebergabe = await page.locator("[data-uebergabe-zeile]").innerText();
   if (!/Freudenstadt/.test(uebergabe) || !/kostenlos/.test(uebergabe)) problems.push(`${width}px Übersicht ohne Übergabe: ${uebergabe}`);
+  if ((await page.locator('[data-partner-zeile="dellen"]').innerText().catch(() => "")).includes("auf Anfrage")) results.push(`${width}px Partnerleistung steht als „auf Anfrage“ in der Übersicht`);
+  else problems.push(`${width}px Partnerleistung fehlt in der Übersicht`);
   await passt("Übersicht");
   await shot("3-uebersicht");
   await page.fill('input[autocomplete="name"]', "Synthetische Prüfanfrage");
@@ -280,19 +312,23 @@ async function flow(width, height) {
   // Keine Centpreise, nur ganze Euro mit 9er-Endung oder „nach Prüfung“.
   const body = await page.locator("main").innerText();
   if (/\d,\d{2}\s?€/.test(body)) problems.push(`${width}px Centbetrag gefunden`);
+  // Keine Arbeitsdauer nennen (Entscheidung Lars, 22.12.2026).
+  for (const text of dauerTexte) if (/\d\s*(?:Std|Stunden?|Tagen?|Tage)\b|\bDauer\b/.test(text)) problems.push(`${width}px Arbeitsdauer gefunden: ${text.match(/.{0,40}(?:Std|Stunden?|Tagen?|Tage|Dauer)\b/)?.[0]}`);
 
   // Etappe 7: Erklärungen und Fotos aus der Panel-Fassung.
-  // Ohne Fassung: keine Fotos, keine Fassung-Texte, Optik eins zu eins wie oben.
+  // Ohne Fassung: eigene Fotos der Webseite auf den Paketen, nichts aus der Fassung.
   const fassungElemente = () =>
-    page.locator('.kf-card__media, .kf-cond__name--foto, [data-fassung-text], [data-fassung-faq], img[src^="/api/fassung-bild/"]').count();
+    page.locator('[data-fassung-text], [data-fassung-faq], img[src^="/api/fassung-bild/"]').count();
   await open("/konfigurator");
   await page.locator('[data-aufbau="kompakt"]').click();
   const ohneZustand = await fassungElemente();
+  await pflicht();
   await next("leistungen");
   await pick("paket", "signature");
   const ohneLeistungen = await fassungElemente();
+  if ((await page.locator('input[name="paket"] ~ .kf-card__media img[src^="/media/customer-photos/"]').count()) !== 4) problems.push(`${width}px Paketkarten ohne eigene Fotos`);
   if (ohneZustand || ohneLeistungen) problems.push(`${width}px Ohne Fassung: ${ohneZustand + ohneLeistungen} Fassung-Elemente gefunden`);
-  else results.push(`${width}px Ohne Fassung eins zu eins (keine Fotos, eingebaute Texte)`);
+  else results.push(`${width}px Ohne Fassung nur eingebaute Texte und Bilder`);
   // Mit Probe-Inhalten (nur Prüfserver): so sieht eine veröffentlichte Fassung mit Texten und Fotos aus.
   await open("/konfigurator?probe=fassung");
   await page.locator('[data-aufbau="kompakt"]').click();
@@ -305,11 +341,11 @@ async function flow(width, height) {
   const text = (selector) => page.locator(selector).first().innerText().catch(() => "");
   const zeigt = (selector) => page.locator(selector).count();
   if (!(await alleBilderGeladen())) problems.push(`${width}px Fassung-Fotos im Zustand laden nicht`);
-  if (!(await zeigt('[data-zeile="innen"] .kf-cond__name--foto img'))) problems.push(`${width}px Innenraum ohne Fassung-Foto`);
+  if (!(await zeigt('[data-zeile="innen"] .kf-cond__name--foto img[src^="/api/fassung-bild/"]'))) problems.push(`${width}px Innenraum ohne Fassung-Foto`);
   if (!(await text('[data-zeile="innen"] [data-fassung-text]')).startsWith("Beispieltext aus der Panel-Fassung")) problems.push(`${width}px Innenraum ohne Fassung-Text`);
-  if (!(await zeigt('[data-zeile="tierhaare"] .kf-cond__name--foto img')) || (await zeigt('[data-zeile="tierhaare"] [data-fassung-text]')))
+  if (!(await zeigt('[data-zeile="tierhaare"] .kf-cond__name--foto img[src^="/api/fassung-bild/"]')) || (await zeigt('[data-zeile="tierhaare"] [data-fassung-text]')))
     problems.push(`${width}px Tierhaare: Foto fehlt oder Text ohne Fassung-Text`);
-  if (await zeigt('[data-zeile="sitze"] .kf-cond__name--foto')) problems.push(`${width}px Sitzflecken mit Foto (hat keinen Eintrag)`);
+  if (await zeigt('[data-zeile="sitze"] img[src^="/api/fassung-bild/"]')) problems.push(`${width}px Sitzflecken mit Fassung-Foto (hat keinen Eintrag)`);
   else results.push(`${width}px Mit Fassung: Zustand mit Foto und Erklärung (Innenraum, Tierhaare)`);
   // Etappe 7T: Seitentexte, Abschnitts-Tipp und FAQ aus der Fassung; FAQPage-Markup nur bei echter (live) Fassung.
   const hero = await text(".hero__lead");
@@ -320,14 +356,15 @@ async function flow(width, height) {
     problems.push(`${width}px Fassung-Texte/FAQ: Einleitung „${hero.slice(0, 40)}“, Tipp „${tipp.slice(0, 40)}“, FAQ ${faqZahl}, FAQPage-Markup ${faqMarkup}`);
   else results.push(`${width}px Mit Fassung: Einleitung, Abschnitts-Tipp und FAQ aus der Fassung, kein FAQPage-Markup für Beispiele`);
   await shot("7-fassung-zustand");
+  await pflicht();
   await next("leistungen");
   await pick("paket", "signature");
   await expectPrice("Mit Fassung-Inhalten Signature Kompakt leicht (Preis unverändert)", "379 €");
   if (!(await alleBilderGeladen())) problems.push(`${width}px Fassung-Fotos in Leistungen laden nicht`);
   const signatureText = await text('[data-option="signature"] .kf-card__text');
-  if (!(await zeigt('[data-option="signature"] .kf-card__media img')) || !signatureText.startsWith("Beispieltext aus der Panel-Fassung"))
+  if (!(await zeigt('[data-option="signature"] .kf-card__media img[src^="/api/fassung-bild/"]')) || !signatureText.startsWith("Beispieltext aus der Panel-Fassung"))
     problems.push(`${width}px Signature ohne Fassung-Foto oder -Text: ${signatureText.slice(0, 60)}`);
-  if ((await zeigt('[data-option="classic"] .kf-card__media')) || !(await text('[data-option="classic"] .kf-card__text')).startsWith("Handwäsche"))
+  if ((await zeigt('[data-option="classic"] img[src^="/api/fassung-bild/"]')) || !(await text('[data-option="classic"] .kf-card__text')).startsWith("Handwäsche"))
     problems.push(`${width}px Classic ohne Fassung-Inhalt nicht eins zu eins`);
   if (!(await zeigt('[data-option="lederpflege"] .kf-card__media img')) || (await text('[data-option="lederpflege"] .kf-card__text')) !== "Reinigung und Pflege von Lederflächen.")
     problems.push(`${width}px Lederpflege: Foto fehlt oder eingebauter Text ersetzt`);

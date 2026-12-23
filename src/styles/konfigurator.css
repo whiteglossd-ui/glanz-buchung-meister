@@ -59,7 +59,6 @@
 .kf-bill__lines li{display:flex;justify-content:space-between;gap:12px}
 .kf-bill__total{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 12px;padding-top:14px;border-top:1px solid var(--line);font:500 15px/1.3 var(--ui);color:var(--ink)}
 .kf-bill__total b{font:400 clamp(1.6rem,1.4rem + 1vw,2.2rem)/1.1 var(--serif);font-variant-numeric:tabular-nums;white-space:nowrap;margin-left:auto}
-.kf-bill__time{font:400 13px/1.4 var(--ui);color:var(--ink-2)}
 .kf-handover{display:grid;gap:10px;margin:0 0 16px}
 @media (min-width:700px){.kf-handover{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .kf-choice{display:flex;flex-direction:column;gap:4px;min-height:64px;padding:14px 16px;border:1px solid var(--line);border-radius:var(--radius-card,4px);background:var(--card);color:var(--ink);text-align:left;cursor:pointer}
@@ -93,7 +92,6 @@
 .kf-card__head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 12px;width:100%;padding:0}
 .kf-card__title{font:500 17px/1.3 var(--ui)}
 .kf-card__price{font:500 17px/1.3 var(--ui);font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--ink)}
-.kf-card__time{font:400 13px/1.4 var(--ui);color:var(--ink-2)}
 .kf-card__text{font:400 14px/1.55 var(--ui);color:var(--ink-2)}
 .kf-card__tip{font:400 13px/1.5 var(--ui);color:var(--ink-3,#999)}
 .kf-card__tip b{font-weight:500;color:var(--ink-2)}
@@ -118,21 +116,19 @@
 .kf-sum{padding:22px;border:1px solid var(--line);border-radius:var(--radius-card,4px);background:var(--card)}
 .kf-sum__label{font:500 11px/1.4 var(--ui);letter-spacing:.22em;text-transform:uppercase;color:var(--ink-2)}
 .kf-sum__price{font:400 clamp(2rem,1.6rem + 1.4vw,2.75rem)/1.1 var(--serif);font-variant-numeric:tabular-nums}
-.kf-sum__time{color:var(--ink-2);font:400 14px/1.4 var(--ui)}
 .kf-sum__lines{margin:0 0 12px;padding:12px 0 0;border-top:1px solid var(--line);list-style:none;display:grid;gap:6px;font:400 13px/1.4 var(--ui);color:var(--ink-2)}
 .kf-sum__lines li{display:flex;justify-content:space-between;gap:12px}
 .kf-sum__note{font:400 12px/1.5 var(--ui);color:var(--ink-3,#999)}
 .kf-sum__actions{display:flex;gap:8px;margin-top:16px}
 .kf-sum__cta{flex:1;justify-content:center}
 .kf-sum__back{flex:none;width:48px;min-height:48px;border:1px solid var(--line-2,rgba(255,255,255,.2));border-radius:var(--radius-control,2px);background:transparent;color:var(--ink);font:400 22px/1 var(--ui);cursor:pointer}
-/* Handy: Preis und Zeit bleiben unten sichtbar (sticky), die Details stehen unter dem Schritt. */
+/* Handy: Der Preis bleibt unten sichtbar (sticky), die Details stehen unter dem Schritt. */
 @media (max-width:999px){
   .kf-sum{position:sticky;bottom:var(--bottom-bar,0px);z-index:5;display:flex;align-items:center;gap:12px;padding:10px 16px;margin:0 calc(-1 * var(--pad,16px));border-left:0;border-right:0;border-radius:0;background:color-mix(in srgb,var(--card) 94%,transparent);backdrop-filter:blur(10px)}
   .kf-sum__main{flex:1;min-width:0}
   .kf-sum__lines,.kf-sum__note{display:none}
   .kf-sum__label{letter-spacing:.16em}
   .kf-sum__price{font-size:1.5rem}
-  .kf-sum__time{font-size:12px}
   .kf-sum__actions{margin:0;flex:none}
   .kf-sum__cta{min-height:48px;padding-inline:16px}
   .kf-grid{gap:20px}
@@ -149,7 +145,6 @@
 }
 .kf-done{max-width:760px}
 .kf-done__price{font:400 2rem/1.2 var(--serif)}
-.kf-done__price span{font:400 16px/1.4 var(--ui);color:var(--ink-2)}
 .kf-done__receipt{margin:0 0 24px}
 .kf-done__list{margin:0 0 28px;padding-left:20px;display:grid;gap:8px;color:var(--ink-2);font:400 15px/1.6 var(--ui)}
 @media (prefers-reduced-motion:reduce){.kf-card,.kf-car,.kf-switch__toggle::after{transition:none}}
@@ -174,16 +169,54 @@
 .kf.kf .kf-step__lead{margin:0 0 20px}
 .kf.kf .kf-abschnitt .kf-step__lead{margin-bottom:8px}
 .kf.kf .kf-bill__total{margin:14px 0 4px}
-.kf.kf .kf-bill__time{margin:0 0 6px}
 .kf.kf .kf-assure{margin:8px 0}
 .kf.kf .kf-error{margin:0 0 16px}
 .kf.kf .kf-sum__note{margin:8px 0 0}
 .kf.kf .kf-done__price{margin:0 0 20px}
 .wgt.wgt-page .kf-faq__item p{margin:10px 0 0}
-@media (min-width:1000px){.kf.kf .kf-sum__label{margin:0 0 6px}.kf.kf .kf-sum__time{margin:6px 0 14px}}
+@media (min-width:1000px){.kf.kf .kf-sum__label{margin:0 0 6px}.kf.kf .kf-sum__price{margin:0 0 14px}}
 
 /* Stufen-Knöpfe: Wörter wie „Waschspuren“ und „beansprucht“ bleiben am Stück, auf sehr schmalen Handys stehen lange Stufen untereinander. */
 .kf.kf .kf-level{padding:6px 4px;font-size:15px;line-height:1.25;overflow-wrap:normal;word-break:normal;hyphens:manual}
 @media (max-width:399px){.kf.kf .kf-level{font-size:14px}}
 @media (max-width:379px){.kf :is([data-zeile="lack"],[data-zeile="sitze"]) .kf-levels{grid-template-columns:minmax(0,1fr)}}
 .kf.kf .kf-reco p{margin:0}
+
+/* Angleichung an Lars' Planung (preview.zip): Autobilder, Beispielbilder je Stufe, Partnerleistungen, kurzer Seitenkopf. */
+.kf-car__bild{display:block;width:min(100%,132px);height:auto;margin:0 0 6px}
+.kf-cond[data-offen] .kf-cond__name{color:var(--ink)}
+@media (min-width:700px){.kf-cond{grid-template-columns:200px minmax(0,1fr)}.kf-cond__hint,.kf-bilder{grid-column:2}.kf-cond__name--foto{grid-row:1/span 2;align-self:start}}
+.kf-cond__name--foto{position:relative}
+.kf-cond__name--foto>span{display:grid;gap:2px;min-width:0}
+.kf-cond__mehr{justify-self:start;padding:0;border:0;background:none;color:var(--ink-2);font:400 13px/1.4 var(--ui);text-align:left;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+/* Die ganze Zeile mit Bild und Name öffnet die Bilder: Tippfläche mindestens 56 px hoch. */
+.kf-cond__mehr::after{content:"";position:absolute;inset:0}
+.kf-cond__mehr:focus-visible{outline:none}
+.kf-cond__name--foto:has(.kf-cond__mehr:focus-visible){outline:2px solid var(--color-accent,#bfcee0);outline-offset:4px;border-radius:var(--radius-card,4px)}
+.kf-bilder{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.kf-bilder[hidden]{display:none}
+.kf-bild{display:grid;gap:2px;align-content:start;padding:0 0 8px;border:1px solid var(--line);border-radius:var(--radius-card,4px);background:transparent;color:var(--ink);text-align:center;cursor:pointer;overflow:hidden}
+.kf-bild img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;margin:0 0 6px}
+.kf-bild[aria-pressed="true"]{border-color:var(--color-accent,#bfcee0);box-shadow:inset 0 0 0 1px var(--color-accent,#bfcee0)}
+.kf-bild:focus-visible{outline:2px solid var(--color-accent,#bfcee0);outline-offset:2px}
+.kf-bild__name{padding:0 4px;font:500 13px/1.3 var(--ui)}
+.kf-bild__ki{font:400 12px/1.3 var(--ui);color:var(--ink-3,#999)}
+.kf.kf .kf-regel{margin:12px 0 0}
+.kf-partner{display:grid;gap:0;margin:0 0 28px;border:1px solid var(--line);border-radius:var(--radius-card,4px);background:var(--card)}
+.kf-partner__zeile{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 16px;border-top:1px solid var(--line)}
+.kf-partner__zeile:first-child{border-top:0}
+.kf-partner__wahl{display:flex;flex:1;align-items:center;gap:12px;min-height:52px;font:400 15px/1.3 var(--ui);color:var(--ink);cursor:pointer}
+.kf-partner__wahl input{flex:none;width:20px;height:20px;accent-color:var(--color-accent,#bfcee0)}
+.kf-partner__mehr{display:flex;align-items:center;min-height:44px;font:400 13px/1.3 var(--ui);color:var(--ink-2);text-decoration:underline;text-underline-offset:3px}
+.kf.kf .kf-card__media img{height:100%;object-position:50% 58%}
+/* Der Rahmen der gewählten Karte liegt auch über dem Foto. */
+.kf-card[data-checked]::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px var(--color-accent,#bfcee0);pointer-events:none}
+.kf.kf.kf.kf .kf-details>summary{font:500 15px/1.4 var(--ui)}
+.kf.kf .kf-bill__links{display:flex;flex-wrap:wrap;gap:0 20px;margin:8px 0 0}
+.kf.kf .kf-step__title{margin-bottom:16px}
+.kf.kf .kf-field :is(input,textarea){border-radius:12px}
+/* Kurzer Seitenkopf nur hier: Der Kunde soll sofort sein Auto wählen können. */
+[data-shell="public"] .wgt.wgt-page main.kf-page>.phero.phero{min-height:0;padding-block:calc(var(--hdr,72px) + env(safe-area-inset-top) + 32px) 32px}
+[data-shell="public"] .wgt.wgt-page main.kf-page>.phero .phero__title.phero__title{margin:10px 0 12px}
+[data-shell="public"] .wgt.wgt-page main.kf-page>.phero .hero__lead.hero__lead{margin-bottom:0}
+[data-shell="public"] .wgt.wgt-page main.kf-page>.section.section{padding-top:28px}

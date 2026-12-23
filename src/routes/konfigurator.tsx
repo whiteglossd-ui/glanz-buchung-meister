@@ -20,7 +20,7 @@ export const Route = createFileRoute("/konfigurator")({
       title: `${loaderData?.seite.texte["seo:titel"] ?? "Preis-Konfigurator"} | ${site.name}`,
       description:
         loaderData?.seite.texte["seo:beschreibung"] ??
-        "Auto, Zustand und Wünsche angeben: Preis und Dauer für deine Fahrzeugaufbereitung Schritt für Schritt.",
+        "Auto, Zustand und Wünsche angeben: der Preis für deine Fahrzeugaufbereitung Schritt für Schritt.",
       path: "/konfigurator",
     }),
 });
@@ -28,7 +28,7 @@ export const Route = createFileRoute("/konfigurator")({
 function KonfiguratorPage() {
   const stand = Route.useLoaderData();
   return (
-    <main id="main-content" tabIndex={-1}>
+    <main id="main-content" className="kf-page" tabIndex={-1}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(stand.schema) }} />
       {stand.faqSchema ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(stand.faqSchema) }} /> : null}
       <PageHero
@@ -36,12 +36,12 @@ function KonfiguratorPage() {
         alt="Werkstatt von White-Gloss Detailing"
         kicker="Preis-Konfigurator"
         title={stand.seite.texte["seite:h1"] ?? "Dein Preis in drei Schritten."}
-        lead={stand.seite.texte["seite:intro"] ?? "Zustand angeben, Leistungen wählen, Übersicht prüfen. Preis und Dauer siehst du bei jedem Schritt."}
+        lead={stand.seite.texte["seite:intro"] ?? "Zustand angeben, Leistungen wählen, Übersicht prüfen. Deinen Preis siehst du bei jedem Schritt."}
         crumbs={[{ label: "Startseite", to: "/" }, { label: "Preis-Konfigurator" }]}
       />
       <section className="section">
         <div className="wrap">
-          <KonfiguratorFlow priceModel={stand.priceModel} inhalte={stand.inhalte} texte={stand.seite.texte} />
+          <KonfiguratorFlow priceModel={stand.priceModel} inhalte={stand.inhalte} texte={stand.seite.texte} eigeneBilder={stand.eigeneBilder} />
           {stand.seite.faq.length > 0 ? (
             <section className="kf-faq" aria-labelledby="kf-faq-titel" data-fassung-faq>
               <h2 id="kf-faq-titel" className="kf-step__title">Häufige Fragen</h2>

@@ -5,7 +5,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { sandboxHeroPreload } from "@/lib/sandbox-hero";
 import { PageHero } from "@/components/page-hero";
 import { CityQuestions } from "@/components/city-questions";
-import { PackageLink } from "@/components/offer-facts";
+import { KonfiguratorLink, PackageLink } from "@/components/offer-facts";
 import { ctaGhost, ctaPrimary } from "@/components/ui";
 import {
   cities,
@@ -56,7 +56,7 @@ export const Route = createFileRoute("/pakete/$slug")({
     if (!p) return {};
     const head = pageHead({
       title: heading(p),
-      description: `${p.name} ab ${p.price} € für die Kompaktklasse ${site.vatNote} · ${p.duration}. ${p.kicker}. Zusatzleistungen wählen und anfragen.`,
+      description: `${p.name} ab ${p.price} € für die Kompaktklasse ${site.vatNote} ${p.kicker}. Zusatzleistungen wählen und anfragen.`,
       path: packagePath(p.id),
       robots: Object.keys(match.search).length ? "noindex,follow" : undefined,
       ...sandboxHeroPreload(packagePath(p.id)),
@@ -94,11 +94,11 @@ export function PackagePage({ pack: p }: { pack: Package }) {
   const ceramic = p.id === "keramik";
   const path = packagePath(p.id);
   const service = services.find((item) => item.slug === packageServiceSlug[p.id])!;
-  const price = `Ab ${p.price} € für die Kompaktklasse ${site.vatNote} · ${p.duration}`;
+  const price = `Ab ${p.price} € für die Kompaktklasse ${site.vatNote}`;
   const limit =
     "Fahrzeugklasse und Zustand beeinflussen den Endpreis. Nach der Prüfung stimmen wir die Arbeiten und den Preis mit dir ab.";
   const questions = [
-    { q: `Was kostet ${p.name} und wie lange dauert es?`, a: price },
+    { q: `Was kostet ${p.name} und wie lange dauert es?`, a: `${price} Wie lange wir brauchen, hängt vom Zustand deines Autos ab.` },
     {
       q: "Wie wirkt sich die Fahrzeugklasse aus?",
       a:
@@ -225,7 +225,7 @@ export function PackagePage({ pack: p }: { pack: Package }) {
         </section>
         <table className="w-full max-w-3xl text-left">
           <caption className="heading-3 pb-4 text-left">
-            {p.name} · {p.duration} · {site.vatNote}
+            {p.name} · {site.vatNote}
           </caption>
           <thead>
             <tr>
@@ -244,6 +244,7 @@ export function PackagePage({ pack: p }: { pack: Package }) {
             ))}
           </tbody>
         </table>
+        <KonfiguratorLink />
         <div className="package-extras">
           <ExtrasFieldset>
             <legend className="heading-2">Zusatzleistungen wählen</legend>

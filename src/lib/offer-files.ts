@@ -39,7 +39,7 @@ export function offerFiles(stand = "22.12.2026"): [short: string, full: string] 
       const item = link(s.nav, "/leistungen/" + s.slug);
       if (s.slug === "leasingrueckgabe") return item + " · " + leasingText;
       if (s.slug !== "keramikversiegelung") return item;
-      return `${item} · ${ceramic.name} ab ${ceramic.price} € ${site.vatNote} für die Kompaktklasse. Dauer ${ceramic.duration}. Politur vor der Versiegelung inklusive.
+      return `${item} · ${ceramic.name} ab ${ceramic.price} € ${site.vatNote} für die Kompaktklasse. Politur vor der Versiegelung inklusive.
   - Zuerst die Lackdicke messen, dann mehrstufige Politur und Lackkorrektur, erst danach Keramikversiegelung.`;
     });
   const lines = [
@@ -64,10 +64,10 @@ export function offerFiles(stand = "22.12.2026"): [short: string, full: string] 
     "## Pakete",
     "",
     `[Preise](${site.origin}/preise) für die Kompaktklasse ${site.vatNote}`,
-    `[Preis-Konfigurator](${site.origin}/konfigurator): Preis und Dauer nach Fahrzeug, Zustand und Wünschen berechnen, ohne Anmeldung.`,
+    `[Preis-Konfigurator](${site.origin}/konfigurator): Preis nach Fahrzeug, Zustand und Wünschen berechnen, ohne Anmeldung.`,
     ...packages.map(
       (p) =>
-        `- [${p.name} ab ${p.price} € · ${p.duration}](${site.origin}${packagePath(p.id)})${p.id === "keramik" ? " " + polishText : ""}`,
+        `- [${p.name} ab ${p.price} €](${site.origin}${packagePath(p.id)})${p.id === "keramik" ? " " + polishText : ""}`,
     ),
     ...vehicleClasses.map((v) => `- ${v.label}: ${classPriceLine(v)}`),
     "",

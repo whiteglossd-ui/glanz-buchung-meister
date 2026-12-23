@@ -105,7 +105,6 @@ export function renderContactCard(contact, brandImage = null) {
     : "";
   const packageLinks = contact.packages.map((pack) => `<a class="package" href="${h(webUrl(pack.url, "package"))}">
           <span class="pack-name"><span class="sr">Paketdetails für </span>${h(pack.name)}</span><span class="pack-price">ab ${h(pack.price)} €</span>${icon("arrow")}
-          <span class="duration">${h(pack.duration)}</span>
         </a>`).join("\n        ");
   return `<!doctype html>
 <html lang="de">

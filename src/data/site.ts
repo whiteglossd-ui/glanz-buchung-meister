@@ -101,7 +101,6 @@ export type Package = {
   seoName: string;
   body: string;
   price: number;
-  duration: string;
   featured?: boolean;
   items: string[];
 };
@@ -113,9 +112,8 @@ export const packages: Package[] = priced(() => [
     name: "White-Gloss Classic",
     searchLabel: "Reinigung innen und außen",
     seoName: "White-Gloss Classic – Innenraum- und Außenreinigung in Horb am Neckar",
-    body: `Für ein gepflegtes Auto im Alltag: Wir waschen dein Fahrzeug von Hand und reinigen Innenraum, Felgen, Reifen und Scheiben. Eine Sprühversiegelung rundet die Pflege ab. Ohne Lackpolitur; ab ${prices.basis}\u00a0€ inkl. MwSt. für die Kompaktklasse, Dauer ca. 3 Std.`,
+    body: `Für ein gepflegtes Auto im Alltag: Wir waschen dein Fahrzeug von Hand und reinigen Innenraum, Felgen, Reifen und Scheiben. Eine Sprühversiegelung rundet die Pflege ab. Ohne Lackpolitur; ab ${prices.basis}\u00a0€ inkl. MwSt. für die Kompaktklasse.`,
     price: prices.basis,
-    duration: "ca. 3 Std.",
     items: [
       "Handwäsche mit pH-neutralem Shampoo",
       "Felgen- und Reifenreinigung",
@@ -130,9 +128,8 @@ export const packages: Package[] = priced(() => [
     name: "White-Gloss Signature",
     searchLabel: "Reinigung und Lackpflege",
     seoName: "White-Gloss Signature – Lackpolitur und Innenraumreinigung Horb",
-    body: `Wenn Innenraum und Lack mehr Zuwendung brauchen: Zu den Leistungen von White-Gloss Classic kommen eine gründliche Lackreinigung, eine einstufige Politur und die Tiefenreinigung von Innenraum und Textilien. Anschließend tragen wir Wachs auf. Ab ${prices.premium}\u00a0€ inkl. MwSt. für die Kompaktklasse, Dauer ca. 6 Std.`,
+    body: `Wenn Innenraum und Lack mehr Zuwendung brauchen: Zu den Leistungen von White-Gloss Classic kommen eine gründliche Lackreinigung, eine einstufige Politur und die Tiefenreinigung von Innenraum und Textilien. Anschließend tragen wir Wachs auf. Ab ${prices.premium}\u00a0€ inkl. MwSt. für die Kompaktklasse.`,
     price: prices.premium,
-    duration: "ca. 6 Std.",
     featured: true,
     items: [
       "Alle Leistungen des Pakets White-Gloss Classic",
@@ -148,9 +145,8 @@ export const packages: Package[] = priced(() => [
     name: "White-Gloss Ceramic",
     searchLabel: "Lackkorrektur und Versiegelung",
     seoName: "White-Gloss Ceramic – Keramikversiegelung inkl. Lackkorrektur in Horb",
-    body: `Wir messen die Lackdicke, polieren und korrigieren den Lack in mehreren Schritten. Erst danach tragen wir die Keramikversiegelung auf. Politur vor der Versiegelung inklusive. Dazu kommen Glas- und Felgenversiegelung sowie Lederpflege. Ab ${prices.keramik}\u00a0€ inkl. 19 % MwSt. für die Kompaktklasse, Dauer ca. 2 Tage.`,
+    body: `Wir messen die Lackdicke, polieren und korrigieren den Lack in mehreren Schritten. Erst danach tragen wir die Keramikversiegelung auf. Politur vor der Versiegelung inklusive. Dazu kommen Glas- und Felgenversiegelung sowie Lederpflege. Ab ${prices.keramik}\u00a0€ inkl. 19 % MwSt. für die Kompaktklasse.`,
     price: prices.keramik,
-    duration: "ca. 2 Tage",
     items: [
       "Reinigung und Innenraumpflege wie im Paket White-Gloss Signature; Keramikversiegelung ersetzt den Wachsauftrag",
       "Lackdickenmessung",
@@ -655,15 +651,15 @@ export const services: ServicePage[] = priced(() => [
       items: [
         {
           name: packageFrom("basis"),
-          text: `Handwäsche, Felgen, Reifen und Scheiben, Innenraum saugen und materialgerecht reinigen, Sprühversiegelung. Ohne Politur. Dauer ${packageById("basis").duration.replace(/\.$/, "")}.`,
+          text: `Handwäsche, Felgen, Reifen und Scheiben, Innenraum saugen und materialgerecht reinigen, Sprühversiegelung. Ohne Politur.`,
         },
         {
           name: packageFrom("premium"),
-          text: `Alles aus ${packageById("basis").name}, dazu Lackreinigung mit Knete und Eisenentferner, einstufige Politur, Tiefenreinigung der Textilien und Wachs. Dauer ${packageById("premium").duration.replace(/\.$/, "")}.`,
+          text: `Alles aus ${packageById("basis").name}, dazu Lackreinigung mit Knete und Eisenentferner, einstufige Politur, Tiefenreinigung der Textilien und Wachs.`,
         },
         {
           name: packageFrom("keramik"),
-          text: `Lackdickenmessung, mehrstufige Politur und Lackkorrektur, erst danach Keramikversiegelung. Glas- und Felgenversiegelung sowie Lederpflege sind enthalten. Dauer ${packageById("keramik").duration.replace(/\.$/, "")}.`,
+          text: `Lackdickenmessung, mehrstufige Politur und Lackkorrektur, erst danach Keramikversiegelung. Glas- und Felgenversiegelung sowie Lederpflege sind enthalten.`,
         },
         {
           name: "Fahrzeugklasse",
@@ -677,7 +673,7 @@ export const services: ServicePage[] = priced(() => [
     relatedServices: ["innenraumreinigung", "lackkorrektur", "keramikversiegelung", "leasingrueckgabe"],
     guideSlugs: ["fahrzeugaufbereitung-kosten", "auto-vor-dem-verkauf-aufbereiten"],
     beforeBooking: [
-      `Plane je nach Paket ${packageById("basis").duration} bis ${packageById("keramik").duration} ein; bei starker Verschmutzung kann mehr Zeit nötig sein.`,
+      "Wie lange wir brauchen, hängt vom Zustand deines Autos ab. Den Zeitplan stimmen wir vorab mit dir ab.",
       "Die Terminanfrage ist unverbindlich. Den verbindlichen Preis nennen wir, nachdem wir das Fahrzeug gesehen haben.",
       "Du kannst dein Fahrzeug nach bestätigtem Termin in Horb oder ab 1. Januar 2027 auch in Loßburg abgeben. Alternativ holen wir es bei dir ab.",
       "Bitte nimm Wertsachen und persönliche Gegenstände vor der Abgabe aus dem Fahrzeug.",
@@ -808,7 +804,7 @@ export const services: ServicePage[] = priced(() => [
     outcome:
       "Beim Polieren tragen wir etwas Klarlack ab. Feine Waschspuren lassen sich so oft deutlich mildern. Bleibt der Fingernagel in einem Kratzer hängen, reicht er meist zu tief für eine Politur. Bei Steinschlägen, abgeplatztem Lack oder Rost ist ein Lackierbetrieb gefragt. Wie weit wir polieren können, beurteilen wir anhand des Lackbilds und der gemessenen Schichtdicke.",
     beforeBooking: [
-      `Plane ${packageById("premium").duration} (${packageById("premium").name}) bis ${packageById("keramik").duration} (${packageById("keramik").name}) ein.`,
+      "Wie lange wir brauchen, hängt vom Zustand des Lacks ab. Den Zeitplan stimmen wir vorab mit dir ab.",
       "Wurden Bauteile nachlackiert oder schon einmal poliert, sag es uns bitte vorab. Das beeinflusst, wie stark wir polieren können.",
       "Den genauen Umfang legen wir erst nach Lackprüfung und Messung fest.",
     ],
@@ -894,7 +890,7 @@ export const services: ServicePage[] = priced(() => [
       `Keramikversiegelung für dein Auto in Horb und Loßburg ab ${eur(packageById("keramik").price)}. Politur inklusive. Hol- und Bringservice in beiden Orten kostenlos.`,
     teaser: "Lackkorrektur und anschließende Keramikversiegelung.",
     intro:
-      `Kompaktklasse ab ${eur(packageById("keramik").price)} ${site.vatNote}, Dauer ${packageById("keramik").duration}. Politur vor der Versiegelung inklusive. Auf Wunsch mit Hol- und Bringservice.`,
+      `Kompaktklasse ab ${eur(packageById("keramik").price)} ${site.vatNote} Politur vor der Versiegelung inklusive. Auf Wunsch mit Hol- und Bringservice.`,
     group: "atelier",
     fromPrice: packageById("keramik").price,
     image: "/media/keramik.webp",
@@ -917,7 +913,7 @@ export const services: ServicePage[] = priced(() => [
       "Die Lackversiegelung lässt Wasser abperlen und erleichtert die Wäsche. Kratzfest wird der Lack dadurch nicht. Wie lange die Beschichtung hält, hängt von der Nutzung und Pflege deines Autos ab.",
     beforeBooking: [
       "Den verbindlichen Preis erfährst du nach der Prüfung deines Fahrzeugs und vor Arbeitsbeginn.",
-      "Plane ca. 2 Tage ein. Die Beschichtung braucht Zeit zum Aushärten.",
+      "Wie lange dein Auto bei uns bleibt, hängt vom Zustand des Lacks ab. Die Beschichtung braucht zusätzlich Zeit zum Aushärten.",
     ],
     requestDetails: [
       "Fahrzeugmarke, Modell, Baujahr und ungefähre Laufleistung",
@@ -1175,17 +1171,17 @@ export const faqs = priced(() => [
   {
     group: "Kosten",
     q: "Was kostet eine Keramikversiegelung?",
-    a: `White-Gloss Ceramic ab ${packageById("keramik").price} € für die Kompaktklasse ${site.vatNote} Die mehrstufige Politur und Lackkorrektur vor der Versiegelung ist inklusive. Dauer ${packageById("keramik").duration}. Der Endpreis hängt von Fahrzeugklasse und Lackzustand ab.`,
+    a: `White-Gloss Ceramic ab ${packageById("keramik").price} € für die Kompaktklasse ${site.vatNote} Die mehrstufige Politur und Lackkorrektur vor der Versiegelung ist inklusive. Der Endpreis hängt von Fahrzeugklasse und Lackzustand ab.`,
   },
   {
     group: "Dauer",
     q: "Wie lange dauert eine Keramikversiegelung?",
-    a: "Plane ca. 2 Tage ein. Der größere Teil entfällt auf Reinigung, Entfernung von Ablagerungen und Lackkorrektur. Anschließend muss die Keramik geschützt aushärten.",
+    a: "Das hängt vom Zustand des Lacks ab. Der größere Teil entfällt auf Reinigung, Entfernung von Ablagerungen und Lackkorrektur. Anschließend muss die Keramik geschützt aushärten. Den Zeitplan nennen wir dir nach der Prüfung.",
   },
   {
     group: "Dauer",
     q: "Wie lange dauert eine komplette Fahrzeugaufbereitung?",
-    a: "White-Gloss Classic: ca. 3 Std.; White-Gloss Signature: ca. 6 Std.; White-Gloss Ceramic: ca. 2 Tage. Bei starker Verschmutzung oder Gerüchen kann mehr Zeit nötig sein.",
+    a: "Das hängt vom Zustand deines Autos und vom gewählten Paket ab. Starke Verschmutzung, Gerüche oder eine Lackkorrektur brauchen mehr Zeit. Wir sehen uns dein Auto an und stimmen den Zeitplan mit dir ab.",
   },
   {
     group: "Fahrzeugaufbereitung",

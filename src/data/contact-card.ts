@@ -18,7 +18,6 @@ export const contactCard = {
   packages: packages.map((pack) => ({
     name: pack.name.replace("White-Gloss ", ""),
     price: pack.price,
-    duration: pack.duration,
     url: new URL(packagePath(pack.id), site.origin).href,
   })),
   vatNote: site.vatNote,

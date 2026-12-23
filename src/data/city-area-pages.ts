@@ -53,7 +53,7 @@ export const cityAreaPages: Readonly<Record<string, CityAreaPage>> = {
     handover:
       "Aus Freudenstadt ist die Übergabe in Loßburg ab 1. Januar 2027 eine zusätzliche Möglichkeit. Wenn du lieber keine Fahrt hast, holen wir das Auto bei dir ab, am Arbeitsplatz genauso wie zu Hause.",
     ceramic:
-      "Bei White-Gloss Ceramic bleibt dein Auto etwa zwei Tage bei uns. Wenn wir es in Freudenstadt abholen, planen wir die Rückfahrt erst nach der Versiegelung und der letzten Kontrolle ein.",
+      "Wie lange dein Auto bei White-Gloss Ceramic bei uns bleibt, hängt vom Zustand des Lacks ab. Wenn wir es in Freudenstadt abholen, planen wir die Rückfahrt erst nach der Versiegelung und der letzten Kontrolle ein.",
     leasing:
       "Wer in Freudenstadt ein Leasingauto zurückgeben muss, kann uns das Fahrzeug einige Wochen vorher zeigen. Wir prüfen es und sagen, was sinnvoll ist, damit möglichst wenig nachzuzahlen ist.",
     where:
@@ -98,7 +98,7 @@ export const cityAreaPages: Readonly<Record<string, CityAreaPage>> = {
     handover:
       "Du bist morgens schon bei der Arbeit? Dann vereinbaren wir einen Treffpunkt an deinem Arbeitsplatz in Alpirsbach.",
     ceramic:
-      "Wenn du dich für Ceramic entscheidest, plane rund zwei Tage ohne Auto ein. Wir stimmen bei der Abholung in Alpirsbach gleich mit dir ab, wann du es wieder brauchst.",
+      "Wenn du dich für Ceramic entscheidest, hängt die Dauer vom Zustand des Lacks ab. Wir stimmen bei der Abholung in Alpirsbach gleich mit dir ab, wann du es wieder brauchst.",
     leasing:
       "Vor der Leasingrückgabe in Alpirsbach lohnt es sich, die betroffenen Stellen gemeinsam durchzugehen. Du entscheidest, welche Arbeiten wir übernehmen.",
     where:

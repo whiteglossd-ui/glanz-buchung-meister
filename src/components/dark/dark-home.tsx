@@ -115,10 +115,7 @@ function Packages({ homePath }: { homePath: "/" | "/freudenstadt-lossburg" }) {
               <div className="sh-tagrow">{p.featured && <span className="sh-tag">Unsere Empfehlung</span>}</div>
               <h3 className="prow__t">{p.name}</h3>
               <p className="prow__d">{heroText(p.kicker)}</p>
-              <p className="prow__meta">
-                {p.duration}
-                {p.id === "keramik" ? " · Politur vor der Versiegelung inklusive" : ""}
-              </p>
+              {p.id === "keramik" ? <p className="prow__meta">Politur vor der Versiegelung inklusive</p> : null}
               <ul className="prow__meta list-disc pl-5">
                 {(p.id === "basis" ? [0, 1, 2] : p.id === "premium" ? [2, 3, 4] : [1, 2, 3]).map((i) => (
                   <li key={i}>{p.items[i]}</li>

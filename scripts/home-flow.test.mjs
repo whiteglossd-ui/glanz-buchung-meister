@@ -194,7 +194,10 @@ function evaluate(relativePath, dependencies, globals = {}) {
       if (name === "@/data/workshop-hours") return workshopHours;
       if (name === "@/data/offer-facts") return offerFacts;
       if (name === "@/components/offer-facts") return evaluate("components/offer-facts.tsx", {
-        "@tanstack/react-router": {useRouterState: () => ""},
+        "@tanstack/react-router": {
+          useRouterState: () => "",
+          Link: ({ to, ...props }) => React.createElement("a", { href: to, ...props }),
+        },
       });
       if (name in dependencies) return dependencies[name];
       if (name === "@/components/hero-text") return evaluate("components/hero-text.tsx", {});
