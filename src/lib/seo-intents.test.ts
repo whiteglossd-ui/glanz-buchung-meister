@@ -6,6 +6,7 @@ import { cmsSeoIntents, resolveSeoIntent, seoIntents } from "./seo-intents.ts";
 import { cityAreaPages } from "../data/city-area-pages.ts";
 import { cities, cityPickupPriceText } from "../data/site.ts";
 import { cityJourneyText, citySeoCopy } from "./city-copy.ts";
+import { TITLE_MAX, brandTitle } from "./brand-title.ts";
 import { parseBookingSelection, serviceBookingSelection } from "./booking-selection.ts";
 import { publicSeo } from "./seo-policy.ts";
 
@@ -72,11 +73,13 @@ test("each pickup city has an indexable vehicle-detailing keyword destination", 
     assert.ok(copy.description.length <= 160, copy.description);
     assert.doesNotMatch(copy.description, /Werkstatt in Horb|\d+\s*km/);
     if (city.slug === "horb-am-neckar") {
-      assert.equal(copy.title, "Fahrzeugaufbereitung Horb am Neckar ab 169 € – kostenlose Abholung");
+      assert.equal(copy.title, "Fahrzeugaufbereitung Horb am Neckar ab 169 €");
       assert.notEqual(copy.cluster, seoIntents["/"].cluster);
       continue;
     }
-    assert.equal(copy.title, `Fahrzeugaufbereitung ${city.name} ab 169 € – ${cityPickupPriceText(city)==="kostenlos"?"kostenlose Abholung":"Abholung nach Entfernung"}`);
+    assert.ok(copy.title.startsWith(`Fahrzeugaufbereitung ${city.name} ab 169 €`), copy.title);
+    assert.ok(brandTitle(copy.title).length <= TITLE_MAX, copy.title);
+    if (copy.title.includes("kostenlos")) assert.equal(cityPickupPriceText(city), "kostenlos");
     assert.equal(copy.cluster, `fahrzeugaufbereitung ${city.name.toLowerCase()}`);
     if (city.slug === "alpirsbach" || city.slug === "baiersbronn") {
       assert.equal(copy.heading, `Fahrzeugaufbereitung ${city.name} mit Abholung`);

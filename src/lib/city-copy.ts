@@ -53,9 +53,11 @@ export function citySeoCopy(city: City) {
       ? "Fahrzeugaufbereitung mit Abholung in Loßburg"
       : `Fahrzeugaufbereitung ${area ? "in" : "für"} ${city.name}`;
   const free = cityPickupFee(city) === 0;
+  const titel = `Fahrzeugaufbereitung ${city.name} ab ${packages[0].price} €`;
+  const mitAbholung = `${titel}, Abholung kostenlos`;
   const detail = localDetails[city.slug] ?? "Wir stimmen die Übergabe mit dir ab.";
   return {
-    title: `Fahrzeugaufbereitung ${city.name} ab ${packages[0].price} € – ${free ? "kostenlose Abholung" : "Abholung nach Entfernung"}`,
+    title: free && mitAbholung.length <= 60 ? mitAbholung : titel,
     heading,
     detail,
     description: `Fahrzeugaufbereitung ${city.name} ab ${packages[0].price} €. Hol- und Bringservice: ${free ? `kostenlos. Keramikversiegelung ab ${packages[2].price} €` : "Preis nach Entfernung ab Horb am Neckar, kein Festpreis"}.`,

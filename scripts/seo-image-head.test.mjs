@@ -7,6 +7,7 @@ import * as media from "../src/data/media-src.ts";
 import * as site from "../src/data/site.ts";
 import * as profile from "../src/data/google-profile.ts";
 import * as homeLocation from "../src/data/home-location.ts";
+import * as brandTitle from "../src/lib/brand-title.ts";
 import * as policy from "../src/lib/seo-policy.ts";
 import * as pageSchema from "../src/lib/page-schema.ts";
 
@@ -22,6 +23,7 @@ const dependencies = {
   "@/data/site": site,
   "@/data/google-profile": profile,
   "@/data/home-location": homeLocation,
+  "@/lib/brand-title": brandTitle,
   "@/lib/seo-policy": policy,
   "@/lib/page-schema": pageSchema,
 };
@@ -69,7 +71,7 @@ test("pageHead preserves ordinary JPEG, WebP and default image metadata", () => 
 
 test("Jede Startseite beschreibt genau die lokale Werkstatt ohne eigene Google-Sterne im Schema", () => {
   for (const [location, path, title] of [
-    ["horb", "/", "Fahrzeugaufbereitung in Horb am Neckar und Loßburg | White-Gloss Detailing"],
+    ["horb", "/", "Fahrzeugaufbereitung Horb am Neckar & Loßburg | White-Gloss"],
     ["lossburg", "/freudenstadt-lossburg", homeLocation.lossburgHome.title],
   ]) {
     const graph = exports.localBusinessJsonLd(location)["@graph"];
