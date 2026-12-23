@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { CeramicFact, LeasingFact } from "@/components/offer-facts";
 import { cities, cityPickupPriceText, pickupKeramikNote, site } from "@/data/site";
 import { holidayNotice, workshopCopy } from "@/data/workshop-hours";
 import { lossburgAddressLabel, lossburgFaqs, lossburgLocation, lossburgServiceCities } from "@/data/home-location";
@@ -92,6 +93,11 @@ export function RegionalHomeDetails() {
               Terminvereinbarung direkt in Loßburg abgeben. Für Orte außerhalb des kostenlosen Abholgebiets klären wir den Preis vorab nach der Entfernung ab Horb.{" "}
               <Link to="/abholservice" className="underline">Abholorte und Preise ansehen</Link>
             </p>
+            <div className="mt-9">
+              <h3 className="h3">Keramik und Leasing</h3>
+              <CeramicFact className="muted" place="Loßburg und Freudenstadt" />
+              <LeasingFact className="muted mt-4" place="Loßburg und Freudenstadt" />
+            </div>
           </div>
           <div className="lossburg-local__faq" id="lossburg-fragen">
             <h3 className="h3">Häufige Fragen zum Standort Loßburg</h3>

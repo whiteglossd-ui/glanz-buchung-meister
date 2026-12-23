@@ -86,7 +86,7 @@ function FaqPage() {
         shot="atelier"
         alt="Werkstatt von White-Gloss Detailing"
         kicker="Antworten vorab"
-        title="Häufige Fragen zur Fahrzeugaufbereitung"
+        title="Häufige Fragen zur Fahrzeugaufbereitung in Horb und Loßburg"
         lead={editorial.faq.lead}
         crumbs={[{ label: "Startseite", to: "/" }, { label: "Häufige Fragen" }]}
         actions={

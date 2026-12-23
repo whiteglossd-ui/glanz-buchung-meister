@@ -979,13 +979,13 @@ const WEEKEND_LOGO_CARD_BLOBS = Object.freeze({
 // die Wurzel gibt dem Browser abweichende Preise mit. `src/lib/webseite-live.test.ts` prüft beides.
 // 23.12.2026, Lars zu den Google-Titeln über 60 Zeichen: „Mach das wenn nichts schlechter wird“. Nur `<title>`, keine sichtbaren Texte.
 const PANEL_PREISE_BLOBS = Object.freeze({
-  "src/lib/city-copy.ts": "dbba29f1d9ddd174153c70cb71bb1c357ccfb81a",
+  "src/lib/city-copy.ts": "1ce027d766b5c219c35e9164bc0ed4bf0e201189",
   "src/routes/index.tsx": "a7957b41f44e410311e0319b83dbdb5d28d86c67",
-  "src/data/site.ts": "8c9b709c2ba31402ea68d6766837f3753212bf62",
+  "src/data/site.ts": "d60d266bf0e7a16de1f74573a3e2fac505fe0713",
   "src/data/home-location.ts": "bf727ae7afbbe6d1623c307843be2e85e88a6155",
   "src/lib/seo.ts": "926ae64a4597adec774a3140ee1328f574b7f63c",
   "src/routes/__root.tsx": "f88afd924d5af7056aa244afbe2a55b4f7e0a63a",
-  "src/routes/preise.tsx": "9ddae6c768a31c40e4052d0524587b1472e39687",
+  "src/routes/preise.tsx": "5c7f10baf0338732c6c29cf79f98cbec9982560b",
   "src/routes/ratgeber.index.tsx": "374db181811d1c348dae683f033974376759a7bb",
   "src/data/ratgeber.ts": "0f219e3d032291e75e802543c45994347fcf439a",
   "src/data/service-directory.ts": "64b2dcf963868ec5f69201e0dabdad1bf9d770d3",
@@ -993,7 +993,7 @@ const PANEL_PREISE_BLOBS = Object.freeze({
   "src/data/offer-facts.ts": "72c1138849414df813e2363a2efc268d646059ff",
   "src/components/before-after-slider.tsx": "da170ec47dba7e9fcd7f0b8e3241dd5c29ff192d",
   "src/components/customer-photo-gallery.tsx": "174bf3fa945b1ea22098fd29ba3a3fb5bee42167",
-  "src/components/offer-facts.tsx": "fd9306f0ba789657b9c0e11931991fef20dccf3c",
+  "src/components/offer-facts.tsx": "19f0aef8a6ebdb61b1f9ac5d35ecd025b67bf0f6",
   "src/components/dark/dark-chrome.tsx": "2ae31aa84fae67cf1b9d28a1af782381b1bb978b",
   "public/llms.txt": "82cfb7b8b18574c11d02af72e025cb72ca1eef31",
   "src/components/city-landing.tsx": "856662bcea142fa2b73f23763a114c1dd13fd0d8",
@@ -1004,10 +1004,10 @@ const PANEL_PREISE_BLOBS = Object.freeze({
   "src/components/dark/dark-home.tsx": "6379cc020a562f78533610fae1f245f08fe35289",
   "src/components/configurator.tsx": "1f1911a467f9703f4211da1f3a7880ec2bf1bd5c",
   "src/data/editorial-guides.json": "79a09148577d0703ce946afc25d1518e8c406cee",
-  "src/routes/leistungen.$slug.index.tsx": "afecb7667a7eeb7c53fefdbbfe7bed921ccc1f27",
+  "src/routes/leistungen.$slug.index.tsx": "f7ab1e3f43895bf8368d8c85b9e0e8eecb35e4a4",
   "src/routes/leistungen.index.tsx": "7ab07aa306602f21c53d273ece6e23e773712956",
   "src/data/contact-card.ts": "9a21ee6ef6b681a8a6f290fbcde8d58ecea3286e",
-  "src/components/city-area-guide.tsx": "b33b01a3b9beec6fea6071ae043c8c112ad21b57",
+  "src/components/city-area-guide.tsx": "350d6565d313e1160b6b323837e0bed690582244",
   "src/data/city-area-pages.ts": "a82ee02943c1e2a2497621abe59f4b5e352070e3",
   "src/components/dark/slogan-marquee.tsx": "01f311930cd1fddeaa1cdb7186f263ca998f0662",
   // Inhalte aus dem Panel (Vertrag v3): Großauftrag von Lars, 23.12.2026. Ohne Panel-Änderung bleibt jeder Text gleich.
@@ -1015,10 +1015,15 @@ const PANEL_PREISE_BLOBS = Object.freeze({
   "src/components/page-hero.tsx": "d44c0fd98e28d337e238fac1d720862309ec0e00",
   "src/components/rundum-service-form.tsx": "2409ea07c48943126adecbf4ed0859261568f341",
   "src/routes/abholservice.index.tsx": "874ac1c0eefec0186e34288d544d16e60c2ee293",
-  "src/routes/faq.tsx": "38b1347f5386ab9e47eb1373b584f18f17d75cdc",
+  "src/routes/faq.tsx": "c0844e1d1772326e03f4eb211b7ccb2732ec7a4f",
   "src/components/partner-landing.tsx": "43d33c135f62dbffd00f35f0735862089d4c0847",
   "src/data/workshop-hours.ts": "4b3334e996a428612c1723c81e4b81dd8d698cc9",
   "src/routes/sitemap[.]xml.ts": "0f017e67faa1007787c666c06f95b34aec36619d",
+  // Acht Website-Punkte von Lars, 24.12.2026: Orte in H1, Links und Preise für Loßburg, Freudenstadt und Oberndorf, Adressen sichtbar, lastmod.
+  "src/data/sitemap-static.xml": "f6aab449b7a3d4c23df05eeb7ba31215efa51ee2",
+  "src/components/regional-home-details.tsx": "24b059e32b8b433b63489966d76be8cd6cfd7503",
+  "src/components/workshop-map.tsx": "c6fb679a6e63c208df603c0f2c523a16e368e572",
+  "src/routes/kontakt.tsx": "b33449520772daca7378e89b6b6a2ab6f376fc3e",
 });
 
 function sourceBlobId(source) {

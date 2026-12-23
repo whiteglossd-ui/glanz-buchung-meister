@@ -54,7 +54,8 @@ export function citySeoCopy(city: City) {
       : `Fahrzeugaufbereitung ${area ? "in" : "für"} ${city.name}`;
   const free = cityPickupFee(city) === 0;
   const titel = `Fahrzeugaufbereitung ${city.name} ab ${packages[0].price} €`;
-  const mitAbholung = `${titel}, Abholung kostenlos`;
+  // Freudenstadt (Lars, 24.12.2026): „kostenlos“ ergäbe 63 Zeichen, Google schneidet nach 60 ab.
+  const mitAbholung = `${titel}, Abholung ${city.slug === "freudenstadt" ? "gratis" : "kostenlos"}`;
   const detail = localDetails[city.slug] ?? "Wir stimmen die Übergabe mit dir ab.";
   return {
     title: free && mitAbholung.length <= 60 ? mitAbholung : titel,

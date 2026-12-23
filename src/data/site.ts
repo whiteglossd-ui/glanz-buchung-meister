@@ -1014,7 +1014,7 @@ export const services: ServicePage[] = priced(() => mitPanelLeistungen([
   {
     slug: "leasingrueckgabe",
     seoNav: "Leasingaufbereitung",
-    title: "Aufbereitung vor der Leasingrückgabe in Horb",
+    title: "Aufbereitung vor der Leasingrückgabe in Horb, Loßburg und Freudenstadt",
     nav: "Leasingaufbereitung",
     metaTitle: `Leasingaufbereitung Horb, Loßburg & Freudenstadt ab ${leasingFromPrice} €`,
     description:

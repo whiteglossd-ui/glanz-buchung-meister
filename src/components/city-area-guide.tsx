@@ -50,6 +50,18 @@ export function CityAreaGuide({ city, area }: { city: City; area: CityAreaPage }
           <p className="mt-5 max-w-2xl leading-relaxed text-muted">{area.intro}</p>
           <p className="mt-4 max-w-2xl leading-relaxed text-muted">{area.places}</p>
           <p className="mt-4 max-w-2xl leading-relaxed text-muted">{area.handover}</p>
+          {city.slug === "oberndorf-am-neckar" && (
+            <p className="mt-4 max-w-2xl leading-relaxed text-muted">
+              Eine Fahrzeugaufbereitung für dein Auto aus Oberndorf gibt es mit Classic ab {eur(packages[0].price)}, mit Politur im Paket
+              Signature ab {eur(packages[1].price)}. Die{" "}
+              <a className="underline" href="/leistungen/keramikversiegelung">Keramikversiegelung mit Politur</a> beginnt bei{" "}
+              {eur(keramik.price)}, die{" "}
+              <a className="underline" href="/leistungen/leasingrueckgabe">Aufbereitung vor der Leasingrückgabe</a> bei{" "}
+              {eur(leasingFromPrice)}. Für Hol- und Bringservice nach Oberndorf rechnen wir nach der Entfernung ab Horb. Du kennst den Preis,
+              bevor du zusagst.{" "}
+              <a className="underline" href="/abholservice">Alle Abholorte und Preise</a>
+            </p>
+          )}
           <dl className="mt-8 grid max-w-4xl gap-6 sm:grid-cols-2">
             {facts.map((fact) => (
               <div key={fact.label} className="border-l border-line pl-4">
@@ -81,6 +93,12 @@ export function CityAreaGuide({ city, area }: { city: City; area: CityAreaPage }
             Keramikversiegelung für Kunden aus {n}
           </h2>
           <p className="mt-5 max-w-2xl leading-relaxed text-muted">{area.ceramic}</p>
+          {city.slug === "freudenstadt" && (
+            <p className="mt-4 max-w-2xl leading-relaxed text-muted">
+              Für eine <a className="underline" href="/leistungen/keramikversiegelung">Keramikversiegelung in Freudenstadt</a> kommen wir zu dir:
+              Der Hol- und Bringservice ist hier kostenlos. Ceramic gibt es ab {eur(keramik.price)} inklusive Politur.
+            </p>
+          )}
           <p className="mt-4 max-w-2xl leading-relaxed text-muted">
             White-Gloss Ceramic ab {eur(keramik.price)} {site.vatNote} Zuerst messen wir die Lackdicke, dann folgen mehrstufige Politur und Lackkorrektur. Erst danach versiegeln wir den Lack.
           </p>

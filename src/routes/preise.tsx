@@ -91,7 +91,7 @@ function PreisePage() {
       <PageHero
         alt=""
         kicker="Preisübersicht"
-        title="Was kostet eine Fahrzeugaufbereitung in Horb?"
+        title="Was kostet eine Fahrzeugaufbereitung in Horb und Loßburg?"
         lead={`Vergleiche die drei Pakete oder berechne den Preis für dein Auto. Die Einstiegspreise gelten für die Kompaktklasse ${site.vatNote}`}
         crumbs={[
           { label: "Startseite", to: "/" },

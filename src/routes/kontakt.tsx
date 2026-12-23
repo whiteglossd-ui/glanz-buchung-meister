@@ -80,10 +80,10 @@ function KontaktPage() {
             </p>
             <p>Bei Fragen zu einem bestehenden Termin nenne uns bitte das Fahrzeug und das Datum.</p>
           </SbAccordion>
-          <SbAccordion summary="Büro und Fahrzeugannahme in Horb am Neckar">
+          <SbAccordion summary="Büro und Fahrzeugannahme in Horb am Neckar" open>
             <p className="sb-big">{`${site.street}, ${site.postalCode} ${site.city}`}</p>
           </SbAccordion>
-          <SbAccordion summary="Werkstatt Loßburg">
+          <SbAccordion summary={`Werkstatt Loßburg ab ${lossburgLocation.opening}`} open>
             <p className="sb-big">{lossburgAddressLabel}</p>
             <p>
               Neueröffnung {lossburgLocation.opening}. {lossburgHandoverNote}
@@ -131,6 +131,9 @@ function KontaktPage() {
       </SbSection>
       <SbSection title="Karte zur Fahrzeugannahme in Horb">
         <WorkshopMap />
+      </SbSection>
+      <SbSection title="Karte zur Werkstatt in Loßburg">
+        <WorkshopMap location="lossburg" />
       </SbSection>
     </main>
   );

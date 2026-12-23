@@ -40,9 +40,9 @@ export function SbSection({
 }
 
 /** Aufklappbarer Eintrag wie in der Sandbox (.acc): Frage links, Plus rechts. */
-export function SbAccordion({ summary, children }: { summary: ReactNode; children: ReactNode }) {
+export function SbAccordion({ summary, open, children }: { summary: ReactNode; open?: boolean; children: ReactNode }) {
   return (
-    <details className="sb-acc">
+    <details className="sb-acc" open={open}>
       <summary>
         <span>{summary}</span>
         <i aria-hidden="true" />
