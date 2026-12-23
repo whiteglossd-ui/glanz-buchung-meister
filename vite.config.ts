@@ -17,6 +17,8 @@ import {
 import { grokPwaPlugin } from "./scripts/grok-pwa-plugin.mjs";
 // @ts-expect-error JS plugin alongside the TS vite config
 import { appEnvPlugin } from "./scripts/app-env-plugin.mjs";
+// @ts-expect-error JS helper alongside the TS vite config
+import { withoutRootStyles } from "./scripts/root-styles.mjs";
 import { isMigrationFile } from "./scripts/migration-plan.mjs";
 import { blockLocalHosting } from "./scripts/hosting-policy.mjs";
 import { guardProductionHosting } from "./scripts/guard-production-hosting.mjs";
@@ -37,6 +39,42 @@ function gzipSmallStylesheets(): Plugin {
           const gzip = gzipSync(asset.source);
           if (gzip.length < size) {
             this.emitFile({ type: "asset", fileName: asset.fileName + ".gz", source: gzip });
+          }
+        }
+      },
+    },
+  };
+}
+
+/**
+ * The document already carries the root styles inline (`inlineCss`), but Vite only
+ * recognises <link> tags and would append the same file again behind the page
+ * styles of a lazily loaded route. Rules of equal specificity then flip, for
+ * example the package cards on the home page. Lazy chunks therefore must not
+ * request the root styles; their entry points at the already loaded start script.
+ */
+function keepRootStylesInlineOnly(): Plugin {
+  return {
+    name: "white-gloss:keep-root-styles-inline-only",
+    apply: "build",
+    applyToEnvironment: (env) => env.name === "client",
+    // Changed preload lists need new file names, otherwise browsers keep cached copies.
+    augmentChunkHash: () => "root-styles-inline-only",
+    generateBundle: {
+      order: "post",
+      handler(_options, bundle) {
+        const chunks = Object.values(bundle).filter((file) => file.type === "chunk");
+        const entry = chunks.find((chunk) => chunk.isEntry);
+        if (!entry) return this.error("Startdatei der Webseite nicht gefunden.");
+        const rootStyles = [entry.fileName, ...entry.imports].flatMap((name) => {
+          const file = bundle[name];
+          return file?.type === "chunk" ? [...(file.viteMetadata?.importedCss ?? [])] : [];
+        });
+        if (!rootStyles.length) return this.error("Haupt-Stile der Webseite nicht gefunden.");
+        for (const chunk of chunks) {
+          chunk.code = withoutRootStyles(chunk.code, rootStyles, entry.fileName);
+          if (rootStyles.some((file) => chunk.code.includes(file))) {
+            return this.error(`${chunk.fileName} lädt die Haupt-Stile ein zweites Mal.`);
           }
         }
       },
@@ -244,6 +282,7 @@ export default defineConfig(({ command, isPreview }) => {
   },
   plugins: [
     gzipSmallStylesheets(),
+    keepRootStylesInlineOnly(),
     pgliteBootstrapPlugin(),
     securityHeadersPlugin(),
     // Before tanstackStart so /auth/popup never falls through to the SPA.
