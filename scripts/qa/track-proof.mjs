@@ -69,11 +69,11 @@ export async function checkReceipt(page, accepted) {
     // Die Vorgangsnummer steht nur noch auf der Seite, nicht in der Adresse.
     const reference = (await page.locator("main").innerText()).match(/WG-\d+/)?.[0];
     assert.ok(reference);
+    assert.ok(!JSON.stringify(commands).includes(reference), "Google must not receive the booking reference");
     assert.deepEqual(hits("conversion")[0][2], {
       send_to: ads + "/" + env.VITE_GOOGLE_ADS_CONVERSION_LABEL,
       value: 1,
       currency: "EUR",
-      transaction_id: reference,
     });
   }
 }
