@@ -142,18 +142,20 @@ function ensureDataLayer(): void {
  * Kundenmail: /auftragsstatus?vorgang=…&token=…) oder die zur Anmeldung gehören.
  * Der Standardaufruf `config` meldet die volle Adresse an Google, deshalb lädt
  * der Tag hier gar nicht. Die Danke-Seite bleibt erlaubt (Conversion): Ihre Adresse
- * trägt keine Vorgangsnummer, siehe `mask` in `configurator.tsx`.
+ * trägt keine Vorgangsnummer, siehe `mask` in `configurator.tsx`. Nur ein alter Link
+ * mit Vorgangsnummer (/danke?vorgang=…) bleibt gesperrt.
  */
 const GOOGLE_TAG_BLOCKED_PATH = /^\/(?:auftragsstatus|login|admin)(?:\/|$)/;
 
-export function googleTagPathAllowed(pathname: string): boolean {
-  return !GOOGLE_TAG_BLOCKED_PATH.test(pathname);
+export function googleTagPathAllowed(pathname: string, search = ""): boolean {
+  if (GOOGLE_TAG_BLOCKED_PATH.test(pathname)) return false;
+  return !(/^\/danke\/?$/.test(pathname) && new URLSearchParams(search).has("vorgang"));
 }
 
 export function loadGoogleTag(options?: { adsId?: string | null; ga4Id?: string | null }): boolean {
   if (typeof window === "undefined" || typeof document === "undefined") return false;
   if (getStoredConsent() !== "accepted") return false;
-  if (!googleTagPathAllowed(window.location?.pathname ?? "/")) return false;
+  if (!googleTagPathAllowed(window.location?.pathname ?? "/", window.location?.search)) return false;
 
   const adsId =
     options && options.adsId !== undefined

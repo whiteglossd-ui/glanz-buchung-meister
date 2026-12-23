@@ -42,7 +42,7 @@ function installFakeBrowser() {
 
   const storage = new Map<string, string>([["wg-consent", "accepted"]]);
   const fakeWindow = {
-    location: { hostname: "white-gloss.de", pathname: "/" },
+    location: { hostname: "white-gloss.de", pathname: "/" } as { hostname: string; pathname: string; search?: string },
     localStorage: { getItem: (key: string) => storage.get(key) ?? null },
     dataLayer: undefined as unknown[] | undefined,
     gtag: undefined as ((...args: unknown[]) => void) | undefined,
@@ -246,6 +246,16 @@ describe("loadGoogleTag", () => {
     fakeWindow.location = { hostname: "white-gloss.de", pathname: "/danke" };
     assert.equal(loadGoogleTag({ adsId: DEFAULT_GOOGLE_ADS_ID }), true);
     assert.equal(appendedScripts.length, 1);
+  });
+
+  it("alter Danke-Link mit Vorgangsnummer lädt kein Google-Skript", () => {
+    const { fakeWindow, appendedScripts } = installFakeBrowser();
+    for (const pathname of ["/danke", "/danke/"]) {
+      fakeWindow.location = { hostname: "white-gloss.de", pathname, search: "?vorgang=WG-12&mail=queued" };
+      assert.equal(loadGoogleTag({ adsId: DEFAULT_GOOGLE_ADS_ID }), false, pathname);
+    }
+    assert.equal(appendedScripts.length, 0);
+    assert.equal(fakeWindow.dataLayer, undefined, "keine Adresse mit Vorgangsnummer an Google");
   });
 
   it("lädt ohne window kein Skript", () => {
