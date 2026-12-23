@@ -7,6 +7,7 @@ import * as media from "../src/data/media-src.ts";
 import * as site from "../src/data/site.ts";
 import * as profile from "../src/data/google-profile.ts";
 import * as homeLocation from "../src/data/home-location.ts";
+import * as panelInhalte from "../src/data/panel-inhalte.ts";
 import * as brandTitle from "../src/lib/brand-title.ts";
 import * as policy from "../src/lib/seo-policy.ts";
 import * as pageSchema from "../src/lib/page-schema.ts";
@@ -24,6 +25,7 @@ const dependencies = {
   "@/data/google-profile": profile,
   "@/data/home-location": homeLocation,
   "@/lib/brand-title": brandTitle,
+  "@/data/panel-inhalte": panelInhalte,
   "@/lib/seo-policy": policy,
   "@/lib/page-schema": pageSchema,
 };

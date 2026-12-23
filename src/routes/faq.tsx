@@ -13,6 +13,7 @@ import editorial from "@/data/editorial-guides.json";
 import editorialHead from "@/data/editorial-head.json";
 import { listPublishedCms } from "@/lib/cms.functions";
 import { pageHead } from "@/lib/seo";
+import { mitPanelFragen, neuePanelFragen } from "@/data/panel-inhalte";
 
 export const Route = createFileRoute("/faq")({
   loader: async () => {
@@ -62,10 +63,11 @@ function FaqPage() {
     { group:"Kosten", q:"Was kostet die Leasingaufbereitung und kann trotzdem eine Nachzahlung anfallen?", a:leasingText },
     { group:"Allgemein", q:"Wie wird White-Gloss bei Google bewertet?", a:ratingText },
     ...(holidays ? [{group:"Allgemein", q:"Wann ist über Weihnachten und Neujahr geschlossen?",a:holidays}]:[]),
-    ...faqs, ...extraFaqs
+    ...faqs, ...extraFaqs,
+    ...neuePanelFragen("/faq").map((frage) => ({ group: "Weitere Fragen", ...frage })),
   ];
   const groups = [
-    ...editorial.faq.groups.map((group) => ({ ...group, items: dedupe(group.items) })),
+    ...editorial.faq.groups.map((group) => ({ ...group, items: dedupe(mitPanelFragen(group.items)) })),
     ...[...new Set(base.map((f) => f.group))].map((title, i) => ({
       id: title === "Dauer" ? "faq-dauer" : `faq-basis-${i}`,
       title,

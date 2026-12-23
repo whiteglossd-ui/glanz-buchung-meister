@@ -1,3 +1,4 @@
+import { mitPanelFragen, neuePanelFragen, panelInhalte } from "./panel-inhalte.ts";
 import { klassenPreis, priced, prices, vehicleFactors } from "./prices.ts";
 import { lossburgAddressLabel, lossburgLocation } from "./home-location.ts";
 import { leasingFromPrice, site, type ServicePage } from "./site.ts";
@@ -13,8 +14,21 @@ type ServiceCopy = Pick<Partial<ServicePage>, "intro" | "steps"> & {
   questions?: ServiceQuestion[];
 };
 
+const mitFragen = (seiten: Record<string, ServiceCopy>) =>
+  Object.fromEntries(
+    Object.entries(seiten).map(([slug, seite]) => [
+      slug,
+      {
+        ...seite,
+        ...(seite.questions && { questions: [...mitPanelFragen(seite.questions), ...neuePanelFragen(`/leistungen/${slug}`)] }),
+        // Im Panel geänderte Einleitung geht vor.
+        ...(seite.intro && panelInhalte().leistungen[slug] && { intro: panelInhalte().leistungen[slug].intro }),
+      },
+    ]),
+  );
+
 /** Editorial text for the public service pages. Prices and package contents come from the catalog. */
-export const servicePageCopy: Partial<Record<string, ServiceCopy>> = priced(() => ({
+export const servicePageCopy: Partial<Record<string, ServiceCopy>> = priced(() => mitFragen({
   fahrzeugaufbereitung: {
     photoHint: "Zeig uns den Wagen von außen und die Stellen, die dir im Innenraum auffallen. Sag dazu, ob du ihn im Alltag weiterfährst, verkaufst oder zurückgibst.",
     questions: [

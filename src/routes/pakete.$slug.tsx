@@ -20,6 +20,7 @@ import {
   site,
   vehicleClasses,
   type Package,
+  freePickupWord,
 } from "@/data/site";
 import {
   campaignQuery,
@@ -179,7 +180,7 @@ export function PackagePage({ pack: p }: { pack: Package }) {
         <p>
           {ratingText} · Annahme in Horb und Loßburg ·{" "}
           <a className="underline" href="/abholservice">
-            Kostenlose Abholung in neun Orten
+            Kostenlose Abholung in {freePickupWord} Orten
           </a>
         </p>
       </PageHero>

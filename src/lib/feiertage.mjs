@@ -26,11 +26,20 @@ function ostersonntag(jahr) {
   return Date.UTC(jahr, Math.floor(summe / 31) - 1, (summe % 31) + 1, 12);
 }
 
+/** Vom Betreiber im Panel geschlossen: Wochentage (0 = Sonntag) und einzelne Tage mit Namen. */
+let geschlossen = { wochentage: [], tage: {} };
+export function setGeschlossen(wochentage, tage) {
+  geschlossen = { wochentage, tage };
+}
+
 /** Name des geschlossenen Tages („JJJJ-MM-TT“) oder null. Wochenenden zählen hier nicht. */
 export function feiertag(tag) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(tag)) return null;
   const fest = FEST[tag.slice(5)];
   if (fest) return fest;
+  if (Object.hasOwn(geschlossen.tage, tag)) return geschlossen.tage[tag];
+  const wochentag = new Date(`${tag}T12:00:00Z`).getUTCDay();
+  if (wochentag % 6 !== 0 && geschlossen.wochentage.includes(wochentag)) return "Geschlossen";
   const abstand = Math.round((Date.parse(`${tag}T12:00:00Z`) - ostersonntag(Number(tag.slice(0, 4)))) / 86_400_000);
   return BEWEGLICH[abstand] ?? null;
 }

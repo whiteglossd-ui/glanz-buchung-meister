@@ -6,6 +6,7 @@ import type { LucideIcon } from "lucide-react";
 import { PageCrumbs } from "@/components/page-hero";
 import { WhatsAppPhotoCta } from "@/components/whatsapp-photo-cta";
 import { partnerPages } from "@/data/service-directory";
+import { mitPanelFragen, neuePanelFragen, panelInhalte } from "@/data/panel-inhalte";
 import { cities, site } from "@/data/site";
 import { serializeJsonLd } from "@/lib/json-ld";
 import type { PartnerInquiry } from "@/lib/rundum-service";
@@ -154,7 +155,13 @@ function OptionFigure({ option }: { option: LandingOption }) {
   );
 }
 
-export function PartnerLanding({ config }: { config: PartnerLandingConfig }) {
+export function PartnerLanding({ config: eingebaut }: { config: PartnerLandingConfig }) {
+  // Im Panel geänderte Texte gehen vor.
+  const config: PartnerLandingConfig = {
+    ...eingebaut,
+    ...panelInhalte().seiten[eingebaut.path],
+    faqs: [...mitPanelFragen(eingebaut.faqs), ...neuePanelFragen(eingebaut.path)],
+  };
   const inquiry = config.id;
   const url = absUrl(config.path);
   const serviceLd = {

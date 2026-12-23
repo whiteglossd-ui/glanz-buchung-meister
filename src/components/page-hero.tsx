@@ -4,6 +4,7 @@ import { cloneElement, isValidElement, type ReactElement, type ReactNode } from 
 import type { ShotName } from "./media";
 import type { SlotPhoto } from "./partner-landing";
 import { cn } from "@/lib/utils";
+import { panelInhalte } from "@/data/panel-inhalte";
 import { heroAvifSrcSet, heroWebpSrcSet } from "@/data/media-src";
 import { pageHeroSizes } from "@/lib/seo";
 import { heroText } from "@/components/hero-text";
@@ -187,6 +188,9 @@ export function PageHero({
   children?: ReactNode;
 }) {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
+  // Titel und Einleitung, die der Betreiber im Panel geändert hat.
+  const eigene = panelInhalte().seiten[pathname];
+  if (eigene) ({ title, lead } = eigene);
   const hero = sandboxHeroImage(pathname);
   // Das eigene Seitenfoto steht unter dem Startbild und lädt erst beim Scrollen.
   // Das allgemeine Werkstattfoto (atelier) ohne eigenes Motiv entfällt dort.

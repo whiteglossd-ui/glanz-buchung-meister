@@ -18,6 +18,7 @@ import {
   polishText,
 } from "../data/offer-facts.ts";
 import { lossburgAddressLabel, lossburgLocation } from "../data/home-location.ts";
+import { panelInhalte } from "../data/panel-inhalte.ts";
 import { holidayNotice, workshopCopy } from "../data/workshop-hours.ts";
 
 /**
@@ -55,7 +56,7 @@ export function offerFiles(stand = "22.12.2026"): [short: string, full: string] 
     `- Telefon ${site.phoneDisplay} (${site.phoneHref.slice(4)}) · E-Mail ${site.email}`,
     `- ${workshopCopy.regular}`,
     `- ${workshopCopy.notice}`,
-    `- ${holidayNotice(new Date("2026-12-17"))}`,
+    ...[holidayNotice(panelInhalte().zeiten ? new Date() : new Date("2026-12-17"))].filter(Boolean).map((hinweis) => `- ${hinweis}`),
     ...(originalLogoHref ? [`- [Offizielles Logo von White-Gloss Detailing](${site.origin}${originalLogoHref})`] : []),
     `- [Startseite](${site.origin}/)`,
     `- [Kontakt](${site.origin}/kontakt)`,

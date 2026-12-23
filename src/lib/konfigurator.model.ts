@@ -1,5 +1,6 @@
 import { quoteV10 } from "./price-engine-v10.mjs";
 import { feiertag } from "./feiertage.mjs";
+import { priced } from "../data/prices.ts";
 import { cities, cityPickupFee, leasingLimit, pickupAddressNote } from "../data/site.ts";
 import { lossburgAddressLabel, lossburgLocation } from "../data/home-location.ts";
 import type { PriceModelV10 as PriceModel } from "./price-engine-v10.mjs";
@@ -301,10 +302,10 @@ export function zustandPreisText(zeile: ZustandZeile, option: string, model: Pri
   return `${extra?.guideStages?.includes(option) ? "Richtwert " : ""}${extra?.fromStages?.includes(option) ? "ab " : ""}+${euro(eur)}`;
 }
 
-/** Die neun Orte mit kostenlosem Hol- und Bringservice (aus `src/data/site.ts`). */
-export const ABHOL_ORTE = cities
+/** Orte mit kostenlosem Hol- und Bringservice (aus `src/data/site.ts`). */
+export const ABHOL_ORTE = priced(() => cities
   .filter((city) => cityPickupFee(city) === 0)
-  .map((city) => ({ slug: city.slug, name: city.name, kostenlos: true as const }));
+  .map((city) => ({ slug: city.slug, name: city.name, kostenlos: true as const })));
 export const ABHOL_HINWEIS = pickupAddressNote;
 
 const euro = (n: number) => `${n.toLocaleString("de-DE")} €`;

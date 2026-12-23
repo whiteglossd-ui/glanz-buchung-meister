@@ -7,7 +7,7 @@ import { IconArrowRight } from "@/components/icons";
 import { ServiceDetail } from "@/components/service-detail";
 import { PageHero } from "@/components/page-hero";
 import { ctaPrimary } from "@/components/ui";
-import { cities, cityPickupPriceText, pickupTierSummary, pickupKeramikNote, site } from "@/data/site";
+import { cities, cityPickupPriceText, freePickupCount, freePickupWord, pickupTierSummary, pickupKeramikNote, site } from "@/data/site";
 import { workshopCopy } from "@/data/workshop-hours";
 import { pageHead } from "@/lib/seo";
 import { pickupServiceJsonLd } from "@/lib/page-schema";
@@ -18,8 +18,8 @@ export const Route = createFileRoute("/abholservice/")({
   component: AbholIndex,
   head: () =>
     pageHead({
-      title: `Hol- und Bringservice in 9 Orten kostenlos | ${site.name}`,
-      description: `Hol- und Bringservice für deine Fahrzeugaufbereitung in Horb und Loßburg. In neun Orten kostenlos, sonst Preis nach Entfernung ab Horb. Alle ${cities.length} Orte.`,
+      title: `Hol- und Bringservice in ${freePickupCount} Orten kostenlos | ${site.name}`,
+      description: `Hol- und Bringservice für deine Fahrzeugaufbereitung in Horb und Loßburg. In ${freePickupWord} Orten kostenlos, sonst Preis nach Entfernung ab Horb. Alle ${cities.length} Orte.`,
       path: "/abholservice",
       ...sandboxHeroPreload("/abholservice"),
     }),

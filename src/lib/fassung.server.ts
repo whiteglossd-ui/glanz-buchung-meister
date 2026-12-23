@@ -10,6 +10,8 @@ import { PRICE_MODEL_V10, validatePriceModel } from "./price-engine-v10.mjs";
  * Etappe 7 (O-6-1): v2 trägt „karten“ (Erklärung und Foto je Preis-Eintrag aus dem Panel-Editor). v1 bleibt lesbar (ohne Karten).
  */
 export const FASSUNG_PROTOCOL = "white-gloss-fassung/v2" as const;
+/** v3 = v2 plus „inhalte“ (siehe `panel-inhalte.server.ts`). Ein älteres Panel antwortet auf `?v=3` weiter mit v2. */
+export const FASSUNG_PROTOCOL_V3 = "white-gloss-fassung/v3" as const;
 export const FASSUNG_PROTOCOL_V1 = "white-gloss-fassung/v1" as const;
 /** Kennung einer Karte wie im Panel-Editor (`preistext:<bereich>:<schlüssel>` ohne Präfix). */
 export const FASSUNG_KARTE_PATTERN = /^(?:paket|klasse|aufschlag|extra):[a-z0-9_]{1,60}$/;
@@ -22,7 +24,7 @@ export const KARTE_TEXT_MAX = 600;
 const PANEL_MEDIEN_ENDPOINT = "https://panel.white-gloss.de/api/website/medien/";
 export const FASSUNG_MAX_BYTES = 512 * 1024;
 export const FASSUNG_HEADER = "x-white-gloss-fassung";
-export const FASSUNG_ENDPOINT = "https://panel.white-gloss.de/api/website/fassung";
+export const FASSUNG_ENDPOINT = "https://panel.white-gloss.de/api/website/fassung?v=3";
 
 export type PriceModel = import("./price-engine-v10.mjs").PriceModelV10;
 export type FassungFoto = { sha256: string; mime: "image/jpeg" | "image/png"; width: number; height: number; alt: string };
@@ -32,15 +34,15 @@ export const FASSUNG_TEXT_PATTERN =
   /^(?:seite:(?:h1|intro)|seo:(?:titel|beschreibung)|abschnitt:(?:fahrzeug|innen|aussen|lack|leistungen|uebergabe|uebersicht|anfrage):(?:text|tipp))$/;
 export type FassungText = { key: string; text: string };
 export type FassungFaq = { frage: string; antwort: string };
-export type FassungLive = { revision: number; payloadHash: string; publishedAt: string; priceModel: PriceModel; karten: FassungKarte[]; texte: FassungText[]; faq: FassungFaq[] };
+export type FassungLive = { revision: number; payloadHash: string; publishedAt: string; priceModel: PriceModel; karten: FassungKarte[]; texte: FassungText[]; faq: FassungFaq[]; inhalte?: Record<string, unknown> };
 export type Fassung = {
-  protocol: typeof FASSUNG_PROTOCOL | typeof FASSUNG_PROTOCOL_V1;
+  protocol: typeof FASSUNG_PROTOCOL_V3 | typeof FASSUNG_PROTOCOL | typeof FASSUNG_PROTOCOL_V1;
   issuedAt: string;
   gate: { open: boolean };
   live: FassungLive | null;
 };
 export type FassungState =
-  | { source: "fassung"; revision: number; publishedAt: string; priceModel: PriceModel; karten: FassungKarte[]; texte?: FassungText[]; faq?: FassungFaq[] }
+  | { source: "fassung"; revision: number; publishedAt: string; priceModel: PriceModel; karten: FassungKarte[]; texte?: FassungText[]; faq?: FassungFaq[]; inhalte?: Record<string, unknown> }
   | { source: "eingebaut" };
 export type FotoEintrag = { bytes: Uint8Array; mime: FassungFoto["mime"] };
 /** Inhalt einer Karte für die Seite: nur, was die Fassung wirklich liefert (sonst gilt der eingebaute Text). */
@@ -117,17 +119,18 @@ export function verifyFassung(raw: string, signature: string, secret: string): F
   need(timingSafeEqual(expected, Buffer.from(signature, "hex")), "Signatur passt nicht.");
   const data = JSON.parse(raw) as Fassung;
   need(exactKeys(data, ["protocol", "issuedAt", "gate", "live"]), "Unbekannter Aufbau.");
-  need(data.protocol === FASSUNG_PROTOCOL || data.protocol === FASSUNG_PROTOCOL_V1, "Falsches Protokoll.");
+  need(data.protocol === FASSUNG_PROTOCOL_V3 || data.protocol === FASSUNG_PROTOCOL || data.protocol === FASSUNG_PROTOCOL_V1, "Falsches Protokoll.");
   need(isTimestamp(data.issuedAt), "Zeitstempel fehlt.");
   need(exactKeys(data.gate, ["open"]) && typeof data.gate.open === "boolean", "Gate-Angabe fehlt.");
   if (data.live === null) return data;
   need(data.gate.open === true, "Bei geschlossenem Gate gibt es keine Live-Fassung.");
   const live = data.live;
-  const v2 = data.protocol === FASSUNG_PROTOCOL;
+  const v3 = data.protocol === FASSUNG_PROTOCOL_V3;
+  const v2 = v3 || data.protocol === FASSUNG_PROTOCOL;
   const keys = ["revision", "payloadHash", "publishedAt", "priceModel"];
   // v2 mit „texte“ und „faq“ (Etappe 7T) oder ohne beide (Etappe 7). Nie nur eins davon.
   const mitTexten = v2 && Object.hasOwn(live, "texte");
-  need(exactKeys(live, v2 ? [...keys, "karten", ...(mitTexten ? ["texte", "faq"] : [])] : keys), "Unbekannter Aufbau der Fassung.");
+  need(exactKeys(live, v2 ? [...keys, "karten", ...(mitTexten ? ["texte", "faq"] : []), ...(v3 ? ["inhalte"] : [])] : keys), "Unbekannter Aufbau der Fassung.");
   need(Number.isSafeInteger(live.revision) && live.revision >= 1, "Freigabe-Nummer fehlt.");
   need(/^[a-f0-9]{64}$/.test(live.payloadHash), "Prüfsumme fehlt.");
   need(isTimestamp(live.publishedAt), "Freigabezeit fehlt.");
@@ -137,6 +140,7 @@ export function verifyFassung(raw: string, signature: string, secret: string): F
   // Speichern ab; hier bleibt sonst der letzte gültige Stand online.
   const fehlt = fehltImKonfigurator(live.priceModel);
   need(fehlt.length === 0, `Fassung unvollständig: ${fehlt.join(", ")}.`);
+  if (v3) need(live.inhalte && typeof live.inhalte === "object" && !Array.isArray(live.inhalte), "Inhalte fehlen.");
   if (v2) verifyKarten(live.karten);
   else live.karten = [];
   if (mitTexten) {
@@ -204,7 +208,8 @@ export function createFassungReader(options: {
   }
   let checkedAt = Number.NEGATIVE_INFINITY;
   let running: Promise<void> | null = null;
-  const stand = (value: FassungState) => (value.source === "fassung" ? value.revision : 0);
+  // Dieselbe Freigabe kann nach einem Panel-Update erstmals mit Inhalten (v3) kommen: auch das ist ein neuer Stand.
+  const stand = (value: FassungState) => (value.source === "fassung" ? `${value.revision}${value.inhalte ? "+" : ""}` : "");
   async function uebernehmen({ raw, signature }: { raw: string; signature: string }) {
     const fassung = verifyFassung(raw, signature, options.secret);
     const live = fassung.live;
@@ -212,7 +217,7 @@ export function createFassungReader(options: {
     const nextPhotos = live ? await syncPhotos(live.karten) : new Map<string, FotoEintrag>();
     const vorher = stand(state);
     state = live
-      ? { source: "fassung", revision: live.revision, publishedAt: live.publishedAt, priceModel: live.priceModel, karten: live.karten, texte: live.texte, faq: live.faq }
+      ? { source: "fassung", revision: live.revision, publishedAt: live.publishedAt, priceModel: live.priceModel, karten: live.karten, texte: live.texte, faq: live.faq, inhalte: live.inhalte }
       : { source: "eingebaut" };
     photos = nextPhotos;
     if (stand(state) === vorher) return false;
@@ -415,20 +420,21 @@ export function fassungServiceSchema(state: FassungState, business: { name: stri
 const FASSUNG_SEITEN = new Set(["/konfigurator"]);
 
 /** Nach einer Veröffentlichung im Panel trägt die Sitemap für diese Seiten das neue Datum. Ohne Fassung bleibt sie byte-gleich. */
-export function fassungSitemap(xml: string, state: FassungState, origin: string) {
+export function fassungSitemap(xml: string, state: FassungState, origin: string, geaendert: string[] = []) {
   if (state.source !== "fassung") return xml;
+  const seiten = new Set([...FASSUNG_SEITEN, ...geaendert]);
   const tag = state.publishedAt.slice(0, 10);
   return xml.replace(/<loc>([^<]+)<\/loc>(?:<lastmod>([^<]+)<\/lastmod>)?/g, (eintrag, loc: string, stand: string | undefined) =>
-    loc.startsWith(origin) && FASSUNG_SEITEN.has(loc.slice(origin.length)) && !(stand && stand >= tag)
+    loc.startsWith(origin) && seiten.has(loc.slice(origin.length)) && !(stand && stand >= tag)
       ? `<loc>${loc}</loc><lastmod>${tag}</lastmod>`
       : eintrag,
   );
 }
 
-export async function fassungSitemapResponse(response: Response, state: FassungState, origin: string) {
+export async function fassungSitemapResponse(response: Response, state: FassungState, origin: string, geaendert: string[] = []) {
   if (state.source !== "fassung" || !response.ok) return response;
   // Kopie lesen: Geht etwas schief, bleibt die ursprüngliche Antwort unberührt.
-  const xml = fassungSitemap(await response.clone().text(), state, origin);
+  const xml = fassungSitemap(await response.clone().text(), state, origin, geaendert);
   const headers = new Headers(response.headers);
   headers.delete("content-length");
   return new Response(xml, { status: response.status, headers });
