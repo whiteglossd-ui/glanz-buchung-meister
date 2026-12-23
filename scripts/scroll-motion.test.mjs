@@ -442,6 +442,9 @@ test("pinned chapters only move forward and skip the frozen distance invisibly",
   wheel(100);
   assert.equal(scope.scrollY, 3000); // Weiter nach unten genau am erreichten Stand.
   assert.equal(move(3500), 0.75);
+  assert.equal(move(4500), 1);
+  assert.equal(move(start), 0); // Sprung über einen Link an den Anfang: Kapitel beginnt vorn.
+  assert.equal(move(3500), 0.75);
   assert.equal(move(1000), 0); // Wieder unter dem Fenster: neuer Durchlauf.
   controller.abort();
 });
