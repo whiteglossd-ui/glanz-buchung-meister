@@ -228,6 +228,8 @@ async function inhaltePruefen() {
   const frage = await page.locator('[data-zeile="innen"] .kf-cond__hint').first().innerText();
   for (const antwort of ["innen/leicht", "material/stoff", "aussen/leicht", "lack/leicht", "felgen/leicht", "leasing/nein"]) await page.locator(`[data-zustand="${antwort}"]`).click();
   await page.locator("[data-weiter]").click();
+  // Der Bereich „Extras“ ist zugeklappt. Erst öffnen, sonst liefert innerText nichts.
+  await page.locator('details.kf-bereich:has([data-baustein="motorraum"]) > summary').click();
   const karte = klar(await page.locator('[data-baustein="motorraum"]').innerText());
   if (frage.trim() !== FRAGE || !karte.includes(MOTORRAUM) || !karte.includes("ab 129 €") || errors.length) problems.push(`/konfigurator: Frage „${frage}“, Karte „${karte.slice(0, 120)}“ ${errors.join(" | ").slice(0, 200)}`);
   else results.push("/konfigurator: Frage, Text und Preis eines Bausteins aus dem Panel übernommen");

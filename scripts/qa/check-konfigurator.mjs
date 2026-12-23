@@ -410,9 +410,23 @@ async function flow(width, height) {
   await context.close();
 }
 
+// Bricht ein Ablauf ab, bleiben die bisherigen Ergebnisse, ein Bild und der Zustand der Seite als Nachweis erhalten.
+async function sichern(error) {
+  problems.push(`Abbruch nach „${results.at(-1) ?? "Start"}“: ${String(error?.message ?? error).split("\n")[0]}`);
+  for (const page of browser.contexts().flatMap((context) => context.pages())) {
+    const grenze = (arbeit) => Promise.race([arbeit, new Promise((fertig) => setTimeout(fertig, 5_000, "keine Antwort"))]).catch((e) => e.message);
+    const skript = await grenze(page.evaluate(() => [location.pathname, document.visibilityState, scrollY, document.getAnimations().length].join(" | ")));
+    const bildtakt = await grenze(page.evaluate(() => new Promise((fertig) => requestAnimationFrame(() => fertig("läuft")))));
+    problems.push(`Seite beim Abbruch: Skript ${skript}, Bildtakt ${bildtakt}`);
+    await grenze(page.screenshot({ path: `${output}/abbruch.png` }));
+  }
+}
+
 try {
   await flow(390, 844);
   await flow(1366, 900);
+} catch (error) {
+  await sichern(error);
 } finally {
   await browser.close();
 }
