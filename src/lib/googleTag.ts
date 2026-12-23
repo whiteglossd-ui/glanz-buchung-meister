@@ -102,7 +102,8 @@ function flushBookingConversions(): void {
         measured = true;
       } catch { /* Measurement must not interrupt a saved booking. */ }
     }
-    const adsMeasured = trackGoogleAdsConversion({ transactionId: reference });
+    // Die Vorgangsnummer bleibt bei uns. Doppelte Meldungen verhindert `sentConversions`.
+    const adsMeasured = trackGoogleAdsConversion();
     if (measured || adsMeasured) {
       pendingConversions.delete(reference);
       sentConversions.add(reference);
@@ -241,7 +242,6 @@ export function trackGoogleAdsConversion(options?: {
   label?: string | null;
   value?: number;
   currency?: string;
-  transactionId?: string;
 }): boolean {
   if (typeof window === "undefined" || typeof window.gtag !== "function") {
     return false;
@@ -265,7 +265,6 @@ export function trackGoogleAdsConversion(options?: {
       send_to: sendTo,
       value: options?.value ?? 1.0,
       currency: options?.currency ?? "EUR",
-      ...(options?.transactionId ? { transaction_id: options.transactionId } : {}),
     });
   } catch {
     // Tracking must never turn a saved booking into a submission error.

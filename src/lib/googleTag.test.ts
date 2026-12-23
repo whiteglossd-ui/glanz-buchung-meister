@@ -326,7 +326,7 @@ describe("booking conversion lifecycle", () => {
     assert.deepEqual(leads, [["event", "generate_lead", { send_to: "G-RFX3GFRVBG" }]]);
   });
 
-  it("sends one EUR lead after server success, with a stable transaction ID", () => {
+  it("sends one EUR lead after server success, without the booking reference", () => {
     installFakeBrowser();
     loadGoogleTag();
     assert.equal(conversions().length, 0);
@@ -341,12 +341,12 @@ describe("booking conversion lifecycle", () => {
           send_to: "AW-18384520682/c4P4CLfJue0cEOqLtr5E",
           value: 1,
           currency: "EUR",
-          transaction_id: "WG-123",
         },
       ],
     ]);
     queueBookingConversion("WG-124");
     assert.equal(conversions().length, 2);
+    assert.doesNotMatch(JSON.stringify(conversions()), /WG-\d/);
   });
 
   it("waits for late consent and does not send on a fresh page load", () => {
