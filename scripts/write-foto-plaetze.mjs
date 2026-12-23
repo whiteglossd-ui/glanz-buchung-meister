@@ -1,6 +1,6 @@
 // Fotoplätze der Webseite: Welche Dateien gehören zu einem Foto, und wie groß ist jede davon?
 // Ergebnis: src/data/foto-plaetze.generated.json. Mit `--panel <Datei>` entsteht zusätzlich die Liste für das Panel.
-// Nicht enthalten: Logo, Videos und deren Standbilder, Scroll-Film und Karten.
+// Nicht enthalten: Logo, Videos, Showcase-Film, Scroll-Film und Karten.
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
@@ -40,6 +40,10 @@ export const plaetze = [
   ["galerie-05", "Galerie", "Mittelkonsole", [`${kunde}customer-14`]],
   ["galerie-06", "Galerie", "Front von unten", [`${kunde}customer-06`]],
   ["werkstatt", "Galerie", "Auto vor der Werkstatt", ["/media/atelier"]],
+  ["video-abperlen", "Galerie", "Standbild Video: Wasser perlt ab", ["/media/customer-beading-poster"]],
+  ["video-aussen", "Galerie", "Standbild Video: Lack und Seitenlinie", ["/media/customer-exterior-poster"]],
+  ["video-glas", "Galerie", "Standbild Video: Glasversiegelung", ["/media/customer-glass-poster"]],
+  ["video-innen", "Galerie", "Standbild Video: Innenraum", ["/media/customer-interior-poster"]],
   ["leistung-limousine", "Leistungen und Ratgeber", "Limousine seitlich, hell", [`${own}own-11`]],
   ["lack", "Leistungen und Ratgeber", "Lack und Scheinwerfer", ["/media/lack"]],
   ["keramik", "Leistungen und Ratgeber", "Spiegelung im Lack", ["/media/keramik"]],

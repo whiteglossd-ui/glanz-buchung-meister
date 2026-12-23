@@ -62,6 +62,10 @@ const rebuilds: (() => void)[] = [];
 export function onPriceChange(rebuild: () => void) {
   rebuilds.push(rebuild);
 }
+/** Baut alles neu, was aus Preisen oder Panel-Texten entsteht. */
+export function neuBauen() {
+  for (const rebuild of rebuilds) rebuild();
+}
 /** Liste oder Objekt mit Preisen im Text: behält seine Identität, der Inhalt wird bei neuen Preisen neu gebaut. */
 export function priced<T extends object>(build: () => T): T {
   const value = build();
@@ -77,7 +81,7 @@ export function setPrices(overrides: PriceOverrides) {
   const next: Prices = { ...builtInPrices, ...overrides };
   if ((Object.keys(next) as PriceKey[]).every((key) => next[key] === prices[key])) return false;
   Object.assign(prices, next);
-  for (const rebuild of rebuilds) rebuild();
+  neuBauen();
   return true;
 }
 /** Abweichungen vom eingebauten Stand. Leer heißt: Die Seite bleibt Byte für Byte wie gebaut. */

@@ -1,3 +1,4 @@
+import { mitPanelFragen, panelInhalte } from "./panel-inhalte.ts";
 import { priced, prices } from "./prices.ts";
 import { workshopCopy } from "./workshop-hours.ts";
 
@@ -34,8 +35,8 @@ export const lossburgHome = priced(() => ({
   description:
     `Fahrzeugaufbereitung Loßburg: Neueröffnung 1.1.2027, Hauptstraße 45. Annahme Loßburg & Horb, Hol- und Bringservice, Pakete ab ${prices.basis} €, 4,9 Sterne.`,
   locationLabel: "Loßburg · Freudenstadt · Nordschwarzwald",
-  heading: "Neue Werkstatt für\nFahrzeugaufbereitung in Loßburg",
-  lead: "Frag deinen Wunschtermin vorab an. In Loßburg und Freudenstadt holen wir dein Auto kostenlos ab und bringen es dir zurück.",
+  heading: panelInhalte().seiten["/freudenstadt-lossburg"]?.title ?? "Neue Werkstatt für\nFahrzeugaufbereitung in Loßburg",
+  lead: panelInhalte().seiten["/freudenstadt-lossburg"]?.lead ?? "Frag deinen Wunschtermin vorab an. In Loßburg und Freudenstadt holen wir dein Auto kostenlos ab und bringen es dir zurück.",
 } as const));
 
 export const lossburgServiceCities = [
@@ -47,25 +48,25 @@ export const lossburgServiceCities = [
   "Pfalzgrafenweiler",
 ] as const;
 
-export const lossburgFaqs = [
+export const lossburgFaqs = priced(() => mitPanelFragen([
   {
-    question: "Wann öffnet die Werkstatt in Loßburg?",
-    answer:
+    q: "Wann öffnet die Werkstatt in Loßburg?",
+    a:
       `Die Neueröffnung ist für den ${lossburgLocation.opening} geplant. Wir bestätigen deinen Termin persönlich. Bitte bring dein Auto erst zum vereinbarten Zeitpunkt.`,
   },
   {
-    question: "Wo genau befindet sich die Werkstatt in Loßburg?",
-    answer:
+    q: "Wo genau befindet sich die Werkstatt in Loßburg?",
+    a:
       `${lossburgAddressLabel}. ${lossburgHandoverNote} Am 1. Januar ist wegen des Feiertags geschlossen. Unsere regulären Werkstattzeiten gelten ab der Eröffnung. ${workshopCopy.compact}.`,
   },
   {
-    question: `Wie läuft eine Aufbereitung vor dem ${lossburgLocation.opening} ab?`,
-    answer:
+    q: `Wie läuft eine Aufbereitung vor dem ${lossburgLocation.opening} ab?`,
+    a:
       "In Loßburg und Freudenstadt ist die Abholung kostenlos. Sag uns, wo dein Auto steht und wann du es wieder brauchst. Alternativ kannst du es nach Termin bei unserer Fahrzeugannahme in Horb am Neckar abgeben.",
   },
   {
-    question: "Gelten in Loßburg dieselben Pakete und Einstiegspreise wie in Horb?",
-    answer:
+    q: "Gelten in Loßburg dieselben Pakete und Einstiegspreise wie in Horb?",
+    a:
       "Ja. Für Classic, Signature und Ceramic gelten dieselben Preise wie in Horb. Den Umfang der Pflege und mögliche Zusatzarbeiten stimmen wir vorab mit dir ab.",
   },
-] as const;
+]).map(({ q, a }) => ({ question: q, answer: a })));

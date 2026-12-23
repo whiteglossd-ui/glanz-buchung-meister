@@ -1,3 +1,4 @@
+import { workshopCopy } from "@/data/workshop-hours";
 import { Link } from "@tanstack/react-router";
 import { BOOKING_JUMP } from "@/lib/booking-anchor-focus";
 import { ctaGhost, ctaPrimary } from "@/components/ui";
@@ -6,7 +7,6 @@ import { leasingFromPrice, packages, site, type City } from "@/data/site";
 import type { CityAreaPage } from "@/data/city-area-pages";
 import {
   cityAreaPickupPrice,
-  cityAreaWorkshopHours,
   cityAreaProcess,
   cityAreaServiceNote,
   cityAreaWorkshopLine,
@@ -36,7 +36,7 @@ export function CityAreaGuide({ city, area }: { city: City; area: CityAreaPage }
       label: "Preise",
       value: `Kompaktklasse ${site.vatNote}: ${packages.map((p) => `${p.name.replace(/^White-Gloss /, "")} ab ${eur(p.price)}`).join(" · ")}`,
     },
-    { label: "Kontakt", value: `${site.phoneDisplay} · ${site.email} · ${cityAreaWorkshopHours}` },
+    { label: "Kontakt", value: `${site.phoneDisplay} · ${site.email} · ${workshopCopy.regular}` },
   ];
 
   return (

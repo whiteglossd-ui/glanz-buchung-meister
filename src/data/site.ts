@@ -2,6 +2,7 @@ import { aufNeun, klassenPreis, onPriceChange, priced, prices, stufenPreise, veh
 import { eur } from "../lib/utils.ts";
 import { lossburgAddressLabel, lossburgLocation } from "./home-location.ts";
 import { openingHours, workshopCopy } from "./workshop-hours.ts";
+import { mitPanelFragen, mitPanelLeistungen, mitPanelOrten, panelInhalte } from "./panel-inhalte.ts";
 
 export { openingHours };
 
@@ -41,7 +42,7 @@ export const site = {
   vatNote: "inkl. 19 % MwSt.",
   vatRate: 0.19,
   vatId: "DE465024196",
-  hoursLabel: workshopCopy.weekdays,
+  get hoursLabel() { return workshopCopy.weekdays; },
   lat: locationLat,
   lng: locationLng,
   mapsGoogle:
@@ -320,7 +321,7 @@ export type City = {
   pickupNote?: string;
 };
 
-export const cities: City[] = [
+export const cities: City[] = priced(() => mitPanelOrten([
   {
     slug: "horb-am-neckar",
     name: "Horb am Neckar",
@@ -485,24 +486,41 @@ export const cities: City[] = [
     minutes: 60,
     blurb: "Bei einer Abholung in Sindelfingen richtet sich der Preis nach der Entfernung ab Horb. Wir klären ihn anhand deiner Adresse, bevor du zusagst.",
   },
-];
+]));
 
 // Von Lars am 16.12.2026 für alle Pakete beauftragt. Die Entfernung zur Ortsmitte
 // dient nur der Orientierung. Ein offener Preis ist kein kostenloser Transport.
-const freePickupSlugs = new Set([
+const FREE_PICKUP = [
   "horb-am-neckar", "voehringen", "sulz-am-neckar", "schopfloch", "dornstetten",
   "empfingen", "freudenstadt", "lossburg", "alpirsbach",
-]);
-export const freePickupLocations = new Intl.ListFormat("de-DE").format(
-  Array.from(freePickupSlugs, (slug) => cities.find((city) => city.slug === slug)!.name),
-);
+];
+// Der Betreiber kann die kostenlosen Orte im Panel ändern. Es zählen nur Orte, die es auf der Webseite gibt.
+const freePickup = () => {
+  const slugs = (panelInhalte().abholorte ?? FREE_PICKUP).filter((slug) => cities.some((city) => city.slug === slug));
+  return {
+    slugs: new Set(slugs),
+    names: new Intl.ListFormat("de-DE").format(slugs.map((slug) => cities.find((city) => city.slug === slug)!.name)),
+    count: ["null", "einem", "zwei", "drei", "vier", "fünf", "sechs", "sieben", "acht", "neun", "zehn", "elf", "zwölf"][slugs.length] ?? String(slugs.length),
+  };
+};
+let free = freePickup();
+export let freePickupLocations = free.names;
+/** „neun“ in „in neun Orten kostenlos“, als Zahl für kurze Titel. */
+export let freePickupWord = free.count;
+export let freePickupCount = free.slugs.size;
+onPriceChange(() => {
+  free = freePickup();
+  freePickupLocations = free.names;
+  freePickupWord = free.count;
+  freePickupCount = free.slugs.size;
+});
 export const pickupAddressNote =
   "Wir starten morgens in Horb am Neckar und klären den Preis für deine Adresse vor der Zusage";
 
 type PickupCity = Pick<City, "slug">;
 
 export function cityPickupFee(city: PickupCity, _packageId?: PackageId): 0 | null {
-  return freePickupSlugs.has(city.slug) ? 0 : null;
+  return free.slugs.has(city.slug) ? 0 : null;
 }
 
 export function cityPickupPriceText(city: PickupCity, packageId?: PackageId) {
@@ -613,7 +631,7 @@ onPriceChange(() => {
 });
 export const leasingLimit = "Auch nach der Aufbereitung kann bei der Leasingrückgabe eine Nachzahlung anfallen.";
 
-export const services: ServicePage[] = priced(() => [
+export const services: ServicePage[] = priced(() => mitPanelLeistungen([
   {
     slug: "fahrzeugaufbereitung",
     seoNav: "Fahrzeugaufbereitung",
@@ -1000,7 +1018,7 @@ export const services: ServicePage[] = priced(() => [
     nav: "Leasingaufbereitung",
     metaTitle: `Leasingaufbereitung Horb, Loßburg & Freudenstadt ab ${leasingFromPrice} €`,
     description:
-      `Leasingrückläufer vor Rückgabe prüfen und reinigen ab ${leasingFromPrice} €. Keine Garantie auf null Nachzahlung. Hol- und Bringservice in 9 Orten kostenlos.`,
+      `Leasingrückläufer vor Rückgabe prüfen und reinigen ab ${leasingFromPrice} €. Keine Garantie auf null Nachzahlung. Hol- und Bringservice in ${freePickupCount} Orten kostenlos.`,
     teaser: "Wir prüfen Gebrauchsspuren und planen die Pflege passend zu deinem Rückgabetermin.",
     intro:
       `Du gibst dein privates Leasingauto zurück? Wir prüfen es vor der Rückgabe mit dir. Wir zeigen dir, welche Arbeiten sich lohnen, damit du unnötige Nachzahlungen vermeiden kannst. Leasingaufbereitung ab ${leasingFromPrice} €, auf Wunsch mit Hol- und Bringservice.`,
@@ -1141,10 +1159,10 @@ export const services: ServicePage[] = priced(() => [
       "Für Fahrzeuge im Straßenverkehr bieten wir kein Schleifen, Polieren oder Versiegeln der Abdeckscheibe an. Auch bei einem Oldtimer ist die Bezeichnung als Sammlerfahrzeug keine Ausnahme.",
     ],
   },
-]);
+]));
 
 // Shared by the FAQ page and the Freudenstadt pickup page (HTML and JSON-LD).
-export const detailingFaqs = priced(() => [
+export const detailingFaqs = priced(() => mitPanelFragen([
   {
     group: "Abholservice",
     q: "Bietet White-Gloss Detailing Fahrzeugaufbereitung und Hol- und Bringservice auch für Freudenstadt und Loßburg an?",
@@ -1152,8 +1170,8 @@ export const detailingFaqs = priced(() => [
   },
   {
     group: "Werkstatt & Termine",
-    q: "Sind Termine und Abholungen außerhalb der Werkstattzeiten Montag bis Freitag von 09:00 bis 17:00 Uhr möglich?",
-    a: "Nein. Montag bis Freitag von 09:00 bis 17:00 Uhr sind unsere regulären Werkstattzeiten. Samstag und Sonntag ist die Werkstatt geschlossen. Termine zur Beratung, Fahrzeugannahme, Übergabe sowie Abholungen über unseren Hol- und Bringservice sind nur nach vorheriger Absprache innerhalb dieser Öffnungszeiten möglich.",
+    q: `Sind Termine und Abholungen außerhalb der Werkstattzeiten ${workshopCopy.lang} möglich?`,
+    a: `Nein. ${workshopCopy.lang} sind unsere regulären Werkstattzeiten. ${workshopCopy.zuLang} ist die Werkstatt geschlossen. Termine zur Beratung, Fahrzeugannahme, Übergabe sowie Abholungen über unseren Hol- und Bringservice sind nur nach vorheriger Absprache innerhalb dieser Öffnungszeiten möglich.`,
   },
   {
     group: "Kosten",
@@ -1165,9 +1183,9 @@ export const detailingFaqs = priced(() => [
     q: "Bietet ihr auch Dellenentfernung, Autofolierung, Lackierarbeiten oder Scheinwerfer-Service an?",
     a: "Ja. Wir koordinieren die Arbeiten mit spezialisierten Partnerbetrieben. Bei Fahrzeugen im Straßenverkehr prüft ein Meisterpartner die Scheinwerfer und tauscht sie bei Bedarf nach deiner Zustimmung aus. Eine zusätzliche Bearbeitung kommt nur für reine Ausstellungsobjekte ohne Teilnahme am öffentlichen Straßenverkehr infrage.",
   },
-]);
+]));
 
-export const faqs = priced(() => [
+export const faqs = priced(() => mitPanelFragen([
   {
     group: "Kosten",
     q: "Was kostet eine Keramikversiegelung?",
@@ -1270,10 +1288,10 @@ export const faqs = priced(() => [
   {
     group: "Werkstatt & Termine",
     q: "Wann ist die Werkstatt geöffnet und brauche ich einen Termin?",
-    a: `Unsere Werkstatt ist ${openingHours.daysLabel} von ${openingHours.opens} bis ${openingHours.closes}\u00a0Uhr geöffnet. Samstag und Sonntag ist sie regulär geschlossen. ${workshopCopy.policy}`,
+    a: `Unsere Werkstatt ist ${workshopCopy.lang.replace(/ Uhr/g, "\u00a0Uhr")} geöffnet. ${workshopCopy.zuLang} ist sie regulär geschlossen. ${workshopCopy.policy}`,
   },
   ...detailingFaqs,
-]);
+]));
 
 export const processSteps = [
   {

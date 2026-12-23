@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import staticXml from "@/data/sitemap-static.xml?raw";
+import { panelSeiten } from "@/data/panel-inhalte";
 import { site } from "@/data/site";
 import { filterIndexableSitemap } from "@/lib/seo-policy";
 import { createSitemapResponder, loadPublishedSitemapBlogs, loadPublishedSitemapPages } from "@/lib/sitemap.server";
@@ -26,7 +27,7 @@ async function withFassung(pending: Promise<Response>) {
     const { fassungSitemapResponse, sharedFassungReader } = await import("@/lib/fassung.server");
     const reader = sharedFassungReader();
     void reader.maybeRefresh();
-    return await fassungSitemapResponse(response, reader.current(), site.origin);
+    return await fassungSitemapResponse(response, reader.current(), site.origin, panelSeiten());
   } catch {
     return response;
   }

@@ -114,4 +114,3 @@ export const cityAreaProcess = [
 export const cityAreaServiceNote =
   "Innenraumreinigung und Lederpflege gehören zu unseren Leistungen. Für Leder- und Sitzreparatur ist White-Gloss Ansprechpartner. Folieren, Dellen drücken, Hagelschaden und Lackieren koordinieren wir mit Partnerbetrieben, du sprichst weiter nur mit uns.";
 
-export const cityAreaWorkshopHours = workshopCopy.regular;

@@ -7,6 +7,7 @@ import {
   originalLogoHref,
   brandLogoHeight,
 } from "@/data/media-src";
+import { panelInhalte } from "@/data/panel-inhalte";
 import { site } from "@/data/site";
 
 import { lossburgFaqs, lossburgHandoverNote, lossburgHome, lossburgLocation } from "@/data/home-location";
@@ -45,6 +46,8 @@ export function pageHead(opts: {
     | "leder"
     | "private";
 }) {
+  const eigene = panelInhalte().seo[opts.path];
+  if (eigene) opts = { ...opts, ...eigene };
   const title = brandTitle(opts.title);
   const canonical = absUrl(opts.path);
   const ogImage = absUrl(opts.image ?? OG_IMAGE);

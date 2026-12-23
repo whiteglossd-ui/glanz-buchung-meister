@@ -1,8 +1,10 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { checkPriceOverrides, setPrices, type PriceOverrides } from "../data/prices.ts";
 import { setPhotoAlts } from "../data/foto-alt.ts";
+import { setPanelInhalte } from "../data/panel-inhalte.ts";
 import type { Sql } from "./db.ts";
 import { sharedFassungReader } from "./fassung.server.ts";
+import { panelInhalteAus } from "./panel-inhalte.server.ts";
 import { seitenPreise } from "./modell-preise.ts";
 import type { PriceModelV10 } from "./price-engine-v10.mjs";
 import { FOTO_MAX_BYTES, checkFotos, createFotoSync, fotoTexte, type Fotos } from "./webseite-fotos.server.ts";
@@ -178,6 +180,7 @@ export function webseiteLiveReady(): Promise<void> {
       modell = state.source === "fassung" ? state.priceModel : null;
       modellStand = state.source === "fassung" ? state.publishedAt : null;
       preiseSetzen();
+      setPanelInhalte(panelInhalteAus(state));
     },
   });
   const live = (reader = createLiveReader({

@@ -1,3 +1,4 @@
+import { freePickupWord } from "@/data/site";
 import { useMemo, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { InquiryConfirmation } from "@/components/inquiry-confirmation";
@@ -614,7 +615,7 @@ export function KonfiguratorFlow({
               ) : (
                 <fieldset className="kf-options kf-options--places">
                   <legend className="kf-legend">Wo holen wir dein Auto ab?</legend>
-                  <p className="kf-cond__hint kf-span">In diesen neun Orten ist der Hol- und Bringservice kostenlos. {ABHOL_HINWEIS}.</p>
+                  <p className="kf-cond__hint kf-span">In diesen {freePickupWord} Orten ist der Hol- und Bringservice kostenlos. {ABHOL_HINWEIS}.</p>
                   {[...ABHOL_ORTE.map((o) => ({ slug: o.slug, name: o.name, preis: "kostenlos" })), { slug: "andere", name: "Anderer Ort", preis: "Preis nach Entfernung" }].map((o) => (
                     <label className="kf-place" key={o.slug} data-option={o.slug} data-checked={auswahl.abholung === o.slug || undefined}>
                       <input type="radio" name="abholung" checked={auswahl.abholung === o.slug} onChange={() => setze({ abholung: o.slug })} />

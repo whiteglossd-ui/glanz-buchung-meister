@@ -1,5 +1,5 @@
 import { klassenPreis, priced, prices, priceText, vehicleFactors } from "./prices.ts";
-import { extras, pickupKeramikNote, pickupTierSummary } from "./site.ts";
+import { extras, freePickupWord, pickupKeramikNote, pickupTierSummary } from "./site.ts";
 import { workshopCopy } from "./workshop-hours.ts";
 import { eur } from "../lib/utils.ts";
 import editorial from "./editorial-guides.json" with { type: "json" };
@@ -174,7 +174,7 @@ export const articles: Article[] = priced(() => [
     cardText: "Wo übergibst du den Schlüssel, wann kommt das Auto zurück und wie berechnet sich die Abholung?",
     seoExcerpt: `So vereinbarst du die Abholung, Schlüsselübergabe und Rückgabe rund um Horb am Neckar. Welche Orte sind kostenlos und wann zählt die Entfernung?`,
     category: "Preise & Ablauf",
-    title: "Hol- und Bringservice in neun Orten kostenlos",
+    title: `Hol- und Bringservice in ${freePickupWord} Orten kostenlos`,
     excerpt:
       "Du übergibst uns den Schlüssel am vereinbarten Ort. Wir holen dein Auto ab und bringen es nach der Aufbereitung zurück.",
     date: "2026-06-22",

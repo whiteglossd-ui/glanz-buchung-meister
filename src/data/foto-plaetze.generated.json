@@ -437,6 +437,78 @@
    ]
   }
  },
+ "video-abperlen": {
+  "bereich": "Galerie",
+  "name": "Standbild Video: Wasser perlt ab",
+  "dateien": {
+   "/media/customer-beading-poster-360.webp": [
+    360,
+    640
+   ],
+   "/media/customer-beading-poster.jpg": [
+    720,
+    1280
+   ],
+   "/media/customer-beading-poster.webp": [
+    720,
+    1280
+   ]
+  }
+ },
+ "video-aussen": {
+  "bereich": "Galerie",
+  "name": "Standbild Video: Lack und Seitenlinie",
+  "dateien": {
+   "/media/customer-exterior-poster-360.webp": [
+    360,
+    640
+   ],
+   "/media/customer-exterior-poster.jpg": [
+    480,
+    854
+   ],
+   "/media/customer-exterior-poster.webp": [
+    480,
+    854
+   ]
+  }
+ },
+ "video-glas": {
+  "bereich": "Galerie",
+  "name": "Standbild Video: Glasversiegelung",
+  "dateien": {
+   "/media/customer-glass-poster-360.webp": [
+    360,
+    202
+   ],
+   "/media/customer-glass-poster.jpg": [
+    1280,
+    720
+   ],
+   "/media/customer-glass-poster.webp": [
+    1280,
+    720
+   ]
+  }
+ },
+ "video-innen": {
+  "bereich": "Galerie",
+  "name": "Standbild Video: Innenraum",
+  "dateien": {
+   "/media/customer-interior-poster-360.webp": [
+    360,
+    640
+   ],
+   "/media/customer-interior-poster.jpg": [
+    480,
+    854
+   ],
+   "/media/customer-interior-poster.webp": [
+    480,
+    854
+   ]
+  }
+ },
  "leistung-limousine": {
   "bereich": "Leistungen und Ratgeber",
   "name": "Limousine seitlich, hell",

@@ -1,3 +1,4 @@
+import { workshopCopy } from "@/data/workshop-hours";
 import { Link, useMatch, useRouter } from "@tanstack/react-router";
 import { useRef, useState, type FormEvent } from "react";
 import { createPublicRundumInquiry } from "@/lib/bookings.functions";
@@ -267,8 +268,8 @@ export function RundumServiceForm({ inquiry }: { inquiry?: PartnerInquiry }) {
           />
           {fieldError("date")}
           <p className="text-sm text-muted" id="rundum-date-hint">
-            Dein Wunschtermin ist unverbindlich und nur Montag bis Freitag möglich. Termine und
-            Abholung nur nach Absprache innerhalb der Öffnungszeiten 09:00–17:00 Uhr. Wir bestätigen
+            Dein Wunschtermin ist unverbindlich und nur {workshopCopy.tage} möglich. Termine und
+            Abholung nur nach Absprache innerhalb der Öffnungszeiten {workshopCopy.uhr}. Wir bestätigen
             ihn persönlich.
             {workshop === "lossburg" && (
               <> Bis zur geplanten Neueröffnung am {lossburgLocation.opening} bieten wir

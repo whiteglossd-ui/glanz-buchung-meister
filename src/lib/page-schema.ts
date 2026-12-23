@@ -1,5 +1,5 @@
 import { googleProfile, verifiedDirectoryUrls } from "../data/google-profile.ts";
-import { workshopCopy } from "../data/workshop-hours.ts";
+import { closedDays, workshopCopy } from "../data/workshop-hours.ts";
 import {
   cities,
   openingHours,
@@ -38,9 +38,7 @@ export function businessProfile() {
     currenciesAccepted: "EUR",
     paymentAccepted: site.paymentAccepted,
     description: `Büro und Fahrzeugannahme in Horb am Neckar. Werkstatt ab 1. Januar 2027 in Loßburg, Fahrzeugannahme dort nach bestätigtem Termin. Fahrzeugaufbereitung ab ${Math.min(...packages.map((p) => p.price))} € inkl. MwSt.`,
-    specialOpeningHoursSpecification: [
-      "2026-12-24", "2026-12-25", "2026-12-26", "2026-12-31", "2027-01-01",
-    ].map((day) => ({
+    specialOpeningHoursSpecification: closedDays.map((day) => ({
       "@type": "OpeningHoursSpecification",
       validFrom: day,
       validThrough: day,
@@ -50,12 +48,12 @@ export function businessProfile() {
     hasMap: googleProfile.url,
     sameAs: [googleProfile.url, site.instagram, ...verifiedDirectoryUrls],
     areaServed: cities.map(({ name }) => ({ "@type": "City", name })),
-    openingHoursSpecification: [{
+    openingHoursSpecification: openingHours.map(({ dayOfWeek, opens, closes }) => ({
       "@type": "OpeningHoursSpecification",
-      dayOfWeek: [...openingHours.dayOfWeek],
-      opens: openingHours.opens,
-      closes: openingHours.closes,
-    }],
+      dayOfWeek: [...dayOfWeek],
+      opens,
+      closes,
+    })),
   };
 }
 

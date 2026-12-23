@@ -1,3 +1,4 @@
+import * as panelInhalte from "../src/data/panel-inhalte.ts";
 import * as brandTitle from "../src/lib/brand-title.ts";
 import * as priceData from "../src/data/prices.ts";
 import * as utils from "../src/lib/utils.ts";
@@ -189,6 +190,7 @@ function evaluate(relativePath, dependencies, globals = {}) {
     require(name) {
       if (name === "@/data/prices" || name === "../data/prices.ts") return priceData;
       if (name === "@/data/site") return siteData;
+      if (name === "@/data/panel-inhalte") return panelInhalte;
       if (name === "@/lib/public-font-preloads") return evaluate("lib/public-font-preloads.ts", {});
       if (name === "@/lib/image-description") return evaluate("lib/image-description.ts", {});
       if (name === "@/components/slogan-band") return evaluate("components/slogan-band.tsx", {});
@@ -698,7 +700,7 @@ test("both home variants render one conversion flow and an accessible location c
       assert.equal(branch.geo, undefined);
       assert.deepEqual(branch.openingHoursSpecification, [{
         "@type": "OpeningHoursSpecification",
-        dayOfWeek: [...siteData.openingHours.dayOfWeek],
+        dayOfWeek: [...siteData.openingHours[0].dayOfWeek],
         opens: "09:00", closes: "17:00", validFrom: "2027-01-01",
       }]);
       assert.match(branch.description, /Das Büro bleibt in Horb am Neckar/);

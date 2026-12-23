@@ -2,6 +2,7 @@
 // 1. Heutige Preise veröffentlicht: Jede Seite bleibt Zeichen für Zeichen gleich.
 // 2. Testpreise veröffentlicht: Webseite, Rechner und KI-Textdateien zeigen sie, kein alter Preis bleibt stehen.
 // 3. Fotos ausgetauscht: gleiche Adressen, gleiche Maße, gleiche Position und Größe auf der Seite.
+// 4. Texte, Google-Angaben, Fragen, Öffnungszeiten und Abholorte geändert: Server und Browser zeigen dasselbe.
 // Läuft als letzte Prüfung, weil danach die Testpreise gelten. Bilder für 390 und 1366 px, vorher und nachher.
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
@@ -9,6 +10,8 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { chromium } from "playwright";
 import sharp from "sharp";
 import { PRICE_MODEL_V10 } from "../../src/lib/price-engine-v10.mjs";
+import { faqs } from "../../src/data/site.ts";
+import { panelFrageId } from "../../src/lib/panel-inhalte.server.ts";
 import plaetze from "../../src/data/foto-plaetze.generated.json" with { type: "json" };
 import { assertIsolatedGithubCi } from "../hosting-policy.mjs";
 import { qaClientHeaders } from "./client-identity.mjs";
@@ -46,13 +49,13 @@ async function seite(path) {
 /** Der Konfigurator trägt zusätzlich die Freigabe-Nummer in seinen Daten. Dort zählt, was auf der Seite steht. */
 const sichtbar = (path, html) => path === "/konfigurator" ? html.replace(/<script\b[\s\S]*?<\/script>/g, "") : html;
 const alle = async () => Object.fromEntries(await Promise.all(SEITEN.map(async (path) => [path, await seite(path)])));
-async function veroeffentlichen(revision, priceModel, preise = {}, fotos = {}, webseiteFotos = {}) {
+async function veroeffentlichen(revision, priceModel, preise = {}, fotos = {}, webseiteFotos = {}, inhalte) {
   const response = await fetch(controlBase + "/control", {
     method: "POST",
     body: JSON.stringify({
       webseiteFotos,
       webseiteLive: { revision, publishedAt: "2026-12-22T21:00:00.000Z", preise, fotos },
-      preisFassung: { revision, payloadHash: "a".repeat(64), publishedAt: "2026-12-22T21:00:00.000Z", priceModel, karten: [] },
+      preisFassung: { revision, payloadHash: "a".repeat(64), publishedAt: "2026-12-22T21:00:00.000Z", priceModel, karten: [], ...(inhalte && { texte: [], faq: [], inhalte }) },
     }),
     signal: AbortSignal.timeout(5_000),
   });
@@ -167,6 +170,59 @@ async function fotosPruefen() {
   }
 }
 
+// Vertrag v3: geänderte Texte, Google-Angaben, Fragen, Öffnungszeiten und Abholorte aus dem Panel.
+const seo = (path) => ({ path, title: "Prüftitel ab {preis:ceramic}", description: "Prüfbeschreibung aus dem Panel, lang genug für die Webseite und für Google." });
+const zeit = (day, opens = "09:00", closes = "17:00") => ({ day, label: day, closed: !opens, opens, closes, phoneReachable: true, note: null });
+const INHALTE = {
+  oeffnungszeiten: { geaendert: true, week: [zeit("mo"), zeit("di"), zeit("mi", "09:00", "16:00"), zeit("do"), zeit("fr"), zeit("sa", null, null), zeit("so", null, null)], specialDays: [] },
+  abholorte: { geaendert: true, orte: [{ id: "freudenstadt", label: "Freudenstadt" }, { id: "nagold", label: "Nagold" }] },
+  leistungen: [{ id: "lederpflege", geaendert: true, label: "Lederpflege", summary: "Prüfeinleitung Leder.", body: "Prüfabsatz eins.\n\nPrüfabsatz zwei.", seo: seo("/leistungen/lederpflege") }],
+  ortsseiten: [{ id: "nagold", geaendert: true, intro: "Prüfeinleitung Nagold.", body: "Prüftext Nagold.", seo: seo("/abholservice/nagold") }],
+  seiten: [{ id: "faq", geaendert: true, title: "Prüfüberschrift Fragen", body: "Prüfeinleitung Fragen.", seo: seo("/faq") }],
+  faq: [
+    { id: panelFrageId(faqs[0].q), geaendert: true, frage: "Geänderte Prüffrage?", antwort: "Geänderte Prüfantwort.", seiten: ["/faq"] },
+    { id: "neu-1", geaendert: true, frage: "Neue Prüffrage?", antwort: "Neue Prüfantwort.", seiten: ["/faq"] },
+    { id: "neu-2", geaendert: false, frage: "Nie zeigen?", antwort: "Unveränderter Eintrag darf nie erscheinen.", seiten: ["/faq"] },
+  ],
+  bausteine: [], dauer: {},
+};
+const ERWARTET = {
+  "/faq": ["Prüftitel ab 929 €", "Prüfüberschrift Fragen", "Prüfeinleitung Fragen.", "Geänderte Prüfantwort.", "Neue Prüfantwort.", "16:00"],
+  "/leistungen/lederpflege": ["Prüftitel ab 929 €", "Prüfeinleitung Leder.", "Prüfabsatz eins.", "Prüfabsatz zwei."],
+  "/abholservice/nagold": ["Prüftitel ab 929 €", "Prüfeinleitung Nagold.", "In Nagold ist der Hol- und Bringservice für alle Pakete kostenlos"],
+  "/kontakt": ["Mi: 09:00–16:00 Uhr"],
+  "/preise": ["Freudenstadt und Nagold"],
+  "/llms.txt": ["Mi: 09:00–16:00 Uhr"],
+};
+async function inhaltePruefen() {
+  await veroeffentlichen(4, TESTMODELL, EINZELPREISE, {}, {}, INHALTE);
+  const klar = (text) => text.replace(/&amp;/g, "&").replace(/<!-- -->|\u00ad/g, "").replace(/&nbsp;|\u00a0/g, " ");
+  for (const [path, texte] of Object.entries(ERWARTET)) {
+    const html = klar(await seite(path));
+    const fehlt = texte.filter((text) => !html.includes(text));
+    if (fehlt.length) problems.push(`${path}: Panel-Text fehlt: ${fehlt.join(" | ")}`);
+    else results.push(`${path}: Texte aus dem Panel übernommen`);
+    if (html.includes("Unveränderter Eintrag darf nie erscheinen")) problems.push(`${path}: unveränderter Eintrag sichtbar`);
+  }
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block", reducedMotion: "reduce", extraHTTPHeaders: headers });
+  await context.route("**/*", (route) => new URL(route.request().url()).origin === qaBase ? route.continue() : route.abort());
+  const page = await context.newPage();
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("console", (message) => {
+    if (message.type() === "error" && /hydration|Minified React error|Content Security Policy/i.test(message.text())) errors.push(message.text());
+  });
+  for (const path of ["/faq", "/leistungen/lederpflege", "/abholservice/nagold"]) {
+    await page.goto(qaBase + path, { waitUntil: "networkidle" });
+    // Nach dem Start im Browser muss derselbe Text stehen bleiben.
+    const text = klar(await page.locator("main").evaluate((main) => main.textContent ?? ""));
+    const fehlt = ERWARTET[path].filter((erwartet) => !erwartet.startsWith("Prüftitel") && erwartet !== "16:00" && !text.includes(erwartet));
+    if (fehlt.length || errors.length) problems.push(`${path} im Browser: ${[...fehlt, ...errors].join(" | ").slice(0, 400)}`);
+    else results.push(`${path}: im Browser derselbe Panel-Text`);
+  }
+  await context.close();
+}
+
 try {
   const heute = await alle();
   const nochmal = await alle();
@@ -191,6 +247,7 @@ try {
   for (const path of ["/", "/preise", "/llms.txt"]) if (!/159(?:\s|&nbsp;)?€/.test(neu[path])) problems.push(`${path}: neuer Preis 159 € fehlt`);
   await bilder("neu");
   await fotosPruefen();
+  await inhaltePruefen();
 } catch (error) {
   problems.push(error instanceof Error ? error.message : String(error));
 } finally {

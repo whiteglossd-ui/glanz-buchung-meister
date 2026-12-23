@@ -1,12 +1,15 @@
+import { mitPanelFragen, panelInhalte } from "./panel-inhalte.ts";
+import { priced } from "./prices.ts";
 import { pickupTierSummary } from "./site.ts";
+import { workshopCopy } from "./workshop-hours.ts";
 
-export const homeCopy = {
+export const homeCopy = priced(() => ({
   // Sichtbare H1 der Startseite: Keyword und Ort. Der Spruch (title) folgt als Unterzeile.
-  heading: "Fahrzeugaufbereitung in Horb am Neckar und Loßburg",
+  heading: panelInhalte().seiten["/"]?.title ?? "Fahrzeugaufbereitung in Horb am Neckar und Loßburg",
   title: "Gib uns den Schlüssel – wir kümmern uns um den Rest.",
-  lead: "Fahrzeugaufbereitung in Horb am Neckar – mit Hol- und Bringservice. Ein Ansprechpartner, ein abgestimmter Ablauf und eine Rechnung.",
+  lead: panelInhalte().seiten["/"]?.lead ?? "Fahrzeugaufbereitung in Horb am Neckar – mit Hol- und Bringservice. Ein Ansprechpartner, ein abgestimmter Ablauf und eine Rechnung.",
   body: "Ich bin Lars. Von der Abholung bis zur Rückgabe hast du einen Ansprechpartner. Ich prüfe Lack, Leder und Felgen und bespreche Pflege, Preis und Termin persönlich mit dir.",
-};
+}));
 
 const previousDefaults = {
   title: [
@@ -30,12 +33,13 @@ const previousDefaults = {
 // Previously published, unedited starter copy follows the new design. Each
 // independently authored Studio field continues to take precedence.
 export function homeText(field: keyof typeof previousDefaults, saved = homeCopy[field]) {
+  if (field === "lead" && panelInhalte().seiten["/"]) return homeCopy.lead;
   const normalized = saved.trim().replace(/\r\n/g, "\n");
   return previousDefaults[field].includes(normalized) ? homeCopy[field] : saved;
 }
 
 // Der sichtbare Wortlaut ist zugleich die Quelle für das FAQPage-Markup.
-export const workshopFaqs = [
+export const workshopFaqs = priced(() => mitPanelFragen([
   {
     q: "Welche Arbeiten übernehmen wir selbst?",
     a: "Wir reinigen den Innenraum, je nach Material auch mit Dampf, und pflegen das Leder. Vor einer Politur messen wir die Lackdicke. Je nach Zustand und Paket kommen eine mehrstufige Lackkorrektur und eine Keramikversiegelung infrage.",
@@ -50,8 +54,8 @@ export const workshopFaqs = [
   },
   {
     q: "Wo und wann können wir dein Fahrzeug abholen?",
-    a: `${pickupTierSummary()}. Termine und Abholungen sind nur nach vorheriger Absprache innerhalb der Öffnungszeiten Montag bis Freitag von 09:00 bis 17:00 Uhr möglich.`,
+    a: `${pickupTierSummary()}. Termine und Abholungen sind nur nach vorheriger Absprache innerhalb der Öffnungszeiten ${workshopCopy.lang} möglich.`,
     href: "/abholservice",
     label: "Abholorte und Kosten prüfen",
   },
-] as const;
+]));
