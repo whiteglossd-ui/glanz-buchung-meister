@@ -36,5 +36,6 @@ und den aktiven Stand auf `https://white-gloss.de` prüfen.
 
 ## Ratgeber
 
-Vorbereitete Artikel liegen in `blog-articles/`. Inhalte im bestehenden
-Website-Studio des CMS bearbeiten und vor der Freigabe prüfen.
+Die gültigen Artikel stehen in `src/data/ratgeber.ts` und
+`src/data/editorial-guides.json`. Die Dateien in `blog-articles/` sind alte
+Entwürfe mit alten Preisen und werden nicht übernommen.

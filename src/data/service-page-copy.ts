@@ -62,6 +62,14 @@ export const servicePageCopy: Partial<Record<string, ServiceCopy>> = priced(() =
         a: `White-Gloss Ceramic kostet ab ${prices.keramik} € inkl. 19 % MwSt. für die Kompaktklasse. Für SUV/Limousine kostet es ab ${klassenPreis(prices.keramik, vehicleFactors.suv).toLocaleString("de-DE")} €, für Transporter ab ${klassenPreis(prices.keramik, vehicleFactors.transporter).toLocaleString("de-DE")} €. Den verbindlichen Preis nennen wir nach Prüfung deines Fahrzeugs vor Arbeitsbeginn.`,
       },
       {
+        q: "Holt ihr mein Auto für die Keramikversiegelung auch in Freudenstadt ab?",
+        a: `Ja, der Hol- und Bringservice ist in Freudenstadt für alle Pakete kostenlos. Die Rückfahrt planen wir erst nach der Versiegelung und der letzten Kontrolle ein. Ab ${lossburgLocation.opening} kannst du dein Auto nach Termin auch an der Werkstatt in Loßburg abgeben.`,
+      },
+      {
+        q: "Warum messt ihr vor der Keramikversiegelung die Lackdicke?",
+        a: "Beim Polieren tragen wir eine sehr dünne Schicht Klarlack ab. Die Messung zeigt uns, wie viel Politur dein Lack verträgt. Danach stimmen wir die Schritte darauf ab.",
+      },
+      {
         q: "Verschwinden Kratzer durch die Keramik?",
         a: "Bei der Politur können wir feine Waschspuren reduzieren. Die Versiegelung füllt tiefe Kratzer nicht auf.",
       },
@@ -112,6 +120,14 @@ export const servicePageCopy: Partial<Record<string, ServiceCopy>> = priced(() =
       {
         q: "Wann sollte ich vor der Leasingrückgabe kommen?",
         a: "Am besten 2–4 Wochen vor der Rückgabe. So bleibt Zeit für die Prüfung und mögliche Reparaturen. Wenn du weniger Zeit hast, kannst du auch kurzfristig anfragen.",
+      },
+      {
+        q: "Was ist eine normale Gebrauchsspur und was ein Schaden?",
+        a: "Das regeln dein Leasingvertrag und der Rückgabekatalog deines Leasinggebers. Dort steht, welche Spuren zur Nutzung gehören und was als Schaden berechnet wird. Bring den Katalog mit, dann vergleichen wir ihn gemeinsam mit deinem Auto.",
+      },
+      {
+        q: "Wofür kann bei der Leasingrückgabe eine Nachzahlung anfallen?",
+        a: "Zum Beispiel für Schäden an Lack, Felgen oder Innenraum, für fehlende Schlüssel und Unterlagen oder für mehr gefahrene Kilometer als vereinbart. Wir können nur am Zustand des Autos etwas ändern. Alles andere klärst du mit deinem Leasinggeber.",
       },
       {
         q: "Kann ich Nachzahlungen komplett vermeiden?",

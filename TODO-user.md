@@ -130,7 +130,7 @@ kostet lackkorrektur bmw 3er“).
 
 1. Sammle die 10 häufigsten Kundenfragen aus WhatsApp/Telefon/Formularanfragen.
 2. Für jede Frage einen kurzen Artikel (400–800 Wörter) schreiben.
-3. Artikel im Blog-Verzeichnis ablegen: `blog-articles/03-fragethema.md`
+3. Den Text schicken. Die alten Entwürfe in `blog-articles/` nicht verwenden, sie enthalten alte Preise.
 4. Ich helfe dir mit Struktur, SEO-Titel und Formatierung.
 
 **Schema pro Artikel:**

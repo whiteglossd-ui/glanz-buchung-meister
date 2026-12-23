@@ -905,7 +905,7 @@ export const services: ServicePage[] = priced(() => mitPanelLeistungen([
     nav: "Keramikversiegelung",
     metaTitle: `Keramikversiegelung Horb & Loßburg ab ${eur(packageById("keramik").price)} inkl. Politur`,
     description:
-      `Keramikversiegelung für dein Auto in Horb und Loßburg ab ${eur(packageById("keramik").price)}. Politur inklusive. Hol- und Bringservice in beiden Orten kostenlos.`,
+      `Keramikversiegelung für dein Auto in Horb, Loßburg und Freudenstadt ab ${eur(packageById("keramik").price)}. Politur inklusive. Hol- und Bringservice in den drei Orten kostenlos.`,
     teaser: "Lackkorrektur und anschließende Keramikversiegelung.",
     intro:
       `Kompaktklasse ab ${eur(packageById("keramik").price)} ${site.vatNote} Politur vor der Versiegelung inklusive. Auf Wunsch mit Hol- und Bringservice.`,
