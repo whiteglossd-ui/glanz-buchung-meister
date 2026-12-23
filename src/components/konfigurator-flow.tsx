@@ -113,6 +113,7 @@ function OptionKarte({
         <span className="kf-card__title">{karte.titel}</span>
         <span className="kf-card__price" data-preis={karte.preisText}>{karte.preisText}</span>
       </span>
+      {karte.zeitText ? <span className="kf-card__zeit" data-zeit={karte.zeitText}>Zeit: {karte.zeitText}</span> : null}
       <span className="kf-card__text">{karte.erklaerung}</span>
       <span className="kf-card__tip"><b>Tipp:</b> {karte.tipp}</span>
     </label>
@@ -237,6 +238,7 @@ export function KonfiguratorFlow({
           <p className="kf-done__price" data-preis-ende={ergebnis.preisText}>
             {ergebnis.preisText}
           </p>
+          <p className="kf-done__zeit" data-zeit-ende={ergebnis.zeitText}>Zeit: {ergebnis.zeitText}</p>
           <div className="kf-done__receipt">
             <InquiryConfirmation reference={ergebnis.referenz} panelSaved={ergebnis.panelSaved} emailStatus={ergebnis.emailStatus} />
           </div>
@@ -563,6 +565,8 @@ export function KonfiguratorFlow({
                   <li data-uebergabe-zeile><span>{ort}</span><span>{abholPreis || "nach Termin"}</span></li>
                 </ul>
                 <p className="kf-bill__total"><span>Gesamtpreis inkl. 19 % MwSt.</span><b data-preis-gesamt={summe.preisText}>{summe.preisText}</b></p>
+                <p className="kf-bill__zeit"><span>Voraussichtliche Zeit</span><b data-zeit-gesamt={summe.zeitText}>{summe.zeitText}</b></p>
+                {Object.keys(auswahl.extras).length || auswahl.partner.length ? <p className="kf-sum__note">Extras und Partnerleistungen können zusätzliche Zeit brauchen.</p> : null}
                 {summe.hinweise.map((h) => <p className="kf-sum__note" key={h}>{h}</p>)}
                 <p className="kf-bill__links">
                   <button type="button" className="kf-link" onClick={() => gehe(1)}>Leistungen ändern</button>
@@ -665,6 +669,7 @@ export function KonfiguratorFlow({
           <div className="kf-sum__main">
             <p className="kf-sum__label">{paket ? priceModel.packages[paket].label : schritt === 0 ? "Dein Fahrzeug" : "Einstieg ab Classic"}</p>
             <p className="kf-sum__price" data-laufender-preis={summe.preisText}>{summe.preisText}</p>
+            {paket ? <p className="kf-sum__zeit" data-laufende-zeit={summe.zeitText}>Zeit: {summe.zeitText}</p> : null}
           </div>
           <ul className="kf-sum__lines">
             {schritt === 0

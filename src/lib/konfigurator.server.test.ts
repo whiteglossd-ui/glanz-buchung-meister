@@ -43,12 +43,12 @@ test("Geprüfte Anfrage geht an die Übergabe, Preis rechnet der Server, Stand w
     model: PRICE_MODEL_V10, now, uebergabe: async (a) => { gesehen.push(a); return handoff; },
   });
   assert.deepEqual(await live({ panelSaved: true, reference: "WG-41", emailStatus: "accepted" }), {
-    referenz: "WG-41", panelSaved: true, emailStatus: "accepted", preisText: "649 €",
+    referenz: "WG-41", panelSaved: true, emailStatus: "accepted", preisText: "649 €", zeitText: "ca. 7–8 Std.",
   });
   assert.equal(gesehen[0].inquiry.total_cents, 64900);
   // Panel gerade nicht erreichbar: Die Anfrage ist gespeichert, die Übergabe steht noch aus.
   assert.deepEqual(await live({ panelSaved: false, reference: "WG-42" }), {
-    referenz: "WG-42", panelSaved: false, emailStatus: undefined, preisText: "649 €",
+    referenz: "WG-42", panelSaved: false, emailStatus: undefined, preisText: "649 €", zeitText: "ca. 7–8 Std.",
   });
   // Ungültiges erreicht die Übergabe nie.
   await assert.rejects(

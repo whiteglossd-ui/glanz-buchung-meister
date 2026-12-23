@@ -56,9 +56,9 @@ async function flow(width, height) {
   page.on("console", (message) => {
     if (message.type() === "error" && /hydration|Minified React error/i.test(message.text())) errors.push(message.text());
   });
-  const dauerTexte = [];
+  const zeitTexte = [];
   const shot = async (name) => {
-    dauerTexte.push(await page.locator(".kf").innerText());
+    zeitTexte.push(await page.locator(".kf").innerText());
     await page.screenshot({ path: `${output}/${width}-${name}.png`, fullPage: true });
   };
   // Preis, Adressen und Knöpfe müssen auf jeder Breite ganz im Bild stehen, auch auf kleinen Handys und Tablets.
@@ -312,8 +312,10 @@ async function flow(width, height) {
   // Keine Centpreise, nur ganze Euro mit 9er-Endung oder „nach Prüfung“.
   const body = await page.locator("main").innerText();
   if (/\d,\d{2}\s?€/.test(body)) problems.push(`${width}px Centbetrag gefunden`);
-  // Keine Arbeitsdauer nennen (Entscheidung Lars, 22.12.2026).
-  for (const text of dauerTexte) if (/\d\s*(?:Std|Stunden?|Tagen?|Tage)\b|\bDauer\b/.test(text)) problems.push(`${width}px Arbeitsdauer gefunden: ${text.match(/.{0,40}(?:Std|Stunden?|Tagen?|Tage|Dauer)\b/)?.[0]}`);
+  // Zeit steht beim Preis (Entscheidung Lars, 23.12.2026), auch in der Bestätigung.
+  const endZeit = await page.locator("[data-zeit-ende]").getAttribute("data-zeit-ende").catch(() => null);
+  if (endZeit !== "ca. 7–8 Std.") problems.push(`${width}px Zeit in der Bestätigung: ${endZeit}`);
+  if (!zeitTexte.some((text) => /Zeit: ca\. 7–8 Std\.|Voraussichtliche Zeit\s*ca\. 7–8 Std\./.test(text))) problems.push(`${width}px Zeit fehlt neben dem Preis`);
 
   // Etappe 7: Erklärungen und Fotos aus der Panel-Fassung.
   // Ohne Fassung: eigene Fotos der Webseite auf den Paketen, nichts aus der Fassung.

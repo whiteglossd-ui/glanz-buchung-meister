@@ -39,7 +39,7 @@ export type Auswahl = {
 export type KarteFoto = { src: string; srcSet?: string; alt: string; width: number; height: number };
 /** Etappe 7: Erklärung und Foto aus der veröffentlichten Panel-Fassung, je Kennung wie im Editor (z. B. „paket:signature“). */
 export type Inhalte = Record<string, { text: string | null; foto: KarteFoto | null }>;
-export type Karte = { key: string; titel: string; erklaerung: string; tipp: string; preisText: string; foto?: KarteFoto };
+export type Karte = { key: string; titel: string; erklaerung: string; tipp: string; preisText: string; zeitText?: string; foto?: KarteFoto };
 
 /** Text und Foto aus der Fassung, wo vorhanden. Ohne Inhalt bleibt die Karte unverändert (eins zu eins). */
 function mitInhalt<T extends Karte>(karte: T, inhalt: Inhalte[string] | undefined): T {
@@ -313,6 +313,22 @@ function lackZaehlt(model: PriceModel, paket: PaketKey) {
   return model.packages[paket].lackSurcharge === true;
 }
 
+export const ZEIT_NACH_PRUEFUNG = "nach Prüfung";
+export const ZEIT_MIT_TERMIN = "nennen wir dir mit dem Termin";
+
+/**
+ * Zeit aus dem Preismodell (`durations` je Paket und Zustand, im Panel beim Paket gepflegt). Nie schätzen: Fehlt ein Wert,
+ * steht dort, wann wir die Zeit nennen. Es zählt der stärkste Bereich, beim Polieren auch der Lack.
+ */
+export function zeitText(a: Auswahl, model: PriceModel): string {
+  const paket = a.paket ?? "classic";
+  if (quoteV10(engineEingabe({ ...a, extras: {} }, model, paket), model).status !== "price") return ZEIT_NACH_PRUEFUNG;
+  const lack = lackZaehlt(model, paket) ? a.lack : "leicht";
+  if (lack === "unsicher") return ZEIT_NACH_PRUEFUNG;
+  const stufe = hoeher(hoeher(innenWirksam(a), aussenWirksam(a)), lack);
+  return model.packages[paket].durations?.[stufe] ?? (stufe === "stark" ? ZEIT_NACH_PRUEFUNG : ZEIT_MIT_TERMIN);
+}
+
 function engineEingabe(a: Auswahl, model: PriceModel, paket: PaketKey) {
   return {
     package: paket,
@@ -335,11 +351,12 @@ export type Zusammenfassung = {
   paket: PaketKey;
   preisEur: number | null;
   preisText: string;
+  zeitText: string;
   zeilen: { label: string; betrag: string }[];
   hinweise: string[];
 };
 
-/** Laufender Preis. Eine Arbeitszeit nennen wir nirgends, sie hängt vom Zustand ab (Entscheidung Lars, 22.12.2026). Ohne Paketwahl zeigt der Konfigurator Classic als Einstieg („ab“). */
+/** Laufender Preis und Zeit (Entscheidung Lars, 23.12.2026: Ergebnis mit Preis und Zeit). Ohne Paketwahl zeigt der Konfigurator Classic als Einstieg („ab“). */
 export function zusammenfassung(a: Auswahl, model: PriceModel): Zusammenfassung {
   const paket = a.paket ?? "classic";
   // Zustands-Extras (Tierhaare, Geruch, Dachhimmel) zählen schon vor der Paketwahl mit, wie in der Vorlage.
@@ -360,6 +377,7 @@ export function zusammenfassung(a: Auswahl, model: PriceModel): Zusammenfassung 
     preisEur: q.status === "price" ? q.totalEur : null,
     // Ohne Paketwahl ist Classic der Einstieg („ab“). Bei „stark“ bleibt es ein Richtwert (Gegenprüfung 22.12.2026).
     preisText: a.paket || q.status !== "price" || richtwert ? text : `ab ${euro(q.totalEur ?? 0)}`,
+    zeitText: zeitText(a, model),
     zeilen: q.lines.map((l: Quote["lines"][number]) => ({
       label: l.label,
       betrag: l.included ? "inklusive" : l.maxAmount ? "im Höchstbetrag enthalten" : l.withFactor ? "im Paketpreis" : l.amountCents === 0 ? "ohne Aufpreis" : `+${euro(l.amountCents / 100)}`,
@@ -444,7 +462,7 @@ export function paketKarten(a: Auswahl, model: PriceModel, inhalte: Inhalte = {}
   return PAKETE.map((paket) => {
     const s = zusammenfassung({ ...a, paket }, model);
     return mitInhalt(
-      { key: paket, titel: model.packages[paket].label, ...PAKET_TEXT[paket], preisText: s.preisText },
+      { key: paket, titel: model.packages[paket].label, ...PAKET_TEXT[paket], preisText: s.preisText, zeitText: s.zeitText },
       inhalte[`paket:${paket}`],
     );
   });
@@ -550,6 +568,7 @@ function anfrageText(a: Auswahl & { paket: PaketKey }, k: Kontakt, model: PriceM
     weitere.length ? `Weitere Leistungen: ${weitere.join(", ")}` : "",
     a.partner.length ? `Partnerleistungen auf Anfrage: ${PARTNER_LEISTUNGEN.filter((x) => a.partner.includes(x.key)).map((x) => x.titel).join(", ")}` : "",
     `Preis laut Konfigurator: ${s.preisText}`,
+    `Zeit laut Konfigurator: ${s.zeitText}`,
     s.zeilen.length ? `Preis im Einzelnen: ${s.zeilen.map((z) => `${z.label} ${z.betrag}`).join("; ")}` : "",
     a.abholung === "andere"
       ? "Hol- und Bringservice: anderer Ort, Preis nach Entfernung"
