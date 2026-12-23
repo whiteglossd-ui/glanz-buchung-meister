@@ -302,6 +302,7 @@ describe("Meta Pixel: Pause vor Danke-Seite (Vorgangsnummer in der Adresse)", ()
   it("Konfigurator pausiert vor der Navigation auf /danke, Seitenrahmen bei Links auf gesperrte Seiten", () => {
     const read = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
     assert.match(read("src/components/configurator.tsx"), /pauseMetaPixel\(\);\s*await navigate\(\{\s*to: "\/danke",/);
+    assert.match(read("src/components/configurator.tsx"), /mask: \{ to: "\/danke", unmaskOnReload: true \}/);
     assert.match(read("src/components/site-chrome.tsx"), /url\.origin === window\.location\.origin && !metaPixelPathAllowed\(url\.pathname\)\) pauseMetaPixel\(\);/);
   });
 });

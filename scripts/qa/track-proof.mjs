@@ -66,7 +66,8 @@ export async function checkReceipt(page, accepted) {
   assert.equal(hits("conversion").length, Number(accepted));
   if (accepted) {
     assert.equal(hits("generate_lead")[0][2].send_to, ga);
-    const reference = new URL(page.url()).searchParams.get("vorgang");
+    // Die Vorgangsnummer steht nur noch auf der Seite, nicht in der Adresse.
+    const reference = (await page.locator("main").innerText()).match(/WG-\d+/)?.[0];
     assert.ok(reference);
     assert.deepEqual(hits("conversion")[0][2], {
       send_to: ads + "/" + env.VITE_GOOGLE_ADS_CONVERSION_LABEL,
