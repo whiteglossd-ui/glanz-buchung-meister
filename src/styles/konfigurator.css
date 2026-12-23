@@ -169,6 +169,13 @@
 .kf.kf .kf-step__lead{margin:0 0 20px}
 .kf.kf .kf-abschnitt .kf-step__lead{margin-bottom:8px}
 .kf.kf .kf-bill__total{margin:14px 0 4px}
+/* Zeit steht immer beim Preis, eine Stufe ruhiger. */
+.kf.kf .kf-bill__zeit{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 12px;margin:0 0 4px;font:400 15px/1.4 var(--ui);color:var(--ink-2)}
+.kf.kf .kf-bill__zeit b{font-weight:500;color:var(--ink);margin-left:auto}
+.kf.kf .kf-card__zeit{font:400 15px/1.4 var(--ui);color:var(--ink)}
+.kf.kf .kf-sum__zeit{margin:0 0 14px;font:400 15px/1.35 var(--ui);color:var(--ink)}
+.kf.kf .kf-done__zeit{margin:-12px 0 20px;font:400 16px/1.4 var(--ui);color:var(--ink-2)}
+@media (max-width:999px){.kf.kf .kf-sum__zeit{margin:2px 0 0;font-size:13px;color:var(--ink-2)}}
 .kf.kf .kf-assure{margin:8px 0}
 .kf.kf .kf-error{margin:0 0 16px}
 .kf.kf .kf-sum__note{margin:8px 0 0}

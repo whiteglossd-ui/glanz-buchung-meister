@@ -4,6 +4,8 @@ import { test } from "node:test";
 import { feiertag } from "./feiertage.mjs";
 import { PRICE_MODEL_V10 } from "./price-engine-v10.mjs";
 import {
+  ZEIT_MIT_TERMIN,
+  ZEIT_NACH_PRUEFUNG,
   ABHOL_ORTE,
   ANNAHME_ORTE,
   AUFBAUTEN,
@@ -17,7 +19,6 @@ import {
   klasseFuer,
   STARTAUSWAHL,
   extraKarten,
-  fahrzeugKarten,
   heuteInDeutschland,
   istWunschtagErlaubt,
   kontaktFehler,
@@ -104,14 +105,32 @@ test("Lack zählt nur bei Signature und Ceramic; Classic bleibt ohne Lackaufschl
   assert.ok(s.hinweise.some((h) => /Lack/.test(h)));
 });
 
-test("Keine Arbeitsdauer: weder Stunden noch Tage, in keiner Zusammenfassung und keiner Karte (Entscheidung Lars, 22.12.2026)", () => {
-  for (const paket of ["classic", "signature", "ceramic", "leasing", null] as const)
-    for (const aussen of ["leicht", "stark"] as const) {
-      const a = mit({ paket, aussen, lack: "mittel" });
-      const alles = JSON.stringify([zusammenfassung(a, m), paketKarten(a, m), extraKarten(a, m), fahrzeugKarten(a, m), stufenKarten("innen", a, m), ZUSTAND_ZEILEN]);
-      assert.doesNotMatch(alles, /\d\s*(?:Std|Stunde|Tage?\b|Minuten)|Dauer/, `${paket}/${aussen}`);
-    }
-  assert.equal(zusammenfassung(mit({ paket: null }), m).preisText, "ab 169 €", "vor der Paketwahl: Classic als Einstieg");
+test("Zeit neben dem Preis: Werte des Betreibers, sonst ein ehrlicher Hinweis statt einer Schätzung (Entscheidung Lars, 23.12.2026)", () => {
+  const zeit = (a: Partial<Auswahl>, model = m) => zusammenfassung(mit(a), model).zeitText;
+  assert.deepEqual(["leicht", "mittel", "stark"].map((innen) => zeit({ paket: "classic", innen: innen as "leicht" })), ["ca. 3 Std.", "ca. 4 Std.", "ca. 5 Std."]);
+  assert.deepEqual(["leicht", "mittel", "stark"].map((aussen) => zeit({ paket: "signature", aussen: aussen as "leicht" })), ["ca. 6 Std.", "ca. 7–8 Std.", ZEIT_NACH_PRUEFUNG]);
+  assert.deepEqual(["leicht", "mittel", "stark"].map((lack) => zeit({ paket: "ceramic", lack: lack as "leicht" })), ["ca. 2 Tage", "ca. 2–3 Tage", ZEIT_NACH_PRUEFUNG]);
+  // Der stärkste Bereich zählt. Lack nur, wenn das Paket ihn poliert.
+  assert.equal(zeit({ paket: "signature", innen: "leicht", felgen: "mittel" }), "ca. 7–8 Std.");
+  assert.equal(zeit({ paket: "classic", lack: "stark" }), "ca. 3 Std.");
+  assert.equal(zeit({ paket: "signature", lack: "unsicher" }), ZEIT_NACH_PRUEFUNG);
+  // Leasing hat noch keinen Wert, Luxusfahrzeuge nennen wir nie vorab.
+  assert.equal(zeit({ paket: "leasing" }), ZEIT_MIT_TERMIN);
+  assert.equal(zeit({ paket: "signature", fahrzeug: "luxus" }), ZEIT_NACH_PRUEFUNG);
+  // Trägt der Betreiber im Panel einen Wert ein, steht er sofort hier.
+  assert.equal(zeit({ paket: "leasing" }, { ...m, packages: { ...m.packages, leasing: { ...m.packages.leasing, durations: { leicht: "ca. 1 Tag", mittel: "ca. 1 Tag", stark: "nach Prüfung" } } } }), "ca. 1 Tag");
+  assert.equal(paketKarten(mit({}), m).find((k) => k.key === "ceramic")?.zeitText, "ca. 2 Tage");
+});
+
+test("Faktoren 1,25 und 1,55 für alle Pakete", () => {
+  for (const [fahrzeug, soll] of [["mittelklasse", [209, 469, 1119]], ["van_transporter", [259, 589, 1389]]] as const)
+    assert.deepEqual((["classic", "signature", "ceramic"] as const).map((paket) => zusammenfassung(mit({ paket, fahrzeug }), m).preisEur), soll, fahrzeug);
+});
+
+test("Alcantara und Dachhimmel: gleicher Arbeitsgang nur einmal", () => {
+  const eur = (extras: Auswahl["extras"]) => zusammenfassung(mit({ paket: "classic", extras }), m).preisEur!;
+  const beide = eur({ alcantara: true, dachhimmel: "leicht" });
+  assert.ok(beide < eur({ alcantara: true }) + eur({ dachhimmel: "leicht" }) - eur({}), String(beide));
 });
 
 test("Jede Karte hat Preis, Erklärung und Tipp", () => {
@@ -164,6 +183,7 @@ test("Anfrage-Prüfung: Server rechnet selbst, Wochenende und Fremdwerte werden 
       "Zustand: Innenraum Mittel, Sitzflecken Keine, Tierhaare Keine, Geruch Keiner, Dachhimmel Sauber, Außenwäsche Leicht, Lack Gut erhalten, Felgen Leicht",
       "Paket: Classic",
       "Preis laut Konfigurator: 229 €",
+      "Zeit laut Konfigurator: ca. 4 Std.",
       "Preis im Einzelnen: Classic im Paketpreis; Innen mittel im Paketpreis",
       "Hol- und Bringservice: Freudenstadt (kostenlos)",
     ].join("\n"),
