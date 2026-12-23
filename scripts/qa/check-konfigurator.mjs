@@ -2,7 +2,7 @@
 // Prüft die Kontrollbeispiele in der echten Oberfläche, sendet je Breite eine Testanfrage in die Testdatenbank
 // (Panel-Eingang nachgestellt, nichts verlässt den Lauf) und legt je Schritt ein Bild für 390 und 1366 px ab.
 import assert from "node:assert/strict";
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { chromium } from "playwright";
 import { feiertag } from "../../src/lib/feiertage.mjs";
 import { BAUSTEINE } from "../../src/lib/konfigurator-bausteine.mjs";
@@ -16,7 +16,7 @@ assert.equal(process.env.FRONTEND_BASE_URL, qaBase);
 
 const output = ".qa-output/konfigurator";
 await mkdir(output, { recursive: true });
-const browser = await chromium.launch();
+let browser = await chromium.launch();
 const problems = [];
 const results = [];
 
@@ -39,7 +39,7 @@ async function nachweis() {
   return response.json();
 }
 
-async function flow(width, height) {
+async function flow(width, height, versuch = 1) {
   const context = await browser.newContext({
     viewport: { width, height },
     deviceScaleFactor: 1,
@@ -187,12 +187,16 @@ async function flow(width, height) {
     ["Keramik 3 bis 4 Jahre", { dazu: ["keramik"] }, "ab 899 €"],
     ["Keramik 3 bis 4 Jahre, SUV", { aufbau: "suv", dazu: ["keramik"] }, "ab 1.119 €"],
     ["Keramik 3 bis 4 Jahre, Transporter", { aufbau: "van", dazu: ["keramik"] }, "ab 1.389 €"],
-    ["Keramik nach Politur: Politur nicht doppelt", { ziel: "wie_neu", dazu: ["keramik"] }, "ab 899 €"],
+    ["Keramik nach Politur: Politur nicht doppelt, Intensiv +60", { ziel: "wie_neu", dazu: ["keramik"] }, "ab 959 €"],
     ["Keramik, Lack mittel", { lack: "mittel", dazu: ["keramik"] }, "ab 979 €"],
     ["Keramik, Lack stark: 3 Stufen", { lack: "stark", dazu: ["keramik"] }, "Richtwert 1.049 €"],
-    ["Keramik bis zu 1 Jahr, nur außen", { dazu: ["keramik_1"], ohne: ["innenreinigung"] }, "ab 649 €"],
-    ["Keramik bis zu 1 Jahr, nur außen, SUV", { aufbau: "suv", dazu: ["keramik_1"], ohne: ["innenreinigung"] }, "ab 809 €"],
-    ["Keramik bis zu 1 Jahr mit Innenreinigung", { dazu: ["keramik_1"] }, "ab 739 €"],
+    ["Keramik bis zu 1 Jahr, SUV", { aufbau: "suv", dazu: ["keramik_1"] }, "ab 809 €"],
+    ["Keramik braucht die Innenreinigung", { dazu: ["keramik_1"], ohne: ["innenreinigung"] }, "89 €"],
+    ["Keramik bis zu 1 Jahr, Innenreinigung inklusive", { dazu: ["keramik_1"] }, "ab 649 €"],
+    ["Keramik bis zu 1 Jahr, Transporter", { aufbau: "van", dazu: ["keramik_1"] }, "ab 1.009 €"],
+    ["Keramik bis zu 1 Jahr mit Intensiv", { dazu: ["keramik_1", "innen_intensiv"] }, "ab 709 €"],
+    ["Keramik 3 bis 4 Jahre mit Leder-Pflege", { material: "leder", dazu: ["keramik", "lederpflege"] }, "ab 1.049 €"],
+    ["Keramik 3 bis 4 Jahre mit Kunststoffpflege", { dazu: ["keramik", "kunststoffpflege"] }, "ab 939 €"],
     ["Dachhimmel Standard inklusive", { dachhimmel: "leicht" }, "169 €"],
     ["Dachhimmel mit Flecken", { dachhimmel: "flecken" }, "209 €"],
     ["Alcantara und Dachhimmel, gleiche Fläche einmal", { material: "alcantara", dachhimmel: "flecken", dazu: ["alcantara"] }, "ab 269 €"],
@@ -243,7 +247,7 @@ async function flow(width, height) {
   else results.push(`${width}px ${andere.join(" ")}`);
   // Keramik enthält Reinigung und Politur: Karten zeigen „inklusive“.
   await pick("keramik_1");
-  for (const id of ["aussen_intensiv", "politur_mehrstufig"])
+  for (const id of ["innenreinigung", "aussen_intensiv", "politur_mehrstufig"])
     if ((await page.locator(`[data-baustein="${id}"] [data-preis]`).getAttribute("data-preis")) !== "inklusive") problems.push(`${width}px ${id} bei Keramik nicht inklusive`);
   await shot("2d-keramik");
   // Luxus: Rückruf statt Festpreis, keine Beträge, Telefonnummer ist Pflicht.
@@ -309,7 +313,7 @@ async function flow(width, height) {
   await passt("Übersicht");
   await shot("3-uebersicht");
   await page.fill('input[autocomplete="name"]', "Synthetische Prüfanfrage");
-  const email = `konfigurator-${width}@example.invalid`;
+  const email = `konfigurator-${width}-${versuch}@example.invalid`;
   await page.fill('input[autocomplete="email"]', email);
   await page.fill('input[type="date"]', saturday());
   await page.locator(".kf-consent input").check();
@@ -444,26 +448,59 @@ async function flow(width, height) {
   await context.close();
 }
 
-// Bricht ein Ablauf ab, bleiben die bisherigen Ergebnisse, ein Bild und der Zustand der Seite als Nachweis erhalten.
-async function sichern(error) {
-  problems.push(`Abbruch nach „${results.at(-1) ?? "Start"}“: ${String(error?.message ?? error).split("\n")[0]}`);
-  for (const page of browser.contexts().flatMap((context) => context.pages())) {
-    const grenze = (arbeit) => Promise.race([arbeit, new Promise((fertig) => setTimeout(fertig, 5_000, "keine Antwort"))]).catch((e) => e.message);
-    const skript = await grenze(page.evaluate(() => [location.pathname, document.visibilityState, scrollY, document.getAnimations().length].join(" | ")));
-    const bildtakt = await grenze(page.evaluate(() => new Promise((fertig) => requestAnimationFrame(() => fertig("läuft")))));
-    problems.push(`Seite beim Abbruch: Skript ${skript}, Bildtakt ${bildtakt}`);
-    await grenze(page.screenshot({ path: `${output}/abbruch.png` }));
+/** Rechenzeit aller Chromium-Prozesse in Hundertstelsekunden, null außerhalb von Linux. */
+async function rechenzeit() {
+  let summe = null;
+  for (const pid of await readdir("/proc").catch(() => [])) {
+    if (!/^\d+$/.test(pid) || !(await readFile(`/proc/${pid}/cmdline`, "utf8").catch(() => "")).includes("--type=renderer")) continue;
+    const felder = (await readFile(`/proc/${pid}/stat`, "utf8").catch(() => "")).split(") ")[1]?.split(" ");
+    if (felder) summe = (summe ?? 0) + Number(felder[11]) + Number(felder[12]);
   }
+  return summe;
 }
 
-try {
-  await flow(390, 844);
-  await flow(1366, 900);
-} catch (error) {
-  await sichern(error);
-} finally {
-  await browser.close();
+// Bricht ein Ablauf ab, bleiben die bisherigen Ergebnisse, ein Bild und der Zustand der Seite als Nachweis erhalten.
+// Rückgabe true nur, wenn der Prüf-Browser selbst steht: weder Skript noch Bildtakt antworten und der Renderer
+// rechnet dabei nicht. Eine Endlosschleife der Seite verbraucht Rechenzeit und gilt damit immer als Fehler.
+async function sichern(error) {
+  problems.push(`Abbruch nach „${results.at(-1) ?? "Start"}“: ${String(error?.message ?? error).split("\n")[0]}`);
+  let steht = false;
+  for (const page of browser.contexts().flatMap((context) => context.pages())) {
+    const grenze = (arbeit) => Promise.race([arbeit, new Promise((fertig) => setTimeout(fertig, 5_000, "keine Antwort"))]).catch((e) => e.message);
+    const vorher = await rechenzeit();
+    const skript = await grenze(page.evaluate(() => [location.pathname, document.visibilityState, scrollY, document.getAnimations().length].join(" | ")));
+    const bildtakt = await grenze(page.evaluate(() => new Promise((fertig) => requestAnimationFrame(() => fertig("läuft")))));
+    const nachher = await rechenzeit();
+    const verbraucht = vorher === null || nachher === null ? null : nachher - vorher;
+    problems.push(`Seite beim Abbruch: Skript ${skript}, Bildtakt ${bildtakt}, Rechenzeit ${verbraucht === null ? "unbekannt" : `${verbraucht / 100} s in 10 s`}`);
+    steht ||= skript === "keine Antwort" && bildtakt === "keine Antwort" && verbraucht !== null && verbraucht < 100;
+    await grenze(page.screenshot({ path: `${output}/abbruch.png` }));
+  }
+  return steht;
 }
+
+// Der Prüf-Chromium 151 blieb auf dem GitHub-Runner in mehreren Läufen ganz stehen, an wechselnden Stellen und ohne
+// Rechenlast (Ursache im Browser nicht bewiesen, siehe PR-Text). Dann wird die Breite
+// einmal komplett in einem frischen Browser wiederholt, mit allen Prüfungen. Ein zweiter Stillstand ist ein Fehler.
+for (const [width, height] of [[390, 844], [1366, 900]]) {
+  const stand = [results.length, problems.length];
+  try {
+    await flow(width, height);
+  } catch (error) {
+    if (!(await sichern(error)) || problems.length !== stand[1] + 2) break;
+    for (const line of problems.splice(stand[1])) console.warn(`WIEDERHOLUNG ${width}px, Prüf-Browser stand still: ${line}`);
+    results.length = stand[0];
+    await Promise.race([browser.close(), new Promise((fertig) => setTimeout(fertig, 5_000))]);
+    browser = await chromium.launch();
+    try {
+      await flow(width, height, 2);
+    } catch (zweiter) {
+      await sichern(zweiter);
+      break;
+    }
+  }
+}
+await Promise.race([browser.close(), new Promise((fertig) => setTimeout(fertig, 5_000))]);
 await writeFile(`${output}/ergebnis.txt`, [...results, ...problems.map((p) => "FEHLER " + p)].join("\n") + "\n");
 for (const line of results) console.log("OK " + line);
 if (problems.length) {
@@ -471,3 +508,5 @@ if (problems.length) {
   process.exit(1);
 }
 console.log(`KONFIGURATOR ${results.length} Prüfungen bestanden, Bilder in ${output}`);
+// Ein stehengebliebener Browser darf das Ende der bestandenen Prüfung nicht aufhalten.
+process.exit(0);
