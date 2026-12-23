@@ -153,7 +153,7 @@ test("White-Gloss Ceramic keeps the quoted starting price, treatment order and A
   for (const text of [page.metaTitle, page.description]) {
     assert.match(text, /Keramikversiegelung.*Horb/);
     assert.match(text, /ab 899\s€/i);
-    assert.match(text, /Politur inklusive/i);
+    assert.match(text, /Politur inklusive|inkl\. Politur/i);
     assert.match(text, /Loßburg/);
   }
   assert.match(page.description, /Hol- und Bringservice/);

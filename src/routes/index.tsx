@@ -23,7 +23,7 @@ export const Route = createFileRoute("/")({
     const hero = studioHero(loaderData?.document);
     const head = pageHead({
       ...studioMetadata(loaderData?.document, {
-        title: `Fahrzeugaufbereitung in ${site.city} und Loßburg | ${site.legalName}`,
+        title: `Fahrzeugaufbereitung ${site.city} & Loßburg | White-Gloss`,
         description:
           `Fahrzeugaufbereitung Horb am Neckar mit Hol- und Bringservice: Pakete ab ${prices.basis} €, 4,9 von 5 Sternen (22 Google-Bewertungen). Annahme Horb & Loßburg.`,
       }),

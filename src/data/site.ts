@@ -885,7 +885,7 @@ export const services: ServicePage[] = priced(() => [
     seoNav: "Keramikversiegelung",
     title: "Keramikversiegelung in Horb und Loßburg",
     nav: "Keramikversiegelung",
-    metaTitle: `Keramikversiegelung Horb & Loßburg ab ${eur(packageById("keramik").price)} – Politur inklusive | White-Gloss Detailing`,
+    metaTitle: `Keramikversiegelung Horb & Loßburg ab ${eur(packageById("keramik").price)} inkl. Politur`,
     description:
       `Keramikversiegelung für dein Auto in Horb und Loßburg ab ${eur(packageById("keramik").price)}. Politur inklusive. Hol- und Bringservice in beiden Orten kostenlos.`,
     teaser: "Lackkorrektur und anschließende Keramikversiegelung.",
@@ -998,7 +998,7 @@ export const services: ServicePage[] = priced(() => [
     seoNav: "Leasingaufbereitung",
     title: "Aufbereitung vor der Leasingrückgabe in Horb",
     nav: "Leasingaufbereitung",
-    metaTitle: `Leasingaufbereitung ab ${leasingFromPrice} € in Horb, Loßburg & Freudenstadt – kostenlose Abholung`,
+    metaTitle: `Leasingaufbereitung Horb, Loßburg & Freudenstadt ab ${leasingFromPrice} €`,
     description:
       `Leasingrückläufer vor Rückgabe prüfen und reinigen ab ${leasingFromPrice} €. Keine Garantie auf null Nachzahlung. Hol- und Bringservice in 9 Orten kostenlos.`,
     teaser: "Wir prüfen Gebrauchsspuren und planen die Pflege passend zu deinem Rückgabetermin.",

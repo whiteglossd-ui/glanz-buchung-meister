@@ -64,7 +64,7 @@ export const Route = createFileRoute("/preise")({
   component: PreisePage,
   head: ({ match }) =>
     pageHead({
-      title: `Preise für Fahrzeugaufbereitung in Horb und Loßburg | ${site.name}`,
+      title: "Fahrzeugaufbereitung Preise Horb & Loßburg",
       description:
         `Preise Fahrzeugaufbereitung: ${packages.map((p) => `${p.name.replace("White-Gloss ", "")} ab ${money(p.price)}\u00a0€`).join(", ")} inkl. MwSt. ${googleRating.ratingValue.toLocaleString("de-DE")} Sterne (${googleRating.reviewCount} Bewertungen), Hol- und Bringservice.`,
       path: "/preise",

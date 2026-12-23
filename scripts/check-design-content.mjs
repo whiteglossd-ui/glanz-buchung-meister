@@ -977,12 +977,15 @@ const WEEKEND_LOGO_CARD_BLOBS = Object.freeze({
 // 22.12.2026, Lars: „3 ja“ (Webseite an die Panel-Preise anschließen, gleiches Aussehen, gleiche Preise).
 // Kein Text geändert: Preislisten und Preistexte bauen sich bei einer Veröffentlichung im Panel neu (`priced`),
 // die Wurzel gibt dem Browser abweichende Preise mit. `src/lib/webseite-live.test.ts` prüft beides.
+// 23.12.2026, Lars zu den Google-Titeln über 60 Zeichen: „Mach das wenn nichts schlechter wird“. Nur `<title>`, keine sichtbaren Texte.
 const PANEL_PREISE_BLOBS = Object.freeze({
-  "src/data/site.ts": "1168d9a3193852feb959e7fde1b926d77458d108",
+  "src/lib/city-copy.ts": "dbba29f1d9ddd174153c70cb71bb1c357ccfb81a",
+  "src/routes/index.tsx": "a7957b41f44e410311e0319b83dbdb5d28d86c67",
+  "src/data/site.ts": "015a31c2fa74d5e15fba9e608d035d6c75624de5",
   "src/data/home-location.ts": "37ff7a2a6e8100a5d58e57d3a915b3fb158dbd93",
-  "src/lib/seo.ts": "7e1b9b5af53c072e8c92a7a9ab3dfee38cabb66e",
+  "src/lib/seo.ts": "e632791ca2f997e3e4b5fcc2ce8b06019f347694",
   "src/routes/__root.tsx": "f88afd924d5af7056aa244afbe2a55b4f7e0a63a",
-  "src/routes/preise.tsx": "fed4ef85106366a0c0019adce73ad4b9b0329aeb",
+  "src/routes/preise.tsx": "9ddae6c768a31c40e4052d0524587b1472e39687",
   "src/routes/ratgeber.index.tsx": "374db181811d1c348dae683f033974376759a7bb",
   "src/data/ratgeber.ts": "48ce7eeef576dc5ec3490207a155bc39e0cca8cd",
   "src/data/service-directory.ts": "64b2dcf963868ec5f69201e0dabdad1bf9d770d3",

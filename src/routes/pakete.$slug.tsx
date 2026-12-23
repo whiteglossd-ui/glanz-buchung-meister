@@ -55,7 +55,7 @@ export const Route = createFileRoute("/pakete/$slug")({
   head: ({ loaderData: p, match }) => {
     if (!p) return {};
     const head = pageHead({
-      title: heading(p),
+      title: heading(p).replace(" in Horb und Loßburg – ", " Horb & Loßburg "),
       description: `${p.name} ab ${p.price} € für die Kompaktklasse ${site.vatNote} ${p.kicker}. Zusatzleistungen wählen und anfragen.`,
       path: packagePath(p.id),
       robots: Object.keys(match.search).length ? "noindex,follow" : undefined,

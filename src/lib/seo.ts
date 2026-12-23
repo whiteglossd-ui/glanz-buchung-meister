@@ -11,6 +11,7 @@ import { site } from "@/data/site";
 
 import { lossburgFaqs, lossburgHandoverNote, lossburgHome, lossburgLocation } from "@/data/home-location";
 import { businessId, businessProfile, packageCatalogId, packagesOfferCatalog, websiteId } from "@/lib/page-schema";
+import { brandTitle } from "@/lib/brand-title";
 import { seoRobots } from "@/lib/seo-policy";
 
 export function absUrl(path: string) {
@@ -22,16 +23,6 @@ const OG_IMAGE = originalLogoHref ? "/media/brand/logo-og.png" : "/media/hero.jp
 
 // Width of the figure in the public two-column page header.
 export const pageHeroSizes = "(min-width: 1356px) 520px, (min-width: 821px) 39vw, 90vw";
-
-const brandSuffix = ` | ${site.name}`;
-
-/** Jeder Seitentitel endet einheitlich mit „| White-Gloss Detailing“. Der Keyword-Teil bleibt unverändert. */
-export function brandTitle(title: string) {
-  const t = title.trim();
-  if (t.endsWith(brandSuffix)) return t;
-  if (t.endsWith(" | White-Gloss")) return `${t} Detailing`;
-  return `${t}${brandSuffix}`;
-}
 
 export function pageHead(opts: {
   title: string;
@@ -151,7 +142,7 @@ export function pageHead(opts: {
 
 const horbHomeMetadata = priced(() => ({
   path: "/",
-  title: `Fahrzeugaufbereitung in ${site.city} und Loßburg | ${site.legalName}`,
+  title: `Fahrzeugaufbereitung ${site.city} & Loßburg | White-Gloss`,
   description:
     `Fahrzeugaufbereitung Horb am Neckar mit Hol- und Bringservice: Pakete ab ${prices.basis} €, 4,9 von 5 Sternen (22 Google-Bewertungen). Annahme Horb & Loßburg.`,
 }));

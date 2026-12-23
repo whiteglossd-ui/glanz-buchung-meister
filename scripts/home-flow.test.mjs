@@ -1,3 +1,4 @@
+import * as brandTitle from "../src/lib/brand-title.ts";
 import * as priceData from "../src/data/prices.ts";
 import * as utils from "../src/lib/utils.ts";
 import assert from "node:assert/strict";
@@ -218,6 +219,7 @@ const pageSchema = evaluate("lib/page-schema.ts", {
 });
 
 const seo = evaluate("lib/seo.ts", {
+  "@/lib/brand-title": brandTitle,
   "@/data/site": siteData,
   "@/data/media-src": mediaData,
   "@/data/google-profile": googleData,

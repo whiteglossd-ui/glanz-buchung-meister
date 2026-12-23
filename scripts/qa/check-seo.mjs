@@ -9,6 +9,7 @@ import { consolidatedPaths, publicSeo, filterIndexableSitemap } from "../../src/
 import { resolveSeoIntent } from "../../src/lib/seo-intents.ts";
 import { cities, site, packages, packageSlug } from "../../src/data/site.ts";
 import { citySeoCopy } from "../../src/lib/city-copy.ts";
+import { TITLE_MAX, brandTitle } from "../../src/lib/brand-title.ts";
 import { qaBase } from "./ports.mjs";
 
 const live = process.argv.includes("--live");
@@ -133,6 +134,8 @@ await Promise.all(
         ];
         check(response.status === 200, `${path}: status ${response.status}`);
         check(titles.length === 1 && !!titles[0], `${path}: one nonempty title required`);
+        // Betreiber, 23.12.2026: Kein Titel wird bei Google abgeschnitten.
+        if (sitemapUrls.includes(site.origin + path)) check(titles[0].length <= TITLE_MAX, `${path}: title has ${titles[0].length} characters`);
         check(
           meta("description").length === 1 && !!meta("description")[0],
           `${path}: one description required`,
@@ -141,9 +144,7 @@ await Promise.all(
         const city = cities.find((item) => path === `/abholservice/${item.slug}`);
         if (city) {
           const copy = citySeoCopy(city);
-          // pageHead ergänzt jedes Titel-Suffix einheitlich (Inhaberauftrag 16.12.2026).
-          const brandedTitle = copy.title.endsWith(` | ${site.name}`) ? copy.title : `${copy.title} | ${site.name}`;
-          check(titles[0] === brandedTitle, `${path}: local vehicle-detailing title missing`);
+          check(titles[0] === brandTitle(copy.title), `${path}: local vehicle-detailing title missing`);
           check(h1[0] === copy.heading, `${path}: local vehicle-detailing H1 missing`);
           check(meta("description")[0] === copy.description, `${path}: city description mismatch`);
         }
