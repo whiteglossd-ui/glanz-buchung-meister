@@ -26,8 +26,8 @@ export const builtInPrices = {
   tierhaarMittel: 60,
   tierhaarStark: 99,
   ozonStark: 99,
-  dachhimmelFlecken: 79,
-  dachhimmelStark: 139,
+  dachhimmelFlecken: 39,
+  dachhimmelStark: 79,
   faktorKompakt: 100,
   faktorSuv: 125,
   faktorTransporter: 155,
@@ -107,7 +107,7 @@ onPriceChange(() => {
 export const stufenPreise = priced(() => ({
   tierhaar: `${prices.tierhaar}, ${prices.tierhaarMittel} oder ${prices.tierhaarStark} € je nach Menge der Haare`,
   ozon: `Deutlicher Geruch ${prices.ozon} €, starker Geruch ${prices.ozonStark} €`,
-  dachhimmel: `Leicht ${prices.dachhimmel} €, einzelne Flecken ${prices.dachhimmelFlecken} €, stark ab ${prices.dachhimmelStark} €`,
+  dachhimmel: `Standard in der Innenreinigung inklusive, einzelne Flecken ${prices.dachhimmelFlecken} €, stark ab ${prices.dachhimmelStark} €`,
 }));
 export const surfaceNotice = "Alcantara und Dachhimmel können dieselbe Fläche betreffen. Online zählt nur der höhere der beiden Beträge, weil wir denselben Arbeitsgang nur einmal berechnen. Der verbindliche Preis steht nach der Prüfung fest.";
 

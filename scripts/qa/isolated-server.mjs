@@ -134,7 +134,7 @@ globalThis.fetch = async (input, init) => {
     if (state.failPanel) return Response.json({ error: "Simulated panel outage" }, { status: 503 });
     state.preisRevision = state.preisFassung?.revision ?? 0;
     const raw = JSON.stringify({
-      protocol: state.preisFassung?.inhalte && url.searchParams.get("v") === "3" ? "white-gloss-fassung/v3" : "white-gloss-fassung/v2",
+      protocol: state.preisFassung?.bausteine && url.searchParams.get("v") === "4" ? "white-gloss-fassung/v4" : state.preisFassung?.inhalte && url.searchParams.get("v") === "3" ? "white-gloss-fassung/v3" : "white-gloss-fassung/v2",
       issuedAt: new Date().toISOString(),
       gate: { open: Boolean(state.preisFassung) },
       live: state.preisFassung,

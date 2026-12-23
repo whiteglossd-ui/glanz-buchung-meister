@@ -1,6 +1,7 @@
 import { PRICE_MODEL_V10 } from "./price-engine-v10.mjs";
 import {
   KEINE_SEITENINHALTE,
+  fassungBausteine,
   faqSchema,
   fassungInhalte,
   fassungSeitenInhalte,
@@ -9,9 +10,10 @@ import {
   type FotoEintrag,
   type PriceModel,
 } from "./fassung.server.ts";
-import { probeInhalte, probeSeitenInhalte } from "./fassung-probe.server.ts";
+import { probeBausteine, probeInhalte, probeSeitenInhalte } from "./fassung-probe.server.ts";
 import { site } from "../data/site.ts";
 import { pruefeAnfrage, type GepruefteAnfrage } from "./konfigurator.model.ts";
+import type { Baustein } from "./konfigurator-bausteine.mjs";
 import type { PanelHandoff } from "./panel-intake.ts";
 import { isIsolatedGithubCi } from "../../scripts/hosting-policy.mjs";
 
@@ -33,6 +35,7 @@ export function konfiguratorStand(
   const seite = probe ? probeSeitenInhalte() : fassungSeitenInhalte(fassung);
   return {
     priceModel: fassung.source === "fassung" ? fassung.priceModel : (PRICE_MODEL_V10 as PriceModel),
+    bausteine: probe ? probeBausteine() : fassungBausteine(fassung, options.photo ?? (() => null)),
     revision: fassung.source === "fassung" ? fassung.revision : null,
     inhalte: probe ? probeInhalte() : fassungInhalte(fassung, options.photo ?? (() => null)),
     schema: fassungServiceSchema(fassung, { name: site.name, url: site.origin }),
@@ -48,15 +51,14 @@ export function konfiguratorStand(
  */
 export async function bearbeiteKonfiguratorAnfrage(
   raw: unknown,
-  options: { model: PriceModel; uebergabe: (anfrage: GepruefteAnfrage) => Promise<PanelHandoff>; now?: Date },
+  options: { model: PriceModel; bausteine: readonly Baustein[]; uebergabe: (anfrage: GepruefteAnfrage) => Promise<PanelHandoff>; now?: Date },
 ) {
-  const geprueft = pruefeAnfrage(raw, options.model, options.now);
+  const geprueft = pruefeAnfrage(raw, options.model, options.bausteine, options.now);
   const { reference, panelSaved, emailStatus } = await options.uebergabe(geprueft);
   return {
     referenz: reference,
     panelSaved,
     emailStatus,
     preisText: geprueft.zusammenfassung.preisText,
-    zeitText: geprueft.zusammenfassung.zeitText,
   };
 }
