@@ -1,0 +1,171 @@
+/*
+ * Anordnung aller öffentlichen Seiten (Inhaberauftrag 23.12.2026: „ganze webseite auf optik untersuchen“).
+ * Ein Raster für alles: Überschrift links (5 Teile), Inhalt rechts (7 Teile), beide beginnen oben auf einer Linie.
+ * Karten nebeneinander teilen sich ihre Zeilen, damit Titel, Texte und Links auf gleicher Höhe stehen.
+ * Texte, Links, Farben und Schriftgrößen bleiben unverändert.
+ */
+[data-shell="public"][data-shell][data-shell] .wgt.wgt{
+  --teil:minmax(0,5fr) minmax(0,7fr);
+  --teil-luecke:clamp(40px,6vw,120px);
+
+  /* ---------- Abschlussblock „Gib uns den Schlüssel“ ---------- */
+  & .sp-end{align-items:start}
+  & .sp-end__body{max-width:760px}
+  & .sp-end__body > p:first-child{max-width:52ch}
+
+  /* ---------- Werkstatt Loßburg: drei Spalten mit gemeinsamen Zeilen ---------- */
+  & main .locs--3{gap:0 32px;margin-block:0 36px}
+  & main .locs--3 .loc{border-top:1px solid var(--sb-line);padding:24px 0 28px}
+  & main .locs--3 .loc :is(h3,p){margin:0}
+  & main .locs--3 .loc .muted{max-width:44ch}
+  & main .locs--3 .loc :is(.btn,.tlink){justify-self:start;align-self:end;min-height:44px;margin:8px 0 0}
+  & main .faq-list{gap:0;border-top:1px solid var(--sb-line)}
+  & main .faq-list .home-disclosure{padding:0;border:0;border-bottom:1px solid var(--sb-line);border-radius:0;background:none}
+  & main .faq-list .home-disclosure summary{padding:18px 0;font:400 var(--subtitle-size)/1.25 var(--sb-disp)}
+  & main .faq-list .home-disclosure p{margin:0 0 22px;max-width:62ch}
+  & main .lossburg-local__area a{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
+  & main .lossburg-local h3{margin:0 0 18px}
+
+  /* ---------- Partnerseiten ---------- */
+  & main .pl-split{align-items:start}
+  & main .psvc-grid{row-gap:0}
+  & main .psvc{margin-bottom:clamp(40px,5vw,64px)}
+  & main .pl-more{grid-template-columns:minmax(0,1fr);gap:0;border-top:1px solid var(--sb-line)}
+  & main .pl-more .hpart__card{border:0;border-bottom:1px solid var(--sb-line);border-radius:0;background:none;padding:22px 0;height:auto}
+  & main .pl-inquiry__form .btn{margin-top:18px}
+  & main .pl-inquiry__in{max-width:none}
+
+  /* ---------- Bildkarten: „Lesen“ und „Zur Leistung“ stehen immer unten auf einer Linie ---------- */
+  & main .grid > article > .group > div:last-child{display:flex;flex:1;flex-direction:column;align-items:flex-start}
+  & main .grid > article > .group > div:last-child > span:last-child{margin-top:auto;padding-top:12px}
+
+  /* ---------- Rechtsseiten: kurzer Kopf, damit der Cookie-Hinweis beim ersten Besuch keinen Text verdeckt ---------- */
+  & main:has(.prose-legal) .phero{min-height:min(52vh,460px);min-height:min(52svh,460px)}
+  & .foot--sb a{hyphens:manual;overflow-wrap:normal}
+
+  /* ---------- Kleinteile ---------- */
+  & main .offer-facts a.btn-secondary,& main .offer-facts :is(.btn,.btn-secondary){text-decoration:none}
+  & main form input[type="checkbox"]:not(.sr-only){flex:none;width:20px;height:20px;min-width:20px;margin-top:2px}
+  & main .b2b-raster h2,& main .editorial-reading > .grid > section > h2{font-size:var(--subtitle-size);line-height:1.2}
+  & main :is(.phero__in,.phero__copy) > :is(.phero__actions,.hero__actions) + p{margin-top:20px}
+  & main .phero-crumbs + .wrap{padding-top:clamp(32px,4vw,56px)}
+  & main .phero-photo + .wrap{padding-top:clamp(28px,3vw,44px)}
+  & main .long-title-page nav + .label,& main.long-title-page nav + *{margin-top:20px}
+  & main .wg-video-grid--compact:has(> :only-child){max-width:420px}
+
+  @media (max-width:899px){
+    & main .locs--3 .loc{display:grid;gap:12px}
+    & main .locs--3 .loc:last-child{border-bottom:1px solid var(--sb-line)}
+    & main .photo-advice-action + a{justify-content:flex-start}
+    & main .sh-loc__switch-l{flex-basis:100%;margin:0}
+    & main .sh-loc__switch a{flex-wrap:wrap;gap:2px 8px;padding-block:8px;border-radius:14px;width:100%}
+    & main .booking-actions:has(> :only-child) > *{margin-inline:0}
+  }
+  @media (max-width:639px){
+    /* Beide Spalten der Fußzeile beginnen auf gleicher Höhe, die Pflichtlinks stehen in zwei geraden Spalten. */
+    & .foot--sb .ft__cols > nav{margin-top:0;padding-top:0}
+    & .foot--sb .ft__cols .label{margin-top:0;padding-top:0;line-height:22px}
+    & .foot--sb .ft__bot{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px}
+    & .foot--sb .ft__bot > span{grid-column:1/-1;margin-bottom:10px}
+    & .foot--sb .ft__bot :is(a,button){justify-content:flex-start;text-align:left}
+  }
+
+  @media (min-width:900px){
+    & main .locs--3{grid-template-rows:auto auto auto}
+    & main .locs--3 .loc{display:grid;grid-row:span 3;grid-template-rows:subgrid;row-gap:12px}
+  }
+  @media (min-width:760px){
+    & main .psvc{display:grid;grid-row:span 6;grid-template-rows:subgrid}
+    & main .psvc__body{display:grid;grid-row:span 5;grid-template-rows:subgrid;align-items:start}
+  }
+
+  @media (min-width:1000px){
+    & .sp-end{column-gap:var(--teil-luecke)}
+    & main .sec__head:has(> .lead-r){display:grid;grid-template-columns:var(--teil);column-gap:var(--teil-luecke);align-items:end}
+    & main .lossburg-local{grid-template-columns:var(--teil);column-gap:var(--teil-luecke)}
+    & main .pl-split{grid-template-columns:var(--teil);column-gap:var(--teil-luecke)}
+    & main .pl-steps{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:0}
+    & main .pl-more{margin-top:0}
+    & main .pl-more .hpart__card{display:grid;grid-template-columns:44px minmax(0,5fr) minmax(0,6fr);gap:4px 20px;align-items:baseline}
+    & main .pl-inquiry__in{display:grid;grid-template-columns:var(--teil);column-gap:var(--teil-luecke);align-items:start}
+    & main .pl-inquiry__in > *{grid-column:2}
+    & main .pl-inquiry__in > .label{grid-column:1;grid-row:1}
+    & main .pl-inquiry__in > h2{grid-column:1;grid-row:2 / span 9}
+    & main .pl-inquiry__in > .pl-inquiry__wa{grid-row:1 / span 2;margin-top:0}
+
+    & main .phero-photo:has(+ .wrap) > *{margin-inline:auto 0;max-width:min(100%,712px)}
+
+    /* Angebotsblock: erster Absatz oder Überschrift links, Pakete und Angaben rechts. */
+    & main > .offer-facts,& main :is(.wrap,.section,.mx-auto) > .offer-facts{grid-template-columns:var(--teil);column-gap:var(--teil-luecke);align-items:start;border-top:0}
+    & main > .offer-facts > *,& main :is(.wrap,.section,.mx-auto) > .offer-facts > *{grid-column:2}
+    & main > .offer-facts > :first-child,& main :is(.wrap,.section,.mx-auto) > .offer-facts > :first-child{grid-column:1;grid-row:1 / span 12;border:0}
+
+    /* Vergleichsbild: Text links, Regler rechts. */
+    & main .sh-ba{display:grid;grid-template-columns:var(--teil);column-gap:var(--teil-luecke);grid-template-rows:auto 1fr;align-items:start}
+    & main .sh-ba__stage{grid-column:2;grid-row:1 / span 2}
+    & main .sh-ba > :not(.sh-ba__stage){grid-column:1}
+    & main .sb-sec--wide:has(> .sb-sec__c > .gallery-comparison){display:grid;grid-template-columns:var(--teil);column-gap:var(--teil-luecke)}
+    & main .sb-sec--wide:has(> .sb-sec__c > .gallery-comparison) > .sb-sec__h{grid-column:1;grid-row:1}
+    & main .sb-sec--wide > .sb-sec__c:has(> .gallery-comparison){display:contents}
+    & main .sb-sec--wide > .sb-sec__c > .gallery-comparison{grid-column:2;grid-row:1 / span 4;margin:0;width:100%}
+    & main .sb-sec--wide > .sb-sec__c:has(> .gallery-comparison) > :not(.gallery-comparison){grid-column:1}
+
+    /* Paketseiten: gleiche Teilung wie alle Unterseiten. */
+    & main.long-title-page > .wrap{--versatz:calc((100% - var(--teil-luecke)) * 5 / 12 + var(--teil-luecke))}
+    & main.long-title-page > .wrap > section{display:grid;grid-template-columns:var(--teil);column-gap:var(--teil-luecke);align-items:start;max-width:none}
+    & main.long-title-page > .wrap > section > *{grid-column:2;max-width:760px}
+    & main.long-title-page > .wrap > section > h2{grid-column:1;grid-row:1 / span 9;margin:0}
+    & main.long-title-page > .wrap > section > h2 + *{margin-top:0}
+    & main.long-title-page > .wrap > .grid{grid-template-columns:var(--teil);column-gap:var(--teil-luecke)}
+    & main.long-title-page > .wrap > :is(table,nav,a){margin-inline-start:var(--versatz)}
+    & main.long-title-page > .wrap > table{width:calc(100% - var(--versatz));max-width:760px}
+
+    /* Ratgeber: ein einzelner letzter Beitrag füllt die Zeile, statt ein Loch zu lassen. */
+    & main .grid.gap-y-10:has(> article) > article:last-child:nth-child(odd):not(:only-child){grid-column:1/-1}
+    & main .grid.gap-y-10:has(> article) > article:last-child:nth-child(odd) > .group{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:40px}
+    & main .grid.gap-y-10:has(> article) > article:last-child:nth-child(odd) > .group > div:last-child{padding-top:0}
+
+    & main .psvc-sec > .wrap > .psvc-intro{margin-top:0;padding-top:0;align-self:start}
+    & main :is(.section,.editorial-reading,.section > section) > a:is(.btn,[class*="btn-"]){justify-self:start}
+
+    /* Formular der Partnerübersicht steht wie der übrige Inhalt in der rechten Spalte. */
+    & main .editorial-reading > div#anfrage:has(> form){grid-column:2}
+
+    /* Fußzeile: kurze Gruppen stehen untereinander, keine Lücken mehr. */
+    & .foot--sb .ft__cols{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:auto 1fr;align-items:start}
+    & .foot--sb .ft__cols > nav:nth-of-type(1){grid-area:1/1}
+    & .foot--sb .ft__cols > nav:nth-of-type(5){grid-area:2/1}
+    & .foot--sb .ft__cols > nav:nth-of-type(2){grid-area:1/2/span 2/auto}
+    & .foot--sb .ft__cols > nav:nth-of-type(3){grid-area:1/3}
+    & .foot--sb .ft__cols > nav:nth-of-type(6){grid-area:2/3}
+    & .foot--sb .ft__cols > nav:nth-of-type(4){grid-area:1/4/span 2/auto}
+    & .foot--sb .ft__bot > span{flex-basis:100%}
+  }
+}
+
+/*
+ * Startseite: Der Scrollfilm läuft länger und langsamer (Lars, 23.12.2026: „sonst ist die Seite ewig schwarz“).
+ * Das Statement steht jetzt im Film statt auf einer eigenen schwarzen Strecke von 230 % Bildschirmhöhe.
+ */
+[data-shell="public"][data-shell][data-shell] .wgt.wgt{
+  & main .reel__shade{background:linear-gradient(180deg,rgba(7,8,10,.5) 0%,transparent 24%,transparent 76%,rgba(7,8,10,.55) 100%)}
+  & main .reel__shade::after{background:rgba(5,6,8,.12)}
+  & .reel > .sh-stmt::before{display:none}
+  @media (prefers-reduced-motion:no-preference) and (min-height:561px){
+    /* Textschatten je Kapitel laufen oben und unten weich aus, damit keine Kante durch den Film geht. */
+    & .reel__chapter,& .reel__chapter--inside{min-height:125vh;min-height:125svh;background:none;isolation:isolate}
+    & .reel > .sh-stmt{height:165vh;height:165svh;isolation:isolate}
+    & .reel > :is(.reel__chapter,.sh-stmt)::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+      background:linear-gradient(90deg,rgba(4,5,7,.68),rgba(4,5,7,.26) 46%,transparent 72%);
+      -webkit-mask-image:linear-gradient(transparent,#000 34%,#000 66%,transparent);mask-image:linear-gradient(transparent,#000 34%,#000 66%,transparent)}
+    & .reel > .reel__chapter--inside::after{background:linear-gradient(270deg,rgba(4,5,7,.7),rgba(4,5,7,.28) 46%,transparent 72%)}
+    & .reel > .sh-stmt::after{background:linear-gradient(180deg,transparent 78%,var(--sb-bg)),linear-gradient(90deg,rgba(4,5,7,.72),rgba(4,5,7,.32) 46%,transparent 72%);
+      -webkit-mask-image:linear-gradient(transparent,#000 24%);mask-image:linear-gradient(transparent,#000 24%)}
+    & .reel > .sh-stmt .sh-word:not(.on){opacity:.5}
+    & .reel > .sh-stmt .sh-stmt__p{color:var(--sb-fg)}
+    @media (max-width:767px){
+      & .reel > :is(.reel__chapter,.reel__chapter--inside)::after{background:rgba(4,5,7,.56)}
+      & .reel > .sh-stmt::after{background:linear-gradient(180deg,transparent 80%,var(--sb-bg)),rgba(4,5,7,.5)}
+    }
+  }
+}

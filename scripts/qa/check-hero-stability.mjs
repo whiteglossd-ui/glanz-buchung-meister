@@ -393,11 +393,12 @@ try {
             return v?.paused && v.currentTime > v.duration * 0.75 && !v.seeking;
           });
           await page.screenshot({ path: `${output}/${viewport.name}-cockpit.png` });
+          // Beim Zurückscrollen bleibt das erreichte Bild stehen (Lars, 23.12.2026).
+          const reached = await film.evaluate((v) => v.currentTime);
           await page.evaluate(filmStart);
-          await page.waitForFunction(() => {
-            const v = document.querySelector(".reel video.is-live");
-            return v?.paused && v.currentTime > 0 && v.currentTime < v.duration * 0.5 && !v.seeking;
-          });
+          await page.waitForTimeout(600);
+          const back = await film.evaluate((v) => ({ time: v.currentTime, live: v.classList.contains("is-live"), paused: v.paused }));
+          assert.ok(back.live && back.paused && back.time >= reached, `The film must not run backwards: ${reached} -> ${back.time}`);
           await page.evaluate(() => window.scrollTo({ top: 260, behavior: "instant" }));
         }
         await page.screenshot({ path: `${output}/${viewport.name}-depth.png` });

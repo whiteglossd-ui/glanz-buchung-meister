@@ -30,6 +30,7 @@ import { eur, money } from "@/lib/utils";
 import { BOOKING_JUMP } from "@/lib/booking-anchor-focus";
 import { ctaGhost, ctaPrimary, PriceLine } from "@/components/ui";
 import { lossburgAddressLabel, lossburgLocation } from "@/data/home-location";
+import "@/components/dark/home-partner.css";
 import "@/styles/pricing.css";
 
 const packagePhotos = {

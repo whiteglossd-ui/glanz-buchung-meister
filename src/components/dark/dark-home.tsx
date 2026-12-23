@@ -624,18 +624,19 @@ export function DarkHome({
               <p>Vom Lenkrad bis zur Sitzwange stimmen wir die Pflege auf das Material ab.</p>
             </div>
           </div>
-        </section>
 
-        {/* Statement: Wort für Wort heller (nur Darstellung, Text bleibt vollständig lesbar). */}
-        <section className="sh-stmt" aria-labelledby="stmt-h">
-          <div className="sh-stmt__in">
-            <h2 id="stmt-h">
-              {statement.split(" ").map((word, i) => (
-                <Fragment key={i}>{i > 0 && " "}<span className="sh-word">{word}</span></Fragment>
-              ))}
-            </h2>
-            <p className="sh-stmt__p">Du kennst Leistungen und Preis, bevor du zusagst. Wir bestätigen deinen Termin persönlich.</p>
-          </div>
+          {/* Statement: Wort für Wort heller (nur Darstellung, Text bleibt vollständig lesbar).
+              Steht im Film, damit danach keine lange schwarze Fläche kommt (Lars, 23.12.2026). */}
+          <section className="sh-stmt" aria-labelledby="stmt-h">
+            <div className="sh-stmt__in">
+              <h2 id="stmt-h">
+                {statement.split(" ").map((word, i) => (
+                  <Fragment key={i}>{i > 0 && " "}<span className="sh-word">{word}</span></Fragment>
+                ))}
+              </h2>
+              <p className="sh-stmt__p">Du kennst Leistungen und Preis, bevor du zusagst. Wir bestätigen deinen Termin persönlich.</p>
+            </div>
+          </section>
         </section>
 
         <section className="sh-pin" id="ablauf" aria-labelledby="ablauf-h" data-steps={processSteps.length}>

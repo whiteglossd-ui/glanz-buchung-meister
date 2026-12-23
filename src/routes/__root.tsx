@@ -32,6 +32,7 @@ import "../styles/sandbox-edition.css";
 import "../styles/sandbox-sections.css";
 // Einheitliche Größen, Menü und Handy-Ansicht (22.12.2026), immer zuletzt.
 import "../styles/einheitlich.css";
+import "../styles/anordnung.css";
 import forgeDesktopCss from "../styles/forge-desktop.css?url";
 
 export const Route = createRootRoute({

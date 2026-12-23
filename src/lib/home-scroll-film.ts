@@ -19,6 +19,7 @@ export function homeScrollFilm(reel: HTMLElement, signal: AbortSignal) {
   const picture = reel.querySelector(".reel__media picture");
   const media = reel.querySelector<HTMLElement>(".reel__media");
   const hero = reel.querySelector<HTMLElement>(".reel__ch--0");
+  const inside = reel.querySelector<HTMLElement>(".reel__chapter--inside");
   let pending = 0;
   let video: HTMLVideoElement | undefined;
   let release: (() => void) | undefined;
@@ -61,6 +62,8 @@ export function homeScrollFilm(reel: HTMLElement, signal: AbortSignal) {
     }
     const last = Math.max(0, Math.round(video.duration * fps) - 1);
     const target = progress * last;
+    // Einstieg weiter unten oder spät geladen: gleich das passende Bild statt einer Aufholjagd.
+    if (!shownFrame && !shown && target > fps) shown = target;
     // Bildschirmrate-unabhängig: 1 entspricht einem 60-Hz-Bild, Pausen zählen nicht.
     const dt = lastTick ? Math.min(3, Math.max(0.25, (now - lastTick) / (1000 / 60))) : 1;
     lastTick = now;
@@ -152,9 +155,19 @@ export function homeScrollFilm(reel: HTMLElement, signal: AbortSignal) {
     if (bottom <= 0 || top > window.innerHeight) return;
     // Sandbox-Aufbau: Der Hero mit Standbild deckt den Film ab. Die Fahrt beginnt erst,
     // wenn der Hero zur Hälfte aus dem Bild ist und das erste Kapitel sichtbar wird.
-    // Die Fahrt endet bei 90 % der Strecke: Steht der Innenraum-Text mittig, ist das Cockpit erreicht.
+    // Steht der Innenraum-Text mittig, ist die offene Tür erreicht (80 % des Films). Der Rest
+    // läuft langsam hinter dem Statement weiter, damit nach dem Film keine schwarze Fläche folgt.
     const lead = (hero?.offsetHeight ?? 0) * 0.5;
-    progress = Math.min(1, Math.max(0, (-top - lead) / Math.max(1, (height - lead - media.offsetHeight) * 0.9)));
+    const stage = media.offsetHeight;
+    const door = inside ? inside.offsetTop + (inside.offsetHeight - stage) / 2 : height - stage;
+    const scrolled = -top;
+    const wanted = scrolled <= door
+      ? Math.max(0, (scrolled - lead) / Math.max(1, door - lead)) * 0.8
+      : Math.min(1, 0.8 + (0.2 * (scrolled - door)) / Math.max(1, (height - stage - door) * 0.8));
+    // Der Film läuft nur vorwärts (Lars, 23.12.2026): Beim Zurückscrollen bleibt das erreichte Bild
+    // stehen. Ganz oben deckt der Hero den Film ab, dort springt er unsichtbar auf den Anfang.
+    progress = scrolled <= 0 ? 0 : Math.max(progress, wanted);
+    if (!progress) shown = 0;
     // Mit #buchung bleibt nur ein schmaler Streifen hinter dem Header.
     // Bei direktem Einstieg dort erst auf dem Rückweg in die Fahrt laden.
     if (!video && -top > 0 && progress < 1) start();

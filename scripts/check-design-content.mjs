@@ -981,8 +981,8 @@ const PANEL_PREISE_BLOBS = Object.freeze({
   "src/data/site.ts": "1168d9a3193852feb959e7fde1b926d77458d108",
   "src/data/home-location.ts": "37ff7a2a6e8100a5d58e57d3a915b3fb158dbd93",
   "src/lib/seo.ts": "7e1b9b5af53c072e8c92a7a9ab3dfee38cabb66e",
-  "src/routes/__root.tsx": "9df52c18b8c4677376a10c63702a217cf320cd7d",
-  "src/routes/preise.tsx": "e4d67001292eac1653d83cc9a287ef7c2f176e66",
+  "src/routes/__root.tsx": "f88afd924d5af7056aa244afbe2a55b4f7e0a63a",
+  "src/routes/preise.tsx": "fed4ef85106366a0c0019adce73ad4b9b0329aeb",
   "src/routes/ratgeber.index.tsx": "374db181811d1c348dae683f033974376759a7bb",
   "src/data/ratgeber.ts": "48ce7eeef576dc5ec3490207a155bc39e0cca8cd",
   "src/data/service-directory.ts": "64b2dcf963868ec5f69201e0dabdad1bf9d770d3",
@@ -998,7 +998,7 @@ const PANEL_PREISE_BLOBS = Object.freeze({
   "src/components/package-showcase.tsx": "b308be20d7ea8230c98cebdf1d0a14fcc1b7b82d",
   "src/routes/leistungen.$slug.$city.tsx": "0a754c04b513620d9c1c14472a77a84a4f7b8acb",
   "src/lib/seo-intents.ts": "55821911c8be222c5bc3762277d6a33e4e8127b1",
-  "src/components/dark/dark-home.tsx": "e9fddcf534f0512de92b155377d6780d23e61d8d",
+  "src/components/dark/dark-home.tsx": "804cd039df717afcdf455dde9bc34231237e0b53",
   "src/components/configurator.tsx": "3347f4e3bb69133928d105c2ba3a43d19279f964",
   "src/data/editorial-guides.json": "6be866da41eadf0874015054e6ce7691a5a6b5b0",
   "src/routes/leistungen.$slug.index.tsx": "afecb7667a7eeb7c53fefdbbfe7bed921ccc1f27",
@@ -1006,6 +1006,7 @@ const PANEL_PREISE_BLOBS = Object.freeze({
   "src/data/contact-card.ts": "78bdcd8c6ff867d1786a77ea758c7dc2661b078f",
   "src/components/city-area-guide.tsx": "c38de2497c0b8068a73447c210242803d1a5e35b",
   "src/data/city-area-pages.ts": "a82ee02943c1e2a2497621abe59f4b5e352070e3",
+  "src/components/dark/slogan-marquee.tsx": "01f311930cd1fddeaa1cdb7186f263ca998f0662",
 });
 
 function sourceBlobId(source) {

@@ -171,6 +171,16 @@ export function layerOffset(top: number, height: number, viewport: number) {
   return Math.max(-1, Math.min(1, progress * 2 - 1));
 }
 
+/** Seitenkopf: Beim Herunterscrollen folgt der Ausstieg der Position. Beim Zurückscrollen gibt es keine
+ * Bewegung (Lars, 23.12.2026): Der Kopf steht schon wieder in Ruhe, bevor er ins Bild kommt. Nur wer noch
+ * mitten im Kopf umkehrt, sieht ihn kurz weich in die Ruhelage gehen statt springen. */
+export function exitOnScrollDown(current: number, natural: number, up: boolean) {
+  const target = up || natural >= 1 ? 0 : natural;
+  if (natural >= 1 || (!up && Math.abs(target - current) < 0.12)) return target;
+  const next = current + (target - current) * 0.2;
+  return Math.abs(target - next) < 0.01 ? target : next;
+}
+
 function observeBackgrounds(root: HTMLElement, motion: MediaQueryList, signal: AbortSignal) {
   const visible = new Map<HTMLElement, HTMLElement>();
   const progress = document.createElement("div");
@@ -179,20 +189,31 @@ function observeBackgrounds(root: HTMLElement, motion: MediaQueryList, signal: A
   document.body.appendChild(progress);
 
   let frame = 0;
+  let lastY = window.scrollY;
+  let up = false;
+  // Weitester Stand je Bildfläche: Beim Zurückscrollen bleiben die Hintergründe stehen.
+  const reached = new WeakMap<HTMLElement, number>();
+  const exits = new WeakMap<HTMLElement, number>();
   const draw = () => {
     frame = 0;
     if (motion.matches || document.hidden) return;
     const viewport = window.innerHeight;
+    if (window.scrollY !== lastY) up = window.scrollY < lastY;
+    lastY = window.scrollY;
+    let settling = false;
     const distance = window.scrollY > 0 ? document.documentElement.scrollHeight - viewport : 0;
     const offsets = Array.from(visible, ([frame, el]) => {
       const { top, height } = frame.getBoundingClientRect();
-      return {
-        frame,
-        el,
-        value: layerOffset(top, height, viewport).toFixed(4),
-        exit: Math.min(1, Math.max(0, -top / Math.max(1, height))).toFixed(3),
-      };
+      const value = Math.max(reached.get(frame) ?? -1, layerOffset(top, height, viewport));
+      reached.set(frame, value);
+      const natural = Math.min(1, Math.max(0, -top / Math.max(1, height)));
+      const exit = exitOnScrollDown(exits.get(frame) ?? 0, natural, up);
+      exits.set(frame, exit);
+      if (frame.matches(".phero") && exit !== (up || natural >= 1 ? 0 : natural)) settling = true;
+      return { frame, el, value: value.toFixed(4), exit: exit.toFixed(3) };
     });
+    // Die feine Fortschrittslinie zeigt sich nur auf dem Weg nach unten.
+    progress.style.opacity = up ? "0" : "";
     progress.style.setProperty(
       "--wg-sp",
       distance > 0 ? (window.scrollY / distance).toFixed(4) : "0",
@@ -202,6 +223,7 @@ function observeBackgrounds(root: HTMLElement, motion: MediaQueryList, signal: A
       // Seitenkopf der Unterseiten: Bild und Text verlassen das Fenster versetzt.
       if (frame.matches(".phero")) frame.style.setProperty("--sh-p", exit);
     });
+    if (settling) request();
   };
   const request = () => {
     if (!frame && !motion.matches && !signal.aborted) frame = requestAnimationFrame(draw);
@@ -209,8 +231,10 @@ function observeBackgrounds(root: HTMLElement, motion: MediaQueryList, signal: A
   const observer = new IntersectionObserver(
     (entries) => {
       if (signal.aborted) return;
-      for (const { target, isIntersecting } of entries) {
+      for (const { target, isIntersecting, boundingClientRect } of entries) {
         if (!(target instanceof HTMLElement)) continue;
+        // Liegt die Fläche wieder unter dem Fenster, beginnt der nächste Weg nach unten von vorn.
+        if (!isIntersecting && boundingClientRect.top >= window.innerHeight) reached.delete(target);
         if (isIntersecting) {
           const image = target.querySelector<HTMLElement>(
             ".reel__poster, .phero__shade, .atmo img, .pin__img",
