@@ -1,7 +1,11 @@
+import { exitOnScrollDown } from "@/lib/page-motion";
+import { scrollChapter } from "@/lib/scroll-chapter";
+
 /**
  * Scrollgekoppelte Kapitel der Startseite im Sandbox-Aufbau (15.12.2026):
  * Hero-Ausstieg, Statement Wort für Wort, Ablauf als fixiertes Kapitel,
  * horizontale Galerie, Hintergrund-Parallaxe und Auftritt der Pakete.
+ * Alles läuft nur beim Herunterscrollen. Beim Zurückscrollen bleibt der erreichte Stand stehen.
  * Nur Klassen und transform werden gesetzt; ohne Bewegung (reduced motion)
  * oder in flachen Fenstern zeigt das CSS alle Inhalte statisch.
  */
@@ -25,6 +29,11 @@ export function sandboxHomeMotion(root: HTMLElement, signal: AbortSignal) {
   });
   let pending = 0;
   let dist = 0;
+  let lastY = scrollY;
+  let up = false;
+  let exit = 0;
+  let read = 0;
+  const depth = new Map<HTMLElement, number>();
 
   const progress = (el: HTMLElement) => {
     const r = el.getBoundingClientRect();
@@ -42,6 +51,17 @@ export function sandboxHomeMotion(root: HTMLElement, signal: AbortSignal) {
     }
     dist = Math.max(0, hs.offsetHeight - hsIn.offsetHeight);
   }
+  function drawTrack(p: number) {
+    if (!track || dist <= 0) return;
+    track.style.transform = `translate3d(${-p * dist}px,0,0)`;
+    if (hsBar) hsBar.style.transform = `scaleX(${p})`;
+  }
+  function drawSteps(p: number) {
+    const index = Math.min(steps.length - 1, Math.floor(p * steps.length));
+    steps.forEach((s, i) => s.classList.toggle("on", i === index));
+    bars.forEach((b, i) => b.classList.toggle("on", i <= index));
+    shots.forEach((img, i) => img.classList.toggle("on", i <= index));
+  }
 
   function update() {
     pending = 0;
@@ -53,35 +73,32 @@ export function sandboxHomeMotion(root: HTMLElement, signal: AbortSignal) {
       backdrops.forEach(({ image }) => { image.style.transform = ""; });
       return;
     }
+    if (scrollY !== lastY) up = scrollY < lastY;
+    lastY = scrollY;
+    let settling = false;
     // Hero: Das CSS zoomt das Bild zurück und blendet den Text aus.
     if (hero) {
-      const p = Math.min(1, Math.max(0, -hero.getBoundingClientRect().top / Math.max(1, hero.offsetHeight)));
-      hero.style.setProperty("--sh-p", p.toFixed(3));
+      const natural = Math.min(1, Math.max(0, -hero.getBoundingClientRect().top / Math.max(1, hero.offsetHeight)));
+      exit = exitOnScrollDown(exit, natural, up);
+      settling = exit !== (up || natural >= 1 ? 0 : natural);
+      hero.style.setProperty("--sh-p", exit.toFixed(3));
     }
     // Grauschleier-Bilder laufen langsamer als der Inhalt (nur dekorative Flächen).
     for (const { frame, image } of backdrops) {
       const { top, bottom, height } = frame.getBoundingClientRect();
+      if (top > innerHeight) depth.delete(frame);
       if (bottom < 0 || top > innerHeight) continue;
-      const k = (top + height / 2 - innerHeight / 2) / (innerHeight + height);
+      const k = Math.min(depth.get(frame) ?? 1, (top + height / 2 - innerHeight / 2) / (innerHeight + height));
+      depth.set(frame, k);
       image.style.transform = `translate3d(0,${(k * -14).toFixed(2)}%,0) scale(1.08)`;
     }
     if (stmt) {
-      const p = progress(stmt);
-      const lit = Math.round(Math.min(1, p * 1.25) * words.length);
+      read = stmt.getBoundingClientRect().top >= innerHeight ? 0 : Math.max(read, progress(stmt));
+      const lit = Math.round(Math.min(1, read * 1.25) * words.length);
       words.forEach((w, i) => w.classList.toggle("on", i < lit));
-      stmtP?.classList.toggle("on", p > 0.82);
+      stmtP?.classList.toggle("on", read > 0.82);
     }
-    if (pin && steps.length) {
-      const index = Math.min(steps.length - 1, Math.floor(progress(pin) * steps.length));
-      steps.forEach((s, i) => s.classList.toggle("on", i === index));
-      bars.forEach((b, i) => b.classList.toggle("on", i <= index));
-      shots.forEach((img, i) => img.classList.toggle("on", i <= index));
-    }
-    if (hs && track && dist > 0) {
-      const p = progress(hs);
-      track.style.transform = `translate3d(${-p * dist}px,0,0)`;
-      if (hsBar) hsBar.style.transform = `scaleX(${p})`;
-    }
+    if (settling) request();
   }
 
   const request = () => {
@@ -103,6 +120,8 @@ export function sandboxHomeMotion(root: HTMLElement, signal: AbortSignal) {
     const top = hs.getBoundingClientRect().top + scrollY + p * (hs.offsetHeight - innerHeight);
     scrollTo({ top, behavior: "instant" });
   }, { signal });
+  if (pin && steps.length) scrollChapter(pin, () => !still.matches, drawSteps, signal);
+  if (hs && hsIn && track) scrollChapter(hs, () => !still.matches && wide.matches, drawTrack, signal);
   addEventListener("scroll", request, { passive: true, signal });
   addEventListener("resize", remeasure, { signal });
   still.addEventListener("change", remeasure, { signal });

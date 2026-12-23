@@ -271,7 +271,7 @@ function pageHarness({ width = 390, reduce = false } = {}) {
     }]);
   };
   const enter = (item, top = 750) => { move(item, 1000); move(item, top); };
-  return { window, policies, enter, move, animations, dispose, layerOffset: exports.layerOffset };
+  return { window, policies, enter, move, animations, dispose, layerOffset: exports.layerOffset, exitOnScrollDown: exports.exitOnScrollDown };
 }
 
 for (const width of [390, 1440]) {
@@ -385,4 +385,63 @@ test("the comparison divider reveals the result while scrolling down and stays w
   assert.equal(stops.at(-1), 12);
   assert.deepEqual(stops, stops.toSorted((a, b) => b - a));
   assert.equal(scrollPosition(100, 400, 0), 50);
+});
+
+test("page headers leave only while scrolling down and rest without motion on the way back", () => {
+  const { exitOnScrollDown, dispose } = pageHarness();
+  assert.equal(exitOnScrollDown(0.3, 0.35, false), 0.35);
+  assert.equal(exitOnScrollDown(0.9, 1, false), 0); // Ganz vorbei: Der Kopf ruht schon wieder.
+  assert.equal(exitOnScrollDown(0, 0.6, true), 0); // Rückweg: keine Bewegung.
+  let value = 0.5;
+  for (let i = 0; i < 40 && value; i++) {
+    const next = exitOnScrollDown(value, 0.45, true);
+    assert.ok(next < value);
+    value = next;
+  }
+  assert.equal(value, 0);
+  dispose();
+});
+
+test("pinned chapters only move forward and skip the frozen distance invisibly", () => {
+  const js = ts.transpileModule(
+    readFileSync(new URL("../src/lib/scroll-chapter.ts", import.meta.url), "utf8"),
+    { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS } },
+  ).outputText;
+  const target = new EventTarget();
+  const frames = [];
+  const drawn = [];
+  const exports = {};
+  const start = 2000;
+  const scope = {
+    exports, AbortController, innerHeight: 800, scrollY: 0,
+    require: () => ({ syncSmoothScrollPosition() {} }),
+    document: { activeElement: null },
+    addEventListener: (type, listener, options) => target.addEventListener(type, listener, options),
+    requestAnimationFrame: (callback) => frames.push(callback),
+    cancelAnimationFrame() {},
+    window: { setTimeout: () => 1 }, clearTimeout() {},
+    scrollTo: ({ top }) => { scope.scrollY = top; },
+  };
+  runInNewContext(js, scope);
+  const section = { contains: () => false, getBoundingClientRect: () => ({ top: start - scope.scrollY, height: 2800 }) };
+  const controller = new AbortController();
+  exports.scrollChapter(section, () => true, (p) => drawn.push(p), controller.signal);
+  const move = (y) => {
+    scope.scrollY = y;
+    target.dispatchEvent(new Event("scroll"));
+    frames.splice(0).forEach((callback) => callback());
+    return drawn.at(-1);
+  };
+  const wheel = (deltaY) => target.dispatchEvent(Object.assign(new Event("wheel"), { deltaY }));
+  assert.equal(move(0), 0);
+  assert.equal(move(3000), 0.5);
+  assert.equal(move(2600), 0.5); // Rückweg: Stand bleibt stehen.
+  wheel(-100);
+  assert.equal(scope.scrollY, start); // Anfang des Kapitels, Bild unverändert.
+  assert.equal(move(start), 0.5);
+  wheel(100);
+  assert.equal(scope.scrollY, 3000); // Weiter nach unten genau am erreichten Stand.
+  assert.equal(move(3500), 0.75);
+  assert.equal(move(1000), 0); // Wieder unter dem Fenster: neuer Durchlauf.
+  controller.abort();
 });

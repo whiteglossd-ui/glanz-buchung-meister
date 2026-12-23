@@ -1006,6 +1006,7 @@ const PANEL_PREISE_BLOBS = Object.freeze({
   "src/data/contact-card.ts": "78bdcd8c6ff867d1786a77ea758c7dc2661b078f",
   "src/components/city-area-guide.tsx": "c38de2497c0b8068a73447c210242803d1a5e35b",
   "src/data/city-area-pages.ts": "a82ee02943c1e2a2497621abe59f4b5e352070e3",
+  "src/components/dark/slogan-marquee.tsx": "01f311930cd1fddeaa1cdb7186f263ca998f0662",
 });
 
 function sourceBlobId(source) {

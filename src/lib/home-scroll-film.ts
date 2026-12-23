@@ -62,6 +62,8 @@ export function homeScrollFilm(reel: HTMLElement, signal: AbortSignal) {
     }
     const last = Math.max(0, Math.round(video.duration * fps) - 1);
     const target = progress * last;
+    // Einstieg weiter unten oder spät geladen: gleich das passende Bild statt einer Aufholjagd.
+    if (!shownFrame && !shown && target > fps) shown = target;
     // Bildschirmrate-unabhängig: 1 entspricht einem 60-Hz-Bild, Pausen zählen nicht.
     const dt = lastTick ? Math.min(3, Math.max(0.25, (now - lastTick) / (1000 / 60))) : 1;
     lastTick = now;
@@ -159,9 +161,13 @@ export function homeScrollFilm(reel: HTMLElement, signal: AbortSignal) {
     const stage = media.offsetHeight;
     const door = inside ? inside.offsetTop + (inside.offsetHeight - stage) / 2 : height - stage;
     const scrolled = -top;
-    progress = scrolled <= door
+    const wanted = scrolled <= door
       ? Math.max(0, (scrolled - lead) / Math.max(1, door - lead)) * 0.8
       : Math.min(1, 0.8 + (0.2 * (scrolled - door)) / Math.max(1, (height - stage - door) * 0.8));
+    // Der Film läuft nur vorwärts (Lars, 23.12.2026): Beim Zurückscrollen bleibt das erreichte Bild
+    // stehen. Ganz oben deckt der Hero den Film ab, dort springt er unsichtbar auf den Anfang.
+    progress = scrolled <= 0 ? 0 : Math.max(progress, wanted);
+    if (!progress) shown = 0;
     // Mit #buchung bleibt nur ein schmaler Streifen hinter dem Header.
     // Bei direktem Einstieg dort erst auf dem Rückweg in die Fahrt laden.
     if (!video && -top > 0 && progress < 1) start();

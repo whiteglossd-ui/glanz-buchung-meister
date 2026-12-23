@@ -1,7 +1,7 @@
 import { SloganBand } from "@/components/slogan-band";
 import { useEffect, useRef } from "react";
 
-/** Schriftband wie im Sandbox-Nachbau: Umriss-Schrift, die nur beim Scrollen seitlich gleitet. */
+/** Schriftband wie im Sandbox-Nachbau: Umriss-Schrift, die nur beim Herunterscrollen seitlich gleitet. */
 
 export function SloganMarquee() {
   const track = useRef<HTMLDivElement>(null);
@@ -14,6 +14,8 @@ export function SloganMarquee() {
     const motion = window.matchMedia("(prefers-reduced-motion: no-preference)");
     let frame = 0;
     let visible = typeof IntersectionObserver === "undefined";
+    // Weitester Stand: Beim Zurückscrollen bleibt das Band stehen. Neuer Lauf erst, wenn es unter dem Fenster liegt.
+    let reached = Infinity;
 
     const paint = () => {
       frame = 0;
@@ -21,8 +23,8 @@ export function SloganMarquee() {
         element.style.transform = "";
         return;
       }
-      const top = band.getBoundingClientRect().top;
-      element.style.transform = `translate3d(${((top - window.innerHeight) * 0.35).toFixed(1)}px,0,0)`;
+      reached = Math.min(reached, band.getBoundingClientRect().top);
+      element.style.transform = `translate3d(${((reached - window.innerHeight) * 0.35).toFixed(1)}px,0,0)`;
     };
     const request = () => {
       if (visible && !frame) frame = requestAnimationFrame(paint);
@@ -31,7 +33,9 @@ export function SloganMarquee() {
       typeof IntersectionObserver === "undefined"
         ? null
         : new IntersectionObserver((entries) => {
-            visible = entries[entries.length - 1].isIntersecting;
+            const entry = entries[entries.length - 1];
+            visible = entry.isIntersecting;
+            if (!visible && entry.boundingClientRect.top >= window.innerHeight) reached = Infinity;
             request();
           });
     observer?.observe(band);
