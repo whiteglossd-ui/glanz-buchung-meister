@@ -134,3 +134,30 @@
     & .foot--sb .ft__bot > span{flex-basis:100%}
   }
 }
+
+/*
+ * Startseite: Der Scrollfilm läuft länger und langsamer (Lars, 23.12.2026: „sonst ist die Seite ewig schwarz“).
+ * Das Statement steht jetzt im Film statt auf einer eigenen schwarzen Strecke von 230 % Bildschirmhöhe.
+ */
+[data-shell="public"][data-shell][data-shell] .wgt.wgt{
+  & main .reel__shade{background:linear-gradient(180deg,rgba(7,8,10,.5) 0%,transparent 24%,transparent 76%,rgba(7,8,10,.55) 100%)}
+  & main .reel__shade::after{background:rgba(5,6,8,.12)}
+  & .reel > .sh-stmt::before{display:none}
+  @media (prefers-reduced-motion:no-preference) and (min-height:561px){
+    /* Textschatten je Kapitel laufen oben und unten weich aus, damit keine Kante durch den Film geht. */
+    & .reel__chapter,& .reel__chapter--inside{min-height:125vh;min-height:125svh;background:none;isolation:isolate}
+    & .reel > .sh-stmt{height:165vh;height:165svh;isolation:isolate}
+    & .reel > :is(.reel__chapter,.sh-stmt)::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+      background:linear-gradient(90deg,rgba(4,5,7,.68),rgba(4,5,7,.26) 46%,transparent 72%);
+      -webkit-mask-image:linear-gradient(transparent,#000 34%,#000 66%,transparent);mask-image:linear-gradient(transparent,#000 34%,#000 66%,transparent)}
+    & .reel > .reel__chapter--inside::after{background:linear-gradient(270deg,rgba(4,5,7,.7),rgba(4,5,7,.28) 46%,transparent 72%)}
+    & .reel > .sh-stmt::after{background:linear-gradient(180deg,transparent 78%,var(--sb-bg)),linear-gradient(90deg,rgba(4,5,7,.72),rgba(4,5,7,.32) 46%,transparent 72%);
+      -webkit-mask-image:linear-gradient(transparent,#000 24%);mask-image:linear-gradient(transparent,#000 24%)}
+    & .reel > .sh-stmt .sh-word:not(.on){opacity:.5}
+    & .reel > .sh-stmt .sh-stmt__p{color:var(--sb-fg)}
+    @media (max-width:767px){
+      & .reel > :is(.reel__chapter,.reel__chapter--inside)::after{background:rgba(4,5,7,.56)}
+      & .reel > .sh-stmt::after{background:linear-gradient(180deg,transparent 80%,var(--sb-bg)),rgba(4,5,7,.5)}
+    }
+  }
+}
