@@ -388,6 +388,9 @@ async function flow(width, height) {
   await ziel("wie_neu");
   await expectPrice("Mit Fassung-Inhalten wie neu (Preis unverändert)", "379 €");
   if (!(await alleBilderGeladen())) problems.push(`${width}px Fassung-Fotos in Leistungen laden nicht`);
+  // Nicht empfohlene Bausteine liegen in zugeklappten Bereichen. Öffnen, sonst liefert innerText nichts.
+  for (const bereich of await page.locator("details.kf-bereich > summary").all())
+    if (!(await bereich.evaluate((summary) => summary.parentElement.open))) await bereich.click();
   const motorraum = await text('[data-baustein="motorraum"] .kf-card__text');
   if (!(await zeigt('[data-baustein="motorraum"] img[src^="/api/fassung-bild/"]')) || !motorraum.startsWith("Beispieltext aus der Panel-Fassung"))
     problems.push(`${width}px Motorraum ohne Fassung-Foto oder -Text: ${motorraum.slice(0, 60)}`);
