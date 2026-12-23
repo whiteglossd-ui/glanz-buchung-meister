@@ -39,6 +39,10 @@
   & main .grid > article > .group > div:last-child{display:flex;flex:1;flex-direction:column;align-items:flex-start}
   & main .grid > article > .group > div:last-child > span:last-child{margin-top:auto;padding-top:12px}
 
+  /* ---------- Rechtsseiten: kurzer Kopf, damit der Cookie-Hinweis beim ersten Besuch keinen Text verdeckt ---------- */
+  & main:has(.prose-legal) .phero{min-height:min(52vh,460px);min-height:min(52svh,460px)}
+  & .foot--sb a{hyphens:manual;overflow-wrap:normal}
+
   /* ---------- Kleinteile ---------- */
   & main .offer-facts a.btn-secondary,& main .offer-facts :is(.btn,.btn-secondary){text-decoration:none}
   & main form input[type="checkbox"]:not(.sr-only){flex:none;width:20px;height:20px;min-width:20px;margin-top:2px}
