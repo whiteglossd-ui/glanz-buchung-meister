@@ -144,7 +144,10 @@ test("Karten: eigener Preis je Baustein für genau dieses Auto, enthaltene Leist
   assert.equal(karte(mit({ innen: "stark" }), "innenreinigung")?.preisText.replace(/^Richtwert /, ""), "229 €");
   assert.equal(karte(mit({}), "lederreparatur")?.preisText, "Richtwert ab 139 €");
   assert.equal(karte(mit({}), "tierhaare"), undefined, "ohne Tierhaare keine Karte");
-  assert.equal(karte(wie("ceramic"), "lederpflege")?.preisText, "inklusive");
+  for (const id of ["keramik_1", "keramik"]) {
+    const a = waehle(mitZiel(mit({ material: "leder" }), "alltag"), id);
+    assert.deepEqual(["innenreinigung", "innen_intensiv", "kunststoffpflege", "lederpflege", "lederfarbe"].map((x) => karte(a, x)?.preisText), ["inklusive", "60 €", "39 €", "ab 149 €", "ab 99 €"], id);
+  }
   for (const fahrzeug of ["kompakt", "luxus"])
     for (const k of bausteinKarten(wie("classic", { fahrzeug, tierhaare: "leicht", geruch: "stark", dachhimmel: "stark" }), m, BAUSTEINE)) assert.ok(k.preisText, `${fahrzeug}/${k.id}`);
 });
@@ -175,6 +178,17 @@ test("Stark = Richtwert nach Prüfung, keine Centpreise, 9er-Endung", () => {
       assert.ok(s.preisEur! % 10 === 9, `${fahrzeug}/${ziel.key}`);
       assert.doesNotMatch(JSON.stringify(s), /,\d\d|NaN|undefined|(?<!\d)0 €/, `${fahrzeug}/${ziel.key}`);
     }
+});
+
+test("Keramik (Lars, 24.12.2026): normale Innenreinigung in beiden enthalten, alles Weitere innen kostet extra", () => {
+  const k = (id: string, dazu: string[] = [], changes: Partial<Auswahl> = {}) => zusammenfassung(waehle(mitZiel(mit(changes), "alltag"), id, ...dazu)).preisText;
+  assert.deepEqual([k("keramik_1"), k("keramik")], ["ab 649 €", "ab 899 €"]);
+  assert.deepEqual([k("keramik_1", ["innen_intensiv"]), k("keramik", ["innen_intensiv"])], ["ab 709 €", "ab 959 €"], "+60");
+  assert.deepEqual([k("keramik_1", ["kunststoffpflege"]), k("keramik", ["kunststoffpflege"])], ["ab 689 €", "ab 939 €"], "+39");
+  assert.deepEqual([k("keramik_1", ["lederpflege"], { material: "leder" }), k("keramik", ["lederpflege"], { material: "leder" })], ["ab 799 €", "ab 1.049 €"], "+149");
+  assert.equal(k("keramik_1", [], { dachhimmel: "leicht" }), "ab 649 €", "Dachhimmel Standard inklusive");
+  assert.equal(k("keramik_1", [], { dachhimmel: "flecken" }), "ab 689 €", "+39");
+  assert.equal(k("keramik_1", [], { tierhaare: "leicht" }), "ab 679 €", "+30");
 });
 
 test("Lack „Unsicher“: kein Aufschlag, aber Richtwert, wo der Lack zählt", () => {

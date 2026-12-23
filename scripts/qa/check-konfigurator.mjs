@@ -187,12 +187,16 @@ async function flow(width, height, versuch = 1) {
     ["Keramik 3 bis 4 Jahre", { dazu: ["keramik"] }, "ab 899 €"],
     ["Keramik 3 bis 4 Jahre, SUV", { aufbau: "suv", dazu: ["keramik"] }, "ab 1.119 €"],
     ["Keramik 3 bis 4 Jahre, Transporter", { aufbau: "van", dazu: ["keramik"] }, "ab 1.389 €"],
-    ["Keramik nach Politur: Politur nicht doppelt", { ziel: "wie_neu", dazu: ["keramik"] }, "ab 899 €"],
+    ["Keramik nach Politur: Politur nicht doppelt, Intensiv +60", { ziel: "wie_neu", dazu: ["keramik"] }, "ab 959 €"],
     ["Keramik, Lack mittel", { lack: "mittel", dazu: ["keramik"] }, "ab 979 €"],
     ["Keramik, Lack stark: 3 Stufen", { lack: "stark", dazu: ["keramik"] }, "Richtwert 1.049 €"],
     ["Keramik bis zu 1 Jahr, nur außen", { dazu: ["keramik_1"], ohne: ["innenreinigung"] }, "ab 649 €"],
     ["Keramik bis zu 1 Jahr, nur außen, SUV", { aufbau: "suv", dazu: ["keramik_1"], ohne: ["innenreinigung"] }, "ab 809 €"],
-    ["Keramik bis zu 1 Jahr mit Innenreinigung", { dazu: ["keramik_1"] }, "ab 739 €"],
+    ["Keramik bis zu 1 Jahr, Innenreinigung inklusive", { dazu: ["keramik_1"] }, "ab 649 €"],
+    ["Keramik bis zu 1 Jahr, Transporter", { aufbau: "van", dazu: ["keramik_1"] }, "ab 1.009 €"],
+    ["Keramik bis zu 1 Jahr mit Intensiv", { dazu: ["keramik_1", "innen_intensiv"] }, "ab 709 €"],
+    ["Keramik 3 bis 4 Jahre mit Leder-Pflege", { material: "leder", dazu: ["keramik", "lederpflege"] }, "ab 1.049 €"],
+    ["Keramik 3 bis 4 Jahre mit Kunststoffpflege", { dazu: ["keramik", "kunststoffpflege"] }, "ab 939 €"],
     ["Dachhimmel Standard inklusive", { dachhimmel: "leicht" }, "169 €"],
     ["Dachhimmel mit Flecken", { dachhimmel: "flecken" }, "209 €"],
     ["Alcantara und Dachhimmel, gleiche Fläche einmal", { material: "alcantara", dachhimmel: "flecken", dazu: ["alcantara"] }, "ab 269 €"],
@@ -243,7 +247,7 @@ async function flow(width, height, versuch = 1) {
   else results.push(`${width}px ${andere.join(" ")}`);
   // Keramik enthält Reinigung und Politur: Karten zeigen „inklusive“.
   await pick("keramik_1");
-  for (const id of ["aussen_intensiv", "politur_mehrstufig"])
+  for (const id of ["innenreinigung", "aussen_intensiv", "politur_mehrstufig"])
     if ((await page.locator(`[data-baustein="${id}"] [data-preis]`).getAttribute("data-preis")) !== "inklusive") problems.push(`${width}px ${id} bei Keramik nicht inklusive`);
   await shot("2d-keramik");
   // Luxus: Rückruf statt Festpreis, keine Beträge, Telefonnummer ist Pflicht.
