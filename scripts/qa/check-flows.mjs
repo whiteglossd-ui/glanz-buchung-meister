@@ -5,6 +5,7 @@ import { readFile, readdir, writeFile } from "node:fs/promises";
 import { setTimeout as delay } from "node:timers/promises";
 import { toJSONAsync, fromCrossJSON } from "seroval";
 import { defaultSerovalPlugins } from "@tanstack/router-core/ssr/client";
+import { feiertag } from "../../src/lib/feiertage.mjs";
 const base = qaBase;
 const identity = await fetch(controlBase + "/identity");
 const qaRunId = identity.headers.get("x-qa-run-id");
@@ -189,7 +190,8 @@ results.push("Rundum request persists all service, vehicle and collection wishes
 await control({ failMail: true, failWhatsApp: true });
 const future = new Date();
 future.setUTCDate(future.getUTCDate() + 14);
-while (future.getUTCDay() === 0 || future.getUTCDay() === 6)
+// Wochenenden und Feiertage sind als Termin gesperrt.
+while ([0, 6].includes(future.getUTCDay()) || feiertag(future.toISOString().slice(0, 10)))
   future.setUTCDate(future.getUTCDate() + 1);
 const booking2 = await rpc("createPublicBooking", {
   ...input,
