@@ -43,6 +43,8 @@ export function scrollChapter(
 
   function update() {
     pending = 0;
+    // Ein Sprung nach oben (Link, Bildlaufleiste) ist kein Zurückscrollen: Das Kapitel zeigt den Stand der neuen Stelle.
+    const jumped = lastY - scrollY > innerHeight;
     if (scrollY !== lastY) up = scrollY < lastY;
     lastY = scrollY;
     const { top, length } = place();
@@ -50,8 +52,8 @@ export function scrollChapter(
       reached = 0;
       return;
     }
-    if (top >= innerHeight) reached = 0;
-    else reached = Math.max(reached, Math.min(1, Math.max(0, -top / Math.max(1, length))));
+    if (top >= innerHeight || jumped) reached = 0;
+    if (top < innerHeight) reached = Math.max(reached, Math.min(1, Math.max(0, -top / Math.max(1, length))));
     draw(reached);
   }
 

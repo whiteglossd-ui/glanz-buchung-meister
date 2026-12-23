@@ -47,7 +47,9 @@
   & main .offer-facts a.btn-secondary,& main .offer-facts :is(.btn,.btn-secondary){text-decoration:none}
   & main form input[type="checkbox"]:not(.sr-only){flex:none;width:20px;height:20px;min-width:20px;margin-top:2px}
   & main .b2b-raster h2,& main .editorial-reading > .grid > section > h2{font-size:var(--subtitle-size);line-height:1.2}
-  & main .phero__in > :is(.phero__actions,.hero__actions) + p{margin-top:20px}
+  & main :is(.phero__in,.phero__copy) > :is(.phero__actions,.hero__actions) + p{margin-top:20px}
+  & main .phero-crumbs + .wrap{padding-top:clamp(32px,4vw,56px)}
+  & main .phero-photo + .wrap{padding-top:clamp(28px,3vw,44px)}
   & main .long-title-page nav + .label,& main.long-title-page nav + *{margin-top:20px}
   & main .wg-video-grid--compact:has(> :only-child){max-width:420px}
 
@@ -90,6 +92,8 @@
     & main .pl-inquiry__in > .label{grid-column:1;grid-row:1}
     & main .pl-inquiry__in > h2{grid-column:1;grid-row:2 / span 9}
     & main .pl-inquiry__in > .pl-inquiry__wa{grid-row:1 / span 2;margin-top:0}
+
+    & main .phero-photo:has(+ .wrap) > *{margin-inline:auto 0;max-width:min(100%,712px)}
 
     /* Angebotsblock: erster Absatz oder Überschrift links, Pakete und Angaben rechts. */
     & main > .offer-facts,& main :is(.wrap,.section,.mx-auto) > .offer-facts{grid-template-columns:var(--teil);column-gap:var(--teil-luecke);align-items:start;border-top:0}
