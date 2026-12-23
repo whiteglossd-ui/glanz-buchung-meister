@@ -502,3 +502,14 @@ test("agents receive Markdown for the homepage and public pages, browsers keep H
   const privatePage = await get("/admin", markdown);
   assert.notEqual(privatePage.response.headers.get("content-type"), "text/markdown; charset=utf-8");
 });
+
+test("HTML content negotiation preserves the complete document for Brotli, gzip and identity clients", async () => {
+  for (const [accept, expected] of [["gzip, br", "br"], ["br;q=0, gzip", "gzip"], ["identity", null]]) {
+    const { response, html } = await get("/", { "accept-encoding": accept });
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get("content-encoding"), expected);
+    assert.match(response.headers.get("vary"), /accept-encoding/i);
+    assert.match(html, /<h1\b/);
+    assert.match(html, /<\/html>/);
+  }
+});

@@ -34,7 +34,7 @@ export function CityAreaGuide({ city, area }: { city: City; area: CityAreaPage }
     { label: `Hol- und Bringservice ${n}`, value: cityAreaPickupPrice(city) },
     {
       label: "Preise",
-      value: `Kompaktklasse ${site.vatNote}: ${packages.map((p) => `${p.name.replace(/^White-Gloss /, "")} ab ${eur(p.price)}, ${p.duration}`).join(" · ")}`,
+      value: `Kompaktklasse ${site.vatNote}: ${packages.map((p) => `${p.name.replace(/^White-Gloss /, "")} ab ${eur(p.price)}`).join(" · ")}`,
     },
     { label: "Kontakt", value: `${site.phoneDisplay} · ${site.email} · ${cityAreaWorkshopHours}` },
   ];
@@ -82,7 +82,7 @@ export function CityAreaGuide({ city, area }: { city: City; area: CityAreaPage }
           </h2>
           <p className="mt-5 max-w-2xl leading-relaxed text-muted">{area.ceramic}</p>
           <p className="mt-4 max-w-2xl leading-relaxed text-muted">
-            White-Gloss Ceramic ab {eur(keramik.price)} {site.vatNote}, Dauer {keramik.duration}. Zuerst messen wir die Lackdicke, dann folgen mehrstufige Politur und Lackkorrektur. Erst danach versiegeln wir den Lack.
+            White-Gloss Ceramic ab {eur(keramik.price)} {site.vatNote} Zuerst messen wir die Lackdicke, dann folgen mehrstufige Politur und Lackkorrektur. Erst danach versiegeln wir den Lack.
           </p>
           <div className="mt-6 flex flex-wrap gap-x-6 gap-y-1">
             <Link to="/leistungen/$slug" params={{ slug: "keramikversiegelung" }} className="inline-flex min-h-11 items-center underline">
@@ -102,8 +102,8 @@ export function CityAreaGuide({ city, area }: { city: City; area: CityAreaPage }
           </h2>
           <p className="mt-5 max-w-2xl leading-relaxed text-muted">
             Für private Leasingrückgaben prüfen wir das Auto vorher und richten alles Sinnvolle, damit möglichst wenig nachzuzahlen
-            ist. Eine Garantie auf null Nachzahlung geben wir nicht. Die Basis ist White-Gloss Signature ab {eur(leasingFromPrice)}{" "}
-            {site.vatNote}.
+            ist. Eine Garantie auf null Nachzahlung geben wir nicht. Die Leasingaufbereitung gibt es ab {eur(leasingFromPrice)}{" "}
+            {site.vatNote}
           </p>
           <p className="mt-4 max-w-2xl leading-relaxed text-muted">{area.leasing}</p>
           <Link to="/leistungen/$slug" params={{ slug: "leasingrueckgabe" }} className="mt-4 inline-flex min-h-11 items-center underline">

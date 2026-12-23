@@ -143,7 +143,7 @@ export function CityLanding({ city, serviceSlug, editorial }: { city: City; serv
                 </p>
                 <div className="ga-pack-copy">
                   <h3 className="heading-3 mt-2">{p.name}</h3>
-                  <p className="mt-2 max-w-lg text-sm text-muted">{p.kicker} · {p.duration}</p>
+                  <p className="mt-2 max-w-lg text-sm text-muted">{p.kicker}</p>
                   {p.id === "keramik" && (
                     <p className="mt-2 max-w-lg text-sm text-muted">
                       Wir messen die Lackdicke, polieren mehrstufig und korrigieren den Lack. Erst dann folgt die Keramikversiegelung. Politur vor der Versiegelung inklusive.

@@ -50,7 +50,7 @@ export const workshopFaqs = [
   },
   {
     q: "Wo und wann können wir dein Fahrzeug abholen?",
-    a: `${pickupTierSummary()}. Nach vorheriger Absprache sind Termine und Abholungen auch außerhalb der Werkstattzeiten und am Wochenende möglich.`,
+    a: `${pickupTierSummary()}. Termine und Abholungen sind nur nach vorheriger Absprache innerhalb der Öffnungszeiten Montag bis Freitag von 09:00 bis 17:00 Uhr möglich.`,
     href: "/abholservice",
     label: "Abholorte und Kosten prüfen",
   },

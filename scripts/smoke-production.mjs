@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { isLegacyPickupRollback, matchesPickupTable } from "./smoke-pickup.mjs";
+import { packagePriceProblems } from "./smoke-prices.mjs";
 
 const BASE_URL = new URL(process.env.SMOKE_BASE_URL || "https://white-gloss.de").origin;
 const PUBLIC_ORIGIN = new URL(process.env.SMOKE_PUBLIC_ORIGIN || BASE_URL).origin;
@@ -36,6 +37,7 @@ const pageChecks = [
   { path: "/", markers: ["Fahrzeugaufbereitung", "White Gloss", ...(legacyRollback ? [] : [rating])] },
   { path: "/freudenstadt-lossburg", markers: ["Loßburg", "Freudenstadt", "Neueröffnung", "buchung"] },
   { path: "/preise", markers: ["Pakete", "Preise"] },
+  ...(legacyRollback ? [] : [{ path: "/konfigurator", markers: ["data-konfigurator-schritt", "Preis-Konfigurator"] }]),
   { path: "/leistungen", heading: legacyRollback ? "Leistungen der Fahrzeugaufbereitung" : "Fahrzeugaufbereitung in Horb und Loßburg – Leistungen", markers: ["Zusatzleistungen zur Fahrzeugpflege", "Arbeiten mit Partnerbetrieben", "/preise#zusatz-motor", "/leistungen/scheinwerferaufbereitung"] },
   { path: "/abholservice", markers: ["Hol", "Bringservice"] },
   ...newCities,
@@ -210,8 +212,12 @@ for (const check of pageChecks) {
         fail(label, legacyRollback ? "Abholstaffel des Vorgängers fehlt" :
           "Abholkosten prüfen: neun kostenlose Orte, sonst Preis nach Entfernung ab Horb vor der Zusage");
       }
-      if (!/149/.test(body) || !/349/.test(body) || !/899/.test(body)) {
+      if (legacyRollback && !["149", "349", "899"].every((price) => body.includes(price)))
         fail(label, "Paketpreise 149/349/899 fehlen");
+      if (!legacyRollback) {
+        // Preise pflegt Lars im Panel. Deshalb keine festen Zahlen, sondern: Preisseite = Preis-Konfigurator.
+        const konfigurator = await get("/konfigurator");
+        for (const problem of packagePriceProblems(body, konfigurator.body)) fail(label, problem);
       }
     }
     if (check.path === "/login") {

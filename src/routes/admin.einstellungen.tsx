@@ -115,7 +115,7 @@ function AdminSettings() {
         <ul className="mt-4 grid gap-2 text-sm text-muted sm:grid-cols-2">
           {packages.map((p) => (
             <li key={p.id}>
-              {p.name} · ab {eur(p.price)} · {p.duration}
+              {p.name} · ab {eur(p.price)}
             </li>
           ))}
           {extras.filter((e) => !e.retired).map((e) => (

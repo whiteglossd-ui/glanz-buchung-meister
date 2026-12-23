@@ -1,4 +1,4 @@
-import { useRouterState } from "@tanstack/react-router";
+import { Link, useRouterState } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import {
   cities,
@@ -56,11 +56,22 @@ const relatedPlaces = [
   ["oberndorf-am-neckar", "rottweil", "balingen"],
 ];
 
+/** Weg zum eigenen Preis auf Paket-, Leistungs- und Ortsseiten (Freigabe Lars, 22.12.2026). */
+export function KonfiguratorLink() {
+  return (
+    <p>
+      <Link to="/konfigurator" className="btn btn-secondary">
+        Preis im Konfigurator berechnen
+      </Link>
+    </p>
+  );
+}
+
 export function OfferFacts({ city }: { city?: City }) {
   const related = city && relatedPlaces.find((group) => group.includes(city.slug));
   const place = city?.name ?? "Horb und Loßburg";
   return (
-    <div className="space-y-4 leading-relaxed text-muted">
+    <div className="offer-facts leading-relaxed text-muted">
       <p>
         {city ? pickupLine(city) : pickupTierSummary() + "."}{" "}
         <a className="underline" href="/abholservice">
@@ -72,8 +83,7 @@ export function OfferFacts({ city }: { city?: City }) {
           <span key={p.id} className="block">
             <PackageLink city={city} pack={p}>
               {p.name} ab {p.price} € für {place} · Paketdetails
-            </PackageLink>{" "}
-            · {p.duration}
+            </PackageLink>
           </span>
         ))}
         Kompaktklasse {site.vatNote}{" "}
@@ -81,6 +91,7 @@ export function OfferFacts({ city }: { city?: City }) {
           Preise aller Fahrzeugklassen
         </a>
       </p>
+      <KonfiguratorLink />
       {city && <h2 className="heading-3">Keramikversiegelung in {place}</h2>}
       <p>
         <a className="underline" href="/leistungen/keramikversiegelung">

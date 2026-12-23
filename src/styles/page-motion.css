@@ -27,6 +27,19 @@
   }
 }
 
+/* Seitenkopf der Unterseiten beim Herunterscrollen: Das Bild bleibt zurück, der
+   Text gleitet voraus und blendet aus. --sh-p (0 bis 1) setzt page-motion; oben
+   auf der Seite und ohne Skript sieht der Kopf unverändert aus. */
+@media screen and (prefers-reduced-motion: no-preference) and (min-height: 561px) {
+  [data-shell="public"] .wgt.wgt-page .phero .phero__frame img {
+    transform: translate3d(0, calc(var(--sh-p, 0) * 14%), 0) scale(calc(1 + var(--sh-p, 0) * .08));
+  }
+  [data-shell="public"] .wgt.wgt-page .phero .phero__copy {
+    transform: translate3d(0, calc(var(--sh-p, 0) * -60px), 0);
+    opacity: calc(1.2 - var(--sh-p, 0) * 1.4);
+  }
+}
+
 @media print, (prefers-reduced-motion: reduce) {
   .wg-progress,
   .wgt-layer .peek {

@@ -65,3 +65,12 @@ export function positionFromPointer(
   if (!(width > 0)) return null;
   return clampPercent(((pointerX + offsetPx - left) / width) * 100);
 }
+
+/** Reglerstand beim Scrollen: 88 % beim Einlaufen von unten, 12 % sobald die
+ * Bildmitte im oberen Drittel steht. Dazwischen gleichmäßig. */
+export function scrollPosition(top: number, height: number, viewport: number): number {
+  if (!(viewport > 0)) return 50;
+  const middle = (top + height / 2) / viewport;
+  const done = Math.min(1, Math.max(0, (0.95 - middle) / 0.6));
+  return 88 - done * 76;
+}

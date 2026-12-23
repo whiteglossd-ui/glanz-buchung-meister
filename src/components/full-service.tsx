@@ -24,7 +24,7 @@ export function FullService({ homePath = "/" }: { homePath?: "/" | "/freudenstad
   return (
     <section className="sbs sbs--bg" id="full-service" aria-labelledby="full-service-heading">
       <div className="sbs__bg sbs__bg--l" aria-hidden="true">
-        <img src="/media/sandbox/bg-wheel-wide.webp" alt="" width="1400" height="788" loading="lazy" decoding="async" />
+        <img src="/media/sandbox/bg-wheel-wide.webp" alt="" aria-hidden="true" width="1400" height="788" loading="lazy" decoding="async" />
       </div>
       <div className="sbs__h">
         <p className="sh-eyebrow">Hol- &amp; Bringservice</p>

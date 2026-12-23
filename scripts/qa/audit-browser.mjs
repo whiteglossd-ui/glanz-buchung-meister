@@ -141,10 +141,10 @@ try {
   assert.match(summary, /White-Gloss Ceramic/);
   assert.match(summary, /SUV \/ Limousine/);
   assert.match(summary, /Nagold/);
-  assert.match(summary, /1\.123,75/);
+  assert.match(summary, /1\.119/);
   assert.match(summary, /Preis nach Entfernung/);
   assert.match(summary, /zzgl\. Abholung/);
-  check("Guide → ceramic / SUV / Nagold / 1123.75 EUR plus pickup", { summary });
+  check("Guide → ceramic / SUV / Nagold / 1119 EUR plus pickup", { summary });
   await page.goto(`${base}/leistungen/innenraumreinigung/nagold`, { waitUntil: "networkidle" });
   await page.locator('main a[href*="paket=basis"]').first().click();
   await page.waitForSelector('input[value="basis"]');
@@ -157,10 +157,10 @@ try {
   assert.equal(await page.locator("#extra-scheinwerfer").count(), 0);
   await page.getByRole("button", { name: "Weiter zu Kontakt & Anfrage" }).click();
   const interior = await page.getByRole("region", { name: "Zusammenfassung deiner Anfrage" }).innerText();
-  assert.match(interior, /149\s*€/);
+  assert.match(interior, /169\s*€/);
   assert.match(interior, /Preis nach Entfernung/);
   assert.match(interior, /zzgl\. Abholung/);
-  check("Classic / Nagold from 149 EUR plus pickup, suspended extra absent", { summary: interior });
+  check("Classic / Nagold from 169 EUR plus pickup, suspended extra absent", { summary: interior });
   await page.goto(`${base}/ratgeber/innenraumreinigung-gerueche`, { waitUntil: "networkidle" });
   await page.locator('main a[href*="leistung=geruchsneutralisation"]').first().click();
   await page.waitForURL("**/fahrzeug-zustand?*");

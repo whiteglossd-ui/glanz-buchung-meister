@@ -73,7 +73,7 @@ test("quote preserves class factors and adds pickup after the vehicle services",
   assert.equal(
     quoteTotal({ packageId: "basis", classId: "kompakt", extraIds: [], citySlug: "horb-am-neckar" })
       .total,
-    149,
+    169,
   );
   const q = quoteTotal({
     packageId: "basis",
@@ -81,14 +81,15 @@ test("quote preserves class factors and adds pickup after the vehicle services",
     extraIds: ["ozon"],
     citySlug: "nagold",
   });
-  assert.equal(q.subtotal, (149 + 99) * 1.25);
+  // 169 × 1,25 + 50 = 261,25, nächste 9: 259 €.
+  assert.equal(q.subtotal, 259);
   assert.equal(q.total, q.subtotal + (q.pickup ?? 0));
 });
 test("included glass sealing and leather care are not charged again; wheel disassembly stays separate", () => {
   const base = { packageId: "keramik" as const, classId: "kompakt" as const, citySlug: "nagold" };
   assert.equal(quoteTotal({ ...base, extraIds: ["glas"] }).total, 899);
   assert.equal(quoteTotal({ ...base, extraIds: ["glas", "leder"] }).total, 899);
-  assert.equal(quoteTotal({ ...base, extraIds: ["glas", "felgen"] }).total, 1018);
+  assert.equal(quoteTotal({ ...base, extraIds: ["glas", "felgen"] }).total, 1019);
   assert.equal(quoteTotal({ ...base, packageId: "basis", extraIds: ["glas"] }).extrasSum, 99);
 });
 

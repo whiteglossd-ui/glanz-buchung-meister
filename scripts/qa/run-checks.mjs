@@ -259,6 +259,7 @@ try {
     await runCheck(server, "cross-browser", ["scripts/qa/check-cross-browser.mjs"], 240_000);
     const crossLog = await readFile(resolve(outputRoot, "cross-browser.log"), "utf8");
     for (const line of crossLog.split("\n").filter((line) => line.startsWith("FOCUS "))) log(line);
+    await runCheck(server, "page-gallery", ["scripts/qa/check-page-gallery.mjs"], 420_000);
   } else if (mode === "studio") {
     await prepareBrowserFixture({ runId, scenario: "studio-suite" });
     await runCheck(server, "website-studio", ["scripts/qa/check-website-studio.mjs"], 180_000);
@@ -272,10 +273,13 @@ try {
     ["packages",["scripts/qa/check-packages.mjs"],process.execPath],
     ["package-lighthouse",["exec","--yes","--package=@lhci/cli@0.15.1","--","node","scripts/qa/package-lighthouse.mjs"],"npm"],
     ["seo",["scripts/qa/check-seo.mjs"],process.execPath],
+    ["qr-review",["scripts/qa/check-qr-review.mjs"],process.execPath],
+    // Konfigurator 390/1366: Kontrollbeispiele, Anfrage in die Testdatenbank, nichts geht nach außen.
+    ["konfigurator",["scripts/qa/check-konfigurator.mjs"],process.execPath],
   ]) {
     try {
-      await runCheck(server,name,args,name==="package-lighthouse"?360_000:180_000,command);
-      await printLogTail(name,50);
+      await runCheck(server,name,args,name==="package-lighthouse"?480_000:180_000,command);
+      await printLogTail(name,name === "package-lighthouse" ? 85 : 50);
     } catch(error) {
       diagnosticFailures.push(error.message);
     }
@@ -305,6 +309,7 @@ try {
   await runCheck(server, "booking-recovery", ["scripts/qa/check-booking-recovery.mjs"]);
   await printLogTail("booking-recovery",55);
   await runCheck(server, "consent-startup", ["scripts/qa/check-consent-startup.mjs"]);
+  await printLogTail("consent-startup",1);
   for (const check of [
     {
       name: "lighthouse",
@@ -334,6 +339,13 @@ try {
       }
     }
   }
+  // Zuletzt, weil danach Testpreise gelten: Preise und Fotos aus dem Panel auf Webseite, Rechner und KI-Dateien.
+  try {
+    await runCheck(server, "panel-preise", ["--experimental-strip-types", "scripts/qa/check-panel-preise.mjs"], 600_000);
+  } catch (error) {
+    diagnosticFailures.push(error.message);
+  }
+  await printLogTail("panel-preise", 60);
   if (diagnosticFailures.length) throw new Error(diagnosticFailures.join("; "));
   }
   summary.status = "passed";

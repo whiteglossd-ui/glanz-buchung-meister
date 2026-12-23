@@ -9,10 +9,11 @@ export const openingHours = {
 const range = `${openingHours.opens}–${openingHours.closes}\u00a0Uhr`;
 const weekdays = `Mo–Fr ${range}`;
 const weekend = "Sa & So geschlossen";
-const exceptions = "Termine & Abholungen nach Absprache auch außerhalb der Zeiten & am Wochenende";
+const exceptions = "Termine & Abholungen nur nach Absprache innerhalb der Öffnungszeiten";
 
 const regular = `Mo–Fr: ${openingHours.opens}–${openingHours.closes} Uhr · Sa & So: Geschlossen`;
-const notice = "Termine sowie Fahrzeugabholungen und -rückgaben über unseren Hol- und Bringservice sind nach vorheriger Absprache auch außerhalb der regulären Werkstattzeiten sowie am Wochenende möglich.";
+const notice =
+  "Termine sowie Fahrzeugabholungen und -rückgaben über unseren Hol- und Bringservice sind nur nach vorheriger Absprache innerhalb der Öffnungszeiten Montag bis Freitag von 09:00 bis 17:00 Uhr möglich. Wochenendtermine und Abholung am Wochenende bieten wir nicht an.";
 
 // Feiertage 2026/27: nur Hinweistext, die Öffnungszeiten bei Google bleiben unverändert.
 const holidays =
@@ -32,8 +33,8 @@ export const workshopCopy = {
   compact: `${weekdays}\u00a0· ${weekend}\u00a0· ${exceptions}`,
   policy: "Wir bearbeiten jedes Fahrzeug einzeln in der Werkstatt und nur nach Terminvereinbarung.",
   appointments:
-    "Beratung, Fahrzeugannahme und Übergabe sind nach vorheriger Absprache auch außerhalb der Werkstattzeiten und am Wochenende möglich. Das gilt auch für Abholung und Rückgabe durch unseren Hol- und Bringservice.",
+    "Beratung, Fahrzeugannahme und Übergabe sind nur nach vorheriger Absprache innerhalb der Öffnungszeiten Montag bis Freitag von 09:00 bis 17:00 Uhr möglich. Das gilt auch für Abholung und Rückgabe durch unseren Hol- und Bringservice.",
   booking: `Reguläre Werkstattzeiten: ${regular}. ${notice}`,
   pickup:
-    "Abholung und Rückgabe stimmen wir individuell mit dir ab. Nach vorheriger Absprache ist beides auch außerhalb der Werkstattzeiten und am Wochenende möglich.",
+    "Abholung und Rückgabe stimmen wir individuell mit dir ab. Beides ist nur nach vorheriger Absprache innerhalb der Öffnungszeiten Montag bis Freitag von 09:00 bis 17:00 Uhr möglich.",
 } as const;

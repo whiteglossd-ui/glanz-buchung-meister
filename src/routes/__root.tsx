@@ -1,6 +1,7 @@
 import { createRootRoute, type AnyRouteMatch } from "@tanstack/react-router";
 import { ConsentInitialState } from "@/components/consent-banner";
 import { DeferredScripts } from "@/components/deferred-scripts";
+import { LivePricesScript } from "@/components/live-prices-script";
 import { PrioritizedHeadContent } from "@/components/prioritized-head-content";
 import { AuthProvider } from "@/lib/auth/provider";
 import { NotFoundComponent } from "@/components/not-found";
@@ -29,6 +30,8 @@ import "../styles/reading.css";
 // Sandbox Edition (Inhaberauftrag 14.12.2026): Optik des Sandbox-Nachbaus. Allerletzte Ebene.
 import "../styles/sandbox-edition.css";
 import "../styles/sandbox-sections.css";
+// Einheitliche Größen, Menü und Handy-Ansicht (22.12.2026), immer zuletzt.
+import "../styles/einheitlich.css";
 import forgeDesktopCss from "../styles/forge-desktop.css?url";
 
 export const Route = createRootRoute({
@@ -102,6 +105,7 @@ export const Route = createRootRoute({
             <meta key={tag.content} name={tag.name} content={tag.content} />
           ))}
           <ConsentInitialState />
+          <LivePricesScript />
           <PrioritizedHeadContent />
           <link rel="stylesheet" href={forgeDesktopCss} media="(min-width: 960px)" />
         </head>

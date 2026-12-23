@@ -1,5 +1,5 @@
-import { vehicleFactors, prices } from "./prices.ts";
-import { eur, money } from "../lib/utils.ts";
+import { aufNeun, klassenPreis, onPriceChange, priced, prices, stufenPreise, vehicleFactors } from "./prices.ts";
+import { eur } from "../lib/utils.ts";
 import { lossburgAddressLabel, lossburgLocation } from "./home-location.ts";
 import { openingHours, workshopCopy } from "./workshop-hours.ts";
 
@@ -70,7 +70,7 @@ export type VehicleClass = {
   factor: number;
 };
 
-export const vehicleClasses: VehicleClass[] = [
+export const vehicleClasses: VehicleClass[] = priced(() => [
   {
     id: "kompakt",
     label: "Kompaktklasse",
@@ -89,7 +89,7 @@ export const vehicleClasses: VehicleClass[] = [
     hint: "Vans und Nutzfahrzeuge über 5,00 m; Grenzfälle klären wir vor Auftragsannahme",
     factor: vehicleFactors.transporter,
   },
-];
+]);
 
 export type PackageId = "basis" | "premium" | "keramik";
 
@@ -101,21 +101,19 @@ export type Package = {
   seoName: string;
   body: string;
   price: number;
-  duration: string;
   featured?: boolean;
   items: string[];
 };
 
-export const packages: Package[] = [
+export const packages: Package[] = priced(() => [
   {
     id: "basis",
     kicker: "Innen- und Außenreinigung",
     name: "White-Gloss Classic",
     searchLabel: "Reinigung innen und außen",
     seoName: "White-Gloss Classic – Innenraum- und Außenreinigung in Horb am Neckar",
-    body: `Für ein gepflegtes Auto im Alltag: Wir waschen dein Fahrzeug von Hand und reinigen Innenraum, Felgen, Reifen und Scheiben. Eine Sprühversiegelung rundet die Pflege ab. Ohne Lackpolitur; ab ${prices.basis}\u00a0€ inkl. MwSt. für die Kompaktklasse, Dauer ca. 3 Std.`,
+    body: `Für ein gepflegtes Auto im Alltag: Wir waschen dein Fahrzeug von Hand und reinigen Innenraum, Felgen, Reifen und Scheiben. Eine Sprühversiegelung rundet die Pflege ab. Ohne Lackpolitur; ab ${prices.basis}\u00a0€ inkl. MwSt. für die Kompaktklasse.`,
     price: prices.basis,
-    duration: "ca. 3 Std.",
     items: [
       "Handwäsche mit pH-neutralem Shampoo",
       "Felgen- und Reifenreinigung",
@@ -130,9 +128,8 @@ export const packages: Package[] = [
     name: "White-Gloss Signature",
     searchLabel: "Reinigung und Lackpflege",
     seoName: "White-Gloss Signature – Lackpolitur und Innenraumreinigung Horb",
-    body: `Wenn Innenraum und Lack mehr Zuwendung brauchen: Zu den Leistungen von White-Gloss Classic kommen eine gründliche Lackreinigung, eine einstufige Politur und die Tiefenreinigung von Innenraum und Textilien. Anschließend tragen wir Wachs auf. Ab ${prices.premium}\u00a0€ inkl. MwSt. für die Kompaktklasse, Dauer ca. 6 Std.`,
+    body: `Wenn Innenraum und Lack mehr Zuwendung brauchen: Zu den Leistungen von White-Gloss Classic kommen eine gründliche Lackreinigung, eine einstufige Politur und die Tiefenreinigung von Innenraum und Textilien. Anschließend tragen wir Wachs auf. Ab ${prices.premium}\u00a0€ inkl. MwSt. für die Kompaktklasse.`,
     price: prices.premium,
-    duration: "ca. 6 Std.",
     featured: true,
     items: [
       "Alle Leistungen des Pakets White-Gloss Classic",
@@ -148,9 +145,8 @@ export const packages: Package[] = [
     name: "White-Gloss Ceramic",
     searchLabel: "Lackkorrektur und Versiegelung",
     seoName: "White-Gloss Ceramic – Keramikversiegelung inkl. Lackkorrektur in Horb",
-    body: `Wir messen die Lackdicke, polieren und korrigieren den Lack in mehreren Schritten. Erst danach tragen wir die Keramikversiegelung auf. Politur vor der Versiegelung inklusive. Dazu kommen Glas- und Felgenversiegelung sowie Lederpflege. Ab ${prices.keramik}\u00a0€ inkl. 19 % MwSt. für die Kompaktklasse, Dauer ca. 2 Tage.`,
+    body: `Wir messen die Lackdicke, polieren und korrigieren den Lack in mehreren Schritten. Erst danach tragen wir die Keramikversiegelung auf. Politur vor der Versiegelung inklusive. Dazu kommen Glas- und Felgenversiegelung sowie Lederpflege. Ab ${prices.keramik}\u00a0€ inkl. 19 % MwSt. für die Kompaktklasse.`,
     price: prices.keramik,
-    duration: "ca. 2 Tage",
     items: [
       "Reinigung und Innenraumpflege wie im Paket White-Gloss Signature; Keramikversiegelung ersetzt den Wachsauftrag",
       "Lackdickenmessung",
@@ -160,7 +156,7 @@ export const packages: Package[] = [
       "Lederpflege und Tiefenimprägnierung im Innenraum",
     ],
   },
-];
+]);
 
 export const packageSlug = { basis: "classic", premium: "signature", keramik: "ceramic" } as const;
 
@@ -212,7 +208,7 @@ export type Extra = {
   retired?: boolean;
 };
 
-export const extras: Extra[] = [
+export const extras: Extra[] = priced(() => [
   {
     id: "felgen",
     name: "Felgenreinigung und Versiegelung",
@@ -223,7 +219,7 @@ export const extras: Extra[] = [
   {
     id: "ozon",
     name: "Geruchsbehandlung mit Ozon",
-    hint: "Ozonbehandlung gegen Nikotin-, Tier- und Feuchtigkeitsgerüche",
+    hint: `Ozonbehandlung gegen Nikotin-, Tier- und Feuchtigkeitsgerüche. ${stufenPreise.ozon}.`,
     price: prices.ozon,
     group: "pflege",
   },
@@ -251,7 +247,7 @@ export const extras: Extra[] = [
   {
     id: "dachhimmel",
     name: "Dachhimmelreinigung",
-    hint: "Entfernung von Flecken und Grauschleiern, soweit der Materialzustand es zulässt",
+    hint: `Entfernung von Flecken und Grauschleiern, soweit der Materialzustand es zulässt. ${stufenPreise.dachhimmel}.`,
     price: prices.dachhimmel,
     group: "pflege",
     inspect: true,
@@ -292,7 +288,7 @@ export const extras: Extra[] = [
   {
     id: "tierhaar",
     name: "Tierhaarentfernung",
-    hint: "Zusätzliche Entfernung von Tierhaaren aus Polstern, Teppichen und Kofferraum",
+    hint: `Zusätzliche Entfernung von Tierhaaren aus Polstern, Teppichen und Kofferraum. ${stufenPreise.tierhaar}.`,
     price: prices.tierhaar,
     group: "pflege",
   },
@@ -312,7 +308,7 @@ export const extras: Extra[] = [
     group: "reparatur",
     inspect: true,
   },
-];
+]);
 
 export type City = {
   slug: string;
@@ -525,6 +521,15 @@ export function extraIncluded(packageId: PackageId | undefined, extraId: string)
   return packageId === "keramik" && (extraId === "glas" || extraId === "leder");
 }
 
+/** Ab-Preise aller Pakete für eine Fahrzeugklasse, z. B. „Classic ab 209 €, Signature ab 469 €, Ceramic ab 1.119 €“. */
+export function classPriceLine(klass: VehicleClass) {
+  return packages.map((p) => `${p.name.replace(/^White-Gloss /, "")} ab ${eur(klassenPreis(p.price, klass.factor))}`).join(", ");
+}
+
+/**
+ * Preissystem V10: Paketpreis × Fahrzeugklasse, Extras ohne Klassenaufschlag, Endpreis in ganzen Euro mit Endziffer 9.
+ * Alcantara und Dachhimmel können dieselbe Fläche betreffen: Es zählt nur der höhere Betrag. Gleiche Regeln wie im Konfigurator.
+ */
 export function quoteTotal(opts: {
   packageId: PackageId;
   classId: VehicleClass["id"];
@@ -533,22 +538,22 @@ export function quoteTotal(opts: {
 }) {
   const pack = packages.find((p) => p.id === opts.packageId)!;
   const klass = vehicleClasses.find((c) => c.id === opts.classId)!;
+  const maximum = opts.extraIds.includes("alcantara") && opts.extraIds.includes("dachhimmel");
   const extrasSum = extras
     .filter((e) => e.requestable !== false && opts.extraIds.includes(e.id) && !extraIncluded(opts.packageId, e.id))
-    .reduce((s, e) => s + e.price, 0);
+    .reduce((s, e) => s + e.price, 0) - (maximum ? Math.min(prices.alcantara, prices.dachhimmel) : 0);
   const city = opts.citySlug ? cities.find((c) => c.slug === opts.citySlug) : undefined;
   const pickup = city ? cityPickupFee(city, opts.packageId) : opts.citySlug ? null : 0;
-  const scaled = (pack.price + extrasSum) * klass.factor;
-  const pickupValue = pickup === null ? 0 : pickup;
+  const subtotal = aufNeun(pack.price * klass.factor + extrasSum);
   return {
     pack,
     klass,
     city,
     pickup,
-    maximum: opts.extraIds.includes("alcantara") && opts.extraIds.includes("dachhimmel"),
-    extrasSum: extrasSum * klass.factor,
-    subtotal: scaled,
-    total: scaled + pickupValue,
+    maximum,
+    extrasSum,
+    subtotal,
+    total: subtotal + (pickup ?? 0),
     pickupOnRequest: pickup === null,
   };
 }
@@ -602,10 +607,13 @@ export const defaultRequestDetails = [
 const packageById = (id: PackageId) => packages.find((p) => p.id === id)!;
 const packageFrom = (id: PackageId) => `${packageById(id).name} ab ${eur(packageById(id).price)}`;
 const extraPrice = (id: string) => eur(extras.find((e) => e.id === id)!.price);
-export const leasingFromPrice = prices.premium;
+export let leasingFromPrice: number = prices.leasing;
+onPriceChange(() => {
+  leasingFromPrice = prices.leasing;
+});
 export const leasingLimit = "Auch nach der Aufbereitung kann bei der Leasingrückgabe eine Nachzahlung anfallen.";
 
-export const services: ServicePage[] = [
+export const services: ServicePage[] = priced(() => [
   {
     slug: "fahrzeugaufbereitung",
     seoNav: "Fahrzeugaufbereitung",
@@ -643,29 +651,29 @@ export const services: ServicePage[] = [
       items: [
         {
           name: packageFrom("basis"),
-          text: `Handwäsche, Felgen, Reifen und Scheiben, Innenraum saugen und materialgerecht reinigen, Sprühversiegelung. Ohne Politur. Dauer ${packageById("basis").duration.replace(/\.$/, "")}.`,
+          text: `Handwäsche, Felgen, Reifen und Scheiben, Innenraum saugen und materialgerecht reinigen, Sprühversiegelung. Ohne Politur.`,
         },
         {
           name: packageFrom("premium"),
-          text: `Alles aus ${packageById("basis").name}, dazu Lackreinigung mit Knete und Eisenentferner, einstufige Politur, Tiefenreinigung der Textilien und Wachs. Dauer ${packageById("premium").duration.replace(/\.$/, "")}.`,
+          text: `Alles aus ${packageById("basis").name}, dazu Lackreinigung mit Knete und Eisenentferner, einstufige Politur, Tiefenreinigung der Textilien und Wachs.`,
         },
         {
           name: packageFrom("keramik"),
-          text: `Lackdickenmessung, mehrstufige Politur und Lackkorrektur, erst danach Keramikversiegelung. Glas- und Felgenversiegelung sowie Lederpflege sind enthalten. Dauer ${packageById("keramik").duration.replace(/\.$/, "")}.`,
+          text: `Lackdickenmessung, mehrstufige Politur und Lackkorrektur, erst danach Keramikversiegelung. Glas- und Felgenversiegelung sowie Lederpflege sind enthalten.`,
         },
         {
           name: "Fahrzeugklasse",
           text: `Die Preise gelten für die ${vehicleClasses[0].label} inkl. MwSt. ${vehicleClasses
             .slice(1)
-            .map((klass) => `${klass.label}: Faktor ${money(klass.factor)}`)
-            .join(", ")}.`,
+            .map((klass) => `${klass.label}: ${classPriceLine(klass)}.`)
+            .join(" ")}`,
         },
       ],
     },
     relatedServices: ["innenraumreinigung", "lackkorrektur", "keramikversiegelung", "leasingrueckgabe"],
     guideSlugs: ["fahrzeugaufbereitung-kosten", "auto-vor-dem-verkauf-aufbereiten"],
     beforeBooking: [
-      `Plane je nach Paket ${packageById("basis").duration} bis ${packageById("keramik").duration} ein; bei starker Verschmutzung kann mehr Zeit nötig sein.`,
+      "Wie lange wir brauchen, hängt vom Zustand deines Autos ab. Den Zeitplan stimmen wir vorab mit dir ab.",
       "Die Terminanfrage ist unverbindlich. Den verbindlichen Preis nennen wir, nachdem wir das Fahrzeug gesehen haben.",
       "Du kannst dein Fahrzeug nach bestätigtem Termin in Horb oder ab 1. Januar 2027 auch in Loßburg abgeben. Alternativ holen wir es bei dir ab.",
       "Bitte nimm Wertsachen und persönliche Gegenstände vor der Abgabe aus dem Fahrzeug.",
@@ -796,7 +804,7 @@ export const services: ServicePage[] = [
     outcome:
       "Beim Polieren tragen wir etwas Klarlack ab. Feine Waschspuren lassen sich so oft deutlich mildern. Bleibt der Fingernagel in einem Kratzer hängen, reicht er meist zu tief für eine Politur. Bei Steinschlägen, abgeplatztem Lack oder Rost ist ein Lackierbetrieb gefragt. Wie weit wir polieren können, beurteilen wir anhand des Lackbilds und der gemessenen Schichtdicke.",
     beforeBooking: [
-      `Plane ${packageById("premium").duration} (${packageById("premium").name}) bis ${packageById("keramik").duration} (${packageById("keramik").name}) ein.`,
+      "Wie lange wir brauchen, hängt vom Zustand des Lacks ab. Den Zeitplan stimmen wir vorab mit dir ab.",
       "Wurden Bauteile nachlackiert oder schon einmal poliert, sag es uns bitte vorab. Das beeinflusst, wie stark wir polieren können.",
       "Den genauen Umfang legen wir erst nach Lackprüfung und Messung fest.",
     ],
@@ -882,7 +890,7 @@ export const services: ServicePage[] = [
       `Keramikversiegelung für dein Auto in Horb und Loßburg ab ${eur(packageById("keramik").price)}. Politur inklusive. Hol- und Bringservice in beiden Orten kostenlos.`,
     teaser: "Lackkorrektur und anschließende Keramikversiegelung.",
     intro:
-      `Kompaktklasse ab ${eur(packageById("keramik").price)} ${site.vatNote}, Dauer ${packageById("keramik").duration}. Politur vor der Versiegelung inklusive. Auf Wunsch mit Hol- und Bringservice.`,
+      `Kompaktklasse ab ${eur(packageById("keramik").price)} ${site.vatNote} Politur vor der Versiegelung inklusive. Auf Wunsch mit Hol- und Bringservice.`,
     group: "atelier",
     fromPrice: packageById("keramik").price,
     image: "/media/keramik.webp",
@@ -905,7 +913,7 @@ export const services: ServicePage[] = [
       "Die Lackversiegelung lässt Wasser abperlen und erleichtert die Wäsche. Kratzfest wird der Lack dadurch nicht. Wie lange die Beschichtung hält, hängt von der Nutzung und Pflege deines Autos ab.",
     beforeBooking: [
       "Den verbindlichen Preis erfährst du nach der Prüfung deines Fahrzeugs und vor Arbeitsbeginn.",
-      "Plane ca. 2 Tage ein. Die Beschichtung braucht Zeit zum Aushärten.",
+      "Wie lange dein Auto bei uns bleibt, hängt vom Zustand des Lacks ab. Die Beschichtung braucht zusätzlich Zeit zum Aushärten.",
     ],
     requestDetails: [
       "Fahrzeugmarke, Modell, Baujahr und ungefähre Laufleistung",
@@ -1133,10 +1141,10 @@ export const services: ServicePage[] = [
       "Für Fahrzeuge im Straßenverkehr bieten wir kein Schleifen, Polieren oder Versiegeln der Abdeckscheibe an. Auch bei einem Oldtimer ist die Bezeichnung als Sammlerfahrzeug keine Ausnahme.",
     ],
   },
-];
+]);
 
 // Shared by the FAQ page and the Freudenstadt pickup page (HTML and JSON-LD).
-export const detailingFaqs = [
+export const detailingFaqs = priced(() => [
   {
     group: "Abholservice",
     q: "Bietet White-Gloss Detailing Fahrzeugaufbereitung und Hol- und Bringservice auch für Freudenstadt und Loßburg an?",
@@ -1144,8 +1152,8 @@ export const detailingFaqs = [
   },
   {
     group: "Werkstatt & Termine",
-    q: "Sind Termine und Abholungen auch außerhalb von 09:00–17:00 Uhr oder am Wochenende möglich?",
-    a: "Ja. Montag bis Freitag von 09:00 bis 17:00 Uhr sind unsere regulären Werkstattzeiten. Termine zur Beratung, Fahrzeugannahme, Übergabe sowie Abholungen über unseren Hol- und Bringservice sind nach vorheriger Absprache aber auch außerhalb dieser Zeiten und am Wochenende möglich.",
+    q: "Sind Termine und Abholungen außerhalb der Werkstattzeiten Montag bis Freitag von 09:00 bis 17:00 Uhr möglich?",
+    a: "Nein. Montag bis Freitag von 09:00 bis 17:00 Uhr sind unsere regulären Werkstattzeiten. Samstag und Sonntag ist die Werkstatt geschlossen. Termine zur Beratung, Fahrzeugannahme, Übergabe sowie Abholungen über unseren Hol- und Bringservice sind nur nach vorheriger Absprache innerhalb dieser Öffnungszeiten möglich.",
   },
   {
     group: "Kosten",
@@ -1157,23 +1165,23 @@ export const detailingFaqs = [
     q: "Bietet ihr auch Dellenentfernung, Autofolierung, Lackierarbeiten oder Scheinwerfer-Service an?",
     a: "Ja. Wir koordinieren die Arbeiten mit spezialisierten Partnerbetrieben. Bei Fahrzeugen im Straßenverkehr prüft ein Meisterpartner die Scheinwerfer und tauscht sie bei Bedarf nach deiner Zustimmung aus. Eine zusätzliche Bearbeitung kommt nur für reine Ausstellungsobjekte ohne Teilnahme am öffentlichen Straßenverkehr infrage.",
   },
-];
+]);
 
-export const faqs = [
+export const faqs = priced(() => [
   {
     group: "Kosten",
     q: "Was kostet eine Keramikversiegelung?",
-    a: `White-Gloss Ceramic ab ${packageById("keramik").price} € für die Kompaktklasse ${site.vatNote} Die mehrstufige Politur und Lackkorrektur vor der Versiegelung ist inklusive. Dauer ${packageById("keramik").duration}. Der Endpreis hängt von Fahrzeugklasse und Lackzustand ab.`,
+    a: `White-Gloss Ceramic ab ${packageById("keramik").price} € für die Kompaktklasse ${site.vatNote} Die mehrstufige Politur und Lackkorrektur vor der Versiegelung ist inklusive. Der Endpreis hängt von Fahrzeugklasse und Lackzustand ab.`,
   },
   {
     group: "Dauer",
     q: "Wie lange dauert eine Keramikversiegelung?",
-    a: "Plane ca. 2 Tage ein. Der größere Teil entfällt auf Reinigung, Entfernung von Ablagerungen und Lackkorrektur. Anschließend muss die Keramik geschützt aushärten.",
+    a: "Das hängt vom Zustand des Lacks ab. Der größere Teil entfällt auf Reinigung, Entfernung von Ablagerungen und Lackkorrektur. Anschließend muss die Keramik geschützt aushärten. Den Zeitplan nennen wir dir nach der Prüfung.",
   },
   {
     group: "Dauer",
     q: "Wie lange dauert eine komplette Fahrzeugaufbereitung?",
-    a: "White-Gloss Classic: ca. 3 Std.; White-Gloss Signature: ca. 6 Std.; White-Gloss Ceramic: ca. 2 Tage. Bei starker Verschmutzung oder Gerüchen kann mehr Zeit nötig sein.",
+    a: "Das hängt vom Zustand deines Autos und vom gewählten Paket ab. Starke Verschmutzung, Gerüche oder eine Lackkorrektur brauchen mehr Zeit. Wir sehen uns dein Auto an und stimmen den Zeitplan mit dir ab.",
   },
   {
     group: "Fahrzeugaufbereitung",
@@ -1181,7 +1189,7 @@ export const faqs = [
     a: `Für die ${vehicleClasses[0].label} beginnt die Aufbereitung mit ${packageFrom("basis")}. ${packageFrom("premium")} enthält zusätzlich Politur und Tiefenreinigung, ${packageFrom("keramik")} Lackkorrektur und Keramikversiegelung. Alle Preise inkl. MwSt.; für ${vehicleClasses
       .slice(1)
       .map((klass) => klass.label)
-      .join(" und ")} gilt ein Faktor auf Paket und Zusatzleistungen. Den verbindlichen Preis nennen wir nach der Prüfung des Fahrzeugs.`,
+      .join(" und ")} ist der Paketpreis höher, Zusatzleistungen kosten gleich viel. Den verbindlichen Preis nennen wir nach der Prüfung des Fahrzeugs.`,
   },
   {
     group: "Fahrzeugaufbereitung",
@@ -1226,7 +1234,7 @@ export const faqs = [
   {
     group: "Innenraumreinigung",
     q: "Bekommt ihr Gerüche aus dem Innenraum wieder heraus?",
-    a: `Wir prüfen zuerst die Geruchsursache und reinigen die betroffenen Materialien. Eine Ozonbehandlung kann ergänzend sinnvoll sein, ab ${prices.ozon}\u00a0€ inkl. MwSt. für die Kompaktklasse. Den Umfang stimmen wir vor Beginn mit dir ab.`,
+    a: `Wir prüfen zuerst die Geruchsursache und reinigen die betroffenen Materialien. Eine Ozonbehandlung kann ergänzend sinnvoll sein, ab ${prices.ozon}\u00a0€ inkl. MwSt. Den Umfang stimmen wir vor Beginn mit dir ab.`,
   },
   {
     group: "Lederreparatur",
@@ -1265,7 +1273,7 @@ export const faqs = [
     a: `Unsere Werkstatt ist ${openingHours.daysLabel} von ${openingHours.opens} bis ${openingHours.closes}\u00a0Uhr geöffnet. Samstag und Sonntag ist sie regulär geschlossen. ${workshopCopy.policy}`,
   },
   ...detailingFaqs,
-];
+]);
 
 export const processSteps = [
   {

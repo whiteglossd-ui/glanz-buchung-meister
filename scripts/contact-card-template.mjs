@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 
-const headingScale = readFileSync(new URL("../src/styles/heading-scale.css", import.meta.url), "utf8");
+const styles = readFileSync(new URL("./contact-card.css", import.meta.url), "utf8");
 const utf8 = new TextEncoder();
 
 function text(value) {
@@ -79,16 +79,9 @@ function readContact(contact) {
 const iconPaths = {
   contact:
     '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8" cy="10" r="2"/><path d="M5 16c0-2 6-2 6 0m3-7h4m-4 4h4"/>',
-  save: '<path d="M12 3v11m-4-4 4 4 4-4M5 15v5h14v-5"/>',
   chat: '<path d="M20 11.5a8.5 8.5 0 0 1-8.5 8.5 9 9 0 0 1-3.7-.8L3 21l1.8-4.8a9 9 0 0 1-.8-3.7A8.5 8.5 0 0 1 12.5 4 7.5 7.5 0 0 1 20 11.5Z"/><path d="M8 9c.4 3.4 2.6 5.6 6 6l1-2-2-1-1 1-2-2 1-1-1-2Z"/>',
   phone:
     '<path d="m8 3 2 5-3 2a16 16 0 0 0 7 7l2-3 5 2v4a1 1 0 0 1-1 1C10.6 20.5 3.5 13.4 3 4a1 1 0 0 1 1-1Z"/>',
-  globe:
-    '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a18 18 0 0 1 0 18 18 18 0 0 1 0-18Z"/>',
-  instagram:
-    '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".7" fill="currentColor" stroke="none"/>',
-  facebook:
-    '<path d="M14 21v-8h3l.5-4H14V7c0-1.2.4-2 2-2h2V1.5a19 19 0 0 0-3-.3c-3 0-5 1.8-5 5.2V9H7v4h3v8"/>',
   arrow: '<path d="M7 17 17 7M7 7h10v10"/>',
 };
 
@@ -96,206 +89,115 @@ function icon(name, className = "icon") {
   return `<svg class="${className}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${iconPaths[name]}</svg>`;
 }
 
-function linkRow({
-  href,
-  label,
-  detail,
-  iconName,
-  primary = false,
-  download = false,
-}) {
-  const downloadAttribute = download
-    ? ' download="White-Gloss-Detailing.vcf" type="text/vcard"'
-    : "";
-  return `<a class="action${primary ? " action--primary" : ""}" href="${escapeHtml(href)}"${downloadAttribute}>
-        ${icon(iconName)}
-        <span class="action-copy"><span class="action-label">${escapeHtml(label)}</span>${detail ? `<span class="action-detail">${escapeHtml(detail)}</span>` : ""}</span>
-        ${icon(download ? "save" : "arrow", "action-arrow")}
-      </a>`;
+function action(href, label, iconName, download = false) {
+  const attributes = download ? ' download="White-Gloss-Detailing.vcf" type="text/vcard"' : "";
+  return `<a class="action${download ? " primary" : ""}" href="${escapeHtml(href)}"${attributes}>${icon(iconName)}${escapeHtml(label)}</a>`;
 }
 
-/** Render the public contact page. All actions work without client-side JavaScript. */
-export function renderContactCard(contact) {
+/** Regular anchors and the download remain available without JavaScript. */
+export function renderContactCard(contact, brandImage = null) {
   const c = readContact(contact);
   const h = escapeHtml;
-  const siteLabel = new URL(c.website).hostname.replace(/^www\./, "");
-  const description = `${c.name}: Kontakt speichern, anrufen oder über WhatsApp erreichen. Website und Social-Media-Profile auf einen Blick.`;
-  const socialLinks = [
-    { href: c.website, label: "Website", detail: siteLabel, iconName: "globe" },
-    {
-      href: c.instagram,
-      label: "Instagram",
-      detail: c.instagramHandle || "Profil öffnen",
-      iconName: "instagram",
-    },
-    {
-      href: new URL("/b2b", c.website).href,
-      label: "B2B / Geschäftskunden",
-      detail: "Fuhrpark, Leasing und Autohäuser",
-      iconName: "contact",
-    },
-    {
-      href: new URL("/luxusfahrzeuge", c.website).href,
-      label: "Premium / Luxusfahrzeuge",
-      detail: "Sportwagen, Klassiker und Sammlerfahrzeuge",
-      iconName: "globe",
-    },
-    ...(c.facebook
-      ? [
-          {
-            href: c.facebook,
-            label: "Facebook",
-            detail: "Seite öffnen",
-            iconName: "facebook",
-          },
-        ]
-      : []),
-  ];
-
+  const url = (path) => h(new URL(path, c.website).href);
+  const loc = contact.location;
+  const logo = brandImage
+    ? `<img class="logo" src="${h(brandImage.src)}" width="${Number(brandImage.width)}" height="${Number(brandImage.height)}" alt="Auto-Logo von ${h(c.name)}" fetchpriority="high">`
+    : "";
+  const packageLinks = contact.packages.map((pack) => `<a class="package" href="${h(webUrl(pack.url, "package"))}">
+          <span class="pack-name"><span class="sr">Paketdetails für </span>${h(pack.name)}</span><span class="pack-price">ab ${h(pack.price)} €</span>${icon("arrow")}
+        </a>`).join("\n        ");
   return `<!doctype html>
 <html lang="de">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="dark light">
-  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#090a0d">
-  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f2f3f5">
-  <meta name="description" content="${h(description)}">
-  <title>${h(c.name)} · Digitale Visitenkarte</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#07080a">
+  <meta name="robots" content="noindex,follow">
+  <meta name="description" content="Kontakt und Termine bei White-Gloss Detailing. Pakete, Preise, Fahrzeugannahme und Hol- und Bringservice in Horb am Neckar und Loßburg.">
+  <title>White-Gloss Detailing · Digitale Visitenkarte</title>
   <link rel="canonical" href="${h(c.cardUrl)}">
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <style>
-    ${headingScale}
-    @font-face{font-family:Barlow;font-style:normal;font-weight:400;font-display:swap;src:url('/fonts/de-v1/barlow-400.woff2') format('woff2')}
-    @font-face{font-family:Barlow;font-style:normal;font-weight:500;font-display:swap;src:url('/fonts/de-v1/barlow-500.woff2') format('woff2')}
-    @font-face{font-family:"WG Display";font-style:normal;font-weight:400;font-display:swap;src:url('/fonts/de-v1/bsc-300.woff2') format('woff2')}
-    @font-face{font-family:"WG Display";font-style:normal;font-weight:500;font-display:swap;src:url('/fonts/de-v1/bsc-400.woff2') format('woff2')}
-    :root{
-      color-scheme:dark;
-      --bg:#090a0d;--surface:#0e1014;--raised:#121419;
-      --ink:#f3f0e8;--muted:#a9b0b9;--line:#ffffff1f;--line-strong:#ffffff38;
-      --accent:#f3f0e8;--on-accent:#14171b;--accent-detail:#303843;
-      --steel:linear-gradient(100deg,#f6f7f9,#d5dae0 28%,#fff 46%,#bcc3cb 68%,#eceef1);
-      --sheen:linear-gradient(180deg,#ffffff0b,#ffffff04);
-      --glow:#8c9baf20;--shadow:#00000070;--radius:4px;
-      --display:"WG Display",Barlow,system-ui,sans-serif;
-      font-family:Barlow,ui-sans-serif,system-ui,sans-serif;
-      color:var(--ink);background:var(--bg)
-    }
-    @supports (color:light-dark(white,black)){
-      :root{
-        color-scheme:dark light;
-        --bg:light-dark(#f2f3f5,#090a0d);--surface:light-dark(#fff,#0e1014);--raised:light-dark(#e8ebef,#121419);
-        --ink:light-dark(#14171b,#f3f0e8);--muted:light-dark(#4b5563,#a9b0b9);
-        --line:light-dark(#14181d1f,#ffffff1f);--line-strong:light-dark(#14181d38,#ffffff38);
-        --accent:light-dark(#242931,#f3f0e8);--on-accent:light-dark(#f6f7f9,#14171b);
-        --accent-detail:light-dark(#edf0f4,#303843);
-        --steel:linear-gradient(100deg,light-dark(#323a44,#f6f7f9),light-dark(#222730,#d5dae0) 28%,light-dark(#353e49,#fff) 46%,light-dark(#20252d,#bcc3cb) 68%,light-dark(#222730,#eceef1));
-        --sheen:linear-gradient(180deg,light-dark(#4d566400,#ffffff0b),light-dark(#4d566406,#ffffff04));
-        --glow:light-dark(#c6ced45c,#8c9baf20);--shadow:light-dark(#14181d1a,#00000070)
-      }
-      @media(prefers-color-scheme:light){:root{--brand-filter:brightness(.22)}}
-      :root:has(#card-theme-light:checked){color-scheme:light;--brand-filter:brightness(.22)}
-      :root:has(#card-theme-dark:checked){color-scheme:dark;--brand-filter:none}
-      @supports selector(:has(*)){:root{--theme-controls:flex}}
-    }
-    *{box-sizing:border-box}
-    body{margin:0;min-height:100vh;min-height:100svh;font-size:16px;line-height:1.55;background:radial-gradient(110% 62% at 80% 0,var(--glow),transparent 70%),var(--bg);-webkit-text-size-adjust:100%;text-size-adjust:100%}
-    a{color:inherit;text-decoration:none;-webkit-tap-highlight-color:var(--line-strong)}
-    a:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
-    .visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-    .skip-link{position:absolute;z-index:2;left:16px;top:12px;transform:translateY(-200%);padding:12px 16px;color:var(--on-accent);background:var(--accent)}
-    .skip-link:focus{transform:translateY(0)}
-    .card{width:min(100%,600px);margin:0 auto;padding:28px 20px 20px;padding-top:max(28px,env(safe-area-inset-top));padding-bottom:max(20px,env(safe-area-inset-bottom))}
-    .identity{padding:0 0 24px;border-bottom:1px solid var(--line);margin-bottom:20px}
-    .identity-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:24px}
-    .brand{display:block;width:clamp(96px,31vw,132px);height:auto;object-fit:contain;filter:var(--brand-filter,none)}
-    .theme-choice{display:var(--theme-controls,none);align-items:center;margin:0;padding:2px;border:1px solid var(--line-strong);border-radius:var(--radius);min-width:0;color:var(--muted);background:var(--surface)}
-    .theme-option{position:relative;display:grid;place-items:center;min-height:44px;padding:0 9px;border-radius:10px;cursor:pointer;font-size:13px;white-space:nowrap}
-    .theme-option:has(input:checked){background:var(--raised);color:var(--ink)}
-    .theme-option:has(input:focus-visible){outline:2px solid var(--ink);outline-offset:3px}
-    .eyebrow{margin:0 0 8px;font-size:11px;font-weight:500;line-height:1.4;letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
-    h1{margin:0;font:400 var(--title-size)/1.08 var(--display);letter-spacing:-.01em;overflow-wrap:anywhere;text-wrap:balance}
-    .tagline{max-width:38ch;margin:10px 0 0;font-size:17px;line-height:1.5;color:var(--muted);overflow-wrap:anywhere}
-    .owner{margin:8px 0 0;font-size:15px;color:var(--ink);overflow-wrap:anywhere}
-    .actions{display:grid;gap:12px}
-    .action{display:flex;align-items:center;gap:14px;min-height:66px;padding:13px 16px;border:1px solid var(--line);border-radius:var(--radius);background:var(--sheen),var(--surface);transition:transform .2s ease}
-    .action--primary{min-height:76px;background:var(--steel),var(--accent);background-size:160% 100%;border-color:var(--accent);color:var(--on-accent)}
-    .icon{display:block;width:24px;height:24px;flex:0 0 24px}
-    .action-copy{display:block;flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
-    .action-label{display:block;font:500 19px/1.2 var(--display)}
-    .action-detail{display:block;margin-top:3px;font-size:13px;line-height:1.35;color:var(--muted)}
-    .action--primary .action-label{font-size:22px}
-    .action--primary .action-detail{color:var(--accent-detail)}
-    .action-arrow{width:18px;height:18px;flex:0 0 18px;color:var(--muted)}
-    .action--primary .action-arrow{color:var(--on-accent)}
-    .direct-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-    .direct-actions .action{min-height:74px;gap:10px;padding:14px}
-    .direct-actions .action-arrow{display:none}
-    .direct-actions .action-label{font-size:18px}
-    .direct-actions .action-detail{font-size:12px}
-    .profiles{display:grid;gap:10px;margin-top:8px}
-    .details{margin:28px 0 0;padding-top:22px;border-top:1px solid var(--line);font-style:normal;color:var(--muted);font-size:15px}
-    .email{display:inline-flex;align-items:center;min-height:44px;max-width:100%;padding:8px 0;color:var(--ink);overflow-wrap:anywhere;text-decoration:underline;text-decoration-color:var(--line-strong);text-underline-offset:4px}
-    .address{margin:8px 0 0;overflow-wrap:anywhere}
-    .footer{display:flex;flex-wrap:wrap;gap:8px 24px;margin-top:20px;border-top:1px solid var(--line);padding-top:8px;font-size:13px;color:var(--muted)}
-    .footer a{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:4px}
-    @media(hover:hover){.action:hover{border-color:var(--line-strong)}.action--primary:hover{transform:translateY(-1px);border-color:var(--accent)}.email:hover,.footer a:hover{color:var(--ink);text-decoration-color:currentColor}}
-    @media(min-width:700px){.card{margin:40px auto;padding:34px;border:1px solid var(--line);border-radius:var(--radius);background:var(--sheen),var(--surface);box-shadow:0 26px 70px -36px var(--shadow)}.identity{padding-bottom:28px}}
-    @media(max-width:359px){.card{padding-inline:16px}.theme-option{padding-inline:7px}.direct-actions{grid-template-columns:1fr}.direct-actions .action{min-height:66px;padding:13px 16px;gap:14px}.direct-actions .action-detail{font-size:13px}.direct-actions .action-arrow{display:block}}
-    @media(prefers-reduced-motion:reduce){.action{transition:none}}
-    @media(forced-colors:active){.action,.card,.theme-choice{border:1px solid ButtonText}.theme-option:has(input:checked){outline:1px solid Highlight;outline-offset:-2px}.action--primary{background:Canvas;color:CanvasText}.action-detail,.action-arrow{color:CanvasText}}
-  </style>
+  <link rel="icon" href="/favicon.ico">
+  <link rel="preload" href="/fonts/de-v1/bc-300.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/de-v1/barlow-400.woff2" as="font" type="font/woff2" crossorigin>
+  <style>${styles}</style>
+  <script type="module" src="/visitenkarte.js"></script>
 </head>
 <body>
-  <a class="skip-link" href="#kontakt">Zu den Kontaktmöglichkeiten</a>
-  <main class="card">
-    <header class="identity">
-      <div class="identity-top">
-        <picture><source type="image/avif" srcset="/media/logo-280.avif"><img class="brand" src="/media/logo-280.webp" alt="${h(c.name)}" width="280" height="161" fetchpriority="high" decoding="async"></picture>
-        <fieldset class="theme-choice">
-          <legend class="visually-hidden">Darstellung</legend>
-          <label class="theme-option"><input class="visually-hidden" type="radio" name="card-theme" id="card-theme-auto" checked>System</label>
-          <label class="theme-option"><input class="visually-hidden" type="radio" name="card-theme" id="card-theme-light">Hell</label>
-          <label class="theme-option"><input class="visually-hidden" type="radio" name="card-theme" id="card-theme-dark">Dunkel</label>
-        </fieldset>
+  <a class="skip" href="#kontakt">Zu den Kontaktmöglichkeiten</a>
+  <main class="card" id="main-content" tabindex="-1">
+    <div class="hero">
+      <header class="identity">
+        ${logo}
+        <h1>${h(c.name)}</h1>
+        <p class="tagline">${h(c.tagline)}</p>
+        <p class="rating">${h(contact.rating)}</p>
+        <p class="slogan">${h(contact.slogan)}</p>
+      </header>
+      <nav class="actions" id="kontakt" aria-label="Kontaktmöglichkeiten">
+        ${action("/visitenkarte.vcf", "Kontakt speichern", "contact", true)}
+        ${action(`tel:${c.phone}`, "Anrufen", "phone")}
+        ${action(c.whatsapp, "WhatsApp", "chat")}
+        ${action(url("/kontakt"), "Termin anfragen", "arrow")}
+        ${action(url("/preise"), "Pakete und Preise", "arrow")}
+      </nav>
+    </div>
+    <section class="section" aria-labelledby="pakete">
+      <h2 id="pakete">Pakete</h2>
+      <p class="hint">Für die Kompaktklasse, ${h(contact.vatNote)}</p>
+      <div class="packages">
+        ${packageLinks}
       </div>
-      <p class="eyebrow">Digitale Visitenkarte</p>
-      <h1>${h(c.name)}</h1>
-      ${c.tagline ? `<p class="tagline">${h(c.tagline)}</p>` : ""}
-      ${c.owner ? `<p class="owner">${h(c.owner)}</p>` : ""}
-    </header>
-    <nav class="actions" id="kontakt" aria-label="Kontaktmöglichkeiten">
-      ${linkRow({ href: "/visitenkarte.vcf", label: "Kontakt speichern", detail: "Kontaktdaten im Handy speichern", iconName: "contact", primary: true, download: true })}
-      <div class="direct-actions">
-        ${linkRow({ href: c.whatsapp, label: "WhatsApp", detail: "Chat öffnen", iconName: "chat" })}
-        ${linkRow({ href: `tel:${c.phone}`, label: "Anrufen", detail: c.phoneDisplay, iconName: "phone" })}
+    </section>
+    <section class="section" aria-labelledby="abholung">
+      <h2 id="abholung">Hol- und Bringservice</h2>
+      <p class="pickup copy">Kostenlos in ${h(contact.freePickupLocations)}. Für alle anderen Orte gilt der Preis nach Entfernung ab Horb am Neckar. Wir starten morgens in Horb.</p>
+    </section>
+    <section class="section" aria-labelledby="standorte">
+      <h2 id="standorte">Standorte und Annahme</h2>
+      <div class="location-grid">
+        <div>
+          <h3>${h(c.city)}</h3>
+          <p class="copy">Büro und Fahrzeugannahme</p>
+          <address>${h(c.street)}<br>${h(c.postalCode)} ${h(c.city)}</address>
+        </div>
+        <div>
+          <h3>${h(loc.name)}</h3>
+          <p class="copy">Werkstatt ab 01.01.2027</p>
+          <address>${h(loc.street)}<br>${h(loc.postalCode)} ${h(loc.name)}</address>
+          <p class="copy">Annahme nach bestätigtem Termin in der Tiefgarage unter dem Kasino.</p>
+        </div>
       </div>
-      <div class="profiles">
-        ${socialLinks.map(linkRow).join("\n        ")}
+      <section class="hours" aria-labelledby="werkstattzeiten">
+        <h3 id="werkstattzeiten">Werkstattzeiten</h3>
+        <p class="copy">${h(c.hours)}</p>
+        <p class="copy">${h(c.appointment)}</p>
+      </section>
+    </section>
+    <section class="section" aria-labelledby="inhaber">
+      <h2 id="inhaber">${h(c.owner)}</h2>
+      <p class="copy">Inhaber · ${h(c.phoneDisplay)}</p>
+      <div class="links">
+        <a href="mailto:${h(c.email)}">${h(c.email)}</a>
+        <a href="${h(webUrl(contact.reviewUrl, "review"))}">Google-Bewertung schreiben</a>
+        <a href="${h(c.instagram)}">Instagram</a>
       </div>
-    </nav>
-    <address class="details">
-      <a class="email" href="mailto:${h(c.email)}">${h(c.email)}</a>
-      <p class="address">Über „Kontakt speichern“ bekommst du unseren Telefonbucheintrag für dein Handy. So hast du Telefonnummer, E-Mail und Werkstattadresse auch nach dem Scannen des QR-Codes griffbereit.</p>
-      <p class="address">Du möchtest dein Auto vorbeibringen oder abholen lassen? Schreib Lars, was du machen lassen möchtest und wann es dir passt.</p>
-      <p class="address">Geht es um mehrere Firmenfahrzeuge? Unter „B2B / Geschäftskunden“ findest du den direkten Weg zur Anfrage für deinen Fuhrpark. Für ein einzelnes Auto kannst du uns einfach anrufen.</p>
-      <p class="address">${h(c.street)}<br>${h([c.postalCode, c.city].filter(Boolean).join(" "))}${c.country ? `<br>${h(c.country)}` : ""}</p>
-    </address>
-    ${c.hours ? `<section class="details" aria-labelledby="werkstattzeiten">
-      <h2 class="eyebrow" id="werkstattzeiten">Werkstattzeiten</h2>
-      <p class="address">${h(c.hours)}</p>
-      ${c.appointment ? `<p class="address">${h(c.appointment)}</p>` : ""}
-    </section>` : ""}
-    <footer class="footer" aria-label="Rechtliche Informationen">
-      <a href="https://white-gloss.de/impressum">Impressum</a>
-      <a href="https://white-gloss.de/datenschutz">Datenschutz</a>
+    </section>
+    <footer>
+      <div class="links"><a href="${url("/impressum")}">Impressum</a><a href="${url("/datenschutz")}">Datenschutz</a></div>
+      <button type="button" id="cookie-settings" hidden>Cookie-Einstellungen</button>
     </footer>
   </main>
+  <section class="consent" id="consent" role="dialog" aria-modal="false" aria-labelledby="consent-title" aria-describedby="consent-text" hidden>
+    <strong id="consent-title">Cookie-Einstellungen</strong>
+    <p id="consent-text">Erst mit „Akzeptieren“ laden wir Google Ads, Google Analytics und das Meta-Pixel, um Werbung und Besuche auszuwerten. Mehr in der <a href="${url("/datenschutz")}">Datenschutzerklärung</a>.</p>
+    <div class="consent-actions"><button class="action" id="reject" type="button">Ablehnen</button><button class="action primary" id="accept" type="button">Akzeptieren</button></div>
+  </section>
 </body>
 </html>
 `;
 }
+
 
 function escapeVCardText(value) {
   return text(value)

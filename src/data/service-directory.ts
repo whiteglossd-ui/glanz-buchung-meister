@@ -1,3 +1,4 @@
+import { priced } from "./prices.ts";
 import { extras } from "./site.ts";
 import type { PartnerInquiry } from "../lib/rundum-service.ts";
 
@@ -43,9 +44,9 @@ export const extraPages = {
   ozon: "geruchsneutralisation",
 };
 
-export const supplemental = extras.filter(
+export const supplemental = priced(() => extras.filter(
   (extra) => extra.requestable !== false && !extra.retired && !Object.hasOwn(extraPages, extra.id),
-);
+));
 
 // Freigegebenes Kundenfoto, dokumentiert in docs/onpage-fahrzeugaufbereitung-2026-11-30.md, § 6.
 const sClass = "/media/dark/customer-selection/own-11";

@@ -28,6 +28,9 @@ process.env.OPERATOR_ENFORCE = "1";
 process.env.BOOKING_OPERATIONS = "bitrix";
 process.env.REMINDER_CRON_SECRET = "isolated-qa-cron-secret-32-characters";
 process.env.HUB_SYNC_TOKEN = "isolated-qa-hub-sync-token-32-characters";
+// Beispiel-Inhalte für /konfigurator?probe=fassung, nur in diesem isolierten Prüfserver (siehe probeErlaubt).
+// Seite, Preise und Versand sind sonst genau der Live-Stand. Das nachgestellte Panel hat zuerst nichts veröffentlicht.
+process.env.KONFIGURATOR_PROBE = "1";
 process.env.BETTER_AUTH_SECRET = randomBytes(48).toString("base64url");
 process.env.BETTER_AUTH_URL = qaBase;
 process.env.QA_RUN_ID ||= randomUUID();
@@ -66,6 +69,12 @@ process.env.ADMIN_WHATSAPP_NUMBER = "+490000000000";
 const state = {
   mails: [],
   panelIntakes: [],
+  // Im Panel veröffentlichte Preise (nachgestellt) und die Fassung, die die Webseite zuletzt gemeldet hat.
+  webseiteLive: null,
+  preisFassung: null,
+  preisRevision: null,
+  webseiteRevision: null,
+  webseiteFotos: {},
   failPanel: false,
   whatsapp: [],
   uploads: [],
@@ -100,6 +109,51 @@ globalThis.fetch = async (input, init) => {
     if (!existing) state.panelIntakes.push(saved);
     // This sink proves the website's handoff, not the real panel/email implementation.
     return Response.json({ saved: true, reference: saved.reference, emailStatus: saved.emailStatus });
+  }
+  if (url.origin === "https://panel.white-gloss.de" && url.pathname === "/api/website/live") {
+    const headers = new Headers(init?.headers);
+    if ((init?.method ?? "GET") !== "GET" || headers.get("authorization") !== "Bearer " + process.env.HUB_SYNC_TOKEN) {
+      state.blocked.push(url.origin + url.pathname);
+      throw new Error("Unexpected unauthenticated panel price request in isolated verification");
+    }
+    if (state.failPanel) return Response.json({ error: "Simulated panel outage" }, { status: 503 });
+    state.webseiteRevision = Number(headers.get("x-white-gloss-revision"));
+    const raw = JSON.stringify({ protocol: "white-gloss-webseite/v1", issuedAt: new Date().toISOString(), live: state.webseiteLive });
+    return new Response(raw, {
+      headers: {
+        "content-type": "application/json",
+        "x-white-gloss-signatur": createHmac("sha256", process.env.HUB_SYNC_TOKEN).update(raw).digest("hex"),
+      },
+    });
+  }
+  if (url.origin === "https://panel.white-gloss.de" && url.pathname === "/api/website/fassung") {
+    if (new Headers(init?.headers).get("authorization") !== "Bearer " + process.env.HUB_SYNC_TOKEN) {
+      state.blocked.push(url.origin + url.pathname);
+      throw new Error("Unexpected unauthenticated panel release request in isolated verification");
+    }
+    if (state.failPanel) return Response.json({ error: "Simulated panel outage" }, { status: 503 });
+    state.preisRevision = state.preisFassung?.revision ?? 0;
+    const raw = JSON.stringify({
+      protocol: "white-gloss-fassung/v2",
+      issuedAt: new Date().toISOString(),
+      gate: { open: Boolean(state.preisFassung) },
+      live: state.preisFassung,
+    });
+    return new Response(raw, {
+      headers: {
+        "content-type": "application/json",
+        "x-white-gloss-fassung": createHmac("sha256", process.env.HUB_SYNC_TOKEN).update(raw).digest("hex"),
+      },
+    });
+  }
+  if (url.origin === "https://panel.white-gloss.de" && url.pathname.startsWith("/api/website/foto/")) {
+    if (new Headers(init?.headers).get("authorization") !== "Bearer " + process.env.HUB_SYNC_TOKEN) {
+      state.blocked.push(url.origin + url.pathname);
+      throw new Error("Unexpected unauthenticated panel photo request in isolated verification");
+    }
+    const photo = state.webseiteFotos[url.pathname.slice("/api/website/foto/".length)];
+    if (!photo) return Response.json({ error: "Foto nicht gefunden." }, { status: 404 });
+    return new Response(Buffer.from(photo, "base64"), { headers: { "content-type": "image/jpeg" } });
   }
   if (url.hostname === "api.resend.com") {
     state.mails.push(JSON.parse(init.body));
@@ -195,6 +249,9 @@ createServer(async (req, res) => {
       }
       for (const key of ["failMail", "failWhatsApp", "failStorage", "failCms", "failPanel"])
         if (typeof flags[key] === "boolean") state[key] = flags[key];
+      if (flags.webseiteLive) state.webseiteLive = flags.webseiteLive;
+      if (flags.preisFassung) state.preisFassung = flags.preisFassung;
+      if (flags.webseiteFotos) state.webseiteFotos = flags.webseiteFotos;
       if (Number.isInteger(flags.failStorageNth))
         state.failStorageAt = flags.failStorageNth
           ? state.storageAttempts + flags.failStorageNth

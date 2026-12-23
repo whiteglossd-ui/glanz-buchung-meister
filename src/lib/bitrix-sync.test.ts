@@ -21,6 +21,7 @@ import {
   stageForStatus,
 } from "./bitrix-sync.ts";
 import { DEFAULT_PRODUCT_MAP, probeBitrix } from "./bitrix.ts";
+import { quoteTotal } from "../data/site.ts";
 import {
   createBitrixRestClient,
   normalizeBitrixRestWebhook,
@@ -214,7 +215,7 @@ test("deal payload keeps website catalog, WG id and class factor", () => {
     extra_ids: JSON.stringify(["felgen", "ozon"]),
     city_slug: "nagold",
     note: "Leasingrückgabe",
-    total_cents: 62250,
+    total_cents: 68900,
     pickup_cents: 5000,
     vehicle_make: "BMW",
     vehicle_model: "X3",
@@ -226,14 +227,37 @@ test("deal payload keeps website catalog, WG id and class factor", () => {
   assert.match(String(body.ufCrmWgExtras), /Felgenreinigung/);
   assert.equal(body.ufCrmWgClass, "SUV / Limousine");
   assert.equal(body.ufCrmWgCity, "Nagold");
-  assert.equal(body.amount, 622.5);
+  assert.equal(body.amount, 689);
   const items = bookingLineItems(booking, DEFAULT_PRODUCT_MAP);
   assert.equal(items[0]?.productId, 4);
-  assert.equal(items[0]?.price, 436.25);
+  // (379 × 1,25) + 119 + 50 = 642,75, auf die nächste 9 gerundet 639 €. Die Rundung steht beim Paket.
+  assert.equal(items[0]?.price, 639 - 119 - 50);
+  assert.equal(items.reduce((sum, item) => sum + item.price, 0), 689);
   assert.ok(items.some((item) => item.catalogId === "felgen" && item.productId === 20));
   assert.ok(items.some((item) => item.catalogId === "hol20" && item.price === 50));
   assert.equal(stageForStatus("bestaetigt"), "EXECUTING");
   assert.deepEqual(splitCustomerName("Lars Hägele"), { name: "Lars", lastName: "Hägele" });
+});
+
+test("Bitrix product rows add up to the V10 total for every package, class and pair of extras", () => {
+  const extraIds = ["felgen", "ozon", "alcantara", "dachhimmel", "tierhaar", "cabrio"];
+  for (const package_id of ["basis", "premium", "keramik"] as const)
+    for (const class_id of ["kompakt", "suv", "transporter"] as const)
+      for (const a of extraIds)
+        for (const b of extraIds) {
+          const picked = [...new Set([a, b])];
+          const rows = bookingLineItems(
+            { package_id, class_id, extra_ids: JSON.stringify(picked), pickup_cents: 0 } as any,
+            DEFAULT_PRODUCT_MAP,
+          );
+          assert.equal(rows.length, 1 + picked.length);
+          assert.equal(
+            rows.reduce((sum, row) => sum + row.price, 0),
+            quoteTotal({ packageId: package_id, classId: class_id, extraIds: picked }).total,
+            [package_id, class_id, picked].join(" "),
+          );
+          assert.ok(rows.every((row) => row.price >= 0));
+        }
 });
 
 test("Bitrix sync creates contact, deal and products from a website booking", async () => {
@@ -246,7 +270,7 @@ test("Bitrix sync creates contact, deal and products from a website booking", as
       shop_id,customer_name,phone,email,package_id,class_id,extra_ids,total_cents,pickup_cents,preferred_date,preferred_slot,note,city_slug
     ) values(
       'white-gloss','Integration Test','+4900000011','bitrix@example.invalid',
-      'premium','kompakt','["felgen"]',51800,5000,'2026-09-22','09:00','Hinweis','nagold'
+      'premium','kompakt','["felgen"]',54900,5000,'2026-09-22','09:00','Hinweis','nagold'
     ) returning *`;
   await queueBitrixBooking(sql, row);
   const api = mockBitrix();
@@ -622,7 +646,7 @@ test("uncertain external creation enters review and cannot duplicate on retry", 
       await pg.exec(await readFile(`migrations/${f}`, "utf8"));
     const [row] =
       await sql<WorkflowBooking>`insert into bookings(shop_id,customer_name,phone,package_id,class_id,extra_ids,total_cents,pickup_cents)
-      values('white-gloss','QA','123456','basis','kompakt','[]',14900,0) returning *`;
+      values('white-gloss','QA','123456','basis','kompakt','[]',16900,0) returning *`;
     await queueBitrixBooking(sql, row);
     let creates = 0;
     const request = async <T>(method: string, path: string): Promise<T> => {
@@ -650,7 +674,7 @@ test("late photos append once without replacing native CRM decisions; an uncerta
       await pg.exec(await readFile(`migrations/${f}`, "utf8"));
     const [row] =
       await sql<WorkflowBooking>`insert into bookings(shop_id,customer_name,phone,email,package_id,class_id,extra_ids,total_cents,pickup_cents)
-      values('white-gloss','Photo Test','123456','photo@example.invalid','basis','kompakt','[]',14900,0) returning *`;
+      values('white-gloss','Photo Test','123456','photo@example.invalid','basis','kompakt','[]',16900,0) returning *`;
     const photos: { key: string; name: string; mime: string; base64: string }[] = [];
     const addPhoto = async (key: string) => {
       await sql`insert into booking_photos(shop_id,booking_id,storage_path,mime,size_bytes,original_name,upload_state)
@@ -724,7 +748,7 @@ test("a photo arriving during sync completion remains pending and transfers on t
     sql.transaction = (work) => work(sql);
     const [row] =
       await sql<WorkflowBooking>`insert into bookings(shop_id,customer_name,phone,email,package_id,class_id,extra_ids,total_cents,pickup_cents)
-      values('white-gloss','Race Test','123456','race@example.invalid','basis','kompakt','[]',14900,0) returning *`;
+      values('white-gloss','Race Test','123456','race@example.invalid','basis','kompakt','[]',16900,0) returning *`;
     await queueBitrixBooking(sql, row);
     const api = mockBitrix();
     let uploads = 0;

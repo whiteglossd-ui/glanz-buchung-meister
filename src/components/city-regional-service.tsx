@@ -83,17 +83,15 @@ export function CityRegionalService({
         </p>
         <ul className="mt-8 divide-y divide-line border-y border-line">
           {packages.map((item) => (
-            <li key={item.id}>
-              <PackageLink pack={item} city={city}
-                className="group grid gap-2 py-5 md:grid-cols-[1fr_2fr_auto] md:items-center md:gap-6"
-              >
-                <h3 className="font-display text-xl group-hover:underline">{item.name}</h3>
-                <p className="text-sm text-muted">
-                  {item.kicker} · {item.duration}
-                  {item.id === "keramik" && <span className="mt-2 block">Erst Lackdicke messen, dann mehrstufig polieren und den Lack korrigieren, zuletzt versiegeln. Politur vor der Versiegelung inklusive.</span>}
-                </p>
-                <span className="font-display text-lg">ab {eur(item.price)}</span>{" "}
-                <span className="underline">Paketdetails<span className="sr-only"> mit Abholung in {city.name}</span></span>
+            <li key={item.id} className="grid gap-2 py-5 md:grid-cols-[1fr_2fr_auto] md:items-center md:gap-6">
+              <h3 className="font-display text-xl">{item.name}</h3>
+              <p className="text-sm text-muted">
+                {item.kicker}
+                {item.id === "keramik" && <span className="mt-2 block">Erst Lackdicke messen, dann mehrstufig polieren und den Lack korrigieren, zuletzt versiegeln. Politur vor der Versiegelung inklusive.</span>}
+              </p>
+              <span className="font-display text-lg">ab {eur(item.price)}</span>{" "}
+              <PackageLink pack={item} city={city} className="underline">
+                Paketdetails<span className="sr-only"> mit Abholung in {city.name}</span>
               </PackageLink>
             </li>
           ))}

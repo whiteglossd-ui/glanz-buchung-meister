@@ -7,7 +7,7 @@ export function WorkshopMap({ className = "" }: { className?: string }) {
   const title = `Google Maps: ${site.street}, ${site.postalCode} ${site.city}`;
 
   return (
-    <figure className={className}>
+    <figure className={`min-w-0 ${className}`}>
       <div className="workshop-map">
         {live ? (
           <iframe

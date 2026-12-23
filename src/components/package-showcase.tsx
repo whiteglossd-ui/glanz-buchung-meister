@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { PackageLink } from "./offer-facts";
 import { useState } from "react";
+import { klassenPreis } from "@/data/prices";
 import { packages, site, vehicleClasses } from "@/data/site";
 import { customerPhotos } from "@/data/customer-photos";
 import { eur } from "@/lib/utils";
@@ -72,13 +73,13 @@ export function PackageShowcase() {
                   <p>{pack.kicker}</p>
                   <div className="wg-package-detail">
                     <p className="wg-rail-price">
-                      ab <strong>{eur(pack.price * vehicle.factor)}</strong>
+                      ab <strong>{eur(klassenPreis(pack.price, vehicle.factor))}</strong>
                     </p>
                     <p className="wg-rail-terms">
-                      {site.vatNote} · {pack.duration}
+                      {site.vatNote}
                     </p>
                     <PackageLink pack={pack} className="atelier-text-link">
-                      Paket ansehen <IconArrowRight aria-hidden />
+                      Paketdetails<span className="sr-only"> für {pack.name}</span> <IconArrowRight aria-hidden />
                     </PackageLink>
                   </div>
                 </div>

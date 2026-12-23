@@ -11,7 +11,7 @@ import { WhatsAppPhotoCta } from "@/components/whatsapp-photo-cta";
 import { ctaPrimary } from "@/components/ui";
 import { atmosphereSubjects } from "@/data/partner-photos";
 import { partnerPages, supplemental } from "@/data/service-directory";
-import { cities, packages, pickupTierSummary, services, site } from "@/data/site";
+import { cities, pickupTierSummary, services, site } from "@/data/site";
 import { lossburgAddressLabel, lossburgLocation } from "@/data/home-location";
 import { listPublishedCms } from "@/lib/cms.functions";
 import { citySeoCopy } from "@/lib/city-copy";
@@ -57,7 +57,6 @@ export const Route = createFileRoute("/leistungen/")({
 function LeistungenIndex() {
   const { extra } = Route.useLoaderData();
   const atelier = services.filter((s) => s.group === "atelier");
-  const ceramic = packages.find((p) => p.id === "keramik");
   const finish = services.filter((s) => s.group === "finish" && !isConsolidatedService(s.slug));
 
   return (
@@ -143,7 +142,6 @@ function LeistungenIndex() {
                 </h3>
                 <p className="mt-3 max-w-sm text-sm leading-relaxed text-muted">
                   {s.teaser}
-                  {s.slug === "keramikversiegelung" && ceramic && ` ${ceramic.name} dauert ${ceramic.duration}.`}
                 </p>
                 {s.fromPrice ? (
                   <p className="mt-4 font-display text-2xl tracking-tight tabular-nums">

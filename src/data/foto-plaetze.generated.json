@@ -1,0 +1,1551 @@
+{
+ "start-computer": {
+  "bereich": "Startseite",
+  "name": "Startbild am Computer",
+  "hell": 45,
+  "dateien": {
+   "/media/dark/customer-selection/own-08-480.webp": [
+    480,
+    300
+   ],
+   "/media/dark/customer-selection/own-08-800.webp": [
+    800,
+    500
+   ],
+   "/media/dark/customer-selection/own-08-full.webp": [
+    1082,
+    676
+   ]
+  }
+ },
+ "start-handy": {
+  "bereich": "Startseite",
+  "name": "Startbild am Handy",
+  "hell": 45,
+  "dateien": {
+   "/media/sandbox/hero-own-08-portrait.webp": [
+    338,
+    676
+   ]
+  }
+ },
+ "vorher": {
+  "bereich": "Startseite",
+  "name": "Vorher-Foto im Vergleich",
+  "dateien": {
+   "/media/compare-before-1200.avif": [
+    1200,
+    904
+   ],
+   "/media/compare-before-1200.webp": [
+    1200,
+    904
+   ],
+   "/media/compare-before-480.avif": [
+    480,
+    362
+   ],
+   "/media/compare-before-480.webp": [
+    480,
+    362
+   ],
+   "/media/compare-before-800.avif": [
+    800,
+    602
+   ],
+   "/media/compare-before-800.webp": [
+    800,
+    602
+   ],
+   "/media/compare-before.avif": [
+    1200,
+    904
+   ],
+   "/media/compare-before.jpg": [
+    1200,
+    904
+   ],
+   "/media/compare-before.webp": [
+    1200,
+    904
+   ]
+  }
+ },
+ "nachher": {
+  "bereich": "Startseite",
+  "name": "Nachher-Foto im Vergleich",
+  "dateien": {
+   "/media/compare-after-1200.avif": [
+    1200,
+    904
+   ],
+   "/media/compare-after-1200.webp": [
+    1200,
+    904
+   ],
+   "/media/compare-after-480.avif": [
+    480,
+    362
+   ],
+   "/media/compare-after-480.webp": [
+    480,
+    362
+   ],
+   "/media/compare-after-800.avif": [
+    800,
+    602
+   ],
+   "/media/compare-after-800.webp": [
+    800,
+    602
+   ],
+   "/media/compare-after.avif": [
+    1200,
+    904
+   ],
+   "/media/compare-after.jpg": [
+    1200,
+    904
+   ],
+   "/media/compare-after.webp": [
+    1200,
+    904
+   ]
+  }
+ },
+ "arbeit-01": {
+  "bereich": "Startseite",
+  "name": "Eigene Arbeiten: Limousine von vorn",
+  "dateien": {
+   "/media/dark/customer-selection/own-01-480.webp": [
+    480,
+    640
+   ],
+   "/media/dark/customer-selection/own-01-800.webp": [
+    800,
+    1067
+   ],
+   "/media/dark/customer-selection/own-01-full.webp": [
+    999,
+    1332
+   ]
+  }
+ },
+ "arbeit-02": {
+  "bereich": "Startseite",
+  "name": "Eigene Arbeiten: Scheinwerfer und Felge",
+  "dateien": {
+   "/media/dark/customer-selection/own-02-480.webp": [
+    480,
+    300
+   ],
+   "/media/dark/customer-selection/own-02-800.webp": [
+    800,
+    500
+   ],
+   "/media/dark/customer-selection/own-02-full.webp": [
+    960,
+    600
+   ]
+  }
+ },
+ "arbeit-03": {
+  "bereich": "Startseite",
+  "name": "Eigene Arbeiten: heller Innenraum",
+  "dateien": {
+   "/media/dark/customer-selection/own-03-480.webp": [
+    480,
+    640
+   ],
+   "/media/dark/customer-selection/own-03-800.webp": [
+    800,
+    1067
+   ],
+   "/media/dark/customer-selection/own-03-full.webp": [
+    1148,
+    1531
+   ]
+  }
+ },
+ "arbeit-04": {
+  "bereich": "Startseite",
+  "name": "Eigene Arbeiten: Limousine seitlich",
+  "dateien": {
+   "/media/dark/customer-selection/own-04-480.webp": [
+    480,
+    300
+   ],
+   "/media/dark/customer-selection/own-04-800.webp": [
+    800,
+    500
+   ],
+   "/media/dark/customer-selection/own-04-full.webp": [
+    1148,
+    718
+   ]
+  }
+ },
+ "arbeit-05": {
+  "bereich": "Startseite",
+  "name": "Eigene Arbeiten: Rad",
+  "dateien": {
+   "/media/dark/customer-selection/own-05-480.webp": [
+    480,
+    640
+   ],
+   "/media/dark/customer-selection/own-05-800.webp": [
+    800,
+    1066
+   ],
+   "/media/dark/customer-selection/own-05-full.webp": [
+    1148,
+    1530
+   ]
+  }
+ },
+ "arbeit-06": {
+  "bereich": "Startseite",
+  "name": "Eigene Arbeiten: Mittelkonsole",
+  "dateien": {
+   "/media/dark/customer-selection/own-06-480.webp": [
+    480,
+    300
+   ],
+   "/media/dark/customer-selection/own-06-800.webp": [
+    800,
+    500
+   ],
+   "/media/dark/customer-selection/own-06-full.webp": [
+    960,
+    600
+   ]
+  }
+ },
+ "arbeit-07": {
+  "bereich": "Startseite",
+  "name": "Eigene Arbeiten: Ledersitz und Tür",
+  "dateien": {
+   "/media/dark/customer-selection/own-07-480.webp": [
+    480,
+    640
+   ],
+   "/media/dark/customer-selection/own-07-800.webp": [
+    800,
+    1067
+   ],
+   "/media/dark/customer-selection/own-07-full.webp": [
+    1148,
+    1531
+   ]
+  }
+ },
+ "arbeit-09": {
+  "bereich": "Startseite",
+  "name": "Eigene Arbeiten: Front",
+  "dateien": {
+   "/media/dark/customer-selection/own-09-480.webp": [
+    480,
+    640
+   ],
+   "/media/dark/customer-selection/own-09-800.webp": [
+    800,
+    1066
+   ],
+   "/media/dark/customer-selection/own-09-full.webp": [
+    1148,
+    1530
+   ]
+  }
+ },
+ "arbeit-10": {
+  "bereich": "Startseite",
+  "name": "Eigene Arbeiten: Armaturen",
+  "dateien": {
+   "/media/dark/customer-selection/own-10-480.webp": [
+    480,
+    640
+   ],
+   "/media/dark/customer-selection/own-10-800.webp": [
+    800,
+    1066
+   ],
+   "/media/dark/customer-selection/own-10-full.webp": [
+    1148,
+    1530
+   ]
+  }
+ },
+ "galerie-01": {
+  "bereich": "Galerie",
+  "name": "Silbernes Coupé außen",
+  "dateien": {
+   "/media/customer-photos/sclass-01-1400.webp": [
+    1200,
+    1600
+   ],
+   "/media/customer-photos/sclass-01-480.webp": [
+    480,
+    640
+   ],
+   "/media/customer-photos/sclass-01-900.webp": [
+    900,
+    1200
+   ]
+  }
+ },
+ "galerie-02": {
+  "bereich": "Galerie",
+  "name": "Schwarzer BMW im Seitenprofil",
+  "dateien": {
+   "/media/customer-photos/customer-16-1400.webp": [
+    1200,
+    1600
+   ],
+   "/media/customer-photos/customer-16-480.webp": [
+    480,
+    640
+   ],
+   "/media/customer-photos/customer-16-900.webp": [
+    900,
+    1200
+   ]
+  }
+ },
+ "galerie-03": {
+  "bereich": "Galerie",
+  "name": "Cockpit mit hellem Leder",
+  "dateien": {
+   "/media/customer-photos/sclass-03-1400.webp": [
+    1200,
+    1600
+   ],
+   "/media/customer-photos/sclass-03-480.webp": [
+    480,
+    640
+   ],
+   "/media/customer-photos/sclass-03-900.webp": [
+    900,
+    1200
+   ]
+  }
+ },
+ "galerie-04": {
+  "bereich": "Galerie",
+  "name": "Front mit Felge",
+  "dateien": {
+   "/media/customer-photos/customer-09-1400.webp": [
+    1200,
+    1600
+   ],
+   "/media/customer-photos/customer-09-480.webp": [
+    480,
+    640
+   ],
+   "/media/customer-photos/customer-09-900.webp": [
+    900,
+    1200
+   ]
+  }
+ },
+ "galerie-05": {
+  "bereich": "Galerie",
+  "name": "Mittelkonsole",
+  "dateien": {
+   "/media/customer-photos/customer-14-1400.webp": [
+    1200,
+    1600
+   ],
+   "/media/customer-photos/customer-14-480.webp": [
+    480,
+    640
+   ],
+   "/media/customer-photos/customer-14-900.webp": [
+    900,
+    1200
+   ]
+  }
+ },
+ "galerie-06": {
+  "bereich": "Galerie",
+  "name": "Front von unten",
+  "dateien": {
+   "/media/customer-photos/customer-06-1400.webp": [
+    1200,
+    1600
+   ],
+   "/media/customer-photos/customer-06-480.webp": [
+    480,
+    640
+   ],
+   "/media/customer-photos/customer-06-900.webp": [
+    900,
+    1200
+   ]
+  }
+ },
+ "werkstatt": {
+  "bereich": "Galerie",
+  "name": "Auto vor der Werkstatt",
+  "dateien": {
+   "/media/atelier-1200.avif": [
+    1200,
+    675
+   ],
+   "/media/atelier-1200.jpg": [
+    1200,
+    675
+   ],
+   "/media/atelier-1200.webp": [
+    1200,
+    675
+   ],
+   "/media/atelier-480.avif": [
+    480,
+    270
+   ],
+   "/media/atelier-480.jpg": [
+    480,
+    270
+   ],
+   "/media/atelier-480.webp": [
+    480,
+    270
+   ],
+   "/media/atelier-800.avif": [
+    800,
+    450
+   ],
+   "/media/atelier-800.jpg": [
+    800,
+    450
+   ],
+   "/media/atelier-800.webp": [
+    800,
+    450
+   ],
+   "/media/atelier.avif": [
+    1200,
+    675
+   ],
+   "/media/atelier.jpg": [
+    1200,
+    675
+   ],
+   "/media/atelier.webp": [
+    1200,
+    675
+   ]
+  }
+ },
+ "leistung-limousine": {
+  "bereich": "Leistungen und Ratgeber",
+  "name": "Limousine seitlich, hell",
+  "dateien": {
+   "/media/dark/customer-selection/own-11-480.webp": [
+    480,
+    420
+   ],
+   "/media/dark/customer-selection/own-11-800.webp": [
+    800,
+    700
+   ],
+   "/media/dark/customer-selection/own-11-full.webp": [
+    1064,
+    931
+   ]
+  }
+ },
+ "lack": {
+  "bereich": "Leistungen und Ratgeber",
+  "name": "Lack und Scheinwerfer",
+  "dateien": {
+   "/media/lack-1200.avif": [
+    1200,
+    900
+   ],
+   "/media/lack-1200.jpg": [
+    1200,
+    900
+   ],
+   "/media/lack-1200.webp": [
+    1200,
+    900
+   ],
+   "/media/lack-480.avif": [
+    480,
+    360
+   ],
+   "/media/lack-480.jpg": [
+    480,
+    360
+   ],
+   "/media/lack-480.webp": [
+    480,
+    360
+   ],
+   "/media/lack-800.avif": [
+    800,
+    600
+   ],
+   "/media/lack-800.jpg": [
+    800,
+    600
+   ],
+   "/media/lack-800.webp": [
+    800,
+    600
+   ],
+   "/media/lack.avif": [
+    1200,
+    900
+   ],
+   "/media/lack.jpg": [
+    1200,
+    900
+   ],
+   "/media/lack.webp": [
+    1200,
+    900
+   ]
+  }
+ },
+ "keramik": {
+  "bereich": "Leistungen und Ratgeber",
+  "name": "Spiegelung im Lack",
+  "dateien": {
+   "/media/keramik-1200.avif": [
+    1200,
+    900
+   ],
+   "/media/keramik-1200.jpg": [
+    1200,
+    900
+   ],
+   "/media/keramik-1200.webp": [
+    1200,
+    900
+   ],
+   "/media/keramik-480.avif": [
+    480,
+    360
+   ],
+   "/media/keramik-480.jpg": [
+    480,
+    360
+   ],
+   "/media/keramik-480.webp": [
+    480,
+    360
+   ],
+   "/media/keramik-800.avif": [
+    800,
+    600
+   ],
+   "/media/keramik-800.jpg": [
+    800,
+    600
+   ],
+   "/media/keramik-800.webp": [
+    800,
+    600
+   ],
+   "/media/keramik.avif": [
+    1200,
+    900
+   ],
+   "/media/keramik.jpg": [
+    1200,
+    900
+   ],
+   "/media/keramik.webp": [
+    1200,
+    900
+   ]
+  }
+ },
+ "leder": {
+  "bereich": "Leistungen und Ratgeber",
+  "name": "Mittelkonsole mit Leder",
+  "dateien": {
+   "/media/leder-1200.avif": [
+    1200,
+    900
+   ],
+   "/media/leder-1200.jpg": [
+    1200,
+    900
+   ],
+   "/media/leder-1200.webp": [
+    1200,
+    900
+   ],
+   "/media/leder-480.avif": [
+    480,
+    360
+   ],
+   "/media/leder-480.jpg": [
+    480,
+    360
+   ],
+   "/media/leder-480.webp": [
+    480,
+    360
+   ],
+   "/media/leder-800.avif": [
+    800,
+    600
+   ],
+   "/media/leder-800.jpg": [
+    800,
+    600
+   ],
+   "/media/leder-800.webp": [
+    800,
+    600
+   ],
+   "/media/leder.avif": [
+    1200,
+    900
+   ],
+   "/media/leder.jpg": [
+    1200,
+    900
+   ],
+   "/media/leder.webp": [
+    1200,
+    900
+   ]
+  }
+ },
+ "felgen": {
+  "bereich": "Leistungen und Ratgeber",
+  "name": "Seitenansicht mit Felgen",
+  "dateien": {
+   "/media/felgen-1200.avif": [
+    1200,
+    900
+   ],
+   "/media/felgen-1200.jpg": [
+    1200,
+    900
+   ],
+   "/media/felgen-1200.webp": [
+    1200,
+    900
+   ],
+   "/media/felgen-480.avif": [
+    480,
+    360
+   ],
+   "/media/felgen-480.jpg": [
+    480,
+    360
+   ],
+   "/media/felgen-480.webp": [
+    480,
+    360
+   ],
+   "/media/felgen-800.avif": [
+    800,
+    600
+   ],
+   "/media/felgen-800.jpg": [
+    800,
+    600
+   ],
+   "/media/felgen-800.webp": [
+    800,
+    600
+   ],
+   "/media/felgen.avif": [
+    1200,
+    900
+   ],
+   "/media/felgen.jpg": [
+    1200,
+    900
+   ],
+   "/media/felgen.webp": [
+    1200,
+    900
+   ]
+  }
+ },
+ "finish": {
+  "bereich": "Leistungen und Ratgeber",
+  "name": "Heck im Abendlicht",
+  "dateien": {
+   "/media/finish-1200.avif": [
+    1200,
+    900
+   ],
+   "/media/finish-1200.jpg": [
+    1200,
+    900
+   ],
+   "/media/finish-1200.webp": [
+    1200,
+    900
+   ],
+   "/media/finish-480.avif": [
+    480,
+    360
+   ],
+   "/media/finish-480.jpg": [
+    480,
+    360
+   ],
+   "/media/finish-480.webp": [
+    480,
+    360
+   ],
+   "/media/finish-800.avif": [
+    800,
+    600
+   ],
+   "/media/finish-800.jpg": [
+    800,
+    600
+   ],
+   "/media/finish-800.webp": [
+    800,
+    600
+   ],
+   "/media/finish.avif": [
+    1200,
+    900
+   ],
+   "/media/finish.jpg": [
+    1200,
+    900
+   ],
+   "/media/finish.webp": [
+    1200,
+    900
+   ]
+  }
+ },
+ "dellen": {
+  "bereich": "Leistungen und Ratgeber",
+  "name": "Delle im Blech",
+  "dateien": {
+   "/media/dellen-1200.avif": [
+    1200,
+    800
+   ],
+   "/media/dellen-1200.webp": [
+    1200,
+    800
+   ],
+   "/media/dellen-480.avif": [
+    480,
+    320
+   ],
+   "/media/dellen-480.webp": [
+    480,
+    320
+   ],
+   "/media/dellen-800.avif": [
+    800,
+    532
+   ],
+   "/media/dellen-800.webp": [
+    800,
+    533
+   ],
+   "/media/dellen.avif": [
+    1200,
+    800
+   ],
+   "/media/dellen.jpg": [
+    1200,
+    800
+   ],
+   "/media/dellen.webp": [
+    1200,
+    800
+   ]
+  }
+ },
+ "klassiker": {
+  "bereich": "Leistungen und Ratgeber",
+  "name": "Klassiker im Studio",
+  "dateien": {
+   "/media/hero-gloss-1080.avif": [
+    1080,
+    608
+   ],
+   "/media/hero-gloss-1080.jpg": [
+    1080,
+    608
+   ],
+   "/media/hero-gloss-1080.webp": [
+    1080,
+    608
+   ],
+   "/media/hero-gloss-1600.avif": [
+    1600,
+    900
+   ],
+   "/media/hero-gloss-1600.jpg": [
+    1600,
+    900
+   ],
+   "/media/hero-gloss-1600.webp": [
+    1600,
+    900
+   ],
+   "/media/hero-gloss-720.avif": [
+    720,
+    405
+   ],
+   "/media/hero-gloss-720.jpg": [
+    720,
+    405
+   ],
+   "/media/hero-gloss-720.webp": [
+    720,
+    405
+   ],
+   "/media/hero-gloss.avif": [
+    1600,
+    900
+   ],
+   "/media/hero-gloss.jpg": [
+    1600,
+    900
+   ],
+   "/media/hero-gloss.webp": [
+    1600,
+    900
+   ]
+  }
+ },
+ "motiv-auftrag": {
+  "bereich": "Leistungen und Ratgeber",
+  "name": "Versiegelung auftragen",
+  "hell": 45,
+  "dateien": {
+   "/media/dark/gen/applicator-1600.webp": [
+    1024,
+    1536
+   ],
+   "/media/dark/gen/applicator-800.webp": [
+    533,
+    800
+   ]
+  }
+ },
+ "motiv-abperlen": {
+  "bereich": "Leistungen und Ratgeber",
+  "name": "Wassertropfen auf der Haube",
+  "hell": 45,
+  "dateien": {
+   "/media/dark/gen/beads-sq-1600.webp": [
+    1254,
+    1254
+   ],
+   "/media/dark/gen/beads-sq-320.webp": [
+    320,
+    320
+   ],
+   "/media/dark/gen/beads-sq-800.webp": [
+    800,
+    800
+   ],
+   "/media/pricing/beads-sq-320.avif": [
+    320,
+    240
+   ],
+   "/media/pricing/beads-sq-800.avif": [
+    800,
+    600
+   ]
+  }
+ },
+ "motiv-linien": {
+  "bereich": "Leistungen und Ratgeber",
+  "name": "Karosserielinien",
+  "hell": 45,
+  "dateien": {
+   "/media/dark/gen/chrome-curves-1600.webp": [
+    1600,
+    900
+   ],
+   "/media/dark/gen/chrome-curves-800.webp": [
+    800,
+    450
+   ]
+  }
+ },
+ "motiv-cockpit": {
+  "bereich": "Leistungen und Ratgeber",
+  "name": "Cockpit, dunkel",
+  "hell": 45,
+  "dateien": {
+   "/media/dark/gen/cockpit-wide-1600.webp": [
+    1600,
+    800
+   ],
+   "/media/dark/gen/cockpit-wide-800.webp": [
+    800,
+    400
+   ],
+   "/media/pricing/cockpit-wide-320.avif": [
+    320,
+    160
+   ],
+   "/media/pricing/cockpit-wide-320.webp": [
+    320,
+    160
+   ],
+   "/media/pricing/cockpit-wide-800.avif": [
+    800,
+    400
+   ]
+  }
+ },
+ "motiv-tropfen": {
+  "bereich": "Leistungen und Ratgeber",
+  "name": "Tropfen mit Außenspiegel",
+  "hell": 45,
+  "dateien": {
+   "/media/dark/gen/drops-wide-1600.webp": [
+    1600,
+    900
+   ],
+   "/media/dark/gen/drops-wide-800.webp": [
+    800,
+    450
+   ]
+  }
+ },
+ "motiv-schaum": {
+  "bereich": "Leistungen und Ratgeber",
+  "name": "Schaum in Nahaufnahme",
+  "hell": 45,
+  "dateien": {
+   "/media/dark/gen/foam-sq-1600.webp": [
+    1254,
+    1254
+   ],
+   "/media/dark/gen/foam-sq-320.webp": [
+    320,
+    320
+   ],
+   "/media/dark/gen/foam-sq-800.webp": [
+    800,
+    800
+   ],
+   "/media/pricing/foam-sq-320.avif": [
+    320,
+    240
+   ],
+   "/media/pricing/foam-sq-800.avif": [
+    800,
+    600
+   ]
+  }
+ },
+ "motiv-schaumwaesche": {
+  "bereich": "Leistungen und Ratgeber",
+  "name": "Auto im Schaum",
+  "hell": 45,
+  "dateien": {
+   "/media/dark/gen/foamwash-1600.webp": [
+    1600,
+    817
+   ],
+   "/media/dark/gen/foamwash-800.webp": [
+    800,
+    409
+   ]
+  }
+ },
+ "motiv-handschuh": {
+  "bereich": "Leistungen und Ratgeber",
+  "name": "Handschuh mit Tuch",
+  "hell": 45,
+  "dateien": {
+   "/media/dark/gen/glove-towel-1600.webp": [
+    1024,
+    1536
+   ],
+   "/media/dark/gen/glove-towel-800.webp": [
+    533,
+    800
+   ]
+  }
+ },
+ "motiv-scheinwerfer": {
+  "bereich": "Leistungen und Ratgeber",
+  "name": "Scheinwerfer, dunkel",
+  "hell": 45,
+  "dateien": {
+   "/media/dark/gen/headlight-wide-1600.webp": [
+    1600,
+    900
+   ],
+   "/media/dark/gen/headlight-wide-800.webp": [
+    800,
+    450
+   ]
+  }
+ },
+ "motiv-haube": {
+  "bereich": "Leistungen und Ratgeber",
+  "name": "Motorhaube, auch im Fußbereich",
+  "hell": 45,
+  "dateien": {
+   "/media/dark/gen/hood-wide-1600.webp": [
+    1600,
+    800
+   ],
+   "/media/dark/gen/hood-wide-800.webp": [
+    800,
+    400
+   ]
+  }
+ },
+ "motiv-pruefung": {
+  "bereich": "Leistungen und Ratgeber",
+  "name": "Lack prüfen",
+  "hell": 45,
+  "dateien": {
+   "/media/dark/gen/inspection-1600.webp": [
+    1024,
+    1536
+   ],
+   "/media/dark/gen/inspection-800.webp": [
+    533,
+    800
+   ]
+  }
+ },
+ "motiv-schluessel": {
+  "bereich": "Leistungen und Ratgeber",
+  "name": "Schlüsselübergabe",
+  "hell": 45,
+  "dateien": {
+   "/media/dark/gen/key-1600.webp": [
+    1024,
+    1536
+   ],
+   "/media/dark/gen/key-800.webp": [
+    533,
+    800
+   ]
+  }
+ },
+ "motiv-ledersitz": {
+  "bereich": "Leistungen und Ratgeber",
+  "name": "Ledersitz, dunkel",
+  "hell": 45,
+  "dateien": {
+   "/media/dark/gen/leather-wide-1600.webp": [
+    1600,
+    900
+   ],
+   "/media/dark/gen/leather-wide-800.webp": [
+    800,
+    450
+   ]
+  }
+ },
+ "motiv-politur": {
+  "bereich": "Leistungen und Ratgeber",
+  "name": "Poliermaschine",
+  "hell": 45,
+  "dateien": {
+   "/media/dark/gen/polish-sq-1600.webp": [
+    1254,
+    1254
+   ],
+   "/media/dark/gen/polish-sq-320.webp": [
+    320,
+    320
+   ],
+   "/media/dark/gen/polish-sq-800.webp": [
+    800,
+    800
+   ],
+   "/media/pricing/polish-sq-320.avif": [
+    320,
+    240
+   ],
+   "/media/pricing/polish-sq-800.avif": [
+    800,
+    600
+   ]
+  }
+ },
+ "motiv-profil": {
+  "bereich": "Leistungen und Ratgeber",
+  "name": "Auto im Seitenprofil, auch im Menü",
+  "hell": 45,
+  "dateien": {
+   "/media/dark/gen/profile-wide-1600.webp": [
+    1600,
+    681
+   ],
+   "/media/dark/gen/profile-wide-800.webp": [
+    800,
+    340
+   ]
+  }
+ },
+ "motiv-studio": {
+  "bereich": "Leistungen und Ratgeber",
+  "name": "Auto im Studio",
+  "hell": 45,
+  "dateien": {
+   "/media/dark/gen/studio-wide-1600.webp": [
+    1600,
+    900
+   ],
+   "/media/dark/gen/studio-wide-800.webp": [
+    800,
+    450
+   ]
+  }
+ },
+ "motiv-ruecklicht": {
+  "bereich": "Leistungen und Ratgeber",
+  "name": "Heck mit Rücklicht",
+  "hell": 45,
+  "dateien": {
+   "/media/dark/gen/taillight-1600.webp": [
+    1600,
+    800
+   ],
+   "/media/dark/gen/taillight-800.webp": [
+    800,
+    400
+   ]
+  }
+ },
+ "motiv-pflege": {
+  "bereich": "Leistungen und Ratgeber",
+  "name": "Tücher und Pflegemittel",
+  "hell": 45,
+  "dateien": {
+   "/media/dark/gen/towels-1600.webp": [
+    1024,
+    1536
+   ],
+   "/media/dark/gen/towels-800.webp": [
+    533,
+    800
+   ]
+  }
+ },
+ "motiv-rad": {
+  "bereich": "Leistungen und Ratgeber",
+  "name": "Rad und Bremse",
+  "hell": 45,
+  "dateien": {
+   "/media/dark/gen/wheel-wide-1600.webp": [
+    1600,
+    900
+   ],
+   "/media/dark/gen/wheel-wide-800.webp": [
+    800,
+    450
+   ]
+  }
+ },
+ "hintergrund-linien": {
+  "bereich": "Hintergründe",
+  "name": "Hintergrund Karosserielinien",
+  "hell": 20,
+  "dateien": {
+   "/media/sandbox/bg-chrome-curves.webp": [
+    1400,
+    788
+   ]
+  }
+ },
+ "hintergrund-cockpit": {
+  "bereich": "Hintergründe",
+  "name": "Hintergrund Cockpit",
+  "hell": 20,
+  "dateien": {
+   "/media/sandbox/bg-cockpit-wide.webp": [
+    1400,
+    700
+   ]
+  }
+ },
+ "hintergrund-tropfen": {
+  "bereich": "Hintergründe",
+  "name": "Hintergrund Tropfen",
+  "hell": 20,
+  "dateien": {
+   "/media/sandbox/bg-drops-wide.webp": [
+    1400,
+    788
+   ]
+  }
+ },
+ "hintergrund-scheinwerfer": {
+  "bereich": "Hintergründe",
+  "name": "Hintergrund Scheinwerfer",
+  "hell": 20,
+  "dateien": {
+   "/media/sandbox/bg-headlight-wide.webp": [
+    1400,
+    788
+   ]
+  }
+ },
+ "hintergrund-ledersitz": {
+  "bereich": "Hintergründe",
+  "name": "Hintergrund Ledersitz",
+  "hell": 20,
+  "dateien": {
+   "/media/sandbox/bg-leather-wide.webp": [
+    1400,
+    788
+   ]
+  }
+ },
+ "hintergrund-naehte": {
+  "bereich": "Hintergründe",
+  "name": "Hintergrund Nähte",
+  "hell": 20,
+  "dateien": {
+   "/media/sandbox/bg-stitching.webp": [
+    1024,
+    1536
+   ]
+  }
+ },
+ "hintergrund-ruecklicht": {
+  "bereich": "Hintergründe",
+  "name": "Hintergrund Rücklicht",
+  "hell": 20,
+  "dateien": {
+   "/media/sandbox/bg-taillight.webp": [
+    1400,
+    700
+   ]
+  }
+ },
+ "hintergrund-rad": {
+  "bereich": "Hintergründe",
+  "name": "Hintergrund Rad",
+  "hell": 20,
+  "dateien": {
+   "/media/sandbox/bg-wheel-wide.webp": [
+    1400,
+    788
+   ]
+  }
+ },
+ "menue": {
+  "bereich": "Menü und Teilen",
+  "name": "Bild im Menü",
+  "dateien": {
+   "/media/private-1200.avif": [
+    1200,
+    675
+   ],
+   "/media/private-1200.jpg": [
+    1200,
+    675
+   ],
+   "/media/private-1200.webp": [
+    1200,
+    675
+   ],
+   "/media/private-480.avif": [
+    480,
+    270
+   ],
+   "/media/private-480.jpg": [
+    480,
+    270
+   ],
+   "/media/private-480.webp": [
+    480,
+    270
+   ],
+   "/media/private-800.avif": [
+    800,
+    450
+   ],
+   "/media/private-800.jpg": [
+    800,
+    450
+   ],
+   "/media/private-800.webp": [
+    800,
+    450
+   ],
+   "/media/private.avif": [
+    1200,
+    675
+   ],
+   "/media/private.jpg": [
+    1200,
+    675
+   ],
+   "/media/private.webp": [
+    1200,
+    675
+   ]
+  }
+ },
+ "teilen": {
+  "bereich": "Menü und Teilen",
+  "name": "Vorschaubild beim Teilen (WhatsApp, Facebook)",
+  "dateien": {
+   "/media/hero-1080.avif": [
+    1080,
+    612
+   ],
+   "/media/hero-1080.webp": [
+    1080,
+    612
+   ],
+   "/media/hero-1600.avif": [
+    1600,
+    906
+   ],
+   "/media/hero-1600.webp": [
+    1600,
+    907
+   ],
+   "/media/hero-720.avif": [
+    720,
+    408
+   ],
+   "/media/hero-720.webp": [
+    720,
+    408
+   ],
+   "/media/hero.avif": [
+    1600,
+    906
+   ],
+   "/media/hero.jpg": [
+    1600,
+    907
+   ],
+   "/media/hero.webp": [
+    1600,
+    907
+   ]
+  }
+ },
+ "beispiel-innen-leicht": {
+  "bereich": "Konfigurator",
+  "name": "Beispiel Innenraum: leicht",
+  "dateien": {
+   "/media/konfigurator/innen-leicht.webp": [
+    400,
+    500
+   ]
+  }
+ },
+ "beispiel-innen-mittel": {
+  "bereich": "Konfigurator",
+  "name": "Beispiel Innenraum: mittel",
+  "dateien": {
+   "/media/konfigurator/innen-mittel.webp": [
+    400,
+    500
+   ]
+  }
+ },
+ "beispiel-innen-stark": {
+  "bereich": "Konfigurator",
+  "name": "Beispiel Innenraum: stark",
+  "dateien": {
+   "/media/konfigurator/innen-stark.webp": [
+    400,
+    500
+   ]
+  }
+ },
+ "beispiel-sitze-leicht": {
+  "bereich": "Konfigurator",
+  "name": "Beispiel Sitzflecken: keine Flecken",
+  "dateien": {
+   "/media/konfigurator/sitze-leicht.webp": [
+    400,
+    500
+   ]
+  }
+ },
+ "beispiel-sitze-mittel": {
+  "bereich": "Konfigurator",
+  "name": "Beispiel Sitzflecken: mittel",
+  "dateien": {
+   "/media/konfigurator/sitze-mittel.webp": [
+    400,
+    500
+   ]
+  }
+ },
+ "beispiel-sitze-stark": {
+  "bereich": "Konfigurator",
+  "name": "Beispiel Sitzflecken: stark",
+  "dateien": {
+   "/media/konfigurator/sitze-stark.webp": [
+    400,
+    500
+   ]
+  }
+ },
+ "beispiel-tierhaare-leicht": {
+  "bereich": "Konfigurator",
+  "name": "Beispiel Tierhaare: leicht",
+  "dateien": {
+   "/media/konfigurator/tierhaare-leicht.webp": [
+    400,
+    500
+   ]
+  }
+ },
+ "beispiel-tierhaare-mittel": {
+  "bereich": "Konfigurator",
+  "name": "Beispiel Tierhaare: mittel",
+  "dateien": {
+   "/media/konfigurator/tierhaare-mittel.webp": [
+    400,
+    500
+   ]
+  }
+ },
+ "beispiel-tierhaare-stark": {
+  "bereich": "Konfigurator",
+  "name": "Beispiel Tierhaare: stark",
+  "dateien": {
+   "/media/konfigurator/tierhaare-stark.webp": [
+    400,
+    500
+   ]
+  }
+ },
+ "beispiel-dachhimmel-leicht": {
+  "bereich": "Konfigurator",
+  "name": "Beispiel Dachhimmel: leicht",
+  "dateien": {
+   "/media/konfigurator/dachhimmel-leicht.webp": [
+    400,
+    500
+   ]
+  }
+ },
+ "beispiel-dachhimmel-flecken": {
+  "bereich": "Konfigurator",
+  "name": "Beispiel Dachhimmel: Flecken",
+  "dateien": {
+   "/media/konfigurator/dachhimmel-flecken.webp": [
+    400,
+    500
+   ]
+  }
+ },
+ "beispiel-dachhimmel-stark": {
+  "bereich": "Konfigurator",
+  "name": "Beispiel Dachhimmel: stark",
+  "dateien": {
+   "/media/konfigurator/dachhimmel-stark.webp": [
+    400,
+    500
+   ]
+  }
+ },
+ "beispiel-aussen-leicht": {
+  "bereich": "Konfigurator",
+  "name": "Beispiel Außenwäsche: leicht",
+  "dateien": {
+   "/media/konfigurator/aussen-leicht.webp": [
+    400,
+    500
+   ]
+  }
+ },
+ "beispiel-aussen-mittel": {
+  "bereich": "Konfigurator",
+  "name": "Beispiel Außenwäsche: mittel",
+  "dateien": {
+   "/media/konfigurator/aussen-mittel.webp": [
+    400,
+    500
+   ]
+  }
+ },
+ "beispiel-aussen-stark": {
+  "bereich": "Konfigurator",
+  "name": "Beispiel Außenwäsche: stark",
+  "dateien": {
+   "/media/konfigurator/aussen-stark.webp": [
+    400,
+    500
+   ]
+  }
+ },
+ "beispiel-lack-leicht": {
+  "bereich": "Konfigurator",
+  "name": "Beispiel Lack: leicht",
+  "dateien": {
+   "/media/konfigurator/lack-leicht.webp": [
+    400,
+    500
+   ]
+  }
+ },
+ "beispiel-lack-mittel": {
+  "bereich": "Konfigurator",
+  "name": "Beispiel Lack: mittel",
+  "dateien": {
+   "/media/konfigurator/lack-mittel.webp": [
+    400,
+    500
+   ]
+  }
+ },
+ "beispiel-lack-stark": {
+  "bereich": "Konfigurator",
+  "name": "Beispiel Lack: stark",
+  "dateien": {
+   "/media/konfigurator/lack-stark.webp": [
+    400,
+    500
+   ]
+  }
+ },
+ "beispiel-felgen-leicht": {
+  "bereich": "Konfigurator",
+  "name": "Beispiel Felgen: leicht",
+  "dateien": {
+   "/media/konfigurator/felgen-leicht.webp": [
+    400,
+    500
+   ]
+  }
+ },
+ "beispiel-felgen-mittel": {
+  "bereich": "Konfigurator",
+  "name": "Beispiel Felgen: mittel",
+  "dateien": {
+   "/media/konfigurator/felgen-mittel.webp": [
+    400,
+    500
+   ]
+  }
+ },
+ "beispiel-felgen-stark": {
+  "bereich": "Konfigurator",
+  "name": "Beispiel Felgen: stark",
+  "dateien": {
+   "/media/konfigurator/felgen-stark.webp": [
+    400,
+    500
+   ]
+  }
+ }
+}

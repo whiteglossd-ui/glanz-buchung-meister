@@ -1,3 +1,5 @@
+import { cities } from "../../src/data/site.ts";
+import { verifyPackageLinks } from "./package-card-links.mjs";
 import { packageFocus } from "./package-focus.mjs";
 import { assertIsolatedGithubCi } from "../hosting-policy.mjs";
 import assert from "node:assert/strict";
@@ -11,23 +13,25 @@ assert.equal(process.env.FRONTEND_BASE_URL, qaBase);
 const out = ".qa-output/packages";
 await mkdir(out, { recursive: true });
 const packages = {
-  classic: ["basis", 149],
-  signature: ["premium", 349],
+  classic: ["basis", 169],
+  signature: ["premium", 379],
   ceramic: ["keramik", 899],
 };
 const rates = {
   felgen: 119,
-  ozon: 99,
+  ozon: 50,
   motor: 99,
   leder: 149,
   alcantara: 99,
-  dachhimmel: 139,
+  dachhimmel: 39,
   glas: 99,
   cabrio: 179,
-  tierhaar: 99,
+  tierhaar: 30,
   "leder-repair": 139,
   "stoff-loch": 119,
 };
+// Nächste Endziffer 9, Gleichstand nach oben (hier nur volle Euro).
+const nine = (euro) => Math.floor((euro - 4) / 10) * 10 + 9;
 const errors = [],
   results = [];
 const browser = await chromium.launch();
@@ -73,6 +77,21 @@ try {
         await capture("failure-" + errors.length).catch(() => {});
       }
     }
+    const serviceSources = ["/leistungen", ...Object.keys(packages).map(slug => "/pakete/" + slug)];
+    if (width === 1366) {
+      for (const path of ["/", "/preise", "/freudenstadt-lossburg", ...cities.map(city => "/abholservice/" + city.slug), ...serviceSources]) {
+        await check("SSR package links " + path, async () => {
+          const response = await context.request.get(qaBase + path, { headers: { Accept: "text/html" }, maxRedirects: 0 });
+          assert.equal(response.status(), 200, path);
+          return verifyPackageLinks(page, path, await response.text());
+        });
+      }
+    }
+    const checkCurrentLinks = (path) => check("browser package links " + path, () => verifyPackageLinks(page, path));
+    for (const path of ["/freudenstadt-lossburg", "/abholservice/freudenstadt"]) {
+      await visit(path);
+      await checkCurrentLinks(path);
+    }
     for (const [path, selector] of [
       ["/", ".sh-pkg .prow__act"],
       ["/preise", ".pricing-actions"],
@@ -83,6 +102,7 @@ try {
       for (const slug of Object.keys(packages))
         await check(path + " " + slug, async () => {
           await visit(path);
+          if (slug === "classic" && path !== "/faq") await checkCurrentLinks(path);
           let links = page.locator(selector + ' a[href^="/pakete/' + slug + '"]');
           if (path.includes("abholservice")) links = links.filter({ hasText: "Paketdetails" });
           const link = links.first();
@@ -106,6 +126,7 @@ try {
     for (const [slug, [id, base]] of Object.entries(packages))
       await check("calculator " + slug, async () => {
         await visit("/pakete/" + slug + "?utm_source=abnahme");
+        await checkCurrentLinks("/pakete/" + slug);
         await capture(slug);
         if (width === 390) {
           const rect = await page.locator("nav.mobile-contact:visible").first().boundingBox();
@@ -139,7 +160,14 @@ try {
           }
           assert.ok(await input.isChecked(), key);
         }
-        assert.ok(await page.locator("main [aria-live]").filter({hasText:"derselbe Arbeitsgang"}).first().isVisible());
+        assert.ok(await page.locator("main [role=status]").filter({hasText:"denselben Arbeitsgang"}).first().isVisible());
+        if (width === 390) {
+          await inputs.nth(6).evaluate(el => el.scrollIntoView({block: "center", behavior: "instant"}));
+          const sum = await page.locator(".package-total").boundingBox();
+          const nav = await page.locator("nav.mobile-contact:visible").boundingBox();
+          assert.ok(sum && nav && sum.y >= 0 && sum.y + sum.height < nav.y && sum.x >= 0 && sum.x + sum.width <= width,
+            JSON.stringify({sum,nav}));
+        }
         const cta = page.locator('main a[href*="paket=' + slug + '"]').last();
         await clearTarget(cta);
         await cta.press("Enter");
@@ -163,20 +191,52 @@ try {
           assert.ok(await field.isChecked(), key);
           assert.equal(await field.isDisabled(), !chosen.includes(key), key);
         }
-        assert.ok(await page.locator("form [role=status]").filter({hasText:"derselbe Arbeitsgang"}).first().isVisible());
+        assert.ok(await page.locator("form [role=status]").filter({hasText:"denselben Arbeitsgang"}).first().isVisible());
         await page.getByRole("button", { name: "Weiter zu Kontakt & Anfrage" }).press("Enter");
         const total = page
           .locator("dt")
-          .filter({ hasText: "Gesamtpreis (Höchstbetrag)" })
+          .filter({ hasText: "Gesamtpreis (voraussichtlich)" })
           .locator("xpath=following-sibling::dd[1]")
           .first();
         const amount = await total.innerText();
-        const expected = base + chosen.reduce((sum, key) => sum + rates[key], 0);
+        // Preissystem V10: von Alcantara und Dachhimmel zählt nur der höhere Betrag, volle Euro mit Endziffer 9.
+        const expected = nine(base + chosen.reduce((sum, key) => sum + rates[key], 0) - rates.dachhimmel);
         assert.equal(Number(amount.replace(/\D/g, "")), expected, amount);
         await total.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
         await capture(slug + "-total");
         return [url.search + url.hash, id, chosen.length, amount];
       });
+    for (const [slug, keys, expected, expectedSuv] of [
+      // Kompaktklasse, dann SUV / Limousine: (Paket × 1,25) + Extras, gerundet auf die nächste 9.
+      ["classic", ["tierhaar"], 199, 239],
+      ["signature", ["ozon"], 429, 519],
+      ["ceramic", ["alcantara", "dachhimmel"], 999, 1219],
+    ]) {
+      await check("package handoff " + slug, async () => {
+        await visit("/pakete/" + slug);
+        await page.locator("main fieldset:enabled").waitFor();
+        for (const key of keys) {
+          await page.locator("main fieldset input").nth(Object.keys(rates).indexOf(key)).press("Space");
+        }
+        await page.locator('main a[href*="paket=' + slug + '"]').last().press("Enter");
+        const form = page.locator("#paket-formular form[data-hydrated]");
+        await form.waitFor();
+        const matches = async (value) => {
+          const formatted = new Intl.NumberFormat("de-DE").format(value);
+          await page.waitForFunction((formatted) => {
+            const card = document.querySelector(".quick-total strong");
+            const formPrice = document.querySelector("#paket-formular .booking-price strong");
+            const read = el => el?.firstChild?.textContent?.replace(/\s/g," ");
+            return [card, formPrice].every((el) => read(el) === "ab " + formatted + " €");
+          }, formatted);
+        };
+        await matches(expected);
+        if (slug === "ceramic") assert.ok(await page.locator(".quick-card > div > [role=status]").filter({hasText:"denselben Arbeitsgang"}).isVisible());
+        await page.locator(".quick-pills--vehicle button").nth(1).press("Enter");
+        await matches(expectedSuv);
+        return {kompakt: expected, suv: expectedSuv};
+      });
+    }
     await packageFocus(page,"chromium",width);
     await context.close();
   }

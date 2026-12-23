@@ -1,4 +1,4 @@
-import { vehicleFactors, prices } from "./prices.ts";
+import { klassenPreis, priced, prices, vehicleFactors } from "./prices.ts";
 import { lossburgAddressLabel, lossburgLocation } from "./home-location.ts";
 import { leasingFromPrice, site, type ServicePage } from "./site.ts";
 
@@ -14,7 +14,7 @@ type ServiceCopy = Pick<Partial<ServicePage>, "intro" | "steps"> & {
 };
 
 /** Editorial text for the public service pages. Prices and package contents come from the catalog. */
-export const servicePageCopy: Partial<Record<string, ServiceCopy>> = {
+export const servicePageCopy: Partial<Record<string, ServiceCopy>> = priced(() => ({
   fahrzeugaufbereitung: {
     photoHint: "Zeig uns den Wagen von außen und die Stellen, die dir im Innenraum auffallen. Sag dazu, ob du ihn im Alltag weiterfährst, verkaufst oder zurückgibst.",
     questions: [
@@ -45,7 +45,7 @@ export const servicePageCopy: Partial<Record<string, ServiceCopy>> = {
       },
       {
         q: "Was kostet Keramikversiegelung bei White-Gloss?",
-        a: `White-Gloss Ceramic kostet ab ${prices.keramik} € inkl. 19 % MwSt. für die Kompaktklasse. Für SUV/Limousine gilt der Faktor ${vehicleFactors.suv.toLocaleString("de-DE")}, für Transporter der Faktor ${vehicleFactors.transporter.toLocaleString("de-DE")}. Den verbindlichen Preis nennen wir nach Prüfung deines Fahrzeugs vor Arbeitsbeginn.`,
+        a: `White-Gloss Ceramic kostet ab ${prices.keramik} € inkl. 19 % MwSt. für die Kompaktklasse. Für SUV/Limousine kostet es ab ${klassenPreis(prices.keramik, vehicleFactors.suv).toLocaleString("de-DE")} €, für Transporter ab ${klassenPreis(prices.keramik, vehicleFactors.transporter).toLocaleString("de-DE")} €. Den verbindlichen Preis nennen wir nach Prüfung deines Fahrzeugs vor Arbeitsbeginn.`,
       },
       {
         q: "Verschwinden Kratzer durch die Keramik?",
@@ -137,4 +137,4 @@ export const servicePageCopy: Partial<Record<string, ServiceCopy>> = {
     photoHint: "Schick uns ein Bild der Fahrzeugfront und eine Nahaufnahme. Schreib dazu, auf welcher Seite dir die Veränderung aufgefallen ist.",
     intro: "Ist die Abdeckscheibe matt oder beschädigt? Für Fahrzeuge im Straßenverkehr koordinieren wir die Prüfung und bei Bedarf den Austausch über unseren Meisterpartner.",
   },
-};
+}));

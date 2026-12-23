@@ -1,10 +1,11 @@
+import { sectionFontPreloads } from "@/lib/public-font-preloads";
 import { createFileRoute, notFound, useRouterState } from "@tanstack/react-router";
-import { ceramicWheels, surfaceNotice } from "@/data/prices";
-import { useEffect, useState } from "react";
+import { ceramicWheels, klassenPreis, surfaceNotice } from "@/data/prices";
+import { useEffect, useState, type ReactNode } from "react";
 import { sandboxHeroPreload } from "@/lib/sandbox-hero";
 import { PageHero } from "@/components/page-hero";
 import { CityQuestions } from "@/components/city-questions";
-import { PackageLink } from "@/components/offer-facts";
+import { KonfiguratorLink, PackageLink } from "@/components/offer-facts";
 import { ctaGhost, ctaPrimary } from "@/components/ui";
 import {
   cities,
@@ -15,6 +16,7 @@ import {
   packageSlug,
   pickupTierSummary,
   processSteps,
+  services,
   site,
   vehicleClasses,
   type Package,
@@ -31,6 +33,7 @@ import { parseBookingSelection } from "@/lib/booking-selection";
 import { breadcrumb, businessProfile, faqPageJsonLd, startingPrice } from "@/lib/page-schema";
 import { serializeJsonLd } from "@/lib/json-ld";
 import { pageHead } from "@/lib/seo";
+import "@/styles/package-extras.css";
 import { eur } from "@/lib/utils";
 
 const fit = {
@@ -53,21 +56,14 @@ export const Route = createFileRoute("/pakete/$slug")({
     if (!p) return {};
     const head = pageHead({
       title: heading(p),
-      description: `${p.name} ab ${p.price} € für die Kompaktklasse ${site.vatNote} · ${p.duration}. ${p.kicker}. Zusatzleistungen wählen und anfragen.`,
+      description: `${p.name} ab ${p.price} € für die Kompaktklasse ${site.vatNote} ${p.kicker}. Zusatzleistungen wählen und anfragen.`,
       path: packagePath(p.id),
       robots: Object.keys(match.search).length ? "noindex,follow" : undefined,
       ...sandboxHeroPreload(packagePath(p.id)),
     });
     // The bottom-aligned hero shifts when a late face changes its line count.
     // The two primary weights already have global preloads in __root.
-    const fonts = ["barlow-300", "barlow-600", "barlow-500", "bc-400"].map(name => ({
-      rel: "preload" as const,
-      href: `/fonts/de-v1/${name}.woff2`,
-      as: "font",
-      type: "font/woff2",
-      crossOrigin: "anonymous" as const,
-    }));
-    return { ...head, links: [...head.links, ...fonts] };
+    return { ...head, links: [...head.links, ...sectionFontPreloads] };
   },
   component: PackageRoute,
 });
@@ -75,9 +71,14 @@ function PackageRoute() {
   const pack = Route.useLoaderData();
   return <PackagePage key={pack.id} pack={pack} />;
 }
-export function PackagePage({ pack: p }: { pack: Package }) {
+function ExtrasFieldset({ children }: { children: ReactNode }) {
+  // Enable the controls after hydration without re-rendering the entire page.
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
+  return <fieldset disabled={!ready}>{children}</fieldset>;
+}
+
+export function PackagePage({ pack: p }: { pack: Package }) {
   const [ids, setIds] = useState<string[]>([]);
   const search = useRouterState({ select: (s) => s.location.searchStr });
   const params = campaignQuery(search);
@@ -92,16 +93,17 @@ export function PackagePage({ pack: p }: { pack: Package }) {
   const quote = quoteTotal({ packageId: p.id, classId: vehicle?.id ?? "kompakt", extraIds: ids, citySlug: ort });
   const ceramic = p.id === "keramik";
   const path = packagePath(p.id);
-  const price = `Ab ${p.price} € für die Kompaktklasse ${site.vatNote} · ${p.duration}`;
+  const service = services.find((item) => item.slug === packageServiceSlug[p.id])!;
+  const price = `Ab ${p.price} € für die Kompaktklasse ${site.vatNote}`;
   const limit =
     "Fahrzeugklasse und Zustand beeinflussen den Endpreis. Nach der Prüfung stimmen wir die Arbeiten und den Preis mit dir ab.";
   const questions = [
-    { q: `Was kostet ${p.name} und wie lange dauert es?`, a: price },
+    { q: `Was kostet ${p.name} und wie lange dauert es?`, a: `${price} Wie lange wir brauchen, hängt vom Zustand deines Autos ab.` },
     {
       q: "Wie wirkt sich die Fahrzeugklasse aus?",
       a:
-        vehicleClasses.map((v) => `${v.label} ab ${eur(p.price * v.factor)}`).join(", ") +
-        ". Die Faktoren gelten auch für Extras.",
+        vehicleClasses.map((v) => `${v.label} ab ${eur(klassenPreis(p.price, v.factor))}`).join(", ") +
+        ". Zusatzleistungen kosten für jede Fahrzeugklasse gleich viel.",
     },
     { q: "Welche Arbeiten sind enthalten?", a: p.items.join(" · ") + (ceramic ? ". " + ceramicWheels : "") },
     { q: "Wann passt das Paket nicht?", a: fit[p.id] },
@@ -223,12 +225,11 @@ export function PackagePage({ pack: p }: { pack: Package }) {
         </section>
         <table className="w-full max-w-3xl text-left">
           <caption className="heading-3 pb-4 text-left">
-            {p.name} · {p.duration} · {site.vatNote}
+            {p.name} · {site.vatNote}
           </caption>
           <thead>
             <tr>
               <th>Fahrzeugklasse</th>
-              <th>Faktor</th>
               <th>Preis</th>
             </tr>
           </thead>
@@ -238,53 +239,55 @@ export function PackagePage({ pack: p }: { pack: Package }) {
                 <th scope="row" className="py-3">
                   {v.label}
                 </th>
-                <td>{v.factor.toLocaleString("de-DE")}</td>
-                <td>ab {eur(p.price * v.factor)}</td>
+                <td>ab {eur(klassenPreis(p.price, v.factor))}</td>
               </tr>
             ))}
           </tbody>
         </table>
-        <fieldset disabled={!ready}>
-          <legend className="heading-2">Zusatzleistungen wählen</legend>
-          <p className="my-4">
-            Für die Kompaktklasse {site.vatNote} Der Fahrzeugklassenfaktor gilt auch für Extras.
-          </p>
-          <div className="grid gap-3 md:grid-cols-2">
-            {selectableExtras.map((e) => {
-              const included = extraIncluded(p.id, e.id);
-              return (
-                <label
-                  key={e.id}
-                  className="flex items-start gap-3 rounded-card border border-line bg-surface p-4"
-                >
-                  <input
-                    type="checkbox"
-                    className="mt-1 size-5 shrink-0"
-                    disabled={included}
-                    checked={included || ids.includes(e.id)}
-                    onChange={() =>
-                      setIds((prev) =>
-                        prev.includes(e.id) ? prev.filter((id) => id !== e.id) : [...prev, e.id],
-                      )
-                    }
-                  />
-                  <span>
-                    {ceramic && e.id === "felgen" ? ceramicWheels : (
-                      <>
-                        {e.name} · {included ? "Im Paket enthalten" : `ab ${eur(e.price)}`}
-                        <small className="block text-muted">{e.hint}</small>
-                      </>
-                    )}
-                  </span>
-                </label>
-              );
-            })}
+        <KonfiguratorLink />
+        <div className="package-extras">
+          <ExtrasFieldset>
+            <legend className="heading-2">Zusatzleistungen wählen</legend>
+            <p className="my-4">
+              Preise {site.vatNote} Zusatzleistungen kosten für jede Fahrzeugklasse gleich viel.
+            </p>
+            <div className="grid gap-3 md:grid-cols-2">
+              {selectableExtras.map((e) => {
+                const included = extraIncluded(p.id, e.id);
+                return (
+                  <label
+                    key={e.id}
+                    className="flex items-start gap-3 rounded-card border border-line bg-surface p-4"
+                  >
+                    <input
+                      type="checkbox"
+                      className="mt-1 size-5 shrink-0"
+                      disabled={included}
+                      checked={included || ids.includes(e.id)}
+                      onChange={() =>
+                        setIds((prev) =>
+                          prev.includes(e.id) ? prev.filter((id) => id !== e.id) : [...prev, e.id],
+                        )
+                      }
+                    />
+                    <span>
+                      {ceramic && e.id === "felgen" ? ceramicWheels : (
+                        <>
+                          {e.name} · {included ? "Im Paket enthalten" : `ab ${eur(e.price)}`}
+                          <small className="block text-muted">{e.hint}</small>
+                        </>
+                      )}
+                    </span>
+                  </label>
+                );
+              })}
+            </div>
+          </ExtrasFieldset>
+          <div aria-live="polite" className="package-total mt-4">
+            <strong>Online-Summe ab {eur(quote.total)}</strong>
+            {" · "}{quote.klass.label}{quote.pickupOnRequest && " zzgl. Abholung nach Absprache"}
           </div>
-        </fieldset>
-        <div aria-live="polite" className="mt-4">
-          <strong>{quote.maximum ? "Höchstbetrag" : "Online-Summe ab"} {eur(quote.total)}</strong>
-          {" · "}{quote.klass.label}{quote.pickupOnRequest && " zzgl. Abholung nach Absprache"}
-          {quote.maximum && <p>{surfaceNotice}</p>}
+          {quote.maximum && <p className="mt-3" role="status">{surfaceNotice}</p>}
         </div>
         <section>
           <h2 className="heading-2">Häufige Fragen</h2>
@@ -304,8 +307,8 @@ export function PackagePage({ pack: p }: { pack: Package }) {
                 {other.name}
               </PackageLink>
             ))}
-          <a href={`/leistungen/${packageServiceSlug[p.id]}`}>
-            {ceramic ? "Wie die Keramikversiegelung funktioniert" : p.searchLabel + " im Detail"}
+          <a href={`/leistungen/${service.slug}`}>
+            {service.nav} im Detail
           </a>
           <a href="/preise">Preise vergleichen</a>
           <a href="/abholservice">Hol- und Bringservice</a>

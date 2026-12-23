@@ -3,6 +3,7 @@ import {
   clampPercent,
   positionFromPointer,
   resolveDirection,
+  scrollPosition,
   startGesture,
 } from "@/lib/compare-gesture";
 
@@ -109,6 +110,36 @@ export function BeforeAfterSlider({
     [commit],
   );
 
+  // Beim Herunterscrollen gibt der Regler das Ergebnis von selbst frei, nie
+  // rückwärts. Ab der ersten eigenen Bedienung gehört er dem Nutzer.
+  const ownRef = useRef(false);
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let below = false;
+    const onScroll = () => {
+      if (ownRef.current || still.matches) return;
+      const { top, height } = el.getBoundingClientRect();
+      const next = scrollPosition(top, height, window.innerHeight);
+      if (posRef.current === 50 || next < posRef.current) commit(next);
+    };
+    const observer = new IntersectionObserver(([{ isIntersecting, boundingClientRect }]) => {
+      // Ein Vergleich, der schon beim Laden im Fenster steht, bleibt in der Mitte.
+      if (!isIntersecting && boundingClientRect.top > 0) below = true;
+      window.removeEventListener("scroll", onScroll);
+      if (isIntersecting && below) {
+        window.addEventListener("scroll", onScroll, { passive: true });
+        onScroll();
+      }
+    });
+    observer.observe(el);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, [commit]);
+
   const endGesture = (e: React.PointerEvent<HTMLDivElement>) => {
     gestureRef.current = null;
     setIsPressed(false);
@@ -125,6 +156,7 @@ export function BeforeAfterSlider({
     if (!rect || rect.width <= 0) return;
     e.currentTarget.focus({ preventScroll: true });
     const start = startGesture(e.clientX, rect.left, rect.width, posRef.current, e.pointerType);
+    ownRef.current = true;
     gestureRef.current = {
       id: e.pointerId,
       mode: start.mode,
@@ -168,7 +200,10 @@ export function BeforeAfterSlider({
     endGesture(e);
   };
 
-  const step = (next: number) => commit(clampPercent(next));
+  const step = (next: number) => {
+    ownRef.current = true;
+    commit(clampPercent(next));
+  };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     switch (e.key) {

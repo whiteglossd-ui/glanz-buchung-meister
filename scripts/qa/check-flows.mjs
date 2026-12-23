@@ -5,6 +5,7 @@ import { readFile, readdir, writeFile } from "node:fs/promises";
 import { setTimeout as delay } from "node:timers/promises";
 import { toJSONAsync, fromCrossJSON } from "seroval";
 import { defaultSerovalPlugins } from "@tanstack/router-core/ssr/client";
+import { feiertag } from "../../src/lib/feiertage.mjs";
 const base = qaBase;
 const identity = await fetch(controlBase + "/identity");
 const qaRunId = identity.headers.get("x-qa-run-id");
@@ -118,7 +119,7 @@ assert.ok(booking.body.result?.reference, JSON.stringify(booking.body));
 assert.equal(booking.body.result.confirmed, false);
 // A legacy status cookie may remain; the public upload endpoint rejects it below.
 let state = await evidence();
-assert.equal(state.tables.bookings.at(-1).total_cents, 34900);
+assert.equal(state.tables.bookings.at(-1).total_cents, 37900);
 assert.equal(state.tables.bookings.at(-1).status, "neu");
 assert.equal(state.mails.length, 2);
 assert.equal(state.whatsapp.length, 1);
@@ -189,7 +190,8 @@ results.push("Rundum request persists all service, vehicle and collection wishes
 await control({ failMail: true, failWhatsApp: true });
 const future = new Date();
 future.setUTCDate(future.getUTCDate() + 14);
-while (future.getUTCDay() === 0 || future.getUTCDay() === 6)
+// Wochenenden und Feiertage sind als Termin gesperrt.
+while ([0, 6].includes(future.getUTCDay()) || feiertag(future.toISOString().slice(0, 10)))
   future.setUTCDate(future.getUTCDate() + 1);
 const booking2 = await rpc("createPublicBooking", {
   ...input,

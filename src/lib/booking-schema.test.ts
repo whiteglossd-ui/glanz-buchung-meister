@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { publicBookingSchema } from "./booking-schema.ts";
+import { isClosedCalendarDate } from "./calendar-date.ts";
 import { berlinCalendarDate } from "./ops.ts";
 import { OPENAI_CONSENT_VERSION } from "./openai-measurement.ts";
 
@@ -68,18 +69,24 @@ describe("createPublicBooking past-date validation", () => {
 
   it("accepts today and a future date (Europe/Berlin)", () => {
     const today = berlinCalendarDate();
-    assert.equal(publicBookingSchema.safeParse(bookingInput(today)).success, true);
-    assert.equal(publicBookingSchema.safeParse(bookingInput("2999-12-31")).success, true);
+    assert.equal(publicBookingSchema.safeParse(bookingInput(today)).success, !isClosedCalendarDate(today));
+    assert.equal(publicBookingSchema.safeParse(bookingInput("2999-12-30")).success, true);
   });
 
-  it("lässt Wochenendwünsche ohne feste Uhrzeit für Abgabe und Abholung zu", () => {
-    for (const date of ["2999-04-06", "2999-04-07"]) {
+  it("rejects weekends and public holidays so no request for a closed day is stored", () => {
+    // Saturday, Sunday, Christmas Day (Wednesday), New Year's Eve (Tuesday).
+    for (const date of ["2999-04-06", "2999-04-07", "2999-12-25", "2999-12-31"]) {
       for (const citySlug of ["", "freudenstadt"]) {
-        const input = { ...bookingInput(date), slot: "", citySlug, note: "Bitte nach Feierabend" };
-        const request = publicBookingSchema.parse(input);
-        assert.equal(request.date, date);
-        assert.equal(request.slot, "");
-        assert.equal(request.note, input.note);
+        const result = publicBookingSchema.safeParse({
+          ...bookingInput(date),
+          slot: "",
+          citySlug,
+          note: "Bitte nach Feierabend",
+        });
+        assert.equal(result.success, false, date);
+        if (!result.success) {
+          assert.match(result.error.issues[0]?.message ?? "", /Montag bis Freitag/);
+        }
       }
     }
   });

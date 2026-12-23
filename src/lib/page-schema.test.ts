@@ -47,7 +47,7 @@ test("Der Preis-Katalog bleibt eine stabile Entität mit verankerten Paketpreise
     .filter((url): url is string => Boolean(url));
   assert.equal(new Set(serviceUrls).size, serviceUrls.length);
   const priced = offers.filter((offer) => offer.priceSpecification);
-  assert.deepEqual(priced.map((offer) => offer.priceSpecification?.minPrice), [149, 349, 899, 349]);
+  assert.deepEqual(priced.map((offer) => offer.priceSpecification?.minPrice), [169, 379, 899, 349]);
   assert.equal(priced.at(-1)?.name, "Leasingaufbereitung ab 349 €");
   for (const offer of priced) {
     const spec = offer.priceSpecification;

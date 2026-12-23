@@ -28,6 +28,7 @@ import { Route as FolierungSmartRepairRouteImport } from './routes/folierung-sma
 import { Route as FreudenstadtLossburgRouteImport } from './routes/freudenstadt-lossburg'
 import { Route as GalerieRouteImport } from './routes/galerie'
 import { Route as ImpressumRouteImport } from './routes/impressum'
+import { Route as KonfiguratorRouteImport } from './routes/konfigurator'
 import { Route as KontaktRouteImport } from './routes/kontakt'
 import { Route as LackierarbeitenRouteImport } from './routes/lackierarbeiten'
 import { Route as LeistungenRouteImport } from './routes/leistungen'
@@ -65,6 +66,7 @@ import { Route as ApiAvailabilityRouteImport } from './routes/api.availability'
 import { Route as ApiBitrixWorkshopRouteImport } from './routes/api/bitrix-workshop'
 import { Route as ApiGoogleReviewsRouteImport } from './routes/api.google-reviews'
 import { Route as ApiHubRouteImport } from './routes/api/hub'
+import { Route as ApiKiUebersichtRouteImport } from './routes/api/ki-uebersicht'
 import { Route as ApiOperatorRouteImport } from './routes/api.operator'
 import { Route as ApiPanelCatalogRouteImport } from './routes/api/panel-catalog'
 import { Route as ApiQontoWebhookRouteImport } from './routes/api/qonto-webhook'
@@ -77,6 +79,7 @@ import { Route as PaketeSlugRouteImport } from './routes/pakete.$slug'
 import { Route as RatgeberIndexRouteImport } from './routes/ratgeber.index'
 import { Route as RatgeberSlugRouteImport } from './routes/ratgeber.$slug'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
+import { Route as ApiFassungBildShaRouteImport } from './routes/api.fassung-bild.$sha'
 import { Route as ApiStudioMediaIdRouteImport } from './routes/api.studio-media.$id'
 import { Route as LeistungenSlugIndexRouteImport } from './routes/leistungen.$slug.index'
 import { Route as LeistungenSlugCityRouteImport } from './routes/leistungen.$slug.$city'
@@ -174,6 +177,11 @@ const GalerieRoute = GalerieRouteImport.update({
 const ImpressumRoute = ImpressumRouteImport.update({
   id: '/impressum',
   path: '/impressum',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const KonfiguratorRoute = KonfiguratorRouteImport.update({
+  id: '/konfigurator',
+  path: '/konfigurator',
   getParentRoute: () => rootRouteImport,
 } as any)
 const KontaktRoute = KontaktRouteImport.update({
@@ -361,6 +369,11 @@ const ApiHubRoute = ApiHubRouteImport.update({
   path: '/api/hub',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiKiUebersichtRoute = ApiKiUebersichtRouteImport.update({
+  id: '/api/ki-uebersicht',
+  path: '/api/ki-uebersicht',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiOperatorRoute = ApiOperatorRouteImport.update({
   id: '/api/operator',
   path: '/api/operator',
@@ -421,6 +434,11 @@ const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   path: '/api/auth/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiFassungBildShaRoute = ApiFassungBildShaRouteImport.update({
+  id: '/api/fassung-bild/$sha',
+  path: '/api/fassung-bild/$sha',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiStudioMediaIdRoute = ApiStudioMediaIdRouteImport.update({
   id: '/api/studio-media/$id',
   path: '/api/studio-media/$id',
@@ -457,6 +475,7 @@ export interface FileRoutesByFullPath {
   '/freudenstadt-lossburg': typeof FreudenstadtLossburgRoute
   '/galerie': typeof GalerieRoute
   '/impressum': typeof ImpressumRoute
+  '/konfigurator': typeof KonfiguratorRoute
   '/kontakt': typeof KontaktRoute
   '/lackierarbeiten': typeof LackierarbeitenRoute
   '/leistungen': typeof LeistungenRouteWithChildren
@@ -492,6 +511,7 @@ export interface FileRoutesByFullPath {
   '/api/bitrix-workshop': typeof ApiBitrixWorkshopRoute
   '/api/google-reviews': typeof ApiGoogleReviewsRoute
   '/api/hub': typeof ApiHubRoute
+  '/api/ki-uebersicht': typeof ApiKiUebersichtRoute
   '/api/operator': typeof ApiOperatorRoute
   '/api/panel-catalog': typeof ApiPanelCatalogRoute
   '/api/qonto-webhook': typeof ApiQontoWebhookRoute
@@ -506,6 +526,7 @@ export interface FileRoutesByFullPath {
   '/leistungen/': typeof LeistungenIndexRoute
   '/ratgeber/': typeof RatgeberIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/fassung-bild/$sha': typeof ApiFassungBildShaRoute
   '/api/studio-media/$id': typeof ApiStudioMediaIdRoute
   '/leistungen/$slug/$city': typeof LeistungenSlugCityRoute
   '/leistungen/$slug/': typeof LeistungenSlugIndexRoute
@@ -528,6 +549,7 @@ export interface FileRoutesByTo {
   '/freudenstadt-lossburg': typeof FreudenstadtLossburgRoute
   '/galerie': typeof GalerieRoute
   '/impressum': typeof ImpressumRoute
+  '/konfigurator': typeof KonfiguratorRoute
   '/kontakt': typeof KontaktRoute
   '/lackierarbeiten': typeof LackierarbeitenRoute
   '/login': typeof LoginRoute
@@ -561,6 +583,7 @@ export interface FileRoutesByTo {
   '/api/bitrix-workshop': typeof ApiBitrixWorkshopRoute
   '/api/google-reviews': typeof ApiGoogleReviewsRoute
   '/api/hub': typeof ApiHubRoute
+  '/api/ki-uebersicht': typeof ApiKiUebersichtRoute
   '/api/operator': typeof ApiOperatorRoute
   '/api/panel-catalog': typeof ApiPanelCatalogRoute
   '/api/qonto-webhook': typeof ApiQontoWebhookRoute
@@ -574,6 +597,7 @@ export interface FileRoutesByTo {
   '/leistungen': typeof LeistungenIndexRoute
   '/ratgeber': typeof RatgeberIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/fassung-bild/$sha': typeof ApiFassungBildShaRoute
   '/api/studio-media/$id': typeof ApiStudioMediaIdRoute
   '/leistungen/$slug/$city': typeof LeistungenSlugCityRoute
   '/leistungen/$slug': typeof LeistungenSlugIndexRoute
@@ -599,6 +623,7 @@ export interface FileRoutesById {
   '/freudenstadt-lossburg': typeof FreudenstadtLossburgRoute
   '/galerie': typeof GalerieRoute
   '/impressum': typeof ImpressumRoute
+  '/konfigurator': typeof KonfiguratorRoute
   '/kontakt': typeof KontaktRoute
   '/lackierarbeiten': typeof LackierarbeitenRoute
   '/leistungen': typeof LeistungenRouteWithChildren
@@ -634,6 +659,7 @@ export interface FileRoutesById {
   '/api/bitrix-workshop': typeof ApiBitrixWorkshopRoute
   '/api/google-reviews': typeof ApiGoogleReviewsRoute
   '/api/hub': typeof ApiHubRoute
+  '/api/ki-uebersicht': typeof ApiKiUebersichtRoute
   '/api/operator': typeof ApiOperatorRoute
   '/api/panel-catalog': typeof ApiPanelCatalogRoute
   '/api/qonto-webhook': typeof ApiQontoWebhookRoute
@@ -648,6 +674,7 @@ export interface FileRoutesById {
   '/leistungen/': typeof LeistungenIndexRoute
   '/ratgeber/': typeof RatgeberIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/fassung-bild/$sha': typeof ApiFassungBildShaRoute
   '/api/studio-media/$id': typeof ApiStudioMediaIdRoute
   '/leistungen/$slug/$city': typeof LeistungenSlugCityRoute
   '/leistungen/$slug/': typeof LeistungenSlugIndexRoute
@@ -674,6 +701,7 @@ export interface FileRouteTypes {
     | '/freudenstadt-lossburg'
     | '/galerie'
     | '/impressum'
+    | '/konfigurator'
     | '/kontakt'
     | '/lackierarbeiten'
     | '/leistungen'
@@ -709,6 +737,7 @@ export interface FileRouteTypes {
     | '/api/bitrix-workshop'
     | '/api/google-reviews'
     | '/api/hub'
+    | '/api/ki-uebersicht'
     | '/api/operator'
     | '/api/panel-catalog'
     | '/api/qonto-webhook'
@@ -723,6 +752,7 @@ export interface FileRouteTypes {
     | '/leistungen/'
     | '/ratgeber/'
     | '/api/auth/$'
+    | '/api/fassung-bild/$sha'
     | '/api/studio-media/$id'
     | '/leistungen/$slug/$city'
     | '/leistungen/$slug/'
@@ -745,6 +775,7 @@ export interface FileRouteTypes {
     | '/freudenstadt-lossburg'
     | '/galerie'
     | '/impressum'
+    | '/konfigurator'
     | '/kontakt'
     | '/lackierarbeiten'
     | '/login'
@@ -778,6 +809,7 @@ export interface FileRouteTypes {
     | '/api/bitrix-workshop'
     | '/api/google-reviews'
     | '/api/hub'
+    | '/api/ki-uebersicht'
     | '/api/operator'
     | '/api/panel-catalog'
     | '/api/qonto-webhook'
@@ -791,6 +823,7 @@ export interface FileRouteTypes {
     | '/leistungen'
     | '/ratgeber'
     | '/api/auth/$'
+    | '/api/fassung-bild/$sha'
     | '/api/studio-media/$id'
     | '/leistungen/$slug/$city'
     | '/leistungen/$slug'
@@ -815,6 +848,7 @@ export interface FileRouteTypes {
     | '/freudenstadt-lossburg'
     | '/galerie'
     | '/impressum'
+    | '/konfigurator'
     | '/kontakt'
     | '/lackierarbeiten'
     | '/leistungen'
@@ -850,6 +884,7 @@ export interface FileRouteTypes {
     | '/api/bitrix-workshop'
     | '/api/google-reviews'
     | '/api/hub'
+    | '/api/ki-uebersicht'
     | '/api/operator'
     | '/api/panel-catalog'
     | '/api/qonto-webhook'
@@ -864,6 +899,7 @@ export interface FileRouteTypes {
     | '/leistungen/'
     | '/ratgeber/'
     | '/api/auth/$'
+    | '/api/fassung-bild/$sha'
     | '/api/studio-media/$id'
     | '/leistungen/$slug/$city'
     | '/leistungen/$slug/'
@@ -889,6 +925,7 @@ export interface RootRouteChildren {
   FreudenstadtLossburgRoute: typeof FreudenstadtLossburgRoute
   GalerieRoute: typeof GalerieRoute
   ImpressumRoute: typeof ImpressumRoute
+  KonfiguratorRoute: typeof KonfiguratorRoute
   KontaktRoute: typeof KontaktRoute
   LackierarbeitenRoute: typeof LackierarbeitenRoute
   LeistungenRoute: typeof LeistungenRouteWithChildren
@@ -906,6 +943,7 @@ export interface RootRouteChildren {
   ApiBitrixWorkshopRoute: typeof ApiBitrixWorkshopRoute
   ApiGoogleReviewsRoute: typeof ApiGoogleReviewsRoute
   ApiHubRoute: typeof ApiHubRoute
+  ApiKiUebersichtRoute: typeof ApiKiUebersichtRoute
   ApiOperatorRoute: typeof ApiOperatorRoute
   ApiPanelCatalogRoute: typeof ApiPanelCatalogRoute
   ApiQontoWebhookRoute: typeof ApiQontoWebhookRoute
@@ -914,6 +952,7 @@ export interface RootRouteChildren {
   ApiZohoWebhookRoute: typeof ApiZohoWebhookRoute
   PaketeSlugRoute: typeof PaketeSlugRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
+  ApiFassungBildShaRoute: typeof ApiFassungBildShaRoute
   ApiStudioMediaIdRoute: typeof ApiStudioMediaIdRoute
 }
 
@@ -1050,6 +1089,13 @@ declare module '@tanstack/react-router' {
       path: '/impressum'
       fullPath: '/impressum'
       preLoaderRoute: typeof ImpressumRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/konfigurator': {
+      id: '/konfigurator'
+      path: '/konfigurator'
+      fullPath: '/konfigurator'
+      preLoaderRoute: typeof KonfiguratorRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/kontakt': {
@@ -1311,6 +1357,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiHubRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/ki-uebersicht': {
+      id: '/api/ki-uebersicht'
+      path: '/api/ki-uebersicht'
+      fullPath: '/api/ki-uebersicht'
+      preLoaderRoute: typeof ApiKiUebersichtRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/operator': {
       id: '/api/operator'
       path: '/api/operator'
@@ -1393,6 +1446,13 @@ declare module '@tanstack/react-router' {
       path: '/api/auth/$'
       fullPath: '/api/auth/$'
       preLoaderRoute: typeof ApiAuthSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/fassung-bild/$sha': {
+      id: '/api/fassung-bild/$sha'
+      path: '/api/fassung-bild/$sha'
+      fullPath: '/api/fassung-bild/$sha'
+      preLoaderRoute: typeof ApiFassungBildShaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/studio-media/$id': {
@@ -1539,6 +1599,7 @@ const rootRouteChildren: RootRouteChildren = {
   FreudenstadtLossburgRoute: FreudenstadtLossburgRoute,
   GalerieRoute: GalerieRoute,
   ImpressumRoute: ImpressumRoute,
+  KonfiguratorRoute: KonfiguratorRoute,
   KontaktRoute: KontaktRoute,
   LackierarbeitenRoute: LackierarbeitenRoute,
   LeistungenRoute: LeistungenRouteWithChildren,
@@ -1556,6 +1617,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiBitrixWorkshopRoute: ApiBitrixWorkshopRoute,
   ApiGoogleReviewsRoute: ApiGoogleReviewsRoute,
   ApiHubRoute: ApiHubRoute,
+  ApiKiUebersichtRoute: ApiKiUebersichtRoute,
   ApiOperatorRoute: ApiOperatorRoute,
   ApiPanelCatalogRoute: ApiPanelCatalogRoute,
   ApiQontoWebhookRoute: ApiQontoWebhookRoute,
@@ -1564,6 +1626,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiZohoWebhookRoute: ApiZohoWebhookRoute,
   PaketeSlugRoute: PaketeSlugRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
+  ApiFassungBildShaRoute: ApiFassungBildShaRoute,
   ApiStudioMediaIdRoute: ApiStudioMediaIdRoute,
 }
 export const routeTree = rootRouteImport

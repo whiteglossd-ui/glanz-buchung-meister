@@ -1,3 +1,4 @@
+import { brandLogoHeight, logoWebpSrcSet, originalLogoHref } from "@/data/media-src";
 import { PackageLink } from "@/components/offer-facts";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
@@ -12,6 +13,8 @@ import { lossburgAddressLabel, lossburgHandoverNote, lossburgLocation } from "@/
 /** Schriftzug aus dem Inhaber-Logo, freigestellt in vier Breiten (Seitenverhältnis 1618 × 246). */
 const BRAND = "/media/brand";
 const WORDMARK_SRCSET = [240, 360, 480, 720].map((w) => `${BRAND}/wordmark-${w}.webp ${w}w`).join(", ");
+/** Kopf-Logo nach Import 2258×1079, Höhe clamp(48px, 8vw, 64px). 100px hält 1,75×-DPR bei logo-176. */
+const HEADER_LOGO_SIZES = "(min-width: 800px) 134px, (min-width: 600px) 16.7vw, 100px";
 
 /** Startseite des aktuellen Standorts (Horb oder Loßburg). */
 function useHomePath() {
@@ -46,6 +49,7 @@ const menuGroups: { title: string; label?: string; items: MenuItem[] }[] = [
     title: "Service",
     items: [
       { to: "/preise", label: "Preise" },
+      { to: "/konfigurator", label: "Preis-Konfigurator" },
       { to: "/abholservice", label: "Hol- und Bringservice" },
       { to: "/galerie", label: "Ergebnisse" },
       { to: "/qualitaet", label: "Arbeitsweise" },
@@ -202,14 +206,27 @@ export function DarkHeader() {
   const logo = (onClick?: () => void) => (
     <Link to={homePath} className="hdr__logo" data-site-logo onClick={onClick} preload={onClick ? false : undefined} aria-label={`${site.name} – zur Startseite`}>
       {/* Inhaber-Logo (Auftrag 15.12.2026): Schriftzug als Bild; der Name steht im aria-label. */}
+      {/* Compact WebP wie das vorherige Wortmarken-img: Firefox erreichte mit picture/AVIF kein networkidle. */}
       <img
         className="logo logo--img"
-        src={`${BRAND}/wordmark-360.webp`}
-        srcSet={WORDMARK_SRCSET}
-        sizes="(min-width: 640px) 196px, (min-width: 396px) 170px, 43vw"
-        width="196"
-        height="30"
-        alt=""
+        // Ohne Import (`brand-logo.generated.json` = null) bleibt der Schriftzug der Live-Seite.
+        {...(originalLogoHref
+          ? {
+              src: "/media/logo-176.webp",
+              srcSet: logoWebpSrcSet,
+              sizes: HEADER_LOGO_SIZES,
+              width: 176,
+              height: brandLogoHeight(176, 101),
+              style: { width: "auto", height: "clamp(48px, 8vw, 64px)", aspectRatio: "auto" },
+            }
+          : {
+              src: `${BRAND}/wordmark-360.webp`,
+              srcSet: WORDMARK_SRCSET,
+              sizes: "(min-width: 640px) 196px, (min-width: 396px) 170px, 43vw",
+              width: 196,
+              height: 30,
+            })}
+        alt={site.name}
         decoding="async"
       />
     </Link>
@@ -330,7 +347,8 @@ export function DarkFooter() {
                 srcSet={WORDMARK_SRCSET}
                 sizes="280px"
                 width="280"
-                height="43"
+                height={brandLogoHeight(280, 43)}
+                style={originalLogoHref ? { aspectRatio: "auto" } : undefined}
                 alt={site.name}
                 loading="lazy"
                 decoding="async"

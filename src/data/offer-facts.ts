@@ -1,3 +1,4 @@
+import { onPriceChange } from "./prices.ts";
 import { googleRating } from "./google-profile.ts";
 import { lossburgAddressLabel, lossburgLocation } from "./home-location.ts";
 import {
@@ -17,11 +18,19 @@ export const ratingText = `${googleRating.ratingValue.toLocaleString("de-DE")} v
 export const locationText = `Büro und Fahrzeugannahme bleiben in Horb am Neckar, ${site.street}, ${site.postalCode} ${site.city}. Werkstatt ab ${lossburgLocation.opening} in der ${lossburgAddressLabel}. Fahrzeugannahme in Horb und Loßburg nach Termin.`;
 export const polishText =
   "Die mehrstufige Politur und Lackkorrektur vor der Keramikversiegelung ist inklusive.";
-export const leasingText = `Leasingaufbereitung ab ${leasingFromPrice} €. Vor der privaten Rückgabe prüfen wir dein Auto und besprechen, welche Arbeiten helfen können, unnötige Nachzahlungen zu vermeiden. ${leasingLimit}`;
-export const offerSummary = packages
-  .map((p) => `${p.name.replace("White-Gloss ", "")} ab ${p.price} € (${p.duration})`)
+const leasingTextNow = () => `Leasingaufbereitung ab ${leasingFromPrice} €. Vor der privaten Rückgabe prüfen wir dein Auto und besprechen, welche Arbeiten helfen können, unnötige Nachzahlungen zu vermeiden. ${leasingLimit}`;
+export let leasingText = leasingTextNow();
+const offerSummaryNow = () => packages
+  .map((p) => `${p.name.replace("White-Gloss ", "")} ab ${p.price} €`)
   .join(", ");
-export const selectableExtras = extras.filter((e) => e.requestable !== false);
+export let offerSummary = offerSummaryNow();
+const selectableExtrasNow = () => extras.filter((e) => e.requestable !== false);
+export let selectableExtras = selectableExtrasNow();
+onPriceChange(() => {
+  leasingText = leasingTextNow();
+  offerSummary = offerSummaryNow();
+  selectableExtras = selectableExtrasNow();
+});
 export function selectedExtras(id: PackageId, raw: string) {
   const keys = new Set(raw.split(","));
   return selectableExtras
@@ -47,7 +56,7 @@ export function localQuestions(city: City) {
     { q: `Was kostet der Hol- und Bringservice in ${city.name}?`, a: pickupLine(city) },
     {
       q: `Welche Pakete gibt es für ${city.name} und wie lange dauern sie?`,
-      a: `${offerSummary}. Die Preise gelten für die Kompaktklasse ${site.vatNote}`,
+      a: `${offerSummary}. Die Preise gelten für die Kompaktklasse ${site.vatNote} Wie lange wir brauchen, hängt vom Zustand deines Autos ab.`,
     },
     {
       q: `Was ist bei Ceramic für Kunden aus ${city.name} dabei?`,

@@ -64,12 +64,8 @@ export function CustomerPhotoGallery({ photos }: { photos?: readonly GalleryPhot
       <ul className="customer-photo-grid">
         {visible.map((item, index) => {
           const vehicle = galleryVehicle(item.id);
-          const wide = category === "Auswahl" && (index % 4 === 0 || index % 4 === 3);
-          const desktop = wide
-            ? "(min-width: 1280px) 814px, (min-width: 1024px) 63vw"
-            : "(min-width: 1280px) 395px, (min-width: 1024px) 31vw";
           return (
-            <li key={item.id} className={wide ? "customer-photo-wide" : undefined}>
+            <li key={item.id}>
               <button
                 type="button"
                 className="customer-photo-trigger"
@@ -83,7 +79,7 @@ export function CustomerPhotoGallery({ photos }: { photos?: readonly GalleryPhot
                 <img
                   src={item.src}
                   srcSet={item.srcSet}
-                  sizes={`${desktop}, (min-width: 640px) 46vw, calc(100vw - 32px)`}
+                  sizes="(min-width: 1000px) 30vw, 46vw"
                   style={{ objectPosition: item.position }}
                   width={item.width}
                   height={item.height}

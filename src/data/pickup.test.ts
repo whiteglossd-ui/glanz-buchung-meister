@@ -86,7 +86,8 @@ describe("pickup pricing source of truth", () => {
     assert.equal(none.pickupOnRequest, false);
     assert.equal(pricedLater.pickup, null);
     assert.equal(pricedLater.pickupOnRequest, true);
-    assert.equal(pricedLater.total, (899 + 119) * 1.25);
+    // 899 × 1,25 + 119 (Extra ohne Klassenaufschlag) = 1.242,75, nächste 9: 1.239 €.
+    assert.equal(pricedLater.total, 1239);
     assert.equal(pricedLater.total, none.total);
   });
 
@@ -115,7 +116,7 @@ describe("pickup pricing source of truth", () => {
   it("does not advertise obsolete extra prices", () => {
     const ozon = extras.find((item) => item.id === "ozon");
     const leder = extras.find((item) => item.id === "leder");
-    assert.equal(ozon?.price, 99);
+    assert.equal(ozon?.price, 50);
     assert.equal(leder?.price, 149);
     const files = walk(srcRoot).filter((file) => !file.endsWith(".test.ts"));
     const stale = [

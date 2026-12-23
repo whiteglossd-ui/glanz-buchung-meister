@@ -6,6 +6,7 @@ import { serializeJsonLd } from "@/lib/json-ld";
 import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-router";
 import { GoogleRating } from "@/components/google-rating";
 import { PageHero } from "@/components/page-hero";
+import { KonfiguratorLink } from "@/components/offer-facts";
 import { ctaPrimary } from "@/components/ui";
 import { cities, packages, cityPickupPriceText, services, site } from "@/data/site";
 import { cityAreaWorkshopLine } from "@/lib/city-area";
@@ -198,6 +199,7 @@ function ServiceCityPage() {
         >
           Abholung aus {city.name} anfragen
         </Link>}
+        <div className="mt-6"><KonfiguratorLink /></div>
         <h2 id="leistungen" className="mt-16 font-display text-2xl">Weitere Leistungen für {city.name}</h2>
         <ul className="mt-4 grid gap-2 text-muted sm:grid-cols-2">
           {otherServices.map((s) => (

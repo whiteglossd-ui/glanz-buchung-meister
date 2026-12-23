@@ -597,7 +597,7 @@ const DECEMBER_SITE_REVIEW_BLOBS = Object.freeze({
   "src/components/partner-landing.tsx": "bf3adbe929268174bd89a56890172aa633bc5e9e",
   "src/components/photo-inquiry.tsx": "52751047209a7b3df1eafc207e9e76510c48281c",
   "src/components/regional-home-details.tsx": "2a6db0684f354004bcf778b8d60c919541beb8ae",
-  "src/components/rundum-service-form.tsx": "f4e9fdf6a0d782c3d564e5cc7adf33d1f5c2d9f2",
+  "src/components/rundum-service-form.tsx": "4bafc2289f0d31f7786745cdd7bb99e18f32fef3",
   "src/components/service-detail.tsx": "949b4b1d3a70a0dc522bbe228a8e226d8d19e037",
   "src/components/service-price-note.tsx": "5a621fd194954d46d454aec68c47cd0b2884513e",
   "src/components/site-chrome.tsx": "3f315bdedd8b7da41f5f27726ceba93816edce8e",
@@ -726,7 +726,6 @@ const LEASING_SEO_BLOBS = Object.freeze({
   "public/robots.txt": "0bae22670678f6c946cc13fc8bf4e43dba6d58d4",
   "src/components/city-regional-service.tsx": "f9d31ed141ed5dff58371e6df31f2ff23f8e7fbd",
   "src/components/dark/dark-home.tsx": "e3cce949a2525fe03547bf76d479bd4cc429d197",
-  "src/components/package-kicker.tsx": "2ed75fd198d8e85c65cb144319e4872424e3ad17",
   "src/components/partner-landing.tsx": "4b5d6064eac2865dbaa061d55ecc74dac85b1f55",
   "src/components/service-sections.tsx": "e88c0b863cf48f09e75c30a94bc76a16775aa308",
   "src/data/service-page-copy.ts": "219bb91d23bf339ffa53f3051d4d8cdd4bcf1025",
@@ -903,6 +902,110 @@ const PACKAGE_PAGE_BLOBS = Object.freeze({
   "src/routes/kontakt.tsx": "530af976512afa17a266ebb9f09c537a4e79b193",
   "src/data/service-page-copy.ts": "c8c2e00032e127b594488f0b28ffd02415965631",
   "src/data/editorial-guides.json": "45c6890027df5453b4e1a31bafc74c9221e36d86",
+});
+
+// Public content and design reviewed for the QR business card and accessibility updates.
+const QR_REVIEW_BLOBS = Object.freeze({
+  "src/components/configurator.tsx": "b5934abe20f3b7ff760f5eb6d6514aebdb82da2b",
+  "src/components/dark/dark-chrome.tsx": "d9677c4b88fb78a82db9bd41b0845499ab2bf8a9",
+  "src/components/dark/dark-home.tsx": "5c79d5d62d052cf5de734b221d6e936ec08e2a3c",
+  "src/components/dark/slogan-marquee.tsx": "98744b832b348688c9058ec75392f1d591cb8c42",
+  "src/components/full-service.tsx": "9a1e4b3d0b059167c99da72101803cd39200689a",
+  "src/components/home-process.tsx": "9c80e26e57020f4c2ed5c903970813bae6c96870",
+  "src/components/media.tsx": "f6a8e1cd1de48f217615f666ed856f3bbdcca4ca",
+  "src/components/package-showcase.tsx": "5ff78a6139465edb28d3c6db5c4086706b50758d",
+  "src/components/page-hero.tsx": "9c40e6606d6f1cd5f95be8c7a4b99e9b6eda4b8e",
+  "src/components/partner-landing.tsx": "7b9e216d111ea4840dbc923f8956848ca6a1a8a6",
+  "src/components/sandbox-page-end.tsx": "c7fd110472bb54c6aa5c9c9fc1bf0d975c75ab08",
+  "src/components/slogan-band.tsx": "257d15ff58b3df050da61a9e7fdf01c70a06d621",
+  "src/data/contact-card.ts": "7f9093dba7351581fc7831d9e4a945099a9cbef4",
+  "src/data/google-profile.ts": "33867b9d7f8fd102a7afc6dcf442e0d2b0c570ba",
+  "src/lib/seo.ts": "9f9da11811dadc9b256f0d04f49de1c74bbee43a",
+  "src/routes/index.tsx": "f8ac25fb421c1c95fb483676fbeaa30231a09633",
+  "src/routes/leistungen.$slug.index.tsx": "324a3a966a03ecc7736629f7eb0173865772a688",
+  "src/routes/preise.tsx": "e89e12562f9ef15522330411942a9be528585db1",
+});
+
+// Wochenendzusagen streichen, Logo-Import und Paketkarten ohne Titel-Link.
+// 22.12.2026 – Lars beauftragt (O-3/4-2, Etappe 7): Sitemap hängt Pfade aus der Live-Fassung des Panels an
+// (heute nur /konfigurator). Ohne Live-Fassung (V10-Gate zu) bleibt die Sitemap-Antwort byte-gleich; nur diese Quelle ist neu gepinnt.
+const FASSUNG_SITEMAP_BLOBS = Object.freeze({
+  "src/routes/sitemap[.]xml.ts": "659b16e91c014c3ad505ee8a4897c49f95f1cd2c",
+});
+
+// 22.12.2026 – Lars-Entscheidung Meta (PR #128): Meta-Pixel erst nach Einwilligung. Banner und Datenschutz
+// nennen das Pixel (Abschnitt 6b), Anfrage-Formulare melden Lead, der Seitenrahmen meldet Contact und entlädt das Pixel vor Login/Admin.
+// Konfigurator und Seitenrahmen pausieren das Pixel vor /danke, /auftragsstatus, /login, /admin (Vorgangsnummer nie an Meta).
+const META_PIXEL_BLOBS = Object.freeze({
+  "src/components/consent-banner.tsx": "2d642e0eee51266348af190b2eb1c3490f0145c0",
+  "src/components/configurator.tsx": "765297d73b3ebdb498ec54ba95e1766a22f65a25",
+  "src/components/photo-inquiry.tsx": "cfc33f45194040737af150213e2f43ab24c0befb",
+  "src/components/rundum-service-form.tsx": "866703a188e0fddd12b4a3bd42c3098e54687166",
+  "src/components/site-chrome.tsx": "7e96fe0aa218fce9ab19dad52a3de5b9aab7a9c8",
+  "src/routes/datenschutz.tsx": "a6363cff5449bd187114d0f981f4e769bcc37422",
+});
+
+// 22.12.2026 – Freigabe von Lars („Live gehen“): Preissystem V10 überall (169/379/899/349, Extras ohne Klassenaufschlag,
+// volle Euro mit Endziffer 9), Preis-Konfigurator im Menü, auf /preise und in der Sitemap.
+const V10_LIVE_BLOBS = Object.freeze({
+  "public/llms.txt": "deed881375a813e1bcd7d9c08ffb563311f5e7d7",
+  "src/components/city-area-guide.tsx": "77c76a8aa60c13eab9604d2e4bb5174588616b30",
+  "src/components/configurator.tsx": "206febbd4c14ac9aedd554e790038ea521955ea3",
+  "src/components/dark/dark-chrome.tsx": "467ea3b3ac6ad003a9539ab5a66b47160ef560a8",
+  "src/components/dark/dark-home.tsx": "d8c0d991620b685d1a965a3e03d2053c0f30cd23",
+  "src/components/package-showcase.tsx": "3e13656ab6376d7002026094246e23966f587ce6",
+  "src/components/service-price-note.tsx": "0d12313572c87f4bd7706381889dcd951e3a534d",
+  "src/components/workshop-map.tsx": "e50b7b4b344375e294eee5427fa1e7bb39e1052e",
+  "src/data/ratgeber.ts": "bb0618c83eb1860497835cc61b469de5dc91080f",
+  "src/data/service-page-copy.ts": "ed75fec266409ff7d829adeff837e7b1c43a4fdb",
+  "src/data/site.ts": "2e9a171d96123760df122f786b39f316129cd37d",
+  "src/data/sitemap-static.xml": "c5127afb9cd8f7e6b3c966ea904de06f1d9dd723",
+  "src/lib/seo-intents.ts": "5bdc23d4d5b473a0b78d00187618c8726de63710",
+  "src/routes/preise.tsx": "b36b0b57dea9bd51ccfa6baded90ca786d204fb7",
+  "src/routes/sitemap[.]xml.ts": "1997bcfaa1a2ca7778e6bb8d88f04b5ebaa28dbf",
+});
+
+const WEEKEND_LOGO_CARD_BLOBS = Object.freeze({
+  "public/llms.txt": "e5af4974e3c472f6b5baa4c4fa2b2fa669e78bde",
+  "src/components/city-regional-service.tsx": "90c9574b1f3a5ee3bd787513fb7c88239af6c2cb",
+  "src/components/configurator.tsx": "b5934abe20f3b7ff760f5eb6d6514aebdb82da2b",
+  "src/data/home-copy.ts": "379092590d6ff43535e933d449cad79fdb09a526",
+  "src/data/site.ts": "86bbff89742fcacd7add1370506377a70846a231",
+  "src/data/workshop-hours.ts": "60e4fa3473fa3539873d501c00866f48c1946db2",
+});
+
+// 22.12.2026, Lars: „3 ja“ (Webseite an die Panel-Preise anschließen, gleiches Aussehen, gleiche Preise).
+// Kein Text geändert: Preislisten und Preistexte bauen sich bei einer Veröffentlichung im Panel neu (`priced`),
+// die Wurzel gibt dem Browser abweichende Preise mit. `src/lib/webseite-live.test.ts` prüft beides.
+const PANEL_PREISE_BLOBS = Object.freeze({
+  "src/data/site.ts": "1168d9a3193852feb959e7fde1b926d77458d108",
+  "src/data/home-location.ts": "37ff7a2a6e8100a5d58e57d3a915b3fb158dbd93",
+  "src/lib/seo.ts": "7e1b9b5af53c072e8c92a7a9ab3dfee38cabb66e",
+  "src/routes/__root.tsx": "9df52c18b8c4677376a10c63702a217cf320cd7d",
+  "src/routes/preise.tsx": "e4d67001292eac1653d83cc9a287ef7c2f176e66",
+  "src/routes/ratgeber.index.tsx": "374db181811d1c348dae683f033974376759a7bb",
+  "src/data/ratgeber.ts": "48ce7eeef576dc5ec3490207a155bc39e0cca8cd",
+  "src/data/service-directory.ts": "64b2dcf963868ec5f69201e0dabdad1bf9d770d3",
+  "src/data/service-page-copy.ts": "14d54b5e49369b676abbb30f9331033a69f5adda",
+  "src/data/offer-facts.ts": "72c1138849414df813e2363a2efc268d646059ff",
+  "src/components/before-after-slider.tsx": "da170ec47dba7e9fcd7f0b8e3241dd5c29ff192d",
+  "src/components/customer-photo-gallery.tsx": "174bf3fa945b1ea22098fd29ba3a3fb5bee42167",
+  "src/components/offer-facts.tsx": "fd9306f0ba789657b9c0e11931991fef20dccf3c",
+  "src/components/dark/dark-chrome.tsx": "2ae31aa84fae67cf1b9d28a1af782381b1bb978b",
+  "public/llms.txt": "82cfb7b8b18574c11d02af72e025cb72ca1eef31",
+  "src/components/city-landing.tsx": "856662bcea142fa2b73f23763a114c1dd13fd0d8",
+  "src/components/city-regional-service.tsx": "638950cb6e2ae32e581ab8ab64843fd2f2db35fd",
+  "src/components/package-showcase.tsx": "b308be20d7ea8230c98cebdf1d0a14fcc1b7b82d",
+  "src/routes/leistungen.$slug.$city.tsx": "0a754c04b513620d9c1c14472a77a84a4f7b8acb",
+  "src/lib/seo-intents.ts": "55821911c8be222c5bc3762277d6a33e4e8127b1",
+  "src/components/dark/dark-home.tsx": "e9fddcf534f0512de92b155377d6780d23e61d8d",
+  "src/components/configurator.tsx": "3347f4e3bb69133928d105c2ba3a43d19279f964",
+  "src/data/editorial-guides.json": "6be866da41eadf0874015054e6ce7691a5a6b5b0",
+  "src/routes/leistungen.$slug.index.tsx": "afecb7667a7eeb7c53fefdbbfe7bed921ccc1f27",
+  "src/routes/leistungen.index.tsx": "7ab07aa306602f21c53d273ece6e23e773712956",
+  "src/data/contact-card.ts": "78bdcd8c6ff867d1786a77ea758c7dc2661b078f",
+  "src/components/city-area-guide.tsx": "c38de2497c0b8068a73447c210242803d1a5e35b",
+  "src/data/city-area-pages.ts": "a82ee02943c1e2a2497621abe59f4b5e352070e3",
 });
 
 function sourceBlobId(source) {
@@ -1215,7 +1318,7 @@ export function inspectDesignContent({
       throw new Error(`Invalid approved protected Rundum source: ${name}`);
   }
   const homeBlobs = approvedHomeBlobs ?? (commit === DESIGN_BASE
-    ? { ...APPROVED_HOME_BLOBS, ...APPROVED_SITE_AUDIT_BLOBS, ...APPROVED_SUBPAGE_BLOBS, ...APPROVED_PARTNER_SERVICES_BLOBS, ...APPROVED_LOSSBURG_BLOBS, ...APPROVED_HEADING_SPACE_BLOBS, ...APPROVED_GESAMTPRUEFUNG_BLOBS, ...APPROVED_LUXURY_PHOTOS_BLOBS, ...APPROVED_ONPAGE_FAHRZEUGAUFBEREITUNG_BLOBS, ...LOCAL_INQUIRY_CONTENT_BLOBS, ...GALLERY_BOOKING_BLOBS, ...LOCAL_SERVICE_CLARITY_BLOBS, ...HORB_HOMEPAGE_SCHEMA_BLOBS, ...APPROVED_LACKDICKENMESSUNG_BLOBS, ...HOME_SEOCHECK_BLOBS, ...SEOBILITY_DECEMBER_BLOBS, ...SEOBILITY_FOLLOWUP_BLOBS, ...GOOGLE_PROFILE_INQUIRY_BLOBS, ...APPROVED_LOSSBURG_JANUARY_FIRST_BLOBS, ...APPROVED_HERO_VIDEO_SEO_OPTIK_BLOBS, ...DECEMBER_CONTACT_BLOBS, ...DECEMBER_MERGED_BLOBS, ...APPROVED_DEC10_AUDIT_BLOBS, ...WORKSHOP_HOURS_BLOBS, ...APPROVED_SHOWCASE_BLOBS, ...APPROVED_SEO_WORKSHOP_BLOBS, ...APPROVED_LOSSBURG_HANDOVER_BLOBS, ...APPROVED_RATING_BLOBS, ...APPROVED_QUICK_BOOKING_BLOBS, ...APPROVED_LOSSBURG_RESTORED_DATE_BLOBS, ...DECEMBER_SITE_REVIEW_BLOBS, ...DECEMBER_META_TRACKING_BLOBS, ...DECEMBER_COMBINED_BLOBS, ...DECEMBER_CORRECTION_BLOBS, ...DECEMBER_SEO_CONVERSION_BLOBS, ...CERAMIC_CONTENT_BLOBS, ...PANEL_REQUEST_BLOBS, ...RUNDUM_ADVICE_BLOBS, ...LEASING_SEO_BLOBS, ...SANDBOX_EDITION_BLOBS, ...SANDBOX_LAYOUT_BLOBS, ...KORREKTUREN_V2_BLOBS, ...CITY_AREA_BLOBS, ...APPROVED_LOCAL_PICKUP_BLOBS, ...PACKAGE_PAGE_BLOBS }
+    ? { ...APPROVED_HOME_BLOBS, ...APPROVED_SITE_AUDIT_BLOBS, ...APPROVED_SUBPAGE_BLOBS, ...APPROVED_PARTNER_SERVICES_BLOBS, ...APPROVED_LOSSBURG_BLOBS, ...APPROVED_HEADING_SPACE_BLOBS, ...APPROVED_GESAMTPRUEFUNG_BLOBS, ...APPROVED_LUXURY_PHOTOS_BLOBS, ...APPROVED_ONPAGE_FAHRZEUGAUFBEREITUNG_BLOBS, ...LOCAL_INQUIRY_CONTENT_BLOBS, ...GALLERY_BOOKING_BLOBS, ...LOCAL_SERVICE_CLARITY_BLOBS, ...HORB_HOMEPAGE_SCHEMA_BLOBS, ...APPROVED_LACKDICKENMESSUNG_BLOBS, ...HOME_SEOCHECK_BLOBS, ...SEOBILITY_DECEMBER_BLOBS, ...SEOBILITY_FOLLOWUP_BLOBS, ...GOOGLE_PROFILE_INQUIRY_BLOBS, ...APPROVED_LOSSBURG_JANUARY_FIRST_BLOBS, ...APPROVED_HERO_VIDEO_SEO_OPTIK_BLOBS, ...DECEMBER_CONTACT_BLOBS, ...DECEMBER_MERGED_BLOBS, ...APPROVED_DEC10_AUDIT_BLOBS, ...WORKSHOP_HOURS_BLOBS, ...APPROVED_SHOWCASE_BLOBS, ...APPROVED_SEO_WORKSHOP_BLOBS, ...APPROVED_LOSSBURG_HANDOVER_BLOBS, ...APPROVED_RATING_BLOBS, ...APPROVED_QUICK_BOOKING_BLOBS, ...APPROVED_LOSSBURG_RESTORED_DATE_BLOBS, ...DECEMBER_SITE_REVIEW_BLOBS, ...DECEMBER_META_TRACKING_BLOBS, ...DECEMBER_COMBINED_BLOBS, ...DECEMBER_CORRECTION_BLOBS, ...DECEMBER_SEO_CONVERSION_BLOBS, ...CERAMIC_CONTENT_BLOBS, ...PANEL_REQUEST_BLOBS, ...RUNDUM_ADVICE_BLOBS, ...LEASING_SEO_BLOBS, ...SANDBOX_EDITION_BLOBS, ...SANDBOX_LAYOUT_BLOBS, ...KORREKTUREN_V2_BLOBS, ...CITY_AREA_BLOBS, ...APPROVED_LOCAL_PICKUP_BLOBS, ...PACKAGE_PAGE_BLOBS, ...QR_REVIEW_BLOBS, ...WEEKEND_LOGO_CARD_BLOBS, ...FASSUNG_SITEMAP_BLOBS, ...META_PIXEL_BLOBS, ...V10_LIVE_BLOBS, ...PANEL_PREISE_BLOBS }
     : {});
   const failures = [];
   for (const [name, blobId] of Object.entries(homeBlobs)) {
