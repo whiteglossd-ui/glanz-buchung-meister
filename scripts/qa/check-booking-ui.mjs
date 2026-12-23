@@ -367,8 +367,12 @@ async function checkMediaCollections(page, width) {
   const frames = await layers();
   assert.deepEqual(frames[0].slice(0, 4), frames[1].slice(0, 4), "Both photos share a fixed frame");
   const position = async () => Number(await comparison.getAttribute("aria-valuenow"));
+  // Zwei Bilder abwarten, damit eine Bewegung vom Hinscrollen fertig übernommen ist.
+  await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(done, 100)))));
   const before = await position();
-  assert.equal(before, 50);
+  // Beim Herunterscrollen gibt der Regler das Ergebnis von selbst frei, bei reduzierter Bewegung bleibt er in der Mitte.
+  const still = await page.evaluate(() => matchMedia("(prefers-reduced-motion: reduce)").matches);
+  assert.ok(still ? before === 50 : before > 0 && before <= 50, `Unexpected comparison start ${before}`);
   const scrollBefore = await page.evaluate(() => scrollY);
   await comparison.press("ArrowRight");
   // The slider applies its ARIA value and clipping mask together on the next animation frame.

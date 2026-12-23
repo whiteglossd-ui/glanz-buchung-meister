@@ -162,7 +162,8 @@ async function verifyUnfold(page, reduced) {
     const title = document.querySelector("#preise-h");
     const states = () => [...document.querySelectorAll("main details")].map((el) => el.open);
     const initial = states();
-    const text = title.textContent;
+    // Der Titel hat eigene Zeilenumbrüche im Markup. Nach dem Auftritt steht genau dieses Markup wieder da.
+    const markup = title.innerHTML;
     const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve));
     const starts = new Set();
     const sample = async (count) => {
@@ -184,7 +185,7 @@ async function verifyUnfold(page, reduced) {
     window.scrollTo({ top: position, behavior: "instant" });
     await sample(8);
     const style = getComputedStyle(title);
-    const stable = title.textContent === text && title.children.length === 0 && style.clipPath === "none" && style.opacity === "1" && style.transform === "none";
+    const stable = title.innerHTML === markup && style.clipPath === "none" && style.opacity === "1" && style.transform === "none";
     const depth = getComputedStyle(document.querySelector(".reel__poster")).transform;
     window.scrollTo({ top: 0, behavior: "instant" });
     return { first, count: starts.size, stable, initial, final: states(), depth };

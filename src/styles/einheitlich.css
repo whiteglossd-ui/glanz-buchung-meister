@@ -95,7 +95,10 @@
   & .foot--sb .label{font-size:var(--label-size)}
   & .foot--sb .ft__bot{font-size:12px}
   @media (max-width:639px){
-    & .foot--sb .ft__cols{display:block;columns:2;column-gap:20px}
+    /* Bei doppelter Schriftgröße wird aus zwei Spalten eine, damit nichts abgeschnitten wird. */
+    & .foot--sb .ft__cols{display:block;columns:2 8em;column-gap:20px}
+    & .foot--sb .ft__top,& .sp-end{grid-template-columns:minmax(0,1fr)}
+    & :is(.foot--sb,.sp-end){overflow-wrap:anywhere}
     & .foot--sb .ft__cols > nav{break-inside:avoid;margin-bottom:28px}
     & .foot--sb .ft__cols .label{letter-spacing:.14em}
     & .foot--sb .ft__cols a{min-height:40px;line-height:1.3}
