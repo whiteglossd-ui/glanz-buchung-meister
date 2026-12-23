@@ -140,7 +140,8 @@ function ensureDataLayer(): void {
  * Seiten, deren Adresse einen Zugangsschlüssel tragen kann (Statuslink aus der
  * Kundenmail: /auftragsstatus?vorgang=…&token=…) oder die zur Anmeldung gehören.
  * Der Standardaufruf `config` meldet die volle Adresse an Google, deshalb lädt
- * der Tag hier gar nicht. Die Danke-Seite bleibt erlaubt (Conversion, kein Schlüssel).
+ * der Tag hier gar nicht. Die Danke-Seite bleibt erlaubt (Conversion): Ihre Adresse
+ * trägt keine Vorgangsnummer, siehe `mask` in `configurator.tsx`.
  */
 const GOOGLE_TAG_BLOCKED_PATH = /^\/(?:auftragsstatus|login|admin)(?:\/|$)/;
 

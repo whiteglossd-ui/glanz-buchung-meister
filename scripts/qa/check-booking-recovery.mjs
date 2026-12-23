@@ -126,7 +126,10 @@ async function scenario({ name, loseResponse }) {
       await fill();
       await submitTwice();
     }
-    await page.waitForURL((url) => url.pathname === "/danke" && !!url.searchParams.get("vorgang"));
+    await page.waitForURL((url) => url.pathname === "/danke");
+    await page.getByText(/WG-\d+/).first().waitFor({ state: "visible" });
+    // Google liest die Adresszeile mit: Dort darf keine Vorgangsnummer stehen.
+    assert.equal(new URL(page.url()).search, "", "The address bar must not contain the booking reference");
     assert.equal(await page.locator('input[type="file"]').count(), 0, "The public thank-you page contains no upload");
     const state = await settled(email), rows = state.tables.bookings.filter((row) => row.email === email);
     assert.equal(rows.length, 1);

@@ -240,7 +240,8 @@ export function Configurator({
   }
 
   async function finishSavedRequest(receipt: InquiryReceipt) {
-    // Die Danke-Adresse trägt die Vorgangsnummer: Meta-Pixel vorher pausieren (Lead ist schon gesendet).
+    // Die Danke-Seite kennt die Vorgangsnummer, die Adresszeile nicht: So erreicht sie weder Google noch Meta.
+    // Meta-Pixel trotzdem vorher pausieren (Lead ist schon gesendet).
     pauseMetaPixel();
     await navigate({
       to: "/danke",
@@ -249,6 +250,7 @@ export function Configurator({
         uebergabe: receipt.panelSaved ? "panel" : "ausstehend",
         mail: receipt.emailStatus,
       },
+      mask: { to: "/danke", unmaskOnReload: true },
     });
     clearBookingDraft();
     bookingRequestId.clear();
