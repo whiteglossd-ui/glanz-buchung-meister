@@ -79,7 +79,8 @@ test("each pickup city has an indexable vehicle-detailing keyword destination", 
     }
     assert.ok(copy.title.startsWith(`Fahrzeugaufbereitung ${city.name} ab 169 €`), copy.title);
     assert.ok(brandTitle(copy.title).length <= TITLE_MAX, copy.title);
-    if (copy.title.includes("kostenlos")) assert.equal(cityPickupPriceText(city), "kostenlos");
+    if (city.slug === "freudenstadt") assert.equal(copy.title, "Fahrzeugaufbereitung Freudenstadt ab 169 €, Abholung gratis");
+    if (/kostenlos|gratis/.test(copy.title)) assert.equal(cityPickupPriceText(city), "kostenlos");
     assert.equal(copy.cluster, `fahrzeugaufbereitung ${city.name.toLowerCase()}`);
     if (city.slug === "alpirsbach" || city.slug === "baiersbronn") {
       assert.equal(copy.heading, `Fahrzeugaufbereitung ${city.name} mit Abholung`);

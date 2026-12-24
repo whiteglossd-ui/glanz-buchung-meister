@@ -67,6 +67,28 @@ export function KonfiguratorLink() {
   );
 }
 
+export function CeramicFact({ place, className }: { place: string; className?: string }) {
+  return (
+    <p className={className}>
+      <a className="underline" href="/leistungen/keramikversiegelung">
+        Keramikversiegelung für {place} ab {packages[2].price} €
+      </a>{" "}
+      · {polishText}
+    </p>
+  );
+}
+
+export function LeasingFact({ place, className }: { place: string; className?: string }) {
+  return (
+    <p className={className}>
+      <a className="underline" href="/leistungen/leasingrueckgabe">
+        Leasingaufbereitung ab {leasingFromPrice} € für {place}
+      </a>{" "}
+      · {leasingLimit}
+    </p>
+  );
+}
+
 export function OfferFacts({ city }: { city?: City }) {
   const related = city && relatedPlaces.find((group) => group.includes(city.slug));
   const place = city?.name ?? "Horb und Loßburg";
@@ -93,19 +115,9 @@ export function OfferFacts({ city }: { city?: City }) {
       </p>
       <KonfiguratorLink />
       {city && <h2 className="heading-3">Keramikversiegelung in {place}</h2>}
-      <p>
-        <a className="underline" href="/leistungen/keramikversiegelung">
-          Keramikversiegelung für {place} ab {packages[2].price} €
-        </a>{" "}
-        · {polishText}
-      </p>
+      <CeramicFact place={place} />
       {city && <h2 className="heading-3">Leasingaufbereitung für {place}</h2>}
-      <p>
-        <a className="underline" href="/leistungen/leasingrueckgabe">
-          Leasingaufbereitung ab {leasingFromPrice} € für {place}
-        </a>{" "}
-        · {leasingLimit}
-      </p>
+      <LeasingFact place={place} />
       {related && (
         <p>
           Weitere Abholorte ·{" "}

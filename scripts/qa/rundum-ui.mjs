@@ -423,7 +423,7 @@ export async function verifyRundumIntentLoading(page, { label, base }) {
   await page.getByRole("contentinfo").getByRole("link", { name: "Preise", exact: true }).click();
   await page.waitForURL((url) => url.pathname === "/preise");
   // The below-fold price calculator loads its package selection on approach.
-  await page.getByRole("heading", { name: "Was kostet eine Fahrzeugaufbereitung in Horb?", exact: true }).waitFor({ state: "visible" });
+  await page.getByRole("heading", { name: "Was kostet eine Fahrzeugaufbereitung in Horb und Loßburg?", exact: true }).waitFor({ state: "visible" });
   await page.waitForFunction(() => scrollY <= 2);
   await page.locator('[data-inquiry-start="booking"]').scrollIntoViewIfNeeded();
   await page.locator('form.booking-flow input[name="paket"]:checked').waitFor({ state: "visible" });
