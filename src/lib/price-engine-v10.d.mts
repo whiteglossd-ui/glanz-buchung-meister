@@ -16,7 +16,8 @@ export type ExtraV10 = {
   stages?: Record<string, number>;
   guideStages?: string[];
   fromStages?: string[];
-  priceEur?: number;
+  /** `null`: Preis nach Prüfung, zählt nicht in der Summe. */
+  priceEur?: number | null;
   from?: boolean;
   includedIn?: string[];
   onlyFor?: string[];
@@ -32,6 +33,8 @@ export type PriceModelV10 = {
   maxAmountGroups: string[][];
   /** Höchstbetrag für mehrere Zusätze zusammen. */
   bundles?: { label: string; extras: string[]; maxEur: number }[];
+  /** Auch die Summe mit Zusätzen auf die nächste 9 bringen. Der Paketpreis endet immer auf 9. */
+  roundTotalToNine?: boolean;
 };
 export type QuoteLineV10 = {
   key: string;
@@ -41,10 +44,11 @@ export type QuoteLineV10 = {
   included?: boolean;
   /** Im Höchstbetrag der Gruppe enthalten (z. B. Alcantara + Dachhimmel): 0 €, der höhere Betrag zählt. */
   maxAmount?: boolean;
+  onRequest?: boolean;
   kind?: string;
 };
 /** Zeile für den Kunden in ganzen Euro. Alle zusammen ergeben genau `totalEur`. */
-export type CustomerLineV10 = { key: string; label: string; eur: number; included: boolean; maxAmount: boolean; guide: boolean; from: boolean };
+export type CustomerLineV10 = { key: string; label: string; eur: number; included: boolean; maxAmount: boolean; guide: boolean; from: boolean; onRequest: boolean };
 export type QuoteV10 = {
   status: "price" | "inspection";
   totalEur: number | null;
@@ -66,6 +70,7 @@ export type QuoteInputV10 = {
   extras?: Record<string, string | boolean>;
 };
 export const PRICE_MODEL_V10: PriceModelV10;
+export const EXTREME_STAGE: "katastrophal";
 export const FACTOR_PERCENT_RANGE: readonly [number, number];
 export const MAX_AMOUNT_EUR: number;
 export const PACKAGE_MIN_PRICE_EUR: number;

@@ -6,51 +6,52 @@ import { ctaGhost, ctaPrimary } from "@/components/ui";
 import { createBookingRequestIdStore } from "@/lib/booking-request-id";
 import type { PriceModel } from "@/lib/fassung.server";
 import {
-  ABHOLUNG_MINDESTWERT_EUR,
   ABHOL_HINWEIS,
   ABHOL_ORTE,
   ANNAHME_ORTE,
   AUFBAUTEN,
   FRAGEN,
+  HIGH_END_GARANTIE,
   KONFIGURATOR_SCHRITTE,
+  MARKEN,
   PARTNER_LEISTUNGEN,
   PFLICHT_ZEILEN,
   STARTAUSWAHL,
   ZIELE,
   ZUSTAND_ZEILEN,
-  abholungUnterMindestwert,
-  andereSitze,
-  bausteinKarten,
   beantworte,
+  begutachtung,
   beispielBild,
   bringtNach,
-  grundKarte,
-  klasseFuer,
+  fahrzeugFehler,
+  fahrzeugKlasse,
   kontaktFehler,
-  mitZiel,
+  paketKarten,
   schalte,
+  upgrade,
   zeilenInhalt,
   zusammenfassung,
+  zusatzKarten,
   zeileFuer,
   type Auswahl,
-  type BausteinKarte,
-  type GrundTeil,
   type Inhalte,
   type KarteFoto,
   type Kontakt,
+  type PaketKarte,
+  type PaketKey,
   type PreisZeile,
+  type ZusatzKarte,
   type ZustandKey,
   type ZustandZeile,
 } from "@/lib/konfigurator.model";
-import { BAUSTEINE, BEREICHE, type Baustein } from "@/lib/konfigurator-bausteine.mjs";
 import { queueBookingConversion } from "@/lib/googleTag";
 import { sendeKonfiguratorAnfrage } from "@/lib/konfigurator.functions";
 import { queueMetaLead } from "@/lib/metaPixel";
 import "@/styles/konfigurator.css";
 
-// Der Konfigurator führt wie ein Gutachter (Lars, 24.12.2026): eine Frage nach der anderen, ohne Preis. Danach eine klare Empfehlung mit Grund,
-// alles andere bleibt eingeklappt. Jede Leistung ist abwählbar, ihr Kartenpreis steht genauso in der Preisbox. Pakete und Arbeitszeiten kommen hier nicht vor.
-// Optik nur aus den Tokens der Webseite, Preise nur aus dem Rechenmodul.
+// Der Konfigurator führt wie ein Gutachter (Lars, 24.12.2026): erst das Auto, dann eine Frage nach der anderen, ohne Preis. Danach ein
+// empfohlenes Paket mit Grund und die Zusätze, die zum Zustand gehören. Alles andere bleibt eingeklappt. Kartenpreis, Preisbox und Übersicht
+// zeigen denselben Gesamtpreis. Arbeitszeiten kommen hier nicht vor. Optik nur aus den Tokens der Webseite, Preise nur aus der Engine.
 
 type Ergebnis = Awaited<ReturnType<typeof sendeKonfiguratorAnfrage>>;
 
@@ -59,30 +60,22 @@ const KEINE_INHALTE: Inhalte = {};
 const KEINE_TEXTE: Record<string, string> = {};
 const KEINE_BILDER: string[] = [];
 
-/** Eigene Fotos der Webseite zu den Bausteinen. Ein Foto aus der Panel-Fassung geht vor, ohne passendes eigenes Foto bleibt die Karte ohne Bild. */
+/** Eigene Fotos der Webseite zu den Paketen. Ein Foto aus der Panel-Fassung geht vor. */
 const kundenfoto = (name: string, height: number, alt: string): KarteFoto => ({
   src: `/media/customer-photos/${name}-900.webp`,
   srcSet: `/media/customer-photos/${name}-480.webp 480w, /media/customer-photos/${name}-900.webp 900w`,
   alt, width: 900, height,
 });
-const BAUSTEIN_FOTO: Record<string, KarteFoto | undefined> = {
-  grundreinigung: kundenfoto("customer-14", 1200, "Detailaufnahme der gereinigten Mittelkonsole eines BMW nach der Innenraumaufbereitung"),
-  innen_intensiv: kundenfoto("customer-04", 1200, "Gereinigter BMW-Fond mit schwarzen Sitzen und roten Akzenten nach der Innenraumaufbereitung"),
-  felgen_ceramic: kundenfoto("customer-09", 1200, "Polierte Frontpartie mit aufbereitetem Leichtmetallrad und roter Bremse"),
-  politur_einstufig: kundenfoto("customer-05", 1200, "Glänzende Frontpartie eines schwarzen BMW nach der Lackpolitur"),
-  politur_mehrstufig: kundenfoto("customer-11", 1200, "Nahaufnahme einer polierten schwarzen Motorhaube mit klaren Reflexionen nach der Lackaufbereitung"),
-  keramik_1: kundenfoto("customer-07", 1200, "Schwarzer BMW im Seitenprofil mit gleichmäßig glänzendem Lack nach der Aufbereitung"),
-  keramik: kundenfoto("ceramic-sclass", 1127, "Schwarze Mercedes-Benz S-Klasse mit spiegelndem Keramik-Finish und AMG-Felge in der Werkstatt"),
-};
-
-/** Wofür ein Bereich gut ist, als ein Satz am eingeklappten Bereich. */
-const BEREICH_HINWEIS: Partial<Record<Baustein["bereich"], string>> = {
-  innen: "Für Flecken, Kunststoffe und empfindliche Sitze",
-  aussen: "Für Felgen und ausgeblichene Kunststoffe",
-  lack: "Für mehr Glanz und weniger Kratzer. Außen intensiv und eine Versiegelung gehören dazu.",
-  schutz: "Vom einfachen Schutz bis Keramik. Bei Keramik sind Reinigung und Politur schon dabei.",
-  extra: "Motorraum und weitere Arbeiten",
-  reparatur: "Leder und Textil. Ob es geht, sehen wir am Auto. Der Betrag ist ein Richtwert und steht nicht in deiner Summe.",
+const PAKET_FOTO: Record<PaketKey, KarteFoto> = {
+  classic: kundenfoto("customer-14", 1200, "Detailaufnahme der gereinigten Mittelkonsole eines BMW nach der Innenraumaufbereitung"),
+  signature: kundenfoto("customer-05", 1200, "Glänzende Frontpartie eines schwarzen BMW nach der Lackpolitur"),
+  ceramic: kundenfoto("customer-07", 1200, "Schwarzer BMW im Seitenprofil mit gleichmäßig glänzendem Lack nach der Aufbereitung"),
+  high_end: kundenfoto("ceramic-sclass", 1127, "Schwarze Mercedes-Benz S-Klasse mit spiegelndem Keramik-Finish und AMG-Felge in der Werkstatt"),
+  leasing: {
+    src: "/media/atelier-800.webp",
+    srcSet: "/media/atelier-480.webp 480w, /media/atelier-800.webp 800w",
+    alt: "Schwarzer BMW in Seitenansicht vor einem Holztor", width: 800, height: 450,
+  },
 };
 
 /** Erklärung und Tipp eines Abschnitts aus der Panel-Fassung. Ohne Fassung: nichts, die Seite bleibt eins zu eins. */
@@ -98,88 +91,88 @@ function AbschnittText({ texte, abschnitt }: { texte: Record<string, string>; ab
   );
 }
 
-/** Ein Arbeitsschritt: eigener Preis, ein Satz, Tipp und Umfang erst beim Aufklappen. */
-function BausteinWahl({ karte, foto, onSelect }: { karte: BausteinKarte; foto?: KarteFoto; onSelect: () => void }) {
+/** So rechnet der Konfigurator und wo Aufbereitung an Grenzen kommt (Lars, 24.12.2026, 02:00 Uhr). */
+function SoFunktionierts() {
+  return (
+    <details className="kf-details kf-details--box" data-erklaerung>
+      <summary>So funktioniert der Preisrechner</summary>
+      <ol className="kf-erklaerung">
+        <li><b>Dein Auto.</b> Marke, Modell, Baujahr und Größe bestimmen den Grundpreis.</li>
+        <li><b>Der Zustand.</b> Beantworte die Fragen ehrlich, dann passt auch der Preis.</li>
+        <li><b>Dein Paket.</b> Wir empfehlen dir eins und fügen hinzu, was dein Auto braucht. Weitere Sonderleistungen kannst du selbst wählen.</li>
+      </ol>
+      <p>Oldtimer und Luxusfahrzeuge sehen wir uns immer persönlich an. Dafür gibt es hier keinen Festpreis.</p>
+      <p>Der Preis gilt, wenn deine Angaben stimmen. Weicht etwas ab, besprechen wir es vorher. Ohne deine Freigabe machen wir nichts.</p>
+      <p><b>Was nicht geht:</b> Tiefe Kratzer, Steinschläge und Lackschäden lassen sich nicht wegpolieren. Wir messen die Lackdicke. Ist der Lack zu dünn, polieren wir nur schonend. Bei einem sehr schlechten Zustand holen wir das Beste heraus, aber es wird kein Neuwagen. Welche Spuren bleiben, besprechen wir vorher.</p>
+    </details>
+  );
+}
+
+/** Ein Zusatz: Grund, Preis, an und aus. Zwingende Zusätze sind gesperrt und sagen warum, enthaltene kosten nichts extra. */
+function ZusatzWahl({ karte, onSelect }: { karte: ZusatzKarte; onSelect: () => void }) {
+  const grund = [karte.weil ?? karte.passt, karte.inklusive ? null : karte.zwingend].filter(Boolean).join(" ");
   const inhalt = (
     <>
       <span className="kf-bau__haken" aria-hidden="true" />
       <span className="kf-bau__text">
         <span className="kf-bau__kopf">
-          <span className="kf-card__title">{karte.label}</span>
+          <span className="kf-card__title">{karte.titel}</span>
           <span className="kf-card__price" data-preis={karte.preisText}>{karte.preisText}</span>
         </span>
+        {grund ? <span className="kf-bau__passt" data-warum>{grund}</span> : null}
         <span className="kf-card__text">{karte.text}</span>
-        {karte.warum ? (
-          <span className="kf-bau__passt" data-warum data-rat={karte.warum === karte.rat || undefined}>{karte.warum}</span>
-        ) : karte.rat ?? karte.passt ? (
-          <span className="kf-bau__passt" data-rat={karte.rat ? true : undefined}>{karte.rat ?? karte.passt}</span>
-        ) : null}
-        {karte.dazu.length ? <span className="kf-bau__dazu" data-dazu>Dazu gehört: {karte.dazu.join(", ")}</span> : null}
-        {karte.entfaellt.length ? <span className="kf-bau__dazu">Dann entfällt: {karte.entfaellt.join(", ")}</span> : null}
       </span>
-      {foto ? <img className="kf-bau__bild" src={foto.src} srcSet={foto.srcSet} sizes="72px" alt="" aria-hidden="true" width={foto.width} height={foto.height} loading="lazy" decoding="async" /> : null}
     </>
   );
   return (
-    <div className="kf-bau" data-baustein={karte.id} data-checked={karte.an || undefined} data-included={karte.inklusive || undefined} data-stufe={karte.stufe || undefined}>
+    <div className="kf-bau" data-zusatz={karte.key} data-checked={karte.an || karte.inklusive || undefined} data-included={karte.inklusive || undefined} data-zwingend={(!karte.inklusive && karte.zwingend !== null) || undefined}>
       {karte.inklusive ? (
         <div className="kf-bau__wahl">{inhalt}</div>
       ) : (
         <label className="kf-bau__wahl">
-          <input className="kf-card__input" type="checkbox" name="baustein" value={karte.id} checked={karte.an} onChange={onSelect} />
+          <input className="kf-card__input" type="checkbox" name="zusatz" value={karte.key} checked={karte.an} disabled={karte.zwingend !== null} onChange={onSelect} />
           {inhalt}
         </label>
       )}
-      <details className="kf-details">
-        <summary>Details<span className="sr-only"> zu {karte.label}</span></summary>
-        {karte.details.length ? <ul>{karte.details.map((p) => <li key={p}>{p}</li>)}</ul> : null}
-        <p className="kf-bau__tipp"><b>Tipp:</b> {karte.tipp}</p>
-      </details>
     </div>
+  );
+}
+
+/** Das geltende Paket, groß mit Foto, Grund, Umfang und Gesamtpreis für dieses Auto. */
+function PaketGross({ karte, foto }: { karte: PaketKarte; foto: KarteFoto }) {
+  return (
+    <article className="kf-paket" data-paket={karte.key} data-empfohlen={karte.empfohlen || undefined}>
+      <img className="kf-paket__bild" src={foto.src} srcSet={foto.srcSet} sizes="(min-width: 700px) 260px, 100vw" alt={foto.alt} width={foto.width} height={foto.height} decoding="async" />
+      <div className="kf-paket__text">
+        <p className="kf-paket__marke">{karte.empfohlen ? "Unsere Empfehlung" : "Deine Wahl"}</p>
+        <h3 className="kf-paket__name">{karte.titel}</h3>
+        <p className="kf-paket__preis" data-preis={karte.preisText}>{karte.preisText}</p>
+        {karte.zusammensetzung ? <p className="kf-paket__klein" data-zusammensetzung>{karte.zusammensetzung}</p> : null}
+        {karte.grund ? <p className="kf-paket__grund" data-warum>{karte.grund}</p> : null}
+        <p className="kf-card__text">{karte.text}</p>
+        <ul className="kf-paket__punkte">{karte.punkte.map((p) => <li key={p}>{p}</li>)}</ul>
+        {karte.key === "high_end" ? <p className="kf-paket__klein" data-garantie>{HIGH_END_GARANTIE}</p> : null}
+      </div>
+    </article>
   );
 }
 
 function Zeilen({ zeilen }: { zeilen: PreisZeile[] }) {
   return zeilen.map((z) => (
     <li key={z.key} data-zeile-preis={z.key}>
-      <span>{z.label}{z.detail?.length ? <small>{z.detail.join(", ")}</small> : null}</span>
+      <span>{z.label}</span>
       <span data-betrag={z.betrag}>{z.betrag}</span>
     </li>
   ));
 }
 
-/** Ein Teil der Grundreinigung: Grund, an und aus, bei der Außenwäsche auch der Wechsel der Stufe. */
-function GrundTeilWahl({ teil, onSelect, onWechsel }: { teil: GrundTeil; onSelect: () => void; onWechsel: (id: string) => void }) {
-  return (
-    <div className="kf-grund__teil" data-grund={teil.id} data-checked={teil.an || undefined}>
-      <label className="kf-bau__wahl">
-        <input className="kf-card__input" type="checkbox" name="grund" value={teil.id} checked={teil.an} disabled={teil.fest} onChange={onSelect} />
-        <span className="kf-bau__haken" aria-hidden="true" />
-        <span className="kf-bau__text">
-          <span className="kf-grund__name">{teil.label}</span>
-          {teil.warum ? <span className="kf-bau__passt" data-warum>{teil.warum}</span> : null}
-        </span>
-      </label>
-      {teil.wechsel ? (
-        <button type="button" className="kf-link kf-grund__wechsel" data-wechsel={teil.wechsel.id} onClick={() => onWechsel(teil.wechsel!.id)}>
-          Lieber „{teil.wechsel.label}“{teil.wechsel.unterschied ? ` (${teil.wechsel.unterschied})` : ""}
-          {teil.wechsel.entfaellt.length ? `, dann entfällt: ${teil.wechsel.entfaellt.join(", ")}` : ""}
-        </button>
-      ) : null}
-    </div>
-  );
-}
-
 export function KonfiguratorFlow({
   priceModel,
-  bausteine = BAUSTEINE,
   inhalte = KEINE_INHALTE,
   texte = KEINE_TEXTE,
   eigeneBilder = KEINE_BILDER,
 }: {
   priceModel: PriceModel;
-  /** Arbeitsschritte mit Preis, Text und Tipp. Ohne Panel-Fassung gilt die eingebaute Liste. */
-  bausteine?: readonly Baustein[];
   inhalte?: Inhalte;
   /** Etappe 7T: Abschnittstexte aus der veröffentlichten Panel-Fassung (leer = nur eingebaute Texte). */
   texte?: Record<string, string>;
@@ -188,7 +181,7 @@ export function KonfiguratorFlow({
 }) {
   const [auswahl, setAuswahl] = useState<Auswahl>(STARTAUSWAHL);
   const [schritt, setSchritt] = useState(0);
-  /** Selbst eingeschätzte Bereiche. Vorher steht dort die Frage, der Preis ist der Einstieg („ab“). */
+  /** Selbst beantwortete Fragen. Vorher ist nichts vorgewählt. */
   const [beantwortet, setBeantwortet] = useState<string[]>([]);
   /** Welche Frage in Schritt 1 gerade dran ist. */
   const [frageNr, setFrageNr] = useState(0);
@@ -211,16 +204,24 @@ export function KonfiguratorFlow({
   const formular = useRef<HTMLFormElement>(null);
   /** Handy: Aufschlüsselung über der Preisleiste. */
   const [preisOffen, setPreisOffen] = useState(false);
-  const summe = useMemo(() => zusammenfassung(auswahl, priceModel, bausteine), [auswahl, priceModel, bausteine]);
+  const summe = useMemo(() => zusammenfassung(auswahl, priceModel), [auswahl, priceModel]);
   const zeilen = ZUSTAND_ZEILEN.map((z) => zeileFuer(z, auswahl));
   const offen = zeilen.filter((z) => PFLICHT_ZEILEN.includes(z.key) && !beantwortet.includes(z.key));
   const aktuell = KONFIGURATOR_SCHRITTE[schritt];
   const setze = (changes: Partial<Auswahl>) => setAuswahl((a) => ({ ...a, ...changes }));
-  const luxus = auswahl.fahrzeug === "luxus";
+  /** Angaben zum Auto: Die Preisklasse folgt immer daraus. */
+  const setzeAuto = (changes: Partial<Auswahl>) => { setFehler(""); setAuswahl((a) => { const neu = { ...a, ...changes }; return { ...neu, fahrzeug: fahrzeugKlasse(neu) }; }); };
+  const ohneFestpreis = begutachtung(auswahl);
   const aufbau = AUFBAUTEN.find((x) => x.key === auswahl.aufbau)!;
 
   const frage = FRAGEN[frageNr];
-  const frageOffen = (nr: number) => (FRAGEN[nr].key === "ziel" ? !auswahl.ziel : FRAGEN[nr].zeilen.some((key) => offen.some((z) => z.key === key)));
+  const autoFehler = fahrzeugFehler(auswahl);
+  const frageOffen = (nr: number) => {
+    const { key, zeilen: teile } = FRAGEN[nr];
+    if (key === "auto") return autoFehler !== null;
+    if (key === "aufbau") return !beantwortet.includes("aufbau");
+    return key === "ziel" ? !auswahl.ziel : teile.some((zeile) => offen.some((z) => z.key === zeile));
+  };
   const ersteOffene = FRAGEN.findIndex((_, nr) => frageOffen(nr));
   const nachOben = () => requestAnimationFrame(() => {
     top.current?.scrollIntoView({ block: "start" });
@@ -234,7 +235,11 @@ export function KonfiguratorFlow({
     nachOben();
   }
   function weiter() {
-    if (frageOffen(frageNr)) return setFehler(frage.key === "ziel" ? "Bitte wähle dein Ziel." : "Bitte wähle aus, was am besten passt.");
+    if (frageOffen(frageNr)) {
+      setFehler(frage.key === "auto" ? autoFehler!.text : frage.key === "ziel" ? "Bitte wähle dein Ziel." : "Bitte wähle aus, was am besten passt.");
+      if (frage.key === "auto") top.current?.querySelector<HTMLElement>(`[name="${autoFehler!.feld}"]`)?.focus();
+      return;
+    }
     if (frageNr < FRAGEN.length - 1) zeigeFrage(frageNr + 1);
     else gehe(1);
   }
@@ -246,11 +251,6 @@ export function KonfiguratorFlow({
       setFehler("Diese Frage ist noch offen.");
       return;
     }
-    if (index === 2 && !auswahl.bausteine.length) {
-      setSchritt(1);
-      setFehler("Bitte wähle mindestens eine Leistung.");
-      return;
-    }
     setPreisOffen(false);
     setSchritt(index);
     nachOben();
@@ -258,10 +258,11 @@ export function KonfiguratorFlow({
 
   const istOffen = (zeile: ZustandZeile) => offen.some((z) => z.key === zeile.key);
   const stufenName = (z: ZustandZeile) => (istOffen(z) ? "Offen" : (z.optionen.find((o) => o.key === auswahl[z.key]) ?? z.optionen[0]).titel);
+  const merke = (key: string) => setBeantwortet((alt) => (alt.includes(key) ? alt : [...alt, key]));
   function waehle(zeile: ZustandZeile, option: string) {
-    setBeantwortet((alt) => (alt.includes(zeile.key) ? alt : [...alt, zeile.key]));
+    merke(zeile.key);
     setFehler("");
-    setAuswahl((a) => beantworte(a, zeile.key, option, bausteine));
+    setAuswahl((a) => beantworte(a, zeile.key, option));
   }
 
   async function absenden(event: React.FormEvent) {
@@ -379,51 +380,44 @@ export function KonfiguratorFlow({
       </div>
     );
   };
-  /** Besonderheiten: erst Nein oder Ja, die Stufen erst nach „Ja“. „Leicht“ beim Dachhimmel kostet wie sauber und fehlt hier. */
+  /** Besonderheiten: erst Nein oder Ja, die Stufen erst nach „Ja“. */
   const jaNein = (key: ZustandKey) => {
     const z = ZUSTAND_ZEILEN.find((x) => x.key === key)!;
     const ja = auswahl[key] !== "";
-    const bezahlt = (option: string) => option !== "" && !(key === "dachhimmel" && option === "leicht");
+    const stufe = (option: string) => option !== "";
     return (
       <div className="kf-ja" key={key} data-zeile={key}>
         {kopf(z, true, true)}
         <div className="kf-levels kf-levels--2" role="group" aria-label={z.titel}>
           <button type="button" className="kf-level" aria-pressed={!ja} data-zustand={`${key}/keine`} onClick={() => waehle(z, "")}>Nein</button>
-          <button type="button" className="kf-level" aria-pressed={ja} data-ja={key} onClick={() => { if (!ja) waehle(z, z.optionen.find((o) => bezahlt(o.key))!.key); }}>Ja</button>
+          <button type="button" className="kf-level" aria-pressed={ja} data-ja={key} onClick={() => { if (!ja) waehle(z, z.optionen.find((o) => stufe(o.key))!.key); }}>Ja</button>
         </div>
-        {ja ? zeile(key, false, bezahlt) : null}
+        {ja ? zeile(key, false, stufe) : null}
       </div>
     );
   };
 
-  // Schritt 2: oben nur die Empfehlung, der Rest liegt eingeklappt darunter und bleibt an seinem Platz, auch wenn er gewählt ist.
-  const karten = bausteinKarten(auswahl, priceModel, bausteine);
-  const empfohlen = karten.filter((k) => k.rat);
-  const weitere = karten.filter((k) => !k.rat);
-  const grund = grundKarte(auswahl, priceModel, bausteine);
+  // Schritt 2: oben das Paket und was der Zustand dazu braucht, der Rest liegt eingeklappt darunter.
+  const pakete = paketKarten(auswahl, priceModel, inhalte);
+  const paket = pakete.find((k) => k.gewaehlt)!;
+  const zusaetze = zusatzKarten(auswahl, priceModel, inhalte);
+  const noetig = zusaetze.filter((k) => k.weil);
+  const freiwillig = zusaetze.filter((k) => !k.weil && !k.inklusive);
+  const passend = freiwillig.filter((k) => k.passt && !k.an);
+  const dazu = freiwillig.filter((k) => k.an).length;
+  const groesser = upgrade(auswahl, priceModel);
+  const paketFoto = (key: PaketKey) => inhalte[`paket:${key}`]?.foto ?? PAKET_FOTO[key];
   const ziel = ZIELE.find((z) => z.key === auswahl.ziel);
-  const schalteUm = (id: string) => { setFehler(""); setAuswahl((a) => schalte(a, id, bausteine)); };
-  const bausteinWahl = (k: BausteinKarte) => (
-    <BausteinWahl
-      key={k.id}
-      karte={k}
-      foto={k.foto ?? BAUSTEIN_FOTO[k.id]}
-      onSelect={() => schalteUm(k.id)}
-    />
-  );
+  const autoName = [auswahl.marke.trim(), auswahl.modell.trim()].filter(Boolean).join(" ");
+  const autoText = [autoName, auswahl.baujahr, ohneFestpreis === "luxus" ? "Luxusfahrzeug" : ohneFestpreis === "oldtimer" ? "Oldtimer" : aufbau.titel].filter(Boolean).join(", ");
+  const zusatzWahl = (k: ZusatzKarte) => <ZusatzWahl key={k.key} karte={k} onSelect={() => setAuswahl((a) => schalte(a, k.key, !k.an))} />;
+  const waehlePaket = (key: PaketKey) => { setze({ paket: key }); nachOben(); };
   const selbst = auswahl.abholung === "";
   const ort = selbst
     ? `Selbst bringen, ${ANNAHME_ORTE.find((o) => o.key === auswahl.annahme)?.titel}`
     : `Abholung ${ABHOL_ORTE.find((o) => o.slug === auswahl.abholung)?.name ?? "an anderem Ort"}`;
   const abholPreis = selbst ? "" : auswahl.abholung === "andere" ? "Preis nach Entfernung" : "kostenlos";
-  const mindestwert = abholungUnterMindestwert(auswahl, summe);
-  const aufschluesselung = (
-    <>
-      <Zeilen zeilen={summe.posten} />
-      {summe.pruefung.length ? <li className="kf-zwischen"><span>Braucht noch Prüfung, nicht in der Summe</span><span /></li> : null}
-      <Zeilen zeilen={summe.pruefung} />
-    </>
-  );
+  const aufschluesselung = <Zeilen zeilen={summe.posten} />;
   const dock = [
     { label: "Zur Empfehlung", onClick: () => gehe(1) },
     { label: "Zur Übersicht", onClick: () => gehe(2) },
@@ -440,7 +434,6 @@ export function KonfiguratorFlow({
             className="kf-steps__btn"
             aria-current={i === schritt ? "step" : undefined}
             data-done={i < schritt || undefined}
-            disabled={i === 2 && !auswahl.bausteine.length}
             onClick={() => gehe(i)}
           >
             <span className="kf-steps__num" aria-hidden="true">{i < schritt ? "✓" : i + 1}</span>
@@ -456,41 +449,50 @@ export function KonfiguratorFlow({
               <p className="kf-frage__stand" id="kf-frage-stand">Frage {frageNr + 1} von {FRAGEN.length}</p>
               <div className="kf-frage__balken" aria-hidden="true"><span style={{ width: `${((frageNr + 1) / FRAGEN.length) * 100}%` }} /></div>
               <h2 id="kf-frage" className="kf-step__title" tabIndex={-1} aria-describedby="kf-frage-stand">{frage.titel}</h2>
-              {frage.key === "fahrzeug" ? (
+              {frage.key === "auto" ? (
                 <>
+                  <SoFunktionierts />
                   <AbschnittText texte={texte} abschnitt="fahrzeug" />
-                    <div className="kf-cars" role="group" aria-label="Fahrzeugklasse">
-                      {AUFBAUTEN.map((x) => (
-                        <button
-                          type="button"
-                          key={x.key}
-                          className="kf-car"
-                          aria-pressed={auswahl.aufbau === x.key}
-                          data-aufbau={x.key}
-                          onClick={() => setze({ aufbau: x.key, fahrzeug: klasseFuer(x.key, luxus) })}
-                        >
-                          <img className="kf-car__bild" src={`/media/konfigurator/auto-${x.key}.svg`} alt="" aria-hidden="true" width={224} height={87} decoding="async" />
-                          <span className="kf-car__name">{x.titel}</span>
-                          <span className="kf-car__sub">{texte[`option:fahrzeug:${x.key}`] ?? x.beispiel}</span>
-                        </button>
-                      ))}
-                    </div>
-                    <button
-                      type="button"
-                      role="switch"
-                      aria-checked={luxus}
-                      className="kf-switch"
-                      data-luxus
-                      onClick={() => setze({ fahrzeug: klasseFuer(auswahl.aufbau, !luxus) })}
-                    >
-                      <span><b>Luxusfahrzeug</b><small>{texte["frage:luxus"] ?? "Zum Beispiel S-Klasse · Wir rufen dich zurück und nennen den Preis nach der Prüfung"}</small></span>
-                      <span className="kf-switch__toggle" aria-hidden="true" />
-                    </button>
+                  <div className="kf-fields kf-fields--auto">
+                    <label className="kf-field"><span>Marke</span>
+                      <input name="marke" required maxLength={60} autoComplete="off" list="kf-marken" placeholder="z. B. Volkswagen" value={auswahl.marke} aria-invalid={(fehler && autoFehler?.feld === "marke") || undefined} onChange={(e) => setzeAuto({ marke: e.target.value })} />
+                    </label>
+                    <label className="kf-field"><span>Modell</span>
+                      <input name="modell" required maxLength={60} autoComplete="off" placeholder="z. B. Golf" value={auswahl.modell} aria-invalid={(fehler && autoFehler?.feld === "modell") || undefined} onChange={(e) => setzeAuto({ modell: e.target.value })} />
+                    </label>
+                    <label className="kf-field"><span>Baujahr</span>
+                      <input name="baujahr" required inputMode="numeric" maxLength={4} autoComplete="off" placeholder="z. B. 2019" value={auswahl.baujahr} aria-invalid={(fehler && autoFehler?.feld === "baujahr") || undefined} onChange={(e) => setzeAuto({ baujahr: e.target.value.replace(/\D/g, "") })} />
+                    </label>
+                    <datalist id="kf-marken">{MARKEN.map((m) => <option key={m} value={m} />)}</datalist>
+                  </div>
+                </>
+              ) : frage.key === "aufbau" ? (
+                <>
+                  <div className="kf-cars" role="group" aria-label="Fahrzeuggröße">
+                    {AUFBAUTEN.map((x) => (
+                      <button
+                        type="button"
+                        key={x.key}
+                        className="kf-car"
+                        aria-pressed={beantwortet.includes("aufbau") && auswahl.aufbau === x.key}
+                        data-aufbau={x.key}
+                        onClick={() => { merke("aufbau"); setzeAuto({ aufbau: x.key }); }}
+                      >
+                        <img className="kf-car__bild" src={`/media/konfigurator/auto-${x.key}.svg`} alt="" aria-hidden="true" width={224} height={87} decoding="async" />
+                        <span className="kf-car__name">{x.titel}</span>
+                        <span className="kf-car__sub">{texte[`option:fahrzeug:${x.key}`] ?? x.beispiel}</span>
+                      </button>
+                    ))}
+                  </div>
+                  <button type="button" role="switch" aria-checked={auswahl.luxus} className="kf-switch" data-luxus onClick={() => setzeAuto({ luxus: !auswahl.luxus })}>
+                    <span><b>Luxus- oder Sportwagen</b><small>{texte["frage:luxus"] ?? "Zum Beispiel S-Klasse. Diese Autos sehen wir uns immer persönlich an."}</small></span>
+                    <span className="kf-switch__toggle" aria-hidden="true" />
+                  </button>
                 </>
               ) : frage.key === "ziel" ? (
                 <div className="kf-ziele" role="group" aria-label="Dein Ziel">
                   {ZIELE.map((z) => (
-                    <button type="button" key={z.key} className="kf-choice" aria-pressed={auswahl.ziel === z.key} data-ziel={z.key} onClick={() => { setFehler(""); setAuswahl((a) => (a.ziel === z.key ? a : mitZiel(a, z.key, bausteine))); }}>
+                    <button type="button" key={z.key} className="kf-choice" aria-pressed={auswahl.ziel === z.key} data-ziel={z.key} onClick={() => { setFehler(""); setAuswahl((a) => (a.ziel === z.key ? a : { ...a, ziel: z.key, paket: null })); }}>
                       <b>{z.titel}</b><small>{texte[`ziel:${z.key}`] ?? z.text}</small>
                     </button>
                   ))}
@@ -502,14 +504,13 @@ export function KonfiguratorFlow({
                     ? frage.zeilen.map(jaNein)
                     // Die zweite Zeile einer Frage kommt erst, wenn die erste beantwortet ist.
                     : frage.zeilen.map((key, i) => (i === 0 || !offen.some((z) => z.key === frage.zeilen[i - 1]) ? zeile(key, frage.zeilen.length > 1) : null))}
-                  {frage.freiwillig ? (
-                    <details className="kf-details kf-details--box">
-                      <summary>Hat dein Lack schon einen Schutz? (optional)</summary>
-                      {frage.freiwillig.map((key) => zeile(key, false))}
-                    </details>
-                  ) : null}
                 </>
               )}
+              {ohneFestpreis && (frage.key === "aufbau" || frage.key === "auto") && !frageOffen(frageNr) ? (
+                <p className="kf-assure" role="status" data-begutachtung={ohneFestpreis}>
+                  <b>{ohneFestpreis === "oldtimer" ? "Oldtimer sehen wir uns persönlich an." : "Dieses Auto sehen wir uns persönlich an."}</b> Einen Festpreis gibt es hier nicht. Beantworte kurz die Fragen, dann sind wir vorbereitet und rufen dich an.
+                </p>
+              ) : null}
               {fehler ? <p className="kf-error" role="alert">{fehler}</p> : null}
               <div className="kf-nav kf-nav--frage">
                 {frageNr > 0 ? <button type="button" className={ctaGhost} onClick={() => zeigeFrage(frageNr - 1)} data-zurueck>Zurück</button> : <span />}
@@ -520,54 +521,69 @@ export function KonfiguratorFlow({
 
           {aktuell.key === "leistungen" ? (
             <section className="kf-step" aria-labelledby="kf-leistungen">
-              <h2 id="kf-leistungen" className="kf-step__title" tabIndex={-1}>Das empfehlen wir dir</h2>
+              <h2 id="kf-leistungen" className="kf-step__title" tabIndex={-1}>{paket.empfohlen ? "Das empfehlen wir dir" : "Dein Paket"}</h2>
               <AbschnittText texte={texte} abschnitt="leistungen" />
               <p className="kf-step__lead">
-                {luxus ? "Luxusfahrzeug" : aufbau.titel}, dein Ziel: {ziel?.titel}. Du kannst alles abwählen oder ändern. Jeder Preis gilt für dein Auto.{" "}
+                {autoText}. Dein Ziel: {ziel?.titel}.{" "}
                 <button type="button" className="kf-link" onClick={() => zeigeFrage(FRAGEN.length - 1)}>Ziel ändern</button>{" "}
-                <button type="button" className="kf-link" onClick={() => zeigeFrage(0)}>Zustand ändern</button>
+                <button type="button" className="kf-link" onClick={() => zeigeFrage(2)}>Zustand ändern</button>
               </p>
-              <div className="kf-baus" data-empfehlungen>
-                <div className="kf-bau kf-grund" data-baustein="grundreinigung" data-checked={grund.teile.some((t) => t.an) || undefined}>
-                  <div className="kf-grund__kopf">
-                    <span className="kf-bau__text">
-                      <span className="kf-bau__kopf">
-                        <span className="kf-card__title">{grund.label}</span>
-                        <span className="kf-card__price" data-preis={grund.preisText}>{grund.preisText}</span>
-                      </span>
-                      <span className="kf-card__text">Die Grundlage für alles Weitere. Dein Zustand ist im Preis eingerechnet.</span>
-                    </span>
-                    <img className="kf-bau__bild" src={BAUSTEIN_FOTO.grundreinigung!.src} srcSet={BAUSTEIN_FOTO.grundreinigung!.srcSet} sizes="72px" alt="" aria-hidden="true" width={900} height={1200} loading="lazy" decoding="async" />
-                  </div>
-                  {grund.teile.map((teil) => <GrundTeilWahl key={teil.id} teil={teil} onSelect={() => schalteUm(teil.id)} onWechsel={schalteUm} />)}
-                  <details className="kf-details">
-                    <summary>Details<span className="sr-only"> zur Grundreinigung</span></summary>
-                    <ul>{bausteine.filter((b) => grund.teile.some((t) => t.an && t.id === b.id)).flatMap((b) => b.details).map((p) => <li key={p}>{p}</li>)}</ul>
-                  </details>
+              <PaketGross karte={paket} foto={paketFoto(paket.key)} />
+              {groesser ? (
+                <div className="kf-assure kf-upgrade" data-upgrade={groesser.paket}>
+                  <p><b>Ein größeres Paket lohnt sich.</b> {groesser.text}</p>
+                  <button type="button" className="kf-link" onClick={() => waehlePaket(groesser.paket)}>Zu {priceModel.packages[groesser.paket].label} wechseln</button>
                 </div>
-                {empfohlen.map(bausteinWahl)}
-              </div>
-              <h3 className="kf-sub">Möchtest du noch etwas dazu?</h3>
-              <p className="kf-step__lead">Alles hier ist freiwillig. Tippe einen Bereich an, wenn er für dich wichtig ist.</p>
-              {BEREICHE.map((bereich) => {
-                const liste = weitere.filter((k) => k.bereich === bereich.key);
-                if (!liste.length) return null;
-                const dazu = liste.filter((k) => k.an && !k.inklusive).length;
-                return (
-                  <details className="kf-bereich" key={bereich.key} data-bereich={bereich.key}>
-                    <summary>
-                      <span className="kf-bereich__titel">{bereich.titel}{dazu ? ` · ${dazu} gewählt` : ""}</span>
-                      <span className="kf-bereich__inhalt">{BEREICH_HINWEIS[bereich.key]}</span>
-                    </summary>
-                    <div className="kf-baus">{liste.map(bausteinWahl)}</div>
-                    {andereSitze(auswahl, bausteine, bereich.key).map((satz) => <p className="kf-cond__hint kf-regel" data-andere-sitze key={satz}>{satz}</p>)}
-                  </details>
-                );
-              })}
+              ) : null}
+              {noetig.length ? (
+                <>
+                  <h3 className="kf-sub">Das braucht dein Auto dazu</h3>
+                  <p className="kf-step__lead">{noetig.every((k) => k.inklusive) ? "In deinem Paket ist das schon enthalten." : "Aus deinen Angaben. Im Preis oben ist es eingerechnet, du kannst es abwählen."}</p>
+                  <div className="kf-baus" data-empfehlungen>{noetig.map(zusatzWahl)}</div>
+                </>
+              ) : null}
+              <h3 className="kf-sub">Möchtest du etwas ändern?</h3>
+              <details className="kf-bereich" data-bereich="pakete">
+                <summary>
+                  <span className="kf-bereich__titel">Andere Pakete</span>
+                  <span className="kf-bereich__inhalt">Alle Preise gelten für dein Auto, mit deinem Zustand und deinen Zusätzen.</span>
+                </summary>
+                <div className="kf-baus">
+                  {pakete.filter((k) => !k.gewaehlt).map((k) => (
+                    <div className="kf-bau" key={k.key} data-paket-karte={k.key}>
+                      <div className="kf-bau__wahl kf-paket-klein">
+                        <span className="kf-bau__text">
+                          <span className="kf-bau__kopf">
+                            <span className="kf-card__title">{k.titel}{k.empfohlen ? " · empfohlen" : ""}</span>
+                            <span className="kf-card__price" data-preis={k.preisText}>{k.preisText}</span>
+                          </span>
+                          {k.zusammensetzung ? <span className="kf-bau__dazu" data-zusammensetzung>{k.zusammensetzung}</span> : null}
+                          <span className="kf-card__text">{k.text}</span>
+                        </span>
+                      </div>
+                      <details className="kf-details">
+                        <summary>Was ist dabei?<span className="sr-only"> {k.titel}</span></summary>
+                        <ul>{k.punkte.map((p) => <li key={p}>{p}</li>)}</ul>
+                        {k.key === "high_end" ? <p className="kf-bau__tipp" data-garantie>{HIGH_END_GARANTIE}</p> : null}
+                      </details>
+                      <button type="button" className={`${ctaGhost} kf-paket-wahl`} data-paket-wahl={k.key} onClick={() => waehlePaket(k.key)}>{k.titel} wählen</button>
+                    </div>
+                  ))}
+                </div>
+              </details>
+              {freiwillig.length ? (
+                <details className="kf-bereich" data-bereich="sonder">
+                  <summary>
+                    <span className="kf-bereich__titel">Sonderleistungen{dazu ? ` · ${dazu} gewählt` : ""}</span>
+                    <span className="kf-bereich__inhalt">{passend.length ? `Passt zu deinen Angaben: ${passend.map((k) => k.titel).join(", ")}` : "Zum Beispiel Räder, Scheiben oder Motorraum. Alles freiwillig."}</span>
+                  </summary>
+                  <div className="kf-baus">{freiwillig.map(zusatzWahl)}</div>
+                </details>
+              ) : null}
               <details className="kf-bereich" data-bereich="partner">
                 <summary>
                   <span className="kf-bereich__titel">Partnerleistungen auf Anfrage{auswahl.partner.length ? ` · ${auswahl.partner.length} gewählt` : ""}</span>
-                  <span className="kf-bereich__inhalt">Dellen, Folierung, Lackierung und Smart Repair über unsere Meister-Partner. Den Preis nennen wir nach der Prüfung, er steht nicht in deiner Summe.</span>
+                  <span className="kf-bereich__inhalt">Dellen, Hagel, Folierung, Lackierung und Smart Repair über unsere Meister-Partner. Den Preis nennen wir nach der Prüfung, er steht nicht in deiner Summe.</span>
                 </summary>
               <div className="kf-partner">
                 {PARTNER_LEISTUNGEN.map((p) => (
@@ -601,7 +617,7 @@ export function KonfiguratorFlow({
             <section className="kf-step" aria-labelledby="kf-uebersicht">
               <h2 id="kf-uebersicht" className="kf-step__title" tabIndex={-1}>Deine Aufbereitung</h2>
               <AbschnittText texte={texte} abschnitt="uebersicht" />
-              <p className="kf-step__lead">{luxus ? "Luxusfahrzeug" : aufbau.titel}{auswahl.ziel ? ` · Dein Ziel: ${ZIELE.find((z) => z.key === auswahl.ziel)?.titel}` : ""}</p>
+              <p className="kf-step__lead">{autoText}. Dein Ziel: {ziel?.titel}.</p>
               <div className="kf-bill">
                 <ul className="kf-bill__lines">
                   {aufschluesselung}
@@ -610,8 +626,8 @@ export function KonfiguratorFlow({
                 <p className="kf-bill__total"><span>Gesamtpreis inkl. 19 % MwSt.</span><b data-preis-gesamt={summe.preisText}>{summe.preisText}</b></p>
                 {summe.hinweise.map((h) => <p className="kf-sum__note" key={h}>{h}</p>)}
                 <p className="kf-bill__links">
-                  <button type="button" className="kf-link" onClick={() => gehe(1)}>Leistungen ändern</button>
-                  <button type="button" className="kf-link" onClick={() => gehe(0)}>Zustand ändern</button>
+                  <button type="button" className="kf-link" onClick={() => gehe(1)}>Paket ändern</button>
+                  <button type="button" className="kf-link" onClick={() => zeigeFrage(2)}>Zustand ändern</button>
                 </p>
               </div>
               <details className="kf-details kf-details--box">
@@ -619,7 +635,7 @@ export function KonfiguratorFlow({
                 <ul>
                   {FRAGEN.map((f, nr) => (
                     <li key={f.key}>
-                      <span>{f.key === "fahrzeug" ? (luxus ? "Luxusfahrzeug" : aufbau.titel) : f.key === "ziel" ? `Ziel: ${ziel?.titel}` : [...f.zeilen, ...(f.freiwillig ?? [])].map((key) => zeilen.find((z) => z.key === key)!).map((z) => `${z.titel}: ${stufenName(z)}`).join(", ")}</span>{" "}
+                      <span>{f.key === "auto" ? `${autoName}, Baujahr ${auswahl.baujahr}` : f.key === "aufbau" ? `${aufbau.titel}${auswahl.luxus ? ", Luxus- oder Sportwagen" : ""}` : f.key === "ziel" ? `Ziel: ${ziel?.titel}` : f.zeilen.map((key) => zeilen.find((z) => z.key === key)!).map((z) => `${z.titel}: ${stufenName(z)}`).join(", ")}</span>{" "}
                       <button type="button" className="kf-link" data-aendern={f.key} onClick={() => zeigeFrage(nr)}>Ändern</button>
                     </li>
                   ))}
@@ -667,7 +683,6 @@ export function KonfiguratorFlow({
                   ))}
                 </fieldset>
               )}
-              {mindestwert ? <p className="kf-assure" role="status" data-mindestwert>Bei reinen Innenarbeiten holen wir ab {ABHOLUNG_MINDESTWERT_EUR} € Auftragswert kostenlos ab. Darunter sprechen wir die Abholung mit dir ab.</p> : null}
               <p className="kf-assure">
                 {summe.rueckruf ? (
                   <><b>Rückruf statt Festpreis.</b> Für dieses Auto nennen wir online keinen Preis. Wir rufen dich an, sehen es uns an und nennen dir dann den Preis.</>
@@ -691,12 +706,6 @@ export function KonfiguratorFlow({
                   </label>
                   <label className="kf-field"><span>Wunschtag (Mo–Fr, ohne Feiertage, optional)</span>
                     <input {...kontaktFeld("wunschtag")} type="date" value={kontakt.wunschtag} onChange={(e) => setKontakt({ ...kontakt, wunschtag: e.target.value })} />
-                  </label>
-                  <label className="kf-field"><span>Marke (optional)</span>
-                    <input value={auswahl.marke} maxLength={60} autoComplete="off" onChange={(e) => setze({ marke: e.target.value })} />
-                  </label>
-                  <label className="kf-field"><span>Modell (optional)</span>
-                    <input value={auswahl.modell} maxLength={60} autoComplete="off" onChange={(e) => setze({ modell: e.target.value })} />
                   </label>
                   <label className="kf-field kf-field--wide kf-note">
                     <span>Was sollten wir noch wissen? (optional)</span>
@@ -734,7 +743,7 @@ export function KonfiguratorFlow({
           <div className="kf-sum__detail" id="kf-preis-zeilen">
             <ul className="kf-sum__lines">{aufschluesselung}</ul>
             {summe.hinweise.map((h) => <p className="kf-sum__note" key={h}>{h}</p>)}
-            <p className="kf-sum__note">Alle Preise in Euro inkl. MwSt. und für dein Auto gerechnet. Dein Endpreis hat immer eine 9 am Ende, das ist in den Beträgen schon eingerechnet. Der verbindliche Preis steht nach der Prüfung fest.</p>
+            <p className="kf-sum__note">Alle Preise in Euro inkl. MwSt. für dein Auto. Der Preis gilt, wenn deine Angaben stimmen. Weicht etwas ab, besprechen wir es vorher mit dir.</p>
           </div>
           <div className="kf-sum__actions">
             <button type="button" className="kf-sum__back" aria-label="Zurück" onClick={() => (schritt === 1 ? zeigeFrage(FRAGEN.length - 1) : gehe(schritt - 1))}>‹</button>

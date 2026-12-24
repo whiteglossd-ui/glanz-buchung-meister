@@ -25,10 +25,9 @@ export const sendeKonfiguratorAnfrage = createServerFn({ method: "POST" })
     assertPublicPostLimit("konfigurator", 5);
     const { sharedFassungReader } = await import("./fassung.server");
     const { bearbeiteKonfiguratorAnfrage, konfiguratorStand } = await import("./konfigurator.server");
-    const { priceModel, bausteine } = konfiguratorStand(process.env, sharedFassungReader().current());
+    const { priceModel } = konfiguratorStand(process.env, sharedFassungReader().current());
     return bearbeiteKonfiguratorAnfrage(data, {
       model: priceModel,
-      bausteine,
       uebergabe: async (anfrage) => {
         const { getSql } = await import("./db");
         const { saveKonfiguratorAnfrage } = await import("./konfigurator-workflow");

@@ -284,16 +284,33 @@
 /* Am Handy bleibt „Weiter“ unten sichtbar, dort wo später der Preis steht. */
 @media (max-width:999px){.kf-nav--frage{position:sticky;bottom:var(--bottom-bar,0px);z-index:5;flex-wrap:nowrap;margin:8px calc(-1 * var(--pad,16px)) 0;padding:10px 16px;border-top:1px solid var(--line);background:color-mix(in srgb,var(--card) 94%,transparent);backdrop-filter:blur(10px)}.kf-nav--frage [data-weiter]{flex:1;max-width:320px}}
 @media (min-width:640px) and (max-width:999px){.kf-nav--frage{padding-right:96px}}
-/* Empfehlung: die Grundreinigung als eine Karte mit einem Preis, innen und außen einzeln abwählbar. */
-.kf-grund__kopf{display:flex;align-items:flex-start;gap:14px;padding:16px 16px 8px}
-.kf-grund__teil{margin:0 16px;border-top:1px solid var(--line)}
-.kf-grund__teil .kf-bau__wahl{padding:12px 0}
-.kf-bau[data-checked] .kf-grund__teil:not([data-checked]) .kf-bau__haken{background:none;border-color:var(--line-2,rgba(255,255,255,.2))}
-.kf-bau[data-checked] .kf-grund__teil:not([data-checked]) .kf-bau__haken::after{content:none}
-.kf-grund__name{font:500 15px/1.3 var(--ui);color:var(--ink)}
-.kf.kf .kf-grund__wechsel{display:block;min-height:44px;margin:-8px 0 4px;padding:4px 0 8px 36px;font:400 14px/1.4 var(--ui);text-align:left}
-.kf.kf.kf.kf .kf-grund .kf-details>summary{padding-left:52px}
-.kf-grund__teil:has(.kf-card__input:focus-visible){outline:2px solid var(--color-accent,#bfcee0);outline-offset:2px}
-:is(.kf-sum__lines,.kf-bill__lines) li small{display:block;font:400 12px/1.4 var(--ui);color:var(--ink-3,#999)}
+/* Schritt 2: das empfohlene Paket groß, Zusätze und andere Pakete darunter. */
+.kf-paket{display:grid;overflow:hidden;border:1px solid var(--color-accent,#bfcee0);border-radius:var(--radius-card,4px);background:var(--card)}
+.kf-paket__bild{display:block;width:100%;height:100%;max-height:220px;object-fit:cover;object-position:50% 60%}
+.kf-paket__text{display:grid;gap:8px;align-content:start;padding:18px 16px}
+.kf.kf .kf-paket__marke{margin:0;font:500 13px/1.4 var(--ui);color:var(--color-accent,#bfcee0)}
+.kf.kf.kf h3.kf-paket__name{margin:0;font:400 clamp(1.6rem,1.3rem + 1vw,2rem)/1.15 var(--serif);letter-spacing:0;text-transform:none;color:var(--ink)}
+.kf.kf .kf-paket__preis{margin:0;font:400 clamp(1.8rem,1.5rem + 1vw,2.25rem)/1.1 var(--serif);font-variant-numeric:tabular-nums;color:var(--ink)}
+.kf.kf .kf-paket__klein{margin:0;font:400 13px/1.5 var(--ui);color:var(--ink-2)}
+.kf.kf .kf-paket__grund{margin:0;font:500 15px/1.45 var(--ui);color:var(--ink)}
+.kf.kf .kf-paket .kf-card__text{margin:0}
+.kf-paket__punkte{display:grid;gap:6px;margin:4px 0;padding:0;list-style:none;font:400 14px/1.45 var(--ui);color:var(--ink-2)}
+.kf-paket__punkte li{position:relative;padding-left:22px}
+.kf-paket__punkte li::before{content:"";position:absolute;left:2px;top:.35em;width:10px;height:5px;border:solid var(--color-accent,#bfcee0);border-width:0 0 1.5px 1.5px;transform:rotate(-45deg)}
+@media (min-width:700px){.kf-paket{grid-template-columns:260px minmax(0,1fr)}.kf-paket__bild{max-height:none}.kf-paket__text{padding:22px 24px}}
+.kf-paket-klein{cursor:default}
+.kf-bau>.kf-paket-wahl{margin:4px 16px 16px;justify-content:center}
+.kf.kf.kf.kf .kf-bau[data-paket-karte] .kf-details>summary{padding-left:16px}
+.kf.kf .kf-bau[data-paket-karte] .kf-details ul{padding-left:34px}
+.kf.kf .kf-bau[data-paket-karte] .kf-bau__tipp{padding-left:16px;font:400 13px/1.5 var(--ui)}
+.kf-bau[data-zwingend] .kf-bau__wahl{cursor:default}
+.kf.kf .kf-upgrade{margin:12px 0 0}
+.kf.kf .kf-upgrade p{margin:0 0 4px}
+.kf.kf .kf-details--box[data-erklaerung]{margin:0 0 20px}
+.kf-details--box[data-erklaerung]>:not(summary){margin:0;padding:0 18px 12px;max-width:68ch}
+.kf-details--box[data-erklaerung]>.kf-erklaerung{display:grid;gap:8px;padding-left:36px}
+.kf-details--box[data-erklaerung] b{font-weight:500;color:var(--ink)}
+.kf-details--box .kf-erklaerung li{display:list-item}
+@media (min-width:700px){.kf-fields--auto{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .kf-bereich>.kf-partner{margin:4px 10px 10px}
 @media (prefers-reduced-motion:reduce){.kf-antwort,.kf-frage__balken>span{transition:none}}

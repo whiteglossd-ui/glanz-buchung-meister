@@ -402,13 +402,10 @@ export function DarkFooter() {
           </div>
           <div id="seitenmenue" className="ft__cols" tabIndex={-1}>
             <noscript><a href="/">Startseite</a></noscript>
-            {/* Im Ratgeber stehen keine Pakete (Lars, 24.12.2026), auf allen anderen Seiten bleiben die Links. */}
-            {pathname === "/konfigurator" ? null : (
-              <nav aria-label="Pakete">
-                <p className="label">Pakete</p>
-                <ul>{packages.map(p => <li key={p.id}><PackageLink pack={p}>{p.name}</PackageLink></li>)}</ul>
-              </nav>
-            )}
+            <nav aria-label="Pakete">
+              <p className="label">Pakete</p>
+              <ul>{packages.map(p => <li key={p.id}><PackageLink pack={p}>{p.name}</PackageLink></li>)}</ul>
+            </nav>
             {menuGroups.map((group) => (
               <nav key={group.title} aria-label={`${group.title} (Fußzeile)`}>
                 <p className="label">{group.title}</p>

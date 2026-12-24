@@ -3,8 +3,11 @@
 // Das Panel kann sie später ändern, ohne diese Datei anzufassen. Kundenpreise haben nie Cent.
 
 const STAGES=Object.freeze(['leicht','mittel','stark']);
+/** Zustand, den niemand online einschätzen kann: immer persönliche Begutachtung, kein Preis. */
+export const EXTREME_STAGE='katastrophal';
 const GUIDE_NOTE='Richtwert – verbindlicher Preis nach Prüfung des Fahrzeugs.';
 const MAX_NOTE='Höchstbetrag – derselbe Arbeitsgang an derselben Fläche wird nur einmal berechnet.';
+const REQUEST_NOTE='Einzelne Leistungen nur nach Prüfung – nicht in der Summe.';
 const FROM_NOTE='Ab-Preis – genauer Betrag nach Prüfung.';
 const INSPECTION_NOTE='Kein Online-Preis – Preis nach persönlicher Prüfung des Fahrzeugs.';
 
@@ -13,7 +16,7 @@ function deepFreeze(value){
   return value;
 }
 
-/** Preismodell V10 (Faktenblatt 21.12.2026, Pakete und Zustandsaufschläge je Paket: Lars, 24.12.2026, 01:54 bis 02:02 Uhr). Beträge in ganzen Euro inkl. 19 % MwSt. */
+/** Preismodell V10 (Faktenblatt 21.12.2026, Preis-Matrix mit Paketen, Aufschlägen je Paket, Zusätzen und Höchstbetrag: Lars, 24.12.2026, 02:04 Uhr). Beträge in ganzen Euro inkl. 19 % MwSt. */
 export const PRICE_MODEL_V10=deepFreeze({
   version:'V10',
   packages:{
@@ -45,20 +48,22 @@ export const PRICE_MODEL_V10=deepFreeze({
   extras:{
     tierhaare:{label:'Tierhaare',stages:{leicht:30,mittel:60,stark:99},guideStages:['stark'],includedIn:['high_end']},
     geruch:{label:'Geruch',stages:{leicht:0,deutlich:50,stark:99},guideStages:['stark'],includedIn:['high_end']},
-    // Lars, 23.12.2026, 20:53 Uhr: Standard ist in der Innenreinigung dabei. 39 und 79 sind Vorschläge, bis er sie bestätigt.
-    dachhimmel:{label:'Dachhimmel',stages:{leicht:0,flecken:39,stark:79},guideStages:['stark'],fromStages:['stark'],includedIn:['high_end']},
-    lederpflege:{label:'Lederpflege',priceEur:149,includedIn:['high_end']},
+    // „standard“ ist das normale Abwischen in der Innenreinigung.
+    dachhimmel:{label:'Dachhimmel',stages:{standard:0,leicht:39,flecken:79,stark:139},guideStages:['stark'],fromStages:['stark'],includedIn:['high_end']},
+    lederpflege:{label:'Lederpflege',priceEur:149,from:true,includedIn:['high_end']},
     lederfarbe:{label:'Leder-Farbauffrischung',priceEur:99,from:true},
-    kunststoffpflege:{label:'Kunststoffpflege',priceEur:39,includedIn:['high_end']},
     alcantara:{label:'Alcantara',priceEur:99,from:true,includedIn:['high_end']},
-    // Bestehender Webseitenpreis (99 €). Lars, 24.12.2026, 01:59 Uhr: bei Ceramic Zusatz, bei High End enthalten.
-    glas:{label:'Scheibenversiegelung',priceEur:99,includedIn:['high_end']},
-    felgen_ceramic:{label:'Felgen abnehmen, reinigen und versiegeln',priceEur:119,from:true,onlyFor:['ceramic','high_end'],includedIn:['high_end']},
-    politur_dreistufig:{label:'Dreistufige Politur',priceEur:250,onlyFor:['ceramic']},
-    // Sonderleistungen mit den bestehenden Webseitenpreisen (Lars, 24.12.2026, 02:00 Uhr: wählbar, nicht Teil eines Pakets).
-    motorraum:{label:'Motorraumreinigung',priceEur:99,onlyFor:['classic','signature','ceramic','leasing']},
+    kunststoffpflege:{label:'Kunststoffpflege',priceEur:39,includedIn:['signature','high_end']},
+    felgen_ceramic:{label:'Räder abnehmen, Felgen reinigen und versiegeln',priceEur:119,from:true,includedIn:['high_end']},
+    glas:{label:'Glasversiegelung',stages:{front:59,alle:129},includedIn:['high_end']},
+    motorraum:{label:'Motorraumreinigung',priceEur:99,from:true,includedIn:['high_end']},
+    // Kein Betrag vorgegeben (priceEur null): Preis nach Prüfung, zählt nicht in der Summe.
+    klavierlack:{label:'Klavierlack innen polieren',priceEur:null,includedIn:['high_end']},
+    cabrio_reinigung:{label:'Cabrioverdeck reinigen',priceEur:99,from:true,includedIn:['high_end']},
+    cabrio_impraegnierung:{label:'Cabrioverdeck imprägnieren',priceEur:179,from:true},
     lederreparatur:{label:'Lederreparatur',priceEur:139,from:true},
     textilreparatur:{label:'Textilreparatur',priceEur:119,from:true},
+    politur_dreistufig:{label:'Dreistufige Politur',priceEur:250,onlyFor:['ceramic']},
     // Schutzwechsel (F8): Der Betrag ist bereits die Differenz zum enthaltenen Sprühschutz bzw. Wachs.
     polymer:{label:'Polymer-Upgrade',priceEur:30,onlyFor:['classic','signature'],kind:'schutzwechsel'}
   },
@@ -66,7 +71,9 @@ export const PRICE_MODEL_V10=deepFreeze({
   noPriceRules:[{vehicleClass:'van_transporter',package:'ceramic',conditionStage:'stark'},{vehicleClass:'van_transporter',package:'high_end',conditionStage:'stark'}],
   maxAmountGroups:[['alcantara','dachhimmel']],
   // Höchstbetrag für mehrere Zusätze zusammen: Der Zustand stapelt sich nicht unbegrenzt.
-  bundles:[{label:'Tierhaare, Geruch und Dachhimmel zusammen',extras:['tierhaare','geruch','dachhimmel'],maxEur:199}]
+  bundles:[{label:'Tierhaare, Geruch und Dachhimmel zusammen',extras:['tierhaare','geruch','dachhimmel'],maxEur:199}],
+  // Paketpreise enden immer auf 9. Bei true wird auch die Summe mit Zusätzen auf die nächste 9 gebracht (Ausgleich im Paketpreis).
+  roundTotalToNine:false
 });
 
 function need(ok,message){if(!ok)throw new Error(message);}
@@ -112,7 +119,7 @@ function surchargeTable(table,name){
  */
 export function validatePriceModel(model){
   need(isObject(model),'Preismodell fehlt.');
-  onlyKeys(model,['version','packages','surcharges','vehicleClasses','extras','noPriceRules','maxAmountGroups','bundles'],'Preismodell');
+  onlyKeys(model,['version','packages','surcharges','vehicleClasses','extras','noPriceRules','maxAmountGroups','bundles','roundTotalToNine'],'Preismodell');
   label(model.version,'Preismodell-Version');
   need(isObject(model.packages)&&Object.keys(model.packages).length>0,'Preismodell ohne Pakete.');
   for(const [key,pkg] of Object.entries(model.packages)){
@@ -152,7 +159,8 @@ export function validatePriceModel(model){
       for(const [stage,value] of Object.entries(extra.stages)){need(KEY.test(stage),name+': Stufe „'+stage+'“ ungültig.');wholeEuro(value,name+' '+stage);}
       for(const field of ['guideStages','fromStages'])if(extra[field]!==undefined)references(extra[field],Object.keys(extra.stages),name+' '+field);
     }else{
-      wholeEuro(extra.priceEur,name);
+      if(extra.priceEur===null)need(extra.from===undefined,name+': „nach Prüfung“ und Ab-Preis zugleich.');
+      else wholeEuro(extra.priceEur,name);
       need(extra.guideStages===undefined&&extra.fromStages===undefined,name+': Richtwert- und Ab-Stufen nur bei Stufen.');
       if(extra.from!==undefined)flag(extra.from,name+' Ab-Preis');
     }
@@ -176,6 +184,7 @@ export function validatePriceModel(model){
     label(bundle.label,'Höchstbetrag');references(bundle.extras,Object.keys(model.extras),'Höchstbetrag „'+bundle.label+'“');
     need(bundle.extras.length>=2,'Höchstbetrag braucht mindestens zwei Extras.');wholeEuro(bundle.maxEur,'Höchstbetrag „'+bundle.label+'“');
   }
+  if(model.roundTotalToNine!==undefined)flag(model.roundTotalToNine,'Summe auf 9 runden');
   return model;
 }
 
@@ -267,18 +276,18 @@ export function roundToNine(cents){
   return best.euro;
 }
 
-const stageRank=stage=>STAGES.indexOf(stage);
+const stageRank=stage=>stage===EXTREME_STAGE?STAGES.length:STAGES.indexOf(stage);
 function conditionStage(value,label){
   if(value===undefined||value===null)return 'leicht';
-  need(STAGES.includes(value),'Unbekannte Stufe „'+value+'“ bei '+label+'.');
+  need(STAGES.includes(value)||value===EXTREME_STAGE,'Unbekannte Stufe „'+value+'“ bei '+label+'.');
   return value;
 }
 
 /**
  * Berechnet einen V10-Preis. Formel: Grundpreis × Größenfaktor + Aufschläge für den Zustand + Zusätze (Lars, 24.12.2026: Der
  * Faktor gilt nur für den Grundpreis). Aufschläge stehen je Paket im Modell, sonst gelten die allgemeinen.
- * Rechnet intern in Cent, gibt den Kundenpreis in ganzen Euro mit Endziffer 9 zurück. `customerLines` sind die Zeilen für den
- * Kunden: Zusätze zum genauen Preis, Zustand und Ausgleich auf die 9 stecken in der Paketzeile. Ihre Summe ist genau `totalEur`.
+ * Der Paketpreis nach Größe endet auf 9, Aufschläge und Zusätze kommen mit ihrem genauen Betrag dazu. `customerLines` sind die
+ * Zeilen für den Kunden, ihre Summe ist genau `totalEur`. `rawCents` ist die Summe vor jeder Rundung.
  * @param {{package:string,vehicleClass:string,innen?:string,aussen?:string,lack?:string,sitzflecken?:string,extras?:Record<string,string|boolean>}} input
  * @param {any} [model]
  */
@@ -295,7 +304,7 @@ export function quoteV10(input,model=PRICE_MODEL_V10){
   const innen=stageRank(seats)>stageRank(innenRaw)?seats:innenRaw;
   const aussen=conditionStage(input.aussen,'Außen');
   const lack=conditionStage(input.lack,'Lack');
-  need(pkg.lackSurcharge||lack==='leicht','Lackaufschlag gibt es bei '+pkg.label+' nicht.');
+  need(pkg.lackSurcharge||lack==='leicht'||lack===EXTREME_STAGE,'Lackaufschlag gibt es bei '+pkg.label+' nicht.');
 
   const extras=input.extras||{};
   const selected=[];
@@ -318,10 +327,10 @@ export function quoteV10(input,model=PRICE_MODEL_V10){
   const guideValue=conditions.includes('stark')||selected.some(item=>item.stage&&(item.extra.guideStages||[]).includes(item.stage));
   // Gegenprüfung Grok 22.12.2026: Ein Extra auf „stark“ (Tierhaare, Geruch, Dachhimmel) zählt für die Regel wie starke Verschmutzung.
   const stages=[...conditions,...selected.flatMap(item=>item.stage?[item.stage]:[])];
-  const noPrice=vehicle.priceMode==='inspection'||(model.noPriceRules||[]).some(rule=>rule.vehicleClass===input.vehicleClass&&rule.package===input.package&&stages.includes(rule.conditionStage));
+  const noPrice=vehicle.priceMode==='inspection'||conditions.includes(EXTREME_STAGE)||(model.noPriceRules||[]).some(rule=>rule.vehicleClass===input.vehicleClass&&rule.package===input.package&&stages.includes(rule.conditionStage));
   if(noPrice)return {status:'inspection',totalEur:null,rawCents:null,lines:[],customerLines:[],guideValue:false,fromPrice:false,maxAmount:false,notes:[INSPECTION_NOTE]};
 
-  /** @type {{key:string,label:string,amountCents:number,withFactor:boolean,included?:boolean,kind?:string,maxAmount?:boolean}[]} */
+  /** @type {{key:string,label:string,amountCents:number,withFactor:boolean,included?:boolean,onRequest?:boolean,kind?:string,maxAmount?:boolean}[]} */
   const lines=[];
   const table=pkg.surcharges||model.surcharges;
   lines.push({key:'paket',label:pkg.label,amountCents:pkg.basePriceEur*vehicle.factorPercent,withFactor:true});
@@ -337,10 +346,12 @@ export function quoteV10(input,model=PRICE_MODEL_V10){
   let fromPrice=pkg.listedAsFrom===true;
   for(const {key,extra,stage} of selected){
     const included=(extra.includedIn||[]).includes(input.package);
-    const value=included?0:(stage?extra.stages[stage]:extra.priceEur);
+    const price=stage?extra.stages[stage]:extra.priceEur;
+    const onRequest=!included&&price===null;
+    const value=included||onRequest?0:price;
     flat+=value;
     if(!included&&(extra.from||(stage&&(extra.fromStages||[]).includes(stage))))fromPrice=true;
-    lines.push({key,label:extra.label+(stage?' '+stage:''),amountCents:value*100,withFactor:false,included,kind:extra.kind||'extra'});
+    lines.push({key,label:extra.label+(stage?' '+stage:''),amountCents:value*100,withFactor:false,included,...(onRequest?{onRequest}:{}),kind:extra.kind||'extra'});
   }
   const chosen=new Set(selected.map(item=>item.key));
   const maxAmount=(model.maxAmountGroups||[]).some(group=>group.every(key=>chosen.has(key)));
@@ -352,11 +363,13 @@ export function quoteV10(input,model=PRICE_MODEL_V10){
     const top=members.reduce((best,line)=>line.amountCents>best.amountCents?line:best);
     for(const line of members){if(line===top)continue;flat-=line.amountCents/100;line.amountCents=0;line.maxAmount=true;}
   }
-  /** @type {{key:string,label:string,eur:number,included:boolean,maxAmount:boolean,guide:boolean,from:boolean}[]} */
-  const customerLines=selected.map(({key,extra,stage})=>{
-    const line=lines.find(item=>item.key===key);
-    return {key,label:line.label,eur:line.amountCents/100,included:line.included===true,maxAmount:line.maxAmount===true,
-      guide:Boolean(stage&&(extra.guideStages||[]).includes(stage)),from:!line.included&&Boolean(extra.from||(stage&&(extra.fromStages||[]).includes(stage)))};
+  /** @type {{key:string,label:string,eur:number,included:boolean,maxAmount:boolean,guide:boolean,from:boolean,onRequest:boolean}[]} */
+  const customerLines=lines.filter(line=>line.key!=='paket').map(line=>{
+    const item=selected.find(entry=>entry.key===line.key);
+    const included=line.included===true;
+    return {key:line.key,label:line.label,eur:line.amountCents/100,included,maxAmount:line.maxAmount===true,
+      guide:!included&&(item?Boolean(item.stage&&(item.extra.guideStages||[]).includes(item.stage)):line.label.endsWith(' stark')),
+      from:!included&&Boolean(item&&(item.extra.from||(item.stage&&(item.extra.fromStages||[]).includes(item.stage)))),onRequest:line.onRequest===true};
   });
   // Höchstbetrag mehrerer Zusätze: Was darüber liegt, zieht eine eigene, benannte Zeile wieder ab.
   (model.bundles||[]).forEach((bundle,index)=>{
@@ -365,15 +378,16 @@ export function quoteV10(input,model=PRICE_MODEL_V10){
     const key='hoechstbetrag_'+(index+1),label=bundle.label+': höchstens '+bundle.maxEur+' €';
     flat-=over;
     lines.push({key,label,amountCents:-over*100,withFactor:false,kind:'hoechstbetrag'});
-    customerLines.push({key,label,eur:-over,included:false,maxAmount:false,guide:false,from:false});
+    customerLines.push({key,label,eur:-over,included:false,maxAmount:false,guide:false,from:false,onRequest:false});
   });
   const rawCents=pkg.basePriceEur*vehicle.factorPercent+flat*100;
-  const totalEur=roundToNine(rawCents);
-  customerLines.unshift({key:'paket',label:pkg.label,eur:totalEur-customerLines.reduce((sum,line)=>sum+line.eur,0),included:false,maxAmount:false,
-    guide:conditions.includes('stark'),from:pkg.listedAsFrom===true});
+  const exactEur=roundToNine(pkg.basePriceEur*vehicle.factorPercent)+flat;
+  const totalEur=model.roundTotalToNine===true?roundToNine(exactEur*100):exactEur;
+  customerLines.unshift({key:'paket',label:pkg.label,eur:totalEur-flat,included:false,maxAmount:false,guide:false,from:pkg.listedAsFrom===true,onRequest:false});
   const notes=[];
   if(guideValue)notes.push(GUIDE_NOTE);
   if(fromPrice)notes.push(FROM_NOTE);
   if(maxAmount)notes.push(MAX_NOTE);
+  if(customerLines.some(line=>line.onRequest))notes.push(REQUEST_NOTE);
   return {status:'price',totalEur,rawCents,lines,customerLines,guideValue,fromPrice,maxAmount,notes};
 }

@@ -629,6 +629,9 @@ export let leasingFromPrice: number = prices.leasing;
 onPriceChange(() => {
   leasingFromPrice = prices.leasing;
 });
+/** Garantie bei Ceramic High End, nur mit den Angaben von Lars (24.12.2026). Einzige Garantie-Aussage der Webseite. */
+export const highEndGarantie =
+  "3 Jahre Garantie auf die Schutzleistung der Keramik, bei jährlicher Kontrolle und Pflege bei White-Gloss. Lässt die Schutzleistung nach, bessern wir nach. Ausgenommen sind Schäden durch Unfall, Steinschlag und falsche Pflege. Deine gesetzlichen Rechte bleiben davon unberührt.";
 export const leasingLimit = "Auch nach der Aufbereitung kann bei der Leasingrückgabe eine Nachzahlung anfallen.";
 
 export const services: ServicePage[] = priced(() => mitPanelLeistungen([
