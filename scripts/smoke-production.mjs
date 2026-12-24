@@ -26,7 +26,7 @@ const rating = "4,9 von 5 · 22 Google-Bewertungen";
 const newCities = legacyRollback ? [] : ["Alpirsbach", "Baiersbronn"].map((city) => ({
   path: `/abholservice/${city.toLowerCase()}`,
   heading: `Fahrzeugaufbereitung ${city} mit Abholung`,
-  markers: [rating, "Classic", "Signature", "Ceramic", "Leasing"],
+  markers: [rating, "Classic", "Signature", "Ceramic", "High End", "Leasing"],
 }));
 const adRoutes = legacyRollback ? [] : [
   ["/horb/aufbereitung", "/leistungen/fahrzeugaufbereitung"],

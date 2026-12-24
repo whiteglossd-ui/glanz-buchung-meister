@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://white-gloss.de/</loc><lastmod>2026-12-17</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>
+  <url><loc>https://white-gloss.de/</loc><lastmod>2026-12-24</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>
   <url><loc>https://white-gloss.de/freudenstadt-lossburg</loc><lastmod>2026-12-24</lastmod></url>
   <url><loc>https://white-gloss.de/preise</loc><lastmod>2026-12-24</lastmod></url>
-  <url><loc>https://white-gloss.de/konfigurator</loc><lastmod>2026-12-22</lastmod></url>
+  <url><loc>https://white-gloss.de/konfigurator</loc><lastmod>2026-12-24</lastmod></url>
   <url><loc>https://white-gloss.de/leistungen</loc><lastmod>2026-12-17</lastmod></url>
   <url><loc>https://white-gloss.de/leistungen/fahrzeugaufbereitung</loc><lastmod>2026-12-16</lastmod></url>
   <url><loc>https://white-gloss.de/leistungen/innenraumreinigung</loc><lastmod>2026-12-16</lastmod></url>
@@ -249,7 +249,8 @@
   <url><loc>https://white-gloss.de/leistungen/lederreparatur/schopfloch</loc></url>
   <url><loc>https://white-gloss.de/leistungen/geruchsneutralisation/schopfloch</loc></url>
   <url><loc>https://white-gloss.de/leistungen/scheinwerferaufbereitung/schopfloch</loc></url>
-  <url><loc>https://white-gloss.de/pakete/classic</loc><lastmod>2026-12-17</lastmod></url>
-  <url><loc>https://white-gloss.de/pakete/signature</loc><lastmod>2026-12-17</lastmod></url>
-  <url><loc>https://white-gloss.de/pakete/ceramic</loc><lastmod>2026-12-17</lastmod></url>
+  <url><loc>https://white-gloss.de/pakete/classic</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://white-gloss.de/pakete/signature</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://white-gloss.de/pakete/ceramic</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://white-gloss.de/pakete/high-end</loc><lastmod>2026-12-24</lastmod></url>
 </urlset>

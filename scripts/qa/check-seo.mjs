@@ -7,7 +7,7 @@ import { assertIsolatedGithubCi } from "../hosting-policy.mjs";
 import { googleProfile, googleRating } from "../../src/data/google-profile.ts";
 import { consolidatedPaths, publicSeo, filterIndexableSitemap } from "../../src/lib/seo-policy.ts";
 import { resolveSeoIntent } from "../../src/lib/seo-intents.ts";
-import { cities, site, packages, packageSlug } from "../../src/data/site.ts";
+import { cities, highEndGarantie, site, packages, packageSlug } from "../../src/data/site.ts";
 import { citySeoCopy } from "../../src/lib/city-copy.ts";
 import { TITLE_MAX, brandTitle } from "../../src/lib/brand-title.ts";
 import { qaBase } from "./ports.mjs";
@@ -266,7 +266,7 @@ await Promise.all(
             [site.city, "Loßburg", "Freudenstadt", "Nagold", "Rottenburg am Neckar"].every((town) => towns.includes(town)),
             `${path}: provider or locations missing`);
           check(offer?.["@type"] === "Offer" && offer.name === (ceramic ? "White-Gloss Ceramic" : "Leasingaufbereitung") &&
-            !("price" in offer) && offer.priceCurrency === "EUR" && price?.minPrice === (ceramic ? 899 : 349) &&
+            !("price" in offer) && offer.priceCurrency === "EUR" && price?.minPrice === (ceramic ? 599 : 379) &&
             price.priceCurrency === "EUR" && price.valueAddedTaxIncluded === true,
             `${path}: incorrect starting price`);
           check(lead === offer?.description?.replace(/\s+/g, " "), `${path}: intro and offer must match`);
@@ -275,7 +275,7 @@ await Promise.all(
               text.includes("2–4 Wochen") && text.includes("keine Garantie") && outgoing.includes("/b2b"),
               `${path}: incomplete private leasing information`);
             for (const copy of [lead, meta("description")[0] ?? ""]) {
-              check((copy.includes("unnötige Nachzahlungen vermeiden") || copy.includes("Keine Garantie auf null Nachzahlung")) && copy.includes("ab 349 €") &&
+              check((copy.includes("unnötige Nachzahlungen vermeiden") || copy.includes("Keine Garantie auf null Nachzahlung")) && copy.includes("ab 379 €") &&
                 copy.includes("Hol- und Bringservice"), `${path}: leasing summary is incomplete`);
             }
           }
@@ -285,13 +285,15 @@ await Promise.all(
           check([...html.matchAll(/<h2\b[^>]*>([\s\S]*?)<\/h2>/g)].some((m) => plain(m[1]) === localHeading)
             && outgoing.includes("/abholservice/freudenstadt") && outgoing.includes("/pakete/ceramic"),
             `${path}: regional heading and links to pickup and Ceramic`);
-          check(lead.includes("ab 899 € inkl. 19 % MwSt.") && !lead.includes("ca. 2 Tage") &&
+          check(lead.includes("ab 599 € inkl. 19 % MwSt.") && !lead.includes("ca. 2 Tage") &&
             lead.includes("Politur vor der Versiegelung inklusive") && text.includes("Hol- und Bringservice"),
             `${path}: incomplete Ceramic intro`);
           check((html.match(/class="mq__t"/g) ?? []).length === 1 && html.includes("No Compromise. Only Results.") &&
             text.includes("So viel wie nötig. So schonend wie möglich."), `${path}: missing Ceramic copy`);
-          check(!/garantie|warranty|\d+\s*Jahr|(?:1[.\s]?800|3[.\s]?000)\s*€/i.test(
-            [text, meta("description")[0], JSON.stringify(nodes)].join(" ")), `${path}: unapproved claim`);
+          // Freigegeben sind nur die Standzeiten (Ceramic bis zu 1 Jahr, High End 3 bis 4 Jahre) und die eine High-End-Garantie im Wortlaut.
+          const claims = [text, meta("description")[0], JSON.stringify(nodes)].join(" ")
+            .replaceAll(highEndGarantie, "").replace(/bis zu 1 Jahr\b|3 bis 4 Jahren?\b/g, "");
+          check(!/garantie|warranty|\d+\s*Jahr|(?:1[.\s]?800|3[.\s]?000)\s*€/i.test(claims), `${path}: unapproved claim`);
         }
         if (path === "/freudenstadt-lossburg") {
           const shops = nodes.filter((n) => n["@type"] === "AutomotiveBusiness");

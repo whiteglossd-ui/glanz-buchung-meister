@@ -21,14 +21,14 @@ vi.mock("../data/prices.ts", async (load) => {
   return {
     ...real,
     vehicleFactors: { ...real.vehicleFactors, suv: 1.2 },
-    prices: { ...real.prices, keramik: 977, premium: 357, leasing: 359 },
+    prices: { ...real.prices, keramik: 977, premium: 357 },
   };
 });
 it("propagates a test-only ceramic price from the catalogue to every sales surface", async () => {
   const pack = packages.find((p) => p.id === "keramik")!;
   assert.equal(pack.price, 977);
-  // Leasing ist ein eigener Wert und folgt nicht dem Signature-Preis.
-  assert.equal(leasingFromPrice, 359);
+  // Leasingaufbereitung ist Signature (Lars, 24.12.2026) und folgt dessen Preis.
+  assert.equal(leasingFromPrice, 357);
   // 977 × 1,2 = 1.172,40, nächste 9: 1.169 €.
   assert.equal(quoteTotal({ packageId: "keramik", classId: "suv", extraIds: [] }).total, 1169);
   assert.match(pack.body, /977/);
@@ -59,13 +59,15 @@ it("propagates a test-only ceramic price from the catalogue to every sales surfa
   assert.match(renderToStaticMarkup(createElement(RouterProvider, { router })), /977/);
   for (const file of offerFiles()) {
     assert.match(file, /White-Gloss Ceramic ab 977 €/);
-    assert.match(file, /Leasingaufbereitung ab 359 €/);
-    assert.match(file, /- SUV \/ Limousine: Classic ab 199\s€, Signature ab 429\s€, Ceramic ab 1\.169\s€\n/);
+    assert.match(file, /Leasingaufbereitung mit White-Gloss Signature ab 357 €/);
+    assert.match(file, /- SUV \/ Limousine: Classic ab 199\s€, Signature ab 429\s€, Ceramic ab 1\.169\s€, Ceramic High End ab 1\.439\s€\n/);
   }
   const chosen = selectedExtras("keramik", "leder,glas,felgen,alcantara,dachhimmel");
-  const q = quoteTotal({ packageId: "keramik", classId: "kompakt", extraIds: chosen });
-  assert.deepEqual(chosen, ["felgen", "alcantara", "dachhimmel"]);
-  // 977 + 119 + 99 (höherer Betrag von Alcantara und Dachhimmel) = 1.195, nächste 9: 1.199 €.
+  // Leder- und Glasschutz sind bei Ceramic nicht dabei, bei High End ist alles enthalten.
+  assert.deepEqual([...chosen].sort(), ["alcantara", "dachhimmel", "felgen", "glas", "leder"]);
+  assert.deepEqual(selectedExtras("highend", "leder,glas,felgen,alcantara,dachhimmel"), []);
+  const q = quoteTotal({ packageId: "keramik", classId: "kompakt", extraIds: ["felgen", "alcantara", "dachhimmel"] });
+  // 977 + 120 + 100 (höherer Betrag von Alcantara und Dachhimmel) = 1.197, nächste 9: 1.199 €.
   assert.equal(q.total, 1199);
   assert.equal(q.maximum, true);
   assert.equal(

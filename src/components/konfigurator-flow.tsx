@@ -655,6 +655,7 @@ export function KonfiguratorFlow({
               <div className="kf-bill">
                 <ul className="kf-bill__lines">
                   {aufschluesselung}
+                  <Zeilen zeilen={summe.anfrage} />
                   <li data-uebergabe-zeile><span>{ort}</span><span>{abholPreis || "nach Termin"}</span></li>
                 </ul>
                 <p className="kf-bill__total"><span>Gesamtpreis inkl. 19 % MwSt.</span><b data-preis-gesamt={summe.preisText}>{summe.preisText}</b></p>

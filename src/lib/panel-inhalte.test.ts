@@ -47,11 +47,11 @@ test("Leistung, Ort, Seite und Google-Angaben kommen geändert an, Preise aus de
   });
   const leder = services.find((s) => s.slug === "lederpflege")!;
   assert.deepEqual(leder.body, ["Erster Absatz.", "Zweiter Absatz."]);
-  assert.equal(leder.intro, "Neue Einleitung ab 899 €.");
-  assert.equal(servicePageCopy.lederpflege?.intro, "Neue Einleitung ab 899 €.");
+  assert.equal(leder.intro, "Neue Einleitung ab 599 €.");
+  assert.equal(servicePageCopy.lederpflege?.intro, "Neue Einleitung ab 599 €.");
   assert.equal(cities.find((c) => c.slug === "freudenstadt")!.blurb, "Neue Ortseinleitung.");
   assert.equal(homeCopy.heading, "Neue Überschrift");
-  assert.equal(panelInhalte().seo["/"].title, "Neuer Titel ab 899 €");
+  assert.equal(panelInhalte().seo["/"].title, "Neuer Titel ab 599 €");
   assert.deepEqual(panelSeiten().sort(), ["/", "/abholservice/freudenstadt", "/leistungen/lederpflege"]);
   const xml = "<url><loc>https://white-gloss.de/leistungen/lederpflege</loc><lastmod>2026-12-01</lastmod></url><url><loc>https://white-gloss.de/faq</loc><lastmod>2026-12-01</lastmod></url>";
   assert.equal(

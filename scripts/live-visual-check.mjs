@@ -137,11 +137,11 @@ try {
       await extrasBox.locator("summary").click();
     const extras = await extrasBox.locator('input[type=checkbox][id^="extra-"]').count();
     await page.locator("#extra-felgen").check();
-    const kompakt = await total(page, sel, "468 €");
+    const kompakt = await total(page, sel, "499 €");
     await page.screenshot({ path: `${output}/${name}-buchung-extras.png` });
     await steps.nth(0).click();
     await page.locator('input[name="klasse"][value="suv"]').check();
-    const suv = await total(page, sel, "585 €");
+    const suv = await total(page, sel, "589 €");
     await page.screenshot({ path: `${output}/${name}-buchung-auswahl.png` });
     await steps.nth(2).click();
     await page.locator("#name").waitFor({ state: "visible" });
@@ -153,7 +153,7 @@ try {
       suv,
       gsapLoaded: assets.some((path) => /\/assets\/gsap-/.test(path)),
     });
-    assert.equal(extras, 11, "Eleven bookable extras after retiring the ceramic add-on");
+    assert.equal(extras, 12, "Twelve bookable extras after retiring the ceramic add-on");
     assert.equal(await page.locator("#extra-keramik-ultra").count(), 0, "Retired ceramic add-on stays unavailable");
     await context.close();
   }

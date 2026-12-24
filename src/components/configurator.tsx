@@ -35,7 +35,7 @@ import { useBookingDraft, useWorkshopDraft, clearBookingDraft, appliedBookingEnt
 import { berlinWallToUtc, defaultWorkEnd, rangesOverlap } from "@/lib/booking-time";
 import "@/styles/booking-editorial.css";
 import "@/styles/dark-booking.css";
-import { ceramicWheels, klassenPreis, surfaceNotice } from "@/data/prices";
+import { klassenPreis, surfaceNotice } from "@/data/prices";
 import { lossburgLocation } from "@/data/home-location";
 
 const stepLabels = ["Fahrzeug & Paket", "Extras & Abholung", "Kontakt & Anfrage"] as const;

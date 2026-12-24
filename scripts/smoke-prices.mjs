@@ -1,5 +1,6 @@
 // Paketpreise der Live-Prüfung: Preisseite und Preis-Konfigurator müssen dieselben Preise nennen.
-const names = ["Classic", "Signature", "Ceramic", "Leasing"];
+// „High End“ steht vor „Ceramic“, weil das Paket „Ceramic High End“ heißt. Leasing läuft über Signature und hat keinen eigenen Preis.
+const names = ["Classic", "Signature", "High End", "Ceramic"];
 
 /** Preise aus den JSON-LD-Angeboten einer Seite, je Paket. */
 export function packagePrices(html) {

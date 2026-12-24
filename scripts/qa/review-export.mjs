@@ -138,14 +138,14 @@ export async function exportReview(runId) {
       await page.waitForFunction(
         () =>
           document.querySelector(".booking-price strong")?.textContent.replace(/\D/g, "") ===
-          "1019",
+          "719",
       );
       for (const id of ["alcantara", "dachhimmel"])
         await page.locator("#extra-" + id).press("Space");
-      // 899 + 119 + 99 (nur der höhere Betrag von Alcantara und Dachhimmel) = 1.117, nächste 9: 1.119 €.
+      // 599 + 120 + 100 (nur der höhere Betrag von Alcantara und Dachhimmel) = 819 €.
       await page.waitForFunction(() =>
-        document.querySelector(".booking-price strong")?.textContent.replace(/\D/g, "") === "1119");
-      console.log("REVIEW", width, "Ceramic + Felgen 1019, + Alcantara + Dachhimmel 1119");
+        document.querySelector(".booking-price strong")?.textContent.replace(/\D/g, "") === "819");
+      console.log("REVIEW", width, "Ceramic + Felgen 719, + Alcantara + Dachhimmel 819");
       const writes = [];
       page.on("request", (req) => {
         if (!["GET", "HEAD"].includes(req.method())) writes.push(req.method());

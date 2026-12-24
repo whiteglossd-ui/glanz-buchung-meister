@@ -263,7 +263,7 @@ describe("Ortsseiten mit eigenem Ortsabschnitt", () => {
       const free = ["alpirsbach", "freudenstadt", "sulz-am-neckar"].includes(slug);
       assert.equal(cityAreaPickupPrice(city), free ? "kostenlos" : "Preis nach Entfernung");
       const faq = cityAreaFaqs(city).map(({ a }) => a).join(" ");
-      if (free) assert.match(faq, /Hol- und Bringservice für alle Pakete kostenlos/);
+      if (free) assert.match(faq, /Hol- und Bringservice ab dem Paket Signature kostenlos/);
       else assert.match(faq, /Preis nach Entfernung.*morgens in Horb am Neckar.*Adresse.*vor der Zusage/);
     }
   });
@@ -280,7 +280,7 @@ describe("Ortsseiten mit eigenem Ortsabschnitt", () => {
       assert.ok(html.includes("Leasingrückgabe: Aufbereitung vor der Rückgabe"), slug);
       assert.ok(html.includes("Innenraumreinigung und Lederpflege"), slug);
       assert.ok(html.includes("4,9 von 5 · 22 Google-Bewertungen"), slug);
-      for (const price of ["169", "379", "899"]) assert.ok(html.includes(`ab ${price}`), `${slug} ${price}`);
+      for (const price of ["169", "379", "599"]) assert.ok(html.includes(`ab ${price}`), `${slug} ${price}`);
       assert.ok(html.includes("Politur vor der Versiegelung inklusive"), slug);
       for (const href of ["/preise", "/leistungen/keramikversiegelung", "/leistungen/leasingrueckgabe", "/kontakt", "/leistungen/innenraumreinigung"]) {
         assert.ok(html.includes(`href="${href}"`), `${slug} ${href}`);

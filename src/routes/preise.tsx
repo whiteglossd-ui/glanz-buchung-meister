@@ -44,7 +44,7 @@ const packagePhotos = {
 /** Fahrzeugklasse der Webseite ↔ Spalte der Express-Preise. */
 const expressKlasse = { kompakt: "kompakt", suv: "suv", transporter: "transporter" } as const;
 
-const packageImageSizes = "auto, (max-width: 699px) 90vw, (max-width: 999px) 43vw, 490px";
+const packageImageSizes = "auto, (max-width: 699px) 90vw, (max-width: 1279px) 43vw, 330px";
 
 const pricingFaqs = priced(() => [
   {

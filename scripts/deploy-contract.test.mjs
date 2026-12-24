@@ -23,14 +23,14 @@ test("live price check requires the same package prices on the price page and in
     `<script type="application/ld+json">${JSON.stringify({ "@graph": Object.entries(prices).map(([name, value]) => ({
       "@type": "Offer", name, priceSpecification: { "@type": "PriceSpecification", [key]: value },
     })) })}</script>`;
-  const built = { "White-Gloss Classic": 169, "White-Gloss Signature": 379, "White-Gloss Ceramic": 899, "Leasingaufbereitung ab 349 €": 349 };
-  const konfigurator = { Classic: "169", Signature: "379", Ceramic: "899", Leasingrückgabe: "349" };
+  const built = { "White-Gloss Classic": 169, "White-Gloss Signature": 379, "White-Gloss Ceramic": 599, "White-Gloss Ceramic High End": 1199, "Leasingaufbereitung mit White-Gloss Signature ab 379 €": 379 };
+  const konfigurator = { Classic: "169", Signature: "379", Ceramic: "599", "Ceramic High End": "1199" };
   assert.deepEqual(packagePriceProblems(page(built, "minPrice"), page(konfigurator)), []);
   // Neue Preise aus dem Panel sind erlaubt, solange beide Seiten sie zeigen.
   assert.deepEqual(packagePriceProblems(page({ ...built, "White-Gloss Classic": 179 }, "minPrice"), page({ ...konfigurator, Classic: "179" })), []);
   for (const bad of [
     [{ ...built, "White-Gloss Classic": 149 }, konfigurator],
-    [built, { ...konfigurator, Leasingrückgabe: "359" }],
+    [built, { ...konfigurator, "Ceramic High End": "1209" }],
     [{ ...built, "White-Gloss Ceramic": 1123.75 }, { ...konfigurator, Ceramic: "1123.75" }],
     [Object.fromEntries(Object.entries(built).slice(1)), konfigurator],
   ]) assert.equal(packagePriceProblems(page(bad[0], "minPrice"), page(bad[1])).length, 1);

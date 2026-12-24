@@ -3,7 +3,7 @@ import { qaBase } from "./ports.mjs";
 import { assertIsolatedGithubCi } from "../hosting-policy.mjs";
 assertIsolatedGithubCi();
 export async function packageFocus(page, engine, width) {
-  for (const slug of ["classic", "signature", "ceramic"]) {
+  for (const [slug, extra] of [["classic", "ozon"], ["signature", "ozon"], ["ceramic", "ozon"], ["high-end", "leder-repair"]]) {
     await page.goto(qaBase + "/pakete/" + slug, { waitUntil: "load" });
     await page.locator("main fieldset:enabled").waitFor();
     const decline = page.getByRole("button", { name: "Ablehnen", exact: true });
@@ -31,8 +31,8 @@ export async function packageFocus(page, engine, width) {
     assert.ok(await focus.isChecked());
     assert.match(
       await page.locator("main a[href*='paket=']").last().getAttribute("href"),
-      /extras=ozon/,
+      new RegExp("extras=" + extra),
     );
-    console.log("FOCUS", engine, width, slug, "Tab, outline, Space, Ozon");
+    console.log("FOCUS", engine, width, slug, "Tab, outline, Space,", extra);
   }
 }

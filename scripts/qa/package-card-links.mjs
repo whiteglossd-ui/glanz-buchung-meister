@@ -4,6 +4,7 @@ const details = [
   { name: "White-Gloss Classic", slug: "classic", service: "Innenraumreinigung" },
   { name: "White-Gloss Signature", slug: "signature", service: "Lackkorrektur" },
   { name: "White-Gloss Ceramic", slug: "ceramic", service: "Keramikversiegelung" },
+  { name: "White-Gloss Ceramic High End", slug: "high-end", service: "Keramikversiegelung" },
 ];
 
 // The same assertions cover the untouched HTTP response and the interactive DOM.
@@ -31,7 +32,7 @@ export async function verifyPackageLinks(page, path, html = null) {
       return link;
     });
   }
-  assert.equal(result.length, details.length, `${path}: expected three package cards`);
+  assert.equal(result.length, details.length, `${path}: expected four package cards`);
   for (const { name, slug } of details) {
     const card = result.find(({ heading }) => heading === name);
     assert.ok(card, `${path}: missing ${name}`);

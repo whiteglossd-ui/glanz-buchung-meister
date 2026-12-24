@@ -754,7 +754,7 @@ try {
           outlined: parseFloat(getComputedStyle(whatsapp).borderTopWidth) > 0,
           aboveWhatsapp: link.getBoundingClientRect().bottom <= whatsapp.getBoundingClientRect().top,
           adviceHeight: whatsapp.getBoundingClientRect().height,
-          rundumBelowPackages: packages.length === 3 && [...packages].every((button) => button.getBoundingClientRect().bottom <= rundum.top)
+          rundumBelowPackages: packages.length === 4 && [...packages].every((button) => button.getBoundingClientRect().bottom <= rundum.top)
             && rundum.bottom <= vehicles.top && rundum.height >= 44,
         };
       });
@@ -763,7 +763,7 @@ try {
       assert.equal(appearance.secondary, "none");
       assert.ok(appearance.aboveWhatsapp);
       assert.ok(appearance.outlined && appearance.adviceHeight >= 44, "The consultation link is a full-size outlined button.");
-      assert.ok(appearance.rundumBelowPackages, "Rundum-Service sits between the three packages and the vehicle classes.");
+      assert.ok(appearance.rundumBelowPackages, "Rundum-Service sits between the four packages and the vehicle classes.");
       await page.locator("#buchung").screenshot({ path: `.qa-output/review-request-${path === "/" ? "" : "lossburg-"}${width}.png` });
       if (regional) {
         await page.locator("#eroeffnung").screenshot({ path: `.qa-output/review-regional-pickup-${width}.png` });

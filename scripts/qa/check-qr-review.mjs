@@ -13,7 +13,7 @@ assert.equal(process.env.FRONTEND_BASE_URL, qaBase);
 
 const canonicalOrigin = new URL(contactCard.website).origin;
 const cardPath = "/visitenkarte.html";
-const gallery = ["/", "/preise", "/leistungen", "/pakete/classic", "/pakete/signature", "/pakete/ceramic", cardPath];
+const gallery = ["/", "/preise", "/leistungen", "/pakete/classic", "/pakete/signature", "/pakete/ceramic", "/pakete/high-end", cardPath];
 const output = ".qa-output/qr-review";
 await mkdir(output, { recursive: true });
 
@@ -41,10 +41,10 @@ async function capturePackageCards(page, path, width, slug) {
   const home = path === "/";
   const cards = page.locator(home ? ".sh-pk__grid > article" : "#paketkatalog > li");
   const actions = home ? ".prow__act" : ".pricing-actions";
-  assert.equal(await cards.count(), 3, path + " package cards");
+  assert.equal(await cards.count(), 4, path + " package cards");
   // The desktop grid fits on one screen. At 390px each card is its own row.
-  const groups = width === 390 ? [[0], [1], [2]] : [[0, 1, 2]];
-  const packages = ["classic", "signature", "ceramic"];
+  const groups = width === 390 ? [[0], [1], [2], [3]] : [[0, 1, 2, 3]];
+  const packages = ["classic", "signature", "ceramic", "high-end"];
   for (const indices of groups) {
     const first = cards.nth(indices[0]);
     await first.evaluate(card => card.scrollIntoView({ block: "center", behavior: "instant" }));
