@@ -43,7 +43,7 @@ test("aufNeun rundet wie die Engine: nächste 9, Gleichstand nach oben", () => {
 });
 
 test("Klassenpreise ohne Cent: 169/209/259, 379/469/589, 599/749/929, 1.199/1.499/1.859", () => {
-  const tabelle = packages.map((p) => vehicleClasses.map((k) => klassenPreis(p.price, k.factor)));
+  const tabelle = packages.map((p) => vehicleClasses.map((k) => klassenPreis(p.id, k.id)));
   assert.deepEqual(tabelle, [[169, 209, 259], [379, 469, 589], [599, 749, 929], [1199, 1499, 1859]]);
   assert.equal(classPriceLine(vehicleClasses[1]), "Classic ab 209\u00a0€, Signature ab 469\u00a0€, Ceramic ab 749\u00a0€, Ceramic High End ab 1.499\u00a0€");
 });

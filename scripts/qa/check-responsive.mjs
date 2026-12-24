@@ -611,11 +611,14 @@ try {
       await toggle.press("Enter");
       const menu = page.getByRole("dialog", { name: "Hauptnavigation", exact: true });
       await menu.waitFor({ state: "visible" });
-      // Sandbox-Menü (Inhaberauftrag 15.12.2026): Gruppen Pflege, Partnerbetriebe, Service, Mehr.
-      assert.equal(await menu.locator(".mn__g a").first().getAttribute("href"), "/leistungen");
+      // Oben Preis, Termin und Kontakt, dann Pakete und die Gruppen Pflege, Partnerbetriebe, Service, Mehr (Lars, 24.12.2026).
+      assert.equal(await menu.locator(".mn__g a").first().getAttribute("href"), "/pakete/classic");
+      assert.equal(await menu.locator(".mn__go a").first().getAttribute("href"), "/konfigurator");
+      const targets = await menu.locator(".mn a").evaluateAll((links) => links.map((link) => link.getAttribute("href")));
+      assert.equal(new Set(targets).size, targets.length, `${width}px: every menu target appears once.`);
       assert.equal(await menu.getByRole("link", { name: "Startseite Horb", exact: true }).getAttribute("href"), "/");
       assert.equal(await menu.getByRole("link", { name: "Preise", exact: true }).getAttribute("href"), "/preise");
-      assert.equal(await menu.getByRole("link", { name: "Hol- und Bringservice", exact: true }).getAttribute("href"), "/abholservice");
+      assert.equal(await menu.getByRole("link", { name: "Hol- und Bringservice ab Signature", exact: true }).getAttribute("href"), "/abholservice");
       assert.equal(await menu.locator('a[href="/#buchung"]').count(), 1, "The menu offers a single booking action.");
       // CSS can expose the portal before React's showModal/focus effect runs.
       // Await the required native-modal/focus result; never inject focus here.

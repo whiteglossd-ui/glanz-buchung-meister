@@ -111,7 +111,7 @@ export async function exportReview(runId) {
         ["ceramic", "keramik"],
       ]) {
         await page.goto(origin + "/pakete/" + slug, { waitUntil: "networkidle" });
-        await page.locator("main fieldset:enabled").waitFor();
+        await page.locator("main fieldset[data-ready]").waitFor();
         await page
           .locator("main fieldset label")
           .filter({ hasText: "Ozon" })

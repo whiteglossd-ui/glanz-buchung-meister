@@ -75,7 +75,7 @@ export function PackageShowcase() {
                   <p>{pack.kicker}</p>
                   <div className="wg-package-detail">
                     <p className="wg-rail-price">
-                      ab <strong>{eur(klassenPreis(pack.price, vehicle.factor))}</strong>
+                      ab <strong>{eur(klassenPreis(pack.id, vehicle.id))}</strong>
                     </p>
                     <p className="wg-rail-terms">
                       {site.vatNote}

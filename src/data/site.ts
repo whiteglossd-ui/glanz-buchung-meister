@@ -626,7 +626,7 @@ export function extraIncluded(packageId: PackageId | undefined, extraId: string)
 
 /** Ab-Preise aller Pakete für eine Fahrzeugklasse, z. B. „Classic ab 209 €, Signature ab 469 €, Ceramic ab 749 €, Ceramic High End ab 1.499 €“. */
 export function classPriceLine(klass: VehicleClass) {
-  return aktivePakete.map((p) => `${p.name.replace(/^White-Gloss /, "")} ab ${eur(klassenPreis(p.price, klass.factor))}`).join(", ");
+  return aktivePakete.map((p) => `${p.name.replace(/^White-Gloss /, "")} ab ${eur(klassenPreis(p.id, klass.id))}`).join(", ");
 }
 
 /**
@@ -648,7 +648,7 @@ export function quoteTotal(opts: {
     .reduce((s, e) => s + e.price, 0) - (maximum ? Math.min(prices.alcantara, prices.dachhimmel) : 0);
   const city = opts.citySlug ? cities.find((c) => c.slug === opts.citySlug) : undefined;
   const pickup = city ? cityPickupFee(city, opts.packageId) : opts.citySlug ? null : 0;
-  const subtotal = aufNeun(klassenPreis(pack.price, klass.factor) + extrasSum);
+  const subtotal = aufNeun(klassenPreis(pack.id, klass.id) + extrasSum);
   return {
     pack,
     klass,

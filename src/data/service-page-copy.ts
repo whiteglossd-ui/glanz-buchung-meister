@@ -1,5 +1,5 @@
 import { mitPanelFragen, neuePanelFragen, panelInhalte } from "./panel-inhalte.ts";
-import { klassenPreis, priced, prices, vehicleFactors } from "./prices.ts";
+import { klassenPreis, priced, prices } from "./prices.ts";
 import { lossburgAddressLabel, lossburgLocation } from "./home-location.ts";
 import { leasingFromPrice, site, type ServicePage } from "./site.ts";
 
@@ -59,7 +59,7 @@ export const servicePageCopy: Partial<Record<string, ServiceCopy>> = priced(() =
       },
       {
         q: "Was kostet Keramikversiegelung bei White-Gloss?",
-        a: `White-Gloss Ceramic kostet ab ${prices.keramik} € inkl. 19 % MwSt. für die Kompaktklasse. Für SUV/Limousine kostet es ab ${klassenPreis(prices.keramik, vehicleFactors.suv).toLocaleString("de-DE")} €, für Transporter ab ${klassenPreis(prices.keramik, vehicleFactors.transporter).toLocaleString("de-DE")} €. Ceramic High End mit 3 bis 4 Jahren Standzeit beginnt bei ${prices.highend.toLocaleString("de-DE")} €. Den verbindlichen Preis nennen wir nach Prüfung deines Fahrzeugs vor Arbeitsbeginn.`,
+        a: `White-Gloss Ceramic kostet ab ${prices.keramik} € inkl. 19 % MwSt. für die Kompaktklasse. Für SUV/Limousine kostet es ab ${klassenPreis("keramik", "suv").toLocaleString("de-DE")} €, für Transporter ab ${klassenPreis("keramik", "transporter").toLocaleString("de-DE")} €. Ceramic High End mit 3 bis 4 Jahren Standzeit beginnt bei ${prices.highend.toLocaleString("de-DE")} €. Den verbindlichen Preis nennen wir nach Prüfung deines Fahrzeugs vor Arbeitsbeginn.`,
       },
       {
         q: "Holt ihr mein Auto für die Keramikversiegelung auch in Freudenstadt ab?",

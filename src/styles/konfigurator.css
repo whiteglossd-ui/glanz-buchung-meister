@@ -95,7 +95,13 @@
 .kf-consent{display:flex;gap:12px;align-items:flex-start;margin:0 0 20px;font:400 14px/1.5 var(--ui);color:var(--ink-2)}
 .kf-consent input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--color-accent,#bfcee0)}
 .kf-consent a{color:var(--ink);text-decoration:underline}
-.kf-error{color:var(--color-danger,#ed9b82);font:400 14px/1.5 var(--ui)}
+/* Fehler: rot, mit Rand und Zeichen, damit man sie auch ohne Farbe erkennt. */
+.kf{--kf-fehler:#ff7a70}
+.kf-error{display:flex;gap:8px;padding:10px 12px;border:1px solid var(--kf-fehler);border-radius:var(--radius-control,2px);background:color-mix(in srgb,var(--kf-fehler) 12%,transparent);color:var(--kf-fehler);font:500 14px/1.5 var(--ui)}
+.kf-error::before{content:"!";flex:none;display:grid;place-items:center;width:18px;height:18px;margin-top:1px;border:1px solid currentColor;border-radius:50%;font:600 12px/1 var(--ui)}
+.kf.kf .kf-field .kf-error{margin:0}
+.kf.kf .kf-field [aria-invalid="true"],.kf-consent input[aria-invalid="true"]{border-color:var(--kf-fehler);outline-color:var(--kf-fehler);box-shadow:inset 0 0 0 1px var(--kf-fehler)}
+.kf-field__hinweis{font:400 12px/1.4 var(--ui);color:var(--ink-3,#999)}
 .kf-nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:8px}
 .kf-sum{padding:22px;border:1px solid var(--line);border-radius:var(--radius-card,4px);background:var(--card)}
 .kf-sum__label{font:500 11px/1.4 var(--ui);letter-spacing:.22em;text-transform:uppercase;color:var(--ink-2)}
@@ -333,3 +339,33 @@
 @media (max-width:699px){.kf-paket__bild{order:1}}
 .kf-express__liste .kf-express__knopf{grid-column:1/-1;justify-content:center;margin-top:8px}
 @media (min-width:700px){.kf-express__liste>li{grid-template-rows:auto 1fr auto}}
+
+/* Großer Lauf 24.12.2026: Gründe je Preiszeile, „Ohne Aufpreis dabei“, alle Angaben in der Übersicht änderbar. */
+.kf-zeile__grund{display:block;margin-top:2px;font:400 12px/1.4 var(--ui);color:var(--ink-3,#999)}
+.kf-dabei{margin:12px 0 0;padding:12px 0 0;border-top:1px dashed var(--line)}
+.kf.kf .kf-dabei__titel{margin:0 0 6px;font:500 13px/1.4 var(--ui);color:var(--ink)}
+.kf.kf .kf-dabei ul{margin:0;padding:0;list-style:none;display:grid;gap:6px;font:400 13px/1.4 var(--ui);color:var(--ink-2)}
+.kf-dabei li{display:flex;justify-content:space-between;gap:12px}
+.kf-dabei li>span:last-child,.kf-aufstellung__zeilen li>span:last-child,.kf-bill__lines li>span:last-child,.kf-sum__lines li>span:last-child{flex:none;max-width:50%;text-align:right}
+.kf.kf .kf-aufstellung .kf-aufstellung__zeilen{margin:0;padding:0;list-style:none;display:grid;gap:8px;font:400 13px/1.4 var(--ui);color:var(--ink-2)}
+.kf-aufstellung__zeilen li{display:flex;justify-content:space-between;gap:12px}
+.kf-paket .kf-aufstellung{margin-top:4px;padding-bottom:4px}
+.kf.kf.kf.kf .kf-paket .kf-aufstellung>summary{padding:0}
+.kf-bau .kf-aufstellung[open]{padding-bottom:12px}
+.kf-bau .kf-aufstellung>:not(summary){margin-inline:16px}
+.kf.kf .kf-bau .kf-aufstellung :is(ul){padding-left:0}
+.kf.kf .kf-angaben[data-angaben]>summary{gap:8px;padding-block:10px}
+.kf.kf .kf-angaben__liste{margin:0;padding:0;list-style:none;display:grid}
+.kf.kf details.kf-angaben .kf-angaben__liste{padding:0 18px 8px}
+.kf-angaben__liste li{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:4px 0;border-top:1px solid var(--line);font:400 14px/1.45 var(--ui);color:var(--ink-2)}
+.kf-angaben__liste li:first-child{border-top:0}
+.kf-angaben__liste .kf-link{flex:none}
+.kf.kf .kf-sum__zzgl{margin:4px 0 0;font:500 14px/1.4 var(--ui);color:var(--ink)}
+.kf.kf .kf-bill .kf-sum__zzgl{text-align:right}
+.kf.kf .kf-ja__staerke{margin:14px 0 8px;font:500 14px/1.4 var(--ui);color:var(--ink)}
+.kf-place__ab{color:var(--ink-2)}
+.kf-options>:is(.kf-field,.kf-error){grid-column:1/-1}
+.kf :is(#kf-uebergabe,#kf-angaben,.kf-field input,[data-angaben]){scroll-margin-top:120px}
+.kf-dabei + .kf-sum__lines,.kf-sum__lines[data-sonst]{margin-top:12px}
+/* Am PC bleibt der Knopf der Preisbox im Bild, auch wenn die Aufschlüsselung lang ist. */
+@media (min-width:1000px){.kf-sum{display:flex;flex-direction:column;max-height:max(420px,calc(100dvh - 130px))}.kf-sum__detail{flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}}

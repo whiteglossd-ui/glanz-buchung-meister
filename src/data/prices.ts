@@ -34,6 +34,15 @@ export const builtInPrices = {
   faktorKompakt: 100,
   faktorSuv: 125,
   faktorTransporter: 155,
+  // Eigener Paketpreis je Fahrzeugklasse aus dem Panel. 0 heißt: errechnet aus Grundpreis × Größenfaktor.
+  basisSuv: 0,
+  basisTransporter: 0,
+  premiumSuv: 0,
+  premiumTransporter: 0,
+  keramikSuv: 0,
+  keramikTransporter: 0,
+  highendSuv: 0,
+  highendTransporter: 0,
 } as const;
 
 export type PriceKey = keyof typeof builtInPrices;
@@ -125,9 +134,10 @@ export const surfaceNotice = "Alcantara und Dachhimmel können dieselbe Fläche 
 export function aufNeun(euro: number) {
   return Math.max(9, Math.floor((Math.round(euro * 100) - 400) / 1000) * 10 + 9);
 }
-/** Paketpreis je Fahrzeugklasse. */
-export function klassenPreis(preis: number, faktor: number) {
-  return aufNeun(preis * faktor);
+/** Paketpreis je Fahrzeugklasse: der eigene Preis aus dem Panel, sonst Grundpreis × Größenfaktor. Gleiche Regel wie `quoteV10`. */
+export function klassenPreis(paket: "basis" | "premium" | "keramik" | "highend", klasse: "kompakt" | "suv" | "transporter") {
+  const eigener = klasse === "kompakt" ? 0 : prices[`${paket}${klasse === "suv" ? "Suv" : "Transporter"}`];
+  return aufNeun(eigener || prices[paket] * vehicleFactors[klasse]);
 }
 export function priceText(template: string) {
   return template.replace(/\{\{(\w+)\}\}/g, (_, key: string) => {

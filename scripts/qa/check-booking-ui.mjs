@@ -784,7 +784,7 @@ try {
       await page.locator('input[name="paket"][value="premium"]').check();
       await page.locator('#paket-keramik .pricing-actions a[href="/pakete/ceramic"]').click();
       await page.waitForURL(url => url.pathname === "/pakete/ceramic");
-      await page.locator("main fieldset:enabled").waitFor();
+      await page.locator("main fieldset[data-ready]").waitFor();
       const extras = page.locator("main fieldset input[type=checkbox]");
       assert.equal(await extras.count(), 12);
       await page.locator("main fieldset label").filter({hasText:"Ozon"}).locator("input").check();

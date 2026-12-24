@@ -279,7 +279,7 @@ function LeistungenIndex() {
       </section>
 
       <section id="abholung" className="section mx-auto max-w-7xl px-4 sm:px-6">
-        <p className="kicker">{cities.length} Abholorte, davon 9 mit kostenlosem Hol- und Bringservice</p>
+        <p className="kicker">{cities.length} Abholorte, davon 9 mit kostenlosem Hol- und Bringservice ab Signature</p>
         <h2 className="heading-2 mt-4">{heroText("Hol- und Bringservice nach Ort")}</h2>
         <p className="mt-4 max-w-2xl text-muted">
           {pickupTierSummary()}.{" "}

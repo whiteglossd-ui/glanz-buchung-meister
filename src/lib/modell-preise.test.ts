@@ -17,6 +17,8 @@ const geaendert = modell((m) => {
   m.packages.classic.basePriceEur = 187;
   m.packages.high_end.basePriceEur = 1265;
   m.vehicleClasses.mittelklasse.factorPercent = 133;
+  m.packages.signature.classPricesEur = { mittelklasse: 489 };
+  m.packages.ceramic.classPricesEur = { mittelklasse: 764, van_transporter: 999 };
   m.extras.geruch.stages!.deutlich = 57;
   m.extras.dachhimmel.stages!.stark = 151;
 });
@@ -29,7 +31,7 @@ const live = (revision: number, priceModel: PriceModelV10) =>
 
 test("die Startwerte des Panels ergeben genau die eingebauten Preise", () => {
   const preise = modellPreise(modell());
-  assert.equal(Object.keys(preise).length, 26);
+  assert.equal(Object.keys(preise).length, 34);
   for (const [key, wert] of Object.entries(preise)) assert.equal(wert, builtInPrices[key as keyof typeof builtInPrices], key);
 });
 

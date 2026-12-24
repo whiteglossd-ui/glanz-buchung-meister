@@ -2,7 +2,8 @@ import { brandLogoHeight, logoWebpSrcSet, originalLogoHref } from "@/data/media-
 import { PackageLink } from "@/components/offer-facts";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
-import { site, services, cities, aktivePakete } from "@/data/site";
+import { site, services, cities, aktivePakete, express } from "@/data/site";
+import { eur } from "@/lib/utils";
 import { holidayNotice, workshopCopy } from "@/data/workshop-hours";
 import { heroText } from "@/components/hero-text";
 import { CookieSettingsButton } from "@/components/consent-banner";
@@ -22,9 +23,9 @@ function useHomePath() {
   return pathname === "/freudenstadt-lossburg" ? "/freudenstadt-lossburg" : "/";
 }
 
-type MenuItem = { to: string; label: string; params?: Record<string, string>; hash?: string };
+type MenuItem = { to: string; label: string; params?: Record<string, string>; hash?: string; note?: string };
 
-/** Menügruppen wie im Sandbox-Nachbau (Pflege, Partnerbetriebe, Service, Mehr). */
+/** Alle Gruppen für die Fußzeile, wie im Sandbox-Nachbau (Pflege, Partnerbetriebe, Service, Mehr). */
 const menuGroups: { title: string; label?: string; items: MenuItem[] }[] = [
   {
     title: "Pflege",
@@ -79,6 +80,29 @@ const menuGroups: { title: string; label?: string; items: MenuItem[] }[] = [
     ],
   },
 ];
+
+/**
+ * Gruppen im Vollbild-Menü (Lars, 24.12.2026, 13:57 Uhr): jedes Ziel genau einmal. Pakete und Preise stehen vorn, der
+ * Konfigurator oben als Knopf. Die Sprungmarken der Geschäftskunden und die Sammelseite der Partner stehen in der Fußzeile.
+ */
+function overlayGroups(): typeof menuGroups {
+  const [pflege, partner, service, , mehr] = menuGroups;
+  const expressFrom = Math.min(...express.map((item) => item.preise.kompakt));
+  return [
+    pflege,
+    { ...partner, items: partner.items.filter((item) => item.to !== "/folierung-smart-repair") },
+    {
+      ...service,
+      items: [
+        ...service.items
+          .filter((item) => item.to !== "/preise" && item.to !== "/konfigurator")
+          .map((item) => (item.to === "/abholservice" ? { ...item, note: "ab Signature" } : item)),
+        ...(express.length ? [{ to: "/preise", hash: "express-heading", label: "Express", note: `ab ${eur(expressFrom)}` }] : []),
+      ],
+    },
+    { ...mehr, items: [{ to: "/b2b", label: "Geschäftskunden" }, ...mehr.items] },
+  ];
+}
 
 /** Kopfzeile und Vollbild-Menü der Dark Edition (Vorlage 25.11.2026). */
 export function DarkHeader() {
@@ -306,27 +330,41 @@ export function DarkHeader() {
             </button>
           </div>
         </div>
-        {/* Sandbox-Menü (Inhaberauftrag 15.12.2026): vier Gruppen wie im Sandbox-Nachbau,
-            darunter Termin und Telefon. Alle Ziele sind bestehende Seiten. */}
+        {/* Preis, Termin und Kontakt stehen oben, darunter Pakete und die Gruppen (Lars, 24.12.2026).
+            Alle Ziele sind bestehende Seiten. */}
         <div className="mn">
-          {menuGroups.map((group, index) => (
-            <nav key={group.title} className="mn__g" style={{ ["--i" as string]: index }} aria-label={group.label ?? group.title}>
+          <div className="mn__go">
+            <Link to="/konfigurator" className="btn btn--solid" onClick={close}>Preis im Konfigurator berechnen</Link>
+            <Link to={homePath} hash="buchung" hashScrollIntoView={BOOKING_JUMP} className="btn btn--line" onClick={(e) => { close(); focusBookingHeading(e); }}>
+              Jetzt Termin anfragen
+            </Link>
+            <a className="btn btn--line" href={site.whatsapp} target="_blank" rel="noopener noreferrer"
+              aria-label="WhatsApp, öffnet in neuem Tab. Dabei werden Daten an Meta übertragen.">WhatsApp</a>
+            <a className="btn btn--line" href={site.phoneHref}>{site.phoneDisplay}</a>
+          </div>
+          <nav className="mn__g mn__g--pk" aria-label="Pakete und Preise">
+            <p className="mn__h">Pakete &amp; Preise</p>
+            <ul>
+              {aktivePakete.map((p) => (
+                <li key={p.id}>
+                  <PackageLink pack={p} className="">{p.name.replace(/^White-Gloss /, "")} <small>ab {eur(p.price)}</small></PackageLink>
+                </li>
+              ))}
+              <li><Link to="/preise" onClick={close}>Preise</Link></li>
+            </ul>
+          </nav>
+          {overlayGroups().map((group, index) => (
+            <nav key={group.title} className="mn__g" style={{ ["--i" as string]: index + 1 }} aria-label={group.label ?? group.title}>
               <p className="mn__h">{group.title}</p>
               <ul>
                 {group.items.map((item) => (
                   <li key={item.label}>
-                    <Link to={item.to as never} params={item.params as never} hash={item.hash} onClick={close}>{item.label}</Link>
+                    <Link to={item.to as never} params={item.params as never} hash={item.hash} onClick={close}>{item.label}{item.note && <> <small>{item.note}</small></>}</Link>
                   </li>
                 ))}
               </ul>
             </nav>
           ))}
-          <div className="mn__foot">
-            <Link to={homePath} hash="buchung" hashScrollIntoView={BOOKING_JUMP} className="btn btn--solid" onClick={(e) => { close(); focusBookingHeading(e); }}>
-              Jetzt Termin anfragen
-            </Link>
-            <a className="btn btn--line" href={site.phoneHref}>{site.phoneDisplay}</a>
-          </div>
         </div>
       </dialog>
     </div>
