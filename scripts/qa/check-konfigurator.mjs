@@ -40,23 +40,30 @@ async function nachweis() {
 }
 
 async function flow(width, height, versuch = 1) {
-  const context = await browser.newContext({
-    viewport: { width, height },
-    deviceScaleFactor: 1,
-    serviceWorkers: "block",
-    reducedMotion: "reduce",
-    extraHTTPHeaders: qaClientHeaders("responsive", `konfigurator-${width}`),
-  });
-  // Nur der isolierte Prüfserver ist erreichbar; nichts verlässt diesen Lauf.
-  await context.route("**/*", (route) =>
-    new URL(route.request().url()).origin === qaBase ? route.continue() : route.abort(),
-  );
-  const page = await context.newPage();
   const errors = [];
-  page.on("pageerror", (error) => errors.push(error.message));
-  page.on("console", (message) => {
-    if (message.type() === "error" && /hydration|Minified React error/i.test(message.text())) errors.push(message.text());
-  });
+  let context;
+  let page;
+  /** Eigener Kontext und damit eigener Seitenprozess. */
+  const neueSeite = async () => {
+    await context?.close();
+    context = await browser.newContext({
+      viewport: { width, height },
+      deviceScaleFactor: 1,
+      serviceWorkers: "block",
+      reducedMotion: "reduce",
+      extraHTTPHeaders: qaClientHeaders("responsive", `konfigurator-${width}`),
+    });
+    // Nur der isolierte Prüfserver ist erreichbar; nichts verlässt diesen Lauf.
+    await context.route("**/*", (route) =>
+      new URL(route.request().url()).origin === qaBase ? route.continue() : route.abort(),
+    );
+    page = await context.newPage();
+    page.on("pageerror", (error) => errors.push(error.message));
+    page.on("console", (message) => {
+      if (message.type() === "error" && /hydration|Minified React error/i.test(message.text())) errors.push(message.text());
+    });
+  };
+  await neueSeite();
   const zeitTexte = [];
   const shot = async (name) => {
     zeitTexte.push(await page.locator(".kf").innerText());
@@ -166,6 +173,13 @@ async function flow(width, height, versuch = 1) {
     problems.push(`${width}px Beispielbilder: ${await bilder.count()} Bilder, geladen ${geladen}, ${kennzeichen} Hinweise, Stufe gewählt ${stufe}`);
   else results.push(`${width}px Beispielbilder: drei Bilder mit Hinweis „KI-Beispiel“, Tipp wählt die Stufe`);
   await page.locator('[data-bilder="innen"]').click();
+
+  // Die Preisreihe läuft in einer frischen Seite: Alle Stillstände des Prüf-Browsers lagen kurz nach der Bildmessung
+  // mit wechselnder Breite und Vollseitenbild, in derselben Seite.
+  await neueSeite();
+  await open();
+  await page.locator('[data-aufbau="kompakt"]').click();
+  await pflicht();
 
   // Kontrollbeispiele, exakt über die Oberfläche. Rechnung von Hand steht im Abschlussbericht und in konfigurator.test.ts.
   for (const [label, eingabe, soll] of [
