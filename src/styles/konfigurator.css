@@ -263,8 +263,8 @@
 .kf-antwort{display:flex;align-items:stretch;gap:0;min-height:64px;padding:0;border:1px solid var(--line);border-radius:var(--radius-card,4px);background:var(--card);color:var(--ink);text-align:left;cursor:pointer;overflow:hidden;transition:border-color .2s var(--ease-out-quart,ease)}
 .kf-antwort[aria-pressed="true"]{border-color:var(--color-accent,#bfcee0);box-shadow:inset 0 0 0 1px var(--color-accent,#bfcee0)}
 .kf-antwort:focus-visible{outline:2px solid var(--color-accent,#bfcee0);outline-offset:2px}
-.kf-antwort__bild{position:relative;flex:none;width:112px}
-.kf-antwort__bild img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.kf-antwort__bild{position:relative;flex:none;width:112px;overflow:hidden}
+.kf.kf .kf-antwort__bild img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .kf-antwort__bild .kf-bild__ki{position:absolute;left:6px;bottom:6px;padding:2px 6px;border-radius:3px;background:rgba(9,10,14,.78);color:#f3f0e8}
 .kf-antwort__text{display:grid;align-content:center;gap:4px;min-width:0;padding:14px 16px}
 .kf-antworten--bild .kf-antwort{min-height:124px}
@@ -272,11 +272,12 @@
 .kf-antwort__text small{font:400 14px/1.45 var(--ui);color:var(--ink-2)}
 @media (min-width:700px){
   .kf-antworten{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .kf-antworten:has(>:nth-child(4)){grid-template-columns:repeat(4,minmax(0,1fr))}
+  .kf-antworten:has(>:nth-child(4):not([data-zustand$="/katastrophal"])){grid-template-columns:repeat(4,minmax(0,1fr))}
   .kf-antworten--bild .kf-antwort{flex-direction:column}
   .kf-antworten--bild .kf-antwort__bild{width:100%;aspect-ratio:4/3}
   .kf-antworten--bild .kf-antwort__text{align-content:start}
 }
+.kf.kf .kf-antwort[data-zustand$="/katastrophal"]{grid-column:1/-1;min-height:64px}
 .kf-ja{margin:0 0 14px;padding:16px;border:1px solid var(--line);border-radius:var(--radius-card,4px);background:var(--card)}
 .kf-ja .kf-antworten-block{margin:14px 0 0}
 .kf-ja .kf-levels{max-width:320px}
@@ -286,7 +287,7 @@
 @media (min-width:640px) and (max-width:999px){.kf-nav--frage{padding-right:96px}}
 /* Schritt 2: das empfohlene Paket groß, Zusätze und andere Pakete darunter. */
 .kf-paket{display:grid;overflow:hidden;border:1px solid var(--color-accent,#bfcee0);border-radius:var(--radius-card,4px);background:var(--card)}
-.kf-paket__bild{display:block;width:100%;height:100%;max-height:220px;object-fit:cover;object-position:50% 60%}
+.kf.kf .kf-paket__bild{display:block;width:100%;height:100%;max-height:130px;object-fit:cover;object-position:50% 60%}
 .kf-paket__text{display:grid;gap:8px;align-content:start;padding:18px 16px}
 .kf.kf .kf-paket__marke{margin:0;font:500 13px/1.4 var(--ui);color:var(--color-accent,#bfcee0)}
 .kf.kf.kf h3.kf-paket__name{margin:0;font:400 clamp(1.6rem,1.3rem + 1vw,2rem)/1.15 var(--serif);letter-spacing:0;text-transform:none;color:var(--ink)}
@@ -297,7 +298,7 @@
 .kf-paket__punkte{display:grid;gap:6px;margin:4px 0;padding:0;list-style:none;font:400 14px/1.45 var(--ui);color:var(--ink-2)}
 .kf-paket__punkte li{position:relative;padding-left:22px}
 .kf-paket__punkte li::before{content:"";position:absolute;left:2px;top:.35em;width:10px;height:5px;border:solid var(--color-accent,#bfcee0);border-width:0 0 1.5px 1.5px;transform:rotate(-45deg)}
-@media (min-width:700px){.kf-paket{grid-template-columns:260px minmax(0,1fr)}.kf-paket__bild{max-height:none}.kf-paket__text{padding:22px 24px}}
+@media (min-width:700px){.kf-paket{grid-template-columns:260px minmax(0,1fr)}.kf.kf .kf-paket__bild{max-height:none;min-height:100%}.kf-paket__text{padding:22px 24px}}
 .kf-paket-klein{cursor:default}
 .kf-bau>.kf-paket-wahl{margin:4px 16px 16px;justify-content:center}
 .kf.kf.kf.kf .kf-bau[data-paket-karte] .kf-details>summary{padding-left:16px}
@@ -308,7 +309,7 @@
 .kf.kf .kf-upgrade p{margin:0 0 4px}
 .kf.kf .kf-details--box[data-erklaerung]{margin:0 0 20px}
 .kf-details--box[data-erklaerung]>:not(summary){margin:0;padding:0 18px 12px;max-width:68ch}
-.kf-details--box[data-erklaerung]>.kf-erklaerung{display:grid;gap:8px;padding-left:36px}
+.kf.kf .kf-details--box[data-erklaerung]>.kf-erklaerung{display:grid;gap:8px;padding-left:36px;list-style:decimal}
 .kf-details--box[data-erklaerung] b{font-weight:500;color:var(--ink)}
 .kf-details--box .kf-erklaerung li{display:list-item}
 @media (min-width:700px){.kf-fields--auto{grid-template-columns:repeat(3,minmax(0,1fr))}}

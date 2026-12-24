@@ -16,26 +16,25 @@ function deepFreeze(value){
   return value;
 }
 
-/** Preismodell V10 (Faktenblatt 21.12.2026, Preis-Matrix mit Paketen, Aufschlägen je Paket, Zusätzen und Höchstbetrag: Lars, 24.12.2026, 02:04 Uhr). Beträge in ganzen Euro inkl. 19 % MwSt. */
+/** Preismodell V10 (Faktenblatt 21.12.2026, Preis-Matrix mit Paketen, Aufschlägen je Paket, Zusätzen und Höchstbetrag: Lars, 24.12.2026, 02:04 und 02:11 Uhr). Beträge in ganzen Euro inkl. 19 % MwSt. */
 export const PRICE_MODEL_V10=deepFreeze({
   version:'V10',
   packages:{
     classic:{label:'Classic',basePriceEur:169,lackSurcharge:false,listedAsFrom:false,durations:{leicht:'ca. 3 Std.',mittel:'ca. 4 Std.',stark:'ca. 5 Std.'}},
     // Je höher das Paket, desto weniger kostet der Zustand extra: Signature und Ceramic enthalten einen Teil davon schon.
     signature:{label:'Signature',basePriceEur:379,lackSurcharge:true,listedAsFrom:false,durations:{leicht:'ca. 6 Std.',mittel:'ca. 7–8 Std.',stark:'nach Prüfung'},
-      surcharges:{innen:{mittel:0,stark:60},aussen:{mittel:0,stark:50},lack:{mittel:0,stark:75}}},
+      surcharges:{innen:{mittel:0,stark:60},aussen:{mittel:0,stark:50},lack:{mittel:0,stark:70}}},
     ceramic:{label:'Ceramic',basePriceEur:599,lackSurcharge:true,listedAsFrom:false,durations:null,
-      surcharges:{innen:{mittel:60,stark:140},aussen:{mittel:0,stark:0},lack:{mittel:0,stark:75}}},
+      surcharges:{innen:{mittel:60,stark:140},aussen:{mittel:0,stark:0},lack:{mittel:0,stark:70}}},
     // Keramik-Vollstufe: Zustand und passende Zusätze sind im Preis enthalten, nur die Fahrzeuggröße zählt.
     high_end:{label:'Ceramic High End',basePriceEur:1199,lackSurcharge:true,listedAsFrom:false,durations:null,
-      surcharges:{innen:{mittel:0,stark:0},aussen:{mittel:0,stark:0},lack:{mittel:0,stark:0}}},
-    // Eigener Wert (Entscheidung F7): nie aus Signature ableiten. Dauer offen (O1).
-    leasing:{label:'Leasingrückgabe',basePriceEur:349,lackSurcharge:false,listedAsFrom:true,durations:null}
+      surcharges:{innen:{mittel:0,stark:0},aussen:{mittel:0,stark:0},lack:{mittel:0,stark:0}}}
+    // Kein eigenes Leasing-Paket: Die Leasingrückgabe läuft über Signature (Lars, 24.12.2026, 02:12 Uhr).
   },
   surcharges:{
     innen:{mittel:60,stark:140},
     aussen:{mittel:30,stark:80},
-    lack:{mittel:75,stark:150}
+    lack:{mittel:70,stark:150}
   },
   vehicleClasses:{
     kleinwagen:{label:'Kleinwagen',factorPercent:100,priceMode:'price'},
@@ -45,24 +44,25 @@ export const PRICE_MODEL_V10=deepFreeze({
     luxus:{label:'Luxus',factorPercent:null,priceMode:'inspection'},
     oldtimer:{label:'Oldtimer',factorPercent:null,priceMode:'inspection'}
   },
+  // Zusätze sind runde Zehner. Weil Paketpreise auf 9 enden, endet auch jede Summe auf 9.
   extras:{
-    tierhaare:{label:'Tierhaare',stages:{leicht:30,mittel:60,stark:99},guideStages:['stark'],includedIn:['high_end']},
-    geruch:{label:'Geruch',stages:{leicht:0,deutlich:50,stark:99},guideStages:['stark'],includedIn:['high_end']},
+    tierhaare:{label:'Tierhaare',stages:{leicht:30,mittel:60,stark:100},guideStages:['stark'],includedIn:['high_end']},
+    geruch:{label:'Geruch',stages:{leicht:0,deutlich:50,stark:100},guideStages:['stark'],includedIn:['high_end']},
     // „standard“ ist das normale Abwischen in der Innenreinigung.
-    dachhimmel:{label:'Dachhimmel',stages:{standard:0,leicht:39,flecken:79,stark:139},guideStages:['stark'],fromStages:['stark'],includedIn:['high_end']},
-    lederpflege:{label:'Lederpflege',priceEur:149,from:true,includedIn:['high_end']},
-    lederfarbe:{label:'Leder-Farbauffrischung',priceEur:99,from:true},
-    alcantara:{label:'Alcantara',priceEur:99,from:true,includedIn:['high_end']},
-    kunststoffpflege:{label:'Kunststoffpflege',priceEur:39,includedIn:['signature','high_end']},
-    felgen_ceramic:{label:'Räder abnehmen, Felgen reinigen und versiegeln',priceEur:119,from:true,includedIn:['high_end']},
-    glas:{label:'Glasversiegelung',stages:{front:59,alle:129},includedIn:['high_end']},
-    motorraum:{label:'Motorraumreinigung',priceEur:99,from:true,includedIn:['high_end']},
+    dachhimmel:{label:'Dachhimmel',stages:{standard:0,leicht:40,flecken:80,stark:140},guideStages:['stark'],fromStages:['stark'],includedIn:['high_end']},
+    lederpflege:{label:'Lederpflege',priceEur:150,from:true,includedIn:['high_end']},
+    lederfarbe:{label:'Leder-Farbauffrischung',priceEur:100,from:true},
+    alcantara:{label:'Alcantara',priceEur:100,from:true,includedIn:['high_end']},
+    kunststoffpflege:{label:'Kunststoffpflege',priceEur:40,includedIn:['signature','high_end']},
+    felgen_ceramic:{label:'Räder abnehmen, Felgen reinigen und versiegeln',priceEur:120,from:true,includedIn:['high_end']},
+    glas:{label:'Glasversiegelung',stages:{front:60,alle:130},includedIn:['high_end']},
+    motorraum:{label:'Motorraumreinigung',priceEur:100,from:true,includedIn:['high_end']},
     // Kein Betrag vorgegeben (priceEur null): Preis nach Prüfung, zählt nicht in der Summe.
     klavierlack:{label:'Klavierlack innen polieren',priceEur:null,includedIn:['high_end']},
-    cabrio_reinigung:{label:'Cabrioverdeck reinigen',priceEur:99,from:true,includedIn:['high_end']},
-    cabrio_impraegnierung:{label:'Cabrioverdeck imprägnieren',priceEur:179,from:true},
-    lederreparatur:{label:'Lederreparatur',priceEur:139,from:true},
-    textilreparatur:{label:'Textilreparatur',priceEur:119,from:true},
+    cabrio_reinigung:{label:'Cabrioverdeck reinigen',priceEur:100,from:true,includedIn:['high_end']},
+    cabrio_impraegnierung:{label:'Cabrioverdeck imprägnieren',priceEur:180,from:true},
+    lederreparatur:{label:'Lederreparatur',priceEur:140,from:true},
+    textilreparatur:{label:'Textilreparatur',priceEur:120,from:true},
     politur_dreistufig:{label:'Dreistufige Politur',priceEur:250,onlyFor:['ceramic']},
     // Schutzwechsel (F8): Der Betrag ist bereits die Differenz zum enthaltenen Sprühschutz bzw. Wachs.
     polymer:{label:'Polymer-Upgrade',priceEur:30,onlyFor:['classic','signature'],kind:'schutzwechsel'}
@@ -71,9 +71,9 @@ export const PRICE_MODEL_V10=deepFreeze({
   noPriceRules:[{vehicleClass:'van_transporter',package:'ceramic',conditionStage:'stark'},{vehicleClass:'van_transporter',package:'high_end',conditionStage:'stark'}],
   maxAmountGroups:[['alcantara','dachhimmel']],
   // Höchstbetrag für mehrere Zusätze zusammen: Der Zustand stapelt sich nicht unbegrenzt.
-  bundles:[{label:'Tierhaare, Geruch und Dachhimmel zusammen',extras:['tierhaare','geruch','dachhimmel'],maxEur:199}],
-  // Paketpreise enden immer auf 9. Bei true wird auch die Summe mit Zusätzen auf die nächste 9 gebracht (Ausgleich im Paketpreis).
-  roundTotalToNine:false
+  bundles:[{label:'Tierhaare, Geruch und Dachhimmel zusammen',extras:['tierhaare','geruch','dachhimmel'],maxEur:190}],
+  // Endpreise enden immer auf 9, auch wenn ein Zusatz einmal kein runder Zehner ist (dann Ausgleich im Paketpreis).
+  roundTotalToNine:true
 });
 
 function need(ok,message){if(!ok)throw new Error(message);}
@@ -286,7 +286,7 @@ function conditionStage(value,label){
 /**
  * Berechnet einen V10-Preis. Formel: Grundpreis × Größenfaktor + Aufschläge für den Zustand + Zusätze (Lars, 24.12.2026: Der
  * Faktor gilt nur für den Grundpreis). Aufschläge stehen je Paket im Modell, sonst gelten die allgemeinen.
- * Der Paketpreis nach Größe endet auf 9, Aufschläge und Zusätze kommen mit ihrem genauen Betrag dazu. `customerLines` sind die
+ * Der Paketpreis nach Größe endet auf 9, Aufschläge und Zusätze kommen mit ihrem genauen Betrag dazu, bei runden Zehnern endet auch die Summe auf 9. `customerLines` sind die
  * Zeilen für den Kunden, ihre Summe ist genau `totalEur`. `rawCents` ist die Summe vor jeder Rundung.
  * @param {{package:string,vehicleClass:string,innen?:string,aussen?:string,lack?:string,sitzflecken?:string,extras?:Record<string,string|boolean>}} input
  * @param {any} [model]
