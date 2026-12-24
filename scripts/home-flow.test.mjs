@@ -676,7 +676,7 @@ test("both home variants render one conversion flow and an accessible location c
       const opening = html.slice(html.indexOf('id="eroeffnung"'), html.indexOf('id="full-service"'));
       assert.match(opening, /href="\/freudenstadt-lossburg#buchung">Termin in Loßburg vorab anfragen/);
       assert.match(opening, /href="\/abholservice\/lossburg">Abholung vor Eröffnung anfragen/);
-      assert.match(text(opening), /Der Hol- und Bringservice ist kostenlos/);
+      assert.match(text(opening), /Der Hol- und Bringservice ist ab Signature kostenlos/);
       assert.match(text(opening), /Am Neujahrstag ist geschlossen/);
     } else {
       assert.doesNotMatch(html, /data-opening-badge|id="eroeffnung"/);

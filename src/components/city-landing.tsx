@@ -9,7 +9,7 @@ import { cityJsonLd, whatsappForCity } from "@/lib/city-seo";
 import {
   leasingFromPrice,
   aktivePakete,
-  cityPickupPriceText,
+  cityPickupFromText,
   services,
   site,
   type City,
@@ -38,7 +38,7 @@ export function CityLanding({ city, serviceSlug, editorial }: { city: City; serv
   const regional = city.slug === "lossburg" || city.slug === "freudenstadt";
   const jsonLd = cityJsonLd(city);
   const wa = whatsappForCity(city.name);
-  const pickup = cityPickupPriceText(city);
+  const pickup = cityPickupFromText(city);
   const copy = citySeoCopy(city);
   const logisticsFaq = cityLogisticsFaq(city);
   const request = serviceBookingSelection(serviceSlug || "fahrzeugaufbereitung", city.slug);
