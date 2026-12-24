@@ -227,6 +227,30 @@ async function flow(width, height, versuch = 1) {
     await expectPrice(label, soll);
   }
 
+  // Einzelpreise und Namen nach Lars (24.12.2026), direkt von den Karten gelesen.
+  const kartenpreise = async (soll) => {
+    const ist = {};
+    for (const id of Object.keys(soll)) ist[id] = await page.locator(`[data-baustein="${id}"] [data-preis]`).getAttribute("data-preis");
+    if (JSON.stringify(ist) !== JSON.stringify(soll)) problems.push(`${width}px Kartenpreise: ${JSON.stringify(ist)} statt ${JSON.stringify(soll)}`);
+    else results.push(`${width}px Kartenpreise: ${Object.entries(ist).map(([id, preis]) => `${id} ${preis}`).join(", ")}`);
+  };
+  await configure({ material: "leder", tierhaare: "leicht", geruch: "deutlich" });
+  await kartenpreise({ innenreinigung: "89 €", innen_intensiv: "60 €", tierhaare: "30 €", geruch: "50 €", lederpflege: "ab 149 €", lederfarbe: "ab 99 €",
+    aussenwaesche: "39 €", aussen_intensiv: "89 €", politur_einstufig: "129 €", keramik_1: "ab 649 €", keramik: "ab 899 €" });
+  const namen = await page.locator('[data-baustein^="keramik"]').allInnerTexts();
+  if (!/^Keramik bis zu 1 Jahr/.test(namen[0]?.trim() ?? "") || !/^Keramik 3–4 Jahre/.test(namen[1]?.trim() ?? "") || !namen.every((text) => /2-Stufen-Politur/.test(text) && !/Schicht/i.test(text)))
+    problems.push(`${width}px Keramik-Namen: ${namen.map((text) => text.slice(0, 80)).join(" | ")}`);
+  else results.push(`${width}px Keramik bis zu 1 Jahr und Keramik 3–4 Jahre, beide mit 2-Stufen-Politur`);
+  await configure({ aufbau: "suv" });
+  await kartenpreise({ keramik_1: "ab 809 €", keramik: "ab 1.119 €" });
+  await configure({ tierhaare: "mittel", geruch: "stark" });
+  await kartenpreise({ tierhaare: "60 €", geruch: "Richtwert 99 €" });
+  // Die Aufschlüsselung erklärt die 9er-Endung, statt einen Posten „Rundung +1 €“ zu zeigen.
+  await configure({});
+  const zeilen = (await page.locator("#kf-preis-zeilen").textContent()) ?? "";
+  if (/Rundung|128 €/.test(zeilen) || !/Einzelbeträge zusammen\s*167 €\s*Auf die nächste 9 gerundet\s*169 €/.test(zeilen)) problems.push(`${width}px Aufschlüsselung: ${zeilen}`);
+  else results.push(`${width}px Aufschlüsselung: 167 € zusammen, auf die nächste 9 gerundet 169 €`);
+
   // Ratgeber: Empfehlungen aus Zustand und Ziel, jede mit Grund, vorgewählt und abwählbar.
   await configure({ material: "leder", sitze: "mittel", lack: "mittel", ziel: "wie_neu" });
   const rat = await page.locator("[data-empfehlungen] [data-rat]").allInnerTexts();

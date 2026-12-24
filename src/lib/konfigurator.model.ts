@@ -3,7 +3,7 @@ import { feiertag } from "./feiertage.mjs";
 import { priced } from "../data/prices.ts";
 import { cities, cityPickupFee, leasingLimit, pickupAddressNote } from "../data/site.ts";
 import { lossburgAddressLabel, lossburgLocation } from "../data/home-location.ts";
-import type { PriceModelV10 as PriceModel } from "./price-engine-v10.mjs";
+import { roundToNine, type PriceModelV10 as PriceModel } from "./price-engine-v10.mjs";
 
 /**
  * Preis-Konfigurator als Gutachter (Lars, 23.12.2026): erst Auto und Zustand, daraus der Grundpreis, dann Ziel und Bausteine.
@@ -382,8 +382,8 @@ export type Zusammenfassung = {
   grundpreisText: string;
   grundpreis: PreisZeile[];
   bausteine: PreisZeile[];
-  /** Ausgleich auf die volle 9er-Summe, damit alle Zeilen zusammen genau die Summe ergeben. */
-  rundung: string | null;
+  /** Summe aller Zeilen, wenn sie nicht schon auf 9 endet. Die Anzeige erklärt damit den gerundeten Endpreis. */
+  rundung: { zusammen: string; gerundet: string } | null;
   pruefung: PreisZeile[];
   hinweise: string[];
 };
@@ -413,7 +413,7 @@ export function zusammenfassung(a: Auswahl, model: PriceModel, liste: Bausteine)
     preisEur: rueckruf ? null : r.totalEur,
     nurInnen: r.nurInnen,
     preisText: rueckruf ? "Preis nach Prüfung" : r.richtwert ? `Richtwert ${summe}` : `${r.ab ? "ab " : ""}${summe}`,
-    grundpreisText: rueckruf ? "nach Prüfung" : r.grundpreis.eur ? euro(r.grundpreis.eur) : "inklusive",
+    grundpreisText: rueckruf ? "nach Prüfung" : r.grundpreis.eur ? euro(roundToNine(r.grundpreis.eur * 100)) : "inklusive",
     grundpreis: r.grundpreis.zeilen.map((z, i) => ({ key: z.key, label: z.label, betrag: z.inklusive ? "inklusive" : i ? betrag(z.eur) : euro(z.eur) })),
     bausteine: rueckruf
       ? a.bausteine.filter((id) => !r.pruefung.some((b) => b.id === id)).map((id) => ({ key: id, label: label(id), betrag: "nach Prüfung" }))
@@ -421,7 +421,7 @@ export function zusammenfassung(a: Auswahl, model: PriceModel, liste: Bausteine)
         // Mitgebrachte Politur oder Versiegelung sichtbar machen, damit klar ist, dass sie nichts extra kostet.
         .concat(liste.filter((b) => b.gruppe && !a.bausteine.includes(b.id) && hoechsteStufe(b.id, a.bausteine, liste) === b.id &&
           b.enthaltenIn.some((id) => a.bausteine.includes(id) && liste.find((x) => x.id === id)?.gruppe !== b.gruppe)).map((b) => ({ key: b.id, label: b.label, betrag: "inklusive" }))),
-    rundung: rueckruf || !r.rundungEur ? null : betrag(r.rundungEur),
+    rundung: rueckruf || !r.rundungEur ? null : { zusammen: euro((r.totalEur ?? 0) - r.rundungEur), gerundet: summe },
     pruefung: [
       ...r.pruefung.map((b) => ({ key: b.id, label: b.label, betrag: `Richtwert ab ${euro(b.eur)}` })),
       ...PARTNER_LEISTUNGEN.filter((p) => a.partner.includes(p.key)).map((p) => ({ key: p.key, label: `${p.titel} (Meister-Partner)`, betrag: "auf Anfrage" })),
@@ -464,6 +464,10 @@ export function bausteinKarten(a: Auswahl, model: PriceModel, liste: Bausteine):
       // Eine Stufe derselben Gruppe bleibt wählbar, auch wenn die höhere sie enthält: So kommt der Kunde wieder zurück.
       const inklusive = jetzt.bausteine.some((x) => x.id === b.id && x.inklusive) ||
         (!an && b.enthaltenIn.some((id) => gewaehlt(id) && gruppe(id) !== b.gruppe));
+      // Keramik ist ein Gesamtpreis: Die Karte zeigt denselben gerundeten Betrag wie der Endpreis (SUV 809 statt 811 €).
+      const gesamt = b.regelPaket === "ceramic"
+        ? rechne({ fahrzeug: a.fahrzeug, lack: a.lack, bausteine: ergaenze([], { dazu: b.id }, liste) }, model, liste).totalEur
+        : null;
       return {
         ...b,
         an: an || inklusive,
@@ -473,7 +477,7 @@ export function bausteinKarten(a: Auswahl, model: PriceModel, liste: Bausteine):
         dazu: an || inklusive ? [] : danach.filter((id) => id !== b.id && !gewaehlt(id) && !liste.find((x) => x.id === id)?.enthaltenIn.includes(b.id)).map(name),
         entfaellt: an || inklusive ? [] : a.bausteine.filter((id) => !danach.includes(id) && !danach.some((x) => gruppe(x) !== null && gruppe(x) === gruppe(id))).map(name),
         stufe: b.gruppe !== null && liste.some((x) => x.id !== b.id && x.gruppe === b.gruppe),
-        preisText: inklusive ? "inklusive" : kartenText(b, stand),
+        preisText: inklusive ? "inklusive" : kartenText(b, stand, gesamt),
       };
     });
 }
@@ -491,7 +495,7 @@ export function andereSitze(a: Auswahl, liste: Bausteine, bereich: Baustein["ber
   return [...gruppen].map(([sitze, namen]) => `Nur bei ${sitze} wählbar: ${namen.join(", ")}.`);
 }
 /** Preis auf der Karte: was dieser Baustein bei diesem Auto kostet, sein Zustands-Aufschlag ist schon dabei. */
-function kartenText(b: Baustein, r: BausteinErgebnis) {
+function kartenText(b: Baustein, r: BausteinErgebnis, gesamtpreis: number | null) {
   const reparatur = r.pruefung.find((x) => x.id === b.id);
   if (reparatur) return `Richtwert ab ${euro(reparatur.eur)}`;
   if (r.status !== "price") return "nach Prüfung";
@@ -501,7 +505,7 @@ function kartenText(b: Baustein, r: BausteinErgebnis) {
   if (zeile.inklusive) return "inklusive";
   if (zeile.imHoechstbetrag) return "im Höchstbetrag";
   const zustand = b.zustand ? grund.find((x) => x.key === `zustand:${b.zustand}`) : undefined;
-  return `${zeile.richtwert || zustand?.richtwert ? "Richtwert " : zeile.ab ? "ab " : ""}${euro(zeile.eur + (zustand?.eur ?? 0))}`;
+  return `${zeile.richtwert || zustand?.richtwert ? "Richtwert " : zeile.ab ? "ab " : ""}${euro(gesamtpreis ?? zeile.eur + (zustand?.eur ?? 0))}`;
 }
 
 /** Mindestwert für die kostenlose Abholung, nur bei reinen Innenarbeiten (Lars, 21. und 23.12.2026). */
@@ -586,9 +590,9 @@ function anfrageZeilen(a: Auswahl, k: Kontakt, s: Zusammenfassung, ortName: stri
     `Zustand: ${zustand.join(", ")}`,
     a.ziel ? `Ziel: ${ZIELE.find((z) => z.key === a.ziel)?.titel}` : "",
     `Preis laut Konfigurator: ${s.preisText}`,
-    s.rueckruf ? "Bitte zurückrufen und den Preis nach der Prüfung nennen." : `Grundpreis nach Zustand ${s.grundpreisText}${einzeln ? `: ${zeilen(s.grundpreis)}` : ""}`,
+    s.rueckruf ? "Bitte zurückrufen und den Preis nach der Prüfung nennen." : `Grundpreis nach Zustand${einzeln ? `: ${zeilen(s.grundpreis)}` : ` ${s.grundpreisText}`}`,
     gewaehlt.length && einzeln ? `Bausteine: ${s.rueckruf ? gewaehlt.map((z) => z.label).join(", ") : zeilen(gewaehlt)}` : "",
-    s.rundung ? `Rundung: ${s.rundung}` : "",
+    s.rundung ? `Einzelbeträge zusammen ${s.rundung.zusammen}, auf die nächste 9 gerundet: ${s.rundung.gerundet}` : "",
     pruefung.length ? `Braucht Prüfung: ${zeilen(pruefung).replaceAll("Richtwert ", "")}` : "",
     partner.length ? `Partnerleistungen auf Anfrage: ${partner.join(", ")}` : "",
     a.abholung === "andere"

@@ -81,9 +81,37 @@ test("Kontrollbeispiele Grundpreis nach Zustand, von Hand gerechnet", () => {
 
 test("Grundpreis und Bausteine stehen getrennt, die Zeilen ergeben die Summe", () => {
   const s = zusammenfassung(wie("signature", { innen: "mittel", tierhaare: "leicht" }));
-  assert.equal(s.grundpreisText, "268 €", "89 + 60 + 89 + Tierhaare 30");
+  assert.equal(s.grundpreisText, "269 €", "89 + 60 + 89 + Tierhaare 30 = 268, nächste 9");
   assert.deepEqual(s.bausteine.map((z) => [z.key, z.betrag]), [["innen_intensiv", "+60 €"], ["politur_einstufig", "+129 €"], ["polymer", "inklusive"]]);
   assert.equal(s.preisText, "459 €", "268 + 60 + 129 = 457");
+  assert.deepEqual(s.rundung, { zusammen: "457 €", gerundet: "459 €" }, "Die Rundung wird erklärt, nicht als Betrag aufgeschlagen");
+});
+
+test("Rundung: Zeilen ergeben die genannte Summe, der Grundpreis endet auf 9 (Lars, 24.12.2026)", () => {
+  const start = zusammenfassung(mit({}));
+  assert.equal(start.grundpreisText, "129 €");
+  assert.deepEqual(start.rundung, { zusammen: "128 €", gerundet: "129 €" });
+  assert.equal(zusammenfassung(mit({ bausteine: ["innenreinigung"] })).rundung, null, "89 endet schon auf 9");
+  const zahl = (t: string) => (/\d/.test(t) ? Number(t.replace(/[^\d]/g, "")) : 0);
+  for (const aufbau of ["kompakt", "suv", "van"] as const)
+    for (const ziel of ZIELE) {
+      const s = zusammenfassung(mitZiel(mit({ aufbau, fahrzeug: AUFBAUTEN.find((x) => x.key === aufbau)!.klasse, innen: "mittel", tierhaare: "leicht" }), ziel.key));
+      const zeilen = [...s.grundpreis, ...s.bausteine].reduce((n, z) => n + zahl(z.betrag), 0);
+      assert.equal(zahl(s.rundung?.zusammen ?? s.preisText), zeilen, `${aufbau}/${ziel.key}`);
+      assert.match(s.preisText, /9 €$/);
+      assert.match(s.grundpreisText, /9 €$/);
+    }
+});
+
+test("Kartenpreise nach Lars, Kompaktklasse (24.12.2026)", () => {
+  const karte = (a: Auswahl, id: string) => bausteinKarten(a, m, BAUSTEINE).find((k) => k.id === id)?.preisText;
+  const leder = mit({ material: "leder" });
+  assert.deepEqual(["innenreinigung", "innen_intensiv", "lederpflege", "lederfarbe", "aussenwaesche", "aussen_intensiv", "politur_einstufig", "keramik_1", "keramik"].map((id) => karte(leder, id)),
+    ["89 €", "60 €", "ab 149 €", "ab 99 €", "39 €", "89 €", "129 €", "ab 649 €", "ab 899 €"]);
+  assert.deepEqual((["leicht", "mittel", "stark"] as const).map((x) => karte(beantworte(mit({}), "tierhaare", x), "tierhaare")), ["30 €", "60 €", "Richtwert 99 €"]);
+  assert.deepEqual((["deutlich", "stark"] as const).map((x) => karte(beantworte(mit({}), "geruch", x), "geruch")), ["50 €", "Richtwert 99 €"]);
+  const suv = mit({ aufbau: "suv", fahrzeug: "mittelklasse" });
+  assert.deepEqual(["keramik_1", "keramik"].map((id) => karte(suv, id)), ["ab 809 €", "ab 1.119 €"], "Gesamtpreis auf der Karte wie in der Summe");
 });
 
 test("Ziele: jedes Ziel wählt Bausteine vor, danach ist alles frei änderbar", () => {
@@ -262,8 +290,8 @@ test("Anfrage-Prüfung: Server rechnet selbst, Wochenende und Fremdwerte werden 
       "Fahrzeug: Kompaktklasse",
       "Zustand: Innenraum Mittel, Sitzbezug Leder, Ledersitze Gepflegt, Tierhaare Keine, Geruch Keiner, Dachhimmel Sauber, Außen Leicht, Felgen Leicht, Lack Gut erhalten, Vorhandener Schutz Weiß nicht, Leasingrückgabe Nein",
       "Preis laut Konfigurator: 189 €",
-      "Grundpreis nach Zustand 188 €: Innenreinigung 89 €; Zustand Innenraum +60 €; Außen normal +39 €",
-      "Rundung: +1 €",
+      "Grundpreis nach Zustand: Innenreinigung 89 €; Zustand Innenraum +60 €; Außen normal +39 €",
+      "Einzelbeträge zusammen 188 €, auf die nächste 9 gerundet: 189 €",
       "Hol- und Bringservice: Freudenstadt (kostenlos)",
     ].join("\n"),
   );
