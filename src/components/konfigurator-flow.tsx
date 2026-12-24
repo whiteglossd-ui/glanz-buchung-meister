@@ -343,11 +343,16 @@ export function KonfiguratorFlow({
     zeigeFrage(key);
   }
   /** Zum Fehler springen: erst das Feld selbst, sonst die erste offene Antwort. */
-  const zumFehler = (selector: string) => requestAnimationFrame(() => {
-    const ziel = top.current?.querySelector<HTMLElement>(selector);
-    ziel?.focus({ preventScroll: true });
-    ziel?.scrollIntoView({ block: "center" });
-  });
+  const zumFehler = (selector: string) => {
+    const vorher = document.activeElement;
+    requestAnimationFrame(() => {
+      // Wer inzwischen in ein anderes Feld gegangen ist, behält es. Sonst landete das Getippte im falschen Feld.
+      if (document.activeElement !== vorher && top.current?.contains(document.activeElement) && document.activeElement?.matches("input, textarea")) return;
+      const ziel = top.current?.querySelector<HTMLElement>(selector);
+      ziel?.focus({ preventScroll: true });
+      ziel?.scrollIntoView({ block: "center" });
+    });
+  };
   function weiter() {
     if (frageOffen(frage)) {
       if (frage.key === "auto") {

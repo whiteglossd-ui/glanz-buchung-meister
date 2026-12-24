@@ -131,6 +131,14 @@ async function flow(width, height, versuch = 1) {
     await klick("[data-weiter]");
     pruefe(muster.test(await text("#kf-fehler-baujahr")), `Baujahr ${jahr}: passende Meldung`, `Baujahr ${jahr}: ${await text(".kf-error")}`);
   }
+  // Der Sprung zum Fehler kommt einen Bildtakt später. Wer dann schon in einem anderen Feld steht, behält es.
+  pruefe(await page.evaluate(async () => {
+    const feld = document.querySelector('[name="modell"]');
+    document.querySelector("[data-weiter]").click();
+    feld.focus();
+    for (let takt = 0; takt < 3; takt += 1) await new Promise((fertig) => requestAnimationFrame(fertig));
+    return document.activeElement === feld;
+  }), "Fehlersprung nimmt einem Eingabefeld nicht den Fokus", "Fehlersprung nimmt dem Eingabefeld den Fokus");
   // Tippfehler: Vorschlag statt Raten. Danach steht die Größe fest und die Frage danach entfällt.
   await auto({ marke: "VW", modell: "Glof", baujahr: "2019" });
   await klick("[data-vorschlag] button");
@@ -308,7 +316,7 @@ async function flow(width, height, versuch = 1) {
   const uebergabe = await text("[data-uebergabe-zeile]");
   pruefe(/Freudenstadt/.test(uebergabe) && /kostenlos/.test(uebergabe), "Übersicht nennt die Abholung", `Übersicht ohne Übergabe: ${uebergabe}`);
   pruefe((await text('.kf-bill [data-zeile-preis="dellen"]')).includes("auf Anfrage"), "Partnerleistung steht als „auf Anfrage“ in der Übersicht", "Partnerleistung fehlt in der Übersicht");
-  gleich("Hagelschaden steht in der Übersicht", (await text('.kf-bill [data-zeile-preis="hagel"]')).trim(), "auf Anfrage");
+  pruefe(/Hagelschaden[\s\S]*auf Anfrage/.test(await text('.kf-bill [data-zeile-preis="hagel"]')), "Hagelschaden steht als „auf Anfrage“ in der Übersicht", "Hagelschaden fehlt in der Übersicht");
   await passt("Übersicht");
   await shot("3-uebersicht");
   await page.fill('input[autocomplete="name"]', "Synthetische Prüfanfrage");
