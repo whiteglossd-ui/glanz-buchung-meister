@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { faqGruppen } from "./faq-gruppen.ts";
+import { faqGruppen } from "../data/faq-gruppen.ts";
 import { sucheAntwort } from "./hilfe.ts";
 import { createWebsiteKi, istBesuch, type Senden } from "./website-ki.server.ts";
 

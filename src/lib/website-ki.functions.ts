@@ -16,7 +16,7 @@ export const frageHilfe = createServerFn({ method: "POST" })
     assertSameSiteRequest();
     assertPublicPostLimit("hilfe", 20);
     const { websiteKi } = await import("./website-ki.server");
-    const { faqGruppen } = await import("./faq-gruppen");
+    const { faqGruppen } = await import("@/data/faq-gruppen");
     const liste = faqGruppen().flatMap((gruppe) => gruppe.items.map(({ q, a }) => ({ q, a })));
     return websiteKi().frage(data.frage, liste);
   });

@@ -1,8 +1,8 @@
-import editorial from "../data/editorial-guides.json" with { type: "json" };
-import { leasingText, ratingText } from "../data/offer-facts.ts";
-import { mitPanelFragen, neuePanelFragen } from "../data/panel-inhalte.ts";
-import { faqs } from "../data/site.ts";
-import { holidayNotice } from "../data/workshop-hours.ts";
+import editorial from "./editorial-guides.json" with { type: "json" };
+import { leasingText, ratingText } from "./offer-facts.ts";
+import { mitPanelFragen, neuePanelFragen } from "./panel-inhalte.ts";
+import { faqs } from "./site.ts";
+import { holidayNotice } from "./workshop-hours.ts";
 
 export type FaqFrage = { q: string; a: string; link?: { path: string; label: string } };
 export type FaqGruppe = { id: string; title: string; items: FaqFrage[] };

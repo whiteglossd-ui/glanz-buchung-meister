@@ -12,7 +12,7 @@ import editorialHead from "@/data/editorial-head.json";
 import { listPublishedCms } from "@/lib/cms.functions";
 import { pageHead } from "@/lib/seo";
 import { holeKiStand } from "@/lib/website-ki.functions";
-import { faqGruppen } from "@/lib/faq-gruppen";
+import { faqGruppen } from "@/data/faq-gruppen";
 import { HilfeFrage } from "@/components/hilfe-frage";
 
 export const Route = createFileRoute("/faq")({
