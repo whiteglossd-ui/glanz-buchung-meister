@@ -982,7 +982,7 @@ const PANEL_PREISE_BLOBS = Object.freeze({
   "src/lib/city-logistics.ts": "e07f02ce0368717d786745345917800e3f7517bf",
   "src/lib/city-copy.ts": "84bf9cf601f8564686767270d76518af5ffa2442",
   "src/routes/index.tsx": "a7957b41f44e410311e0319b83dbdb5d28d86c67",
-  "src/data/site.ts": "16733cd98d842a3cb19e46bab88e6327cec33c3d",
+  "src/data/site.ts": "d4c434ff47a8202df3c9b7f95575751607b46e7a",
   "src/data/home-location.ts": "d6c0d296bf780a601aff6861db6273e7eadae65a",
   "src/lib/seo.ts": "b2f6561d8d92493019d08f3b9969549382e92f98",
   "src/routes/__root.tsx": "f88afd924d5af7056aa244afbe2a55b4f7e0a63a",
