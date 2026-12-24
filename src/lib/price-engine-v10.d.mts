@@ -1,11 +1,14 @@
 // Typen für die byte-gleiche Panel-Engine `price-engine-v10.mjs` (die Engine selbst bleibt unverändert, Prüfsummen-Test).
 export type ConditionStage = "leicht" | "mittel" | "stark";
+export type SurchargesV10 = Record<"innen" | "aussen" | "lack", { mittel: number; stark: number }>;
 export type PackageV10 = {
   label: string;
   basePriceEur: number;
   lackSurcharge: boolean;
   listedAsFrom: boolean;
   durations: Record<ConditionStage, string> | null;
+  /** Eigene Zustandsaufschläge dieses Pakets. Ohne sie gelten die allgemeinen. */
+  surcharges?: SurchargesV10;
 };
 export type VehicleClassV10 = { label: string; factorPercent: number | null; priceMode: "price" | "inspection" };
 export type ExtraV10 = {
@@ -21,12 +24,14 @@ export type ExtraV10 = {
 };
 export type PriceModelV10 = {
   version: string;
-  packages: Record<"classic" | "signature" | "ceramic" | "leasing", PackageV10>;
-  surcharges: Record<"innen" | "aussen" | "lack", { mittel: number; stark: number }>;
+  packages: Record<"classic" | "signature" | "ceramic" | "high_end" | "leasing", PackageV10>;
+  surcharges: SurchargesV10;
   vehicleClasses: Record<string, VehicleClassV10>;
   extras: Record<string, ExtraV10>;
   noPriceRules: { vehicleClass: string; package: string; conditionStage: ConditionStage }[];
   maxAmountGroups: string[][];
+  /** Höchstbetrag für mehrere Zusätze zusammen. */
+  bundles?: { label: string; extras: string[]; maxEur: number }[];
 };
 export type QuoteLineV10 = {
   key: string;
@@ -38,11 +43,14 @@ export type QuoteLineV10 = {
   maxAmount?: boolean;
   kind?: string;
 };
+/** Zeile für den Kunden in ganzen Euro. Alle zusammen ergeben genau `totalEur`. */
+export type CustomerLineV10 = { key: string; label: string; eur: number; included: boolean; maxAmount: boolean; guide: boolean; from: boolean };
 export type QuoteV10 = {
   status: "price" | "inspection";
   totalEur: number | null;
   rawCents: number | null;
   lines: QuoteLineV10[];
+  customerLines: CustomerLineV10[];
   guideValue: boolean;
   fromPrice: boolean;
   maxAmount: boolean;

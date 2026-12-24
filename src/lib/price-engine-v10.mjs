@@ -13,13 +13,19 @@ function deepFreeze(value){
   return value;
 }
 
-/** Preismodell V10 (Stand Faktenblatt 21.12.2026). Beträge in ganzen Euro inkl. 19 % MwSt. */
+/** Preismodell V10 (Faktenblatt 21.12.2026, Pakete und Zustandsaufschläge je Paket: Lars, 24.12.2026, 01:54 bis 02:02 Uhr). Beträge in ganzen Euro inkl. 19 % MwSt. */
 export const PRICE_MODEL_V10=deepFreeze({
   version:'V10',
   packages:{
     classic:{label:'Classic',basePriceEur:169,lackSurcharge:false,listedAsFrom:false,durations:{leicht:'ca. 3 Std.',mittel:'ca. 4 Std.',stark:'ca. 5 Std.'}},
-    signature:{label:'Signature',basePriceEur:379,lackSurcharge:true,listedAsFrom:false,durations:{leicht:'ca. 6 Std.',mittel:'ca. 7–8 Std.',stark:'nach Prüfung'}},
-    ceramic:{label:'Ceramic',basePriceEur:899,lackSurcharge:true,listedAsFrom:false,durations:{leicht:'ca. 2 Tage',mittel:'ca. 2–3 Tage',stark:'nach Prüfung'}},
+    // Je höher das Paket, desto weniger kostet der Zustand extra: Signature und Ceramic enthalten einen Teil davon schon.
+    signature:{label:'Signature',basePriceEur:379,lackSurcharge:true,listedAsFrom:false,durations:{leicht:'ca. 6 Std.',mittel:'ca. 7–8 Std.',stark:'nach Prüfung'},
+      surcharges:{innen:{mittel:0,stark:60},aussen:{mittel:0,stark:50},lack:{mittel:0,stark:75}}},
+    ceramic:{label:'Ceramic',basePriceEur:599,lackSurcharge:true,listedAsFrom:false,durations:null,
+      surcharges:{innen:{mittel:60,stark:140},aussen:{mittel:0,stark:0},lack:{mittel:0,stark:75}}},
+    // Keramik-Vollstufe: Zustand und passende Zusätze sind im Preis enthalten, nur die Fahrzeuggröße zählt.
+    high_end:{label:'Ceramic High End',basePriceEur:1199,lackSurcharge:true,listedAsFrom:false,durations:null,
+      surcharges:{innen:{mittel:0,stark:0},aussen:{mittel:0,stark:0},lack:{mittel:0,stark:0}}},
     // Eigener Wert (Entscheidung F7): nie aus Signature ableiten. Dauer offen (O1).
     leasing:{label:'Leasingrückgabe',basePriceEur:349,lackSurcharge:false,listedAsFrom:true,durations:null}
   },
@@ -37,20 +43,30 @@ export const PRICE_MODEL_V10=deepFreeze({
     oldtimer:{label:'Oldtimer',factorPercent:null,priceMode:'inspection'}
   },
   extras:{
-    tierhaare:{label:'Tierhaare',stages:{leicht:30,mittel:60,stark:99},guideStages:['stark']},
-    geruch:{label:'Geruch',stages:{leicht:0,deutlich:50,stark:99},guideStages:['stark']},
+    tierhaare:{label:'Tierhaare',stages:{leicht:30,mittel:60,stark:99},guideStages:['stark'],includedIn:['high_end']},
+    geruch:{label:'Geruch',stages:{leicht:0,deutlich:50,stark:99},guideStages:['stark'],includedIn:['high_end']},
     // Lars, 23.12.2026, 20:53 Uhr: Standard ist in der Innenreinigung dabei. 39 und 79 sind Vorschläge, bis er sie bestätigt.
-    dachhimmel:{label:'Dachhimmel',stages:{leicht:0,flecken:39,stark:79},guideStages:['stark'],fromStages:['stark']},
-    lederpflege:{label:'Lederpflege',priceEur:149,includedIn:['ceramic']},
-    alcantara:{label:'Alcantara',priceEur:99,from:true},
-    felgen_ceramic:{label:'Felgen (Demontage, Tiefenreinigung)',priceEur:119,from:true,onlyFor:['ceramic']},
+    dachhimmel:{label:'Dachhimmel',stages:{leicht:0,flecken:39,stark:79},guideStages:['stark'],fromStages:['stark'],includedIn:['high_end']},
+    lederpflege:{label:'Lederpflege',priceEur:149,includedIn:['high_end']},
+    lederfarbe:{label:'Leder-Farbauffrischung',priceEur:99,from:true},
+    kunststoffpflege:{label:'Kunststoffpflege',priceEur:39,includedIn:['high_end']},
+    alcantara:{label:'Alcantara',priceEur:99,from:true,includedIn:['high_end']},
+    // Bestehender Webseitenpreis (99 €). Lars, 24.12.2026, 01:59 Uhr: bei Ceramic Zusatz, bei High End enthalten.
+    glas:{label:'Scheibenversiegelung',priceEur:99,includedIn:['high_end']},
+    felgen_ceramic:{label:'Felgen abnehmen, reinigen und versiegeln',priceEur:119,from:true,onlyFor:['ceramic','high_end'],includedIn:['high_end']},
     politur_dreistufig:{label:'Dreistufige Politur',priceEur:250,onlyFor:['ceramic']},
+    // Sonderleistungen mit den bestehenden Webseitenpreisen (Lars, 24.12.2026, 02:00 Uhr: wählbar, nicht Teil eines Pakets).
+    motorraum:{label:'Motorraumreinigung',priceEur:99,onlyFor:['classic','signature','ceramic','leasing']},
+    lederreparatur:{label:'Lederreparatur',priceEur:139,from:true},
+    textilreparatur:{label:'Textilreparatur',priceEur:119,from:true},
     // Schutzwechsel (F8): Der Betrag ist bereits die Differenz zum enthaltenen Sprühschutz bzw. Wachs.
     polymer:{label:'Polymer-Upgrade',priceEur:30,onlyFor:['classic','signature'],kind:'schutzwechsel'}
   },
-  // Kein Online-Preis: Transporter + Ceramic + eine starke Zustandsstufe (Faktenblatt 2.7).
-  noPriceRules:[{vehicleClass:'van_transporter',package:'ceramic',conditionStage:'stark'}],
-  maxAmountGroups:[['alcantara','dachhimmel']]
+  // Kein Online-Preis: Transporter + Keramik (Ceramic oder High End) + eine starke Zustandsstufe (Faktenblatt 2.7).
+  noPriceRules:[{vehicleClass:'van_transporter',package:'ceramic',conditionStage:'stark'},{vehicleClass:'van_transporter',package:'high_end',conditionStage:'stark'}],
+  maxAmountGroups:[['alcantara','dachhimmel']],
+  // Höchstbetrag für mehrere Zusätze zusammen: Der Zustand stapelt sich nicht unbegrenzt.
+  bundles:[{label:'Tierhaare, Geruch und Dachhimmel zusammen',extras:['tierhaare','geruch','dachhimmel'],maxEur:199}]
 });
 
 function need(ok,message){if(!ok)throw new Error(message);}
@@ -79,33 +95,40 @@ function references(list,known,name){
   need(new Set(list).size===list.length,name+': doppelter Verweis.');
 }
 
+/** Aufschläge für innen, außen und Lack, je mittel und stark. */
+function surchargeTable(table,name){
+  need(isObject(table),name+': Angaben ungültig.');
+  onlyKeys(table,['innen','aussen','lack'],name);
+  for(const area of ['innen','aussen','lack']){
+    need(isObject(table[area]),name+' '+area+' fehlt.');
+    onlyKeys(table[area],SURCHARGE_STAGES,name+' '+area);
+    for(const stage of SURCHARGE_STAGES)wholeEuro(table[area][stage],name+' '+area+' '+stage);
+  }
+}
+
 /**
  * Prüft ein Preismodell (z. B. aus dem Datenkern) vollständig und gibt es unverändert zurück.
  * Lehnt unbekannte Felder, Stufen, Regelarten und Verweise ab, damit ein Tippfehler nie still wirkt.
  */
 export function validatePriceModel(model){
   need(isObject(model),'Preismodell fehlt.');
-  onlyKeys(model,['version','packages','surcharges','vehicleClasses','extras','noPriceRules','maxAmountGroups'],'Preismodell');
+  onlyKeys(model,['version','packages','surcharges','vehicleClasses','extras','noPriceRules','maxAmountGroups','bundles'],'Preismodell');
   label(model.version,'Preismodell-Version');
   need(isObject(model.packages)&&Object.keys(model.packages).length>0,'Preismodell ohne Pakete.');
   for(const [key,pkg] of Object.entries(model.packages)){
     const name='Paket '+key;
     need(KEY.test(key)&&isObject(pkg),name+': Kennung oder Angaben ungültig.');
-    onlyKeys(pkg,['label','basePriceEur','lackSurcharge','listedAsFrom','durations'],name);
+    onlyKeys(pkg,['label','basePriceEur','lackSurcharge','listedAsFrom','durations','surcharges'],name);
     label(pkg.label,name);wholeEuro(pkg.basePriceEur,'Grundpreis '+key);
     need(pkg.basePriceEur>=PACKAGE_MIN_PRICE_EUR,'Grundpreis '+key+': mindestens '+PACKAGE_MIN_PRICE_EUR+' € (Schutz gegen Tippfehler).');
     flag(pkg.lackSurcharge,'Lackaufschlag '+key);flag(pkg.listedAsFrom,'Ab-Preis '+key);
+    if(pkg.surcharges!==undefined)surchargeTable(pkg.surcharges,'Aufschlag '+key);
     need(pkg.durations===null||isObject(pkg.durations),'Dauer '+key+': fehlt oder ungültig.');
     for(const [stage,value] of Object.entries(pkg.durations||{})){need(STAGES.includes(stage),'Dauer '+key+': unbekannte Stufe „'+stage+'“.');label(value,'Dauer '+key+' '+stage);}
   }
   const packageKeys=Object.keys(model.packages);
   need(isObject(model.surcharges),'Aufschläge fehlen.');
-  onlyKeys(model.surcharges,['innen','aussen','lack'],'Aufschläge');
-  for(const area of ['innen','aussen','lack']){
-    need(isObject(model.surcharges[area]),'Aufschlag '+area+' fehlt.');
-    onlyKeys(model.surcharges[area],SURCHARGE_STAGES,'Aufschlag '+area);
-    for(const stage of SURCHARGE_STAGES)wholeEuro(model.surcharges[area][stage],'Aufschlag '+area+' '+stage);
-  }
+  surchargeTable(model.surcharges,'Aufschlag');
   need(isObject(model.vehicleClasses)&&Object.keys(model.vehicleClasses).length>0,'Preismodell ohne Fahrzeugklassen.');
   const [minFactor,maxFactor]=FACTOR_PERCENT_RANGE;
   for(const [key,vehicle] of Object.entries(model.vehicleClasses)){
@@ -146,6 +169,13 @@ export function validatePriceModel(model){
   }
   need(Array.isArray(model.maxAmountGroups),'Höchstbetrag-Gruppen fehlen.');
   for(const group of model.maxAmountGroups){references(group,Object.keys(model.extras),'Höchstbetrag-Gruppe');need(group.length>=2,'Höchstbetrag-Gruppe braucht mindestens zwei Extras.');}
+  need(model.bundles===undefined||Array.isArray(model.bundles),'Höchstbeträge ungültig.');
+  for(const bundle of model.bundles||[]){
+    need(isObject(bundle),'Höchstbetrag ungültig.');
+    onlyKeys(bundle,['label','extras','maxEur'],'Höchstbetrag');
+    label(bundle.label,'Höchstbetrag');references(bundle.extras,Object.keys(model.extras),'Höchstbetrag „'+bundle.label+'“');
+    need(bundle.extras.length>=2,'Höchstbetrag braucht mindestens zwei Extras.');wholeEuro(bundle.maxEur,'Höchstbetrag „'+bundle.label+'“');
+  }
   return model;
 }
 
@@ -155,7 +185,7 @@ export function validatePriceModel(model){
  * - Pakete: neu (kein Vergleichswert), entfernt (immer) oder Grundpreis über 20 % geändert.
  * - Extras (Einzelpreis und jede Stufe), Aufschläge und Größenfaktoren (2E-2K): über 20 % geändert, von 0 bzw. ohne Preis
  *   auf mehr als 0, auf 0 bzw. entfernt, oder Wechsel zwischen Preis und „nach Prüfung“. Kleine Änderungen brauchen kein Häkchen.
- * Kennungen: preis:<paket>, preis:extra:<extra>[:<stufe>], preis:aufschlag:<bereich>:<stufe>, preis:faktor:<klasse>.
+ * Kennungen: preis:<paket>, preis:extra:<extra>[:<stufe>], preis:aufschlag:<bereich>:<stufe>, preis:aufschlag:<paket>:<bereich>:<stufe>, preis:hoechstbetrag:<nummer>, preis:faktor:<klasse>.
  * @param {any} model @param {any} [reference]
  * @returns {{code:string,area:'preise',text:string}[]}
  */
@@ -211,6 +241,10 @@ function pricePoints(model){
   }
   for(const [area,stages] of Object.entries(model?.surcharges??{}))
     for(const [stage,amount] of Object.entries(stages??{}))points.set('preis:aufschlag:'+area+':'+stage,{name:'Aufschlag '+area+' '+stage,unit:'€',value:amount});
+  for(const [key,pkg] of Object.entries(model?.packages??{}))
+    for(const [area,stages] of Object.entries(pkg.surcharges??{}))
+      for(const [stage,amount] of Object.entries(stages??{}))points.set('preis:aufschlag:'+key+':'+area+':'+stage,{name:'Aufschlag '+pkg.label+' '+area+' '+stage,unit:'€',value:amount});
+  (model?.bundles??[]).forEach((bundle,index)=>points.set('preis:hoechstbetrag:'+(index+1),{name:'Höchstbetrag „'+bundle.label+'“',unit:'€',value:bundle.maxEur}));
   for(const [key,vehicle] of Object.entries(model?.vehicleClasses??{}))
     points.set('preis:faktor:'+key,{name:'Größenfaktor „'+vehicle.label+'“',unit:'%',value:vehicle.priceMode==='price'?vehicle.factorPercent:null});
   return points;
@@ -241,8 +275,10 @@ function conditionStage(value,label){
 }
 
 /**
- * Berechnet einen V10-Preis. Formel: (Grundpreis + Innenaufschlag) × Faktor + Außen + Lack + Extras.
- * Rechnet intern in Cent, gibt den Kundenpreis in ganzen Euro zurück.
+ * Berechnet einen V10-Preis. Formel: Grundpreis × Größenfaktor + Aufschläge für den Zustand + Zusätze (Lars, 24.12.2026: Der
+ * Faktor gilt nur für den Grundpreis). Aufschläge stehen je Paket im Modell, sonst gelten die allgemeinen.
+ * Rechnet intern in Cent, gibt den Kundenpreis in ganzen Euro mit Endziffer 9 zurück. `customerLines` sind die Zeilen für den
+ * Kunden: Zusätze zum genauen Preis, Zustand und Ausgleich auf die 9 stecken in der Paketzeile. Ihre Summe ist genau `totalEur`.
  * @param {{package:string,vehicleClass:string,innen?:string,aussen?:string,lack?:string,sitzflecken?:string,extras?:Record<string,string|boolean>}} input
  * @param {any} [model]
  */
@@ -259,7 +295,7 @@ export function quoteV10(input,model=PRICE_MODEL_V10){
   const innen=stageRank(seats)>stageRank(innenRaw)?seats:innenRaw;
   const aussen=conditionStage(input.aussen,'Außen');
   const lack=conditionStage(input.lack,'Lack');
-  need(pkg.lackSurcharge||lack==='leicht','Lackaufschlag gibt es nur bei Signature und Ceramic, nicht bei '+pkg.label+'.');
+  need(pkg.lackSurcharge||lack==='leicht','Lackaufschlag gibt es bei '+pkg.label+' nicht.');
 
   const extras=input.extras||{};
   const selected=[];
@@ -283,17 +319,20 @@ export function quoteV10(input,model=PRICE_MODEL_V10){
   // Gegenprüfung Grok 22.12.2026: Ein Extra auf „stark“ (Tierhaare, Geruch, Dachhimmel) zählt für die Regel wie starke Verschmutzung.
   const stages=[...conditions,...selected.flatMap(item=>item.stage?[item.stage]:[])];
   const noPrice=vehicle.priceMode==='inspection'||(model.noPriceRules||[]).some(rule=>rule.vehicleClass===input.vehicleClass&&rule.package===input.package&&stages.includes(rule.conditionStage));
-  if(noPrice)return {status:'inspection',totalEur:null,rawCents:null,lines:[],guideValue:false,fromPrice:false,maxAmount:false,notes:[INSPECTION_NOTE]};
+  if(noPrice)return {status:'inspection',totalEur:null,rawCents:null,lines:[],customerLines:[],guideValue:false,fromPrice:false,maxAmount:false,notes:[INSPECTION_NOTE]};
 
   /** @type {{key:string,label:string,amountCents:number,withFactor:boolean,included?:boolean,kind?:string,maxAmount?:boolean}[]} */
   const lines=[];
-  const innenEur=innen==='leicht'?0:model.surcharges.innen[innen];
-  const factored=(pkg.basePriceEur+innenEur)*vehicle.factorPercent;
+  const table=pkg.surcharges||model.surcharges;
   lines.push({key:'paket',label:pkg.label,amountCents:pkg.basePriceEur*vehicle.factorPercent,withFactor:true});
-  if(innenEur)lines.push({key:'innen',label:'Innen '+innen,amountCents:innenEur*vehicle.factorPercent,withFactor:true});
   let flat=0;
-  if(aussen!=='leicht'){const value=model.surcharges.aussen[aussen];flat+=value;lines.push({key:'aussen',label:'Außen '+aussen,amountCents:value*100,withFactor:false});}
-  if(lack!=='leicht'){const value=model.surcharges.lack[lack];flat+=value;lines.push({key:'lack',label:'Lack '+lack,amountCents:value*100,withFactor:false});}
+  for(const [key,name,stage] of [['innen','Innen',innen],['aussen','Außen',aussen],['lack','Lack',lack]]){
+    if(stage==='leicht')continue;
+    const value=table[key][stage];
+    flat+=value;
+    // Kostet der Zustand allgemein extra, in diesem Paket aber nicht, ist er enthalten.
+    lines.push({key,label:name+' '+stage,amountCents:value*100,withFactor:false,...(value===0&&model.surcharges[key][stage]>0?{included:true}:{})});
+  }
   // Paket als „ab“-Preis gelistet (Leasing, F7): Der Kundenpreis bleibt ein Ab-Preis.
   let fromPrice=pkg.listedAsFrom===true;
   for(const {key,extra,stage} of selected){
@@ -313,10 +352,28 @@ export function quoteV10(input,model=PRICE_MODEL_V10){
     const top=members.reduce((best,line)=>line.amountCents>best.amountCents?line:best);
     for(const line of members){if(line===top)continue;flat-=line.amountCents/100;line.amountCents=0;line.maxAmount=true;}
   }
-  const rawCents=factored+flat*100;
+  /** @type {{key:string,label:string,eur:number,included:boolean,maxAmount:boolean,guide:boolean,from:boolean}[]} */
+  const customerLines=selected.map(({key,extra,stage})=>{
+    const line=lines.find(item=>item.key===key);
+    return {key,label:line.label,eur:line.amountCents/100,included:line.included===true,maxAmount:line.maxAmount===true,
+      guide:Boolean(stage&&(extra.guideStages||[]).includes(stage)),from:!line.included&&Boolean(extra.from||(stage&&(extra.fromStages||[]).includes(stage)))};
+  });
+  // Höchstbetrag mehrerer Zusätze: Was darüber liegt, zieht eine eigene, benannte Zeile wieder ab.
+  (model.bundles||[]).forEach((bundle,index)=>{
+    const over=customerLines.filter(line=>bundle.extras.includes(line.key)).reduce((sum,line)=>sum+line.eur,0)-bundle.maxEur;
+    if(over<=0)return;
+    const key='hoechstbetrag_'+(index+1),label=bundle.label+': höchstens '+bundle.maxEur+' €';
+    flat-=over;
+    lines.push({key,label,amountCents:-over*100,withFactor:false,kind:'hoechstbetrag'});
+    customerLines.push({key,label,eur:-over,included:false,maxAmount:false,guide:false,from:false});
+  });
+  const rawCents=pkg.basePriceEur*vehicle.factorPercent+flat*100;
+  const totalEur=roundToNine(rawCents);
+  customerLines.unshift({key:'paket',label:pkg.label,eur:totalEur-customerLines.reduce((sum,line)=>sum+line.eur,0),included:false,maxAmount:false,
+    guide:conditions.includes('stark'),from:pkg.listedAsFrom===true});
   const notes=[];
   if(guideValue)notes.push(GUIDE_NOTE);
   if(fromPrice)notes.push(FROM_NOTE);
   if(maxAmount)notes.push(MAX_NOTE);
-  return {status:'price',totalEur:roundToNine(rawCents),rawCents,lines,guideValue,fromPrice,maxAmount,notes};
+  return {status:'price',totalEur,rawCents,lines,customerLines,guideValue,fromPrice,maxAmount,notes};
 }
