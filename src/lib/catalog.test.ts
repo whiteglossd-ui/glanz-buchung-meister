@@ -18,11 +18,10 @@ import { offerFiles } from "../../scripts/write-offers.mjs";
 
 vi.mock("../data/prices.ts", async (load) => {
   const real = await load<typeof import("../data/prices.ts")>();
-  return {
-    ...real,
-    vehicleFactors: { ...real.vehicleFactors, suv: 1.2 },
-    prices: { ...real.prices, keramik: 977, premium: 357 },
-  };
+  // Direkt im Katalog ändern, damit auch `klassenPreis` mit den Testwerten rechnet.
+  Object.assign(real.vehicleFactors, { suv: 1.2 });
+  Object.assign(real.prices, { keramik: 977, premium: 357 });
+  return real;
 });
 it("propagates a test-only ceramic price from the catalogue to every sales surface", async () => {
   const pack = packages.find((p) => p.id === "keramik")!;
