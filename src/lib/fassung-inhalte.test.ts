@@ -179,7 +179,7 @@ test("Stand der Seite: ohne Fassung eingebaute Texte, mit Fassung deren Inhalte,
   assert.equal(liveStand.schema["@type"], "Service");
   assert.deepEqual(konfiguratorStand({ KONFIGURATOR_PROBE: "1" }, { source: "eingebaut" }, true).inhalte, {});
   const probe = konfiguratorStand({ KONFIGURATOR_PROBE: "1" }, { source: "eingebaut" }, true, { probe: true });
-  assert.ok(probe.bausteine.find((b) => b.id === "motorraum")?.foto?.src.startsWith(FASSUNG_FOTO_PFAD));
+  assert.ok(Object.values(probe.inhalte).some((x) => x.foto?.src.startsWith(FASSUNG_FOTO_PFAD)));
   assert.equal(probe.seite.faq.length, 1);
   assert.equal(probe.faqSchema, null, "Beispiel-FAQ bekommt kein Markup");
 });
@@ -190,7 +190,7 @@ test("Schema und Sitemap-Antwort: gleiche Preise mit und ohne Fassung, neues Dat
   for (const quelle of [state, { source: "eingebaut" as const }]) {
     const schema = fassungServiceSchema(quelle, business);
     assert.equal(schema["@context"], "https://schema.org");
-    assert.deepEqual(schema.offers.map((o) => o.priceSpecification.price), ["169", "379", "899", "349"]);
+    assert.deepEqual(schema.offers.map((o) => o.priceSpecification.price), ["169", "379", "599", "1199"]);
   }
   const xml = '<?xml version="1.0"?><urlset><url><loc>https://white-gloss.de/konfigurator</loc></url></urlset>';
   const original = new Response(xml, { status: 200, headers: { "content-type": "application/xml; charset=utf-8", "content-length": String(xml.length) } });
@@ -234,7 +234,7 @@ test("7T: Texte und FAQ werden genau geprüft; Platzhalter statt Preise; Fremdes
   const { faq: _ohneFaq, ...nurTexte } = mit();
   for (const bad of [
     nurTexte,
-    mit([{ key: "abschnitt:fremd:text", text: "x" }]),
+    mit([{ key: "abschnitt:innen:fremd", text: "x" }]),
     mit([{ key: "seite:h1", text: "doppelt" }, { key: "seite:h1", text: "doppelt" }]),
     mit([{ key: "seite:h1", text: "Classic {kosten} 169" }]),
     mit([{ key: "seite:h1", text: "Steuer\u0007zeichen" }]),
@@ -249,7 +249,7 @@ test("7T: Texte und FAQ werden genau geprüft; Platzhalter statt Preise; Fremdes
   const state = { source: "fassung" as const, revision: 5, publishedAt: "2026-12-22T08:00:00.000Z", priceModel: PRICE_MODEL_V10, karten: [], texte, faq };
   const seite = fassungSeitenInhalte(state);
   assert.equal(seite.texte["seo:titel"], "Fahrzeugaufbereitung Horb ab 169 €");
-  assert.equal(seite.faq[0].antwort, "White-Gloss Ceramic beginnt ab 899 €.");
+  assert.equal(seite.faq[0].antwort, "White-Gloss Ceramic beginnt ab 599 €.");
   const schema = faqSchema(seite.faq) as { "@type": string; mainEntity: { name: string }[] };
   assert.equal(schema["@type"], "FAQPage");
   assert.equal(schema.mainEntity[0].name, "Was kostet die Keramikversiegelung?");

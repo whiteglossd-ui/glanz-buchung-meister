@@ -1,5 +1,7 @@
+import { packagePrice } from "../data/offer-facts.ts";
+import { money } from "./utils.ts";
 import { cityAreaPages } from "../data/city-area-pages.ts";
-import { cityPickupFee, cityPickupPriceText, packages, site, type City } from "../data/site.ts";
+import { cityPickupFee, cityPickupPriceText, site, type City } from "../data/site.ts";
 import { lossburgLocation } from "../data/home-location.ts";
 
 export function cityJourneyText(city: City) {
@@ -53,7 +55,7 @@ export function citySeoCopy(city: City) {
       ? "Fahrzeugaufbereitung mit Abholung in Loßburg"
       : `Fahrzeugaufbereitung ${area ? "in" : "für"} ${city.name}`;
   const free = cityPickupFee(city) === 0;
-  const titel = `Fahrzeugaufbereitung ${city.name} ab ${packages[0].price} €`;
+  const titel = `Fahrzeugaufbereitung ${city.name} ab ${money(packagePrice("basis"))} €`;
   // Freudenstadt (Lars, 24.12.2026): „kostenlos“ ergäbe 63 Zeichen, Google schneidet nach 60 ab.
   const mitAbholung = `${titel}, Abholung ${city.slug === "freudenstadt" ? "gratis" : "kostenlos"}`;
   const detail = localDetails[city.slug] ?? "Wir stimmen die Übergabe mit dir ab.";
@@ -61,7 +63,7 @@ export function citySeoCopy(city: City) {
     title: free && mitAbholung.length <= 60 ? mitAbholung : titel,
     heading,
     detail,
-    description: `Fahrzeugaufbereitung ${city.name} ab ${packages[0].price} €. Hol- und Bringservice: ${free ? `kostenlos. Keramikversiegelung ab ${packages[2].price} €` : "Preis nach Entfernung ab Horb am Neckar, kein Festpreis"}.`,
+    description: `Fahrzeugaufbereitung ${city.name} ab ${money(packagePrice("basis"))} €. Hol- und Bringservice: ${free ? `ab Signature kostenlos. Keramikversiegelung ab ${money(packagePrice("keramik"))} €` : "Preis nach Entfernung ab Horb am Neckar, kein Festpreis"}.`,
     linkLabel: isHorb
       ? "Fahrzeugaufbereitung: Abholung in Horb"
       : `Fahrzeugaufbereitung ${area ? "in " : ""}${city.name}`,

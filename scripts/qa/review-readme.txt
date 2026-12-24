@@ -13,11 +13,11 @@ White-Gloss · Abnahme von PR 122
    neue Adressen. Es gibt keine Verbindung zu Kundenkonten oder zur Buchungs-API.
 
 Klickprüfung
-- Startseite, Preise und Leistungen öffnen. Auf den drei Karten 169/379/899 €
+- Startseite, Preise und Leistungen öffnen. Auf den vier Karten 169/379/599/1.199 €
   und die enthaltenen Leistungen mit den Referenzbildern im Bericht vergleichen.
-- Classic, Signature, Ceramic öffnen. Auf Ceramic sind Glas und Leder enthalten.
-  Felgen-Demontage und Tiefenreinigung hinzufügen. Für Kompaktklasse 1.019 €.
-- Alcantara und Dachhimmel ergänzen. Gesamt 1.119 € und Hinweis lesen.
+- Classic, Signature, Ceramic und High End öffnen. Glas-, Felgen- und Lederschutz
+  sind nur bei High End enthalten und kosten dort nichts extra.
+- Bei Ceramic Zusätze wählen und die Summe lesen.
   „Ceramic anfragen“ öffnet die Vorauswahl. Weiter zu den Extras und zur Summe.
 - Auf /preise auch den Rechner bedienen. Auf dem Handy die Leiste unten und
   Erreichbarkeit von Telefon, Anfrage und Extras prüfen. Tab, Leertaste, Enter.
@@ -25,9 +25,9 @@ Klickprüfung
   Echter Versand, externe Ziele, echte Verfügbarkeit, Uploads und Tracking sind gesperrt.
   /ueber-uns enthält ein gekennzeichnetes Testdokument.
 - Konfigurator im Menü unter „Service“ oder auf /preise über „Preis direkt berechnen“ öffnen.
-  Auto wählen, Zustand innen/außen/Lack, Paket, Wünsche, Hol-/Bringservice,
-  Kontakt. Prüfwerte Kompakt: Classic 169, Innen mittel 229, Außen mittel 199,
-  Ceramic 899, Leasing innen+außen mittel ab 439. SUV (Mittelklasse) Signature
-  alles mittel 649. Transporter+Ceramic+stark, Luxus, Oldtimer: Preis nach Prüfung.
+  Auto, Zustand, Paket, Zusätze, Hol-/Bringservice ab Signature, Kontakt.
+  Prüfwerte Kompakt normal: 169/379/599/1.199. Alles stark: 579/749/999/1.199.
+  SUV alles mittel: 299/469/809/1.499. Leasingrückgabe empfiehlt Signature ab 379.
+  Transporter+Ceramic oder High End stark, Luxus, Oldtimer: Preis nach Prüfung.
   Samstag als Wunschtag wird abgelehnt. „Anfrage senden“ sendet hier nichts. Die übrigen Seiten
   stammen aus dem PR-Build. Die Referenzbilder liegen separat im Bericht.

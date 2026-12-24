@@ -55,15 +55,15 @@ export const servicePageCopy: Partial<Record<string, ServiceCopy>> = priced(() =
     questions: [
       {
         q: "Ist die Politur vor der Keramikversiegelung inklusive?",
-        a: `Ja, mehrstufige Politur und Lackkorrektur nach Lackdickenmessung sind im Ceramic-Paket ab ${prices.keramik} € enthalten.`,
+        a: `Ja, mehrstufige Politur und Lackkorrektur nach Lackdickenmessung sind im Ceramic-Paket ab ${prices.keramik} € enthalten, bei Ceramic High End ebenso.`,
       },
       {
         q: "Was kostet Keramikversiegelung bei White-Gloss?",
-        a: `White-Gloss Ceramic kostet ab ${prices.keramik} € inkl. 19 % MwSt. für die Kompaktklasse. Für SUV/Limousine kostet es ab ${klassenPreis(prices.keramik, vehicleFactors.suv).toLocaleString("de-DE")} €, für Transporter ab ${klassenPreis(prices.keramik, vehicleFactors.transporter).toLocaleString("de-DE")} €. Den verbindlichen Preis nennen wir nach Prüfung deines Fahrzeugs vor Arbeitsbeginn.`,
+        a: `White-Gloss Ceramic kostet ab ${prices.keramik} € inkl. 19 % MwSt. für die Kompaktklasse. Für SUV/Limousine kostet es ab ${klassenPreis(prices.keramik, vehicleFactors.suv).toLocaleString("de-DE")} €, für Transporter ab ${klassenPreis(prices.keramik, vehicleFactors.transporter).toLocaleString("de-DE")} €. Ceramic High End mit 3 bis 4 Jahren Standzeit beginnt bei ${prices.highend.toLocaleString("de-DE")} €. Den verbindlichen Preis nennen wir nach Prüfung deines Fahrzeugs vor Arbeitsbeginn.`,
       },
       {
         q: "Holt ihr mein Auto für die Keramikversiegelung auch in Freudenstadt ab?",
-        a: `Ja, der Hol- und Bringservice ist in Freudenstadt für alle Pakete kostenlos. Die Rückfahrt planen wir erst nach der Versiegelung und der letzten Kontrolle ein. Ab ${lossburgLocation.opening} kannst du dein Auto nach Termin auch an der Werkstatt in Loßburg abgeben.`,
+        a: `Ja, der Hol- und Bringservice ist in Freudenstadt kostenlos, bei Ceramic und Ceramic High End ist er dabei. Die Rückfahrt planen wir erst nach der Versiegelung und der letzten Kontrolle ein. Ab ${lossburgLocation.opening} kannst du dein Auto nach Termin auch an der Werkstatt in Loßburg abgeben.`,
       },
       {
         q: "Warum messt ihr vor der Keramikversiegelung die Lackdicke?",
@@ -115,7 +115,7 @@ export const servicePageCopy: Partial<Record<string, ServiceCopy>> = priced(() =
     questions: [
       {
         q: "Was kostet die Leasingaufbereitung?",
-        a: `Die Leasingaufbereitung für die Kompaktklasse gibt es ab ${leasingFromPrice} € ${site.vatNote} Der Endpreis hängt vom Fahrzeug und seinem Zustand ab. Wir besprechen ihn mit dir, bevor wir anfangen.`,
+        a: `Für die Leasingrückgabe empfehlen wir White-Gloss Signature ab ${leasingFromPrice} € für die Kompaktklasse ${site.vatNote} Dazu gehören Tiefenreinigung, Politur und Wachs. Der Endpreis hängt vom Fahrzeug und seinem Zustand ab. Wir besprechen ihn mit dir, bevor wir anfangen.`,
       },
       {
         q: "Wann sollte ich vor der Leasingrückgabe kommen?",
@@ -135,7 +135,7 @@ export const servicePageCopy: Partial<Record<string, ServiceCopy>> = priced(() =
       },
       {
         q: "Wo kann ich mein Leasingauto abgeben?",
-        a: `Du kannst dein Auto bei uns in Horb abgeben (${site.street}, ${site.postalCode} ${site.city}). Ab dem ${lossburgLocation.opening} geht das auch an der Werkstatt in Loßburg (${lossburgAddressLabel}). Dort treffen wir uns nach bestätigtem Termin in der ${lossburgLocation.handover}. In Horb, Loßburg und Freudenstadt holen wir dein Auto auf Wunsch kostenlos ab und bringen es zurück.`,
+        a: `Du kannst dein Auto bei uns in Horb abgeben (${site.street}, ${site.postalCode} ${site.city}). Ab dem ${lossburgLocation.opening} geht das auch an der Werkstatt in Loßburg (${lossburgAddressLabel}). Dort treffen wir uns nach bestätigtem Termin in der ${lossburgLocation.handover}. In Horb, Loßburg und Freudenstadt holen wir dein Auto mit dem Paket Signature auf Wunsch kostenlos ab und bringen es zurück.`,
       },
       {
         q: "Was ist der Unterschied zu Leasingrückläufern für Händler?",

@@ -170,7 +170,7 @@ export function localBusinessJsonLd(location: "horb" | "lossburg" = "horb") {
       addressRegion: lossburgLocation.region,
       addressCountry: "DE",
     },
-    description: `Fahrzeugaufbereitung in ${lossburgLocation.name} ab ${lossburgLocation.opening}. Das Büro bleibt in ${site.city}. Die Fahrzeugannahme ist in Horb und Loßburg möglich. Der Hol- und Bringservice ist in Loßburg und Freudenstadt kostenlos. ${lossburgHandoverNote}`,
+    description: `Fahrzeugaufbereitung in ${lossburgLocation.name} ab ${lossburgLocation.opening}. Das Büro bleibt in ${site.city}. Die Fahrzeugannahme ist in Horb und Loßburg möglich. Der Hol- und Bringservice ist in Loßburg und Freudenstadt ab dem Paket Signature kostenlos. ${lossburgHandoverNote}`,
     telephone: business.telephone,
     areaServed: business.areaServed,
     specialOpeningHoursSpecification: business.specialOpeningHoursSpecification.filter(
@@ -255,7 +255,7 @@ export function localBusinessJsonLd(location: "horb" | "lossburg" = "horb") {
               "@type": "Service",
               "@id": `${pageUrl}#service`,
               name: "Fahrzeugaufbereitung Loßburg & Kreis Freudenstadt",
-              description: `Werkstatt von ${site.legalName} in Loßburg (Kreis Freudenstadt) ab ${lossburgLocation.opening}, ${lossburgLocation.street}, ${lossburgLocation.postalCode} ${lossburgLocation.name}. Fahrzeugannahme in Loßburg und Horb, kostenloser Hol- und Bringservice in Loßburg und Freudenstadt.`,
+              description: `Werkstatt von ${site.legalName} in Loßburg (Kreis Freudenstadt) ab ${lossburgLocation.opening}, ${lossburgLocation.street}, ${lossburgLocation.postalCode} ${lossburgLocation.name}. Fahrzeugannahme in Loßburg und Horb, ab dem Paket Signature kostenloser Hol- und Bringservice in Loßburg und Freudenstadt.`,
               provider: { "@id": workshopId },
               areaServed: business.areaServed,
             },

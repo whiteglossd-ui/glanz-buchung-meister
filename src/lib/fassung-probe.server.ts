@@ -1,6 +1,5 @@
 import { createHash } from "node:crypto";
 import { deflateSync } from "node:zlib";
-import { BAUSTEINE, type Baustein } from "./konfigurator-bausteine.mjs";
 import { FASSUNG_FOTO_PFAD, type FotoEintrag, type KarteInhalt, type SeitenInhalte } from "./fassung.server.ts";
 
 /**
@@ -10,9 +9,9 @@ import { FASSUNG_FOTO_PFAD, type FotoEintrag, type KarteInhalt, type SeitenInhal
  * Fotos sind im Code erzeugte Farbverläufe, keine echten Bilder.
  */
 const PROBE = [
-  { key: "baustein:motorraum", text: "Beispieltext aus der Panel-Fassung: Motorraum schonend reinigen.", von: [24, 30, 40], bis: [92, 104, 124], alt: "Probe-Foto Motorraum (Farbverlauf)" },
+  { key: "extra:motorraum", text: "Beispieltext aus der Panel-Fassung: Motorraum schonend reinigen.", von: [24, 30, 40], bis: [92, 104, 124], alt: "Probe-Foto Motorraum (Farbverlauf)" },
   // Nur Foto, kein Text: Die Karte behält ihren eingebauten Text.
-  { key: "baustein:kunststoffpflege", text: null, von: [40, 28, 22], bis: [120, 92, 70], alt: "Probe-Foto Kunststoffpflege (Farbverlauf)" },
+  { key: "paket:signature", text: null, von: [40, 28, 22], bis: [120, 92, 70], alt: "Probe-Foto Signature (Farbverlauf)" },
   { key: "aufschlag:innen", text: "Beispieltext aus der Panel-Fassung: Wähle die Stufe, die deinem Innenraum am nächsten kommt.", von: [20, 26, 30], bis: [70, 86, 96], alt: "Probe-Foto Innenraum (Farbverlauf)" },
   { key: "option:aussen:mittel", text: null, von: [26, 34, 30], bis: [88, 112, 98], alt: "Probe-Foto Außen mittel (Farbverlauf)" },
   { key: "extra:tierhaare", text: null, von: [30, 30, 30], bis: [110, 110, 110], alt: "Probe-Foto Tierhaare (Farbverlauf)" },
@@ -79,11 +78,6 @@ function build() {
   return cache;
 }
 export const probeInhalte = () => build().inhalte;
-/** Eingebaute Bausteine, zwei davon mit Beispiel-Text und -Foto. */
-export const probeBausteine = (): Baustein[] => BAUSTEINE.map((b) => {
-  const probe = build().inhalte[`baustein:${b.id}`];
-  return probe ? { ...b, text: probe.text ?? b.text, foto: probe.foto } : b;
-});
 export const probeFoto = (sha256: string) => build().fotos.get(sha256) ?? null;
 
 /** Etappe 7T: Probe-Texte und -FAQ (nur isolierte CI mit ?probe=1). Sichtbar als Beispiel, nie echte Inhalte. */
@@ -92,7 +86,7 @@ export function probeSeitenInhalte(): SeitenInhalte {
     texte: {
       "seite:intro": "Beispieltext aus der Panel-Fassung: Einleitung der Seite, im Panel bearbeitet und veröffentlicht.",
       "frage:lack": "Beispieltext aus der Panel-Fassung: Frage zum Lack.",
-      "ziel:alltag": "Beispieltext aus der Panel-Fassung: Ziel Alltag.",
+      "abschnitt:paketwahl:text": "Beispieltext aus der Panel-Fassung: Satz über den Paketen.",
       "abschnitt:innen:tipp": "Beispieltext aus der Panel-Fassung: Tipp zum Innenraum.",
       "abschnitt:uebersicht:text": "Beispieltext aus der Panel-Fassung: Erklärung zur Übersicht.",
     },

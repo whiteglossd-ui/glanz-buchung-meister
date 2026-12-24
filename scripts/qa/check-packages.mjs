@@ -15,21 +15,32 @@ await mkdir(out, { recursive: true });
 const packages = {
   classic: ["basis", 169],
   signature: ["premium", 379],
-  ceramic: ["keramik", 899],
+  ceramic: ["keramik", 599],
+  "high-end": ["highend", 1199],
 };
 const rates = {
-  felgen: 119,
+  felgen: 120,
   ozon: 50,
-  motor: 99,
-  leder: 149,
-  alcantara: 99,
-  dachhimmel: 39,
-  glas: 99,
-  cabrio: 179,
-  tierhaar: 30,
-  "leder-repair": 139,
-  "stoff-loch": 119,
+  motor: 100,
+  leder: 150,
+  alcantara: 100,
+  dachhimmel: 80,
+  glas: 60,
+  cabrio: 180,
+  tierhaar: 60,
+  kunststoff: 40,
+  "leder-repair": 140,
+  "stoff-loch": 120,
 };
+// Was im Paket schon enthalten ist, darf nie extra kosten (Matrix von Lars, 24.12.2026).
+const enthalten = {
+  basis: [],
+  premium: ["kunststoff"],
+  keramik: [],
+  highend: Object.keys(rates).filter((key) => !["cabrio", "leder-repair", "stoff-loch"].includes(key)),
+};
+/** Alcantara und Dachhimmel sind ein Arbeitsgang: Nur wenn beide extra kosten, zählt allein der höhere Betrag. */
+const doppelt = (id) => !enthalten[id].includes("alcantara") && !enthalten[id].includes("dachhimmel");
 // Nächste Endziffer 9, Gleichstand nach oben (hier nur volle Euro).
 const nine = (euro) => Math.floor((euro - 4) / 10) * 10 + 9;
 const errors = [],
@@ -112,7 +123,7 @@ try {
               .locator(".sh-pkg")
               .filter({ has: page.locator('a[href^="/pakete/' + slug + '"]') })
               .first();
-            assert.equal(await card.locator(".num").innerText(), String(packages[slug][1]));
+            assert.equal(await card.locator(".num").innerText(), packages[slug][1].toLocaleString("de-DE"));
             assert.ok((await card.locator("li").count()) >= 3);
             await capture(slug + "-card");
           }
@@ -147,11 +158,11 @@ try {
         await clearTarget(page.locator("main .phero a[href^='tel:']").first());
         await page.locator("main fieldset:enabled").waitFor();
         const inputs = page.locator("main fieldset input[type=checkbox]");
-        assert.equal(await inputs.count(), 11);
+        assert.equal(await inputs.count(), 12);
         const chosen = [];
         for (const [i, key] of Object.keys(rates).entries()) {
           const input = inputs.nth(i);
-          const included = id === "keramik" && ["glas", "leder"].includes(key);
+          const included = enthalten[id].includes(key);
           assert.equal(await input.isDisabled(), included, key);
           if (!included) {
             await clearTarget(input);
@@ -160,7 +171,7 @@ try {
           }
           assert.ok(await input.isChecked(), key);
         }
-        assert.ok(await page.locator("main [role=status]").filter({hasText:"denselben Arbeitsgang"}).first().isVisible());
+        if (doppelt(id)) assert.ok(await page.locator("main [role=status]").filter({hasText:"denselben Arbeitsgang"}).first().isVisible());
         if (width === 390) {
           await inputs.nth(6).evaluate(el => el.scrollIntoView({block: "center", behavior: "instant"}));
           const sum = await page.locator(".package-total").boundingBox();
@@ -191,7 +202,7 @@ try {
           assert.ok(await field.isChecked(), key);
           assert.equal(await field.isDisabled(), !chosen.includes(key), key);
         }
-        assert.ok(await page.locator("form [role=status]").filter({hasText:"denselben Arbeitsgang"}).first().isVisible());
+        if (doppelt(id)) assert.ok(await page.locator("form [role=status]").filter({hasText:"denselben Arbeitsgang"}).first().isVisible());
         await page.getByRole("button", { name: "Weiter zu Kontakt & Anfrage" }).press("Enter");
         const total = page
           .locator("dt")
@@ -200,7 +211,7 @@ try {
           .first();
         const amount = await total.innerText();
         // Preissystem V10: von Alcantara und Dachhimmel zählt nur der höhere Betrag, volle Euro mit Endziffer 9.
-        const expected = nine(base + chosen.reduce((sum, key) => sum + rates[key], 0) - rates.dachhimmel);
+        const expected = nine(base + chosen.reduce((sum, key) => sum + rates[key], 0) - (doppelt(id) ? rates.dachhimmel : 0));
         assert.equal(Number(amount.replace(/\D/g, "")), expected, amount);
         await total.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
         await capture(slug + "-total");
@@ -208,9 +219,10 @@ try {
       });
     for (const [slug, keys, expected, expectedSuv] of [
       // Kompaktklasse, dann SUV / Limousine: (Paket × 1,25) + Extras, gerundet auf die nächste 9.
-      ["classic", ["tierhaar"], 199, 239],
+      ["classic", ["tierhaar"], 229, 269],
       ["signature", ["ozon"], 429, 519],
-      ["ceramic", ["alcantara", "dachhimmel"], 999, 1219],
+      ["ceramic", ["alcantara", "dachhimmel"], 699, 849],
+      ["high-end", ["cabrio"], 1379, 1679],
     ]) {
       await check("package handoff " + slug, async () => {
         await visit("/pakete/" + slug);

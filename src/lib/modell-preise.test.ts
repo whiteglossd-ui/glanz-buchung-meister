@@ -15,7 +15,7 @@ const modell = (change: (m: PriceModelV10) => void = () => {}) => {
 };
 const geaendert = modell((m) => {
   m.packages.classic.basePriceEur = 187;
-  m.packages.leasing.basePriceEur = 365;
+  m.packages.high_end.basePriceEur = 1265;
   m.vehicleClasses.mittelklasse.factorPercent = 133;
   m.extras.geruch.stages!.deutlich = 57;
   m.extras.dachhimmel.stages!.stark = 151;
@@ -29,14 +29,14 @@ const live = (revision: number, priceModel: PriceModelV10) =>
 
 test("die Startwerte des Panels ergeben genau die eingebauten Preise", () => {
   const preise = modellPreise(modell());
-  assert.equal(Object.keys(preise).length, 18);
+  assert.equal(Object.keys(preise).length, 26);
   for (const [key, wert] of Object.entries(preise)) assert.equal(wert, builtInPrices[key as keyof typeof builtInPrices], key);
 });
 
 test("Seiten und Preis-Konfigurator rechnen nach einer Änderung im Panel gleich", (t) => {
   t.after(() => setPrices({}));
   setPrices(seitenPreise(geaendert, {}));
-  const pakete = { basis: "classic", premium: "signature", keramik: "ceramic" } as const;
+  const pakete = { basis: "classic", premium: "signature", keramik: "ceramic", highend: "high_end" } as const;
   const klassen = { kompakt: "kompakt", suv: "mittelklasse", transporter: "van_transporter" } as const;
   for (const [packageId, paket] of Object.entries(pakete))
     for (const [classId, klasse] of Object.entries(klassen)) {

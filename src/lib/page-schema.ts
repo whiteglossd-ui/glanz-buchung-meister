@@ -1,3 +1,4 @@
+import { money } from "./utils.ts";
 import { googleProfile, verifiedDirectoryUrls } from "../data/google-profile.ts";
 import { closedDays, workshopCopy } from "../data/workshop-hours.ts";
 import {
@@ -6,7 +7,8 @@ import {
   pickupTierSummary,
   packageAnchor,
   packageServiceSlug,
-  packages,
+  packageSlug,
+  aktivePakete, packages,
   services,
   site,
 } from "../data/site.ts";
@@ -123,15 +125,16 @@ export function packagesOfferCatalog() {
     "@id": packageCatalogId,
     name: "Fahrzeugaufbereitung",
     itemListElement: [
-      ...packages.map((p) => ({
+      ...aktivePakete.map((p) => ({
         "@type": "Offer",
-        name: `${p.searchLabel} ${p.name} ab ${p.price} €`,
+        name: `${p.searchLabel} ${p.name} ab ${money(p.price)} €`,
         itemOffered: {
           "@type": "Service",
           name: p.seoName,
           alternateName: [p.name, p.searchLabel],
           description: p.body,
-          url: `${site.origin}/leistungen/${packageServiceSlug[p.id]}`,
+          // Ceramic High End hat eine eigene Paketseite, die Leistungsseite Keramikversiegelung steht schon bei Ceramic.
+          url: p.id === "highend" ? `${site.origin}/pakete/${packageSlug.highend}` : `${site.origin}/leistungen/${packageServiceSlug[p.id]}`,
           areaServed: cities.map(({ name }) => ({ "@type": "City", name })),
           provider: { "@id": businessId },
         },
@@ -145,7 +148,7 @@ export function packagesOfferCatalog() {
           return {
             "@type": "Offer",
             ...(slug === "leasingrueckgabe" && svc?.fromPrice && {
-              name: `${svc.nav} ab ${svc.fromPrice} €`,
+              name: `${svc.nav} mit White-Gloss Signature ab ${svc.fromPrice} €`,
               ...startingPrice(svc.fromPrice),
             }),
             itemOffered: {

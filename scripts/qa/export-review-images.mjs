@@ -9,12 +9,12 @@ assertIsolatedGithubCi();
 // Original PNGs remain in the normal artifact; compact copies also travel in the
 // decoded job log when an audit client cannot download binary ZIP artifacts.
 const packageImages = [390, 1366].flatMap(width =>
-  ["classic","signature","ceramic"].flatMap(slug =>
+  ["classic","signature","ceramic","high-end"].flatMap(slug =>
     ["", "-card", "-selection", "-total"].map(step => `packages/${width}-${slug}${step}.png`)));
 const qrScreenshots = [390, 1366].flatMap(width => {
-  const pages = ["start", "preise", "leistungen", "pakete-classic", "pakete-signature", "pakete-ceramic", "visitenkarte"];
+  const pages = ["start", "preise", "leistungen", "pakete-classic", "pakete-signature", "pakete-ceramic", "pakete-high-end", "visitenkarte"];
   const cardViews = ["start-karten", "preise-karten"].flatMap(name =>
-    width === 390 ? ["classic", "signature", "ceramic"].map(slug => name + "-" + slug) : [name]);
+    width === 390 ? ["classic", "signature", "ceramic", "high-end"].map(slug => name + "-" + slug) : [name]);
   return [...pages, ...cardViews].map(name => `qr-review/${name}-${width}.png`);
 });
 const files = [

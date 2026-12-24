@@ -29,7 +29,7 @@
 
   & main :is(h2,.heading-2):not(.sr-only,.pricing-card-title,.h3--lg,summary *,.offer-facts *){font-size:var(--section-size)}
   & main :is(h2.pricing-card-title,h2.h3--lg,h3,.h3,.booking-step-title,caption.heading-3,.sb-big,.sb-big a,.pl-facts__t,.hpart__name,.hero__slogan,
-    .prow__t,summary:not(.group *) > span:first-child:not(.sr-only,[aria-hidden])):not(.sr-only){font-size:var(--subtitle-size)}
+    .prow__t,summary:not(.group *,.kf *) > span:first-child:not(.sr-only,[aria-hidden])):not(.sr-only){font-size:var(--subtitle-size)}
   & main details > summary:is(.guide-sum,:has(> svg.lucide-chevron-down),.sb-acc > *,.sh-acc > *){font-size:var(--subtitle-size)}
   & main details > summary.guide-sum > h2{font-size:var(--subtitle-size)}
   & main :is(.sh-lnk:not(.sh-lnk--s) a,details:not(.kf-details) > summary,.pl-faq__plus,.pack-choice__name){font-size:var(--subtitle-size)}

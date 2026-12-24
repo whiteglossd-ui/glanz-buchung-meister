@@ -2,6 +2,9 @@ import { originalLogoHref } from "../data/media-src.ts";
 import { ceramicWheels, surfaceNotice } from "../data/prices.ts";
 import {
   site,
+  aktivePakete,
+  express,
+  extraIncluded,
   packages,
   services,
   vehicleClasses,
@@ -18,6 +21,7 @@ import {
   polishText,
 } from "../data/offer-facts.ts";
 import { lossburgAddressLabel, lossburgLocation } from "../data/home-location.ts";
+import { money } from "./utils.ts";
 import { panelInhalte } from "../data/panel-inhalte.ts";
 import { holidayNotice, workshopCopy } from "../data/workshop-hours.ts";
 
@@ -25,12 +29,13 @@ import { holidayNotice, workshopCopy } from "../data/workshop-hours.ts";
  * Text für `/llms.txt` und `/llms-full.txt`. Der Build schreibt daraus die festen Dateien
  * (`scripts/write-offers.mjs`); mit veröffentlichten Panel-Preisen baut der Server ihn neu.
  */
-export function offerFiles(stand = "22.12.2026"): [short: string, full: string] {
+export function offerFiles(stand = "24.12.2026"): [short: string, full: string] {
   const ceramic =
     packages.find((p) => p.id === "keramik") ??
     (() => {
       throw Error("Ceramic fehlt");
     })();
+  const highEnd = packages.find((p) => p.id === "highend")!;
   function link(label: string, path: string) {
     return `- [${label}](${site.origin}${path})`;
   }
@@ -40,8 +45,9 @@ export function offerFiles(stand = "22.12.2026"): [short: string, full: string] 
       const item = link(s.nav, "/leistungen/" + s.slug);
       if (s.slug === "leasingrueckgabe") return item + " · " + leasingText;
       if (s.slug !== "keramikversiegelung") return item;
-      return `${item} · ${ceramic.name} ab ${ceramic.price} € ${site.vatNote} für die Kompaktklasse. Politur vor der Versiegelung inklusive.
-  - Zuerst die Lackdicke messen, dann mehrstufige Politur und Lackkorrektur, erst danach Keramikversiegelung.`;
+      return `${item} · ${ceramic.name} ab ${money(ceramic.price)} € ${site.vatNote} für die Kompaktklasse. Politur vor der Versiegelung inklusive.
+  - Zuerst die Lackdicke messen, dann mehrstufige Politur und Lackkorrektur, erst danach Keramikversiegelung, Standzeit bis zu 1 Jahr.
+  - ${highEnd.name} ab ${money(highEnd.price)} €: Standzeit 3 bis 4 Jahre, Felgen und Scheiben werden mit versiegelt.${highEnd.garantie ? ` ${highEnd.garantie}` : ""}`;
     });
   const lines = [
     `# ${site.name}`,
@@ -66,16 +72,25 @@ export function offerFiles(stand = "22.12.2026"): [short: string, full: string] 
     "",
     `[Preise](${site.origin}/preise) für die Kompaktklasse ${site.vatNote}`,
     `[Preis-Konfigurator](${site.origin}/konfigurator): Preis nach Fahrzeug, Zustand und Wünschen berechnen, ohne Anmeldung.`,
-    ...packages.map(
+    ...aktivePakete.map(
       (p) =>
-        `- [${p.name} ab ${p.price} €](${site.origin}${packagePath(p.id)})${p.id === "keramik" ? " " + polishText : ""}`,
+        `- [${p.name} ab ${money(p.price)} €](${site.origin}${packagePath(p.id)})${p.id === "keramik" ? " " + polishText : ""}`,
     ),
     ...vehicleClasses.map((v) => `- ${v.label}: ${classPriceLine(v)}`),
     "",
+    ...(express.length
+      ? [
+          "## Express",
+          "",
+          "Kurze Reinigung bei normalem Zustand, spontan in freien Lücken. Anfrage per WhatsApp, ohne Termingarantie. Du bringst dein Auto selbst.",
+          ...express.map((x) => `- ${x.label}: Kompaktklasse ${money(x.preise.kompakt)} €, SUV/Limousine ${money(x.preise.suv)} €, Transporter ${money(x.preise.transporter)} €`),
+          "",
+        ]
+      : []),
     "## Zusatzleistungen",
     "",
     ...selectableExtras.map((e) => `- ${e.name} ab ${e.price} €`),
-    "Bei Ceramic sind Lederpflege, Glas- und Felgenversiegelung enthalten. " + ceramicWheels,
+    `Bei Ceramic High End enthalten: ${selectableExtras.filter((e) => extraIncluded("highend", e.id)).map((e) => e.name).join(", ")}. ${ceramicWheels}`,
     surfaceNotice,
     "",
     "## Leistungen",
@@ -112,7 +127,7 @@ export function offerFiles(stand = "22.12.2026"): [short: string, full: string] 
   ];
 
   const full = [...lines, "## Leistungsumfang je Paket", ""];
-  for (const pack of packages)
-    full.push("### " + pack.name, "", ...pack.items.map((item) => "- " + item), "");
+  for (const pack of aktivePakete)
+    full.push("### " + pack.name, "", ...pack.items.map((item) => "- " + item), ...(pack.garantie ? ["", pack.garantie] : []), "");
   return [lines.join("\n"), full.join("\n")];
 }

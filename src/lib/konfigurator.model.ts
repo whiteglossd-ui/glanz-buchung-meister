@@ -1,52 +1,74 @@
-import { BAUSTEINE, empfehle, ergaenze, passtZumMaterial, rechne, type Baustein, type BausteinErgebnis } from "./konfigurator-bausteine.mjs";
+import { PRICE_MODEL_V10, quoteV10, type CustomerLineV10, type QuoteV10 } from "./price-engine-v10.mjs";
+import { ANGEBOT_V10, empfehle, expressMoeglich, expressPreis, holBringMoeglich } from "./konfigurator-angebot.mjs";
 import { feiertag } from "./feiertage.mjs";
 import { priced } from "../data/prices.ts";
-import { cities, cityPickupFee, leasingLimit, pickupAddressNote } from "../data/site.ts";
+import { cities, cityPickupFee, freePickupWord, leasingLimit, pickupAddressNote, site } from "../data/site.ts";
 import { lossburgAddressLabel, lossburgLocation } from "../data/home-location.ts";
-import { roundToNine, type PriceModelV10 as PriceModel } from "./price-engine-v10.mjs";
+import type { PriceModelV10 as PriceModel } from "./price-engine-v10.mjs";
 
 /**
- * Preis-Konfigurator als Gutachter (Lars, 23.12.2026): erst Auto und Zustand, daraus der Grundpreis, dann Ziel und Bausteine.
- * Reine Logik ohne React, im Browser und auf dem Server gleich. Preise rechnet nur `konfigurator-bausteine.mjs`
- * (byte-gleich mit dem Panel, darunter die V10-Engine), nie diese Datei. Arbeitszeiten nennt der Konfigurator nirgends.
+ * Preis-Konfigurator (Lars, 24.12.2026, 01:54 Uhr): erst das Auto bewerten, dann ein Paket empfehlen. Zusätze kommen aus den
+ * Zustandsangaben, jeder mit Begründung und abwählbar. Reine Logik ohne React, im Browser und auf dem Server gleich.
+ * Preise rechnet nur die V10-Engine (byte-gleich mit dem Panel), nie diese Datei. Arbeitszeiten nennt der Konfigurator nicht.
+ * Welche Pakete, Zusätze, Express-Angebote und Empfehlungen es gibt, steht im Angebot aus dem Panel. `ANGEBOT` ist nur der eingebaute Stand.
  */
+export type ExpressGroesse = "kompakt" | "suv" | "transporter";
+/** Alles Pflegbare außer den Paketpreisen. Listen stehen in Anzeigereihenfolge und enthalten nur Aktives. */
+export type Angebot = {
+  pakete: { id: PaketKey; titel: string; text: string; enthalten: string[]; standzeit: string | null; garantie: string | null }[];
+  express: { id: string; label: string; preise: Record<ExpressGroesse, number>; text: string }[];
+  partner: { id: string; label: string; text: string; preisEur: number | null }[];
+  extras: { id: string; titel: string; text: string }[];
+  /** „Was ist dir wichtig?“ */
+  ziele: { id: ZielKey; titel: string; text: string }[];
+  /** Die erste passende Regel gewinnt. `wenn`: Alle genannten Felder müssen passen, leer passt immer. */
+  empfehlungen: { id: string; paket: PaketKey; wenn: Record<string, string[]>; titel: string; text: string }[];
+  begutachtung: { luxusMarken: string[]; oldtimerJahre: number };
+  /** Bis zu diesem Aufpreis weisen wir auf das größere Paket hin. */
+  upgradeBisEur: number;
+  /** Pakete mit Hol- und Bringservice. */
+  holBring: { pakete: PaketKey[]; text: string };
+};
+export type Katalog = { preise: PriceModel; angebot: Angebot };
 export type Stufe = "leicht" | "mittel" | "stark";
+/** „katastrophal“: Das schätzt niemand online ein. Immer persönliche Begutachtung, kein Preis. */
+export type ZustandStufe = Stufe | "katastrophal";
 /** „unsicher“: Der Kunde kann den Lack nicht einschätzen. Wir rechnen ohne Aufschlag und nennen den Preis als Richtwert. */
-export type LackWahl = Stufe | "unsicher";
-export type PaketKey = "classic" | "signature" | "ceramic" | "leasing";
+export type LackWahl = ZustandStufe | "unsicher";
+export type PaketKey = "classic" | "signature" | "ceramic" | "high_end";
 export type AufbauKey = "kleinwagen" | "kompakt" | "mittelklasse" | "limousine" | "suv" | "cabrio" | "van" | "oldtimer";
-export type PartnerKey = "dellen" | "folierung" | "lackierung" | "smart-repair" | "scheinwerfer";
 export type AnnahmeKey = "horb" | "lossburg";
 export type ZielKey = "alltag" | "wie_neu" | "lackglanz" | "schutz" | "leasing" | "verkauf";
-export type Bausteine = readonly Baustein[];
 export type Auswahl = {
   /** Aufbau wie in der Vorlage (acht Karten); der Preis rechnet nur mit der V10-Klasse in `fahrzeug`. */
   aufbau: AufbauKey;
+  /** Preisklasse, immer aus `fahrzeugKlasse` (Aufbau, Marke, Modell, Baujahr, Luxus-Schalter). */
   fahrzeug: string;
   marke: string;
   modell: string;
-  innen: Stufe;
-  /** Sitzbezug: ändert den Preis nicht, schlägt aber die passende Pflege vor. */
+  baujahr: string;
+  /** Vom Kunden als Luxusfahrzeug angegeben. */
+  luxus: boolean;
+  innen: ZustandStufe;
+  /** Sitzbezug: ändert den Preis nicht, zeigt aber die passenden Sonderleistungen. */
   material: "" | "stoff" | "leder" | "alcantara";
   /** Sitzflecken: zählt über die höhere Stufe aus Innenraum und Sitzen, nie doppelt. */
   sitze: Stufe;
   tierhaare: "" | Stufe;
   geruch: "" | "deutlich" | "stark";
   dachhimmel: "" | "leicht" | "flecken" | "stark";
-  aussen: Stufe;
-  /** Felgen: zählen über die höhere Stufe aus Außenwäsche und Felgen, nie doppelt. */
-  felgen: Stufe;
+  aussen: ZustandStufe;
   lack: LackWahl;
-  versiegelung: "unbekannt" | "keine" | "wachs" | "keramik";
-  leasing: "" | "nein" | "ja";
   ziel: ZielKey | null;
-  /** Gewählte Arbeitsschritte, Kennungen aus der Baustein-Liste. */
-  bausteine: string[];
+  /** Selbst gewähltes Paket. `null`: Es gilt die Empfehlung. */
+  paket: PaketKey | null;
+  /** Entscheidung des Kunden je Zusatz: dazu (true oder gewählte Ausführung, z. B. „front“) oder abgewählt (false). Ohne Eintrag gilt, was der Zustand vorgibt. */
+  extras: Record<string, boolean | string>;
   abholung: string;
   /** Nur bei „Selbst bringen“ (abholung leer): wo wir das Auto annehmen. */
   annahme: AnnahmeKey;
   /** Partnerleistungen auf Anfrage (Meisterbetriebe), ohne Preis im Konfigurator. */
-  partner: PartnerKey[];
+  partner: string[];
 };
 export type KarteFoto = { src: string; srcSet?: string; alt: string; width: number; height: number };
 /** Erklärung und Foto aus der veröffentlichten Panel-Fassung, je Kennung wie im Editor (z. B. „aufschlag:innen“). */
@@ -70,10 +92,28 @@ export const AUFBAUTEN: { key: AufbauKey; titel: string; beispiel: string; klass
   { key: "oldtimer", titel: "Oldtimer", beispiel: "Preis nach Prüfung", klasse: "oldtimer" },
 ];
 
-/** V10-Klasse zum Aufbau; der Luxus-Schalter führt immer zu „Preis nach Prüfung“. */
-export function klasseFuer(aufbau: AufbauKey, luxus: boolean) {
-  if (luxus) return "luxus";
-  return AUFBAUTEN.find((x) => x.key === aufbau)?.klasse ?? "kompakt";
+export const MARKEN = ["Alfa Romeo", "Audi", "BMW", "Citroën", "Cupra", "Dacia", "Fiat", "Ford", "Honda", "Hyundai", "Jaguar", "Jeep", "Kia", "Land Rover", "Lexus", "Mazda", "Mercedes-Benz", "Mini", "Mitsubishi", "Nissan", "Opel", "Peugeot", "Porsche", "Renault", "Seat", "Skoda", "Smart", "Subaru", "Suzuki", "Tesla", "Toyota", "Volkswagen", "Volvo"];
+const wort = (text: string) => text.trim().toLowerCase().replace(/[\s-]+/g, " ");
+
+/** Warum es für dieses Auto keinen Festpreis gibt, oder null. Oldtimer: eingebaut ab 30 Jahren, wie beim H-Kennzeichen. */
+export function begutachtung(a: Pick<Auswahl, "aufbau" | "marke" | "modell" | "baujahr" | "luxus">, { begutachtung: regeln }: Angebot, heute = new Date()): "oldtimer" | "luxus" | null {
+  const jahr = Number(a.baujahr);
+  if (a.aufbau === "oldtimer" || (jahr > 0 && Number(heuteInDeutschland(heute).slice(0, 4)) - jahr >= regeln.oldtimerJahre)) return "oldtimer";
+  const marke = wort(a.marke);
+  const sKlasse = marke.startsWith("mercedes") && /^s ?klasse|^maybach/.test(wort(a.modell));
+  return a.luxus || sKlasse || regeln.luxusMarken.some((x) => marke === x || marke.startsWith(`${x} `)) ? "luxus" : null;
+}
+/** V10-Klasse des Autos. Luxus und Oldtimer führen immer zu „Preis nach Begutachtung“. */
+export function fahrzeugKlasse(a: Pick<Auswahl, "aufbau" | "marke" | "modell" | "baujahr" | "luxus">, angebot: Angebot, heute = new Date()) {
+  return begutachtung(a, angebot, heute) ?? AUFBAUTEN.find((x) => x.key === a.aufbau)?.klasse ?? "kompakt";
+}
+/** Fehler in den Angaben zum Auto oder null. */
+export function fahrzeugFehler(a: Pick<Auswahl, "marke" | "modell" | "baujahr">, heute = new Date()): { feld: "marke" | "modell" | "baujahr"; text: string } | null {
+  if (!a.marke.trim() || a.marke.length > 60) return { feld: "marke", text: "Bitte gib die Marke an." };
+  if (!a.modell.trim() || a.modell.length > 60) return { feld: "modell", text: "Bitte gib das Modell an." };
+  const jahr = Number(a.baujahr);
+  if (!/^\d{4}$/.test(a.baujahr) || jahr < 1900 || jahr > Number(heuteInDeutschland(heute).slice(0, 4)) + 1) return { feld: "baujahr", text: "Bitte gib das Baujahr mit vier Ziffern an, zum Beispiel 2019." };
+  return null;
 }
 
 /** Annahme bei „Selbst bringen“ (Fakten aus `src/data/site.ts`: Horb, Werkstatt Loßburg ab 1. Januar 2027). */
@@ -83,14 +123,13 @@ export const ANNAHME_ORTE: { key: AnnahmeKey; titel: string; text: string }[] = 
   { key: "lossburg", titel: "Loßburg", text: `${lossburgAddressLabel} · ${lossburgLocation.handover} · ab ${lossburgLocation.opening} · nach Termin` },
 ];
 
-/** Grundpreis: Innen- und Außenreinigung nach Zustand. Beides lässt sich bei den Leistungen abwählen. */
-export const GRUNDREINIGUNG = ["innenreinigung", "aussenwaesche"];
-
 export const STARTAUSWAHL: Auswahl = {
   aufbau: "kompakt",
   fahrzeug: "kompakt",
   marke: "",
   modell: "",
+  baujahr: "",
+  luxus: false,
   innen: "leicht",
   material: "",
   sitze: "leicht",
@@ -98,33 +137,26 @@ export const STARTAUSWAHL: Auswahl = {
   geruch: "",
   dachhimmel: "",
   aussen: "leicht",
-  felgen: "leicht",
   lack: "leicht",
-  versiegelung: "unbekannt",
-  leasing: "",
   ziel: null,
-  bausteine: GRUNDREINIGUNG,
+  paket: null,
+  extras: {},
   abholung: "",
   annahme: "horb",
   partner: [],
 };
 
-/** Kernleistungen und Partnerleistungen bleiben getrennt: Diese Arbeiten führen Meister-Partner aus, den Preis gibt es nach der Prüfung. */
-export const PARTNER_LEISTUNGEN: { key: PartnerKey; titel: string; to: "/dellen-druecken" | "/folierung" | "/lackierarbeiten" | "/smart-repair" | "/leistungen/scheinwerferaufbereitung" }[] = [
-  { key: "dellen", titel: "Dellenentfernung", to: "/dellen-druecken" },
-  { key: "folierung", titel: "Autofolierung", to: "/folierung" },
-  { key: "lackierung", titel: "Lackierarbeiten", to: "/lackierarbeiten" },
-  { key: "smart-repair", titel: "Smart Repair", to: "/smart-repair" },
-  // Kein „aufbereiten“: Schleifen oder Polieren der Abdeckscheibe ist im Straßenverkehr nicht zulässig (siehe `scheinwerferaufbereitung` in site.ts).
-  { key: "scheinwerfer", titel: "Scheinwerfer prüfen", to: "/leistungen/scheinwerferaufbereitung" },
-];
+/** Seite mit mehr Infos zu einer Partnerleistung. */
+export const PARTNER_SEITE: Record<string, "/dellen-druecken" | "/folierung" | "/lackierarbeiten" | "/smart-repair" | "/leistungen/scheinwerferaufbereitung"> = {
+  dellen: "/dellen-druecken", folierung: "/folierung", lackierung: "/lackierarbeiten", "smart-repair": "/smart-repair", scheinwerfer: "/leistungen/scheinwerferaufbereitung",
+};
 
 /** Fragen zum Auto wie bei einer Begutachtung, je Bereich getrennt. */
-export type ZustandKey = "innen" | "material" | "sitze" | "tierhaare" | "geruch" | "dachhimmel" | "aussen" | "felgen" | "lack" | "versiegelung" | "leasing";
+export type ZustandKey = "innen" | "material" | "sitze" | "tierhaare" | "geruch" | "dachhimmel" | "aussen" | "lack";
 export type ZustandZeile = {
   key: ZustandKey;
   titel: string;
-  gruppe: "innen" | "aussen" | "vorhaben";
+  gruppe: "innen" | "aussen";
   /** Muss der Kunde selbst einschätzen: Die Frage steht da, bis eine Antwort gewählt ist. Ohne Frage ist die erste Antwort vorgewählt. */
   frage?: string;
   /** Beispielbilder je Stufe unter `/media/konfigurator/`. */
@@ -132,6 +164,7 @@ export type ZustandZeile = {
   optionen: { key: string; titel: string; erklaerung: string }[];
 };
 const RICHTWERT = "Richtwert: Den Endpreis nennen wir nach der Prüfung.";
+const KATASTROPHAL = { key: "katastrophal", titel: "Viel schlimmer", erklaerung: "Wir sehen uns dein Auto persönlich an und besprechen vorher, welche Spuren bleiben." };
 
 export const ZUSTAND_ZEILEN: ZustandZeile[] = [
   {
@@ -139,13 +172,14 @@ export const ZUSTAND_ZEILEN: ZustandZeile[] = [
       { key: "leicht", titel: "Leicht", erklaerung: "Alltagsspuren, etwas Staub und Krümel." },
       { key: "mittel", titel: "Mittel", erklaerung: "Sichtbare Flecken, Sand in Teppichen, deutliche Gebrauchsspuren." },
       { key: "stark", titel: "Stark", erklaerung: `Starke Verschmutzung, viele Flecken, lange nicht gereinigt. ${RICHTWERT}` },
+      KATASTROPHAL,
     ],
   },
   {
     key: "material", titel: "Sitzbezug", gruppe: "innen", frage: "Woraus sind deine Sitze? Danach richtet sich die Pflege.", optionen: [
       { key: "stoff", titel: "Stoff", erklaerung: "Stoff reinigen wir mit dem Innenraum." },
-      { key: "leder", titel: "Leder", erklaerung: "Leder reinigen wir mit dem Innenraum. Pflege und Farbauffrischung kannst du dazu wählen." },
-      { key: "alcantara", titel: "Alcantara", erklaerung: "Alcantara reinigen wir faserschonend. Du findest das bei den Leistungen." },
+      { key: "leder", titel: "Leder", erklaerung: "Leder reinigen wir mit dem Innenraum. Pflege kannst du dazu wählen." },
+      { key: "alcantara", titel: "Alcantara", erklaerung: "Alcantara reinigen wir faserschonend." },
     ],
   },
   {
@@ -166,14 +200,14 @@ export const ZUSTAND_ZEILEN: ZustandZeile[] = [
   {
     key: "geruch", titel: "Geruch", gruppe: "innen", optionen: [
       { key: "", titel: "Keiner", erklaerung: "Im Auto riecht es neutral oder der Geruch verfliegt beim Lüften." },
-      { key: "deutlich", titel: "Leicht", erklaerung: "Der Geruch kommt nach dem Lüften zurück." },
+      { key: "deutlich", titel: "Deutlich", erklaerung: "Der Geruch kommt nach dem Lüften zurück." },
       { key: "stark", titel: "Stark", erklaerung: `Starker Geruch, zum Beispiel nach Rauch. ${RICHTWERT}` },
     ],
   },
   {
     key: "dachhimmel", titel: "Dachhimmel", gruppe: "innen", bilder: true, optionen: [
-      { key: "", titel: "Sauber", erklaerung: "Dachhimmel Standard inklusive: Wir reinigen ihn mit dem Innenraum." },
-      { key: "leicht", titel: "Leicht", erklaerung: "Leichte Verschmutzung. Das ist in der Innenreinigung inklusive." },
+      { key: "", titel: "Sauber", erklaerung: "Normales Abwischen ist in der Innenreinigung dabei." },
+      { key: "leicht", titel: "Leicht", erklaerung: "Leichter Grauschleier, noch keine Flecken." },
       { key: "flecken", titel: "Flecken", erklaerung: "Einzelne Flecken am Dachhimmel brauchen mehr Aufwand." },
       { key: "stark", titel: "Stark", erklaerung: `Die ganze Fläche ist verschmutzt. ${RICHTWERT}` },
     ],
@@ -183,13 +217,7 @@ export const ZUSTAND_ZEILEN: ZustandZeile[] = [
       { key: "leicht", titel: "Leicht", erklaerung: "Normaler Straßenschmutz." },
       { key: "mittel", titel: "Mittel", erklaerung: "Insekten, Baumharz oder hartnäckiger Schmutz." },
       { key: "stark", titel: "Stark", erklaerung: `Starke Ablagerungen wie Teer oder Flugrost. ${RICHTWERT}` },
-    ],
-  },
-  {
-    key: "felgen", titel: "Felgen", gruppe: "aussen", bilder: true, frage: "Wie fest sitzt der Bremsstaub?", optionen: [
-      { key: "leicht", titel: "Leicht", erklaerung: "Leichter Staub auf den Felgen." },
-      { key: "mittel", titel: "Mittel", erklaerung: "Sichtbarer Bremsstaub an den Speichen." },
-      { key: "stark", titel: "Stark", erklaerung: `Eingebrannter Bremsstaub und feste Ablagerungen. ${RICHTWERT}` },
+      KATASTROPHAL,
     ],
   },
   {
@@ -198,20 +226,7 @@ export const ZUSTAND_ZEILEN: ZustandZeile[] = [
       { key: "mittel", titel: "Waschspuren", erklaerung: "Matter Lack, feine Kratzer oder Hologramme, also Schleier im Gegenlicht." },
       { key: "stark", titel: "Stark beansprucht", erklaerung: "Deutliche Kratzer, verwitterter Lack. Richtwert: Wie viel Korrektur möglich ist, sehen wir vor Ort." },
       { key: "unsicher", titel: "Unsicher", erklaerung: "Wir sehen uns den Lack mit dir an und klären den Aufwand vorab." },
-    ],
-  },
-  {
-    key: "versiegelung", titel: "Vorhandener Schutz", gruppe: "aussen", optionen: [
-      { key: "unbekannt", titel: "Weiß nicht", erklaerung: "Kein Problem, das sehen wir bei der Prüfung." },
-      { key: "keine", titel: "Keiner", erklaerung: "Der Lack ist ungeschützt." },
-      { key: "wachs", titel: "Wachs", erklaerung: "Wachs oder Sprühversiegelung ist auf dem Lack." },
-      { key: "keramik", titel: "Keramik", erklaerung: "Eine Politur trägt die Versiegelung ab. Danach braucht der Lack neuen Schutz." },
-    ],
-  },
-  {
-    key: "leasing", titel: "Leasingrückgabe", gruppe: "vorhaben", frage: "Gibst du das Auto bald an den Leasinggeber zurück?", optionen: [
-      { key: "nein", titel: "Nein", erklaerung: "Das Auto bleibt bei dir oder du verkaufst es." },
-      { key: "ja", titel: "Ja", erklaerung: "Wir prüfen es vor der Rückgabe und schlagen dir die passenden Arbeiten vor." },
+      KATASTROPHAL,
     ],
   },
 ];
@@ -229,13 +244,30 @@ export function zeileFuer(zeile: ZustandZeile, a: Pick<Auswahl, "material">): Zu
   return zeile.key === "sitze" && a.material === "leder" ? { ...zeile, ...LEDER_SITZE, bilder: undefined } : zeile;
 }
 
+/**
+ * Geführter Ablauf (Lars, 24.12.2026): Schritt 1 zeigt immer nur eine Frage, ohne Preis. Danach folgt eine klare Empfehlung.
+ * „ja“: Zeilen, die erst mit „Ja“ Stufen zeigen.
+ */
+export type FrageKey = "auto" | "aufbau" | "innen" | "sitze" | "besonderes" | "aussen" | "lack" | "ziel";
+export type Frage = { key: FrageKey; titel: string; zeilen: ZustandKey[]; ja?: true };
+export const FRAGEN: Frage[] = [
+  { key: "auto", titel: "Welches Auto fährst du?", zeilen: [] },
+  { key: "aufbau", titel: "Wie groß ist dein Auto?", zeilen: [] },
+  { key: "innen", titel: "Wie sieht’s in deinem Auto aus?", zeilen: ["innen"] },
+  { key: "sitze", titel: "Welche Sitze hat dein Auto?", zeilen: ["material", "sitze"] },
+  { key: "besonderes", titel: "Trifft etwas davon zu?", zeilen: ["tierhaare", "geruch", "dachhimmel"], ja: true },
+  { key: "aussen", titel: "Wie schmutzig ist es außen?", zeilen: ["aussen"] },
+  { key: "lack", titel: "Wie sieht dein Lack aus?", zeilen: ["lack"] },
+  { key: "ziel", titel: "Was möchtest du erreichen?", zeilen: [] },
+];
+
 /** Diese Bereiche muss der Kunde selbst einschätzen, bevor es zu den Leistungen geht. */
 export const PFLICHT_ZEILEN = ZUSTAND_ZEILEN.filter((z) => z.frage).map((z) => z.key);
-/** Beispielbild einer Stufe oder null. Für „Keine“, „Sauber“ und „Unsicher“ gibt es keins. */
+/** Beispielbild einer Stufe oder null. Für „Keine“, „Sauber“, „Unsicher“ und „Viel schlimmer“ gibt es keins. */
 export const beispielBild = (zeile: ZustandZeile, option: string) =>
-  zeile.bilder && option && option !== "unsicher" ? `/media/konfigurator/${zeile.key}-${option}.webp` : null;
+  zeile.bilder && option && option !== "unsicher" && option !== "katastrophal" ? `/media/konfigurator/${zeile.key}-${option}.webp` : null;
 
-/** Zustandszeile ↔ Eintrag im Panel-Editor. Sitzflecken zählen wie der Innenraum, Felgen wie die Außenwäsche: beide ohne eigenen Eintrag. */
+/** Zustandszeile ↔ Eintrag im Panel-Editor. Sitzflecken zählen wie der Innenraum und haben keinen eigenen Eintrag. */
 const ZEILEN_INHALT: Partial<Record<ZustandKey, string>> = {
   innen: "aufschlag:innen",
   aussen: "aufschlag:aussen",
@@ -249,93 +281,158 @@ export function zeilenInhalt(key: ZustandKey, inhalte: Inhalte) {
   return (kennung && inhalte[kennung]) || null;
 }
 
-/** Diese Bausteine kommen aus der Begutachtung: Die Stufe steht im Zustand, bei den Leistungen lassen sie sich abwählen. */
-export const ZUSTAND_BAUSTEINE = ["tierhaare", "geruch", "dachhimmel"] as const;
-const istZustandBaustein = (key: string): key is (typeof ZUSTAND_BAUSTEINE)[number] => (ZUSTAND_BAUSTEINE as readonly string[]).includes(key);
+/** Was der Kunde erreichen möchte. Das Ziel entscheidet mit dem Zustand, welches Paket wir empfehlen. */
 
-/** Was der Kunde erreichen möchte. Das Ziel entscheidet mit dem Zustand, was der Ratgeber empfiehlt. */
-export const ZIELE: { key: ZielKey; titel: string; text: string }[] = [
-  { key: "alltag", titel: "Sauber für den Alltag", text: "Innen und außen gründlich sauber." },
-  { key: "wie_neu", titel: "Wie neu", text: "Tiefenreinigung innen, Politur mit Versiegelung außen." },
-  { key: "lackglanz", titel: "Mehr Lackglanz", text: "Lack gründlich reinigen, polieren und versiegeln." },
-  { key: "schutz", titel: "Lack schützen", text: "Versiegelung für den Lack, auf Wunsch Keramik." },
-  { key: "leasing", titel: "Leasingrückgabe", text: `Vorbereiten, damit möglichst wenig nachzuzahlen ist. ${leasingLimit}` },
-  { key: "verkauf", titel: "Verkauf vorbereiten", text: "Innen tief gereinigt, Lack ohne Ablagerungen." },
-];
+/** Eingebauter Stand des Angebots. Umfang, Standzeiten, Garantie, Express und Leasing über Signature: Lars, 24.12.2026, 01:56 bis 02:12 Uhr. */
+export const ANGEBOT = ANGEBOT_V10 as Angebot;
+export const KATALOG: Katalog = { preise: PRICE_MODEL_V10 as PriceModel, angebot: ANGEBOT };
 
+/** Zusätze, bei denen der Kunde die Ausführung wählt: je Ausführung eine Karte. */
+const AUSFUEHRUNG: Record<string, Record<string, string>> = { glas: { front: "Frontscheibe versiegeln", alle: "Alle Scheiben versiegeln" } };
+/** Nur für Angebote im Panel, nicht in der Preis-Matrix von Lars (24.12.2026, 02:04 Uhr). */
+const NUR_PANEL = ["politur_dreistufig", "polymer"];
+/** Zusätze, die es nur mit diesem Sitzbezug gibt. */
+const NUR_MATERIAL: Record<string, Auswahl["material"]> = { lederpflege: "leder", lederfarbe: "leder", lederreparatur: "leder", alcantara: "alcantara" };
+
+type Extra = PriceModel["extras"][string];
+const extraVon = (model: PriceModel, key: string): Extra | undefined => (Object.hasOwn(model.extras, key) ? model.extras[key as keyof PriceModel["extras"]] as Extra : undefined);
+/** Gibt es den Zusatz für dieses Paket und dieses Auto? */
+const gibtEs = (key: string, extra: Extra, a: Auswahl, paket: PaketKey, angebot: Angebot) =>
+  angebot.extras.some((x) => x.id === key) && !NUR_PANEL.includes(key) && (!extra.onlyFor || extra.onlyFor.includes(paket)) && (!NUR_MATERIAL[key] || NUR_MATERIAL[key] === a.material) && (!key.startsWith("cabrio_") || a.aufbau === "cabrio");
+
+/** Zusätze aus den Zustandsangaben: Kennung, Grund und, wo es fachlich nicht anders geht, warum er dazugehört. */
+export function zustandZusaetze(a: Auswahl): { key: string; weil: string; zwingend: string | null }[] {
+  return [
+    ...(a.tierhaare ? [{ key: "tierhaare", weil: "Wegen deiner Angabe: Tierhaare im Auto.", zwingend: a.tierhaare === "stark" ? "Gehört dazu: Erst wenn die Haare raus sind, können wir Polster und Teppiche reinigen." : null }] : []),
+    ...(a.geruch ? [{ key: "geruch", weil: "Wegen deiner Angabe: Der Geruch bleibt nach dem Lüften.", zwingend: null }] : []),
+    ...(a.dachhimmel
+      ? [{
+          key: "dachhimmel",
+          weil: a.dachhimmel === "stark" ? "Wegen deiner Angabe: Der Dachhimmel ist stark verschmutzt." : a.dachhimmel === "flecken" ? "Wegen deiner Angabe: Flecken am Dachhimmel." : "Wegen deiner Angabe: Grauschleier am Dachhimmel.",
+          zwingend: a.geruch === "stark" && a.extras.geruch !== false ? "Gehört dazu: Starker Geruch sitzt auch im Dachhimmel und kommt sonst zurück." : null,
+        }]
+      : []),
+  ];
+}
+/** Sonderleistungen, die zu den Angaben passen. Nur ein Hinweis, nie automatisch in der Summe. */
+function passtDazu(a: Auswahl, key: string): string | null {
+  if (key === "lederpflege" && a.sitze !== "leicht") return "Passt zu deinen Angaben: Dein Leder hat Gebrauchsspuren.";
+  if (key === "alcantara" && a.sitze !== "leicht") return "Passt zu deinen Angaben: Deine Alcantara-Sitze haben Flecken.";
+  return null;
+}
+/** Stufe eines Zusatzes: aus dem Zustand oder vom Kunden gewählt, sonst null. */
+function stufeVon(a: Auswahl, key: string, extra: Extra): string | null {
+  if (!extra.stages) return null;
+  const stufe = AUSFUEHRUNG[key] ? a.extras[key] : (a as unknown as Record<string, unknown>)[key];
+  return typeof stufe === "string" && Object.hasOwn(extra.stages, stufe) ? stufe : null;
+}
 /**
- * Ratgeber (Lars, 23.12.2026): empfiehlt aus Zustand und Ziel die passenden Bausteine, Baustein → Grund.
- * Regeln und Gründe stehen im Rechenmodul an den Bausteinen und sind im Panel änderbar.
+ * Geringe Verschmutzung ist kein Zusatz (Lars, 24.12.2026, 08:52 Uhr): Kostet die Stufe im Panel nichts, erscheint sie nirgends.
+ * Trägt Lars dort einen Betrag ein, ist sie wieder ein Zusatz mit Grund.
  */
-export function empfehlungen(a: Auswahl, liste: Bausteine = BAUSTEINE) {
-  const { innen, sitze, material, tierhaare, geruch, dachhimmel, aussen, felgen, lack, versiegelung, leasing } = a;
-  const zustand = { innen, sitze, material, tierhaare, geruch, dachhimmel, aussen, felgen, lack, versiegelung, leasing };
-  const rat = empfehle({ ziele: a.ziel ? [a.ziel] : [], zustand }, liste);
-  // Bringt eine Empfehlung die andere schon mit (Politur mit Versiegelung), zählt nur die größere.
-  const bleibt = bereinige(rat.map(({ id }) => id), liste);
-  return new Map(rat.filter(({ id }) => bleibt.includes(id)).map(({ id, weil }) => [id, `Empfohlen, weil ${weil}.`]));
+const geringfuegig = (key: string, extra: Extra, stufe: string | null) => !AUSFUEHRUNG[key] && stufe !== null && extra.stages?.[stufe] === 0;
+/** Aktive Zusätze für ein Paket: vom Zustand vorgegeben oder selbst gewählt. Was es für Paket oder Auto nicht gibt, fällt weg. */
+function aktiveExtras(a: Auswahl, paket: PaketKey, kat: Katalog): Record<string, string | boolean> {
+  const vorgabe = new Map(zustandZusaetze(a).map((z) => [z.key, z]));
+  const aktiv: Record<string, string | boolean> = {};
+  for (const { id: key } of kat.angebot.extras) {
+    const extra = extraVon(kat.preise, key);
+    if (!extra || !gibtEs(key, extra, a, paket, kat.angebot)) continue;
+    const z = vorgabe.get(key);
+    if (!(z?.zwingend || (a.extras[key] ?? Boolean(z)))) continue;
+    const stufe = stufeVon(a, key, extra);
+    if ((extra.stages && !stufe) || geringfuegig(key, extra, stufe)) continue;
+    aktiv[key] = stufe ?? true;
+  }
+  return aktiv;
 }
 
-/** Antwort eintragen. Ändert sie eine Empfehlung, folgt die Auswahl. Was der Kunde selbst an- oder abgewählt hat, bleibt. */
-export function beantworte(a: Auswahl, key: ZustandKey, wert: string, liste: Bausteine = BAUSTEINE): Auswahl {
-  const neu = { ...a, [key]: wert } as Auswahl;
-  if (key === "leasing" && wert === "ja") return mitZiel(neu, "leasing", liste);
-  if (key === "leasing" && a.ziel === "leasing") return mitZiel(neu, null, liste);
-  const vorher = empfehlungen(a, liste);
-  const jetzt = empfehlungen(neu, liste);
-  // Passt ein Baustein nicht mehr zum Sitzbezug, fällt er hier weg.
-  let bausteine = ergaenze(a.bausteine, { material: neu.material }, liste);
-  for (const id of vorher.keys()) if (!jetzt.has(id)) bausteine = ergaenze(bausteine, { ohne: id, material: neu.material }, liste);
-  for (const id of jetzt.keys()) if (!vorher.has(id)) bausteine = ergaenze(bausteine, { dazu: id, material: neu.material }, liste);
-  return { ...neu, bausteine: bereinige(bausteine, liste) };
+const STUFEN: ZustandStufe[] = ["leicht", "mittel", "stark", "katastrophal"];
+const hoeher = (x: ZustandStufe, y: ZustandStufe) => (STUFEN.indexOf(y) > STUFEN.indexOf(x) ? y : x);
+/** Preis eines Pakets für dieses Auto. Innenraum und Sitze sind ein Arbeitsgang: Es zählt die höhere Stufe. */
+function rechne(a: Auswahl, paket: PaketKey, kat: Katalog, extras = aktiveExtras(a, paket, kat)): QuoteV10 {
+  const model = kat.preise;
+  return quoteV10({
+    package: paket,
+    vehicleClass: a.fahrzeug,
+    innen: hoeher(a.innen, a.sitze),
+    aussen: a.aussen,
+    lack: a.lack === "katastrophal" || (model.packages[paket].lackSurcharge && a.lack !== "unsicher") ? a.lack : "leicht",
+    extras,
+  }, model);
 }
 
-/**
- * Politur und Versiegelung, die ein gewählter Baustein schon mitbringt, stehen nicht noch einmal in der Auswahl:
- * Keramik ersetzt die Politur, jede Politur ersetzt die einzelne Versiegelung. Grundlagen wie „Außen intensiv“ bleiben.
- */
-function bereinige(ids: string[], liste: Bausteine) {
-  const gewaehlt = liste.filter((b) => ids.includes(b.id));
-  return ids.filter((id) => {
-    const b = gewaehlt.find((x) => x.id === id);
-    return !b?.gruppe || !b.enthaltenIn.some((x) => ids.includes(x)) || gewaehlt.some((x) => x.braucht.includes(id));
-  });
-}
+const paketTitel = (paket: PaketKey, kat: Katalog) => kat.angebot.pakete.find((p) => p.id === paket)?.titel ?? kat.preise.packages[paket].label;
 
-/** Ziel wählen: Die Empfehlungen dafür sind vorgewählt. */
-export function mitZiel(a: Auswahl, ziel: ZielKey | null, liste: Bausteine = BAUSTEINE): Auswahl {
-  const neu = { ...a, ziel };
-  return { ...neu, bausteine: bereinige(ergaenze([...empfehlungen(neu, liste).keys()], { material: a.material }, liste), liste) };
-}
+/** Angaben, nach denen Empfehlung und Express fragen. Innenraum und Sitze sind ein Arbeitsgang, es zählt die höhere Stufe. */
+const angabenVon = (a: Auswahl) => ({ ziel: a.ziel, innen: hoeher(a.innen, a.sitze), aussen: a.aussen, lack: a.lack, tierhaare: a.tierhaare, geruch: a.geruch, dachhimmel: a.dachhimmel });
 
-/** Baustein an- oder abwählen. Was dafür nötig ist oder sich ausschließt, regelt das Rechenmodul. */
-export function schalte(a: Auswahl, id: string, liste: Bausteine = BAUSTEINE): Auswahl {
-  return { ...a, bausteine: bereinige(ergaenze(a.bausteine, { ...(a.bausteine.includes(id) ? { ohne: id } : { dazu: id }), material: a.material }, liste), liste) };
+/** Eine klare Empfehlung aus Ziel und Zustand, mit Grund. Regeln aus dem Panel. Gewählte Sonderleistungen ändern sie nicht, dafür gibt es `upgrade`. */
+export function empfehlung(a: Auswahl, { angebot }: Katalog): { paket: PaketKey; titel: string; grund: string } {
+  const angaben = angabenVon(a);
+  const regel = empfehle({ ...angebot, empfehlungen: angebot.empfehlungen.filter((x) => angebot.pakete.some((p) => p.id === x.paket)) }, angaben) as Angebot["empfehlungen"][number] | null;
+  return regel ? { paket: regel.paket, titel: regel.titel, grund: regel.text } : { paket: angebot.pakete[0].id, titel: "Unsere Empfehlung", grund: "" };
 }
+/** Das geltende Paket: selbst gewählt, sonst empfohlen. */
+export const paketVon = (a: Auswahl, kat: Katalog): PaketKey => (kat.angebot.pakete.some((p) => p.id === a.paket) ? a.paket! : empfehlung(a, kat).paket);
 
-/** Nicht vorgewählt, passt aber zu einer Antwort. */
-function passtAuch(a: Auswahl, id: string) {
-  if (id === "lederpflege" && a.material === "leder") return "Leder-Pflege separat wählbar";
-  if (id === "alcantara" && a.material === "alcantara") return "Passt zu deinen Alcantara-Sitzen";
-  if (id === "politur_mehrstufig" && a.lack === "stark") return "Passt zu deinem Lack";
-  if (id === "felgen_ceramic" && a.felgen === "stark") return "Passt zu deinen Felgen";
+/** Lohnt sich ein größeres Paket? Viele Zusätze stapeln wir nicht still, sondern sagen es. */
+export function upgrade(a: Auswahl, kat: Katalog): { paket: PaketKey; titel: string; text: string } | null {
+  const jetzt = rechne(a, paketVon(a, kat), kat).totalEur;
+  const basis = (id: PaketKey) => kat.preise.packages[id].basePriceEur;
+  if (jetzt === null) return null;
+  const groesser = kat.angebot.pakete.filter((p) => basis(p.id) > basis(paketVon(a, kat))).sort((x, y) => basis(y.id) - basis(x.id));
+  for (const p of groesser) {
+    const dort = rechne(a, p.id, kat).totalEur;
+    if (dort === null || dort - jetzt > kat.angebot.upgradeBisEur) continue;
+    const mehr = dort - jetzt;
+    return { paket: p.id, titel: p.titel, text: `${p.titel} kostet für dein Auto ${euro(dort)}, ${mehr > 0 ? `nur ${euro(mehr)} mehr` : mehr < 0 ? `${euro(-mehr)} weniger` : "genauso viel"}. ${p.text}` };
+  }
   return null;
 }
 
-const PAKETE: PaketKey[] = ["classic", "signature", "ceramic", "leasing"];
+/** Hol- und Bringservice gibt es nur für die Pakete aus dem Panel (Lars, 24.12.2026: ab Signature). */
+export const mitAbholung = (a: Auswahl, kat: Katalog) => holBringMoeglich(kat.angebot, paketVon(a, kat));
+/** Gewählter Abholort. Passt das Paket nicht dazu, bringt der Kunde sein Auto selbst. */
+export const abholungVon = (a: Auswahl, kat: Katalog) => (mitAbholung(a, kat) ? a.abholung : "");
+
+/** Anfang der WhatsApp-Nachricht, im Panel änderbar. Angebot, Preis und Auto hängt die Seite an. */
+export const EXPRESS_NACHRICHT = "Hallo White-Gloss, habt ihr spontan eine Lücke frei?";
+export type ExpressKarte = { id: string; titel: string; text: string; preisText: string; whatsapp: string };
+/** Express füllt spontan freie Lücken und passt nur bei normalem Zustand. Sonst bleibt es bei den Paketen. */
+export function expressKarten(a: Auswahl, { angebot }: Katalog, nachricht = EXPRESS_NACHRICHT): ExpressKarte[] {
+  if (!expressMoeglich(angabenVon(a))) return [];
+  return angebot.express.flatMap((x) => {
+    const eur = expressPreis(x, a.fahrzeug);
+    if (eur === null) return [];
+    const text = `${nachricht.trim()} Ich hätte gern „${x.label}“ für ${euro(eur)}. Mein Auto: ${a.marke.trim()} ${a.modell.trim()}, Baujahr ${a.baujahr}.`;
+    return [{ id: x.id, titel: x.label, text: x.text, preisText: euro(eur), whatsapp: `${site.whatsappHref}&text=${encodeURIComponent(text)}` }];
+  });
+}
+
+/** Zusatz an- oder abwählen. Bei einer Ausführung hat der Schlüssel die Form „glas:front“. */
+export function schalte(a: Auswahl, key: string, an: boolean): Auswahl {
+  const [id, ausfuehrung] = key.split(":");
+  return { ...a, extras: { ...a.extras, [id]: an && ausfuehrung ? ausfuehrung : an } };
+}
+/** Antwort eintragen. Eine neue Angabe zum selben Zusatz hebt die alte Entscheidung auf. */
+export function beantworte(a: Auswahl, key: ZustandKey, wert: string): Auswahl {
+  const extras = { ...a.extras };
+  if (a[key] !== wert) for (const id of key === "material" || key === "sitze" ? Object.keys(NUR_MATERIAL) : [key]) delete extras[id];
+  return { ...a, [key]: wert, extras } as Auswahl;
+}
 
 /**
- * Was die Seite fest braucht: vier Pakete, die Klassen aller Aufbauten samt Luxus und jede Stufe der Zustandsfragen.
- * Ergebnis: Kennungen der fehlenden Einträge, leer = passt.
+ * Was die Seite fest braucht: alle Pakete, die Klassen aller Aufbauten samt Luxus und jede Stufe der Zustandsfragen.
+ * Ergebnis: Kennungen der fehlenden Einträge, leer = passt. Weitere Zusätze gehen nur ohne Stufen, dafür fehlt sonst die Frage.
  */
 export function fehltImKonfigurator(model: PriceModel): string[] {
   const klassen = new Set([...AUFBAUTEN.map((x) => x.klasse), "luxus"]);
-  const extras = model.extras as Record<string, { stages?: object }>;
   return [
-    ...PAKETE.filter((key) => !Object.hasOwn(model.packages, key)).map((key) => `paket:${key}`),
+    ...ANGEBOT.pakete.map((p) => p.id).filter((key) => !Object.hasOwn(model.packages, key)).map((key) => `paket:${key}`),
     ...[...klassen].filter((key) => !Object.hasOwn(model.vehicleClasses, key)).map((key) => `klasse:${key}`),
-    ...Object.entries(FESTE_STUFEN).flatMap(([key, stufen]) => stufen.filter((stufe) => !Object.hasOwn(extras[key]?.stages ?? {}, stufe)).map((stufe) => `extra:${key}:${stufe}`)),
-    ...Object.entries(extras).filter(([key, extra]) => extra.stages && !istZustandBaustein(key)).map(([key]) => `frage:${key}`),
+    ...Object.entries(FESTE_STUFEN).flatMap(([key, stufen]) => stufen.filter((stufe) => !Object.hasOwn(extraVon(model, key)?.stages ?? {}, stufe)).map((stufe) => `extra:${key}:${stufe}`)),
+    ...Object.keys(model.extras).filter((key) => !NUR_PANEL.includes(key) && extraVon(model, key)?.stages && !Object.hasOwn(FESTE_STUFEN, key)).map((key) => `frage:${key}`),
   ];
 }
 /** Stufen, die das Preismodell für die Zustandsfragen haben muss (gleiche Liste wie im Panel). */
@@ -343,24 +440,8 @@ const FESTE_STUFEN: Record<string, string[]> = {
   tierhaare: ["leicht", "mittel", "stark"],
   geruch: ["leicht", "deutlich", "stark"],
   dachhimmel: ["leicht", "flecken", "stark"],
+  glas: ["front", "alle"],
 };
-
-/** Aufpreis-Text einer Antwort, direkt aus dem Preismodell. Innen wächst mit der Fahrzeuggröße, alles andere nicht. */
-export function zustandPreisText(zeile: ZustandZeile, option: string, a: Auswahl, model: PriceModel) {
-  const klasse = model.vehicleClasses[a.fahrzeug as keyof PriceModel["vehicleClasses"]] as { priceMode: string; factorPercent?: number } | undefined;
-  if (klasse?.priceMode !== "price" || !option) return "";
-  const richtwert = option === "stark" ? "Richtwert " : "";
-  if (istZustandBaustein(zeile.key)) {
-    const extra = model.extras[zeile.key] as { stages: Record<string, number>; fromStages?: string[] };
-    const eur = extra.stages[option];
-    return eur ? `${richtwert}${extra.fromStages?.includes(option) ? "ab " : ""}+${euro(eur)}` : "";
-  }
-  const bereich = ({ innen: "innen", sitze: "innen", aussen: "aussen", felgen: "aussen", lack: "lack" } as const)[zeile.key as "innen"];
-  const wert = bereich && (model.surcharges[bereich] as Record<string, number>)[option];
-  if (!wert) return "";
-  const eur = bereich === "innen" ? Math.round((wert * (klasse.factorPercent ?? 100)) / 100) : wert;
-  return `${richtwert}+${euro(eur)}${zeile.key === "lack" ? ", nur wenn wir den Lack polieren" : ""}`;
-}
 
 /** Orte mit kostenlosem Hol- und Bringservice (aus `src/data/site.ts`). */
 export const ABHOL_ORTE = priced(() => cities
@@ -368,150 +449,174 @@ export const ABHOL_ORTE = priced(() => cities
   .map((city) => ({ slug: city.slug, name: city.name, kostenlos: true as const })));
 export const ABHOL_HINWEIS = pickupAddressNote;
 
-const euro = (n: number) => `${n.toLocaleString("de-DE")} €`;
 
+/** Fehler im Angebot aus dem Panel: Verweise, die das Preismodell oder die Seite nicht kennt. Leer = passt. */
+export function fehltImAngebot(angebot: Angebot, model: PriceModel): string[] {
+  const bekannt = new Set<string>(ANGEBOT.pakete.map((p) => p.id));
+  const pakete = [...angebot.pakete.map((p) => p.id), ...angebot.holBring.pakete, ...angebot.empfehlungen.map((x) => x.paket)];
+  return [
+    ...(angebot.pakete.length ? [] : ["paket"]),
+    ...(angebot.ziele.length ? [] : ["ziel"]),
+    ...angebot.ziele.filter((z) => !ANGEBOT.ziele.some((x) => x.id === z.id)).map((z) => `ziel:${z.id}`),
+    ...pakete.filter((id) => !bekannt.has(id) || !Object.hasOwn(model.packages, id)).map((id) => `paket:${id}`),
+    ...angebot.extras.filter((x) => !Object.hasOwn(model.extras, x.id)).map((x) => `extra:${x.id}`),
+  ];
+}
+
+const euro = (n: number): string => `${n.toLocaleString("de-DE")} €`;
+export const NACH_BEGUTACHTUNG = "Preis nach Begutachtung";
+
+/** Betrag einer Zeile. Dieselbe Funktion füllt Karte und Preisbox, deshalb steht überall derselbe Text. */
+const zeilenText = (z: CustomerLineV10) =>
+  z.included ? "inklusive" : z.onRequest ? "nach Prüfung" : z.eur < 0 ? `−${euro(-z.eur)}` : z.maxAmount ? "im Höchstbetrag" : z.eur === 0 ? "ohne Aufpreis" : `${z.guide ? "Richtwert " : z.from ? "ab " : ""}${euro(z.eur)}`;
+/** Den Lack sehen wir erst am Auto: „unsicher“ und stark bleiben ein Richtwert, wenn wir ihn im Paket polieren. */
+const istRichtwert = (a: Auswahl, paket: PaketKey, kat: Katalog, q: QuoteV10) =>
+  q.guideValue || (kat.preise.packages[paket].lackSurcharge && (a.lack === "unsicher" || a.lack === "stark"));
+const gesamtText = (a: Auswahl, paket: PaketKey, kat: Katalog, q: QuoteV10) =>
+  q.totalEur === null ? NACH_BEGUTACHTUNG : `${istRichtwert(a, paket, kat, q) ? "Richtwert " : q.fromPrice ? "ab " : ""}${euro(q.totalEur)}`;
+const ZUSTAND_NAME: Record<string, string> = {
+  "innen:mittel": "Innen sichtbar verschmutzt", "innen:stark": "Innen stark verschmutzt",
+  "aussen:mittel": "Außen hartnäckiger Schmutz", "aussen:stark": "Außen starke Ablagerungen",
+  "lack:mittel": "Lack mit Waschspuren", "lack:stark": "Lack stark beansprucht",
+};
+
+/** Partnerleistungen kosten nach Prüfung, außer im Panel steht ein Ab-Preis. Sie zählen nie in der Summe. */
+export const partnerPreis = (p: Angebot["partner"][number]) => (p.preisEur === null ? "auf Anfrage" : `ab ${euro(p.preisEur)}, auf Anfrage`);
+const zusatzTitel = (key: string, kat: Katalog) => kat.angebot.extras.find((x) => x.id === key)?.titel ?? extraVon(kat.preise, key)?.label ?? key;
 
 export type PreisZeile = { key: string; label: string; betrag: string };
 export type Zusammenfassung = {
-  /** Kein Online-Preis: Wir rufen zurück und nennen den Preis nach der Prüfung. */
+  paket: PaketKey;
+  /** Kein Festpreis: Wir sehen uns das Auto an und nennen dann den Preis. */
   rueckruf: boolean;
   preisEur: number | null;
-  /** Nur Innenarbeiten gewählt, wichtig für die kostenlose Abholung. */
-  nurInnen: boolean;
   preisText: string;
-  grundpreisText: string;
-  grundpreis: PreisZeile[];
-  bausteine: PreisZeile[];
-  /** Summe aller Zeilen, wenn sie nicht schon auf 9 endet. Die Anzeige erklärt damit den gerundeten Endpreis. */
-  rundung: { zusammen: string; gerundet: string } | null;
-  pruefung: PreisZeile[];
+  /** Zeilen der Preisbox. Jeder Betrag ist derselbe wie auf der Karte, alle zusammen ergeben genau den Endpreis. */
+  posten: PreisZeile[];
+  /** Partnerleistungen, nicht in der Summe. */
+  anfrage: PreisZeile[];
+  /** Kennungen der gewählten Zusätze. */
+  extras: string[];
   hinweise: string[];
 };
 
-/**
- * Bringt eine Leistung mehrere Stufen einer Gruppe mit (Keramik: beide Polituren), zählt für den Kunden nur die höchste:
- * Kennung der höchsten enthaltenen Stufe, sonst die eigene.
- */
-function hoechsteStufe(id: string, gewaehlt: readonly string[], liste: Bausteine) {
-  const b = liste.find((x) => x.id === id);
-  if (!b?.gruppe) return id;
-  const bringt = b.enthaltenIn.filter((x) => gewaehlt.includes(x));
-  return bringt.length ? ([...liste].reverse().find((x) => x.gruppe === b.gruppe && x.enthaltenIn.some((y) => bringt.includes(y)))?.id ?? id) : id;
-}
-
-const betrag = (eur: number) => (eur < 0 ? `−${euro(-eur)}` : `+${euro(eur)}`);
-
-/** Laufender Preis: Grundpreis nach Zustand plus gewählte Bausteine, dazu alles, was noch eine Prüfung braucht. */
-export function zusammenfassung(a: Auswahl, model: PriceModel, liste: Bausteine): Zusammenfassung {
-  const r: BausteinErgebnis = rechne(a, model, liste);
-  // Ohne Baustein mit Preis (nur Reparaturen) gibt es auch keinen Online-Preis.
-  const rueckruf = r.status !== "price" || r.totalEur === null;
-  const label = (id: string) => liste.find((b) => b.id === id)?.label ?? id;
-  const summe = euro(r.totalEur ?? 0);
+export function zusammenfassung(a: Auswahl, kat: Katalog): Zusammenfassung {
+  const paket = paketVon(a, kat);
+  const extras = aktiveExtras(a, paket, kat);
+  const q = rechne(a, paket, kat, extras);
+  const rueckruf = q.status !== "price" || q.totalEur === null;
+  const pkg = kat.preise.packages[paket];
+  const lackSpuren = a.lack === "mittel" || a.lack === "stark";
+  const name = (key: string) => {
+    const stufe = key === "innen" ? hoeher(a.innen, a.sitze) : a[key as "aussen" | "lack"];
+    return ZUSTAND_NAME[`${key}:${stufe}`] ?? AUSFUEHRUNG[key]?.[String(extras[key])] ?? zusatzTitel(key, kat);
+  };
   return {
+    paket,
     rueckruf,
-    preisEur: rueckruf ? null : r.totalEur,
-    nurInnen: r.nurInnen,
-    preisText: rueckruf ? "Preis nach Prüfung" : r.richtwert ? `Richtwert ${summe}` : `${r.ab ? "ab " : ""}${summe}`,
-    grundpreisText: rueckruf ? "nach Prüfung" : r.grundpreis.eur ? euro(roundToNine(r.grundpreis.eur * 100)) : "inklusive",
-    grundpreis: r.grundpreis.zeilen.map((z, i) => ({ key: z.key, label: z.label, betrag: z.inklusive ? "inklusive" : i ? betrag(z.eur) : euro(z.eur) })),
-    bausteine: rueckruf
-      ? a.bausteine.filter((id) => !r.pruefung.some((b) => b.id === id)).map((id) => ({ key: id, label: label(id), betrag: "nach Prüfung" }))
-      : r.bausteine.filter((b) => !b.inklusive || passtZumMaterial(liste.find((x) => x.id === b.id)!, a.material)).map((b) => ({ key: b.id, label: b.label, betrag: b.inklusive ? "inklusive" : b.imHoechstbetrag ? "im Höchstbetrag" : betrag(b.eur) }))
-        // Mitgebrachte Politur oder Versiegelung sichtbar machen, damit klar ist, dass sie nichts extra kostet.
-        .concat(liste.filter((b) => b.gruppe && !a.bausteine.includes(b.id) && hoechsteStufe(b.id, a.bausteine, liste) === b.id &&
-          b.enthaltenIn.some((id) => a.bausteine.includes(id) && liste.find((x) => x.id === id)?.gruppe !== b.gruppe)).map((b) => ({ key: b.id, label: b.label, betrag: "inklusive" }))),
-    rundung: rueckruf || !r.rundungEur ? null : { zusammen: euro((r.totalEur ?? 0) - r.rundungEur), gerundet: summe },
-    pruefung: [
-      ...r.pruefung.map((b) => ({ key: b.id, label: b.label, betrag: `Richtwert ab ${euro(b.eur)}` })),
-      ...PARTNER_LEISTUNGEN.filter((p) => a.partner.includes(p.key)).map((p) => ({ key: p.key, label: `${p.titel} (Meister-Partner)`, betrag: "auf Anfrage" })),
-    ],
-    hinweise: [...r.hinweise],
+    preisEur: rueckruf ? null : q.totalEur,
+    preisText: gesamtText(a, paket, kat, q),
+    posten: rueckruf
+      ? [{ key: "paket", label: paketTitel(paket, kat), betrag: "nach Begutachtung" }, ...Object.keys(extras).map((key) => ({ key, label: name(key), betrag: "nach Begutachtung" }))]
+      : q.customerLines.map((z) => ({ key: z.key, label: z.key === "paket" ? paketTitel(paket, kat) : z.key.startsWith("hoechstbetrag_") ? z.label : name(z.key), betrag: zeilenText(z) })),
+    anfrage: kat.angebot.partner.filter((p) => a.partner.includes(p.id)).map((p) => ({ key: p.id, label: `${p.label} (Meister-Partner)`, betrag: partnerPreis(p) })),
+    extras: Object.keys(extras),
+    hinweise: rueckruf
+      ? [
+          "Wir sehen uns dein Auto persönlich an und nennen dir danach den Preis.",
+          ...([a.innen, a.aussen, a.lack].includes("katastrophal") ? ["Wir holen das Beste heraus, aber es wird kein Neuwagen. Welche Spuren bleiben, besprechen wir vorher mit dir."] : []),
+        ]
+      : [
+          ...(istRichtwert(a, paket, kat, q) ? ["Richtwert: Den verbindlichen Preis nennen wir nach der Prüfung deines Autos."] : []),
+          ...(q.maxAmount ? ["Alcantara und Dachhimmel betreffen dieselbe Fläche. Du zahlst nur den höheren Betrag."] : []),
+          ...(q.customerLines.some((z) => z.onRequest) ? ["„Nach Prüfung“ steht nicht in der Summe. Den Preis nennen wir dir vorher."] : []),
+          ...(lackSpuren && paket === "classic" ? ["Classic enthält keine Politur. Spuren im Lack bleiben."] : []),
+          ...(a.ziel === "leasing" ? [leasingLimit] : []),
+          ...(a.lack === "stark" && pkg.lackSurcharge ? ["Tiefe Kratzer, Steinschläge und Lackschäden lassen sich nicht wegpolieren. Ist der Lack zu dünn, polieren wir nur schonend."] : []),
+        ],
   };
 }
 
-export type BausteinKarte = Baustein & {
-  an: boolean;
-  preisText: string;
-  /** In einem gewählten Baustein schon enthalten: Die Karte zeigt „inklusive“ und kostet nichts. */
-  inklusive: boolean;
-  /** „Empfohlen, weil …“ aus Zustand und Ziel. */
-  rat: string | null;
-  /** Hinweis ohne Vorwahl: passt zu einer Antwort. */
-  passt: string | null;
-  /** Was die Wahl automatisch mitbringt und noch nicht gewählt ist. */
-  dazu: string[];
-  /** Was mit dieser Wahl ersatzlos entfällt. */
-  entfaellt: string[];
-  /** Aus dieser Gruppe gilt nur eine Karte, die neue Wahl ersetzt die alte. */
-  stufe: boolean;
-};
+export type PaketKarte = { key: PaketKey; titel: string; text: string; punkte: string[]; garantie: string | null; preisText: string; zusammensetzung: string; empfohlen: boolean; marke: string; grund: string | null; gewaehlt: boolean };
+/** Woraus der Preis auf der Karte besteht, in einem Satz. */
+function zusammensetzung(q: QuoteV10): string {
+  if (q.totalEur === null) return "";
+  const paket = q.customerLines[0].eur;
+  const dazu = q.totalEur - paket;
+  if (dazu > 0) return `Paket ${euro(paket)} plus ${euro(dazu)} für Zustand und Zusätze`;
+  return q.customerLines.some((z) => z.included) ? "Dein Zustand ist im Preis enthalten" : "";
+}
+/** Alle Pakete mit dem Gesamtpreis für genau dieses Auto samt Zustand und Zusätzen, gleich gerechnet wie die Preisbox. */
+export function paketKarten(a: Auswahl, kat: Katalog, inhalte: Inhalte = {}): PaketKarte[] {
+  const rat = empfehlung(a, kat);
+  const gewaehlt = paketVon(a, kat);
+  return kat.angebot.pakete.map(({ id: key, titel, text, enthalten, standzeit, garantie }) => {
+    const q = rechne(a, key, kat);
+    return {
+      key,
+      titel,
+      text: inhalte[`paket:${key}`]?.text ?? text,
+      punkte: [
+        ...enthalten,
+        ...(standzeit ? [standzeit] : []),
+        ...(holBringMoeglich(kat.angebot, key) ? [`Hol- und Bringservice: in ${freePickupWord} Orten kostenlos, sonst Preis nach Entfernung`] : []),
+      ],
+      garantie,
+      preisText: gesamtText(a, key, kat, q),
+      zusammensetzung: zusammensetzung(q),
+      empfohlen: rat.paket === key,
+      marke: rat.paket === key ? rat.titel : "Deine Wahl",
+      grund: rat.paket === key && rat.grund ? rat.grund : null,
+      gewaehlt: gewaehlt === key,
+    };
+  });
+}
 
-/** Alle Bausteine mit dem Preis für genau dieses Auto. */
-export function bausteinKarten(a: Auswahl, model: PriceModel, liste: Bausteine): BausteinKarte[] {
-  const jetzt = rechne(a, model, liste);
-  const rat = empfehlungen(a, liste);
-  return liste
-    // Partnerleistungen haben keinen Preis und stehen in ihrem eigenen Abschnitt.
-    .filter((b) => b.bereich !== "partner" && hoechsteStufe(b.id, a.bausteine, liste) === b.id && (!istZustandBaustein(b.id) || (a[b.id] && kostet(b, a[b.id], model))) && passtZumMaterial(b, a.material))
-    .map((b) => {
-      const an = a.bausteine.includes(b.id);
-      const danach = an ? a.bausteine : ergaenze(a.bausteine, { dazu: b.id, material: a.material }, liste);
-      const stand = an ? jetzt : rechne({ ...a, bausteine: danach }, model, liste);
-      const gewaehlt = (id: string) => a.bausteine.includes(id);
-      const gruppe = (id: string) => liste.find((x) => x.id === id)?.gruppe ?? null;
-      const name = (id: string) => liste.find((x) => x.id === id)?.label ?? id;
-      // Eine Stufe derselben Gruppe bleibt wählbar, auch wenn die höhere sie enthält: So kommt der Kunde wieder zurück.
-      const inklusive = jetzt.bausteine.some((x) => x.id === b.id && x.inklusive) ||
-        (!an && b.enthaltenIn.some((id) => gewaehlt(id) && gruppe(id) !== b.gruppe));
-      // Keramik ist ein Gesamtpreis: Die Karte zeigt denselben gerundeten Betrag wie der Endpreis (SUV 809 statt 811 €).
-      const gesamt = b.regelPaket === "ceramic"
-        ? rechne({ fahrzeug: a.fahrzeug, lack: a.lack, bausteine: ergaenze([], { dazu: b.id }, liste) }, model, liste).totalEur
-        : null;
+export type ZusatzKarte = {
+  /** Kennung des Zusatzes, bei einer Ausführung „glas:front“. */
+  key: string;
+  titel: string;
+  text: string;
+  preisText: string;
+  an: boolean;
+  /** Grund aus den Zustandsangaben, sonst null. */
+  weil: string | null;
+  /** Fachlich nötig: nicht abwählbar, mit Begründung. */
+  zwingend: string | null;
+  /** Freiwillig, passt aber zu den Angaben. */
+  passt: string | null;
+  inklusive: boolean;
+};
+/** Zusätze für das geltende Paket. `weil` gesetzt: aus dem Zustand, steht oben. Die übrigen sind freiwillig, Passendes zuerst. */
+export function zusatzKarten(a: Auswahl, kat: Katalog, inhalte: Inhalte = {}): ZusatzKarte[] {
+  const paket = paketVon(a, kat);
+  const aktiv = aktiveExtras(a, paket, kat);
+  const vorgabe = new Map(zustandZusaetze(a).map((z) => [z.key, z]));
+  const karten = kat.angebot.extras.flatMap(({ id, titel, text }) => {
+    const extra = extraVon(kat.preise, id);
+    if (!extra || !gibtEs(id, extra, a, paket, kat.angebot)) return [];
+    const z = vorgabe.get(id);
+    const inklusive = extra.includedIn?.includes(paket) === true;
+    const gewaehlt = AUSFUEHRUNG[id] ? Object.keys(AUSFUEHRUNG[id]) : [stufeVon(a, id, extra)];
+    // Zustands-Zusätze mit Stufen gibt es nur, wenn der Kunde eine angegeben hat.
+    if (extra.stages && !AUSFUEHRUNG[id] && !z) return [];
+    if (geringfuegig(id, extra, stufeVon(a, id, extra))) return [];
+    return (inklusive ? gewaehlt.slice(-1) : gewaehlt).map((stufe): ZusatzKarte => {
+      const zeile = rechne(a, paket, kat, { ...aktiv, [id]: stufe ?? true }).customerLines.find((x) => x.key === id);
       return {
-        ...b,
-        an: an || inklusive,
+        key: AUSFUEHRUNG[id] ? `${id}:${stufe}` : id,
+        titel: AUSFUEHRUNG[id]?.[stufe!] ?? titel,
+        text: inhalte[`extra:${id}`]?.text ?? text,
+        preisText: inklusive ? "inklusive" : zeile ? zeilenText(zeile) : "nach Begutachtung",
+        an: AUSFUEHRUNG[id] ? aktiv[id] === stufe : Object.hasOwn(aktiv, id),
+        weil: z?.weil ?? null,
+        zwingend: z?.zwingend ?? null,
+        passt: passtDazu(a, id),
         inklusive,
-        rat: rat.get(b.id) ?? null,
-        passt: passtAuch(a, b.id),
-        dazu: an || inklusive ? [] : danach.filter((id) => id !== b.id && !gewaehlt(id) && !liste.find((x) => x.id === id)?.enthaltenIn.includes(b.id)).map(name),
-        entfaellt: an || inklusive ? [] : a.bausteine.filter((id) => !danach.includes(id) && !danach.some((x) => gruppe(x) !== null && gruppe(x) === gruppe(id))).map(name),
-        stufe: b.gruppe !== null && liste.some((x) => x.id !== b.id && x.gruppe === b.gruppe),
-        preisText: inklusive ? "inklusive" : kartenText(b, stand, gesamt),
       };
     });
-}
-/** Dachhimmel Standard ist in der Innenreinigung dabei: ohne Aufschlag keine eigene Karte. */
-const kostet = (b: Baustein, stufe: string, model: PriceModel) => (model.extras[b.preisQuelle as keyof PriceModel["extras"]] as { stages?: Record<string, number> })?.stages?.[stufe] !== 0;
-const SITZE_NAME: Record<string, string> = { stoff: "Stoffsitzen", leder: "Ledersitzen", alcantara: "Alcantara-Sitzen" };
-/** Arbeiten, die es nur bei anderen Sitzen gibt, als ein Satz je Material: „Nur bei Ledersitzen: Leder-Pflege, …“. */
-export function andereSitze(a: Auswahl, liste: Bausteine, bereich: Baustein["bereich"]): string[] {
-  const gruppen = new Map<string, string[]>();
-  for (const b of liste) {
-    if (b.bereich !== bereich || b.preisArt === "inklusive" || passtZumMaterial(b, a.material)) continue;
-    const sitze = (b.nurMaterial ?? []).map((m) => SITZE_NAME[m]).join(" oder ");
-    gruppen.set(sitze, [...(gruppen.get(sitze) ?? []), b.label]);
-  }
-  return [...gruppen].map(([sitze, namen]) => `Nur bei ${sitze} wählbar: ${namen.join(", ")}.`);
-}
-/** Preis auf der Karte: was dieser Baustein bei diesem Auto kostet, sein Zustands-Aufschlag ist schon dabei. */
-function kartenText(b: Baustein, r: BausteinErgebnis, gesamtpreis: number | null) {
-  const reparatur = r.pruefung.find((x) => x.id === b.id);
-  if (reparatur) return `Richtwert ab ${euro(reparatur.eur)}`;
-  if (r.status !== "price") return "nach Prüfung";
-  const grund = r.grundpreis.zeilen;
-  const zeile = r.bausteine.find((x) => x.id === b.id) ?? grund.find((x) => x.key === b.id);
-  if (!zeile) return "";
-  if (zeile.inklusive) return "inklusive";
-  if (zeile.imHoechstbetrag) return "im Höchstbetrag";
-  const zustand = b.zustand ? grund.find((x) => x.key === `zustand:${b.zustand}`) : undefined;
-  return `${zeile.richtwert || zustand?.richtwert ? "Richtwert " : zeile.ab ? "ab " : ""}${euro(gesamtpreis ?? zeile.eur + (zustand?.eur ?? 0))}`;
-}
-
-/** Mindestwert für die kostenlose Abholung, nur bei reinen Innenarbeiten (Lars, 21. und 23.12.2026). */
-export const ABHOLUNG_MINDESTWERT_EUR = 200;
-export function abholungUnterMindestwert(a: Auswahl, s: Zusammenfassung) {
-  return a.abholung !== "" && a.abholung !== "andere" && s.preisEur !== null && s.preisEur < ABHOLUNG_MINDESTWERT_EUR && s.nurInnen;
+  });
+  return karten.sort((x, y) => Number(Boolean(y.passt)) - Number(Boolean(x.passt)));
 }
 
 /* ---------- Anfrage: Der Server prüft alles selbst und rechnet den Preis neu. ---------- */
@@ -547,7 +652,7 @@ export function istWunschtagErlaubt(tag: string, heute = new Date()) {
 }
 
 /** Annahmeort, zu dem der Kunde sein Auto selbst bringt. Bei Abholung zählt der Annahmeort nicht. */
-export const bringtNach = (a: Auswahl): AnnahmeKey | null => (a.abholung === "" ? a.annahme : null);
+export const bringtNach = (a: Pick<Auswahl, "abholung" | "annahme">): AnnahmeKey | null => (a.abholung === "" ? a.annahme : null);
 
 /**
  * Erster Fehler in den Kontaktangaben oder null. Browser und Server prüfen gleich, die Grenzen passen zur Annahme im Panel.
@@ -570,76 +675,83 @@ export function kontaktFehler(k: Kontakt, heute = new Date(), annahme: AnnahmeKe
   return null;
 }
 
-/** Grenze im Panel für den Text einer Anfrage. */
-const TEXT_MAX = 2600;
-/** Alles, was der Betreiber für den Auftrag wissen muss, in lesbaren Zeilen. Wird es zu lang, entfallen die Einzelbeträge: Die Bausteine stehen auch als Kennungen in der Anfrage. */
-function anfrageText(a: Auswahl, k: Kontakt, s: Zusammenfassung, ortName: string | undefined) {
-  const text = anfrageZeilen(a, k, s, ortName, true);
-  return text.length <= TEXT_MAX ? text : anfrageZeilen(a, k, s, ortName, false);
-}
-function anfrageZeilen(a: Auswahl, k: Kontakt, s: Zusammenfassung, ortName: string | undefined, einzeln: boolean) {
+/** Alles, was der Betreiber für den Auftrag wissen muss, in lesbaren Zeilen (Grenze im Panel: 2600 Zeichen, die Nachricht hat höchstens 1500). */
+function anfrageText(a: Auswahl, k: Kontakt, s: Zusammenfassung, kat: Katalog, ortName: string | undefined, heute: Date) {
   const zustand = ZUSTAND_ZEILEN.map((zeile) => zeileFuer(zeile, a)).map((z) => `${z.titel} ${(z.optionen.find((o) => o.key === a[z.key]) ?? z.optionen[0]).titel}`);
-  const zeilen = (liste: PreisZeile[]) => liste.map((z) => `${z.label} ${z.betrag}`).join("; ");
-  // Was ein Baustein automatisch mitbringt, steht nicht noch einmal da.
-  const gewaehlt = s.bausteine.filter((z) => a.bausteine.includes(z.key));
-  const partner = PARTNER_LEISTUNGEN.filter((p) => a.partner.includes(p.key)).map((p) => p.titel);
-  const pruefung = s.pruefung.filter((z) => a.bausteine.includes(z.key));
-  return [
+  const rat = empfehlung(a, kat).paket;
+  // Geringe Verschmutzung war nie ein Zusatz, also hat der Kunde sie auch nicht abgewählt.
+  const abgewaehlt = zustandZusaetze(a).filter((z) => {
+    const extra = extraVon(kat.preise, z.key);
+    return !s.extras.includes(z.key) && kat.angebot.extras.some((x) => x.id === z.key) && !(extra && geringfuegig(z.key, extra, stufeVon(a, z.key, extra)));
+  }).map((z) => zusatzTitel(z.key, kat));
+  const grund = begutachtung(a, kat.angebot, heute);
+  const abholung = abholungVon(a, kat);
+  const text = (leistungen: string) => [
     "Anfrage aus dem Preis-Konfigurator",
-    `Fahrzeug: ${AUFBAUTEN.find((x) => x.key === a.aufbau)?.titel}${a.fahrzeug === "luxus" ? " (Luxusfahrzeug)" : ""}`,
+    `Fahrzeug: ${a.marke.trim()} ${a.modell.trim()}, Baujahr ${a.baujahr}, ${AUFBAUTEN.find((x) => x.key === a.aufbau)?.titel}${grund === "luxus" ? " (Luxusfahrzeug)" : grund === "oldtimer" && a.aufbau !== "oldtimer" ? " (Oldtimer)" : ""}`,
     `Zustand: ${zustand.join(", ")}`,
-    a.ziel ? `Ziel: ${ZIELE.find((z) => z.key === a.ziel)?.titel}` : "",
+    `Ziel: ${kat.angebot.ziele.find((z) => z.id === a.ziel)?.titel}`,
+    `Paket: ${paketTitel(s.paket, kat)}${rat === s.paket ? " (empfohlen)" : ` (empfohlen war ${paketTitel(rat, kat)})`}`,
     `Preis laut Konfigurator: ${s.preisText}`,
-    s.rueckruf ? "Bitte zurückrufen und den Preis nach der Prüfung nennen." : `Grundpreis nach Zustand${einzeln ? `: ${zeilen(s.grundpreis)}` : ` ${s.grundpreisText}`}`,
-    gewaehlt.length && einzeln ? `Bausteine: ${s.rueckruf ? gewaehlt.map((z) => z.label).join(", ") : zeilen(gewaehlt)}` : "",
-    s.rundung ? `Einzelbeträge zusammen ${s.rundung.zusammen}, auf die nächste 9 gerundet: ${s.rundung.gerundet}` : "",
-    pruefung.length ? `Braucht Prüfung: ${zeilen(pruefung).replaceAll("Richtwert ", "")}` : "",
-    partner.length ? `Partnerleistungen auf Anfrage: ${partner.join(", ")}` : "",
-    a.abholung === "andere"
+    s.rueckruf ? "Bitte zurückrufen und den Preis nach der Begutachtung nennen." : "",
+    `Leistungen: ${leistungen}`,
+    abgewaehlt.length ? `Vom Kunden abgewählt: ${abgewaehlt.join(", ")}` : "",
+    s.anfrage.length ? `Partnerleistungen auf Anfrage: ${kat.angebot.partner.filter((p) => a.partner.includes(p.id)).map((p) => p.label).join(", ")}` : "",
+    abholung === "andere"
       ? "Hol- und Bringservice: anderer Ort, Preis nach Entfernung"
       : ortName
-        ? `Hol- und Bringservice: ${ortName} (${abholungUnterMindestwert(a, s) ? `reine Innenarbeit unter ${ABHOLUNG_MINDESTWERT_EUR} €, Abholung absprechen` : "kostenlos"})`
+        ? `Hol- und Bringservice: ${ortName} (kostenlos)`
         : `Selbst bringen: ${ANNAHME_ORTE.find((o) => o.key === a.annahme)?.titel}`,
     k.nachricht.trim() ? `Nachricht: ${k.nachricht.trim()}` : "",
   ].filter(Boolean).join("\n");
+  // Bei sehr langer Nachricht und vielen Zusätzen wird nur die Aufzählung kürzer: erst ohne „inklusive“, zuletzt gekürzt. Alles andere bleibt vollständig.
+  const zeile = (posten: typeof s.posten) => posten.map((z) => (s.rueckruf ? z.label : `${z.label} ${z.betrag}`)).join("; ");
+  const fassungen = [zeile(s.posten), zeile(s.posten.filter((z) => z.betrag !== "inklusive"))];
+  const passend = fassungen.find((x) => text(x).length <= MAX_ANFRAGE);
+  return text(passend ?? `${fassungen[1].slice(0, Math.max(0, MAX_ANFRAGE - text("").length - 1))}…`);
 }
+/** Grenze des Panels für den Anfragetext. */
+const MAX_ANFRAGE = 2600;
 
-export function pruefeAnfrage(raw: unknown, model: PriceModel, liste: Bausteine, heute = new Date()) {
+export function pruefeAnfrage(raw: unknown, kat: Katalog, heute = new Date()) {
   need(keys(raw, ["auswahl", "kennung", "kontakt", "website"]), "Unbekannter Aufbau.");
-  const { auswahl: a, kennung, kontakt: k, website } = raw as KonfiguratorAnfrage;
+  const { auswahl: roh, kennung, kontakt: k, website } = raw as KonfiguratorAnfrage;
   need(kurz(website, 200) && website.trim() === "", "Anfrage abgelehnt.");
   need(kurz(kennung, 36) && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(kennung), "Anfragekennung fehlt.");
-  need(keys(a, Object.keys(STARTAUSWAHL)), "Unbekannte Auswahl.");
-  need(Object.hasOwn(model.vehicleClasses, a.fahrzeug), "Unbekannte Fahrzeugklasse.");
-  need(AUFBAUTEN.some((x) => x.key === a.aufbau), "Unbekannter Aufbau.");
-  need(a.fahrzeug === "luxus" || a.fahrzeug === klasseFuer(a.aufbau, false), "Aufbau und Fahrzeugklasse passen nicht zusammen.");
+  need(keys(roh, Object.keys(STARTAUSWAHL)), "Unbekannte Auswahl.");
+  need(AUFBAUTEN.some((x) => x.key === roh.aufbau), "Unbekannter Aufbau.");
+  need([roh.marke, roh.modell, roh.baujahr].every((x) => typeof x === "string") && typeof roh.luxus === "boolean", "Angaben zum Auto fehlen.");
+  const autoFehler = fahrzeugFehler(roh, heute);
+  need(!autoFehler, autoFehler?.text ?? "");
+  // Die Preisklasse bestimmt immer der Server, nie der Browser.
+  const a: Auswahl = { ...roh, fahrzeug: fahrzeugKlasse(roh, kat.angebot, heute) };
   need(ANNAHME_ORTE.some((o) => o.key === a.annahme), "Unbekannter Annahmeort.");
-  need(kurz(a.marke, 60) && kurz(a.modell, 60), "Marke oder Modell zu lang.");
   for (const z of ZUSTAND_ZEILEN) need(z.optionen.some((o) => o.key === a[z.key]), `Unbekannte Antwort bei ${z.titel}.`);
-  need(a.ziel === null || ZIELE.some((z) => z.key === a.ziel), "Unbekanntes Ziel.");
+  need(kat.angebot.ziele.some((z) => z.id === a.ziel), "Ziel fehlt.");
+  need(a.paket === null || kat.angebot.pakete.some((p) => p.id === a.paket), "Unbekanntes Paket.");
   need(
-    Array.isArray(a.partner) && new Set(a.partner).size === a.partner.length && a.partner.every((key) => PARTNER_LEISTUNGEN.some((x) => x.key === key)),
+    a.extras && typeof a.extras === "object" && !Array.isArray(a.extras) && Object.entries(a.extras).every(([key, an]) => Object.hasOwn(kat.preise.extras, key) && (typeof an === "boolean" || (typeof an === "string" && Object.hasOwn(AUSFUEHRUNG[key] ?? {}, an)))),
+    "Unbekannte Leistung.",
+  );
+  need(
+    Array.isArray(a.partner) && new Set(a.partner).size === a.partner.length && a.partner.every((key) => kat.angebot.partner.some((x) => x.id === key)),
     "Unbekannte Partnerleistung.",
   );
-  need(Array.isArray(a.bausteine) && a.bausteine.length > 0, "Bitte wähle mindestens eine Leistung.");
-  need(new Set(a.bausteine).size === a.bausteine.length && a.bausteine.every((id) => liste.some((b) => b.id === id && b.bereich !== "partner")), "Unbekannte Leistung.");
-  need(ZUSTAND_BAUSTEINE.every((id) => !a.bausteine.includes(id) || a[id]), "Leistung passt nicht zum Zustand.");
-  need(ergaenze(a.bausteine, {}, liste).slice().sort().join() === [...a.bausteine].sort().join(), "Leistungen passen nicht zusammen.");
   need(a.abholung === "" || a.abholung === "andere" || ABHOL_ORTE.some((o) => o.slug === a.abholung), "Unbekannter Abholort.");
   need(keys(k, ["name", "email", "telefon", "nachricht", "wunschtag", "datenschutz"]), "Unbekannte Kontaktangaben.");
   need(kurz(k.name, 200) && kurz(k.email, 200) && kurz(k.telefon, 60) && kurz(k.nachricht, 1500) && kurz(k.wunschtag, 10), "Angabe zu lang.");
-  const s = zusammenfassung(a, model, liste);
-  const fehler = kontaktFehler(k, heute, bringtNach(a), s.rueckruf);
+  const s = zusammenfassung(a, kat);
+  const abholung = abholungVon(a, kat);
+  const fehler = kontaktFehler(k, heute, bringtNach({ ...a, abholung }), s.rueckruf);
   need(!fehler, fehler?.text ?? "");
-  const ort = ABHOL_ORTE.find((o) => o.slug === a.abholung);
-  const bausteine = [...a.bausteine].sort();
+  const ort = ABHOL_ORTE.find((o) => o.slug === abholung);
   return {
     kennung,
     preisEur: s.preisEur,
     zusammenfassung: s,
     /** Nur die Angaben des Kunden, ohne Preis: Eine Wiederholung nach einer Preisänderung bleibt dieselbe Anfrage. */
     angaben: {
-      auswahl: { ...a, partner: [...a.partner].sort(), bausteine },
+      auswahl: { ...a, abholung, partner: [...a.partner].sort(), paket: s.paket, extras: Object.fromEntries(Object.entries(a.extras).sort(([x], [y]) => (x < y ? -1 : 1))) },
       kontakt: { name: k.name.trim(), email: k.email.trim(), telefon: k.telefon.trim(), nachricht: k.nachricht.trim(), wunschtag: k.wunschtag },
     },
     inquiry: {
@@ -648,18 +760,15 @@ export function pruefeAnfrage(raw: unknown, model: PriceModel, liste: Bausteine,
       phone: k.telefon.trim(),
       vehicle_make: a.marke.trim(),
       vehicle_model: a.modell.trim(),
-      package_id: EIGENE_ZUSAMMENSTELLUNG,
+      package_id: s.paket,
       class_id: a.fahrzeug,
-      extra_ids: bausteine,
-      // Das Panel versteht einen Ort als „kostenlos“. Unter dem Mindestwert bleibt er deshalb leer und steht nur im Text.
-      city_slug: abholungUnterMindestwert(a, s) ? "" : (ort?.slug ?? ""),
-      note: anfrageText(a, k, s, ort?.name),
+      extra_ids: s.extras,
+      city_slug: ort?.slug ?? "",
+      note: anfrageText(a, k, s, kat, ort?.name, heute),
       total_cents: (s.preisEur ?? 0) * 100,
       preferred_date: k.wunschtag,
-      pickup_requested: a.abholung !== "",
+      pickup_requested: abholung !== "",
     },
   };
 }
-/** Der Konfigurator kennt keine Pakete mehr, nur die persönliche Zusammenstellung (Lars, 23.12.2026). Das Panel zeigt dafür „Eigene Zusammenstellung“. */
-export const EIGENE_ZUSAMMENSTELLUNG = "bausteine";
 export type GepruefteAnfrage = ReturnType<typeof pruefeAnfrage>;

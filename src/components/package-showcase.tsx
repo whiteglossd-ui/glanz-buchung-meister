@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { PackageLink } from "./offer-facts";
 import { useState } from "react";
 import { klassenPreis } from "@/data/prices";
-import { packages, site, vehicleClasses } from "@/data/site";
+import { aktivePakete, site, vehicleClasses } from "@/data/site";
 import { customerPhotos } from "@/data/customer-photos";
 import { eur } from "@/lib/utils";
 import { IconArrowRight } from "./icons";
@@ -22,6 +22,7 @@ const photos = [
   },
 ];
 const focalPoints = ["50% 58%", "50% 64%", "50% 58%"];
+const photoOf = { basis: 0, premium: 1, keramik: 2, highend: 2 } as const;
 
 export function PackageShowcase() {
   const [vehicle, setVehicle] = useState(vehicleClasses[0]);
@@ -61,7 +62,8 @@ export function PackageShowcase() {
       <MediaRail
         label="Aufbereitungspakete"
         selectionLabel="Paket auswählen"
-        items={packages.map((pack, index) => {
+        items={aktivePakete.map((pack) => {
+          const index = photoOf[pack.id];
           const photo = photos[index];
           return {
             label: pack.name.replace("White-Gloss ", ""),

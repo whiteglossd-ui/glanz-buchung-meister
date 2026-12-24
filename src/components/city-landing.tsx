@@ -8,7 +8,7 @@ import { ctaGhost, ctaPrimary } from "@/components/ui";
 import { cityJsonLd, whatsappForCity } from "@/lib/city-seo";
 import {
   leasingFromPrice,
-  packages,
+  aktivePakete,
   cityPickupPriceText,
   services,
   site,
@@ -136,7 +136,7 @@ export function CityLanding({ city, serviceSlug, editorial }: { city: City; serv
             <Link to="/preise" className="underline">Alle Fahrzeugklassen und Preise</Link>
           </p>
           <ol className="mt-12 divide-y divide-line border-y border-line">
-            {packages.map((p, i) => (
+            {aktivePakete.map((p, i) => (
               <li key={p.id} className="gd-pack py-8">
                 <p className="ga-num font-display text-3xl text-subtle tabular-nums">
                   {String(i + 1).padStart(2, "0")}
@@ -146,7 +146,7 @@ export function CityLanding({ city, serviceSlug, editorial }: { city: City; serv
                   <p className="mt-2 max-w-lg text-sm text-muted">{p.kicker}</p>
                   {p.id === "keramik" && (
                     <p className="mt-2 max-w-lg text-sm text-muted">
-                      Wir messen die Lackdicke, polieren mehrstufig und korrigieren den Lack. Erst dann folgt die Keramikversiegelung. Politur vor der Versiegelung inklusive.
+                      Wir messen die Lackdicke, polieren mehrstufig und korrigieren den Lack. Erst dann folgt die Keramikversiegelung mit bis zu 1 Jahr Standzeit. Politur vor der Versiegelung inklusive.
                     </p>
                   )}
                 </div>

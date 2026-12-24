@@ -1,6 +1,6 @@
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
-import { BAUSTEINE, pruefeBausteine, type Baustein } from "./konfigurator-bausteine.mjs";
-import { fehltImKonfigurator } from "./konfigurator.model.ts";
+import { ANGEBOT, fehltImAngebot, fehltImKonfigurator, type Angebot } from "./konfigurator.model.ts";
+import { validateAngebot } from "./konfigurator-angebot.mjs";
 import { PRICE_MODEL_V10, validatePriceModel } from "./price-engine-v10.mjs";
 
 /**
@@ -13,11 +13,11 @@ import { PRICE_MODEL_V10, validatePriceModel } from "./price-engine-v10.mjs";
 export const FASSUNG_PROTOCOL = "white-gloss-fassung/v2" as const;
 /** v3 = v2 plus „inhalte“ (siehe `panel-inhalte.server.ts`). Ein älteres Panel antwortet auf `?v=3` weiter mit v2. */
 export const FASSUNG_PROTOCOL_V3 = "white-gloss-fassung/v3" as const;
-/** v4 = v3 plus „bausteine“ (Arbeitsschritte im Konfigurator). Ein älteres Panel kennt v4 nicht, dann fragt die Webseite nach v3. */
-export const FASSUNG_PROTOCOL_V4 = "white-gloss-fassung/v4" as const;
+/** v5 = v3 mit dem Preismodell samt Ceramic High End, dazu wahlweise „fotos“ zu Fragen, Antworten und Zielen und „angebot“ (Pakete, Express, Partner, Empfehlungen, Hol- und Bringservice). v4 (Bausteine) liest die Webseite nicht mehr. */
+export const FASSUNG_PROTOCOL_V5 = "white-gloss-fassung/v5" as const;
 export const FASSUNG_PROTOCOL_V1 = "white-gloss-fassung/v1" as const;
 /** Kennung einer Karte wie im Panel-Editor (`preistext:<bereich>:<schlüssel>` ohne Präfix). */
-export const FASSUNG_KARTE_PATTERN = /^(?:paket|klasse|aufschlag|extra):[a-z0-9_]{1,60}$/;
+export const FASSUNG_KARTE_PATTERN = /^(?:(?:paket|klasse|aufschlag|extra):[a-z0-9_]{1,60}|(?:express|partner):[a-z0-9][a-z0-9_-]{0,59})$/;
 /** Webseite zeigt Fotos bis 3 MB (Mobil-Ladezeit); Speicher im Prozess höchstens 40 MB. */
 export const FASSUNG_FOTO_MAX_BYTES = 3 * 1024 * 1024;
 export const FASSUNG_FOTO_CACHE_BYTES = 40 * 1024 * 1024;
@@ -27,30 +27,28 @@ export const KARTE_TEXT_MAX = 600;
 const PANEL_MEDIEN_ENDPOINT = "https://panel.white-gloss.de/api/website/medien/";
 export const FASSUNG_MAX_BYTES = 512 * 1024;
 export const FASSUNG_HEADER = "x-white-gloss-fassung";
-export const FASSUNG_ENDPOINT = "https://panel.white-gloss.de/api/website/fassung?v=4";
+export const FASSUNG_ENDPOINT = "https://panel.white-gloss.de/api/website/fassung?v=5";
 
 export type PriceModel = import("./price-engine-v10.mjs").PriceModelV10;
 export type FassungFoto = { sha256: string; mime: "image/jpeg" | "image/png"; width: number; height: number; alt: string };
 export type FassungKarte = { key: string; text: string | null; foto: FassungFoto | null };
 /** Etappe 7T: Seiten-, SEO- und Abschnittstexte für /konfigurator (feste Schlüssel) und FAQ, aus dem Panel-Editor. */
 export const FASSUNG_TEXT_PATTERN =
-  /^(?:seite:(?:h1|intro)|seo:(?:titel|beschreibung)|abschnitt:(?:fahrzeug|innen|aussen|lack|leistungen|uebergabe|uebersicht|anfrage):(?:text|tipp)|frage:[a-z]{1,20}|option:[a-z]{1,20}:[a-z_-]{1,20}|ziel:[a-z_]{1,20})$/;
-/** v4: Fotos zu Fragen, Antworten und Zielen, gleiche Schlüssel wie ihre Texte. */
+  /^(?:seite:(?:h1|intro)|seo:(?:titel|beschreibung)|abschnitt:[a-z]{1,20}:(?:titel|text|tipp|preis|stark|whatsapp)|frage:[a-z]{1,20}|option:[a-z]{1,20}:[a-z_-]{1,20}|ziel:[a-z_]{1,20})$/;
+/** v5: Fotos zu Fragen, Antworten und Zielen, gleiche Schlüssel wie ihre Texte. */
 export const FASSUNG_BILD_PATTERN = /^(?:frage:[a-z]{1,20}|option:[a-z]{1,20}:[a-z_-]{1,20}|ziel:[a-z_]{1,20})$/;
-/** Baustein wie im Rechenmodul, das Foto kommt mit Prüfsumme statt Adresse. */
-export type FassungBaustein = Omit<Baustein, "foto"> & { foto: FassungFoto | null };
 export type FassungBild = { key: string; foto: FassungFoto };
 export type FassungText = { key: string; text: string };
 export type FassungFaq = { frage: string; antwort: string };
-export type FassungLive = { revision: number; payloadHash: string; publishedAt: string; priceModel: PriceModel; karten: FassungKarte[]; texte: FassungText[]; faq: FassungFaq[]; inhalte?: Record<string, unknown>; bausteine?: FassungBaustein[] | null; fotos?: FassungBild[] };
+export type FassungLive = { revision: number; payloadHash: string; publishedAt: string; priceModel: PriceModel; karten: FassungKarte[]; texte: FassungText[]; faq: FassungFaq[]; inhalte?: Record<string, unknown>; fotos?: FassungBild[]; angebot?: Angebot };
 export type Fassung = {
-  protocol: typeof FASSUNG_PROTOCOL_V4 | typeof FASSUNG_PROTOCOL_V3 | typeof FASSUNG_PROTOCOL | typeof FASSUNG_PROTOCOL_V1;
+  protocol: typeof FASSUNG_PROTOCOL_V5 | typeof FASSUNG_PROTOCOL_V3 | typeof FASSUNG_PROTOCOL | typeof FASSUNG_PROTOCOL_V1;
   issuedAt: string;
   gate: { open: boolean };
   live: FassungLive | null;
 };
 export type FassungState =
-  | { source: "fassung"; revision: number; publishedAt: string; priceModel: PriceModel; karten: FassungKarte[]; texte?: FassungText[]; faq?: FassungFaq[]; inhalte?: Record<string, unknown>; bausteine?: FassungBaustein[] | null; fotos?: FassungBild[] }
+  | { source: "fassung"; revision: number; publishedAt: string; priceModel: PriceModel; karten: FassungKarte[]; texte?: FassungText[]; faq?: FassungFaq[]; inhalte?: Record<string, unknown>; fotos?: FassungBild[]; angebot?: Angebot }
   | { source: "eingebaut" };
 export type FotoEintrag = { bytes: Uint8Array; mime: FassungFoto["mime"] };
 /** Inhalt einer Karte für die Seite: nur, was die Fassung wirklich liefert (sonst gilt der eingebaute Text). */
@@ -122,6 +120,17 @@ function verifyFaq(value: unknown): asserts value is FassungFaq[] {
     need(exactKeys(item, ["frage", "antwort"]) && freitext(item.frage, 300) && item.frage.trim().endsWith("?") && freitext(item.antwort, 2000), "FAQ ungültig.");
 }
 
+/** Alle Texte eines Angebots, ohne Kennungen. */
+const texteVon = (value: unknown): string[] =>
+  typeof value === "string" ? [value] : value && typeof value === "object" ? Object.entries(value).filter(([key]) => key !== "id" && key !== "wenn").flatMap(([, x]) => texteVon(x)) : [];
+/** Angebot aus dem Panel: Aufbau prüft das gemeinsame Modul, dazu Platzhalter und was die Seite kennen muss. Sonst gilt die ganze Fassung nicht. */
+export function verifyAngebot(value: unknown, model: PriceModel): asserts value is Angebot {
+  const angebot = validateAngebot(value, model) as Angebot;
+  need(texteVon(angebot).every((text) => freitext(text, 600)), "Angebot: Text ungültig.");
+  const fehlt = fehltImAngebot(angebot, model);
+  need(fehlt.length === 0, `Angebot unvollständig: ${fehlt.join(", ")}.`);
+}
+
 export function verifyFassung(raw: string, signature: string, secret: string): Fassung {
   need(typeof secret === "string" && secret.length >= 32, "Website-Schlüssel fehlt oder ist zu kurz.");
   need(typeof raw === "string" && Buffer.byteLength(raw) <= FASSUNG_MAX_BYTES, "Fassung zu groß.");
@@ -130,19 +139,19 @@ export function verifyFassung(raw: string, signature: string, secret: string): F
   need(timingSafeEqual(expected, Buffer.from(signature, "hex")), "Signatur passt nicht.");
   const data = JSON.parse(raw) as Fassung;
   need(exactKeys(data, ["protocol", "issuedAt", "gate", "live"]), "Unbekannter Aufbau.");
-  need(data.protocol === FASSUNG_PROTOCOL_V4 || data.protocol === FASSUNG_PROTOCOL_V3 || data.protocol === FASSUNG_PROTOCOL || data.protocol === FASSUNG_PROTOCOL_V1, "Falsches Protokoll.");
+  need(data.protocol === FASSUNG_PROTOCOL_V5 || data.protocol === FASSUNG_PROTOCOL_V3 || data.protocol === FASSUNG_PROTOCOL || data.protocol === FASSUNG_PROTOCOL_V1, "Falsches Protokoll.");
   need(isTimestamp(data.issuedAt), "Zeitstempel fehlt.");
   need(exactKeys(data.gate, ["open"]) && typeof data.gate.open === "boolean", "Gate-Angabe fehlt.");
   if (data.live === null) return data;
   need(data.gate.open === true, "Bei geschlossenem Gate gibt es keine Live-Fassung.");
   const live = data.live;
-  const v4 = data.protocol === FASSUNG_PROTOCOL_V4;
-  const v3 = v4 || data.protocol === FASSUNG_PROTOCOL_V3;
+  const v5 = data.protocol === FASSUNG_PROTOCOL_V5;
+  const v3 = v5 || data.protocol === FASSUNG_PROTOCOL_V3;
   const v2 = v3 || data.protocol === FASSUNG_PROTOCOL;
   const keys = ["revision", "payloadHash", "publishedAt", "priceModel"];
   // v2 mit „texte“ und „faq“ (Etappe 7T) oder ohne beide (Etappe 7). Nie nur eins davon.
   const mitTexten = v2 && Object.hasOwn(live, "texte");
-  need(exactKeys(live, v2 ? [...keys, "karten", ...(mitTexten ? ["texte", "faq"] : []), ...(v3 ? ["inhalte"] : []), ...(v4 ? ["bausteine"] : []), ...(v4 && Object.hasOwn(live, "fotos") ? ["fotos"] : [])] : keys), "Unbekannter Aufbau der Fassung.");
+  need(exactKeys(live, v2 ? [...keys, "karten", ...(mitTexten ? ["texte", "faq"] : []), ...(v3 ? ["inhalte"] : []), ...(v5 ? ["fotos", "angebot"].filter((key) => Object.hasOwn(live, key)) : [])] : keys), "Unbekannter Aufbau der Fassung.");
   need(Number.isSafeInteger(live.revision) && live.revision >= 1, "Freigabe-Nummer fehlt.");
   need(/^[a-f0-9]{64}$/.test(live.payloadHash), "Prüfsumme fehlt.");
   need(isTimestamp(live.publishedAt), "Freigabezeit fehlt.");
@@ -153,18 +162,14 @@ export function verifyFassung(raw: string, signature: string, secret: string): F
   const fehlt = fehltImKonfigurator(live.priceModel);
   need(fehlt.length === 0, `Fassung unvollständig: ${fehlt.join(", ")}.`);
   if (v3) need(live.inhalte && typeof live.inhalte === "object" && !Array.isArray(live.inhalte), "Inhalte fehlen.");
-  if (v4) {
-    // null: Freigabe ohne eigene Bausteine, dann gilt die eingebaute Liste mit den Preisen dieser Fassung.
-    need(live.bausteine === null || Array.isArray(live.bausteine), "Bausteine fehlen.");
-    for (const baustein of live.bausteine ?? []) verifyFoto(baustein?.foto ?? null);
+  if (v5) {
     need(live.fotos === undefined || (Array.isArray(live.fotos) && live.fotos.length <= 200), "Fotos ungültig.");
     for (const bild of live.fotos ?? []) {
       need(exactKeys(bild, ["key", "foto"]) && FASSUNG_BILD_PATTERN.test(bild.key) && bild.foto !== null, "Foto ungültig.");
       verifyFoto(bild.foto);
     }
+    if (live.angebot !== undefined) verifyAngebot(live.angebot, live.priceModel);
   }
-  // Bausteine und Preise müssen zusammen eine gültige Rechnung ergeben, sonst bleibt der letzte Stand.
-  pruefeBausteine(live.bausteine?.map((baustein) => ({ ...baustein, foto: null })) ?? BAUSTEINE, live.priceModel);
   if (v2) verifyKarten(live.karten);
   else live.karten = [];
   if (mitTexten) {
@@ -232,16 +237,16 @@ export function createFassungReader(options: {
   }
   let checkedAt = Number.NEGATIVE_INFINITY;
   let running: Promise<void> | null = null;
-  // Dieselbe Freigabe kann nach einem Panel-Update erstmals mit Inhalten (v3) oder Bausteinen (v4) kommen: auch das ist ein neuer Stand.
-  const stand = (value: FassungState) => (value.source === "fassung" ? `${value.revision}${value.inhalte ? "+" : ""}${value.bausteine ? "b" : ""}` : "");
+  // Dieselbe Freigabe kann nach einem Panel-Update erstmals mit Inhalten (ab v3) kommen: auch das ist ein neuer Stand.
+  const stand = (value: FassungState) => (value.source === "fassung" ? `${value.revision}${value.inhalte ? "+" : ""}` : "");
   async function uebernehmen({ raw, signature }: { raw: string; signature: string }) {
     const fassung = verifyFassung(raw, signature, options.secret);
     const live = fassung.live;
     // Erst alle Fotos prüfen, dann Fassung und Fotos zusammen tauschen: Die Seite zeigt nie ein Foto, das noch fehlt.
-    const nextPhotos = live ? await syncPhotos([...live.karten, ...(live.bausteine ?? []), ...(live.fotos ?? [])]) : new Map<string, FotoEintrag>();
+    const nextPhotos = live ? await syncPhotos([...live.karten, ...(live.fotos ?? [])]) : new Map<string, FotoEintrag>();
     const vorher = stand(state);
     state = live
-      ? { source: "fassung", revision: live.revision, publishedAt: live.publishedAt, priceModel: live.priceModel, karten: live.karten, texte: live.texte, faq: live.faq, inhalte: live.inhalte, bausteine: live.bausteine, fotos: live.fotos }
+      ? { source: "fassung", revision: live.revision, publishedAt: live.publishedAt, priceModel: live.priceModel, karten: live.karten, texte: live.texte, faq: live.faq, inhalte: live.inhalte, fotos: live.fotos, angebot: live.angebot }
       : { source: "eingebaut" };
     photos = nextPhotos;
     if (stand(state) === vorher) return false;
@@ -286,11 +291,6 @@ export function createFassungReader(options: {
 
 /** Abruf beim Panel: nur serverseitig, mit Frist; nie aus dem Browser. */
 export async function fetchFassungFromPanel(token: string, endpoint = FASSUNG_ENDPOINT) {
-  const neu = await fetchFassungText(token, endpoint);
-  // Ein älteres Panel antwortet auf v4 mit einem alten Stand ohne Inhalte. Dann gilt weiter v3.
-  return endpoint.endsWith("?v=4") && !neu.raw.includes(`"${FASSUNG_PROTOCOL_V4}"`) ? fetchFassungText(token, endpoint.replace("?v=4", "?v=3")) : neu;
-}
-async function fetchFassungText(token: string, endpoint: string) {
   const response = await fetch(endpoint, {
     redirect: "error",
     signal: AbortSignal.timeout(5_000),
@@ -332,15 +332,6 @@ export function fassungInhalte(state: FassungState, photo: (sha256: string) => F
   for (const { key, foto: f } of state.fotos ?? [])
     if (photo(f.sha256)) inhalte[key] = { text: null, foto: { src: FASSUNG_FOTO_PFAD + f.sha256, alt: f.alt, width: f.width, height: f.height } };
   return inhalte;
-}
-
-/** Bausteine für den Konfigurator: aus der Fassung (Foto nur, wenn es geprüft im Speicher liegt), sonst die eingebaute Liste. */
-export function fassungBausteine(state: FassungState, photo: (sha256: string) => FotoEintrag | null): readonly Baustein[] {
-  if (state.source !== "fassung" || !state.bausteine) return BAUSTEINE;
-  return state.bausteine.map(({ foto: f, ...baustein }) => ({
-    ...baustein,
-    foto: f && photo(f.sha256) ? { src: FASSUNG_FOTO_PFAD + f.sha256, alt: f.alt, width: f.width, height: f.height } : null,
-  }));
 }
 
 /** Antwort der Bild-Route der Webseite. Adresse = Prüfsumme, daher dürfen Browser einen Tag zwischenspeichern. */
@@ -397,13 +388,29 @@ export function fassungBildResponse(sha256: string, entry: FotoEintrag | null, m
   });
 }
 
-const PACKAGE_ORDER = ["classic", "signature", "ceramic", "leasing"] as const;
 export type OfferFacts = {
   /** Freigabe-Nummer und Zeitpunkt der veröffentlichten Fassung; `null` = eingebauter Stand. */
   revision: number | null;
   publishedAt: string | null;
-  offers: { key: (typeof PACKAGE_ORDER)[number]; label: string; priceEur: number; from: boolean }[];
+  offers: { key: Angebot["pakete"][number]["id"]; label: string; priceEur: number; from: boolean }[];
 };
+
+/** Pakete, Express und Empfehlungen aus der Fassung, sonst der eingebaute Stand. Platzhalter für Preise sind eingesetzt. */
+export function fassungAngebot(state: FassungState): Angebot {
+  if (state.source !== "fassung" || !state.angebot) return ANGEBOT;
+  const text = (value: string | null) => (value && preisEinsetzen(value, state.priceModel)) || "";
+  const { pakete, ziele, empfehlungen, express, extras, partner, holBring, ...rest } = state.angebot;
+  return {
+    ...rest,
+    pakete: pakete.map((p) => ({ ...p, text: text(p.text), enthalten: p.enthalten.map(text).filter(Boolean) })),
+    ziele: ziele.map((x) => ({ ...x, text: text(x.text) })),
+    holBring: { ...holBring, text: text(holBring.text) || ANGEBOT.holBring.text },
+    empfehlungen: empfehlungen.map((x) => ({ ...x, text: text(x.text) })),
+    express: express.map((x) => ({ ...x, text: text(x.text) })),
+    extras: extras.map((x) => ({ ...x, text: text(x.text) })),
+    partner: partner.map((x) => ({ ...x, text: text(x.text) })),
+  };
+}
 
 /** Eine Quelle für Schema und llms.txt: die veröffentlichte Fassung, sonst die eingebauten V10-Preise. */
 export function fassungOfferFacts(state: FassungState): OfferFacts {
@@ -411,9 +418,9 @@ export function fassungOfferFacts(state: FassungState): OfferFacts {
   return {
     revision: state.source === "fassung" ? state.revision : null,
     publishedAt: state.source === "fassung" ? state.publishedAt : null,
-    offers: PACKAGE_ORDER.map((key) => ({
+    offers: fassungAngebot(state).pakete.map(({ id: key, titel }) => ({
       key,
-      label: packages[key].label,
+      label: titel,
       priceEur: packages[key].basePriceEur,
       from: packages[key].listedAsFrom === true,
     })),

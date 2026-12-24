@@ -79,7 +79,8 @@ test("neue Preise erreichen jeden Text, kein alter Preis bleibt stehen", () => {
   gleich(zurueck, heute, "Ohne Abweichung bleibt alles wie eingebaut");
   assert.ok(spaeter !== heute);
   const alt = [...new Set(Object.values(builtInPrices))].join("|");
-  const reste = spaeter.match(new RegExp(`.{40}(?<![\\d.,])(?:${alt})(?:,00)?\\s?€.{20}`, "g"));
+  // Express hat eigene Preise aus dem Angebot im Panel, nicht aus dieser Liste.
+  const reste = spaeter.replace(/Express[^"\\]*?: Kompaktklasse [^"\\]*|(?:Außen waschen|Innen-Schnellreinigung): Kompaktklasse [^"\\]*/g, "").match(new RegExp(`.{40}(?<![\\d.,])(?:${alt})(?:,00)?\\s?€.{20}`, "g"));
   assert.equal(reste, null, `Alter Preis im Text: ${reste?.slice(0, 3).join(" … ")}`);
 });
 

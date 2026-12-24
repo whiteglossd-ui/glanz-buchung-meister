@@ -1,3 +1,4 @@
+import { packagePrice } from "@/data/offer-facts";
 import { BOOKING_JUMP } from "@/lib/booking-anchor-focus";
 import { EditorialLayout } from "@/components/editorial-layout";
 import { ServiceDetail } from "@/components/service-detail";
@@ -8,7 +9,7 @@ import { GoogleRating } from "@/components/google-rating";
 import { PageHero } from "@/components/page-hero";
 import { KonfiguratorLink } from "@/components/offer-facts";
 import { ctaPrimary } from "@/components/ui";
-import { cities, packages, cityPickupPriceText, services, site } from "@/data/site";
+import { cities, cityPickupPriceText, services, site } from "@/data/site";
 import { cityAreaWorkshopLine } from "@/lib/city-area";
 import { cityAreaPickupSentence } from "@/lib/city-logistics";
 import { workshopCopy } from "@/data/workshop-hours";
@@ -188,7 +189,7 @@ function ServiceCityPage() {
         <ServiceQuestions service={service} />
         {service.slug === "keramikversiegelung" ? (
           <p className="mt-8 text-sm">
-            Paket White-Gloss Ceramic ab {eur(packages[2].price)} {site.vatNote} Politur vor der Versiegelung inklusive.
+            Paket White-Gloss Ceramic ab {eur(packagePrice("keramik"))} {site.vatNote} Politur vor der Versiegelung inklusive.
           </p>
         ) : null}
         {service.pendingApproval ? null : <Link

@@ -1,6 +1,6 @@
 import { sectionFontPreloads } from "@/lib/public-font-preloads";
 import { createFileRoute, notFound, useRouterState } from "@tanstack/react-router";
-import { ceramicWheels, klassenPreis, surfaceNotice } from "@/data/prices";
+import { klassenPreis, surfaceNotice } from "@/data/prices";
 import { useEffect, useState, type ReactNode } from "react";
 import { sandboxHeroPreload } from "@/lib/sandbox-hero";
 import { PageHero } from "@/components/page-hero";
@@ -11,9 +11,10 @@ import {
   cities,
   extraIncluded,
   quoteTotal,
-  packages,
+  aktivePakete, packages,
   packageServiceSlug,
   packageSlug,
+  pickupIncluded,
   pickupTierSummary,
   processSteps,
   services,
@@ -35,18 +36,20 @@ import { breadcrumb, businessProfile, faqPageJsonLd, startingPrice } from "@/lib
 import { serializeJsonLd } from "@/lib/json-ld";
 import { pageHead } from "@/lib/seo";
 import "@/styles/package-extras.css";
-import { eur } from "@/lib/utils";
+import { eur, money } from "@/lib/utils";
 
 const fit = {
   basis:
-    "Für die regelmäßige Innen- und Außenreinigung im Alltag. Wenn du eine Lackpolitur möchtest, wähle Signature oder Ceramic.",
+    "Für die regelmäßige Innen- und Außenreinigung im Alltag. Wenn du eine Lackpolitur möchtest, wähle Signature oder Ceramic. Den Hol- und Bringservice gibt es ab Signature.",
   premium:
-    "Für Textilien und Lack, die mehr als eine regelmäßige Reinigung brauchen. Die Politur ist einstufig. Für eine mehrstufige Korrektur mit Keramikschutz gibt es Ceramic.",
+    "Für Textilien und Lack, die mehr als eine regelmäßige Reinigung brauchen. Die Politur ist einstufig. Für eine mehrstufige Korrektur mit Keramikschutz gibt es Ceramic. Vor der Leasingrückgabe empfehlen wir dir dieses Paket.",
   keramik:
-    "Für eine mehrstufige Lackkorrektur mit anschließender Versiegelung. Für eine reine Innen- und Außenreinigung genügt Classic. Wie weit wir den Lack korrigieren können, hängt von seinem Zustand ab.",
+    "Für eine mehrstufige Lackkorrektur mit anschließender Versiegelung. Für eine reine Innen- und Außenreinigung genügt Classic. Wie weit wir den Lack korrigieren können, hängt von seinem Zustand ab. Felgen, Scheiben und Leder sind bei Ceramic High End dabei.",
+  highend:
+    "Für Autos, die du lange fahren möchtest und die einmal rundum fertig werden sollen. Wenn du nur den Lack versiegeln möchtest, reicht Ceramic. Oldtimer und Luxusfahrzeuge sehen wir uns vor einem Preis persönlich an.",
 };
 const heading = (p: Package) =>
-  `${p.name.replace("White-Gloss ", "")} ${p.id === "keramik" ? "Keramikversiegelung" : "Fahrzeugaufbereitung"} in Horb und Loßburg – ab ${p.price} €`;
+  `${p.name.replace("White-Gloss ", "")}${{ basis: " Fahrzeugaufbereitung", premium: " Fahrzeugaufbereitung", keramik: " Keramikversiegelung", highend: "" }[p.id]} in Horb und Loßburg – ab ${money(p.price)} €`;
 export const Route = createFileRoute("/pakete/$slug")({
   loader: ({ params }) => {
     const pack = packages.find((p) => packageSlug[p.id] === params.slug);
@@ -57,7 +60,7 @@ export const Route = createFileRoute("/pakete/$slug")({
     if (!p) return {};
     const head = pageHead({
       title: heading(p).replace(" in Horb und Loßburg – ", " Horb & Loßburg "),
-      description: `${p.name} ab ${p.price} € für die Kompaktklasse ${site.vatNote} ${p.kicker}. Zusatzleistungen wählen und anfragen.`,
+      description: `${p.name} ab ${money(p.price)} € für die Kompaktklasse ${site.vatNote} ${p.kicker}. Zusatzleistungen wählen und anfragen.`,
       path: packagePath(p.id),
       robots: Object.keys(match.search).length ? "noindex,follow" : undefined,
       ...sandboxHeroPreload(packagePath(p.id)),
@@ -92,10 +95,10 @@ export function PackagePage({ pack: p }: { pack: Package }) {
   params.set("paket", packageSlug[p.id]);
   params.set("extras", ids.join(","));
   const quote = quoteTotal({ packageId: p.id, classId: vehicle?.id ?? "kompakt", extraIds: ids, citySlug: ort });
-  const ceramic = p.id === "keramik";
+  const ceramic = p.id === "keramik" || p.id === "highend";
   const path = packagePath(p.id);
   const service = services.find((item) => item.slug === packageServiceSlug[p.id])!;
-  const price = `Ab ${p.price} € für die Kompaktklasse ${site.vatNote}`;
+  const price = `Ab ${money(p.price)} € für die Kompaktklasse ${site.vatNote}`;
   const limit =
     "Fahrzeugklasse und Zustand beeinflussen den Endpreis. Nach der Prüfung stimmen wir die Arbeiten und den Preis mit dir ab.";
   const questions = [
@@ -106,18 +109,19 @@ export function PackagePage({ pack: p }: { pack: Package }) {
         vehicleClasses.map((v) => `${v.label} ab ${eur(klassenPreis(p.price, v.factor))}`).join(", ") +
         ". Zusatzleistungen kosten für jede Fahrzeugklasse gleich viel.",
     },
-    { q: "Welche Arbeiten sind enthalten?", a: p.items.join(" · ") + (ceramic ? ". " + ceramicWheels : "") },
+    { q: "Welche Arbeiten sind enthalten?", a: p.items.join(" · ") },
     { q: "Wann passt das Paket nicht?", a: fit[p.id] },
     ...(ceramic
       ? [
           {
             q: "Ist die Politur inklusive und wie lange hält die Versiegelung?",
-            a: `${polishText} Wir sagen keine bestimmte Haltbarkeit in Jahren zu.`,
+            a: `${polishText} ${p.id === "highend" ? "Die Standzeit liegt bei 3 bis 4 Jahren" : "Die Standzeit liegt bei bis zu 1 Jahr"}. Wie lange genau, hängt davon ab, wie du dein Auto nutzt und pflegst.`,
           },
         ]
       : []),
+    ...(p.garantie ? [{ q: "Welche Garantie gibt es?", a: p.garantie }] : []),
     { q: "Wie werden Alcantara und Dachhimmel zusammen berechnet?", a: surfaceNotice },
-    { q: "Was kostet die Abholung und wo kann ich mein Auto abgeben?", a: pickupTierSummary() + ". " + locationText },
+    { q: "Was kostet die Abholung und wo kann ich mein Auto abgeben?", a: (pickupIncluded(p.id) ? "" : `Den Hol- und Bringservice gibt es ab dem Paket Signature, bei ${p.name} bringst du dein Auto zu uns. `) + pickupTierSummary() + ". " + locationText },
     {
       q: "Wie frage ich einen Termin an?",
       a: `Wähle bei Bedarf Extras und öffne die Anfrage. Prüfe deine Auswahl vor dem Absenden oder rufe uns unter ${site.phoneDisplay} an.`,
@@ -134,7 +138,7 @@ export function PackagePage({ pack: p }: { pack: Package }) {
         provider: businessProfile(),
         offers: {
           "@type": "Offer",
-          name: `${p.name} ab ${p.price} €`,
+          name: `${p.name} ab ${money(p.price)} €`,
           url: site.origin + path,
           ...startingPrice(p.price),
         },
@@ -180,7 +184,7 @@ export function PackagePage({ pack: p }: { pack: Package }) {
         <p>
           {ratingText} · Annahme in Horb und Loßburg ·{" "}
           <a className="underline" href="/abholservice">
-            Kostenlose Abholung in {freePickupWord} Orten
+            {pickupIncluded(p.id) ? "Kostenlose Abholung" : "Ab Signature kostenlose Abholung"} in {freePickupWord} Orten
           </a>
         </p>
       </PageHero>
@@ -209,6 +213,7 @@ export function PackagePage({ pack: p }: { pack: Package }) {
                 <li key={item}>{item}</li>
               ))}
             </ul>
+            {p.garantie && <p className="mt-4">{p.garantie}</p>}
           </section>
         </div>
         <section>
@@ -272,12 +277,8 @@ export function PackagePage({ pack: p }: { pack: Package }) {
                       }
                     />
                     <span>
-                      {ceramic && e.id === "felgen" ? ceramicWheels : (
-                        <>
-                          {e.name} · {included ? "Im Paket enthalten" : `ab ${eur(e.price)}`}
-                          <small className="block text-muted">{e.hint}</small>
-                        </>
-                      )}
+                      {e.name} · {included ? "Im Paket enthalten" : `ab ${eur(e.price)}`}
+                      <small className="block text-muted">{e.hint}</small>
                     </span>
                   </label>
                 );
@@ -286,7 +287,7 @@ export function PackagePage({ pack: p }: { pack: Package }) {
           </ExtrasFieldset>
           <div aria-live="polite" className="package-total mt-4">
             <strong>Online-Summe ab {eur(quote.total)}</strong>
-            {" · "}{quote.klass.label}{quote.pickupOnRequest && " zzgl. Abholung nach Absprache"}
+            {" · "}{quote.klass.label}{quote.pickupOnRequest && pickupIncluded(p.id) && " zzgl. Abholung nach Absprache"}
           </div>
           {quote.maximum && <p className="mt-3" role="status">{surfaceNotice}</p>}
         </div>
@@ -295,7 +296,7 @@ export function PackagePage({ pack: p }: { pack: Package }) {
           <CityQuestions questions={questions} />
         </section>
         <nav aria-label="Leistungen und Pakete" className="flex flex-wrap gap-5 underline">
-          {packages
+          {aktivePakete
             .filter((other) => other.id !== p.id)
             .map((other) => (
               <PackageLink
@@ -321,7 +322,7 @@ export function PackagePage({ pack: p }: { pack: Package }) {
             {p.name} ·{" "}
             {selectableExtras
               .filter((e) => ids.includes(e.id))
-              .map((e) => ceramic && e.id === "felgen" ? "Felgen-Demontage und Tiefenreinigung" : e.name)
+              .map((e) => e.name)
               .join(", ") || "Keine zusätzlichen Leistungen"}
           </p>
           <div className="flex flex-wrap gap-3">{actions}</div>

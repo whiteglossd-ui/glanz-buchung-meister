@@ -5,7 +5,8 @@ import { Link, useRouter, useRouterState } from "@tanstack/react-router";
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type MouseEvent, type ReactNode, type RefObject } from "react";
 import {
   cities,
-  packages,
+  aktivePakete,
+  pickupIncluded,
   pickupKeramikNote,
   pickupTierSummary,
   services,
@@ -109,7 +110,7 @@ function Packages({ homePath }: { homePath: "/" | "/freudenstadt-lossburg" }) {
       </div>
 
       <div className="prows sh-pk__grid">
-        {packages.map((p) => (
+        {aktivePakete.map((p) => (
           <article key={p.id} className={`prow sh-pkg${p.featured ? " prow--rec sh-pkg--rec" : ""}`}>
             <div>
               <div className="sh-tagrow">{p.featured && <span className="sh-tag">Unsere Empfehlung</span>}</div>
@@ -117,7 +118,7 @@ function Packages({ homePath }: { homePath: "/" | "/freudenstadt-lossburg" }) {
               <p className="prow__d">{heroText(p.kicker)}</p>
               {p.id === "keramik" ? <p className="prow__meta">Politur vor der Versiegelung inklusive</p> : null}
               <ul className="prow__meta list-disc pl-5">
-                {(p.id === "basis" ? [0, 1, 2] : p.id === "premium" ? [2, 3, 4] : [1, 2, 3]).map((i) => (
+                {(p.id === "basis" ? [0, 1, 2] : p.id === "premium" ? [2, 3, 4] : p.id === "keramik" ? [1, 2, 3] : [1, 2, 3, 4]).filter((i) => p.items[i]).map((i) => (
                   <li key={i}>{p.items[i]}</li>
                 ))}
               </ul>
@@ -286,7 +287,7 @@ const steps = [
 
 const regionalSteps = [
   ["Wunsch und Termin klären", "Brauchst du das Auto vor einem bestimmten Tag zurück? Nenn uns den Termin gleich bei der Anfrage. Wir schauen mit dir, welche Arbeiten in dieser Zeit sinnvoll sind."],
-  ["Treffpunkt vereinbaren", "Schreib uns die Adresse in Loßburg oder Freudenstadt, an der dein Fahrzeug steht. Wir vereinbaren die Übergabe. Die Abholung ist in beiden Orten kostenlos."],
+  ["Treffpunkt vereinbaren", "Schreib uns die Adresse in Loßburg oder Freudenstadt, an der dein Fahrzeug steht. Wir vereinbaren die Übergabe. Ab dem Paket Signature ist die Abholung in beiden Orten kostenlos."],
   ["Ein Ansprechpartner für dein Auto", "Ob Flecken im Sitz oder eine Schramme am Lack: Du besprichst alles direkt mit uns. Falls ein Partnerbetrieb gebraucht wird, übernehmen wir die Abstimmung."],
   ["Gemeinsam ums Auto gehen", "Bei der Rückgabe zeigen wir dir, was wir gemacht haben. Wenn du wissen willst, wie du den Sitz oder die frisch polierte Fläche pflegst, schauen wir es uns direkt am Auto an."],
 ];
@@ -377,7 +378,7 @@ function DarkBooking({
           <p className="sh-eyebrow">Pflege und Reparatur aus einer Hand</p>
           <h2 className="sh-end__title">{regional ? "Termin für Loßburg anfragen." : "Gib uns den Schlüssel."}</h2>
           {regional && (
-            <p className="sh-end__p">Wähle dein Paket für Loßburg. Wir holen dein Auto kostenlos ab und bringen es zurück.</p>
+            <p className="sh-end__p">Wähle dein Paket für Loßburg. Ab Signature holen wir dein Auto kostenlos ab und bringen es zurück.</p>
           )}
           <p className="sh-end__p">Du kennst Leistungen und Preis, bevor du zusagst. Wir bestätigen deinen Termin persönlich.</p>
           <p className="sh-end__alt">
@@ -396,14 +397,14 @@ function DarkBooking({
           </p>
           <fieldset className="quick-options">
             <legend>Paket</legend>
-            <div className="quick-pills">
-              {packages.map((p) => (
-                <button key={p.id} type="button" aria-pressed={!rundum && packageId === p.id}
+            <div className="quick-pills quick-pills--pakete" style={{ "--pakete": aktivePakete.length } as CSSProperties}>
+              {aktivePakete.map((p) => (
+                <button key={p.id} type="button" aria-label={p.name.replace(/^White-Gloss /, "")} aria-pressed={!rundum && packageId === p.id}
                   onClick={(event) => {
                     chooseOnCard({ packageId: p.id });
                     if (rundum) switchMode("buchung", event.currentTarget);
                   }}>
-                  {p.name.replace(/^White-Gloss /, "")}
+                  {p.name.replace(/^White-Gloss (?:Ceramic (?=High End))?/, "")}
                 </button>
               ))}
               <div id="anfrage-heading" className="relative" tabIndex={-1}>
@@ -436,7 +437,7 @@ function DarkBooking({
               </div>
             </fieldset>
             <div className="quick-total" aria-live="polite" aria-atomic="true">
-              <span>{quote.label} · {quote.vehicle.label}{quote.pickupOnRequest && " zzgl. Abholung nach Absprache"}</span>
+              <span>{quote.label} · {quote.vehicle.label}{quote.pickupOnRequest && packageId && pickupIncluded(packageId) && " zzgl. Abholung nach Absprache"}</span>
               <strong>{quote.price === undefined ? "Nach Beratung" : `ab ${eur(quote.price)}`}
                 {quote.price !== undefined && <small>{site.vatNote}</small>}
               </strong>
@@ -651,7 +652,7 @@ export function DarkHome({
               </h2>
               <p className="sh-pin__lead">
                 {regional
-                  ? "In Loßburg und Freudenstadt holen wir dein Auto kostenlos ab. Treffpunkt und Uhrzeit stimmen wir mit dir ab."
+                  ? "In Loßburg und Freudenstadt holen wir dein Auto ab dem Paket Signature kostenlos ab. Treffpunkt und Uhrzeit stimmen wir mit dir ab."
                   : "Du übergibst uns den Schlüssel. Wir übernehmen die vereinbarten Arbeiten und bringen dir dein Auto zurück."}
               </p>
             </div>
@@ -759,7 +760,7 @@ export function DarkHome({
             <p>
               {regional
                 ? "In Loßburg gelten dieselben Pakete und Preise wie in Horb. Den Übergabetermin vereinbaren wir persönlich."
-                : "Du kannst deinen Termin vorab anfragen. In Loßburg und Freudenstadt ist der Hol- und Bringservice kostenlos."}
+                : "Du kannst deinen Termin vorab anfragen. In Loßburg und Freudenstadt ist der Hol- und Bringservice ab dem Paket Signature kostenlos."}
             </p>
             <p className="sh-loc__links">
               {regional ? (
@@ -852,7 +853,7 @@ export function DarkHome({
           <div className="sbs__c">
             <p>
               {regional
-                ? "Steht dein Auto tagsüber am Arbeitsplatz in Freudenstadt oder zu Hause in Loßburg? An beiden Orten holen wir es kostenlos ab und bringen es zurück."
+                ? "Steht dein Auto tagsüber am Arbeitsplatz in Freudenstadt oder zu Hause in Loßburg? An beiden Orten holen wir es ab dem Paket Signature kostenlos ab und bringen es zurück."
                 : "Die Abholkosten richten sich nach dem Stellplatz deines Autos. Dein Ort fehlt in der Liste? Wir prüfen die Abholung für deine Adresse."}
             </p>
             <p>{workshopCopy.pickup}</p>

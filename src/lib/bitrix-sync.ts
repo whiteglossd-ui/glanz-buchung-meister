@@ -9,6 +9,7 @@ import {
   extras,
   packages,
   cityPickupFee,
+  extraIncluded,
   quoteTotal,
   vehicleClasses,
   type PackageId,
@@ -208,30 +209,29 @@ export function bookingLineItems(
   const klass = vehicleClasses.find((v) => v.id === booking.class_id) ?? vehicleClasses[0];
   const extraIds = parseExtraIds(booking.extra_ids);
   const items: BitrixLineItem[] = [];
-  const packId = productMap[booking.package_id];
-  if (pack && packId) {
+  // Ohne Eintrag im Bitrix-Produktkatalog (z. B. Ceramic High End) steht die Position frei mit Name und Preis.
+  if (pack) {
     // Preissystem V10 rundet erst die Summe. Die Rundung steht beim Paket, damit alle Positionen genau die Summe ergeben.
     const quote = quoteTotal({ packageId: pack.id, classId: klass.id, extraIds });
     items.push({
       catalogId: booking.package_id,
-      productId: packId,
+      productId: productMap[booking.package_id] ?? 0,
       name: pack.name,
       price: quote.subtotal - quote.extrasSum,
     });
   }
   // Alcantara und Dachhimmel: Nur der höhere Betrag zählt, die andere Position bleibt sichtbar mit 0 €.
-  const both = ["alcantara", "dachhimmel"].every((id) => extraIds.includes(id));
+  const both = ["alcantara", "dachhimmel"].every((id) => extraIds.includes(id) && !(pack && extraIncluded(pack.id, id)));
   const amount = (id: string) => extras.find((e) => e.id === id)?.price ?? 0;
   const free = both ? (amount("alcantara") > amount("dachhimmel") ? "dachhimmel" : "alcantara") : "";
   for (const extraId of extraIds) {
     const extra = extras.find((e) => e.id === extraId);
-    const productId = productMap[extraId];
-    if (!extra || !productId) continue;
+    if (!extra) continue;
     items.push({
       catalogId: extraId,
-      productId,
+      productId: productMap[extraId] ?? 0,
       name: extra.name,
-      price: extraId === free ? 0 : extra.price,
+      price: extraId === free || (pack && extraIncluded(pack.id, extraId)) ? 0 : extra.price,
     });
   }
   const pickupCents = Math.max(0, booking.pickup_cents | 0);

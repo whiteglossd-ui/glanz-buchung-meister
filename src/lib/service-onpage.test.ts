@@ -5,7 +5,8 @@ import { existsSync, readFileSync } from "node:fs";
 import { extraPages, luxuryPhoto, partnerPages, supplemental } from "../data/service-directory.ts";
 import { servicePageCopy } from "../data/service-page-copy.ts";
 import { partnerInquiries } from "./rundum-service.ts";
-import { extras, faqs, packages, services, vehicleClasses } from "../data/site.ts";
+import { money } from "./utils.ts";
+import { extras, faqs, highEndGarantie, packages, services, vehicleClasses } from "../data/site.ts";
 import { seoIntents } from "./seo-intents.ts";
 
 // OnPage audit of /leistungen/fahrzeugaufbereitung (30.11.2026): docs/onpage-fahrzeugaufbereitung-2026-11-30.md
@@ -32,7 +33,7 @@ test("H1 carries the search term and the intro answers scope and price first", (
 test("package overview matches the package catalog", () => {
   const names = page.comparison?.items.map((item) => item.name) ?? [];
   for (const pack of packages) {
-    assert.ok(names.some((name) => name.startsWith(pack.name) && name.includes(`${pack.price}\u00a0€`)), pack.name);
+    assert.ok(names.some((name) => name.startsWith(pack.name) && name.includes(`${money(pack.price)}\u00a0€`)), pack.name);
   }
   for (const item of page.comparison?.items ?? []) assert.match(item.text, /[.!?]$/, item.name);
 });
@@ -132,7 +133,7 @@ test("White-Gloss Ceramic keeps the quoted starting price, treatment order and A
   assert.ok(page && pack);
   assert.equal(pack.name, "White-Gloss Ceramic");
   assert.equal(page.fromPrice, pack.price);
-  assert.equal(pack.price, 899);
+  assert.equal(pack.price, 599);
   // Entscheidung Lars, 22.12.2026: keine Arbeitszeiten nennen, der Zustand entscheidet.
   assert.ok(!("duration" in pack));
   assert.equal(page.title, "Keramikversiegelung in Horb und Loßburg");
@@ -144,7 +145,7 @@ test("White-Gloss Ceramic keeps the quoted starting price, treatment order and A
   const summary = readFileSync(new URL("../../public/llms.txt", import.meta.url), "utf8")
     .split("](https://white-gloss.de/leistungen/keramikversiegelung)")[1]?.split(/\n(?:-|#)/)[0] ?? "";
   for (const text of [lead, summary]) {
-    assert.match(text, /ab 899\s€ inkl\. 19 % MwSt\./);
+    assert.match(text, /ab 599\s€ inkl\. 19 % MwSt\./);
     assert.ok(text.includes("Kompaktklasse") && !/ca\. \d+ (Std|Tage)/.test(text));
     assert.doesNotMatch(text, /bis \d+\s*km/i);
   }
@@ -152,7 +153,7 @@ test("White-Gloss Ceramic keeps the quoted starting price, treatment order and A
   assert.match(summary, /Lackdicke messen.*mehrstufige Politur und Lackkorrektur.*erst danach Keramikversiegelung/);
   for (const text of [page.metaTitle, page.description]) {
     assert.match(text, /Keramikversiegelung.*Horb/);
-    assert.match(text, /ab 899\s€/i);
+    assert.match(text, /ab 599\s€/i);
     assert.match(text, /Politur inklusive|inkl\. Politur/i);
     assert.match(text, /Loßburg/);
   }
@@ -170,18 +171,20 @@ test("White-Gloss Ceramic keeps the quoted starting price, treatment order and A
   const questions = copy?.questions ?? [];
   const answer = (q: string) => questions.find((item) => item.q === q)?.a ?? "";
   assert.equal(answer("Ist die Politur vor der Keramikversiegelung inklusive?"),
-    "Ja, mehrstufige Politur und Lackkorrektur nach Lackdickenmessung sind im Ceramic-Paket ab 899 € enthalten.");
+    "Ja, mehrstufige Politur und Lackkorrektur nach Lackdickenmessung sind im Ceramic-Paket ab 599 € enthalten, bei Ceramic High End ebenso.");
   assert.match(answer("Was kostet Keramikversiegelung bei White-Gloss?"),
-    /ab 899\s€.*Kompaktklasse.*SUV\/Limousine.*ab 1\.119\s€.*Transporter.*ab 1\.389\s€.*Prüfung.*vor Arbeitsbeginn/);
-  assert.doesNotMatch(JSON.stringify({ page, copy, summary }), /garantie|\d+\s*Jahr|(?:1[.\s]?800|3[.\s]?000)\s*€/i);
+    /ab 599\s€.*Kompaktklasse.*SUV\/Limousine.*ab 749\s€.*Transporter.*ab 929\s€.*Prüfung.*vor Arbeitsbeginn/);
+  // Nur die eine Garantie für Ceramic High End und die beiden Standzeiten von Lars (24.12.2026, 02:02 Uhr) sind erlaubt.
+  const rest = JSON.stringify({ page, copy, summary }).replaceAll(highEndGarantie, "").replace(/(?:bis zu 1 Jahr|3 bis 4 Jahren?)(?: Standzeit)?/g, "");
+  assert.doesNotMatch(rest, /garantie|\d+\s*Jahr|(?:1[.\s]?800|3[.\s]?000)\s*€/i);
 });
 
 test("private leasing covers the return check, price, handover and limits on savings", () => {
   const page = services.find((s) => s.slug === "leasingrueckgabe");
   assert.ok(page);
-  assert.equal(page.fromPrice, 349);
+  assert.equal(page.fromPrice, 379);
   for (const text of [page.intro ?? "", page.description]) {
-    assert.match(text, /ab 349\s€/);
+    assert.match(text, /ab 379\s€/);
     if (text === page.description) assert.match(text, /Keine Garantie auf null Nachzahlung/);
     else assert.match(text, /unnötige Nachzahlungen vermeiden/);
     assert.match(text, /Hol- und Bringservice/);

@@ -7,8 +7,9 @@ import {
   paymentNote,
   extras,
   extraIncluded,
-  packages,
+  aktivePakete,
   cityPickupPriceText,
+  pickupIncluded,
   pickupAddressNote,
   quoteTotal,
   site,
@@ -34,7 +35,7 @@ import { useBookingDraft, useWorkshopDraft, clearBookingDraft, appliedBookingEnt
 import { berlinWallToUtc, defaultWorkEnd, rangesOverlap } from "@/lib/booking-time";
 import "@/styles/booking-editorial.css";
 import "@/styles/dark-booking.css";
-import { ceramicWheels, klassenPreis, surfaceNotice } from "@/data/prices";
+import { klassenPreis, surfaceNotice } from "@/data/prices";
 import { lossburgLocation } from "@/data/home-location";
 
 const stepLabels = ["Fahrzeug & Paket", "Extras & Abholung", "Kontakt & Anfrage"] as const;
@@ -379,7 +380,7 @@ export function Configurator({
       <div className="booking-price" aria-live="polite" aria-atomic="true">
         <span>
           {quote ? "Voraussichtlicher Gesamtpreis" : "Beratung"}
-          {quote?.pickupOnRequest ? " zzgl. Abholung nach Absprache" : ""}
+          {quote?.pickupOnRequest && pickupIncluded(quote.pack.id) ? " zzgl. Abholung nach Absprache" : ""}
           {quote && <small> {site.vatNote}</small>}
         </span>
         <strong>{quote ? `ab ${eur(quote.total)}` : "Nach Beratung"}</strong>
@@ -397,7 +398,7 @@ export function Configurator({
         <fieldset>
           <legend className="text-xs uppercase tracking-[0.16em] text-subtle">Paket</legend>
           <div className="booking-package-options mt-3 flex flex-col gap-3">
-            {packages.map((p) => (
+            {aktivePakete.map((p) => (
               <label
                 key={p.id}
                 className={`booking-choice flex cursor-pointer items-start gap-3 rounded-card border p-4 ${
@@ -438,7 +439,7 @@ export function Configurator({
             <p className="mt-3 text-sm">
               Du brauchst noch kein Paket. Beschreibe uns dein Anliegen im{" "}
               <a className="underline" href="#rundum-anfrage">Rundum-Service ohne Paketwahl</a>.
-              Für eine Preisberechnung wähle eines der drei Pakete.
+              Für eine Preisberechnung wähle eines der Pakete.
             </p>
           )}
         </fieldset>
@@ -511,12 +512,9 @@ export function Configurator({
                                 onChange={() => toggleExtra(ex.id)}
                               />
                               <span>
-                                <span className="block text-sm text-fg">{packageId === "keramik" && ex.id === "felgen" ? "Felgen-Demontage und Tiefenreinigung" : ex.name}</span>
+                                <span className="block text-sm text-fg">{ex.name}</span>
                                 <span className="mt-0.5 block text-xs text-subtle">
-                                  {packageId === "keramik" && ex.id === "felgen" ? ceramicWheels : ex.hint}
-                                  {packageId === "keramik" && ex.id === "leder"
-                                    ? " · Lederpflege ist im Paket enthalten. Einen darüber hinausgehenden Aufwand stimmen wir nach der Begutachtung mit dir ab."
-                                    : ""}
+                                  {ex.hint}
                                   {ex.inspect ? " · nach Prüfung" : ""}
                                 </span>
                               </span>
@@ -550,7 +548,7 @@ export function Configurator({
             {workshop === "lossburg" && (
               <p className="text-sm text-muted" aria-live="polite">
                 Werkstatt in Loßburg ab {lossburgLocation.opening}. Fahrzeugannahme nach bestätigtem Termin
-                in der {lossburgLocation.handover}. Die Abholung in Loßburg ist kostenlos.
+                in der {lossburgLocation.handover}. Ab dem Paket Signature ist die Abholung in Loßburg kostenlos.
               </p>
             )}
 
@@ -564,13 +562,13 @@ export function Configurator({
               >
                 {cities.map((c) => (
                   <option key={c.slug} value={c.slug}>
-                    {c.name} · {cityPickupPriceText(c)}
+                    {c.name} · {cityPickupPriceText(c, packageId)}
                   </option>
                 ))}
               </select>
             </Field>
             <p className="text-sm text-muted" aria-live="polite">
-              {quote.pickupOnRequest && <>{pickupAddressNote}. </>}
+              {!pickupIncluded(quote.pack.id) ? <>Den Hol- und Bringservice gibt es ab Signature. </> : quote.pickupOnRequest && <>{pickupAddressNote}. </>}
               Du bringst dein Auto selbst oder dein Ort fehlt?{" "}
               <Link to="/kontakt" hash="nachricht" className="underline">Übergabe direkt mit uns klären</Link>
             </p>
@@ -587,7 +585,7 @@ export function Configurator({
             </p>
             <p className="text-sm text-muted">
               {workshop === "lossburg" ? "Loßburg" : site.city} · {quote.klass.label} · {quote.pack.name}
-              {quote.pickupOnRequest ? " · zzgl. Abholung nach Entfernung" : " · Abholung kostenlos"}
+              {!pickupIncluded(quote.pack.id) ? " · ohne Hol- und Bringservice" : quote.pickupOnRequest ? " · zzgl. Abholung nach Entfernung" : " · Abholung kostenlos"}
             </p>
             <p className="text-xs text-subtle">
               Voraussichtlicher Preis {site.vatNote} Der Gesamtpreis ist auf volle Euro gerundet. Falls dein Auto mehr Arbeit braucht,
@@ -847,16 +845,16 @@ export function Configurator({
                   .filter((ex) => extraIds.includes(ex.id) && !extraIncluded(packageId, ex.id))
                   .map((ex) => (
                     <div key={ex.id}>
-                      <dt>{packageId === "keramik" && ex.id === "felgen" ? "Felgen-Demontage und Tiefenreinigung" : ex.name}</dt>
+                      <dt>{ex.name}</dt>
                       <dd>ab {eur(ex.price)}</dd>
                     </div>
                   ))}
                 <dt>Abholung · {quote.city?.name}</dt>
-                <dd>{quote.pickupOnRequest ? "Preis nach Entfernung" : "kostenlos"}</dd>
+                <dd>{cityPickupPriceText({ slug: citySlug }, quote.pack.id)}</dd>
                 <dt>Gesamtpreis (voraussichtlich)</dt>
                 <dd>
                   ab {eur(quote.total)}
-                  {quote.pickupOnRequest ? " zzgl. Abholung" : ""}
+                  {quote.pickupOnRequest && pickupIncluded(quote.pack.id) ? " zzgl. Abholung" : ""}
                 </dd>
                 <dt>Kontakt</dt>
                 <dd>

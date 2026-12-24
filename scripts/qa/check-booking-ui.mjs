@@ -20,7 +20,7 @@ await mkdir(output, { recursive: true });
 const results = [];
 const diagnostics = [];
 const requestable = extras.filter((extra) => extra.requestable !== false);
-assert.equal(requestable.length, 11, "Eleven bookable extras remain after retiring ceramic layers");
+assert.equal(requestable.length, 12, "Twelve bookable extras remain after retiring ceramic layers");
 
 const browser = await chromium.launch({ headless: true });
 
@@ -86,13 +86,14 @@ async function checkStepOffset(page, number) {
 const classPrices = {
   basis: { kompakt: "169", suv: "209", transporter: "259" },
   premium: { kompakt: "379", suv: "469", transporter: "589" },
-  keramik: { kompakt: "899", suv: "1.119", transporter: "1.389" },
+  keramik: { kompakt: "599", suv: "749", transporter: "929" },
+  highend: { kompakt: "1.199", suv: "1.499", transporter: "1.859" },
 };
 async function verifyQuickBooking(page) {
   const card = page.locator(".quick-card");
   const packButtons = card.locator(".quick-pills").first();
   const classButtons = card.locator(".quick-pills--vehicle");
-  assert.equal(await packButtons.getByRole("button").count(), 3);
+  assert.equal(await packButtons.getByRole("button").count(), 4);
   for (const pack of [...packages, null]) {
     const name = pack?.name.replace(/^White-Gloss /, "") ?? "Beratung";
     if (pack) await packButtons.getByRole("button", { name, exact: true }).click();
@@ -107,7 +108,7 @@ async function verifyQuickBooking(page) {
       assert.equal(await card.locator('input[name="klasse"]:checked').inputValue(), vehicle.id);
     }
   }
-  results.push("All 12 package and vehicle combinations match the form, prices and both WhatsApp messages");
+  results.push("All 15 package and vehicle combinations match the form, prices and both WhatsApp messages");
 }
 
 async function openBooking(page, path = "/") {
@@ -312,7 +313,7 @@ async function checkSloganMarquee(page, width) {
 async function checkMediaCollections(page, width) {
   const packages = page.locator("#preise");
   assert.equal(await page.locator("#pakete").count(), 1, "The package anchor remains available");
-  assert.equal(await packages.locator(".prow").count(), 3, "All three packages remain available");
+  assert.equal(await packages.locator(".prow").count(), 4, "All four packages remain available");
   // Sandbox layout (owner request 15.12.2026): package rows are text-only; the photos live in the gallery.
   assert.equal(await packages.locator("img").count(), 0, "Package rows carry no images");
   const firstPrice = packages.locator(".prow__price .num").first();
@@ -609,7 +610,7 @@ try {
       "Every bookable extra must be selectable with its production ID",
     );
     assert.equal(await page.locator("#extra-keramik-ultra").count(), 0, "Retired ceramic layers must not be offered");
-    results.push("All 11 bookable extras render with their production IDs");
+    results.push("All 12 bookable extras render with their production IDs");
 
     await page.locator("#extra-felgen").check();
     await expectText(page, total, "499 €", "Kompakt · White-Gloss Signature + Felgen");
@@ -624,15 +625,21 @@ try {
     await step(1);
     await page.locator('input[name="paket"][value="keramik"]').check();
     await step(2);
-    for (const id of ["leder", "glas"]) {
+    assert.equal(await page.locator("#extra-glas").isDisabled(), false, "Glass sealing is an extra with Ceramic");
+    await expectText(page, total, "1.019 €", "SUV · White-Gloss Ceramic + Felgen + Lederpflege");
+    await step(1);
+    await page.locator('input[name="paket"][value="highend"]').check();
+    await step(2);
+    for (const id of ["felgen", "leder", "glas"]) {
       assert.ok(await page.locator(`#extra-${id}`).isChecked(), `${id} shown as included`);
       assert.ok(await page.locator(`#extra-${id}`).isDisabled(), `${id} not selectable twice`);
     }
-    await expectText(page, total, "1.239 €", "SUV · White-Gloss Ceramic + Felgen, Leder inklusive");
+    await expectText(page, total, "1.499 €", "SUV · Ceramic High End, everything included and never charged twice");
     await step(1);
     await page.locator('input[name="paket"][value="premium"]').check();
     await step(2);
     assert.equal(await page.locator("#extra-leder").isChecked(), false, "Included extra dropped");
+    await page.locator("#extra-felgen").check();
     await expectText(page, total, "589 €", "Back to White-Gloss Signature without leftover extras");
 
     await step(1);
@@ -646,7 +653,7 @@ try {
     await expectText(page, ".booking-price", "zzgl. Abholung nach Absprache", "Pickup on request");
     await step(1);
     await page.locator('input[name="paket"][value="keramik"]').check();
-    await expectText(page, total, "1.019 €", "Ceramic price before distance-based pickup");
+    await expectText(page, total, "719 €", "Ceramic price before distance-based pickup");
     await expectText(page, ".booking-price", "zzgl. Abholung nach Absprache", "Ceramic follows the same rule");
 
     assert.equal(assets.includes("/api/availability"), false, "Selecting packages and extras does not start a calendar read");
@@ -779,7 +786,7 @@ try {
       await page.waitForURL(url => url.pathname === "/pakete/ceramic");
       await page.locator("main fieldset:enabled").waitFor();
       const extras = page.locator("main fieldset input[type=checkbox]");
-      assert.equal(await extras.count(), 11);
+      assert.equal(await extras.count(), 12);
       await page.locator("main fieldset label").filter({hasText:"Ozon"}).locator("input").check();
       await page.waitForFunction(() => [...document.querySelectorAll("main a[href]")].some(link =>
         new URL(link.href).searchParams.get("extras") === "ozon"));
@@ -839,7 +846,8 @@ try {
     await page.evaluate(() => document.fonts.ready);
     assert.equal(await page.locator("main .phero-photo").count(), 0);
     const catalog = page.locator("#paketkatalog");
-    const vehicleGrid = page.locator(".pricing-vehicles");
+    // Express uses the same grid further down the page.
+    const vehicleGrid = page.locator(".pricing-vehicles").first();
     const [catalogBox, vehicleBox] = await Promise.all([
       catalog.boundingBox(),
       vehicleGrid.boundingBox(),
@@ -849,7 +857,7 @@ try {
     const bookingButtons = await catalog.locator(".pricing-actions .btn-primary").evaluateAll(
       (buttons) => buttons.map((button) => button.getBoundingClientRect().top),
     );
-    assert.equal(bookingButtons.length, 3);
+    assert.equal(bookingButtons.length, 4);
     assert.ok(Math.max(...bookingButtons) - Math.min(...bookingButtons) <= 1,
       `Desktop package booking actions must line up. Top positions: ${bookingButtons.join(", ")}`);
     for (const title of await page.locator("#paketkatalog h2").all()) {

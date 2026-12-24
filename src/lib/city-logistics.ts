@@ -2,10 +2,10 @@ import { cityPickupFee, cityPickupPriceText, pickupAddressNote, site, type City 
 import { lossburgAddressLabel, lossburgHandoverNote, lossburgLocation } from "../data/home-location.ts";
 import { cityJourneyText } from "./city-copy.ts";
 
-/** Alle Pakete folgen der Ortsregel von Lars vom 16.12.2026. */
+/** Ortsregel von Lars vom 16.12.2026, seit 24.12.2026 ab dem Paket Signature. */
 export function cityAreaPickupSentence(city: City): string {
   return cityPickupFee(city) === 0
-    ? `In ${city.name} ist der Hol- und Bringservice für alle Pakete kostenlos.`
+    ? `In ${city.name} ist der Hol- und Bringservice ab dem Paket Signature kostenlos.`
     : `Für den Hol- und Bringservice in ${city.name} gilt der Preis nach Entfernung. ${pickupAddressNote}.`;
 }
 
@@ -95,7 +95,7 @@ export function cityLogisticsFaq(city: City): { question: string; answer: string
     ],
     reutlingen: [
       "Was gilt für die Fahrt nach Reutlingen bei Classic, Signature und Ceramic?",
-      "Bei allen drei Paketen zählt dieselbe Übergabeadresse in Reutlingen. Sag uns bei einer Innenraumreinigung auch, welche Sitze oder Teppiche wir uns ansehen sollen.",
+      "Bei allen Paketen mit Hol- und Bringservice zählt dieselbe Übergabeadresse in Reutlingen. Sag uns bei einer Innenraumreinigung auch, welche Sitze oder Teppiche wir uns ansehen sollen.",
     ],
     sindelfingen: [
       "Ist die Abholung in Sindelfingen bei Ceramic im Preis enthalten?",

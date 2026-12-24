@@ -36,7 +36,7 @@ export const lossburgHome = priced(() => ({
     `Fahrzeugaufbereitung Loßburg: Neueröffnung 1.1.2027, Hauptstraße 45. Annahme Loßburg & Horb, Hol- und Bringservice, Pakete ab ${prices.basis} €, 4,9 Sterne.`,
   locationLabel: "Loßburg · Freudenstadt · Nordschwarzwald",
   heading: panelInhalte().seiten["/freudenstadt-lossburg"]?.title ?? "Neue Werkstatt für\nFahrzeugaufbereitung in Loßburg",
-  lead: panelInhalte().seiten["/freudenstadt-lossburg"]?.lead ?? "Frag deinen Wunschtermin vorab an. In Loßburg und Freudenstadt holen wir dein Auto kostenlos ab und bringen es dir zurück.",
+  lead: panelInhalte().seiten["/freudenstadt-lossburg"]?.lead ?? "Frag deinen Wunschtermin vorab an. In Loßburg und Freudenstadt holen wir dein Auto ab dem Paket Signature kostenlos ab und bringen es dir zurück.",
 } as const));
 
 export const lossburgServiceCities = [
@@ -62,7 +62,7 @@ export const lossburgFaqs = priced(() => mitPanelFragen([
   {
     q: `Wie läuft eine Aufbereitung vor dem ${lossburgLocation.opening} ab?`,
     a:
-      "In Loßburg und Freudenstadt ist die Abholung kostenlos. Sag uns, wo dein Auto steht und wann du es wieder brauchst. Alternativ kannst du es nach Termin bei unserer Fahrzeugannahme in Horb am Neckar abgeben.",
+      "In Loßburg und Freudenstadt ist die Abholung ab dem Paket Signature kostenlos. Sag uns, wo dein Auto steht und wann du es wieder brauchst. Alternativ kannst du es nach Termin bei unserer Fahrzeugannahme in Horb am Neckar abgeben.",
   },
   {
     q: "Gelten in Loßburg dieselben Pakete und Einstiegspreise wie in Horb?",

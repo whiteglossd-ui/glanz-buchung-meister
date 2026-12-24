@@ -34,5 +34,5 @@
     "server"
   ],
   // Byte-gleiche Panel-Engine: Typen kommen aus price-engine-v10.d.mts, die .mjs bleibt unverändert (Prüfsummen-Test).
-  "exclude": ["src/lib/price-engine-v10.mjs", "src/lib/konfigurator-bausteine.mjs", "src/lib/konfigurator-bausteine.test.mjs"]
+  "exclude": ["src/lib/price-engine-v10.mjs"]
 }

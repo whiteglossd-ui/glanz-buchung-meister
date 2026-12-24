@@ -50,7 +50,7 @@ export const META_PIXEL_SCRIPT = "https://connect.facebook.net/en_US/fbevents.js
 /** Nur die echte Webseite. Jede andere Adresse (Vorschau, CI, lokal) lädt nichts. */
 export const META_PIXEL_HOSTS: readonly string[] = ["white-gloss.de", "www.white-gloss.de"];
 /** Muss zu `packageSlug` in src/data/site.ts passen (Test prüft das). */
-export const META_PACKAGE_SLUGS: readonly string[] = ["classic", "signature", "ceramic"];
+export const META_PACKAGE_SLUGS: readonly string[] = ["classic", "signature", "ceramic", "high-end"];
 
 const PIXEL_ID_PATTERN = /^\d{15,16}$/;
 const BLOCKED_PATH = /^\/(?:admin|login|auftragsstatus|danke)(?:\/|$)/;

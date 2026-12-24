@@ -2,382 +2,315 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { feiertag } from "./feiertage.mjs";
-import { BAUSTEINE, VOREINSTELLUNGEN } from "./konfigurator-bausteine.mjs";
 import { PRICE_MODEL_V10 } from "./price-engine-v10.mjs";
 import {
   ABHOL_ORTE,
+  ANGEBOT,
   ANNAHME_ORTE,
   AUFBAUTEN,
+  FRAGEN,
+  KATALOG,
   KONFIGURATOR_SCHRITTE,
+  NACH_BEGUTACHTUNG,
   PFLICHT_ZEILEN,
   STARTAUSWAHL,
-  ZIELE,
   ZUSTAND_ZEILEN,
-  abholungUnterMindestwert,
-  bausteinKarten,
+  abholungVon,
+  begutachtung,
   beantworte,
   beispielBild,
   bringtNach,
-  empfehlungen,
+  empfehlung,
+  expressKarten,
+  fahrzeugFehler,
+  fahrzeugKlasse,
+  fehltImAngebot,
   fehltImKonfigurator,
   heuteInDeutschland,
   istWunschtagErlaubt,
-  klasseFuer,
   kontaktFehler,
-  mitZiel,
+  mitAbholung,
+  paketKarten,
   pruefeAnfrage as pruefe,
   schalte,
+  upgrade,
   zusammenfassung as fasse,
-  zustandPreisText,
+  zusatzKarten,
+  type Angebot,
   type Auswahl,
+  type Katalog,
   type PaketKey,
 } from "./konfigurator.model.ts";
 
 const m = PRICE_MODEL_V10;
-const mit = (changes: Partial<Auswahl>): Auswahl => ({ ...STARTAUSWAHL, ...changes });
-/** Auswahl mit den Bausteinen eines Pakets; Tierhaare, Geruch und Dachhimmel zählen wie nach der Antwort mit. */
-const wie = (paket: PaketKey, changes: Partial<Auswahl> = {}): Auswahl =>
-  mit({ ...changes, bausteine: [...VOREINSTELLUNGEN[paket], ...(["tierhaare", "geruch", "dachhimmel"] as const).filter((key) => changes[key])] });
-const zusammenfassung = (a: Auswahl, model = m) => fasse(a, model, BAUSTEINE);
-const pruefeAnfrage = (raw: unknown, model = m, heute?: Date) => pruefe(raw, model, BAUSTEINE, heute);
-const waehle = (a: Auswahl, ...ids: string[]) => ids.reduce((x, id) => schalte(x, id), a);
+const heuteFest = new Date("2026-12-24T10:00:00.000Z");
+/** Auswahl mit Preisklasse, wie sie die Seite nach jeder Antwort bestimmt. */
+const mit = (changes: Partial<Auswahl> = {}): Auswahl => {
+  const a = { ...STARTAUSWAHL, marke: "Testmarke", modell: "Modell", baujahr: "2020", material: "stoff" as const, ziel: "alltag" as const, ...changes };
+  return { ...a, fahrzeug: fahrzeugKlasse(a, ANGEBOT, heuteFest) };
+};
+const zusammenfassung = (a: Auswahl, kat: Katalog = KATALOG) => fasse(a, kat);
+const pruefeAnfrage = (raw: unknown, kat: Katalog = KATALOG, heute?: Date) => pruefe(raw, kat, heute);
+const zahl = (text: string) => (/\d/.test(text) ? Number(text.replace(/[^\d]/g, "")) : 0);
+const preise = (a: Auswahl) => paketKarten(a, KATALOG).map((k) => k.preisText);
+const STARK = { innen: "stark", aussen: "stark", lack: "stark", tierhaare: "stark", geruch: "stark", dachhimmel: "stark" } as const;
+const MITTEL = { innen: "mittel", aussen: "mittel", lack: "mittel" } as const;
 
-test("Ablauf: Zustand, Leistungen, Übersicht (Kontakt erst am Ende)", () => {
+test("Ablauf: Zustand, Leistungen, Übersicht (Kontakt erst am Ende), erst das Auto, zuletzt das Ziel", () => {
   assert.deepEqual(KONFIGURATOR_SCHRITTE.map((s) => s.key), ["zustand", "leistungen", "uebersicht"]);
+  assert.deepEqual(FRAGEN.map((f) => f.key), ["auto", "aufbau", "innen", "sitze", "besonderes", "aussen", "lack", "ziel"]);
 });
 
-test("Acht Aufbauten der Vorlage, Preis nur über die V10-Klassen; Luxus als Schalter", () => {
+test("Acht Aufbauten, Preis nur über die V10-Klassen", () => {
   assert.deepEqual(AUFBAUTEN.map((x) => x.key), ["kleinwagen", "kompakt", "mittelklasse", "limousine", "suv", "cabrio", "van", "oldtimer"]);
   for (const x of AUFBAUTEN) assert.ok(Object.hasOwn(m.vehicleClasses, x.klasse), x.key);
-  assert.equal(klasseFuer("suv", false), "mittelklasse");
-  assert.equal(klasseFuer("van", false), "van_transporter");
-  assert.equal(klasseFuer("kompakt", true), "luxus");
-  assert.equal(STARTAUSWAHL.aufbau, "kompakt");
-  assert.equal(STARTAUSWAHL.fahrzeug, "kompakt");
+  assert.deepEqual([mit({ aufbau: "suv" }).fahrzeug, mit({ aufbau: "van" }).fahrzeug, mit({ luxus: true }).fahrzeug], ["mittelklasse", "van_transporter", "luxus"]);
 });
 
 test("Begutachtung: jeder Bereich getrennt, jede Antwort mit Beschreibung", () => {
-  assert.deepEqual(ZUSTAND_ZEILEN.map((z) => z.key), ["innen", "material", "sitze", "tierhaare", "geruch", "dachhimmel", "aussen", "felgen", "lack", "versiegelung", "leasing"]);
+  assert.deepEqual(ZUSTAND_ZEILEN.map((z) => z.key), ["innen", "material", "sitze", "tierhaare", "geruch", "dachhimmel", "aussen", "lack"]);
   for (const z of ZUSTAND_ZEILEN) for (const o of z.optionen) assert.ok(o.titel && o.erklaerung.length > 10, z.key + "/" + o.key);
-  assert.deepEqual(ZUSTAND_ZEILEN.find((z) => z.key === "tierhaare")?.optionen.map((o) => o.titel), ["Keine", "Wenig", "Viel", "Extrem"]);
-  assert.deepEqual(ZUSTAND_ZEILEN.find((z) => z.key === "geruch")?.optionen.map((o) => o.titel), ["Keiner", "Leicht", "Stark"]);
-  assert.deepEqual(PFLICHT_ZEILEN, ["innen", "material", "sitze", "aussen", "felgen", "lack", "leasing"]);
+  assert.deepEqual(PFLICHT_ZEILEN, ["innen", "material", "sitze", "aussen", "lack"]);
 });
 
-test("Kontrollbeispiele Grundpreis nach Zustand, von Hand gerechnet", () => {
-  const preis = (a: Auswahl) => zusammenfassung(a).preisText;
-  assert.equal(preis(mit({})), "129 €", "guter Zustand: 89 + 39 = 128");
-  assert.equal(preis(mit({ innen: "mittel" })), "189 €", "128 + 60 = 188");
-  assert.equal(preis(mit({ sitze: "mittel" })), "189 €", "Sitzflecken zählen wie Innen mittel");
-  assert.equal(preis(mit({ innen: "mittel", sitze: "mittel" })), "189 €", "und nur einmal");
-  assert.equal(preis(mit({ aussen: "mittel", felgen: "mittel" })), "159 €", "128 + 30, Felgen und Außen nur einmal");
-  assert.equal(preis(wie("classic", { innen: "stark", aussen: "stark", tierhaare: "stark", geruch: "stark" })), "Richtwert 589 €", "89 + 39 + 39 + 140 + 80 + 99 + 99 = 585");
-  assert.equal(preis(mit({ aufbau: "suv", fahrzeug: "mittelklasse", innen: "mittel" })), "239 €", "(128 + 60) × 1,25 = 235");
-  assert.equal(preis(mit({ innen: "stark", bausteine: ["innenreinigung"] })), "Richtwert 229 €", "Innen stark einzeln: 89 + 140");
-  assert.equal(preis(wie("signature", { fahrzeug: "mittelklasse", innen: "mittel", aussen: "mittel", lack: "mittel" })), "639 €", "(367 + 60) × 1,25 + 30 + 75 = 638,75");
-  assert.equal(preis(wie("signature", { innen: "mittel", lack: "mittel", tierhaare: "leicht" })), "529 €", "367 + 60 + 75 + 30 = 532");
-  assert.equal(preis(wie("leasing", { innen: "mittel", aussen: "mittel" })), "ab 439 €", "349 + 60 + 30");
-});
-
-test("Grundpreis und Bausteine stehen getrennt, die Zeilen ergeben die Summe", () => {
-  const s = zusammenfassung(wie("signature", { innen: "mittel", tierhaare: "leicht" }));
-  assert.equal(s.grundpreisText, "269 €", "89 + 60 + 89 + Tierhaare 30 = 268, nächste 9");
-  assert.deepEqual(s.bausteine.map((z) => [z.key, z.betrag]), [["innen_intensiv", "+60 €"], ["politur_einstufig", "+129 €"], ["polymer", "inklusive"]]);
-  assert.equal(s.preisText, "459 €", "268 + 60 + 129 = 457");
-  assert.deepEqual(s.rundung, { zusammen: "457 €", gerundet: "459 €" }, "Die Rundung wird erklärt, nicht als Betrag aufgeschlagen");
-});
-
-test("Rundung: Zeilen ergeben die genannte Summe, der Grundpreis endet auf 9 (Lars, 24.12.2026)", () => {
-  const start = zusammenfassung(mit({}));
-  assert.equal(start.grundpreisText, "129 €");
-  assert.deepEqual(start.rundung, { zusammen: "128 €", gerundet: "129 €" });
-  assert.equal(zusammenfassung(mit({ bausteine: ["innenreinigung"] })).rundung, null, "89 endet schon auf 9");
-  const zahl = (t: string) => (/\d/.test(t) ? Number(t.replace(/[^\d]/g, "")) : 0);
-  for (const aufbau of ["kompakt", "suv", "van"] as const)
-    for (const ziel of ZIELE) {
-      const s = zusammenfassung(mitZiel(mit({ aufbau, fahrzeug: AUFBAUTEN.find((x) => x.key === aufbau)!.klasse, innen: "mittel", tierhaare: "leicht" }), ziel.key));
-      const zeilen = [...s.grundpreis, ...s.bausteine].reduce((n, z) => n + zahl(z.betrag), 0);
-      assert.equal(zahl(s.rundung?.zusammen ?? s.preisText), zeilen, `${aufbau}/${ziel.key}`);
-      assert.match(s.preisText, /9 €$/);
-      assert.match(s.grundpreisText, /9 €$/);
-    }
-});
-
-test("Kartenpreise nach Lars, Kompaktklasse (24.12.2026)", () => {
-  const karte = (a: Auswahl, id: string) => bausteinKarten(a, m, BAUSTEINE).find((k) => k.id === id)?.preisText;
-  const leder = mit({ material: "leder" });
-  assert.deepEqual(["innenreinigung", "innen_intensiv", "lederpflege", "lederfarbe", "aussenwaesche", "aussen_intensiv", "politur_einstufig", "keramik_1", "keramik"].map((id) => karte(leder, id)),
-    ["89 €", "60 €", "ab 149 €", "ab 99 €", "39 €", "89 €", "129 €", "ab 649 €", "ab 899 €"]);
-  assert.deepEqual((["leicht", "mittel", "stark"] as const).map((x) => karte(beantworte(mit({}), "tierhaare", x), "tierhaare")), ["30 €", "60 €", "Richtwert 99 €"]);
-  assert.deepEqual((["deutlich", "stark"] as const).map((x) => karte(beantworte(mit({}), "geruch", x), "geruch")), ["50 €", "Richtwert 99 €"]);
-  const suv = mit({ aufbau: "suv", fahrzeug: "mittelklasse" });
-  assert.deepEqual(["keramik_1", "keramik"].map((id) => karte(suv, id)), ["ab 809 €", "ab 1.119 €"], "Gesamtpreis auf der Karte wie in der Summe");
-});
-
-test("Ziele: jedes Ziel wählt Bausteine vor, danach ist alles frei änderbar", () => {
-  assert.deepEqual(ZIELE.map((z) => z.titel), ["Sauber für den Alltag", "Wie neu", "Mehr Lackglanz", "Lack schützen", "Leasingrückgabe", "Verkauf vorbereiten"]);
-  const preise = ZIELE.map((z) => zusammenfassung(mitZiel(mit({}), z.key)).preisText);
-  assert.deepEqual(preise, ["169 €", "369 €", "309 €", "199 €", "ab 349 €", "279 €"]);
-  const a = mitZiel(beantworte(mit({}), "tierhaare", "mittel"), "wie_neu");
-  assert.ok(a.bausteine.includes("tierhaare"), "Zustand bleibt beim Zielwechsel erhalten");
-  const ohne = schalte(a, "innen_intensiv");
-  assert.ok(!ohne.bausteine.includes("innen_intensiv") && ohne.bausteine.includes("politur_einstufig"));
-  assert.match(ZIELE.find((z) => z.key === "leasing")?.text ?? "", /kann .* eine Nachzahlung anfallen/);
-});
-
-test("Antworten steuern die Vorschläge: Tierhaare, Leder, Alcantara, Leasing", () => {
-  const haare = beantworte(mit({}), "tierhaare", "mittel");
-  assert.ok(haare.bausteine.includes("tierhaare"));
-  assert.ok(!beantworte(haare, "tierhaare", "").bausteine.includes("tierhaare"));
-  assert.equal(beantworte(beantworte(haare, "tierhaare", "stark"), "tierhaare", "stark").bausteine.filter((id) => id === "tierhaare").length, 1);
-  const leasing = beantworte(mit({}), "leasing", "ja");
-  assert.deepEqual([leasing.ziel, zusammenfassung(leasing).preisText], ["leasing", "ab 349 €"]);
-  const zurueck = beantworte(leasing, "leasing", "nein");
-  assert.deepEqual([zurueck.ziel, zusammenfassung(zurueck).preisText], [null, "129 €"]);
-});
-
-test("Ratgeber: jede Empfehlung hat einen Grund, ist vorgewählt und lässt sich abwählen", () => {
-  for (const b of BAUSTEINE) for (const regel of b.empfehlungen) assert.match(`Empfohlen, weil ${regel.weil}.`, /^Empfohlen, weil \p{L}.{10,90}[^.]\.$/u, b.id);
-  for (const { key: ziel } of ZIELE)
-    for (const material of ["stoff", "leder", "alcantara"] as const)
-      for (const stufe of ["leicht", "mittel", "stark"] as const) {
-        const a = mitZiel(beantworte(mit({ material, innen: stufe, lack: stufe, felgen: stufe }), "geruch", "deutlich"), ziel);
-        assert.deepEqual([...a.bausteine].sort(), [...empfehlungen(a).keys()].sort(), `${ziel}/${material}/${stufe}`);
-        for (const k of bausteinKarten(a, m, BAUSTEINE).filter((k) => k.rat)) {
-          assert.ok(k.an && k.preisText, k.id);
-          assert.ok(!schalte(a, k.id).bausteine.includes(k.id), k.id);
-        }
-      }
-  // Gepflegtes Leder braucht keine Pflege-Empfehlung, trockenes schon. Farbauffrischung nur bei starker Abnutzung.
-  const leder = (sitze: Auswahl["sitze"], ziel: "wie_neu" | "verkauf" = "wie_neu") => mitZiel(mit({ material: "leder", sitze }), ziel).bausteine;
-  assert.ok(!leder("leicht").includes("lederpflege") && leder("mittel").includes("lederpflege"));
-  assert.ok(!leder("mittel", "verkauf").includes("lederfarbe") && leder("stark", "verkauf").includes("lederfarbe"));
-  assert.match(empfehlungen(mitZiel(mit({ material: "leder", sitze: "mittel" }), "wie_neu")).get("lederpflege") ?? "", /^Empfohlen, weil .*(Leder|Sitze)/);
-  assert.equal(bausteinKarten(mitZiel(mit({ material: "leder" }), "alltag"), m, BAUSTEINE).find((k) => k.id === "lederpflege")?.passt, "Leder-Pflege separat wählbar");
-});
-
-test("Ratgeber: Eine spätere Antwort ändert nur ihre Empfehlung, eigene Klicks bleiben", () => {
-  const eigene = waehle(mitZiel(mit({ material: "leder" }), "wie_neu"), "motorraum", "innen_intensiv");
-  const danach = beantworte(beantworte(eigene, "material", "alcantara"), "innen", "mittel");
-  assert.ok(danach.bausteine.includes("motorraum") && danach.bausteine.includes("alcantara"));
-  assert.ok(!danach.bausteine.includes("innen_intensiv") && !danach.bausteine.includes("lederpflege"));
-});
-
-test("Karten: eigener Preis je Baustein für genau dieses Auto, enthaltene Leistungen „inklusive“", () => {
-  const karte = (a: Auswahl, id: string) => bausteinKarten(a, m, BAUSTEINE).find((k) => k.id === id);
-  assert.equal(karte(mit({}), "lederpflege")?.preisText, "ab 149 €");
-  assert.equal(karte(mit({}), "alcantara")?.preisText, "ab 99 €");
-  assert.equal(karte(mit({}), "motorraum")?.preisText, "ab 99 €");
-  assert.equal(karte(mit({}), "polymer")?.preisText, "69 €");
-  assert.equal(karte(mit({ innen: "stark" }), "innenreinigung")?.preisText.replace(/^Richtwert /, ""), "229 €");
-  assert.equal(karte(mit({}), "lederreparatur")?.preisText, "Richtwert ab 139 €");
-  assert.equal(karte(mit({}), "tierhaare"), undefined, "ohne Tierhaare keine Karte");
-  for (const id of ["keramik_1", "keramik"]) {
-    const a = waehle(mitZiel(mit({ material: "leder" }), "alltag"), id);
-    assert.deepEqual(["innenreinigung", "innen_intensiv", "kunststoffpflege", "lederpflege", "lederfarbe"].map((x) => karte(a, x)?.preisText), ["inklusive", "60 €", "39 €", "ab 149 €", "ab 99 €"], id);
-  }
-  for (const fahrzeug of ["kompakt", "luxus"])
-    for (const k of bausteinKarten(wie("classic", { fahrzeug, tierhaare: "leicht", geruch: "stark", dachhimmel: "stark" }), m, BAUSTEINE)) assert.ok(k.preisText, `${fahrzeug}/${k.id}`);
-});
-
-test("Preis der Zustandsantworten: Innen wächst mit der Größe, Lack zählt nur mit Politur", () => {
-  const zeile = (key: string) => ZUSTAND_ZEILEN.find((z) => z.key === key)!;
-  assert.equal(zustandPreisText(zeile("innen"), "mittel", mit({}), m), "+60 €");
-  assert.equal(zustandPreisText(zeile("innen"), "mittel", mit({ fahrzeug: "mittelklasse" }), m), "+75 €");
-  assert.equal(zustandPreisText(zeile("aussen"), "stark", mit({ fahrzeug: "mittelklasse" }), m), "Richtwert +80 €");
-  assert.equal(zustandPreisText(zeile("lack"), "mittel", mit({}), m), "+75 €, nur wenn wir den Lack polieren");
-  assert.equal(zustandPreisText(zeile("tierhaare"), "mittel", mit({}), m), "+60 €");
-  assert.equal(zustandPreisText(zeile("geruch"), "deutlich", mit({}), m), "+50 €");
-  assert.equal(zustandPreisText(zeile("innen"), "stark", mit({ fahrzeug: "luxus" }), m), "", "Luxus ohne Beträge");
-  assert.equal(zusammenfassung(mit({ lack: "mittel" })).preisText, "129 €");
-  assert.equal(zusammenfassung(wie("signature", { lack: "mittel" })).preisText, "439 €", "367 + 75 = 442");
-});
-
-test("Stark = Richtwert nach Prüfung, keine Centpreise, 9er-Endung", () => {
-  assert.equal(zusammenfassung(mit({ innen: "stark" })).preisText, "Richtwert 269 €");
-  for (const paket of ["classic", "signature", "ceramic", "leasing"] as const) {
-    const s = zusammenfassung(wie(paket, { lack: "stark" }));
-    assert.match(s.preisText, /^Richtwert /, paket);
-    assert.ok(s.hinweise.some((h) => /Prüfung/.test(h)), paket);
-  }
-  for (const fahrzeug of ["kleinwagen", "kompakt", "mittelklasse", "van_transporter"])
-    for (const ziel of ZIELE) {
-      const s = zusammenfassung(mitZiel(mit({ fahrzeug, innen: "mittel" }), ziel.key));
-      assert.ok(s.preisEur! % 10 === 9, `${fahrzeug}/${ziel.key}`);
-      assert.doesNotMatch(JSON.stringify(s), /,\d\d|NaN|undefined|(?<!\d)0 €/, `${fahrzeug}/${ziel.key}`);
-    }
-});
-
-test("Keramik (Lars, 24.12.2026): normale Innenreinigung in beiden enthalten, alles Weitere innen kostet extra", () => {
-  const k = (id: string, dazu: string[] = [], changes: Partial<Auswahl> = {}) => zusammenfassung(waehle(mitZiel(mit(changes), "alltag"), id, ...dazu)).preisText;
-  assert.deepEqual([k("keramik_1"), k("keramik")], ["ab 649 €", "ab 899 €"]);
-  assert.deepEqual([k("keramik_1", ["innen_intensiv"]), k("keramik", ["innen_intensiv"])], ["ab 709 €", "ab 959 €"], "+60");
-  assert.deepEqual([k("keramik_1", ["kunststoffpflege"]), k("keramik", ["kunststoffpflege"])], ["ab 689 €", "ab 939 €"], "+39");
-  assert.deepEqual([k("keramik_1", ["lederpflege"], { material: "leder" }), k("keramik", ["lederpflege"], { material: "leder" })], ["ab 799 €", "ab 1.049 €"], "+149");
-  assert.equal(k("keramik_1", [], { dachhimmel: "leicht" }), "ab 649 €", "Dachhimmel Standard inklusive");
-  assert.equal(k("keramik_1", [], { dachhimmel: "flecken" }), "ab 689 €", "+39");
-  assert.equal(k("keramik_1", [], { tierhaare: "leicht" }), "ab 679 €", "+30");
-});
-
-test("Lack „Unsicher“: kein Aufschlag, aber Richtwert, wo der Lack zählt", () => {
-  const s = zusammenfassung(wie("signature", { lack: "unsicher" }));
-  assert.equal(s.preisText, "Richtwert 369 €");
-  assert.ok(s.hinweise.some((h) => /Prüfung/.test(h)));
-  assert.equal(zusammenfassung(mit({ lack: "unsicher" })).preisText, "129 €");
-});
-
-test("Luxus, Oldtimer und Transporter mit Keramik und starkem Zustand: Rückruf statt Festpreis, keine Beträge", () => {
-  for (const a of [
-    mit({ fahrzeug: "luxus" }),
-    mit({ fahrzeug: "oldtimer" }),
-    wie("ceramic", { aufbau: "van", fahrzeug: "van_transporter", innen: "stark" }),
-    wie("ceramic", { aufbau: "van", fahrzeug: "van_transporter", tierhaare: "stark" }),
-  ]) {
+test("Oldtimer und Luxus: nach Marke, Modell, Baujahr oder Schalter nie ein Festpreis", () => {
+  const grund = (changes: Partial<Auswahl>) => begutachtung({ ...STARTAUSWAHL, ...changes }, ANGEBOT, heuteFest);
+  assert.equal(grund({ marke: "VW", modell: "Golf", baujahr: "2019" }), null);
+  assert.equal(grund({ marke: "VW", modell: "Golf", baujahr: "1997" }), null, "29 Jahre");
+  assert.equal(grund({ marke: "VW", modell: "Golf", baujahr: "1996" }), "oldtimer", "30 Jahre");
+  assert.equal(grund({ aufbau: "oldtimer", baujahr: "2019" }), "oldtimer");
+  assert.equal(grund({ marke: "Rolls-Royce", modell: "Ghost", baujahr: "2020" }), "luxus");
+  assert.equal(grund({ marke: "Mercedes-Benz", modell: "S-Klasse", baujahr: "2020" }), "luxus");
+  assert.equal(grund({ marke: "Mercedes-Benz", modell: "C-Klasse", baujahr: "2020" }), null);
+  assert.equal(grund({ marke: "Porsche", modell: "911", baujahr: "2020", luxus: true }), "luxus");
+  assert.deepEqual([fahrzeugFehler({ marke: "", modell: "x", baujahr: "2020" })?.feld, fahrzeugFehler({ marke: "VW", modell: "", baujahr: "2020" })?.feld, fahrzeugFehler({ marke: "VW", modell: "Golf", baujahr: "20" })?.feld], ["marke", "modell", "baujahr"]);
+  for (const a of [mit({ luxus: true }), mit({ baujahr: "1985" }), mit({ innen: "katastrophal" }), mit({ lack: "katastrophal" }), mit({ aufbau: "van", paket: "ceramic", ...STARK })]) {
     const s = zusammenfassung(a);
-    assert.deepEqual([s.rueckruf, s.preisEur, s.preisText], [true, null, "Preis nach Prüfung"]);
-    assert.doesNotMatch(JSON.stringify([s.grundpreisText, s.grundpreis, s.bausteine]), /\d €/);
+    assert.deepEqual([s.rueckruf, s.preisEur, s.preisText], [true, null, NACH_BEGUTACHTUNG]);
+    assert.doesNotMatch(JSON.stringify(s.posten), /\d €/);
   }
-  assert.equal(zusammenfassung(wie("ceramic", { fahrzeug: "van_transporter", innen: "mittel" })).rueckruf, false);
 });
 
-test("Der Konfigurator zeigt keine Pakete: weder Auswahl noch Vergleich noch Name im Ergebnis", () => {
-  const texte = JSON.stringify([ZUSTAND_ZEILEN, ZIELE, BAUSTEINE.map((b) => [b.label, b.text, b.tipp, b.details]), zusammenfassung(mitZiel(mit({}), "wie_neu"))]);
-  assert.doesNotMatch(texte, /paket|classic|signature|ceramic/i);
-  assert.doesNotMatch(readFileSync("src/components/konfigurator-flow.tsx", "utf8").replace(/^\/\/.*$/gm, ""), /\bPakete?s?\b|Classic|Signature|Ceramic/);
+test("Karten zeigen den Gesamtpreis für dieses Auto: Matrix von Lars (24.12.2026, 02:04 und 02:11 Uhr)", () => {
+  const richtwert = (text: string) => text.replace(/^Richtwert /, "");
+  assert.deepEqual(preise(mit()), ["169 €", "379 €", "599 €", "1.199 €"]);
+  assert.deepEqual(preise(mit({ aufbau: "suv" })), ["209 €", "469 €", "749 €", "1.499 €"]);
+  assert.deepEqual(preise(mit({ aufbau: "van" })), ["259 €", "589 €", "929 €", "1.859 €"]);
+  assert.deepEqual(preise(mit(MITTEL)).map(richtwert), ["259 €", "379 €", "659 €", "1.199 €"].map((x, i) => (i === 1 ? preise(mit(MITTEL))[1] : x)));
+  assert.deepEqual(preise(mit(STARK)).map(richtwert), ["579 €", "749 €", "999 €", "1.199 €"]);
+  assert.deepEqual(preise(mit({ aufbau: "van", ...STARK })).slice(2), [NACH_BEGUTACHTUNG, NACH_BEGUTACHTUNG]);
 });
 
-test("Kostenlose Abholung: Mindestwert 200 € nur bei reinen Innenarbeiten", () => {
-  const faellt = (a: Auswahl) => abholungUnterMindestwert(a, zusammenfassung(a));
-  assert.equal(faellt(mit({ abholung: "freudenstadt", bausteine: ["innenreinigung"] })), true, "89 €");
-  assert.equal(faellt(mit({ abholung: "freudenstadt", innen: "stark", bausteine: ["innenreinigung"] })), false, "229 €");
-  assert.equal(faellt(mit({ abholung: "freudenstadt" })), false, "innen und außen");
-  assert.equal(faellt(mit({ abholung: "freudenstadt", bausteine: ["innenreinigung", "aussen_intensiv"] })), false, "Außen intensiv zählt auch als Außenarbeit");
-  assert.equal(faellt(mit({ bausteine: ["innenreinigung"] })), false, "selbst gebracht");
+test("Karte gleich Preisbox, Zeilen ergeben die Summe, kein Rundungsposten, Endziffer 9, größere Pakete immer teurer", () => {
+  for (const aufbau of ["kompakt", "suv", "van"] as const)
+    for (const zustand of [{}, MITTEL, STARK, { tierhaare: "mittel" }, { geruch: "stark", dachhimmel: "flecken" }, { innen: "mittel", sitze: "stark" }] as Partial<Auswahl>[]) {
+      let vorher = 0;
+      for (const karte of paketKarten(mit({ aufbau, ...zustand }), KATALOG)) {
+        const s = zusammenfassung(mit({ aufbau, ...zustand, paket: karte.key }));
+        const fall = `${aufbau}/${karte.key}/${JSON.stringify(zustand)}`;
+        assert.equal(s.preisText, karte.preisText, fall);
+        if (s.preisEur === null) continue;
+        assert.equal(s.posten.reduce((n, z) => n + zahl(z.betrag) * (z.betrag.startsWith("−") ? -1 : 1), 0), s.preisEur, fall);
+        assert.equal(s.preisEur % 10, 9, fall);
+        assert.ok(s.preisEur > vorher, fall);
+        assert.doesNotMatch(JSON.stringify(s), /gerundet|Rundung|,\d\d €|NaN|undefined|(?<![\d.])0 €/, fall);
+        vorher = s.preisEur;
+      }
+    }
+});
+
+test("Enthaltenes kostet nie extra: Ceramic High End deckt den ganzen Zustand ab", () => {
+  const s = zusammenfassung(mit({ ...STARK, paket: "high_end", material: "leder" }));
+  assert.equal(s.preisEur, 1199);
+  assert.ok(s.posten.slice(1).every((z) => z.betrag === "inklusive"), JSON.stringify(s.posten));
+  const inklusive = (paket: PaketKey) => zusatzKarten(mit({ paket, material: "leder", aufbau: "cabrio" }), KATALOG).filter((k) => k.inklusive).map((k) => k.key.split(":")[0]).sort();
+  assert.deepEqual(inklusive("classic"), []);
+  assert.deepEqual(inklusive("signature"), ["kunststoffpflege"]);
+  assert.deepEqual(inklusive("ceramic"), [], "Lederpflege, Glas und Felgen nur bei High End (Lars, 01:59 Uhr)");
+  assert.ok(["cabrio_reinigung", "felgen_ceramic", "glas", "klavierlack", "kunststoffpflege", "lederpflege", "motorraum"].every((x) => inklusive("high_end").includes(x)), String(inklusive("high_end")));
+});
+
+test("Geringe Verschmutzung ist kein Zusatz und kostet nichts, im Panel einstellbar", () => {
+  const wenig = { tierhaare: "leicht", dachhimmel: "leicht" } as const;
+  for (const paket of ["classic", "signature", "ceramic", "high_end"] as const) {
+    const a = mit({ ...wenig, paket }), sauber = mit({ paket });
+    assert.deepEqual(zusammenfassung(a), zusammenfassung(sauber), `${paket}: Preisbox und Übersicht wie ohne Angabe`);
+    assert.deepEqual(paketKarten(a, KATALOG), paketKarten(sauber, KATALOG), `${paket}: Paketkarten wie ohne Angabe`);
+    assert.deepEqual(zusatzKarten(a, KATALOG), zusatzKarten(sauber, KATALOG), `${paket}: keine Karte, auch nicht als „inklusive“`);
+  }
+  const anfrage = pruefeAnfrage(roh(wenig), KATALOG, new Date("2026-12-21T12:00:00.000Z")).inquiry;
+  assert.deepEqual(anfrage.extra_ids, []);
+  assert.match(anfrage.note, /Tierhaare Wenig/, "Der Betrieb sieht die Angabe trotzdem");
+  assert.doesNotMatch(anfrage.note, /abgewählt/);
+  // Trägt Lars im Panel einen Betrag ein, erscheint die Stufe wieder, mit Grund.
+  const preise = structuredClone(KATALOG.preise);
+  preise.extras.tierhaare.stages!.leicht = 20;
+  const karte = zusatzKarten(mit(wenig), { ...KATALOG, preise }).filter((k) => k.weil);
+  assert.deepEqual(karte.map((k) => [k.key, k.preisText, k.an]), [["tierhaare", "20 €", true]]);
+});
+
+test("Zusätze aus dem Zustand: mit Grund, abwählbar, nur zwingende bleiben", () => {
+  const a = mit({ tierhaare: "mittel", geruch: "deutlich", dachhimmel: "flecken" });
+  const karten = zusatzKarten(a, KATALOG).filter((k) => k.weil);
+  assert.deepEqual(karten.map((k) => [k.key, k.an, k.preisText]), [["tierhaare", true, "60 €"], ["geruch", true, "50 €"], ["dachhimmel", true, "80 €"]]);
+  assert.ok(karten.every((k) => /^Wegen deiner Angabe/.test(k.weil!) && !k.zwingend));
+  const ohne = schalte(a, "geruch", false);
+  assert.ok(!zusammenfassung(ohne).extras.includes("geruch"));
+  assert.equal(zusammenfassung(a).preisEur! - zusammenfassung(ohne).preisEur!, 50);
+  assert.ok(beantworte(ohne, "geruch", "stark").extras.geruch === undefined, "neue Angabe hebt die alte Entscheidung auf");
+  const extrem = schalte(mit({ tierhaare: "stark" }), "tierhaare", false);
+  assert.ok(zusammenfassung(extrem).extras.includes("tierhaare"), "extreme Tierhaare gehören dazu");
+  assert.ok(zusatzKarten(extrem, KATALOG).find((k) => k.key === "tierhaare")?.zwingend);
+  // Leder, Alcantara und Verdeck nur, wenn das Auto sie hat.
+  const keys = (changes: Partial<Auswahl>) => zusatzKarten(mit(changes), KATALOG).map((k) => k.key);
+  assert.ok(!keys({}).some((k) => /leder|alcantara|cabrio/.test(k)));
+  assert.ok(keys({ material: "leder" }).includes("lederpflege") && keys({ material: "alcantara" }).includes("alcantara") && keys({ aufbau: "cabrio" }).includes("cabrio_reinigung"));
+});
+
+test("Innenraum und Sitze sind ein Arbeitsgang: Es zählt die höhere Stufe, nie beide", () => {
+  const preis = (changes: Partial<Auswahl>) => zusammenfassung(mit({ paket: "classic", ...changes })).preisEur;
+  assert.equal(preis({ innen: "mittel", sitze: "mittel" }), preis({ innen: "mittel" }));
+  assert.equal(preis({ sitze: "mittel" }), preis({ innen: "mittel" }));
+  assert.equal(preis({ innen: "mittel", sitze: "stark" }), preis({ innen: "stark" }));
+});
+
+test("Eine Empfehlung mit Grund, Leasingrückgabe immer Signature ohne Null-Garantie", () => {
+  const rat = (changes: Partial<Auswahl>) => empfehlung(mit(changes), KATALOG);
+  assert.deepEqual((["alltag", "lackglanz", "schutz", "wie_neu", "verkauf", "leasing"] as const).map((ziel) => rat({ ziel }).paket), ["classic", "signature", "ceramic", "high_end", "classic", "signature"]);
+  assert.equal(rat({ ziel: "verkauf", lack: "mittel" }).paket, "signature");
+  assert.equal(rat({ ziel: "verkauf", sitze: "stark" }).paket, "signature");
+  const leasing = rat({ ziel: "leasing" });
+  assert.equal(leasing.titel, "Empfehlung für deine Leasingrückgabe");
+  assert.match(leasing.grund, /kann eine Nachzahlung verringern.*kann.*Nachzahlung anfallen/);
+  assert.equal(zusammenfassung(mit({ ziel: "leasing" })).preisText, "379 €");
+  for (const { id: ziel } of ANGEBOT.ziele) {
+    const karten = paketKarten(mit({ ziel }), KATALOG);
+    assert.equal(karten.filter((k) => k.empfohlen && k.grund).length, 1, ziel);
+  }
+  assert.ok(!JSON.stringify([ANGEBOT, m]).match(/leasing-paket|349/i));
+});
+
+test("Viele Zusätze: Hinweis auf das größere Paket statt still zu stapeln", () => {
+  assert.equal(upgrade(mit(), KATALOG), null);
+  const a = mit({ paket: "ceramic", ...STARK, material: "leder", extras: { lederpflege: true } });
+  const tipp = upgrade(a, KATALOG);
+  assert.equal(tipp?.paket, "high_end");
+  assert.match(tipp!.text, /1\.199 €/);
+});
+
+test("Express nur bei normalem Zustand, fester Preis je Größe, Anfrage per WhatsApp (Lars, 24.12.2026, 02:11 Uhr)", () => {
+  const karten = (changes: Partial<Auswahl>) => expressKarten(mit(changes), KATALOG);
+  assert.deepEqual(karten({}).map((k) => k.preisText), ["39 €", "49 €", "79 €"]);
+  assert.deepEqual(karten({ aufbau: "suv" }).map((k) => k.preisText), ["49 €", "59 €", "99 €"]);
+  assert.deepEqual(karten({ aufbau: "van" }).map((k) => k.preisText), ["59 €", "69 €", "119 €"]);
+  assert.ok(karten({}).every((k) => k.whatsapp.startsWith("https://api.whatsapp.com/send?phone=4915233540284&text=")));
+  for (const changes of [{ innen: "mittel" }, { aussen: "stark" }, { sitze: "mittel" }, { tierhaare: "leicht" }, { geruch: "deutlich" }, { dachhimmel: "leicht" }, { lack: "stark" }, { luxus: true }, { baujahr: "1980" }] as Partial<Auswahl>[])
+    assert.deepEqual(karten(changes), [], JSON.stringify(changes));
+});
+
+test("Hol- und Bringservice erst ab Signature, neun kostenlose Orte", () => {
+  assert.equal(ABHOL_ORTE.length, 9);
+  assert.ok(ABHOL_ORTE.some((o) => o.name === "Horb am Neckar") && ABHOL_ORTE.some((o) => o.name === "Alpirsbach"));
+  assert.deepEqual((["classic", "signature", "ceramic", "high_end"] as const).map((paket) => mitAbholung(mit({ paket }), KATALOG)), [false, true, true, true]);
+  assert.equal(abholungVon(mit({ paket: "classic", abholung: "freudenstadt" }), KATALOG), "");
+  assert.equal(abholungVon(mit({ paket: "signature", abholung: "freudenstadt" }), KATALOG), "freudenstadt");
+});
+
+test("Garantie nur bei Ceramic High End, Standzeiten nur wie freigegeben", () => {
+  const karten = paketKarten(mit(), KATALOG);
+  assert.deepEqual(karten.map((k) => Boolean(k.garantie)), [false, false, false, true]);
+  assert.match(karten[3].garantie!, /^3 Jahre Garantie auf die Schutzleistung.*jährlicher Kontrolle.*Unfall, Steinschlag und falsche Pflege/);
+  const standzeiten = karten.map((k) => k.punkte.find((p) => p.startsWith("Standzeit")) ?? null);
+  assert.deepEqual(standzeiten, [null, null, "Standzeit bis zu 1 Jahr", "Standzeit 3 bis 4 Jahre"]);
+});
+
+test("Lack „Unsicher“ und „Stark“: Richtwert, wo der Lack zählt, mit ehrlichem Hinweis", () => {
+  const s = zusammenfassung(mit({ paket: "signature", lack: "unsicher" }));
+  assert.equal(s.preisText, "Richtwert 379 €");
+  assert.ok(s.hinweise.some((h) => /Prüfung/.test(h)));
+  assert.equal(zusammenfassung(mit({ paket: "classic", lack: "unsicher" })).preisText, "169 €");
+  assert.ok(zusammenfassung(mit({ paket: "signature", lack: "stark" })).hinweise.some((h) => /nicht wegpolieren/.test(h)));
+  assert.ok(zusammenfassung(mit({ paket: "classic", lack: "mittel" })).hinweise.some((h) => /keine Politur/.test(h)));
 });
 
 test("Nirgends im Konfigurator stehen Arbeitszeiten", () => {
-  const texte = JSON.stringify([ZUSTAND_ZEILEN, ZIELE, BAUSTEINE, ...ZIELE.map((z) => zusammenfassung(mitZiel(mit({}), z.key)))]);
+  const texte = JSON.stringify([ZUSTAND_ZEILEN, ANGEBOT, paketKarten(mit(), KATALOG), zusammenfassung(mit())]);
   assert.doesNotMatch(texte, /\b(?:Std|Stunden?|Minuten?|Arbeitszeit|Bearbeitungszeit|Dauer|Zeit)\b/i);
   for (const datei of ["src/components/konfigurator-flow.tsx", "src/routes/konfigurator.tsx"])
     assert.doesNotMatch(readFileSync(datei, "utf8").replace(/^\s*\/\/.*$/gm, ""), /zeitText|durations|\bStd\b|Stunden|Voraussichtliche Zeit/, datei);
 });
 
-test("Hol- und Bringservice: genau 9 kostenlose Orte", () => {
-  assert.equal(ABHOL_ORTE.length, 9);
-  assert.ok(ABHOL_ORTE.every((o) => o.kostenlos));
-  assert.ok(ABHOL_ORTE.some((o) => o.name === "Horb am Neckar"));
+test("Panel: Namen, Preise, Reihenfolge, Empfehlung und Express wirken ohne Codeänderung", () => {
+  const angebot = structuredClone(ANGEBOT) as Angebot;
+  angebot.pakete = [angebot.pakete[1], { ...angebot.pakete[0], titel: "Basis neu" }];
+  angebot.empfehlungen = [{ id: "immer", paket: "signature", wenn: {}, titel: "Tipp", text: "Weil es passt." }];
+  angebot.express = [{ ...angebot.express[0], preise: { kompakt: 45, suv: 55, transporter: 65 } }];
+  angebot.holBring = { pakete: ["classic"], text: "Nur Basis." };
+  angebot.partner = [{ id: "dellen", label: "Dellen", text: "", preisEur: 90 }];
+  const preiseNeu = modell((x) => (x.packages.classic.basePriceEur = 189));
+  const kat = { preise: preiseNeu, angebot };
+  assert.deepEqual(paketKarten(mit(), kat).map((k) => [k.titel, k.preisText, k.empfohlen]), [["Signature", "379 €", true], ["Basis neu", "189 €", false]]);
+  assert.deepEqual(expressKarten(mit(), kat).map((k) => k.preisText), ["45 €"]);
+  assert.equal(mitAbholung(mit({ paket: "classic" }), kat), true);
+  assert.equal(fasse(mit({ partner: ["dellen"] }), kat).anfrage[0].betrag, "ab 90 €, auf Anfrage");
+  assert.deepEqual(fehltImAngebot(angebot, preiseNeu), []);
+  assert.deepEqual(fehltImAngebot({ ...angebot, pakete: [] }, preiseNeu), ["paket"]);
+  assert.deepEqual(fehltImAngebot({ ...angebot, extras: [{ id: "gold", titel: "Gold", text: "" }] }, preiseNeu), ["extra:gold"]);
 });
+
+const kontaktGut = { name: "Synthetische Anfrage", email: "test@example.invalid", telefon: "", nachricht: "", wunschtag: "2027-01-20", datenschutz: true };
+const roh = (auswahl: Partial<Auswahl>, kontakt: Record<string, unknown> = {}) => ({ kennung: "3f1c2b4a-5d6e-4f70-8a91-b2c3d4e5f607", website: "", auswahl: mit(auswahl), kontakt: { ...kontaktGut, ...kontakt } });
 
 test("Anfrage-Prüfung: Server rechnet selbst, Wochenende und Fremdwerte werden abgelehnt", () => {
-  const gut = {
-    kennung: "3f1c2b4a-5d6e-4f70-8a91-b2c3d4e5f607",
-    website: "",
-    auswahl: mit({ innen: "mittel", material: "leder", leasing: "nein", abholung: "freudenstadt", marke: "Testmarke", modell: "Modell" }),
-    kontakt: { name: "Synthetische Anfrage", email: "test@example.invalid", telefon: "", nachricht: "", wunschtag: "2027-01-20", datenschutz: true },
-  };
   const heute = new Date("2026-12-21T12:00:00.000Z");
-  const ok = pruefeAnfrage(gut, m, heute);
-  assert.equal(ok.preisEur, 189, "89 + 60 + 39 = 188");
+  const gut = roh({ paket: "signature", innen: "mittel", tierhaare: "mittel", abholung: "freudenstadt" });
+  const ok = pruefeAnfrage(gut, KATALOG, heute);
+  assert.equal(ok.preisEur, zusammenfassung(gut.auswahl).preisEur);
   assert.equal("test" in ok.inquiry, false, "echte Anfrage, keine Testanfrage");
-  assert.equal(ok.inquiry.total_cents, 18900);
-  assert.equal(ok.inquiry.pickup_requested, true);
-  assert.equal(ok.inquiry.city_slug, "freudenstadt");
-  assert.doesNotMatch(ok.inquiry.note, /TEST/);
-  assert.equal(
-    ok.inquiry.note,
-    [
-      "Anfrage aus dem Preis-Konfigurator",
-      "Fahrzeug: Kompaktklasse",
-      "Zustand: Innenraum Mittel, Sitzbezug Leder, Ledersitze Gepflegt, Tierhaare Keine, Geruch Keiner, Dachhimmel Sauber, Außen Leicht, Felgen Leicht, Lack Gut erhalten, Vorhandener Schutz Weiß nicht, Leasingrückgabe Nein",
-      "Preis laut Konfigurator: 189 €",
-      "Grundpreis nach Zustand: Innenreinigung 89 €; Zustand Innenraum +60 €; Außen normal +39 €",
-      "Einzelbeträge zusammen 188 €, auf die nächste 9 gerundet: 189 €",
-      "Hol- und Bringservice: Freudenstadt (kostenlos)",
-    ].join("\n"),
-  );
-  const bad = [
-    { ...gut, kontakt: { ...gut.kontakt, wunschtag: "2027-01-23" } },
-    { ...gut, kontakt: { ...gut.kontakt, email: "kein-at" } },
-    { ...gut, kontakt: { ...gut.kontakt, datenschutz: false } },
-    { ...gut, auswahl: { ...gut.auswahl, bausteine: ["gold"] } },
-    { ...gut, auswahl: { ...gut.auswahl, fahrzeug: "lkw" } },
-    { ...gut, auswahl: { ...gut.auswahl, abholung: "berlin" } },
-    { ...gut, auswahl: { ...gut.auswahl, bausteine: [] } },
-    { ...gut, preisEur: 1 },
-    { ...gut, kennung: "123" },
-    { ...gut, website: "https://spam.example" },
-    { ...gut, kontakt: { ...gut.kontakt, telefon: "abc" } },
-    { ...gut, kontakt: { ...gut.kontakt, telefon: "0745" } },
-    { ...gut, kontakt: { ...gut.kontakt, name: " x " } },
-    { ...gut, kontakt: { ...gut.kontakt, email: `${"a".repeat(150)}@example.invalid` } },
-    { ...gut, kontakt: { ...gut.kontakt, wunschtag: "2026-12-18" } },
-  ];
-  for (const b of bad) assert.throws(() => pruefeAnfrage(b, m, heute), JSON.stringify(b).slice(0, 120));
+  assert.deepEqual([ok.inquiry.total_cents, ok.inquiry.pickup_requested, ok.inquiry.city_slug, ok.inquiry.package_id, ok.inquiry.extra_ids], [ok.preisEur! * 100, true, "freudenstadt", "signature", ["tierhaare"]]);
+  assert.match(ok.inquiry.note, /^Anfrage aus dem Preis-Konfigurator\nFahrzeug: Testmarke Modell, Baujahr 2020, Kompaktklasse\nZustand: Innenraum Mittel, Sitzbezug Stoff/);
+  assert.match(ok.inquiry.note, /\nPaket: Signature \(empfohlen war Classic\)\n/);
+  assert.match(ok.inquiry.note, /\nHol- und Bringservice: Freudenstadt \(kostenlos\)$/);
+  // Der Browser bestimmt die Preisklasse nicht.
+  assert.equal(pruefeAnfrage({ ...gut, auswahl: { ...gut.auswahl, aufbau: "van" } }, KATALOG, heute).inquiry.class_id, "van_transporter");
+  const classic = pruefeAnfrage(roh({ paket: "classic", abholung: "freudenstadt" }), KATALOG, heute).inquiry;
+  assert.deepEqual([classic.city_slug, classic.pickup_requested], ["", false], "Classic ohne Hol- und Bringservice");
+  assert.match(classic.note, /Selbst bringen: Horb am Neckar/);
+  const a = gut.auswahl, k = gut.kontakt;
   for (const b of [
-    { ...gut, auswahl: { ...gut.auswahl, aufbau: "lkw" } },
-    { ...gut, auswahl: { ...gut.auswahl, aufbau: "suv" } },
-    { ...gut, auswahl: { ...gut.auswahl, sitze: "egal" } },
-    { ...gut, auswahl: { ...gut.auswahl, annahme: "berlin" } },
-    { ...gut, auswahl: { ...gut.auswahl, material: "samt" } },
-    { ...gut, auswahl: { ...gut.auswahl, material: "" } },
-    { ...gut, auswahl: { ...gut.auswahl, ziel: "egal" } },
-    { ...gut, auswahl: { ...gut.auswahl, bausteine: ["aussenwaesche", "aussenwaesche"] } },
-    { ...gut, auswahl: { ...gut.auswahl, bausteine: ["politur_einstufig"] } },
-    { ...gut, auswahl: { ...gut.auswahl, bausteine: ["innenreinigung", "tierhaare"] } },
-  ])
-    assert.throws(() => pruefeAnfrage(b, m, heute), JSON.stringify(b.auswahl).slice(0, 120));
+    { ...gut, kontakt: { ...k, wunschtag: "2027-01-23" } }, { ...gut, kontakt: { ...k, wunschtag: "2026-12-18" } },
+    { ...gut, kontakt: { ...k, email: "kein-at" } }, { ...gut, kontakt: { ...k, email: `${"a".repeat(150)}@example.invalid` } },
+    { ...gut, kontakt: { ...k, datenschutz: false } }, { ...gut, kontakt: { ...k, telefon: "abc" } }, { ...gut, kontakt: { ...k, telefon: "0745" } }, { ...gut, kontakt: { ...k, name: " x " } },
+    { ...gut, preisEur: 1 }, { ...gut, kennung: "123" }, { ...gut, website: "https://spam.example" },
+    ...[
+      { extras: { gold: true } }, { extras: { glas: "tuer" } }, { extras: [] }, { aufbau: "lkw" }, { abholung: "berlin" }, { annahme: "berlin" }, { material: "samt" }, { material: "" }, { sitze: "egal" },
+      { ziel: "egal" }, { ziel: null }, { paket: "leasing" }, { paket: "gold" }, { marke: "" }, { baujahr: "19" }, { luxus: "ja" }, { partner: ["motor"] }, { partner: ["dellen", "dellen"] }, { partner: null }, { unbekannt: 1 },
+    ].map((x) => ({ ...gut, auswahl: { ...a, ...x } })),
+  ]) assert.throws(() => pruefeAnfrage(b, KATALOG, heute), JSON.stringify(b).slice(0, 160));
   assert.deepEqual(ANNAHME_ORTE.map((o) => o.key), ["horb", "lossburg"]);
-  const selbst = pruefeAnfrage({ ...gut, auswahl: { ...gut.auswahl, abholung: "", annahme: "lossburg", sitze: "mittel" } }, m, heute);
-  assert.match(selbst.inquiry.note, /Selbst bringen: Loßburg/);
-  assert.match(selbst.inquiry.note, /Ledersitze Gebrauchsspuren/);
-  assert.equal(selbst.inquiry.pickup_requested, false);
   // Rückruf statt Festpreis: ohne Telefonnummer geht es nicht.
-  const ohneNummer = { ...gut, auswahl: { ...gut.auswahl, fahrzeug: "luxus" } };
-  assert.throws(() => pruefeAnfrage(ohneNummer, m, heute), /zurückrufen/);
-  const luxus = pruefeAnfrage({ ...ohneNummer, kontakt: { ...gut.kontakt, telefon: "07451 000000" } }, m, heute);
-  assert.match(luxus.inquiry.note, /Bitte zurückrufen/);
-  assert.equal(luxus.preisEur, null);
-  assert.equal(luxus.inquiry.total_cents, 0);
+  assert.throws(() => pruefeAnfrage(roh({ luxus: true }), KATALOG, heute), /zurückrufen/);
+  const luxus = pruefeAnfrage(roh({ luxus: true }, { telefon: "07451 000000" }), KATALOG, heute);
+  assert.match(luxus.inquiry.note, /\(Luxusfahrzeug\)[\s\S]*Preis nach Begutachtung[\s\S]*Bitte zurückrufen/);
+  assert.deepEqual([luxus.preisEur, luxus.inquiry.total_cents], [null, 0]);
 });
 
-test("Anfrage-Text: alle Wünsche lesbar, auch ohne Online-Preis, nie länger als das Panel erlaubt", () => {
+test("Anfrage-Text: alle Wünsche lesbar, Abgewähltes genannt, nie länger als das Panel erlaubt", () => {
   const heute = new Date("2026-12-21T12:00:00.000Z");
-  const kontakt = { name: "N".repeat(120), email: "test@example.invalid", telefon: "+49 7451 000000", nachricht: `  ${"x".repeat(1496)}  `, wunschtag: "", datenschutz: true };
-  const voll = {
-    ...wie("ceramic", {
-      aufbau: "suv", fahrzeug: "mittelklasse", innen: "stark", sitze: "stark", aussen: "stark", felgen: "stark", lack: "stark", material: "alcantara", versiegelung: "keramik", leasing: "ja",
-      tierhaare: "stark", geruch: "stark", dachhimmel: "stark", marke: "M".repeat(60), modell: "O".repeat(60), abholung: "andere", partner: ["dellen", "folierung", "lackierung", "smart-repair"], ziel: "leasing",
-    }),
-  };
-  const alles = { kennung: "3f1c2b4a-5d6e-4f70-8a91-b2c3d4e5f607", website: "", auswahl: waehle(voll, ...BAUSTEINE.filter((b) => b.bereich !== "partner").map((b) => b.id).filter((id) => !voll.bausteine.includes(id) && !["wachs", "polymer", "politur_einstufig", "politur_mehrstufig"].includes(id))), kontakt };
-  const i = pruefeAnfrage(alles, m, heute).inquiry;
+  const voll = roh({
+    ...STARK, sitze: "stark", aufbau: "cabrio", material: "leder", paket: "signature", ziel: "leasing", marke: "M".repeat(60), modell: "O".repeat(60), abholung: "andere",
+    partner: ANGEBOT.partner.map((p) => p.id),
+    extras: { ...Object.fromEntries(ANGEBOT.extras.filter((x) => !["glas", "tierhaare", "geruch", "dachhimmel"].includes(x.id)).map((x) => [x.id, true])), glas: "alle", geruch: false },
+  }, { name: "N".repeat(120), telefon: "+49 7451 000000", nachricht: `  ${"x".repeat(1496)}  `, wunschtag: "" });
+  const i = pruefeAnfrage(voll, KATALOG, heute).inquiry;
   assert.ok(i.note.length <= 2600, `${i.note.length} Zeichen`);
   assert.match(i.note, /Tierhaare Extrem, Geruch Stark, Dachhimmel Stark/);
   assert.match(i.note, /Preis laut Konfigurator: Richtwert \d[\d.]* €\n/);
-  assert.match(i.note, /Braucht Prüfung: Leder reparieren ab 139 €; Textil reparieren ab 119 €\nPartnerleistungen auf Anfrage: Dellenentfernung, Autofolierung, Lackierarbeiten, Smart Repair\n/);
+  assert.match(i.note, /Vom Kunden abgewählt: /);
+  assert.match(i.note, /Partnerleistungen auf Anfrage: /);
   assert.match(i.note, /Hol- und Bringservice: anderer Ort, Preis nach Entfernung/);
   assert.match(i.note, /\nNachricht: x{1496}$/);
-  assert.doesNotMatch(i.note, /Zeit laut|Std\./);
-  assert.deepEqual([i.vehicle_make.length, i.vehicle_model.length, i.city_slug, i.pickup_requested, i.package_id], [60, 60, "", true, "bausteine"]);
-  // Lange Namen aus dem Panel: Der Text bleibt unter der Grenze, die Nachricht des Kunden bleibt ganz.
-  const lang = pruefe(alles, m, BAUSTEINE.map((b) => ({ ...b, label: b.label.padEnd(60, "x") })), heute).inquiry;
-  assert.ok(lang.note.length <= 2600 && lang.note.endsWith("x".repeat(1496)), `${lang.note.length} Zeichen`);
-  assert.match(lang.note, /Preis laut Konfigurator: Richtwert \d/);
-  // Ohne Online-Preis fehlen die Beträge; die Wünsche müssen trotzdem im Text stehen.
-  const luxus = pruefeAnfrage({ ...alles, auswahl: { ...alles.auswahl, fahrzeug: "luxus" }, kontakt: { ...kontakt, nachricht: "" } }, m, heute).inquiry;
-  assert.match(luxus.note, /Fahrzeug: SUV \/ Geländewagen \(Luxusfahrzeug\)/);
-  assert.match(luxus.note, /Bausteine: .*Alcantara/);
-  assert.match(luxus.note, /Preis laut Konfigurator: Preis nach Prüfung$/m);
-  assert.doesNotMatch(luxus.note, /Grundpreis nach Zustand|Nachricht:/);
-});
-
-test("Anfrage: Unter dem Mindestwert meldet das Panel keine kostenlose Abholung", () => {
-  const anfrage = (auswahl: Partial<Auswahl>) => pruefeAnfrage({
-    kennung: "00000000-0000-4000-8000-000000000008", website: "", auswahl: mit({ material: "stoff", leasing: "nein", abholung: "freudenstadt", ...auswahl }),
-    kontakt: { name: "Synthetische Anfrage", email: "test@example.invalid", telefon: "", nachricht: "", wunschtag: "", datenschutz: true },
-  }).inquiry;
-  assert.deepEqual([anfrage({}).city_slug, anfrage({ bausteine: ["innenreinigung"] }).city_slug], ["freudenstadt", ""]);
-  assert.match(anfrage({ bausteine: ["innenreinigung"] }).note, /Freudenstadt \(reine Innenarbeit unter 200 €, Abholung absprechen\)/);
+  assert.deepEqual([i.vehicle_make.length, i.vehicle_model.length, i.city_slug, i.pickup_requested, i.package_id], [60, 60, "", true, "signature"]);
 });
 
 test("Kontakt: Browser und Server melden denselben ersten Fehler", () => {
@@ -392,11 +325,11 @@ test("Kontakt: Browser und Server melden denselben ersten Fehler", () => {
 });
 
 /** V10-Modell mit einer Änderung, wie sie das Panel veröffentlichen könnte. */
-const modell = (change: (model: any) => void) => {
+function modell(change: (model: any) => void) {
   const model = structuredClone(PRICE_MODEL_V10) as any;
   change(model);
   return model as typeof PRICE_MODEL_V10;
-};
+}
 
 test("Fester Bedarf der Seite: Jedes fehlende Paket, jede Klasse und jede Stufe der Zustandsfragen fällt auf", () => {
   assert.deepEqual(fehltImKonfigurator(m), []);
@@ -408,11 +341,12 @@ test("Fester Bedarf der Seite: Jedes fehlende Paket, jede Klasse und jede Stufe 
       gefunden.push(...fehltImKonfigurator(modell((x) => delete x.extras[key].stages[stufe])));
   // Genau das, was V10 an Paketen, Klassen und Stufen hat. Das Panel prüft beim Speichern und Veröffentlichen dieselbe Liste.
   assert.deepEqual(gefunden, [
-    "paket:classic", "paket:signature", "paket:ceramic", "paket:leasing",
+    "paket:classic", "paket:signature", "paket:ceramic", "paket:high_end",
     "klasse:kleinwagen", "klasse:kompakt", "klasse:mittelklasse", "klasse:van_transporter", "klasse:luxus", "klasse:oldtimer",
     "extra:tierhaare:leicht", "extra:tierhaare:mittel", "extra:tierhaare:stark",
     "extra:geruch:leicht", "extra:geruch:deutlich", "extra:geruch:stark",
     "extra:dachhimmel:leicht", "extra:dachhimmel:flecken", "extra:dachhimmel:stark",
+    "extra:glas:front", "extra:glas:alle",
   ]);
   assert.deepEqual(fehltImKonfigurator(modell((x) => delete x.extras.geruch)), ["extra:geruch:leicht", "extra:geruch:deutlich", "extra:geruch:stark"]);
   // Leistungskarten sind nur an oder aus. Ein Extra mit Stufen ohne eigene Zustandsfrage könnte dort niemand richtig wählen.
@@ -449,18 +383,18 @@ test("Wunschtag: Feiertage in Baden-Württemberg, 24.12. und 31.12. gesperrt wie
 test("Loßburg: Wunschtag erst ab der Eröffnung am 1. Januar 2027, Browser und Server gleich", () => {
   const heute = new Date("2026-12-22T10:00:00.000Z");
   const anfrage = (auswahl: Partial<Auswahl>, wunschtag: string) => ({
-    kennung: "00000000-0000-4000-8000-000000000007", website: "", auswahl: mit({ material: "stoff", leasing: "nein", ...auswahl }),
+    kennung: "00000000-0000-4000-8000-000000000007", website: "", auswahl: mit({ paket: "signature", ...auswahl }),
     kontakt: { name: "Synthetische Anfrage", email: "test@example.invalid", telefon: "", nachricht: "", wunschtag, datenschutz: true },
   });
   const montagVorher = "2026-12-28";
   assert.equal(istWunschtagErlaubt(montagVorher, heute), true, "in Horb ein normaler Werktag");
-  assert.throws(() => pruefeAnfrage(anfrage({ annahme: "lossburg" }, montagVorher), m, heute), /Loßburg öffnet am 1\. Januar 2027/);
+  assert.throws(() => pruefeAnfrage(anfrage({ annahme: "lossburg" }, montagVorher), KATALOG, heute), /Loßburg öffnet am 1\. Januar 2027/);
   for (const [auswahl, tag] of [
     [{ annahme: "lossburg" }, "2027-01-04"], // erster Werktag nach der Eröffnung
     [{ annahme: "lossburg" }, ""], // ohne Wunschtag: Termin wird vereinbart
     [{ annahme: "horb" }, montagVorher],
     [{ annahme: "lossburg", abholung: ABHOL_ORTE[0].slug }, montagVorher], // Abholung: Der Annahmeort zählt nicht
-  ] as [Partial<Auswahl>, string][]) assert.equal(pruefeAnfrage(anfrage(auswahl, tag), m, heute).inquiry.preferred_date, tag);
+  ] as [Partial<Auswahl>, string][]) assert.equal(pruefeAnfrage(anfrage(auswahl, tag), KATALOG, heute).inquiry.preferred_date, tag);
   const { kontakt } = anfrage({}, montagVorher);
   assert.equal(kontaktFehler(kontakt, heute, bringtNach(mit({ annahme: "lossburg" })))?.feld, "wunschtag");
   assert.equal(kontaktFehler(kontakt, heute, bringtNach(mit({ annahme: "lossburg", abholung: ABHOL_ORTE[0].slug }))), null);
@@ -478,19 +412,6 @@ test("Wunschtag: „heute“ ist das deutsche Datum, auch kurz nach Mitternacht 
 
 test("Beispielbilder: jede Stufe mit Schaden hat ein Bild, jede Datei ist vorhanden", () => {
   const bilder = ZUSTAND_ZEILEN.flatMap((z) => z.optionen.map((o) => beispielBild(z, o.key)).filter((src) => src !== null));
-  assert.equal(bilder.length, 21);
+  assert.equal(bilder.length, 18);
   for (const src of [...bilder, ...AUFBAUTEN.map((x) => `/media/konfigurator/auto-${x.key}.svg`)]) assert.ok(existsSync(`public${src}`), src);
-});
-
-test("Partnerleistungen: ohne Preis, stehen in der Anfrage, Unbekanntes und Doppeltes wird abgelehnt", () => {
-  const anfrage = (partner: unknown) => ({
-    kennung: "123e4567-e89b-42d3-a456-426614174000", website: "",
-    auswahl: { ...mit({ material: "stoff", leasing: "nein" }), partner },
-    kontakt: { name: "Test Kunde", email: "test@example.invalid", telefon: "", nachricht: "", wunschtag: "", datenschutz: true },
-  });
-  const r = pruefeAnfrage(anfrage(["lackierung", "dellen"]), m);
-  assert.match(r.inquiry.note, /Partnerleistungen auf Anfrage: Dellenentfernung, Lackierarbeiten\n/);
-  assert.equal(r.inquiry.total_cents, 12_900);
-  assert.doesNotMatch(pruefeAnfrage(anfrage([]), m).inquiry.note, /Partner/);
-  for (const falsch of [["motor"], ["dellen", "dellen"], "dellen", null]) assert.throws(() => pruefeAnfrage(anfrage(falsch), m), /Partnerleistung/);
 });

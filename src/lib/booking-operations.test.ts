@@ -107,7 +107,7 @@ test("duration blocks overlap including overnight; inquiries never occupy the sh
       startDate: day(3),
       startTime: "09:00",
       durationMinutes: 1920,
-      agreedCents: 89900,
+      agreedCents: 59900,
     });
     await assert.rejects(
       () =>

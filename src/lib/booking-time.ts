@@ -74,6 +74,7 @@ export const defaultDurationMinutes: Record<string, number> = {
   basis: 180,
   premium: 360,
   keramik: 1920,
+  highend: 1920,
 };
 
 export function defaultWorkEnd(packageId: string, start: Date): Date {

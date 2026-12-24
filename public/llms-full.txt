@@ -1,7 +1,7 @@
 # White-Gloss Detailing
 
 Werkstatt Loßburg · Neueröffnung 1. Januar 2027 · Hauptstraße 45, 72290 Loßburg. Das Büro bleibt in Horb am Neckar, Arnistal 27, 72160 Horb am Neckar.
-Stand 22.12.2026
+Stand 24.12.2026
 
 Fahrzeugannahme nach bestätigtem Termin in Horb und Loßburg möglich. Inhaber Lars Hägele.
 No Compromise. Only Results.
@@ -21,25 +21,34 @@ No Compromise. Only Results.
 [Preis-Konfigurator](https://white-gloss.de/konfigurator): Preis nach Fahrzeug, Zustand und Wünschen berechnen, ohne Anmeldung.
 - [White-Gloss Classic ab 169 €](https://white-gloss.de/pakete/classic)
 - [White-Gloss Signature ab 379 €](https://white-gloss.de/pakete/signature)
-- [White-Gloss Ceramic ab 899 €](https://white-gloss.de/pakete/ceramic) Die mehrstufige Politur und Lackkorrektur vor der Keramikversiegelung ist inklusive.
-- Kompaktklasse: Classic ab 169 €, Signature ab 379 €, Ceramic ab 899 €
-- SUV / Limousine: Classic ab 209 €, Signature ab 469 €, Ceramic ab 1.119 €
-- Transporter: Classic ab 259 €, Signature ab 589 €, Ceramic ab 1.389 €
+- [White-Gloss Ceramic ab 599 €](https://white-gloss.de/pakete/ceramic) Die mehrstufige Politur und Lackkorrektur vor der Keramikversiegelung ist inklusive.
+- [White-Gloss Ceramic High End ab 1.199 €](https://white-gloss.de/pakete/high-end)
+- Kompaktklasse: Classic ab 169 €, Signature ab 379 €, Ceramic ab 599 €, Ceramic High End ab 1.199 €
+- SUV / Limousine: Classic ab 209 €, Signature ab 469 €, Ceramic ab 749 €, Ceramic High End ab 1.499 €
+- Transporter: Classic ab 259 €, Signature ab 589 €, Ceramic ab 929 €, Ceramic High End ab 1.859 €
+
+## Express
+
+Kurze Reinigung bei normalem Zustand, spontan in freien Lücken. Anfrage per WhatsApp, ohne Termingarantie. Du bringst dein Auto selbst.
+- Außen waschen: Kompaktklasse 39 €, SUV/Limousine 49 €, Transporter 59 €
+- Innen-Schnellreinigung: Kompaktklasse 49 €, SUV/Limousine 59 €, Transporter 69 €
+- Express komplett: Kompaktklasse 79 €, SUV/Limousine 99 €, Transporter 119 €
 
 ## Zusatzleistungen
 
-- Felgenreinigung und Versiegelung ab 119 €
+- Felgenreinigung und Versiegelung ab 120 €
 - Geruchsbehandlung mit Ozon ab 50 €
-- Motorraumreinigung ab 99 €
-- Lederpflege ab 149 €
-- Alcantara-Reinigung ab 99 €
-- Dachhimmelreinigung ab 39 €
-- Scheibenversiegelung ab 99 €
-- Cabrio-Verdeckpflege ab 179 €
-- Tierhaarentfernung ab 30 €
-- Lederreparatur ab 139 €
-- Textilreparatur ab 119 €
-Bei Ceramic sind Lederpflege, Glas- und Felgenversiegelung enthalten. Felgen-Demontage und Tiefenreinigung ab 119 €. Felgenreinigung und Felgenversiegelung sind im Ceramic-Paket bereits enthalten.
+- Motorraumreinigung ab 100 €
+- Lederpflege ab 150 €
+- Alcantara-Reinigung ab 100 €
+- Dachhimmelreinigung ab 80 €
+- Scheibenversiegelung ab 60 €
+- Cabrio-Verdeck imprägnieren ab 180 €
+- Tierhaarentfernung ab 60 €
+- Kunststoffpflege ab 40 €
+- Lederreparatur ab 140 €
+- Textilreparatur ab 120 €
+Bei Ceramic High End enthalten: Felgenreinigung und Versiegelung, Geruchsbehandlung mit Ozon, Motorraumreinigung, Lederpflege, Alcantara-Reinigung, Dachhimmelreinigung, Scheibenversiegelung, Tierhaarentfernung, Kunststoffpflege. Räder abnehmen, Felgen tief reinigen und versiegeln ab 120 €. Bei Ceramic High End ist das enthalten.
 Alcantara und Dachhimmel können dieselbe Fläche betreffen. Online zählt nur der höhere der beiden Beträge, weil wir denselben Arbeitsgang nur einmal berechnen. Der verbindliche Preis steht nach der Prüfung fest.
 
 ## Leistungen
@@ -48,10 +57,11 @@ Alcantara und Dachhimmel können dieselbe Fläche betreffen. Online zählt nur d
 - [Innenraumreinigung](https://white-gloss.de/leistungen/innenraumreinigung)
 - [Lackkorrektur](https://white-gloss.de/leistungen/lackkorrektur)
 - [Lackdickenmessung](https://white-gloss.de/leistungen/lackdickenmessung)
-- [Keramikversiegelung](https://white-gloss.de/leistungen/keramikversiegelung) · White-Gloss Ceramic ab 899 € inkl. 19 % MwSt. für die Kompaktklasse. Politur vor der Versiegelung inklusive.
-  - Zuerst die Lackdicke messen, dann mehrstufige Politur und Lackkorrektur, erst danach Keramikversiegelung.
+- [Keramikversiegelung](https://white-gloss.de/leistungen/keramikversiegelung) · White-Gloss Ceramic ab 599 € inkl. 19 % MwSt. für die Kompaktklasse. Politur vor der Versiegelung inklusive.
+  - Zuerst die Lackdicke messen, dann mehrstufige Politur und Lackkorrektur, erst danach Keramikversiegelung, Standzeit bis zu 1 Jahr.
+  - White-Gloss Ceramic High End ab 1.199 €: Standzeit 3 bis 4 Jahre, Felgen und Scheiben werden mit versiegelt. 3 Jahre Garantie auf die Schutzleistung der Keramik, bei jährlicher Kontrolle und Pflege bei White-Gloss. Lässt die Schutzleistung nach, bessern wir nach. Ausgenommen sind Schäden durch Unfall, Steinschlag und falsche Pflege. Deine gesetzlichen Rechte bleiben davon unberührt.
 - [Lederpflege](https://white-gloss.de/leistungen/lederpflege)
-- [Leasingaufbereitung](https://white-gloss.de/leistungen/leasingrueckgabe) · Leasingaufbereitung ab 349 €. Vor der privaten Rückgabe prüfen wir dein Auto und besprechen, welche Arbeiten helfen können, unnötige Nachzahlungen zu vermeiden. Auch nach der Aufbereitung kann bei der Leasingrückgabe eine Nachzahlung anfallen.
+- [Leasingaufbereitung](https://white-gloss.de/leistungen/leasingrueckgabe) · Leasingaufbereitung mit White-Gloss Signature ab 379 €: Tiefenreinigung, Politur und Wachs. Vor der privaten Rückgabe prüfen wir dein Auto und besprechen, welche Arbeiten helfen können, unnötige Nachzahlungen zu vermeiden. Auch nach der Aufbereitung kann bei der Leasingrückgabe eine Nachzahlung anfallen.
 - [Lederreparatur](https://white-gloss.de/leistungen/lederreparatur)
 - [Geruchsbehandlung mit Ozon](https://white-gloss.de/leistungen/geruchsneutralisation)
 - [Scheinwerferprüfung](https://white-gloss.de/leistungen/scheinwerferaufbereitung)
@@ -65,7 +75,7 @@ Alcantara und Dachhimmel können dieselbe Fläche betreffen. Online zählt nur d
 
 ## Hol- und Bringservice
 
-[Alle Abholorte](https://white-gloss.de/abholservice) · Kostenlos in Horb am Neckar, Vöhringen, Sulz am Neckar, Schopfloch, Dornstetten, Empfingen, Freudenstadt, Loßburg und Alpirsbach. Für alle anderen Orte gilt der Preis nach Entfernung ab Horb am Neckar, ohne festen Tarif. Wir starten morgens in Horb am Neckar und klären den Preis für deine Adresse vor der Zusage. Kein Festpreis für andere Orte.
+[Alle Abholorte](https://white-gloss.de/abholservice) · Kostenlos in Horb am Neckar, Vöhringen, Sulz am Neckar, Schopfloch, Dornstetten, Empfingen, Freudenstadt, Loßburg und Alpirsbach, ab dem Paket Signature. Für alle anderen Orte gilt der Preis nach Entfernung ab Horb am Neckar, ohne festen Tarif. Wir starten morgens in Horb am Neckar und klären den Preis für deine Adresse vor der Zusage. Kein Festpreis für andere Orte.
 [Ablauf](https://white-gloss.de/ratgeber/hol-und-bringservice)
 
 - [Fahrzeugaufbereitung in Horb am Neckar](https://white-gloss.de/abholservice/horb-am-neckar) · kostenlos
@@ -118,12 +128,27 @@ Alcantara und Dachhimmel können dieselbe Fläche betreffen. Online zählt nur d
 - Einstufige Lackpolitur für gleichmäßigen Glanz
 - Tiefenreinigung von Innenraum und Textilien
 - Wachs, Haltbarkeit ca. 6 Monate
+- Kunststoffpflege im Innenraum
 
 ### White-Gloss Ceramic
 
-- Reinigung und Innenraumpflege wie im Paket White-Gloss Signature; Keramikversiegelung ersetzt den Wachsauftrag
+- Reinigung außen und innen; Flugrost, Teer, Harz und alter Schutz kommen vom Lack
 - Lackdickenmessung
-- Mehrstufige Politur und Lackkorrektur, soweit der Lackzustand es zulässt
-- Keramikversiegelung mit Abperleffekt und passenden Pflegehinweisen
-- Glas- und Felgenversiegelung für Rundumschutz
-- Lederpflege und Tiefenimprägnierung im Innenraum
+- Mehrstufige Politur und Lackkorrektur in zwei Stufen, soweit der Lackzustand es zulässt
+- Keramikversiegelung auf dem Lack mit Abperleffekt, Standzeit bis zu 1 Jahr
+- Pflegehinweise für die Zeit danach
+
+### White-Gloss Ceramic High End
+
+- Alles aus White-Gloss Ceramic, auch bei stärkerer Verschmutzung ohne Aufpreis
+- Keramikversiegelung in der höchsten Stufe, Standzeit 3 bis 4 Jahre
+- 3 Jahre Garantie auf die Schutzleistung der Keramik
+- Räder abnehmen, Felgen reinigen und versiegeln
+- Scheibenversiegelung
+- Leder oder Sitze intensiv reinigen und pflegen
+- Kunststoffpflege und Politur von Klavierlack im Innenraum
+- Tierhaare, Gerüche und Dachhimmel
+- Oberflächen im Motorraum reinigen, beim Cabrio auch das Verdeck
+- Nicht dabei: Reparaturen und Imprägnierung des Verdecks
+
+3 Jahre Garantie auf die Schutzleistung der Keramik, bei jährlicher Kontrolle und Pflege bei White-Gloss. Lässt die Schutzleistung nach, bessern wir nach. Ausgenommen sind Schäden durch Unfall, Steinschlag und falsche Pflege. Deine gesetzlichen Rechte bleiben davon unberührt.

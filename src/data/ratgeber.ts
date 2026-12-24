@@ -43,7 +43,7 @@ export const articles: Article[] = priced(() => [
       {
         heading: "Wovon die Haltbarkeit abhängt",
         paragraphs: [
-          `Die Haltbarkeit einer Keramikversiegelung hängt vom Produkt und der anschließenden Pflege ab. Das Paket White-Gloss Ceramic ab ${prices.keramik}\u00a0€ enthält die Lackvorbereitung und die Beschichtung.`,
+          `Die Haltbarkeit einer Keramikversiegelung hängt vom Produkt und der anschließenden Pflege ab. Das Paket White-Gloss Ceramic ab ${prices.keramik}\u00a0€ enthält die Lackvorbereitung und die Beschichtung mit einer Standzeit bis zu 1 Jahr. Bei Ceramic High End ab ${prices.highend.toLocaleString("de-DE")}\u00a0€ sind es 3 bis 4 Jahre.`,
           "Steht dein Auto im Freien oder fährst du viel, ist der Lack stärker beansprucht. Wir prüfen ihn und besprechen mit dir, welche Beschichtung zu deiner Nutzung passt.",
         ],
       },
@@ -58,7 +58,7 @@ export const articles: Article[] = priced(() => [
         heading: "Welche Nachteile und Grenzen hat eine Keramikversiegelung?",
         paragraphs: [
           "Der Lack braucht weiterhin regelmäßige Wäsche. Vor Steinschlägen und mechanischen Kratzern schützt die Keramik nicht zuverlässig.",
-          "Schon vor der ersten Fahrt braucht die Beschichtung Zeit zum Aushärten. Dafür gelten die Vorgaben des Herstellers. Eine pauschale Haltbarkeit in Jahren lässt sich daraus nicht ableiten.",
+          "Schon vor der ersten Fahrt braucht die Beschichtung Zeit zum Aushärten. Dafür gelten die Vorgaben des Herstellers. Wie lange die Schicht hält, hängt von der Stufe und der Pflege ab. Die Aushärtezeit allein sagt darüber nichts aus.",
         ],
       },
       {
@@ -94,7 +94,7 @@ export const articles: Article[] = priced(() => [
         heading: "Wofür du bei der Versiegelung bezahlst",
         paragraphs: [
           "Der größte Teil der Zeit entfällt nicht auf das Auftragen der Keramik, sondern auf Reinigung, Entfernung von Ablagerungen und Lackkorrektur. Ohne diese Schritte haftet die Beschichtung ungleichmäßig.",
-          "Im Paket enthalten sind außerdem Glas- und Felgenversiegelung sowie Lederpflege. Die Politur vor der Versiegelung ist inklusive. Wie lange wir brauchen, hängt vom Zustand des Lacks ab.",
+          "Die Politur vor der Versiegelung ist inklusive. Felgen- und Scheibenversiegelung sowie Lederpflege gehören zum größeren Paket White-Gloss Ceramic High End. Wie lange wir brauchen, hängt vom Zustand des Lacks ab.",
         ],
       },
       {
@@ -193,7 +193,7 @@ export const articles: Article[] = priced(() => [
       {
         heading: "Preise für die Abholung",
         paragraphs: [
-          "Für die Fahrt zählt der Abholort, bei allen Paketen gleich. Den Betrag und den Rückgabetermin stimmen wir vorab ab. Für die vereinbarten Arbeiten hast du einen Ansprechpartner und erhältst eine Rechnung.",
+          "Den Hol- und Bringservice gibt es ab dem Paket Signature. Für die Fahrt zählt der Abholort. Den Betrag und den Rückgabetermin stimmen wir vorab ab. Für die vereinbarten Arbeiten hast du einen Ansprechpartner und erhältst eine Rechnung.",
           `${pickupTierSummary()}.`,
           `${pickupKeramikNote()}. Zu unseren Abholorten zählen Tübingen, Nagold, Freudenstadt, Böblingen und Sindelfingen.`,
         ],
@@ -380,7 +380,7 @@ export const articles: Article[] = priced(() => [
         paragraphs: [
           "Nimm den Rückgabekatalog deines Leasinggebers zum Gespräch mit. Eine saubere Tür kann weiterhin eine Delle haben, und an einer frisch gereinigten Felge sieht man einen Bordsteinschaden weiterhin. Wir gehen die auffälligen Stellen mit dir durch. Dann kannst du entscheiden, wofür du vor der Abgabe noch Geld ausgeben möchtest.",
           `Das Paket White-Gloss Signature ab ${prices.premium}\u00a0€ umfasst die Innenraumreinigung und eine einstufige Lackpolitur. Das Paket White-Gloss Ceramic lohnt sich nur, wenn das Fahrzeug danach noch länger bleibt.`,
-          "Für Autohäuser und Flotten kalkulieren wir nach Fahrzeuganzahl und Zustand. In Horb und Freudenstadt holen wir dein Auto kostenlos ab, für Nagold und Rottenburg richtet sich der Preis nach der Entfernung.",
+          "Für Autohäuser und Flotten kalkulieren wir nach Fahrzeuganzahl und Zustand. In Horb und Freudenstadt holen wir dein Auto ab dem Paket Signature kostenlos ab, für Nagold und Rottenburg richtet sich der Preis nach der Entfernung.",
         ],
       },
     ],
@@ -407,9 +407,9 @@ export const articles: Article[] = priced(() => [
         ],
       },
       {
-        heading: "Drei Pakete, ein Inhaber",
+        heading: "Vier Pakete, ein Inhaber",
         paragraphs: [
-          `White-Gloss Classic ab ${prices.basis}\u00a0€, White-Gloss Signature ab ${prices.premium}\u00a0€, White-Gloss Ceramic ab ${prices.keramik}\u00a0€. Inhaber Lars Hägele, Arnistal 27, 72160 Horb am Neckar.`,
+          `White-Gloss Classic ab ${prices.basis}\u00a0€, White-Gloss Signature ab ${prices.premium}\u00a0€, White-Gloss Ceramic ab ${prices.keramik}\u00a0€, White-Gloss Ceramic High End ab ${prices.highend.toLocaleString("de-DE")}\u00a0€. Inhaber Lars Hägele, Arnistal 27, 72160 Horb am Neckar.`,
           "Frag unverbindlich über die Website, telefonisch unter 0152 33540284 oder per WhatsApp an. Wir vereinbaren den Endpreis mit dir nach der Begutachtung.",
         ],
       },
@@ -432,7 +432,7 @@ export const articles: Article[] = priced(() => [
         heading: "Warum die Lackvorbereitung wichtig ist",
         paragraphs: [
           `Keramik verbindet sich mit sauberem, gleichmäßigem Klarlack. Deshalb gehört mehrstufige Korrektur ins Paket White-Gloss Ceramic ab ${prices.keramik}\u00a0€, nicht nur das Auftragen der Schicht.`,
-          `Wie lange wir brauchen, hängt vom Zustand des Lacks ab. Glas- und Felgenversiegelung sowie Lederpflege sind enthalten. ${pickupKeramikNote()}.`,
+          `Wie lange wir brauchen, hängt vom Zustand des Lacks ab. Bei White-Gloss Ceramic High End versiegeln wir auch Felgen und Scheiben und pflegen das Leder. ${pickupKeramikNote()}.`,
           "Erzähl uns vor dem Termin, ob du den Lack schon hast polieren oder beschichten lassen. Auch eine einzelne nachlackierte Tür ist eine hilfreiche Information. So können wir bei der Begutachtung gleich die betroffene Fläche mit dem benachbarten Bauteil vergleichen.",
         ],
       },
