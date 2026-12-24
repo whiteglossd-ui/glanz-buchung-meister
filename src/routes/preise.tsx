@@ -13,7 +13,8 @@ import {
   freePickupLocations,
   extras,
   packageAnchor,
-  packages,
+  aktivePakete,
+  express,
   pickupKeramikNote,
   pickupAddressNote,
   pickupTierSummary,
@@ -37,7 +38,11 @@ const packagePhotos = {
   basis: ["cockpit-wide", "Lenkrad und Armaturenbrett in einem dunklen Fahrzeuginnenraum"],
   premium: ["polish-sq", "Poliermaschine bei der Bearbeitung des Lacks"],
   keramik: ["beads-sq", "Wassertropfen auf einer versiegelten Lackoberfläche"],
+  highend: ["foam-sq", "Schaum auf dunklem Lack bei der Fahrzeugwäsche"],
 } as const;
+
+/** Fahrzeugklasse der Webseite ↔ Spalte der Express-Preise. */
+const expressKlasse = { kompakt: "kompakt", suv: "suv", transporter: "transporter" } as const;
 
 const packageImageSizes = "auto, (max-width: 699px) 90vw, (max-width: 999px) 43vw, 490px";
 
@@ -66,7 +71,7 @@ export const Route = createFileRoute("/preise")({
     pageHead({
       title: "Fahrzeugaufbereitung Preise Horb & Loßburg",
       description:
-        `Preise Fahrzeugaufbereitung: ${packages.map((p) => `${p.name.replace("White-Gloss ", "")} ab ${money(p.price)}\u00a0€`).join(", ")} inkl. MwSt. ${googleRating.ratingValue.toLocaleString("de-DE")} Sterne (${googleRating.reviewCount} Bewertungen), Hol- und Bringservice.`,
+        `Preise Fahrzeugaufbereitung: ${aktivePakete.map((p) => `${p.name.replace("White-Gloss ", "")} ab ${money(p.price)}\u00a0€`).join(", ")} inkl. MwSt. ${googleRating.ratingValue.toLocaleString("de-DE")} Sterne (${googleRating.reviewCount} Bewertungen), Hol- und Bringservice.`,
       path: "/preise",
       robots: match.search.paket ? "noindex,follow" : undefined,
       ...sandboxHeroPreload("/preise"),
@@ -92,7 +97,7 @@ function PreisePage() {
         alt=""
         kicker="Preisübersicht"
         title="Was kostet eine Fahrzeugaufbereitung in Horb und Loßburg?"
-        lead={`Vergleiche die drei Pakete oder berechne den Preis für dein Auto. Die Einstiegspreise gelten für die Kompaktklasse ${site.vatNote}`}
+        lead={`Vergleiche die Pakete oder berechne den Preis für dein Auto. Die Einstiegspreise gelten für die Kompaktklasse ${site.vatNote}`}
         crumbs={[
           { label: "Startseite", to: "/" },
           { label: "Preise & Pakete" },
@@ -112,7 +117,7 @@ function PreisePage() {
       </PageHero>
       <div className="wrap pricing-content">
         <ol id="paketkatalog" className="packs list-none p-0" aria-label="Aufbereitungspakete">
-          {packages.map((p) => {
+          {aktivePakete.map((p) => {
             const [image, alt] = packagePhotos[p.id];
             const photo = `/media/dark/gen/${image}`;
             const classic = p.id === "basis";
@@ -149,7 +154,7 @@ function PreisePage() {
                   <p className="pack__price"><small>ab</small> {eur(p.price)}</p>
                   <p className="pricing-card-copy">
                     {site.vatNote}
-                    {p.id === "keramik" ? " · Politur vor dem Versiegeln inklusive" : ""}
+                    {p.id === "keramik" || p.id === "highend" ? " · Politur vor dem Versiegeln inklusive" : ""}
                   </p>
                   <div className="pricing-actions">
                     <PackageLink pack={p} className={ctaPrimary}>
@@ -166,9 +171,10 @@ function PreisePage() {
                     {p.id === "basis" && <p className="mt-3 text-sm text-muted">Eine Lackpolitur ist erst ab Signature enthalten.</p>}
                     {p.id === "keramik" && (
                       <p className="mt-3 text-sm text-muted">
-                        Wie lange die Versiegelung hält, hängt von der Beschichtung, der Nutzung und der Pflege ab.
+                        Wie lange die Versiegelung hält, hängt auch davon ab, wie du dein Auto nutzt und pflegst.
                       </p>
                     )}
+                    {p.garantie && <p className="mt-3 text-sm text-muted">{p.garantie}</p>}
                   </details>
                 </div>
               </li>
@@ -214,7 +220,7 @@ function PreisePage() {
                 <h3 className="pricing-card-title">{c.label}</h3>
                 <p className="pricing-card-copy">{c.hint}</p>
                 <dl className="class-prices">
-                  {packages.map((p) => (
+                  {aktivePakete.map((p) => (
                     <div key={p.id}>
                       <dt>{p.name.replace(/^White-Gloss /, "")}</dt>
                       <dd>ab {eur(klassenPreis(p.price, c.factor))}</dd>
@@ -225,6 +231,35 @@ function PreisePage() {
             ))}
           </ul>
         </section>
+
+        {express.length > 0 && (
+          <section className="pricing-section" aria-labelledby="express-heading">
+            <h2 id="express-heading" className="pricing-section-title">Express: spontan, wenn gerade Platz ist</h2>
+            <p className="pricing-intro">
+              Kurze Reinigung für Autos in normalem Zustand. Schreib uns per WhatsApp, dann sagen wir dir, ob gerade eine Lücke frei ist.
+              Du bringst dein Auto selbst, eine Termingarantie gibt es nicht. Flecken, Tierhaare, Geruch, Politur und Versiegelung gehören nicht dazu.
+            </p>
+            <ul className="pricing-vehicles" role="list">
+              {express.map((x) => (
+                <li key={x.id} className="pricing-vehicle">
+                  <h3 className="pricing-card-title">{x.label}</h3>
+                  <p className="pricing-card-copy">{x.text}</p>
+                  <dl className="class-prices">
+                    {vehicleClasses.map((c) => (
+                      <div key={c.id}>
+                        <dt>{c.label}</dt>
+                        <dd>{eur(x.preise[expressKlasse[c.id]])}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </li>
+              ))}
+            </ul>
+            <a className={`${ctaGhost} mt-6`} href={`${site.whatsappHref}?text=${encodeURIComponent("Hallo White-Gloss, habt ihr gerade eine Lücke für eine Express-Reinigung?")}`} target="_blank" rel="noopener noreferrer">
+              Express per WhatsApp anfragen
+            </a>
+          </section>
+        )}
 
         <section className="pricing-section" aria-labelledby="zusatzleistungen">
           <h2 id="zusatzleistungen" className="pricing-section-title">Zusatzleistungen</h2>
@@ -260,14 +295,14 @@ function PreisePage() {
           <h2 id="abholpreise-heading" className="pricing-section-title">Hol- und Bringservice</h2>
           <p className="pricing-intro">{workshopCopy.pickup}</p>
           <p className="pricing-intro">
-            Für Classic, Signature und Ceramic gelten dieselben Abholkosten. Alle Preise {site.vatNote}{" "}
+            Den Hol- und Bringservice gibt es ab dem Paket Signature, bei Classic und Express bringst du dein Auto zu uns. Alle Preise {site.vatNote}{" "}
             <Link to="/abholservice" className="underline underline-offset-4">
               Alle Abholorte ansehen
             </Link>
           </p>
           <div className="pickup-table mt-6" role="region" tabIndex={0} aria-label="Kosten für Abholung und Rückgabe">
             <table style={{ minWidth: 0 }}>
-              <caption className="sr-only">Abholkosten für alle drei Pakete</caption>
+              <caption className="sr-only">Abholkosten ab dem Paket Signature</caption>
               <thead>
                 <tr>
                   <th scope="col">Abholort</th>

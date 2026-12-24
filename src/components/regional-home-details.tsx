@@ -59,7 +59,7 @@ export function RegionalHomeDetails() {
           <article className="loc" data-reveal>
             <h3 className="h3">Abholung in Freudenstadt</h3>
             <p className="muted">
-              Der Hol- und Bringservice ist in Freudenstadt für alle Pakete{" "}
+              Der Hol- und Bringservice ist in Freudenstadt ab dem Paket Signature{" "}
               {cityPickupPriceText(freudenstadt)}. Wir vereinbaren die Uhrzeit direkt mit dir.
             </p>
             <Link className="tlink min-h-11" to="/abholservice/$city" params={{ city: "freudenstadt" }}>

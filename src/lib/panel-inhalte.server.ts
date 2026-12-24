@@ -1,7 +1,8 @@
-import { KEINE_INHALTE, frageId, type PanelInhalte, type PanelSondertag, type PanelTag } from "../data/panel-inhalte.ts";
+import { KEINE_INHALTE, frageId, type PanelInhalte, type PanelPaket, type PanelSondertag, type PanelTag } from "../data/panel-inhalte.ts";
 import { cities, services } from "../data/site.ts";
+import { EXTRA_IM_MODELL, PAKET_IM_MODELL } from "./modell-preise.ts";
 import type { FassungState } from "./fassung.server.ts";
-import { preisEinsetzen } from "./fassung.server.ts";
+import { fassungAngebot, preisEinsetzen } from "./fassung.server.ts";
 
 /**
  * Vertrag v3, Teil „inhalte“: Texte, Google-Angaben, Fragen, Öffnungszeiten und Abholorte aus dem Panel.
@@ -70,7 +71,25 @@ export function panelInhalteAus(state: FassungState): PanelInhalte {
   const abholorte = objekt(quelle.abholorte);
   if (abholorte.geaendert === true && Array.isArray(abholorte.orte))
     inhalte.abholorte = abholorte.orte.map((ort) => objekt(ort).id).filter((id): id is string => cities.some((city) => city.slug === id));
+  inhalte.angebot = angebotAus(state);
   return JSON.stringify(inhalte) === JSON.stringify(KEINE_INHALTE) ? KEINE_INHALTE : inhalte;
+}
+
+/** Pakete, Express und Hol- und Bringservice für Paket- und Preisseiten: dieselbe Fassung wie im Konfigurator. */
+function angebotAus(state: FassungState): PanelInhalte["angebot"] {
+  if (state.source !== "fassung" || !state.angebot) return null;
+  const { pakete, express, holBring } = fassungAngebot(state);
+  const extras = state.priceModel.extras as Record<string, { includedIn?: string[] } | undefined>;
+  const seite = (paket: string) => (Object.keys(PAKET_IM_MODELL) as PanelPaket["id"][]).find((id) => PAKET_IM_MODELL[id] === paket);
+  return {
+    pakete: pakete.flatMap(({ id: paket, titel, enthalten, standzeit, garantie }) => {
+      const id = seite(paket);
+      const inklusive = Object.keys(EXTRA_IM_MODELL).filter((extra) => extras[EXTRA_IM_MODELL[extra]]?.includedIn?.includes(paket));
+      return id ? [{ id, titel, items: enthalten.length ? enthalten : null, standzeit, garantie, inklusive }] : [];
+    }),
+    express,
+    holBring: holBring.pakete.flatMap((paket) => seite(paket) ?? []),
+  };
 }
 
 /** Kennung einer eingebauten Frage im Panel. */

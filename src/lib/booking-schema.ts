@@ -39,7 +39,7 @@ const bookingFields = z.object({
     .optional()
     .refine((v) => !v || timeSlots.includes(v), "Ungültige Uhrzeit"),
   note: z.string().max(2000).optional(),
-  packageId: z.enum(["basis", "premium", "keramik"]),
+  packageId: z.enum(["basis", "premium", "keramik", "highend"]),
   classId: z.enum(["kompakt", "suv", "transporter"]),
   extraIds: z
     .array(z.string().max(40))

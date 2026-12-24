@@ -1,5 +1,5 @@
 import { aufNeun, klassenPreis, onPriceChange, priced, prices, stufenPreise, vehicleFactors } from "./prices.ts";
-import { eur } from "../lib/utils.ts";
+import { eur, money } from "../lib/utils.ts";
 import { lossburgAddressLabel, lossburgLocation } from "./home-location.ts";
 import { openingHours, workshopCopy } from "./workshop-hours.ts";
 import { mitPanelFragen, mitPanelLeistungen, mitPanelOrten, panelInhalte } from "./panel-inhalte.ts";
@@ -92,7 +92,7 @@ export const vehicleClasses: VehicleClass[] = priced(() => [
   },
 ]);
 
-export type PackageId = "basis" | "premium" | "keramik";
+export type PackageId = "basis" | "premium" | "keramik" | "highend";
 
 export type Package = {
   id: PackageId;
@@ -104,9 +104,28 @@ export type Package = {
   price: number;
   featured?: boolean;
   items: string[];
+  /** Garantie, falls es für das Paket eine gibt. */
+  garantie?: string;
 };
 
-export const packages: Package[] = priced(() => [
+/** Garantie bei Ceramic High End, nur mit den Angaben von Lars (24.12.2026). Einzige Garantie-Aussage der Webseite. */
+export const highEndGarantie =
+  "3 Jahre Garantie auf die Schutzleistung der Keramik, bei jährlicher Kontrolle und Pflege bei White-Gloss. Lässt die Schutzleistung nach, bessern wir nach. Ausgenommen sind Schäden durch Unfall, Steinschlag und falsche Pflege. Deine gesetzlichen Rechte bleiben davon unberührt.";
+
+/** Leistungen, Garantie und Standzeit aus dem Panel gehen vor, sonst gilt der eingebaute Text. */
+const mitPanelPaketen = (liste: Package[]): Package[] =>
+  liste.map((p) => {
+    const panel = panelInhalte().angebot?.pakete.find((x) => x.id === p.id);
+    if (!panel) return p;
+    return {
+      ...p,
+      name: `White-Gloss ${panel.titel}`,
+      items: panel.items ? [...panel.items, ...(panel.standzeit ? [`Standzeit der Keramik: ${panel.standzeit}`] : [])] : p.items,
+      garantie: panel.garantie ?? undefined,
+    };
+  });
+
+export const packages: Package[] = priced(() => mitPanelPaketen([
   {
     id: "basis",
     kicker: "Innen- und Außenreinigung",
@@ -138,28 +157,63 @@ export const packages: Package[] = priced(() => [
       "Einstufige Lackpolitur für gleichmäßigen Glanz",
       "Tiefenreinigung von Innenraum und Textilien",
       "Wachs, Haltbarkeit ca. 6 Monate",
+      "Kunststoffpflege im Innenraum",
     ],
   },
   {
     id: "keramik",
-    kicker: "Tiefenreinigung, mehrstufige Lackkorrektur & Keramikversiegelung",
+    kicker: "Reinigung, mehrstufige Lackkorrektur & Keramikversiegelung",
     name: "White-Gloss Ceramic",
     searchLabel: "Lackkorrektur und Versiegelung",
     seoName: "White-Gloss Ceramic – Keramikversiegelung inkl. Lackkorrektur in Horb",
-    body: `Wir messen die Lackdicke, polieren und korrigieren den Lack in mehreren Schritten. Erst danach tragen wir die Keramikversiegelung auf. Politur vor der Versiegelung inklusive. Dazu kommen Glas- und Felgenversiegelung sowie Lederpflege. Ab ${prices.keramik}\u00a0€ inkl. 19 % MwSt. für die Kompaktklasse.`,
+    body: `Wir reinigen dein Auto innen und außen, messen die Lackdicke und polieren den Lack in zwei Stufen. Erst danach tragen wir die Keramikversiegelung auf, Standzeit bis zu 1 Jahr. Politur vor der Versiegelung inklusive. Ab ${prices.keramik}\u00a0€ inkl. 19 % MwSt. für die Kompaktklasse.`,
     price: prices.keramik,
     items: [
-      "Reinigung und Innenraumpflege wie im Paket White-Gloss Signature; Keramikversiegelung ersetzt den Wachsauftrag",
+      "Reinigung außen und innen; Flugrost, Teer, Harz und alter Schutz kommen vom Lack",
       "Lackdickenmessung",
-      "Mehrstufige Politur und Lackkorrektur, soweit der Lackzustand es zulässt",
-      "Keramikversiegelung mit Abperleffekt und passenden Pflegehinweisen",
-      "Glas- und Felgenversiegelung für Rundumschutz",
-      "Lederpflege und Tiefenimprägnierung im Innenraum",
+      "Mehrstufige Politur und Lackkorrektur in zwei Stufen, soweit der Lackzustand es zulässt",
+      "Keramikversiegelung auf dem Lack mit Abperleffekt, Standzeit bis zu 1 Jahr",
+      "Pflegehinweise für die Zeit danach",
     ],
   },
+  {
+    id: "highend",
+    kicker: "Keramik-Vollstufe für Lack, Felgen, Glas und Innenraum",
+    name: "White-Gloss Ceramic High End",
+    searchLabel: "Keramik-Vollstufe",
+    seoName: "White-Gloss Ceramic High End – Keramikversiegelung mit 3 Jahren Garantie in Horb",
+    body: `Unser größtes Paket: Zur zweistufigen Politur kommt eine Keramikversiegelung mit 3 bis 4 Jahren Standzeit. Räder, Scheiben, Leder, Kunststoffe und Klavierlack sind dabei. Der Zustand deines Autos kostet hier nichts extra. Ab ${prices.highend.toLocaleString("de-DE")}\u00a0€ inkl. 19 % MwSt. für die Kompaktklasse.`,
+    price: prices.highend,
+    garantie: highEndGarantie,
+    items: [
+      "Alles aus White-Gloss Ceramic, auch bei stärkerer Verschmutzung ohne Aufpreis",
+      "Keramik-Vollstufe auf dem Lack, Standzeit 3 bis 4 Jahre",
+      "3 Jahre Garantie auf die Schutzleistung der Keramik",
+      "Räder abnehmen, Felgen reinigen und versiegeln",
+      "Scheibenversiegelung",
+      "Leder oder Sitze intensiv reinigen und pflegen",
+      "Kunststoffpflege und Politur von Klavierlack im Innenraum",
+      "Tierhaare, Gerüche und Dachhimmel",
+      "Oberflächen im Motorraum reinigen, beim Cabrio auch das Verdeck",
+      "Nicht dabei: Reparaturen und Imprägnierung des Verdecks",
+    ],
+  },
+]));
+
+/** Pakete zum Vergleichen und Buchen: Reihenfolge und Auswahl aus dem Panel. Ein ausgeblendetes Paket behält seine Seite, damit kein Link bricht. */
+export const aktivePakete: Package[] = priced(() => {
+  const reihe = panelInhalte().angebot?.pakete;
+  return reihe ? reihe.flatMap((x) => packages.filter((p) => p.id === x.id)) : [...packages];
+});
+
+/** Express: spontane Lücken, nur per WhatsApp und nur bei normalem Zustand (Lars, 24.12.2026, 02:11 Uhr). */
+export const express = priced(() => panelInhalte().angebot?.express ?? [
+  { id: "aussen", label: "Außen waschen", preise: { kompakt: 39, suv: 49, transporter: 59 }, text: "Dein Auto kurz außen gewaschen." },
+  { id: "innen", label: "Innen-Schnellreinigung", preise: { kompakt: 49, suv: 59, transporter: 69 }, text: "Kurze Reinigung innen, ohne Shampoonieren." },
+  { id: "komplett", label: "Express komplett", preise: { kompakt: 79, suv: 99, transporter: 119 }, text: "Außen waschen und innen schnell reinigen." },
 ]);
 
-export const packageSlug = { basis: "classic", premium: "signature", keramik: "ceramic" } as const;
+export const packageSlug = { basis: "classic", premium: "signature", keramik: "ceramic", highend: "high-end" } as const;
 
 export const packageSearchAlias: Record<string, PackageId> = {
   basis: "basis",
@@ -177,8 +231,11 @@ export const packageSearchAlias: Record<string, PackageId> = {
   ceramic: "keramik",
   "white-gloss ceramic": "keramik",
   keramikschutz: "keramik",
-  "high-end": "keramik",
-  highend: "keramik",
+  "high-end": "highend",
+  highend: "highend",
+  high_end: "highend",
+  "ceramic high end": "highend",
+  "white-gloss ceramic high end": "highend",
 };
 
 export function parsePackageSearch(raw: unknown): PackageId | undefined {
@@ -192,6 +249,7 @@ export const packageServiceSlug: Record<PackageId, string> = {
   basis: "innenraumreinigung",
   premium: "lackkorrektur",
   keramik: "keramikversiegelung",
+  highend: "keramikversiegelung",
 };
 
 export function packageAnchor(id: PackageId) {
@@ -264,7 +322,7 @@ export const extras: Extra[] = priced(() => [
   {
     id: "glas",
     name: "Scheibenversiegelung",
-    hint: "Versiegelung von Front- und Seitenscheiben für besseres Abperlen und weniger Wischergeräusche",
+    hint: `Versiegelung von Front- und Seitenscheiben für besseres Abperlen und weniger Wischergeräusche. ${stufenPreise.glas}.`,
     price: prices.glas,
     group: "pflege",
   },
@@ -280,8 +338,8 @@ export const extras: Extra[] = priced(() => [
   },
   {
     id: "cabrio",
-    name: "Cabrio-Verdeckpflege",
-    hint: "Reinigung und Imprägnierung von Stoff- oder Vinylverdecken",
+    name: "Cabrio-Verdeck imprägnieren",
+    hint: `Imprägnierung von Stoff- oder Vinylverdecken. Reinigung des Verdecks ab ${prices.cabrioReinigung} €.`,
     price: prices.cabrio,
     group: "pflege",
     inspect: true,
@@ -291,6 +349,13 @@ export const extras: Extra[] = priced(() => [
     name: "Tierhaarentfernung",
     hint: `Zusätzliche Entfernung von Tierhaaren aus Polstern, Teppichen und Kofferraum. ${stufenPreise.tierhaar}.`,
     price: prices.tierhaar,
+    group: "pflege",
+  },
+  {
+    id: "kunststoff",
+    name: "Kunststoffpflege",
+    hint: "Pflege der Kunststoffe im Innenraum",
+    price: prices.kunststoff,
     group: "pflege",
   },
   {
@@ -488,7 +553,7 @@ export const cities: City[] = priced(() => mitPanelOrten([
   },
 ]));
 
-// Von Lars am 16.12.2026 für alle Pakete beauftragt. Die Entfernung zur Ortsmitte
+// Von Lars am 16.12.2026 beauftragt, seit 24.12.2026 ab dem Paket Signature. Die Entfernung zur Ortsmitte
 // dient nur der Orientierung. Ein offener Preis ist kein kostenloser Transport.
 const FREE_PICKUP = [
   "horb-am-neckar", "voehringen", "sulz-am-neckar", "schopfloch", "dornstetten",
@@ -519,33 +584,46 @@ export const pickupAddressNote =
 
 type PickupCity = Pick<City, "slug">;
 
-export function cityPickupFee(city: PickupCity, _packageId?: PackageId): 0 | null {
-  return free.slugs.has(city.slug) ? 0 : null;
+/** Pakete mit Hol- und Bringservice: ab Signature (Lars, 24.12.2026, 02:11 Uhr), im Panel änderbar. */
+export function pickupIncluded(packageId: PackageId) {
+  return (panelInhalte().angebot?.holBring ?? ["premium", "keramik", "highend"]).includes(packageId);
+}
+/** Ohne Paket gilt die Ortsregel für alle Pakete mit Hol- und Bringservice. */
+export function cityPickupFee(city: PickupCity, packageId?: PackageId): 0 | null {
+  return free.slugs.has(city.slug) && (!packageId || pickupIncluded(packageId)) ? 0 : null;
 }
 
 export function cityPickupPriceText(city: PickupCity, packageId?: PackageId) {
+  if (packageId && !pickupIncluded(packageId)) return "ab Signature";
   return cityPickupFee(city, packageId) === 0 ? "kostenlos" : "Preis nach Entfernung";
 }
 
 export function pickupTierSummary(): string {
-  return `Kostenlos in ${freePickupLocations}. Für alle anderen Orte gilt der Preis nach Entfernung ab Horb am Neckar, ohne festen Tarif. ${pickupAddressNote}`;
+  return `Kostenlos in ${freePickupLocations}, ab dem Paket Signature. Für alle anderen Orte gilt der Preis nach Entfernung ab Horb am Neckar, ohne festen Tarif. ${pickupAddressNote}`;
 }
 
 export function pickupKeramikNote(): string {
-  return "Auch bei White-Gloss Ceramic gelten dieselben Abholbedingungen";
+  return "Den Hol- und Bringservice gibt es ab White-Gloss Signature, auch vor der Leasingrückgabe";
 }
 
+/** Was ein Paket schon enthält. Eingebaut wie in der Preis-Matrix von Lars (24.12.2026), sonst aus dem Preismodell im Panel. */
+const INKLUSIVE: Partial<Record<PackageId, string[]>> = {
+  premium: ["kunststoff"],
+  highend: ["felgen", "ozon", "motor", "leder", "alcantara", "dachhimmel", "glas", "tierhaar", "kunststoff"],
+};
 export function extraIncluded(packageId: PackageId | undefined, extraId: string) {
-  return packageId === "keramik" && (extraId === "glas" || extraId === "leder");
+  if (!packageId) return false;
+  const panel = panelInhalte().angebot?.pakete.find((p) => p.id === packageId);
+  return (panel?.inklusive ?? INKLUSIVE[packageId] ?? []).includes(extraId);
 }
 
-/** Ab-Preise aller Pakete für eine Fahrzeugklasse, z. B. „Classic ab 209 €, Signature ab 469 €, Ceramic ab 1.119 €“. */
+/** Ab-Preise aller Pakete für eine Fahrzeugklasse, z. B. „Classic ab 209 €, Signature ab 469 €, Ceramic ab 749 €, Ceramic High End ab 1.499 €“. */
 export function classPriceLine(klass: VehicleClass) {
-  return packages.map((p) => `${p.name.replace(/^White-Gloss /, "")} ab ${eur(klassenPreis(p.price, klass.factor))}`).join(", ");
+  return aktivePakete.map((p) => `${p.name.replace(/^White-Gloss /, "")} ab ${eur(klassenPreis(p.price, klass.factor))}`).join(", ");
 }
 
 /**
- * Preissystem V10: Paketpreis × Fahrzeugklasse, Extras ohne Klassenaufschlag, Endpreis in ganzen Euro mit Endziffer 9.
+ * Preissystem V10: Paketpreis × Fahrzeugklasse auf 9, dazu Extras ohne Klassenaufschlag, Endpreis in ganzen Euro mit Endziffer 9.
  * Alcantara und Dachhimmel können dieselbe Fläche betreffen: Es zählt nur der höhere Betrag. Gleiche Regeln wie im Konfigurator.
  */
 export function quoteTotal(opts: {
@@ -562,7 +640,7 @@ export function quoteTotal(opts: {
     .reduce((s, e) => s + e.price, 0) - (maximum ? Math.min(prices.alcantara, prices.dachhimmel) : 0);
   const city = opts.citySlug ? cities.find((c) => c.slug === opts.citySlug) : undefined;
   const pickup = city ? cityPickupFee(city, opts.packageId) : opts.citySlug ? null : 0;
-  const subtotal = aufNeun(pack.price * klass.factor + extrasSum);
+  const subtotal = aufNeun(klassenPreis(pack.price, klass.factor) + extrasSum);
   return {
     pack,
     klass,
@@ -625,13 +703,11 @@ export const defaultRequestDetails = [
 const packageById = (id: PackageId) => packages.find((p) => p.id === id)!;
 const packageFrom = (id: PackageId) => `${packageById(id).name} ab ${eur(packageById(id).price)}`;
 const extraPrice = (id: string) => eur(extras.find((e) => e.id === id)!.price);
-export let leasingFromPrice: number = prices.leasing;
+/** Leasingrückgabe: kein eigenes Paket, der Preis ist der von Signature (Lars, 24.12.2026, 02:12 Uhr). */
+export let leasingFromPrice: number = prices.premium;
 onPriceChange(() => {
-  leasingFromPrice = prices.leasing;
+  leasingFromPrice = prices.premium;
 });
-/** Garantie bei Ceramic High End, nur mit den Angaben von Lars (24.12.2026). Einzige Garantie-Aussage der Webseite. */
-export const highEndGarantie =
-  "3 Jahre Garantie auf die Schutzleistung der Keramik, bei jährlicher Kontrolle und Pflege bei White-Gloss. Lässt die Schutzleistung nach, bessern wir nach. Ausgenommen sind Schäden durch Unfall, Steinschlag und falsche Pflege. Deine gesetzlichen Rechte bleiben davon unberührt.";
 export const leasingLimit = "Auch nach der Aufbereitung kann bei der Leasingrückgabe eine Nachzahlung anfallen.";
 
 export const services: ServicePage[] = priced(() => mitPanelLeistungen([
@@ -680,7 +756,11 @@ export const services: ServicePage[] = priced(() => mitPanelLeistungen([
         },
         {
           name: packageFrom("keramik"),
-          text: `Lackdickenmessung, mehrstufige Politur und Lackkorrektur, erst danach Keramikversiegelung. Glas- und Felgenversiegelung sowie Lederpflege sind enthalten.`,
+          text: `Reinigung außen und innen, Lackdickenmessung, mehrstufige Politur und Lackkorrektur, erst danach Keramikversiegelung mit einer Standzeit bis zu 1 Jahr.`,
+        },
+        {
+          name: packageFrom("highend"),
+          text: `Alles aus ${packageById("keramik").name}, dazu Keramik mit 3 bis 4 Jahren Standzeit, Felgen- und Scheibenversiegelung, Leder- und Kunststoffpflege.`,
         },
         {
           name: "Fahrzeugklasse",
@@ -783,7 +863,7 @@ export const services: ServicePage[] = priced(() => mitPanelLeistungen([
       },
       {
         title: "Pflegen",
-        text: "Welche Kunststoff- und Lederflächen wir zusätzlich pflegen, vereinbaren wir vorab. Im Paket Ceramic ist die Lederpflege enthalten.",
+        text: "Welche Kunststoff- und Lederflächen wir zusätzlich pflegen, vereinbaren wir vorab. Bei Signature ist die Kunststoffpflege enthalten, bei Ceramic High End auch die Lederpflege.",
       },
       {
         title: "Geruch",
@@ -917,14 +997,14 @@ export const services: ServicePage[] = priced(() => mitPanelLeistungen([
     image: "/media/keramik.webp",
     imageAlt: "Spiegelnde Motorhaube eines Kundenfahrzeugs nach der Lackaufbereitung",
     bullets: [
-      "Alles aus White-Gloss Signature",
+      "Reinigung innen und außen",
       "Lackdickenmessung, mehrstufige Politur und Lackkorrektur",
-      "Keramikversiegelung, Glas- und Felgenversiegelung",
-      "Lederpflege",
+      "Ceramic: Keramikversiegelung mit bis zu 1 Jahr Standzeit",
+      "Ceramic High End: 3 bis 4 Jahre Standzeit, mit Felgen, Glas und Lederpflege",
     ],
     body: [
       "Bei White-Gloss Ceramic messen wir zuerst die Lackdicke. Dann polieren und korrigieren wir den Lack in mehreren Schritten. Diese Arbeiten sind im Preis enthalten.",
-      "Erst danach tragen wir die Keramikversiegelung auf. Sie ersetzt das Wachs aus Signature. Auch Glas und Felgen werden versiegelt.",
+      `Erst danach tragen wir die Keramikversiegelung auf. Sie ersetzt das Wachs aus Signature und hält bis zu 1 Jahr. Mit Ceramic High End ab ${eur(prices.highend)} sind es 3 bis 4 Jahre, Glas und Felgen werden mit versiegelt. ${highEndGarantie}`,
     ],
     suitedFor: [
       "Neuwagen und gepflegte Gebrauchtwagen, die du noch länger fahren möchtest",
@@ -988,7 +1068,7 @@ export const services: ServicePage[] = priced(() => mitPanelLeistungen([
     ],
     body: [
       "Leder braucht die richtige Pflege, keine aggressive Chemie. Wir reinigen zuerst gründlich und lassen die Pflege danach einziehen.",
-      `Die Lederpflege ab ${prices.leder}\u00a0€ umfasst Tiefenreinigung und Imprägnierung. Sie ist als Zusatzleistung erhältlich. Das Paket White-Gloss Ceramic enthält ebenfalls Lederpflege.`,
+      `Die Lederpflege ab ${prices.leder}\u00a0€ umfasst Tiefenreinigung und Imprägnierung. Sie ist als Zusatzleistung erhältlich. Im Paket White-Gloss Ceramic High End ist sie enthalten.`,
     ],
   },
   {
@@ -1024,7 +1104,7 @@ export const services: ServicePage[] = priced(() => mitPanelLeistungen([
       `Leasingrückläufer vor Rückgabe prüfen und reinigen ab ${leasingFromPrice} €. Keine Garantie auf null Nachzahlung. Hol- und Bringservice in ${freePickupCount} Orten kostenlos.`,
     teaser: "Wir prüfen Gebrauchsspuren und planen die Pflege passend zu deinem Rückgabetermin.",
     intro:
-      `Du gibst dein privates Leasingauto zurück? Wir prüfen es vor der Rückgabe mit dir. Wir zeigen dir, welche Arbeiten sich lohnen, damit du unnötige Nachzahlungen vermeiden kannst. Leasingaufbereitung ab ${leasingFromPrice} €, auf Wunsch mit Hol- und Bringservice.`,
+      `Du gibst dein privates Leasingauto zurück? Wir prüfen es vor der Rückgabe mit dir. Wir zeigen dir, welche Arbeiten sich lohnen, damit du unnötige Nachzahlungen vermeiden kannst. Leasingaufbereitung mit White-Gloss Signature ab ${leasingFromPrice} €, auf Wunsch mit Hol- und Bringservice.`,
     group: "finish",
     fromPrice: leasingFromPrice,
     image: "/media/hero.webp",
@@ -1169,7 +1249,7 @@ export const detailingFaqs = priced(() => mitPanelFragen([
   {
     group: "Abholservice",
     q: "Bietet White-Gloss Detailing Fahrzeugaufbereitung und Hol- und Bringservice auch für Freudenstadt und Loßburg an?",
-    a: `Ja. In Freudenstadt, Loßburg und Dornstetten holen wir dein Auto kostenlos ab und bringen es zurück. Ab ${lossburgLocation.opening} findest du unsere Werkstatt in der ${lossburgAddressLabel}. Dort ist die Annahme nach bestätigtem Termin in der ${lossburgLocation.handover} möglich. Büro und Fahrzeugannahme bleiben in Horb (${site.street}, ${site.postalCode} ${site.city}).`,
+    a: `Ja. In Freudenstadt, Loßburg und Dornstetten holen wir dein Auto ab dem Paket Signature kostenlos ab und bringen es zurück. Ab ${lossburgLocation.opening} findest du unsere Werkstatt in der ${lossburgAddressLabel}. Dort ist die Annahme nach bestätigtem Termin in der ${lossburgLocation.handover} möglich. Büro und Fahrzeugannahme bleiben in Horb (${site.street}, ${site.postalCode} ${site.city}).`,
   },
   {
     group: "Werkstatt & Termine",
@@ -1192,7 +1272,7 @@ export const faqs = priced(() => mitPanelFragen([
   {
     group: "Kosten",
     q: "Was kostet eine Keramikversiegelung?",
-    a: `White-Gloss Ceramic ab ${packageById("keramik").price} € für die Kompaktklasse ${site.vatNote} Die mehrstufige Politur und Lackkorrektur vor der Versiegelung ist inklusive. Der Endpreis hängt von Fahrzeugklasse und Lackzustand ab.`,
+    a: `White-Gloss Ceramic ab ${money(packageById("keramik").price)} € für die Kompaktklasse ${site.vatNote} Die mehrstufige Politur und Lackkorrektur vor der Versiegelung ist inklusive, die Standzeit liegt bei bis zu 1 Jahr. Mit 3 bis 4 Jahren Standzeit gibt es Ceramic High End ab ${eur(prices.highend)}. Der Endpreis hängt von Fahrzeugklasse und Lackzustand ab.`,
   },
   {
     group: "Dauer",
@@ -1207,7 +1287,7 @@ export const faqs = priced(() => mitPanelFragen([
   {
     group: "Fahrzeugaufbereitung",
     q: "Was kostet eine Autoaufbereitung?",
-    a: `Für die ${vehicleClasses[0].label} beginnt die Aufbereitung mit ${packageFrom("basis")}. ${packageFrom("premium")} enthält zusätzlich Politur und Tiefenreinigung, ${packageFrom("keramik")} Lackkorrektur und Keramikversiegelung. Alle Preise inkl. MwSt.; für ${vehicleClasses
+    a: `Für die ${vehicleClasses[0].label} beginnt die Aufbereitung mit ${packageFrom("basis")}. ${packageFrom("premium")} enthält zusätzlich Politur und Tiefenreinigung, ${packageFrom("keramik")} Lackkorrektur und Keramikversiegelung. Die Keramik-Vollstufe ist ${packageFrom("highend")}. Alle Preise inkl. MwSt.; für ${vehicleClasses
       .slice(1)
       .map((klass) => klass.label)
       .join(" und ")} ist der Paketpreis höher, Zusatzleistungen kosten gleich viel. Den verbindlichen Preis nennen wir nach der Prüfung des Fahrzeugs.`,
@@ -1230,7 +1310,7 @@ export const faqs = priced(() => mitPanelFragen([
   {
     group: "Keramikversiegelung",
     q: "Wie lange hält die Keramikversiegelung?",
-    a: "Die Standzeit hängt vom Lackzustand, der Beschichtung und davon ab, wie du dein Auto nutzt und pflegst. Eine pauschale Garantiezeit versprechen wir nicht.",
+    a: `Bei White-Gloss Ceramic bis zu 1 Jahr, bei Ceramic High End 3 bis 4 Jahre. Wie lange genau, hängt vom Lack und davon ab, wie du dein Auto nutzt und pflegst. Für Ceramic High End gilt: ${highEndGarantie}`,
   },
   {
     group: "Keramikversiegelung",

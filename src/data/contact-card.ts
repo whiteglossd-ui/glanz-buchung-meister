@@ -1,4 +1,4 @@
-import { freePickupLocations, packages, site } from "./site.ts";
+import { freePickupLocations, aktivePakete, site } from "./site.ts";
 import { priced } from "./prices.ts";
 import { googleProfile } from "./google-profile.ts";
 import { packagePath, ratingText } from "./offer-facts.ts";
@@ -16,7 +16,7 @@ export const contactCard = priced(() => ({
   slogan: site.slogan,
   rating: ratingText,
   reviewUrl: googleProfile.writeReviewUrl,
-  packages: packages.map((pack) => ({
+  packages: aktivePakete.map((pack) => ({
     name: pack.name.replace("White-Gloss ", ""),
     price: pack.price,
     url: new URL(packagePath(pack.id), site.origin).href,

@@ -18,6 +18,8 @@ export type Angebot = {
   express: { id: string; label: string; preise: Record<ExpressGroesse, number>; text: string }[];
   partner: { id: string; label: string; text: string; preisEur: number | null }[];
   extras: { id: string; titel: string; text: string }[];
+  /** „Was ist dir wichtig?“ */
+  ziele: { id: ZielKey; titel: string; text: string }[];
   /** Die erste passende Regel gewinnt. `wenn`: Alle genannten Felder müssen passen, leer passt immer. */
   empfehlungen: { id: string; paket: PaketKey; wenn: Record<string, string[]>; titel: string; text: string }[];
   begutachtung: { luxusMarken: string[]; oldtimerJahre: number };
@@ -281,14 +283,6 @@ export function zeilenInhalt(key: ZustandKey, inhalte: Inhalte) {
 }
 
 /** Was der Kunde erreichen möchte. Das Ziel entscheidet mit dem Zustand, welches Paket wir empfehlen. */
-export const ZIELE: { key: ZielKey; titel: string; text: string }[] = [
-  { key: "alltag", titel: "Sauber für den Alltag", text: "Innen und außen gründlich sauber." },
-  { key: "lackglanz", titel: "Mehr Glanz", text: "Innen tief gereinigt, Lack poliert und mit Wachs geschützt." },
-  { key: "schutz", titel: "Lack mit Keramik schützen", text: "Lack polieren und danach versiegeln." },
-  { key: "wie_neu", titel: "Rundum wie neu", text: "Alles in einem: Keramik, Innenraum, Räder und Glas." },
-  { key: "verkauf", titel: "Verkauf vorbereiten", text: "Ein gepflegter Eindruck für den Käufer." },
-  { key: "leasing", titel: "Leasingrückgabe", text: `Wir prüfen dein Auto vor der Rückgabe. ${leasingLimit}` },
-];
 
 /** Eingebauter Stand des Angebots. Umfang, Standzeiten, Garantie, Express und Leasing über Signature: Lars, 24.12.2026, 01:56 bis 02:12 Uhr. */
 export const ANGEBOT = priced((): Angebot => ({
@@ -351,6 +345,14 @@ export const ANGEBOT = priced((): Angebot => ({
     { id: "klavierlack", titel: "Klavierlack innen polieren", text: "Feine Kratzer auf glänzenden Zierteilen. Den Preis nennen wir, wenn wir die Teile gesehen haben." },
     { id: "cabrio_reinigung", titel: "Verdeck reinigen", text: "Stoffverdeck schonend reinigen." },
     { id: "cabrio_impraegnierung", titel: "Verdeck imprägnieren", text: "Damit Regen vom Stoff abperlt. Vorher muss das Verdeck sauber sein." },
+  ],
+  ziele: [
+    { id: "alltag", titel: "Sauber für den Alltag", text: "Innen und außen gründlich sauber." },
+    { id: "lackglanz", titel: "Mehr Glanz", text: "Innen tief gereinigt, Lack poliert und mit Wachs geschützt." },
+    { id: "schutz", titel: "Lack mit Keramik schützen", text: "Lack polieren und danach versiegeln." },
+    { id: "wie_neu", titel: "Rundum wie neu", text: "Alles in einem: Keramik, Innenraum, Räder und Glas." },
+    { id: "verkauf", titel: "Verkauf vorbereiten", text: "Ein gepflegter Eindruck für den Käufer." },
+    { id: "leasing", titel: "Leasingrückgabe", text: `Wir prüfen dein Auto vor der Rückgabe. ${leasingLimit}` },
   ],
   empfehlungen: [
     { id: "leasing", paket: "signature", wenn: { ziel: ["leasing"] }, titel: "Empfehlung für deine Leasingrückgabe", text: `Tiefenreinigung, Politur und Wachs. Wir prüfen dein Auto vor der Rückgabe mit dir, damit du möglichst wenig nachzahlst. ${leasingLimit}` },
@@ -531,6 +533,8 @@ export function fehltImAngebot(angebot: Angebot, model: PriceModel): string[] {
   const pakete = [...angebot.pakete.map((p) => p.id), ...angebot.holBring.pakete, ...angebot.empfehlungen.map((x) => x.paket)];
   return [
     ...(angebot.pakete.length ? [] : ["paket"]),
+    ...(angebot.ziele.length ? [] : ["ziel"]),
+    ...angebot.ziele.filter((z) => !ANGEBOT.ziele.some((x) => x.id === z.id)).map((z) => `ziel:${z.id}`),
     ...pakete.filter((id) => !bekannt.has(id) || !Object.hasOwn(model.packages, id)).map((id) => `paket:${id}`),
     ...angebot.extras.filter((x) => !Object.hasOwn(model.extras, x.id)).map((x) => `extra:${x.id}`),
   ];
@@ -758,7 +762,7 @@ function anfrageText(a: Auswahl, k: Kontakt, s: Zusammenfassung, kat: Katalog, o
     "Anfrage aus dem Preis-Konfigurator",
     `Fahrzeug: ${a.marke.trim()} ${a.modell.trim()}, Baujahr ${a.baujahr}, ${AUFBAUTEN.find((x) => x.key === a.aufbau)?.titel}${grund === "luxus" ? " (Luxusfahrzeug)" : grund === "oldtimer" && a.aufbau !== "oldtimer" ? " (Oldtimer)" : ""}`,
     `Zustand: ${zustand.join(", ")}`,
-    `Ziel: ${ZIELE.find((z) => z.key === a.ziel)?.titel}`,
+    `Ziel: ${kat.angebot.ziele.find((z) => z.id === a.ziel)?.titel}`,
     `Paket: ${paketTitel(s.paket, kat)}${rat === s.paket ? " (empfohlen)" : ` (empfohlen war ${paketTitel(rat, kat)})`}`,
     `Preis laut Konfigurator: ${s.preisText}`,
     s.rueckruf ? "Bitte zurückrufen und den Preis nach der Begutachtung nennen." : "",
@@ -788,7 +792,7 @@ export function pruefeAnfrage(raw: unknown, kat: Katalog, heute = new Date()) {
   const a: Auswahl = { ...roh, fahrzeug: fahrzeugKlasse(roh, kat.angebot, heute) };
   need(ANNAHME_ORTE.some((o) => o.key === a.annahme), "Unbekannter Annahmeort.");
   for (const z of ZUSTAND_ZEILEN) need(z.optionen.some((o) => o.key === a[z.key]), `Unbekannte Antwort bei ${z.titel}.`);
-  need(ZIELE.some((z) => z.key === a.ziel), "Ziel fehlt.");
+  need(kat.angebot.ziele.some((z) => z.id === a.ziel), "Ziel fehlt.");
   need(a.paket === null || kat.angebot.pakete.some((p) => p.id === a.paket), "Unbekanntes Paket.");
   need(
     a.extras && typeof a.extras === "object" && !Array.isArray(a.extras) && Object.entries(a.extras).every(([key, an]) => Object.hasOwn(kat.preise.extras, key) && (typeof an === "boolean" || (typeof an === "string" && Object.hasOwn(AUSFUEHRUNG[key] ?? {}, an)))),

@@ -128,9 +128,10 @@ function verifyListe<T extends { id: string }>(value: unknown, felder: string[],
 }
 /** Angebot aus dem Panel: genau der vereinbarte Aufbau, Verweise nur auf Bekanntes. Sonst gilt die ganze Fassung nicht. */
 export function verifyAngebot(value: unknown, model: PriceModel): asserts value is Angebot {
-  need(exactKeys(value, ["pakete", "express", "partner", "extras", "empfehlungen", "begutachtung", "upgradeBisEur", "holBring"]), "Angebot: unbekannter Aufbau.");
+  need(exactKeys(value, ["pakete", "express", "partner", "extras", "ziele", "empfehlungen", "begutachtung", "upgradeBisEur", "holBring"]), "Angebot: unbekannter Aufbau.");
   const a = value as Angebot;
-  const text = (x: unknown, max = 600) => x === "" || freitext(x, max);
+  /** Kein Text ist erlaubt, dann zeigt die Seite keinen. */
+  const text = (x: unknown, max = 600) => x === null || x === "" || freitext(x, max);
   const wahlweise = (x: unknown, max: number) => x === null || freitext(x, max);
   verifyListe<Angebot["pakete"][number]>(a.pakete, ["id", "titel", "text", "enthalten", "standzeit", "garantie"], "Pakete", (p) =>
     freitext(p.titel, 80) && text(p.text) && Array.isArray(p.enthalten) && p.enthalten.length <= 30 && p.enthalten.every((x) => freitext(x, 300)) && wahlweise(p.standzeit, 80) && wahlweise(p.garantie, 1000));
@@ -138,12 +139,13 @@ export function verifyAngebot(value: unknown, model: PriceModel): asserts value 
     freitext(x.label, 80) && text(x.text) && exactKeys(x.preise, ["kompakt", "suv", "transporter"]) && Object.values(x.preise).every((eur) => euroBetrag(eur) && eur > 0));
   verifyListe<Angebot["partner"][number]>(a.partner, ["id", "label", "text", "preisEur"], "Partner", (p) => freitext(p.label, 80) && text(p.text) && (p.preisEur === null || (euroBetrag(p.preisEur) && p.preisEur > 0)));
   verifyListe<Angebot["extras"][number]>(a.extras, ["id", "titel", "text"], "Zusätze", (x) => freitext(x.titel, 80) && text(x.text));
+  verifyListe<Angebot["ziele"][number]>(a.ziele, ["id", "titel", "text"], "Ziele", (x) => freitext(x.titel, 80) && text(x.text));
   verifyListe<Angebot["empfehlungen"][number]>(a.empfehlungen, ["id", "paket", "wenn", "titel", "text"], "Empfehlungen", (x) =>
     freitext(x.titel, 80) && text(x.text) && x.wenn && typeof x.wenn === "object" && Object.entries(x.wenn).every(([feld, werte]) => kennung(feld) && Array.isArray(werte) && werte.length > 0 && werte.every(kennung)));
   need(exactKeys(a.begutachtung, ["luxusMarken", "oldtimerJahre"]) && Array.isArray(a.begutachtung.luxusMarken) && a.begutachtung.luxusMarken.length <= 100 && a.begutachtung.luxusMarken.every((x) => freitext(x, 60)), "Angebot: Begutachtung ungültig.");
   need(Number.isSafeInteger(a.begutachtung.oldtimerJahre) && a.begutachtung.oldtimerJahre >= 10 && a.begutachtung.oldtimerJahre <= 100, "Angebot: Begutachtung ungültig.");
   need(euroBetrag(a.upgradeBisEur), "Angebot: Hinweis auf größeres Paket ungültig.");
-  need(exactKeys(a.holBring, ["pakete", "text"]) && Array.isArray(a.holBring.pakete) && freitext(a.holBring.text, 600), "Angebot: Hol- und Bringservice ungültig.");
+  need(exactKeys(a.holBring, ["pakete", "text"]) && Array.isArray(a.holBring.pakete) && text(a.holBring.text), "Angebot: Hol- und Bringservice ungültig.");
   const fehlt = fehltImAngebot(a, model);
   need(fehlt.length === 0, `Angebot unvollständig: ${fehlt.join(", ")}.`);
 }
@@ -415,11 +417,13 @@ export type OfferFacts = {
 /** Pakete, Express und Empfehlungen aus der Fassung, sonst der eingebaute Stand. Platzhalter für Preise sind eingesetzt. */
 export function fassungAngebot(state: FassungState): Angebot {
   if (state.source !== "fassung" || !state.angebot) return ANGEBOT;
-  const text = (value: string) => preisEinsetzen(value, state.priceModel) ?? "";
-  const { pakete, empfehlungen, express, extras, partner, ...rest } = state.angebot;
+  const text = (value: string | null) => (value && preisEinsetzen(value, state.priceModel)) || "";
+  const { pakete, ziele, empfehlungen, express, extras, partner, holBring, ...rest } = state.angebot;
   return {
     ...rest,
     pakete: pakete.map((p) => ({ ...p, text: text(p.text), enthalten: p.enthalten.map(text).filter(Boolean) })),
+    ziele: ziele.map((x) => ({ ...x, text: text(x.text) })),
+    holBring: { ...holBring, text: text(holBring.text) || ANGEBOT.holBring.text },
     empfehlungen: empfehlungen.map((x) => ({ ...x, text: text(x.text) })),
     express: express.map((x) => ({ ...x, text: text(x.text) })),
     extras: extras.map((x) => ({ ...x, text: text(x.text) })),

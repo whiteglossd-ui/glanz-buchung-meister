@@ -8,7 +8,7 @@ import { PageHero } from "@/components/page-hero";
 import { ctaGhost, ctaPrimary } from "@/components/ui";
 import { holidayNotice } from "@/data/workshop-hours";
 import { leasingText, ratingText } from "@/data/offer-facts";
-import { faqs, packages, site } from "@/data/site";
+import { faqs, aktivePakete, site } from "@/data/site";
 import editorial from "@/data/editorial-guides.json";
 import editorialHead from "@/data/editorial-head.json";
 import { listPublishedCms } from "@/lib/cms.functions";
@@ -101,7 +101,7 @@ function FaqPage() {
         }
       />
         <nav aria-label="Paketdetails" className="flex flex-wrap gap-5 pt-8">
-          {packages.map((p) => (
+          {aktivePakete.map((p) => (
             <PackageLink key={p.id} pack={p}>{p.name} · Paketdetails</PackageLink>
           ))}
         </nav>

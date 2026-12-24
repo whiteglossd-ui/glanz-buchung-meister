@@ -1,9 +1,10 @@
+import { packagePrice } from "@/data/offer-facts";
 import { workshopCopy } from "@/data/workshop-hours";
 import { Link } from "@tanstack/react-router";
 import { BOOKING_JUMP } from "@/lib/booking-anchor-focus";
 import { ctaGhost, ctaPrimary } from "@/components/ui";
 import { ServiceDetail } from "@/components/service-detail";
-import { leasingFromPrice, packages, site, type City } from "@/data/site";
+import { leasingFromPrice, aktivePakete, packages, site, type City } from "@/data/site";
 import type { CityAreaPage } from "@/data/city-area-pages";
 import {
   cityAreaPickupPrice,
@@ -34,7 +35,7 @@ export function CityAreaGuide({ city, area }: { city: City; area: CityAreaPage }
     { label: `Hol- und Bringservice ${n}`, value: cityAreaPickupPrice(city) },
     {
       label: "Preise",
-      value: `Kompaktklasse ${site.vatNote}: ${packages.map((p) => `${p.name.replace(/^White-Gloss /, "")} ab ${eur(p.price)}`).join(" · ")}`,
+      value: `Kompaktklasse ${site.vatNote}: ${aktivePakete.map((p) => `${p.name.replace(/^White-Gloss /, "")} ab ${eur(p.price)}`).join(" · ")}`,
     },
     { label: "Kontakt", value: `${site.phoneDisplay} · ${site.email} · ${workshopCopy.regular}` },
   ];
@@ -52,8 +53,8 @@ export function CityAreaGuide({ city, area }: { city: City; area: CityAreaPage }
           <p className="mt-4 max-w-2xl leading-relaxed text-muted">{area.handover}</p>
           {city.slug === "oberndorf-am-neckar" && (
             <p className="mt-4 max-w-2xl leading-relaxed text-muted">
-              Eine Fahrzeugaufbereitung für dein Auto aus Oberndorf gibt es mit Classic ab {eur(packages[0].price)}, mit Politur im Paket
-              Signature ab {eur(packages[1].price)}. Die{" "}
+              Eine Fahrzeugaufbereitung für dein Auto aus Oberndorf gibt es mit Classic ab {eur(packagePrice("basis"))}, mit Politur im Paket
+              Signature ab {eur(packagePrice("premium"))}. Die{" "}
               <a className="underline" href="/leistungen/keramikversiegelung">Keramikversiegelung mit Politur</a> beginnt bei{" "}
               {eur(keramik.price)}, die{" "}
               <a className="underline" href="/leistungen/leasingrueckgabe">Aufbereitung vor der Leasingrückgabe</a> bei{" "}
@@ -96,11 +97,11 @@ export function CityAreaGuide({ city, area }: { city: City; area: CityAreaPage }
           {city.slug === "freudenstadt" && (
             <p className="mt-4 max-w-2xl leading-relaxed text-muted">
               Für eine <a className="underline" href="/leistungen/keramikversiegelung">Keramikversiegelung in Freudenstadt</a> kommen wir zu dir:
-              Der Hol- und Bringservice ist hier kostenlos. Ceramic gibt es ab {eur(keramik.price)} inklusive Politur.
+              Der Hol- und Bringservice ist hier ab dem Paket Signature kostenlos. Ceramic gibt es ab {eur(keramik.price)} inklusive Politur.
             </p>
           )}
           <p className="mt-4 max-w-2xl leading-relaxed text-muted">
-            White-Gloss Ceramic ab {eur(keramik.price)} {site.vatNote} Zuerst messen wir die Lackdicke, dann folgen mehrstufige Politur und Lackkorrektur. Erst danach versiegeln wir den Lack.
+            White-Gloss Ceramic ab {eur(keramik.price)} {site.vatNote} Zuerst messen wir die Lackdicke, dann folgen mehrstufige Politur und Lackkorrektur. Erst danach versiegeln wir den Lack, Standzeit bis zu 1 Jahr. Ceramic High End mit 3 bis 4 Jahren Standzeit gibt es ab {eur(packagePrice("highend"))}.
           </p>
           <div className="mt-6 flex flex-wrap gap-x-6 gap-y-1">
             <Link to="/leistungen/$slug" params={{ slug: "keramikversiegelung" }} className="inline-flex min-h-11 items-center underline">
@@ -120,7 +121,7 @@ export function CityAreaGuide({ city, area }: { city: City; area: CityAreaPage }
           </h2>
           <p className="mt-5 max-w-2xl leading-relaxed text-muted">
             Für private Leasingrückgaben prüfen wir das Auto vorher und richten alles Sinnvolle, damit möglichst wenig nachzuzahlen
-            ist. Eine Garantie auf null Nachzahlung geben wir nicht. Die Leasingaufbereitung gibt es ab {eur(leasingFromPrice)}{" "}
+            ist. Eine Garantie auf null Nachzahlung geben wir nicht. Wir empfehlen White-Gloss Signature ab {eur(leasingFromPrice)}{" "}
             {site.vatNote}
           </p>
           <p className="mt-4 max-w-2xl leading-relaxed text-muted">{area.leasing}</p>

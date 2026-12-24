@@ -1,3 +1,4 @@
+import { packagePrice } from "@/data/offer-facts";
 import { OfferFacts } from "@/components/offer-facts";
 import { servicePageCopy } from "@/data/service-page-copy";
 import { sandboxHeroPreload } from "@/lib/sandbox-hero";
@@ -224,7 +225,7 @@ function ServicePage() {
       {(isCeramic || isLeasing) && <div className="wrap space-y-5 py-8">
         {isCeramic && <>
           <h2 className="heading-2">Keramikversiegelung für Freudenstadt, Loßburg und Horb</h2>
-          <p>Du möchtest eine Keramikversiegelung in Freudenstadt? White-Gloss Ceramic gibt es ab {eur(s.fromPrice!)} inklusive Politur. Wir holen dein Auto in <a className="underline" href="/abholservice/freudenstadt">Freudenstadt</a> kostenlos ab und bringen es zurück.{" "}<a className="underline" href="/pakete/ceramic">Ceramic mit Politur konfigurieren und anfragen</a></p>
+          <p>Du möchtest eine Keramikversiegelung in Freudenstadt? White-Gloss Ceramic gibt es ab {eur(s.fromPrice!)} inklusive Politur. Wir holen dein Auto in <a className="underline" href="/abholservice/freudenstadt">Freudenstadt</a> kostenlos ab und bringen es zurück.{" "}<a className="underline" href="/pakete/ceramic">Ceramic mit Politur konfigurieren und anfragen</a>{" "}Länger hält <a className="underline" href="/pakete/high-end">Ceramic High End ab {eur(packagePrice("highend"))}</a>, mit 3 bis 4 Jahren Standzeit.</p>
         </>}
         <OfferFacts />
       </div>}

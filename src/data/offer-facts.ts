@@ -7,21 +7,23 @@ import {
   extraIncluded,
   leasingFromPrice,
   leasingLimit,
+  aktivePakete,
   packages,
   packageSlug,
   site,
   type City,
   type PackageId,
 } from "./site.ts";
+import { money } from "../lib/utils.ts";
 
 export const ratingText = `${googleRating.ratingValue.toLocaleString("de-DE")} von ${googleRating.bestRating} · ${googleRating.reviewCount} Google-Bewertungen`;
 export const locationText = `Büro und Fahrzeugannahme bleiben in Horb am Neckar, ${site.street}, ${site.postalCode} ${site.city}. Werkstatt ab ${lossburgLocation.opening} in der ${lossburgAddressLabel}. Fahrzeugannahme in Horb und Loßburg nach Termin.`;
 export const polishText =
   "Die mehrstufige Politur und Lackkorrektur vor der Keramikversiegelung ist inklusive.";
-const leasingTextNow = () => `Leasingaufbereitung ab ${leasingFromPrice} €. Vor der privaten Rückgabe prüfen wir dein Auto und besprechen, welche Arbeiten helfen können, unnötige Nachzahlungen zu vermeiden. ${leasingLimit}`;
+const leasingTextNow = () => `Leasingaufbereitung mit White-Gloss Signature ab ${leasingFromPrice} €: Tiefenreinigung, Politur und Wachs. Vor der privaten Rückgabe prüfen wir dein Auto und besprechen, welche Arbeiten helfen können, unnötige Nachzahlungen zu vermeiden. ${leasingLimit}`;
 export let leasingText = leasingTextNow();
-const offerSummaryNow = () => packages
-  .map((p) => `${p.name.replace("White-Gloss ", "")} ab ${p.price} €`)
+const offerSummaryNow = () => aktivePakete
+  .map((p) => `${p.name.replace("White-Gloss ", "")} ab ${money(p.price)} €`)
   .join(", ");
 export let offerSummary = offerSummaryNow();
 const selectableExtrasNow = () => extras.filter((e) => e.requestable !== false);
@@ -37,6 +39,8 @@ export function selectedExtras(id: PackageId, raw: string) {
     .filter((e) => keys.has(e.id) && !extraIncluded(id, e.id))
     .map((e) => e.id);
 }
+/** Einstiegspreis eines Pakets (Kompaktklasse). */
+export const packagePrice = (id: PackageId) => packages.find((p) => p.id === id)!.price;
 export function packagePath(id: PackageId) {
   return `/pakete/${packageSlug[id]}`;
 }
@@ -48,7 +52,7 @@ export function campaignQuery(search: string) {
 }
 export function pickupLine(city: City) {
   return cityPickupFee(city) === 0
-    ? `In ${city.name} holen wir dein Auto kostenlos ab und bringen es kostenlos zurück.`
+    ? `In ${city.name} holen wir dein Auto ab dem Paket Signature kostenlos ab und bringen es kostenlos zurück.`
     : `Für den Hol- und Bringservice in ${city.name} gilt der Preis nach Entfernung ab Horb am Neckar. Es gibt keinen Festpreis.`;
 }
 export function localQuestions(city: City) {
@@ -60,7 +64,7 @@ export function localQuestions(city: City) {
     },
     {
       q: `Was ist bei Ceramic für Kunden aus ${city.name} dabei?`,
-      a: `Ceramic ab ${packages[2].price} €. ${polishText}`,
+      a: `Ceramic ab ${money(packagePrice("keramik"))} €. ${polishText} Die Standzeit liegt bei bis zu 1 Jahr. Ceramic High End ab ${money(packagePrice("highend"))} € hält 3 bis 4 Jahre und versiegelt auch Felgen und Scheiben.`,
     },
     { q: `Wie helft ihr vor einer Leasingrückgabe in ${city.name}?`, a: leasingText },
     { q: `Wo kann ich mein Auto aus ${city.name} selbst abgeben?`, a: locationText },

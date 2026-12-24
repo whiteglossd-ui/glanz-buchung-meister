@@ -9,7 +9,7 @@ const QUELLEN = {
   basis: (m) => m.packages.classic?.basePriceEur,
   premium: (m) => m.packages.signature?.basePriceEur,
   keramik: (m) => m.packages.ceramic?.basePriceEur,
-  leasing: (m) => m.packages.leasing?.basePriceEur,
+  highend: (m) => m.packages.high_end?.basePriceEur,
   faktorKompakt: (m) => m.vehicleClasses.kompakt?.factorPercent,
   faktorSuv: (m) => m.vehicleClasses.mittelklasse?.factorPercent,
   faktorTransporter: (m) => m.vehicleClasses.van_transporter?.factorPercent,
@@ -18,13 +18,21 @@ const QUELLEN = {
   tierhaarStark: (m) => m.extras.tierhaare?.stages?.stark,
   ozon: (m) => m.extras.geruch?.stages?.deutlich,
   ozonStark: (m) => m.extras.geruch?.stages?.stark,
-  // Standard (Stufe „leicht“) ist in der Innenreinigung dabei und kostet 0 €. Der Ab-Preis beginnt bei Flecken.
-  dachhimmel: (m) => m.extras.dachhimmel?.stages?.flecken,
+  // Normales Abwischen (Stufe „standard“) ist in der Innenreinigung dabei. Der Ab-Preis beginnt beim leichten Grauschleier.
+  dachhimmel: (m) => m.extras.dachhimmel?.stages?.leicht,
   dachhimmelFlecken: (m) => m.extras.dachhimmel?.stages?.flecken,
   dachhimmelStark: (m) => m.extras.dachhimmel?.stages?.stark,
   leder: (m) => m.extras.lederpflege?.priceEur,
   alcantara: (m) => m.extras.alcantara?.priceEur,
   felgen: (m) => m.extras.felgen_ceramic?.priceEur,
+  glas: (m) => m.extras.glas?.stages?.front,
+  glasAlle: (m) => m.extras.glas?.stages?.alle,
+  kunststoff: (m) => m.extras.kunststoffpflege?.priceEur,
+  motor: (m) => m.extras.motorraum?.priceEur,
+  cabrio: (m) => m.extras.cabrio_impraegnierung?.priceEur,
+  cabrioReinigung: (m) => m.extras.cabrio_reinigung?.priceEur,
+  lederRepair: (m) => m.extras.lederreparatur?.priceEur,
+  stoffLoch: (m) => m.extras.textilreparatur?.priceEur,
 } satisfies Partial<Record<PriceKey, (model: PriceModelV10) => number | null | undefined>>;
 
 /** Fehlt ein Wert im Modell (zum Beispiel ein Extra „nach Prüfung“), gilt der eingebaute Ab-Preis. */
@@ -40,3 +48,11 @@ export function seitenPreise(model: PriceModelV10 | null, einzelpreise: PriceOve
     ...(model ? modellPreise(model) : {}),
   };
 }
+
+/** Zusatzleistung auf der Webseite ↔ Zusatz im Preismodell. */
+export const EXTRA_IM_MODELL: Record<string, string> = {
+  felgen: "felgen_ceramic", ozon: "geruch", motor: "motorraum", leder: "lederpflege", alcantara: "alcantara", dachhimmel: "dachhimmel",
+  glas: "glas", cabrio: "cabrio_impraegnierung", tierhaar: "tierhaare", kunststoff: "kunststoffpflege", "leder-repair": "lederreparatur", "stoff-loch": "textilreparatur",
+};
+/** Paket auf der Webseite ↔ Paket im Preismodell. */
+export const PAKET_IM_MODELL = { basis: "classic", premium: "signature", keramik: "ceramic", highend: "high_end" } as const;

@@ -15,7 +15,6 @@ import {
   PARTNER_SEITE,
   PFLICHT_ZEILEN,
   STARTAUSWAHL,
-  ZIELE,
   ZUSTAND_ZEILEN,
   abholungVon,
   beantworte,
@@ -439,7 +438,7 @@ export function KonfiguratorFlow({
   const dazu = freiwillig.filter((k) => k.an).length;
   const groesser = upgrade(auswahl, katalog);
   const paketFoto = (key: PaketKey) => inhalte[`paket:${key}`]?.foto ?? PAKET_FOTO[key];
-  const ziel = ZIELE.find((z) => z.key === auswahl.ziel);
+  const ziel = katalog.angebot.ziele.find((z) => z.id === auswahl.ziel);
   const autoName = [auswahl.marke.trim(), auswahl.modell.trim()].filter(Boolean).join(" ");
   const autoText = [autoName, auswahl.baujahr, ohneFestpreis === "luxus" ? "Luxusfahrzeug" : ohneFestpreis === "oldtimer" ? "Oldtimer" : aufbau.titel].filter(Boolean).join(", ");
   const zusatzWahl = (k: ZusatzKarte) => <ZusatzWahl key={k.key} karte={k} onSelect={() => setAuswahl((a) => schalte(a, k.key, !k.an))} />;
@@ -524,9 +523,9 @@ export function KonfiguratorFlow({
                 </>
               ) : frage.key === "ziel" ? (
                 <div className="kf-ziele" role="group" aria-label="Dein Ziel">
-                  {ZIELE.map((z) => (
-                    <button type="button" key={z.key} className="kf-choice" aria-pressed={auswahl.ziel === z.key} data-ziel={z.key} onClick={() => { setFehler(""); setAuswahl((a) => (a.ziel === z.key ? a : { ...a, ziel: z.key, paket: null })); }}>
-                      <b>{z.titel}</b><small>{texte[`ziel:${z.key}`] ?? z.text}</small>
+                  {katalog.angebot.ziele.map((z) => (
+                    <button type="button" key={z.id} className="kf-choice" aria-pressed={auswahl.ziel === z.id} data-ziel={z.id} onClick={() => { setFehler(""); setAuswahl((a) => (a.ziel === z.id ? a : { ...a, ziel: z.id, paket: null })); }}>
+                      <b>{z.titel}</b><small>{z.text}</small>
                     </button>
                   ))}
                 </div>

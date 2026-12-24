@@ -1,8 +1,9 @@
 import { Link, useRouterState } from "@tanstack/react-router";
+import { money } from "@/lib/utils";
 import type { ReactNode } from "react";
 import {
   cities,
-  packages,
+  aktivePakete,
   pickupTierSummary,
   site,
   leasingFromPrice,
@@ -14,6 +15,7 @@ import {
   campaignQuery,
   locationText,
   packagePath,
+  packagePrice,
   pickupLine,
   polishText,
   ratingText,
@@ -71,9 +73,9 @@ export function CeramicFact({ place, className }: { place: string; className?: s
   return (
     <p className={className}>
       <a className="underline" href="/leistungen/keramikversiegelung">
-        Keramikversiegelung für {place} ab {packages[2].price} €
+        Keramikversiegelung für {place} ab {money(packagePrice("keramik"))} €
       </a>{" "}
-      · {polishText}
+      · {polishText} Ceramic High End mit 3 bis 4 Jahren Standzeit gibt es ab {money(packagePrice("highend"))} €.
     </p>
   );
 }
@@ -82,7 +84,7 @@ export function LeasingFact({ place, className }: { place: string; className?: s
   return (
     <p className={className}>
       <a className="underline" href="/leistungen/leasingrueckgabe">
-        Leasingaufbereitung ab {leasingFromPrice} € für {place}
+        Leasingaufbereitung mit Signature ab {leasingFromPrice} € für {place}
       </a>{" "}
       · {leasingLimit}
     </p>
@@ -101,10 +103,10 @@ export function OfferFacts({ city }: { city?: City }) {
         </a>
       </p>
       <p>
-        {packages.map((p) => (
+        {aktivePakete.map((p) => (
           <span key={p.id} className="block">
             <PackageLink city={city} pack={p}>
-              {p.name} ab {p.price} € für {place} · Paketdetails
+              {p.name} ab {money(p.price)} € für {place} · Paketdetails
             </PackageLink>
           </span>
         ))}

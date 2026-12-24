@@ -4,7 +4,7 @@ import { faqPageJsonLd } from "@/lib/page-schema";
 import { Link } from "@tanstack/react-router";
 
 import { ctaGhost, ctaPrimary } from "@/components/ui";
-import { detailingFaqs, leasingFromPrice, packages, services, site, type City } from "@/data/site";
+import { detailingFaqs, leasingFromPrice, aktivePakete, services, site, type City } from "@/data/site";
 import { cityPlanningText } from "@/lib/city-logistics";
 import { CityQuestions } from "@/components/city-questions";
 import { BOOKING_JUMP } from "@/lib/booking-anchor-focus";
@@ -82,7 +82,7 @@ export function CityRegionalService({
           <Link to="/preise" className="underline">Alle Fahrzeugklassen und Preise</Link>
         </p>
         <ul className="mt-8 divide-y divide-line border-y border-line">
-          {packages.map((item) => (
+          {aktivePakete.map((item) => (
             <li key={item.id} className="grid gap-2 py-5 md:grid-cols-[1fr_2fr_auto] md:items-center md:gap-6">
               <h3 className="font-display text-xl">{item.name}</h3>
               <p className="text-sm text-muted">
@@ -100,7 +100,7 @@ export function CityRegionalService({
           <p className="mt-6 max-w-2xl leading-relaxed text-muted">
             <Link to="/leistungen/$slug" params={{ slug: "keramikversiegelung" }} className="underline">Keramikversiegelung in Loßburg</Link>
             {" · "}
-            <Link to="/leistungen/$slug" params={{ slug: "leasingrueckgabe" }} className="underline">Private Leasingrückgabe ab {eur(leasingFromPrice)}</Link>.
+            <Link to="/leistungen/$slug" params={{ slug: "leasingrueckgabe" }} className="underline">Private Leasingrückgabe mit Signature ab {eur(leasingFromPrice)}</Link>.
             Vor der Rückgabe prüfen wir dein Auto und klären mit dir, welche Arbeiten sich lohnen. Eine Nachzahlung können wir nicht ausschließen.
           </p>
         )}

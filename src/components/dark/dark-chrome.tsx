@@ -2,7 +2,7 @@ import { brandLogoHeight, logoWebpSrcSet, originalLogoHref } from "@/data/media-
 import { PackageLink } from "@/components/offer-facts";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
-import { site, services, cities, packages } from "@/data/site";
+import { site, services, cities, aktivePakete } from "@/data/site";
 import { holidayNotice, workshopCopy } from "@/data/workshop-hours";
 import { heroText } from "@/components/hero-text";
 import { CookieSettingsButton } from "@/components/consent-banner";
@@ -404,7 +404,7 @@ export function DarkFooter() {
             <noscript><a href="/">Startseite</a></noscript>
             <nav aria-label="Pakete">
               <p className="label">Pakete</p>
-              <ul>{packages.map(p => <li key={p.id}><PackageLink pack={p}>{p.name}</PackageLink></li>)}</ul>
+              <ul>{aktivePakete.map(p => <li key={p.id}><PackageLink pack={p}>{p.name}</PackageLink></li>)}</ul>
             </nav>
             {menuGroups.map((group) => (
               <nav key={group.title} aria-label={`${group.title} (Fußzeile)`}>

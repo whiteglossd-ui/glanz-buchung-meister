@@ -30,7 +30,7 @@ export function parseBookingSelection(raw: Record<string, unknown>): BookingSele
 export function bookingQuery(raw: Record<string, unknown>) {
   const clean = parseBookingSelection(raw);
   const paket = raw.paket;
-  if (paket === "classic" || paket === "signature" || paket === "ceramic") {
+  if (paket === "classic" || paket === "signature" || paket === "ceramic" || paket === "high-end") {
     return { ...clean, paket } as const;
   }
   return clean;
