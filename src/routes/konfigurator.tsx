@@ -41,7 +41,7 @@ function KonfiguratorPage() {
       />
       <section className="section">
         <div className="wrap">
-          <KonfiguratorFlow priceModel={stand.priceModel} inhalte={stand.inhalte} texte={stand.seite.texte} eigeneBilder={stand.eigeneBilder} />
+          <KonfiguratorFlow katalog={stand.katalog} inhalte={stand.inhalte} texte={stand.seite.texte} eigeneBilder={stand.eigeneBilder} />
           {stand.seite.faq.length > 0 ? (
             <section className="kf-faq" aria-labelledby="kf-faq-titel" data-fassung-faq>
               <h2 id="kf-faq-titel" className="kf-step__title">Häufige Fragen</h2>

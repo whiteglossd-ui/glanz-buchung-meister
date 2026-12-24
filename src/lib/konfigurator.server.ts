@@ -1,6 +1,7 @@
 import { PRICE_MODEL_V10 } from "./price-engine-v10.mjs";
 import {
   KEINE_SEITENINHALTE,
+  fassungAngebot,
   faqSchema,
   fassungInhalte,
   fassungSeitenInhalte,
@@ -11,7 +12,7 @@ import {
 } from "./fassung.server.ts";
 import { probeInhalte, probeSeitenInhalte } from "./fassung-probe.server.ts";
 import { site } from "../data/site.ts";
-import { pruefeAnfrage, type GepruefteAnfrage } from "./konfigurator.model.ts";
+import { pruefeAnfrage, type GepruefteAnfrage, type Katalog } from "./konfigurator.model.ts";
 import type { PanelHandoff } from "./panel-intake.ts";
 import { isIsolatedGithubCi } from "../../scripts/hosting-policy.mjs";
 
@@ -32,7 +33,7 @@ export function konfiguratorStand(
   const probe = options.probe === true && probeErlaubt(env, isolatedCi);
   const seite = probe ? probeSeitenInhalte() : fassungSeitenInhalte(fassung);
   return {
-    priceModel: fassung.source === "fassung" ? fassung.priceModel : (PRICE_MODEL_V10 as PriceModel),
+    katalog: { preise: fassung.source === "fassung" ? fassung.priceModel : (PRICE_MODEL_V10 as PriceModel), angebot: fassungAngebot(fassung) } satisfies Katalog,
     revision: fassung.source === "fassung" ? fassung.revision : null,
     inhalte: probe ? probeInhalte() : fassungInhalte(fassung, options.photo ?? (() => null)),
     schema: fassungServiceSchema(fassung, { name: site.name, url: site.origin }),
@@ -48,9 +49,9 @@ export function konfiguratorStand(
  */
 export async function bearbeiteKonfiguratorAnfrage(
   raw: unknown,
-  options: { model: PriceModel; uebergabe: (anfrage: GepruefteAnfrage) => Promise<PanelHandoff>; now?: Date },
+  options: { katalog: Katalog; uebergabe: (anfrage: GepruefteAnfrage) => Promise<PanelHandoff>; now?: Date },
 ) {
-  const geprueft = pruefeAnfrage(raw, options.model, options.now);
+  const geprueft = pruefeAnfrage(raw, options.katalog, options.now);
   const { reference, panelSaved, emailStatus } = await options.uebergabe(geprueft);
   return {
     referenz: reference,

@@ -1,5 +1,5 @@
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
-import { fehltImKonfigurator } from "./konfigurator.model.ts";
+import { ANGEBOT, fehltImAngebot, fehltImKonfigurator, type Angebot } from "./konfigurator.model.ts";
 import { PRICE_MODEL_V10, validatePriceModel } from "./price-engine-v10.mjs";
 
 /**
@@ -12,7 +12,7 @@ import { PRICE_MODEL_V10, validatePriceModel } from "./price-engine-v10.mjs";
 export const FASSUNG_PROTOCOL = "white-gloss-fassung/v2" as const;
 /** v3 = v2 plus „inhalte“ (siehe `panel-inhalte.server.ts`). Ein älteres Panel antwortet auf `?v=3` weiter mit v2. */
 export const FASSUNG_PROTOCOL_V3 = "white-gloss-fassung/v3" as const;
-/** v5 = v3 mit dem Preismodell samt Ceramic High End, dazu wahlweise „fotos“ zu Fragen, Antworten und Zielen. v4 (Bausteine) liest die Webseite nicht mehr. */
+/** v5 = v3 mit dem Preismodell samt Ceramic High End, dazu wahlweise „fotos“ zu Fragen, Antworten und Zielen und „angebot“ (Pakete, Express, Partner, Empfehlungen, Hol- und Bringservice). v4 (Bausteine) liest die Webseite nicht mehr. */
 export const FASSUNG_PROTOCOL_V5 = "white-gloss-fassung/v5" as const;
 export const FASSUNG_PROTOCOL_V1 = "white-gloss-fassung/v1" as const;
 /** Kennung einer Karte wie im Panel-Editor (`preistext:<bereich>:<schlüssel>` ohne Präfix). */
@@ -33,13 +33,13 @@ export type FassungFoto = { sha256: string; mime: "image/jpeg" | "image/png"; wi
 export type FassungKarte = { key: string; text: string | null; foto: FassungFoto | null };
 /** Etappe 7T: Seiten-, SEO- und Abschnittstexte für /konfigurator (feste Schlüssel) und FAQ, aus dem Panel-Editor. */
 export const FASSUNG_TEXT_PATTERN =
-  /^(?:seite:(?:h1|intro)|seo:(?:titel|beschreibung)|abschnitt:(?:fahrzeug|innen|aussen|lack|leistungen|uebergabe|uebersicht|anfrage):(?:text|tipp)|frage:[a-z]{1,20}|option:[a-z]{1,20}:[a-z_-]{1,20}|ziel:[a-z_]{1,20})$/;
+  /^(?:seite:(?:h1|intro)|seo:(?:titel|beschreibung)|abschnitt:[a-z]{1,20}:(?:titel|text|tipp|preis|whatsapp)|frage:[a-z]{1,20}|option:[a-z]{1,20}:[a-z_-]{1,20}|ziel:[a-z_]{1,20})$/;
 /** v5: Fotos zu Fragen, Antworten und Zielen, gleiche Schlüssel wie ihre Texte. */
 export const FASSUNG_BILD_PATTERN = /^(?:frage:[a-z]{1,20}|option:[a-z]{1,20}:[a-z_-]{1,20}|ziel:[a-z_]{1,20})$/;
 export type FassungBild = { key: string; foto: FassungFoto };
 export type FassungText = { key: string; text: string };
 export type FassungFaq = { frage: string; antwort: string };
-export type FassungLive = { revision: number; payloadHash: string; publishedAt: string; priceModel: PriceModel; karten: FassungKarte[]; texte: FassungText[]; faq: FassungFaq[]; inhalte?: Record<string, unknown>; fotos?: FassungBild[] };
+export type FassungLive = { revision: number; payloadHash: string; publishedAt: string; priceModel: PriceModel; karten: FassungKarte[]; texte: FassungText[]; faq: FassungFaq[]; inhalte?: Record<string, unknown>; fotos?: FassungBild[]; angebot?: Angebot };
 export type Fassung = {
   protocol: typeof FASSUNG_PROTOCOL_V5 | typeof FASSUNG_PROTOCOL_V3 | typeof FASSUNG_PROTOCOL | typeof FASSUNG_PROTOCOL_V1;
   issuedAt: string;
@@ -47,7 +47,7 @@ export type Fassung = {
   live: FassungLive | null;
 };
 export type FassungState =
-  | { source: "fassung"; revision: number; publishedAt: string; priceModel: PriceModel; karten: FassungKarte[]; texte?: FassungText[]; faq?: FassungFaq[]; inhalte?: Record<string, unknown>; fotos?: FassungBild[] }
+  | { source: "fassung"; revision: number; publishedAt: string; priceModel: PriceModel; karten: FassungKarte[]; texte?: FassungText[]; faq?: FassungFaq[]; inhalte?: Record<string, unknown>; fotos?: FassungBild[]; angebot?: Angebot }
   | { source: "eingebaut" };
 export type FotoEintrag = { bytes: Uint8Array; mime: FassungFoto["mime"] };
 /** Inhalt einer Karte für die Seite: nur, was die Fassung wirklich liefert (sonst gilt der eingebaute Text). */
@@ -119,6 +119,35 @@ function verifyFaq(value: unknown): asserts value is FassungFaq[] {
     need(exactKeys(item, ["frage", "antwort"]) && freitext(item.frage, 300) && item.frage.trim().endsWith("?") && freitext(item.antwort, 2000), "FAQ ungültig.");
 }
 
+const kennung = (value: unknown) => typeof value === "string" && /^[a-z0-9][a-z0-9_-]{0,59}$/.test(value);
+const euroBetrag = (value: unknown) => Number.isSafeInteger(value) && (value as number) >= 0 && (value as number) <= 20_000;
+/** Liste mit eindeutigen Kennungen und genau diesen Feldern. */
+function verifyListe<T extends { id: string }>(value: unknown, felder: string[], name: string, pruefe: (item: T) => unknown): asserts value is T[] {
+  need(Array.isArray(value) && value.length <= 60 && new Set(value.map((item) => item?.id)).size === value.length, `Angebot: ${name} ungültig.`);
+  for (const item of value as T[]) need(exactKeys(item, felder) && kennung(item.id) && pruefe(item), `Angebot: ${name} ungültig.`);
+}
+/** Angebot aus dem Panel: genau der vereinbarte Aufbau, Verweise nur auf Bekanntes. Sonst gilt die ganze Fassung nicht. */
+export function verifyAngebot(value: unknown, model: PriceModel): asserts value is Angebot {
+  need(exactKeys(value, ["pakete", "express", "partner", "extras", "empfehlungen", "begutachtung", "upgradeBisEur", "holBring"]), "Angebot: unbekannter Aufbau.");
+  const a = value as Angebot;
+  const text = (x: unknown, max = 600) => x === "" || freitext(x, max);
+  const wahlweise = (x: unknown, max: number) => x === null || freitext(x, max);
+  verifyListe<Angebot["pakete"][number]>(a.pakete, ["id", "titel", "text", "enthalten", "standzeit", "garantie"], "Pakete", (p) =>
+    freitext(p.titel, 80) && text(p.text) && Array.isArray(p.enthalten) && p.enthalten.length <= 30 && p.enthalten.every((x) => freitext(x, 300)) && wahlweise(p.standzeit, 80) && wahlweise(p.garantie, 1000));
+  verifyListe<Angebot["express"][number]>(a.express, ["id", "label", "preise", "text"], "Express", (x) =>
+    freitext(x.label, 80) && text(x.text) && exactKeys(x.preise, ["kompakt", "suv", "transporter"]) && Object.values(x.preise).every((eur) => euroBetrag(eur) && eur > 0));
+  verifyListe<Angebot["partner"][number]>(a.partner, ["id", "label", "text", "preisEur"], "Partner", (p) => freitext(p.label, 80) && text(p.text) && (p.preisEur === null || (euroBetrag(p.preisEur) && p.preisEur > 0)));
+  verifyListe<Angebot["extras"][number]>(a.extras, ["id", "titel", "text"], "Zusätze", (x) => freitext(x.titel, 80) && text(x.text));
+  verifyListe<Angebot["empfehlungen"][number]>(a.empfehlungen, ["id", "paket", "wenn", "titel", "text"], "Empfehlungen", (x) =>
+    freitext(x.titel, 80) && text(x.text) && x.wenn && typeof x.wenn === "object" && Object.entries(x.wenn).every(([feld, werte]) => kennung(feld) && Array.isArray(werte) && werte.length > 0 && werte.every(kennung)));
+  need(exactKeys(a.begutachtung, ["luxusMarken", "oldtimerJahre"]) && Array.isArray(a.begutachtung.luxusMarken) && a.begutachtung.luxusMarken.length <= 100 && a.begutachtung.luxusMarken.every((x) => freitext(x, 60)), "Angebot: Begutachtung ungültig.");
+  need(Number.isSafeInteger(a.begutachtung.oldtimerJahre) && a.begutachtung.oldtimerJahre >= 10 && a.begutachtung.oldtimerJahre <= 100, "Angebot: Begutachtung ungültig.");
+  need(euroBetrag(a.upgradeBisEur), "Angebot: Hinweis auf größeres Paket ungültig.");
+  need(exactKeys(a.holBring, ["pakete", "text"]) && Array.isArray(a.holBring.pakete) && freitext(a.holBring.text, 600), "Angebot: Hol- und Bringservice ungültig.");
+  const fehlt = fehltImAngebot(a, model);
+  need(fehlt.length === 0, `Angebot unvollständig: ${fehlt.join(", ")}.`);
+}
+
 export function verifyFassung(raw: string, signature: string, secret: string): Fassung {
   need(typeof secret === "string" && secret.length >= 32, "Website-Schlüssel fehlt oder ist zu kurz.");
   need(typeof raw === "string" && Buffer.byteLength(raw) <= FASSUNG_MAX_BYTES, "Fassung zu groß.");
@@ -139,7 +168,7 @@ export function verifyFassung(raw: string, signature: string, secret: string): F
   const keys = ["revision", "payloadHash", "publishedAt", "priceModel"];
   // v2 mit „texte“ und „faq“ (Etappe 7T) oder ohne beide (Etappe 7). Nie nur eins davon.
   const mitTexten = v2 && Object.hasOwn(live, "texte");
-  need(exactKeys(live, v2 ? [...keys, "karten", ...(mitTexten ? ["texte", "faq"] : []), ...(v3 ? ["inhalte"] : []), ...(v5 && Object.hasOwn(live, "fotos") ? ["fotos"] : [])] : keys), "Unbekannter Aufbau der Fassung.");
+  need(exactKeys(live, v2 ? [...keys, "karten", ...(mitTexten ? ["texte", "faq"] : []), ...(v3 ? ["inhalte"] : []), ...(v5 ? ["fotos", "angebot"].filter((key) => Object.hasOwn(live, key)) : [])] : keys), "Unbekannter Aufbau der Fassung.");
   need(Number.isSafeInteger(live.revision) && live.revision >= 1, "Freigabe-Nummer fehlt.");
   need(/^[a-f0-9]{64}$/.test(live.payloadHash), "Prüfsumme fehlt.");
   need(isTimestamp(live.publishedAt), "Freigabezeit fehlt.");
@@ -156,6 +185,7 @@ export function verifyFassung(raw: string, signature: string, secret: string): F
       need(exactKeys(bild, ["key", "foto"]) && FASSUNG_BILD_PATTERN.test(bild.key) && bild.foto !== null, "Foto ungültig.");
       verifyFoto(bild.foto);
     }
+    if (live.angebot !== undefined) verifyAngebot(live.angebot, live.priceModel);
   }
   if (v2) verifyKarten(live.karten);
   else live.karten = [];
@@ -233,7 +263,7 @@ export function createFassungReader(options: {
     const nextPhotos = live ? await syncPhotos([...live.karten, ...(live.fotos ?? [])]) : new Map<string, FotoEintrag>();
     const vorher = stand(state);
     state = live
-      ? { source: "fassung", revision: live.revision, publishedAt: live.publishedAt, priceModel: live.priceModel, karten: live.karten, texte: live.texte, faq: live.faq, inhalte: live.inhalte, fotos: live.fotos }
+      ? { source: "fassung", revision: live.revision, publishedAt: live.publishedAt, priceModel: live.priceModel, karten: live.karten, texte: live.texte, faq: live.faq, inhalte: live.inhalte, fotos: live.fotos, angebot: live.angebot }
       : { source: "eingebaut" };
     photos = nextPhotos;
     if (stand(state) === vorher) return false;
@@ -375,13 +405,27 @@ export function fassungBildResponse(sha256: string, entry: FotoEintrag | null, m
   });
 }
 
-const PACKAGE_ORDER = ["classic", "signature", "ceramic", "high_end", "leasing"] as const;
 export type OfferFacts = {
   /** Freigabe-Nummer und Zeitpunkt der veröffentlichten Fassung; `null` = eingebauter Stand. */
   revision: number | null;
   publishedAt: string | null;
-  offers: { key: (typeof PACKAGE_ORDER)[number]; label: string; priceEur: number; from: boolean }[];
+  offers: { key: Angebot["pakete"][number]["id"]; label: string; priceEur: number; from: boolean }[];
 };
+
+/** Pakete, Express und Empfehlungen aus der Fassung, sonst der eingebaute Stand. Platzhalter für Preise sind eingesetzt. */
+export function fassungAngebot(state: FassungState): Angebot {
+  if (state.source !== "fassung" || !state.angebot) return ANGEBOT;
+  const text = (value: string) => preisEinsetzen(value, state.priceModel) ?? "";
+  const { pakete, empfehlungen, express, extras, partner, ...rest } = state.angebot;
+  return {
+    ...rest,
+    pakete: pakete.map((p) => ({ ...p, text: text(p.text), enthalten: p.enthalten.map(text).filter(Boolean) })),
+    empfehlungen: empfehlungen.map((x) => ({ ...x, text: text(x.text) })),
+    express: express.map((x) => ({ ...x, text: text(x.text) })),
+    extras: extras.map((x) => ({ ...x, text: text(x.text) })),
+    partner: partner.map((x) => ({ ...x, text: text(x.text) })),
+  };
+}
 
 /** Eine Quelle für Schema und llms.txt: die veröffentlichte Fassung, sonst die eingebauten V10-Preise. */
 export function fassungOfferFacts(state: FassungState): OfferFacts {
@@ -389,9 +433,9 @@ export function fassungOfferFacts(state: FassungState): OfferFacts {
   return {
     revision: state.source === "fassung" ? state.revision : null,
     publishedAt: state.source === "fassung" ? state.publishedAt : null,
-    offers: PACKAGE_ORDER.map((key) => ({
+    offers: fassungAngebot(state).pakete.map(({ id: key, titel }) => ({
       key,
-      label: packages[key].label,
+      label: titel,
       priceEur: packages[key].basePriceEur,
       from: packages[key].listedAsFrom === true,
     })),
