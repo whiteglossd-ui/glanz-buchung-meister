@@ -400,14 +400,14 @@ export const cities: City[] = priced(() => mitPanelOrten([
     km: 12,
     minutes: 13,
     blurb: "Autoaufbereitung, Innenraumreinigung, Lackpolitur und Keramikversiegelung für Sulz am Neckar: Wir holen dein Auto ab und bringen es nach der Aufbereitung zurück. Nenne uns dazu bitte auch deinen Teilort.",
-    pickupNote: "Bitte gib Straße, Hausnummer und Teilort an, etwa Fischingen, Glatt oder Holzhausen. Wir holen dein Auto in Sulz kostenlos ab und vereinbaren vorab die Uhrzeit für die Rückgabe.",
+    pickupNote: "Bitte gib Straße, Hausnummer und Teilort an, etwa Fischingen, Glatt oder Holzhausen. Wir holen dein Auto in Sulz ab dem Paket Signature kostenlos ab und vereinbaren vorab die Uhrzeit für die Rückgabe.",
   },
   {
     slug: "empfingen",
     name: "Empfingen",
     km: 10,
     minutes: 12,
-    blurb: "In Empfingen holen wir dein Auto kostenlos ab und bringen es nach der Aufbereitung zum vereinbarten Zeitpunkt zurück.",
+    blurb: "In Empfingen holen wir dein Auto ab dem Paket Signature kostenlos ab und bringen es nach der Aufbereitung zum vereinbarten Zeitpunkt zurück.",
     pickupNote: "Steht dein Auto in Wiesenstetten oder Dommelsberg? Nenne uns den Ortsteil und die genaue Adresse in Empfingen, damit wir die Abholung einplanen können.",
   },
   {
@@ -415,7 +415,7 @@ export const cities: City[] = priced(() => mitPanelOrten([
     name: "Vöhringen",
     km: 17,
     minutes: 19,
-    blurb: "Wir holen dein Fahrzeug in Vöhringen im Landkreis Rottweil kostenlos ab und bringen es nach der Aufbereitung zu dir zurück.",
+    blurb: "Wir holen dein Fahrzeug in Vöhringen im Landkreis Rottweil ab dem Paket Signature kostenlos ab und bringen es nach der Aufbereitung zu dir zurück.",
     pickupNote: "Gib für die Übergabe in Vöhringen oder Wittershausen bitte Straße, Hausnummer und Ortsteil an. So finden wir dein Auto auch dann, wenn es bei der Arbeit steht.",
   },
   {
@@ -431,7 +431,7 @@ export const cities: City[] = priced(() => mitPanelOrten([
     name: "Dornstetten",
     km: 19,
     minutes: 19,
-    blurb: "Du kannst dein Auto nach Termin in Horb abgeben oder es in Dornstetten, Aach oder Hallwangen kostenlos abholen lassen.",
+    blurb: "Du kannst dein Auto nach Termin in Horb abgeben oder es ab dem Paket Signature in Dornstetten, Aach oder Hallwangen kostenlos abholen lassen.",
     pickupNote: "Gib bei der Anfrage in Dornstetten bitte Straße, Hausnummer und Ortsteil an. Für Aach und Hallwangen stimmen wir den Treffpunkt direkt mit dir ab.",
   },
   {
@@ -439,7 +439,7 @@ export const cities: City[] = priced(() => mitPanelOrten([
     name: "Schopfloch",
     km: 11,
     minutes: 11,
-    blurb: "Wir holen dein Auto in Schopfloch im Landkreis Freudenstadt kostenlos ab und bringen es nach der Aufbereitung wieder zu dir.",
+    blurb: "Wir holen dein Auto in Schopfloch im Landkreis Freudenstadt ab dem Paket Signature kostenlos ab und bringen es nach der Aufbereitung wieder zu dir.",
     pickupNote: "Nenne uns Schopfloch, Oberiflingen oder Unteriflingen sowie Straße und Hausnummer. Sag uns auch, wann du dein Auto wieder brauchst.",
   },
   {
@@ -461,14 +461,14 @@ export const cities: City[] = priced(() => mitPanelOrten([
     name: "Freudenstadt",
     km: 30,
     minutes: 35,
-    blurb: "Autoaufbereitung, Innenraumreinigung, Lackpolitur und Keramikversiegelung für Freudenstadt: Wir holen dein Auto kostenlos ab und bringen es zurück. Ab 1. Januar 2027 ist unsere Werkstatt in Loßburg, die Annahme in Horb bleibt möglich.",
+    blurb: "Autoaufbereitung, Innenraumreinigung, Lackpolitur und Keramikversiegelung für Freudenstadt: Ab dem Paket Signature holen wir dein Auto kostenlos ab und bringen es zurück. Ab 1. Januar 2027 ist unsere Werkstatt in Loßburg, die Annahme in Horb bleibt möglich.",
   },
   {
     slug: "lossburg",
     name: "Loßburg",
     km: null,
     minutes: null,
-    blurb: `In Loßburg holen wir dein Auto kostenlos ab. Ab ${lossburgLocation.opening} kannst du es nach bestätigtem Termin auch selbst in der ${lossburgLocation.handover} abgeben. Die Annahme in Horb bleibt bestehen.`,
+    blurb: `In Loßburg holen wir dein Auto ab dem Paket Signature kostenlos ab. Ab ${lossburgLocation.opening} kannst du es nach bestätigtem Termin auch selbst in der ${lossburgLocation.handover} abgeben. Die Annahme in Horb bleibt bestehen.`,
   },
   // Lars hat am 16.12.2026 Ortsseiten für Alpirsbach und Baiersbronn beauftragt.
   // Entfernung und Fahrzeit sind nicht gemessen und bleiben null.
@@ -477,7 +477,7 @@ export const cities: City[] = priced(() => mitPanelOrten([
     name: "Alpirsbach",
     km: null,
     minutes: null,
-    blurb: "Autoaufbereitung, Innenraumreinigung, Lackpolitur und Keramikversiegelung für Alpirsbach: Wir holen dein Auto kostenlos ab und bringen es nach der Aufbereitung zurück.",
+    blurb: "Autoaufbereitung, Innenraumreinigung, Lackpolitur und Keramikversiegelung für Alpirsbach: Ab dem Paket Signature holen wir dein Auto kostenlos ab und bringen es nach der Aufbereitung zurück.",
     pickupNote: "Nenne uns Stadtteil, Straße und Hausnummer, etwa Peterzell, Reinerzau oder Römlinsdorf. Wir vereinbaren vorab die Uhrzeit für Abholung und Rückgabe in Alpirsbach.",
   },
   {
