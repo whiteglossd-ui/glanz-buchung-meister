@@ -3,7 +3,7 @@ import { feiertag } from "./feiertage.mjs";
 import { priced } from "../data/prices.ts";
 import { cities, cityPickupFee, leasingLimit, pickupAddressNote } from "../data/site.ts";
 import { lossburgAddressLabel, lossburgLocation } from "../data/home-location.ts";
-import { roundToNine, type PriceModelV10 as PriceModel } from "./price-engine-v10.mjs";
+import type { PriceModelV10 as PriceModel } from "./price-engine-v10.mjs";
 
 /**
  * Preis-Konfigurator als Gutachter (Lars, 23.12.2026): erst Auto und Zustand, daraus der Grundpreis, dann Ziel und Bausteine.
@@ -209,7 +209,7 @@ export const ZUSTAND_ZEILEN: ZustandZeile[] = [
     ],
   },
   {
-    key: "leasing", titel: "Leasingrückgabe", gruppe: "vorhaben", frage: "Gibst du das Auto bald an den Leasinggeber zurück?", optionen: [
+    key: "leasing", titel: "Leasingrückgabe", gruppe: "vorhaben", optionen: [
       { key: "nein", titel: "Nein", erklaerung: "Das Auto bleibt bei dir oder du verkaufst es." },
       { key: "ja", titel: "Ja", erklaerung: "Wir prüfen es vor der Rückgabe und schlagen dir die passenden Arbeiten vor." },
     ],
@@ -228,6 +228,22 @@ const LEDER_SITZE: Pick<ZustandZeile, "titel" | "frage" | "optionen"> = {
 export function zeileFuer(zeile: ZustandZeile, a: Pick<Auswahl, "material">): ZustandZeile {
   return zeile.key === "sitze" && a.material === "leder" ? { ...zeile, ...LEDER_SITZE, bilder: undefined } : zeile;
 }
+
+/**
+ * Geführter Ablauf (Lars, 24.12.2026): Schritt 1 zeigt immer nur eine Frage, ohne Preis. Danach folgt eine klare Empfehlung.
+ * „ja“: Zeilen, die erst mit „Ja“ Stufen zeigen. „freiwillig“: Zeilen hinter einem Aufklapper. Das Ziel schließt die Leasingrückgabe ein.
+ */
+export type FrageKey = "fahrzeug" | "innen" | "sitze" | "besonderes" | "aussen" | "lack" | "ziel";
+export type Frage = { key: FrageKey; titel: string; zeilen: ZustandKey[]; ja?: true; freiwillig?: ZustandKey[] };
+export const FRAGEN: Frage[] = [
+  { key: "fahrzeug", titel: "Welches Fahrzeug fährst du?", zeilen: [] },
+  { key: "innen", titel: "Wie sieht’s in deinem Auto aus?", zeilen: ["innen"] },
+  { key: "sitze", titel: "Welche Sitze hat dein Auto?", zeilen: ["material", "sitze"] },
+  { key: "besonderes", titel: "Trifft etwas davon zu?", zeilen: ["tierhaare", "geruch", "dachhimmel"], ja: true },
+  { key: "aussen", titel: "Wie schmutzig ist es außen?", zeilen: ["aussen", "felgen"] },
+  { key: "lack", titel: "Wie sieht dein Lack aus?", zeilen: ["lack"], freiwillig: ["versiegelung"] },
+  { key: "ziel", titel: "Was möchtest du erreichen?", zeilen: [] },
+];
 
 /** Diese Bereiche muss der Kunde selbst einschätzen, bevor es zu den Leistungen geht. */
 export const PFLICHT_ZEILEN = ZUSTAND_ZEILEN.filter((z) => z.frage).map((z) => z.key);
@@ -304,7 +320,7 @@ function bereinige(ids: string[], liste: Bausteine) {
 
 /** Ziel wählen: Die Empfehlungen dafür sind vorgewählt. */
 export function mitZiel(a: Auswahl, ziel: ZielKey | null, liste: Bausteine = BAUSTEINE): Auswahl {
-  const neu = { ...a, ziel };
+  const neu: Auswahl = { ...a, ziel, leasing: ziel ? (ziel === "leasing" ? "ja" : "nein") : a.leasing };
   return { ...neu, bausteine: bereinige(ergaenze([...empfehlungen(neu, liste).keys()], { material: a.material }, liste), liste) };
 }
 
@@ -345,23 +361,6 @@ const FESTE_STUFEN: Record<string, string[]> = {
   dachhimmel: ["leicht", "flecken", "stark"],
 };
 
-/** Aufpreis-Text einer Antwort, direkt aus dem Preismodell. Innen wächst mit der Fahrzeuggröße, alles andere nicht. */
-export function zustandPreisText(zeile: ZustandZeile, option: string, a: Auswahl, model: PriceModel) {
-  const klasse = model.vehicleClasses[a.fahrzeug as keyof PriceModel["vehicleClasses"]] as { priceMode: string; factorPercent?: number } | undefined;
-  if (klasse?.priceMode !== "price" || !option) return "";
-  const richtwert = option === "stark" ? "Richtwert " : "";
-  if (istZustandBaustein(zeile.key)) {
-    const extra = model.extras[zeile.key] as { stages: Record<string, number>; fromStages?: string[] };
-    const eur = extra.stages[option];
-    return eur ? `${richtwert}${extra.fromStages?.includes(option) ? "ab " : ""}+${euro(eur)}` : "";
-  }
-  const bereich = ({ innen: "innen", sitze: "innen", aussen: "aussen", felgen: "aussen", lack: "lack" } as const)[zeile.key as "innen"];
-  const wert = bereich && (model.surcharges[bereich] as Record<string, number>)[option];
-  if (!wert) return "";
-  const eur = bereich === "innen" ? Math.round((wert * (klasse.factorPercent ?? 100)) / 100) : wert;
-  return `${richtwert}+${euro(eur)}${zeile.key === "lack" ? ", nur wenn wir den Lack polieren" : ""}`;
-}
-
 /** Orte mit kostenlosem Hol- und Bringservice (aus `src/data/site.ts`). */
 export const ABHOL_ORTE = priced(() => cities
   .filter((city) => cityPickupFee(city) === 0)
@@ -371,7 +370,7 @@ export const ABHOL_HINWEIS = pickupAddressNote;
 const euro = (n: number) => `${n.toLocaleString("de-DE")} €`;
 
 
-export type PreisZeile = { key: string; label: string; betrag: string };
+export type PreisZeile = { key: string; label: string; betrag: string; /** Was in der Zeile steckt, als kurze Wörter. */ detail?: string[] };
 export type Zusammenfassung = {
   /** Kein Online-Preis: Wir rufen zurück und nennen den Preis nach der Prüfung. */
   rueckruf: boolean;
@@ -379,11 +378,8 @@ export type Zusammenfassung = {
   /** Nur Innenarbeiten gewählt, wichtig für die kostenlose Abholung. */
   nurInnen: boolean;
   preisText: string;
-  grundpreisText: string;
-  grundpreis: PreisZeile[];
-  bausteine: PreisZeile[];
-  /** Summe aller Zeilen, wenn sie nicht schon auf 9 endet. Die Anzeige erklärt damit den gerundeten Endpreis. */
-  rundung: { zusammen: string; gerundet: string } | null;
+  /** Zeilen der Preisbox. Jeder Betrag ist derselbe wie auf der Karte, alle zusammen ergeben genau den Endpreis. */
+  posten: PreisZeile[];
   pruefung: PreisZeile[];
   hinweise: string[];
 };
@@ -399,29 +395,91 @@ function hoechsteStufe(id: string, gewaehlt: readonly string[], liste: Bausteine
   return bringt.length ? ([...liste].reverse().find((x) => x.gruppe === b.gruppe && x.enthaltenIn.some((y) => bringt.includes(y)))?.id ?? id) : id;
 }
 
-const betrag = (eur: number) => (eur < 0 ? `−${euro(-eur)}` : `+${euro(eur)}`);
+/** Innen- und Außenreinigung samt Zustand stehen als eine Leistung da. */
+export const GRUND_KEY = "grundreinigung";
+const GRUND_BAUSTEINE = ["innenreinigung", "aussenwaesche", "aussen_intensiv"];
+const istGrund = (id: string) => GRUND_BAUSTEINE.includes(id) || id === "zustand:innen" || id === "zustand:aussen";
+const ZUSTAND_WORT: Record<string, Record<string, string>> = {
+  "zustand:innen": { mittel: "innen sichtbar verschmutzt", stark: "innen stark verschmutzt" },
+  "zustand:aussen": { mittel: "außen hartnäckiger Schmutz", stark: "außen starke Ablagerungen" },
+};
+type Posten = { eur: number; richtwert: boolean; ab: boolean; inklusive: boolean; imHoechstbetrag: boolean };
 
-/** Laufender Preis: Grundpreis nach Zustand plus gewählte Bausteine, dazu alles, was noch eine Prüfung braucht. */
+/**
+ * Verteilt das Ergebnis des Rechenmoduls auf die Karten (Lars, 24.12.2026): Kartenpreis gleich Zeile in der Preisbox.
+ * Der Zustand steckt in der Leistung, an der er hängt. Der Ausgleich auf die 9er-Endung steckt in der Grundreinigung,
+ * ohne sie in der Keramik oder der teuersten Leistung. So bleiben die Preise der übrigen Leistungen, wie sie sind.
+ */
+function postenVon(r: BausteinErgebnis, liste: Bausteine): Map<string, Posten> {
+  const posten = new Map<string, Posten>();
+  if (r.status !== "price") return posten;
+  const zeilen = [...r.grundpreis.zeilen.map(({ key, ...z }) => ({ ...z, id: key })), ...r.bausteine];
+  // Aufschlag für den Lack: gehört zur Politur oder Keramik, die ihn auslöst.
+  const lackarbeit = zeilen.find((z) => !z.inklusive && liste.find((b) => b.id === z.id)?.zustand === "lack")?.id;
+  for (const z of zeilen) {
+    const id = istGrund(z.id) ? GRUND_KEY : z.id === "zustand:lack" && lackarbeit ? lackarbeit : z.id;
+    const alt = posten.get(id);
+    posten.set(id, {
+      eur: (alt?.eur ?? 0) + z.eur,
+      richtwert: Boolean(alt?.richtwert || z.richtwert),
+      ab: Boolean(alt?.ab || z.ab),
+      inklusive: (alt?.inklusive ?? true) && Boolean(z.inklusive),
+      imHoechstbetrag: Boolean(z.imHoechstbetrag),
+    });
+  }
+  const bezahlt = [...posten].filter(([, z]) => z.eur > 0);
+  const traeger = bezahlt.find(([id]) => id === GRUND_KEY) ?? bezahlt.find(([id]) => liste.find((b) => b.id === id)?.regelPaket === "ceramic") ??
+    bezahlt.sort((a, b) => b[1].eur - a[1].eur)[0];
+  if (traeger) traeger[1].eur += r.rundungEur;
+  return posten;
+}
+const postenText = (z: Posten) =>
+  z.inklusive ? "inklusive" : z.imHoechstbetrag ? "im Höchstbetrag" : `${z.richtwert ? "Richtwert " : z.ab ? "ab " : ""}${euro(z.eur)}`;
+
+/** Name und Inhalt der Grundreinigung, passend zur Auswahl. */
+function grundZeile(a: Auswahl, r: BausteinErgebnis, posten: Map<string, Posten>, liste: Bausteine): PreisZeile | null {
+  const teile = liste.filter((b) => GRUND_BAUSTEINE.includes(b.id) && a.bausteine.includes(b.id));
+  if (!teile.length) return null;
+  const z = posten.get(GRUND_KEY);
+  const innen = teile.some((b) => b.bereich === "innen");
+  const aussen = teile.some((b) => b.bereich === "aussen");
+  const aufwand = r.grundpreis.zeilen.flatMap((x) => ZUSTAND_WORT[x.key]?.[x.stufe ?? ""] ?? []);
+  // In Keramik ist die Reinigung enthalten. Dann kostet nur noch der Mehraufwand durch den Zustand.
+  const nurAufwand = Boolean(z && !z.inklusive && r.grundpreis.zeilen.every((x) => !GRUND_BAUSTEINE.includes(x.key) || x.inklusive));
+  return {
+    key: GRUND_KEY,
+    label: nurAufwand ? "Mehraufwand durch den Zustand" : innen && aussen ? "Grundreinigung innen und außen" : innen ? "Grundreinigung innen" : "Grundreinigung außen",
+    betrag: z ? postenText(z) : "nach Prüfung",
+    detail: [...(nurAufwand ? [] : teile.map((b) => b.label)), ...(!nurAufwand && innen && a.material === "leder" ? ["Leder-Reinigung"] : []), ...aufwand],
+  };
+}
+
+/** Laufender Preis: Grundreinigung nach Zustand plus gewählte Leistungen, dazu alles, was noch eine Prüfung braucht. */
 export function zusammenfassung(a: Auswahl, model: PriceModel, liste: Bausteine): Zusammenfassung {
   const r: BausteinErgebnis = rechne(a, model, liste);
   // Ohne Baustein mit Preis (nur Reparaturen) gibt es auch keinen Online-Preis.
   const rueckruf = r.status !== "price" || r.totalEur === null;
-  const label = (id: string) => liste.find((b) => b.id === id)?.label ?? id;
   const summe = euro(r.totalEur ?? 0);
+  const posten = postenVon(r, liste);
+  const grund = grundZeile(a, r, posten, liste);
+  // „Inklusive“ steht nur bei Politur und Schutz da, damit klar ist, dass sie nichts extra kosten.
+  const leistungen = liste.filter((b) => !istGrund(b.id) && b.preisArt !== "inklusive" && b.bereich !== "reparatur" && b.bereich !== "partner");
   return {
     rueckruf,
     preisEur: rueckruf ? null : r.totalEur,
     nurInnen: r.nurInnen,
     preisText: rueckruf ? "Preis nach Prüfung" : r.richtwert ? `Richtwert ${summe}` : `${r.ab ? "ab " : ""}${summe}`,
-    grundpreisText: rueckruf ? "nach Prüfung" : r.grundpreis.eur ? euro(roundToNine(r.grundpreis.eur * 100)) : "inklusive",
-    grundpreis: r.grundpreis.zeilen.map((z, i) => ({ key: z.key, label: z.label, betrag: z.inklusive ? "inklusive" : i ? betrag(z.eur) : euro(z.eur) })),
-    bausteine: rueckruf
-      ? a.bausteine.filter((id) => !r.pruefung.some((b) => b.id === id)).map((id) => ({ key: id, label: label(id), betrag: "nach Prüfung" }))
-      : r.bausteine.filter((b) => !b.inklusive || passtZumMaterial(liste.find((x) => x.id === b.id)!, a.material)).map((b) => ({ key: b.id, label: b.label, betrag: b.inklusive ? "inklusive" : b.imHoechstbetrag ? "im Höchstbetrag" : betrag(b.eur) }))
-        // Mitgebrachte Politur oder Versiegelung sichtbar machen, damit klar ist, dass sie nichts extra kostet.
-        .concat(liste.filter((b) => b.gruppe && !a.bausteine.includes(b.id) && hoechsteStufe(b.id, a.bausteine, liste) === b.id &&
-          b.enthaltenIn.some((id) => a.bausteine.includes(id) && liste.find((x) => x.id === id)?.gruppe !== b.gruppe)).map((b) => ({ key: b.id, label: b.label, betrag: "inklusive" }))),
-    rundung: rueckruf || !r.rundungEur ? null : { zusammen: euro((r.totalEur ?? 0) - r.rundungEur), gerundet: summe },
+    posten: [
+      ...(grund ? [grund] : []),
+      ...leistungen.flatMap((b) => {
+        const z = posten.get(b.id);
+        if (rueckruf) return a.bausteine.includes(b.id) ? [{ key: b.id, label: b.label, betrag: "nach Prüfung" }] : [];
+        if (z && !z.inklusive) return [{ key: b.id, label: b.label, betrag: postenText(z) }];
+        const dabei = b.gruppe && hoechsteStufe(b.id, a.bausteine, liste) === b.id &&
+          b.enthaltenIn.some((id) => a.bausteine.includes(id) && liste.find((x) => x.id === id)?.gruppe !== b.gruppe);
+        return dabei && passtZumMaterial(b, a.material) ? [{ key: b.id, label: b.label, betrag: "inklusive" }] : [];
+      }),
+    ],
     pruefung: [
       ...r.pruefung.map((b) => ({ key: b.id, label: b.label, betrag: `Richtwert ab ${euro(b.eur)}` })),
       ...PARTNER_LEISTUNGEN.filter((p) => a.partner.includes(p.key)).map((p) => ({ key: p.key, label: `${p.titel} (Meister-Partner)`, betrag: "auf Anfrage" })),
@@ -437,6 +495,8 @@ export type BausteinKarte = Baustein & {
   inklusive: boolean;
   /** „Empfohlen, weil …“ aus Zustand und Ziel. */
   rat: string | null;
+  /** Warum die Leistung gewählt oder enthalten ist, auch wenn sie nicht empfohlen ist. Nichts ist ohne Erklärung gewählt. */
+  warum: string | null;
   /** Hinweis ohne Vorwahl: passt zu einer Antwort. */
   passt: string | null;
   /** Was die Wahl automatisch mitbringt und noch nicht gewählt ist. */
@@ -447,16 +507,28 @@ export type BausteinKarte = Baustein & {
   stufe: boolean;
 };
 
-/** Alle Bausteine mit dem Preis für genau dieses Auto. */
+/** Grund für eine gewählte oder enthaltene Leistung: Empfehlung, gehört zu einer anderen oder selbst gewählt. */
+function warumGewaehlt(a: Auswahl, b: Baustein, rat: Map<string, string>, liste: Bausteine): string | null {
+  const gewaehlt = liste.filter((x) => a.bausteine.includes(x.id));
+  const in_ = gewaehlt.find((x) => x.id !== b.id && b.enthaltenIn.includes(x.id) && x.gruppe !== b.gruppe);
+  if (in_ && !istGrund(b.id)) return `In „${in_.label}“ schon enthalten.`;
+  if (!a.bausteine.includes(b.id)) return null;
+  const fuer = gewaehlt.find((x) => x.braucht.includes(b.id));
+  if (rat.has(b.id)) return rat.get(b.id)!;
+  return fuer ? `Gehört zu „${fuer.label}“.` : "Von dir gewählt.";
+}
+
+/** Alle Bausteine mit dem Preis für genau dieses Auto. Die Grundreinigung hat ihre eigene Karte (`grundKarte`). */
 export function bausteinKarten(a: Auswahl, model: PriceModel, liste: Bausteine): BausteinKarte[] {
   const jetzt = rechne(a, model, liste);
   const rat = empfehlungen(a, liste);
   return liste
     // Partnerleistungen haben keinen Preis und stehen in ihrem eigenen Abschnitt.
-    .filter((b) => b.bereich !== "partner" && hoechsteStufe(b.id, a.bausteine, liste) === b.id && (!istZustandBaustein(b.id) || (a[b.id] && kostet(b, a[b.id], model))) && passtZumMaterial(b, a.material))
+    .filter((b) => b.bereich !== "partner" && !istGrund(b.id) && b.preisArt !== "inklusive" && hoechsteStufe(b.id, a.bausteine, liste) === b.id &&
+      (!istZustandBaustein(b.id) || (a[b.id] && kostet(b, a[b.id], model))) && passtZumMaterial(b, a.material))
     .map((b) => {
       const an = a.bausteine.includes(b.id);
-      const danach = an ? a.bausteine : ergaenze(a.bausteine, { dazu: b.id, material: a.material }, liste);
+      const danach = an ? a.bausteine : schalte(a, b.id, liste).bausteine;
       const stand = an ? jetzt : rechne({ ...a, bausteine: danach }, model, liste);
       const gewaehlt = (id: string) => a.bausteine.includes(id);
       const gruppe = (id: string) => liste.find((x) => x.id === id)?.gruppe ?? null;
@@ -464,22 +536,62 @@ export function bausteinKarten(a: Auswahl, model: PriceModel, liste: Bausteine):
       // Eine Stufe derselben Gruppe bleibt wählbar, auch wenn die höhere sie enthält: So kommt der Kunde wieder zurück.
       const inklusive = jetzt.bausteine.some((x) => x.id === b.id && x.inklusive) ||
         (!an && b.enthaltenIn.some((id) => gewaehlt(id) && gruppe(id) !== b.gruppe));
-      // Keramik ist ein Gesamtpreis: Die Karte zeigt denselben gerundeten Betrag wie der Endpreis (SUV 809 statt 811 €).
-      const gesamt = b.regelPaket === "ceramic"
-        ? rechne({ fahrzeug: a.fahrzeug, lack: a.lack, bausteine: ergaenze([], { dazu: b.id }, liste) }, model, liste).totalEur
-        : null;
       return {
         ...b,
         an: an || inklusive,
         inklusive,
         rat: rat.get(b.id) ?? null,
+        warum: warumGewaehlt(a, b, rat, liste),
         passt: passtAuch(a, b.id),
         dazu: an || inklusive ? [] : danach.filter((id) => id !== b.id && !gewaehlt(id) && !liste.find((x) => x.id === id)?.enthaltenIn.includes(b.id)).map(name),
-        entfaellt: an || inklusive ? [] : a.bausteine.filter((id) => !danach.includes(id) && !danach.some((x) => gruppe(x) !== null && gruppe(x) === gruppe(id))).map(name),
+        entfaellt: an || inklusive ? [] : a.bausteine.filter((id) => !danach.includes(id) && !danach.some((x) => gruppe(x) !== null && gruppe(x) === gruppe(id)) &&
+          !liste.find((x) => x.id === id)?.enthaltenIn.some((x) => danach.includes(x))).map(name),
         stufe: b.gruppe !== null && liste.some((x) => x.id !== b.id && x.gruppe === b.gruppe),
-        preisText: inklusive ? "inklusive" : kartenText(b, stand, gesamt),
+        preisText: inklusive ? "inklusive" : kartenText(b, stand, liste),
       };
     });
+}
+
+export type GrundTeil = {
+  id: string;
+  label: string;
+  an: boolean;
+  /** In Keramik enthalten: nicht abwählbar. */
+  fest: boolean;
+  warum: string | null;
+  /** Andere Außenstufe zum Umschalten, mit dem Unterschied im Endpreis. */
+  wechsel: { id: string; label: string; unterschied: string; entfaellt: string[] } | null;
+};
+/** Karte der Grundreinigung: ein Preis, zwei Teile (innen, außen), beide begründet und abwählbar. */
+export function grundKarte(a: Auswahl, model: PriceModel, liste: Bausteine): { label: string; preisText: string; detail: string[]; teile: GrundTeil[] } {
+  const r = rechne(a, model, liste);
+  const rat = empfehlungen(a, liste);
+  const zeile = grundZeile(a, r, postenVon(r, liste), liste);
+  const name = (id: string) => liste.find((x) => x.id === id)?.label ?? id;
+  const teil = (ids: string[]): GrundTeil => {
+    const gewaehlt = ids.find((id) => a.bausteine.includes(id));
+    const id = gewaehlt ?? ids.find((x) => rat.has(x)) ?? ids[0];
+    const b = liste.find((x) => x.id === id)!;
+    const fest = b.enthaltenIn.some((x) => a.bausteine.includes(x) && liste.find((y) => y.id === x)?.regelPaket === "ceramic");
+    const andere = gewaehlt && !fest ? ids.find((x) => x !== id) : undefined;
+    let wechsel: GrundTeil["wechsel"] = null;
+    if (andere) {
+      const neu = schalte(a, andere, liste);
+      const danach = rechne(neu, model, liste);
+      const mehr = r.totalEur !== null && danach.totalEur !== null ? danach.totalEur - r.totalEur : 0;
+      wechsel = {
+        id: andere, label: name(andere), unterschied: mehr ? `${mehr > 0 ? "+" : "−"}${euro(Math.abs(mehr))}` : "",
+        entfaellt: a.bausteine.filter((x) => x !== id && !neu.bausteine.includes(x)).map(name),
+      };
+    }
+    return { id, label: b.label, an: Boolean(gewaehlt), fest, warum: fest ? `In „${name(b.enthaltenIn.find((x) => a.bausteine.includes(x))!)}“ schon enthalten.` : gewaehlt ? warumGewaehlt(a, b, rat, liste) : null, wechsel };
+  };
+  return {
+    label: zeile?.label ?? "Grundreinigung innen und außen",
+    preisText: zeile?.betrag ?? "nicht gewählt",
+    detail: zeile?.detail ?? [],
+    teile: [teil(["innenreinigung"]), teil(["aussenwaesche", "aussen_intensiv"])],
+  };
 }
 /** Dachhimmel Standard ist in der Innenreinigung dabei: ohne Aufschlag keine eigene Karte. */
 const kostet = (b: Baustein, stufe: string, model: PriceModel) => (model.extras[b.preisQuelle as keyof PriceModel["extras"]] as { stages?: Record<string, number> })?.stages?.[stufe] !== 0;
@@ -494,18 +606,13 @@ export function andereSitze(a: Auswahl, liste: Bausteine, bereich: Baustein["ber
   }
   return [...gruppen].map(([sitze, namen]) => `Nur bei ${sitze} wählbar: ${namen.join(", ")}.`);
 }
-/** Preis auf der Karte: was dieser Baustein bei diesem Auto kostet, sein Zustands-Aufschlag ist schon dabei. */
-function kartenText(b: Baustein, r: BausteinErgebnis, gesamtpreis: number | null) {
+/** Preis auf der Karte: genau der Betrag, der nach der Wahl in der Preisbox steht. */
+function kartenText(b: Baustein, r: BausteinErgebnis, liste: Bausteine) {
   const reparatur = r.pruefung.find((x) => x.id === b.id);
   if (reparatur) return `Richtwert ab ${euro(reparatur.eur)}`;
   if (r.status !== "price") return "nach Prüfung";
-  const grund = r.grundpreis.zeilen;
-  const zeile = r.bausteine.find((x) => x.id === b.id) ?? grund.find((x) => x.key === b.id);
-  if (!zeile) return "";
-  if (zeile.inklusive) return "inklusive";
-  if (zeile.imHoechstbetrag) return "im Höchstbetrag";
-  const zustand = b.zustand ? grund.find((x) => x.key === `zustand:${b.zustand}`) : undefined;
-  return `${zeile.richtwert || zustand?.richtwert ? "Richtwert " : zeile.ab ? "ab " : ""}${euro(gesamtpreis ?? zeile.eur + (zustand?.eur ?? 0))}`;
+  const z = postenVon(r, liste).get(b.id);
+  return z ? postenText(z) : "";
 }
 
 /** Mindestwert für die kostenlose Abholung, nur bei reinen Innenarbeiten (Lars, 21. und 23.12.2026). */
@@ -579,9 +686,7 @@ function anfrageText(a: Auswahl, k: Kontakt, s: Zusammenfassung, ortName: string
 }
 function anfrageZeilen(a: Auswahl, k: Kontakt, s: Zusammenfassung, ortName: string | undefined, einzeln: boolean) {
   const zustand = ZUSTAND_ZEILEN.map((zeile) => zeileFuer(zeile, a)).map((z) => `${z.titel} ${(z.optionen.find((o) => o.key === a[z.key]) ?? z.optionen[0]).titel}`);
-  const zeilen = (liste: PreisZeile[]) => liste.map((z) => `${z.label} ${z.betrag}`).join("; ");
-  // Was ein Baustein automatisch mitbringt, steht nicht noch einmal da.
-  const gewaehlt = s.bausteine.filter((z) => a.bausteine.includes(z.key));
+  const zeilen = (liste: PreisZeile[]) => liste.map((z) => `${z.label}${z.detail?.length ? ` (${z.detail.join(", ")})` : ""} ${z.betrag}`).join("; ");
   const partner = PARTNER_LEISTUNGEN.filter((p) => a.partner.includes(p.key)).map((p) => p.titel);
   const pruefung = s.pruefung.filter((z) => a.bausteine.includes(z.key));
   return [
@@ -590,9 +695,8 @@ function anfrageZeilen(a: Auswahl, k: Kontakt, s: Zusammenfassung, ortName: stri
     `Zustand: ${zustand.join(", ")}`,
     a.ziel ? `Ziel: ${ZIELE.find((z) => z.key === a.ziel)?.titel}` : "",
     `Preis laut Konfigurator: ${s.preisText}`,
-    s.rueckruf ? "Bitte zurückrufen und den Preis nach der Prüfung nennen." : `Grundpreis nach Zustand${einzeln ? `: ${zeilen(s.grundpreis)}` : ` ${s.grundpreisText}`}`,
-    gewaehlt.length && einzeln ? `Bausteine: ${s.rueckruf ? gewaehlt.map((z) => z.label).join(", ") : zeilen(gewaehlt)}` : "",
-    s.rundung ? `Einzelbeträge zusammen ${s.rundung.zusammen}, auf die nächste 9 gerundet: ${s.rundung.gerundet}` : "",
+    s.rueckruf ? "Bitte zurückrufen und den Preis nach der Prüfung nennen." : "",
+    einzeln && s.posten.length ? `Leistungen: ${s.rueckruf ? s.posten.map((z) => (z.detail?.length ? `${z.label} (${z.detail.join(", ")})` : z.label)).join(", ") : zeilen(s.posten)}` : "",
     pruefung.length ? `Braucht Prüfung: ${zeilen(pruefung).replaceAll("Richtwert ", "")}` : "",
     partner.length ? `Partnerleistungen auf Anfrage: ${partner.join(", ")}` : "",
     a.abholung === "andere"

@@ -36,7 +36,7 @@ function KonfiguratorPage() {
         alt="Werkstatt von White-Gloss Detailing"
         kicker="Preis-Konfigurator"
         title={stand.seite.texte["seite:h1"] ?? "Dein Preis in drei Schritten."}
-        lead={stand.seite.texte["seite:intro"] ?? "Zustand angeben, Leistungen wählen, Übersicht prüfen. Deinen Preis siehst du bei jedem Schritt."}
+        lead={stand.seite.texte["seite:intro"] ?? "Beantworte ein paar kurze Fragen zu deinem Auto. Danach empfehlen wir dir, was wirklich passt, und nennen dir den Preis."}
         crumbs={[{ label: "Startseite", to: "/" }, { label: "Preis-Konfigurator" }]}
       />
       <section className="section">
