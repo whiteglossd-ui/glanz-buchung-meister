@@ -156,24 +156,28 @@ try {
         }
         assert.ok((await page.locator(".mq__t").count()) <= 1);
         await clearTarget(page.locator("main .phero a[href^='tel:']").first());
-        await page.locator("main fieldset:enabled").waitFor();
+        await page.locator("main fieldset[data-ready]").waitFor();
         const inputs = page.locator("main fieldset input[type=checkbox]");
-        assert.equal(await inputs.count(), 12);
+        assert.equal(await page.locator("main fieldset input:disabled").count(), 0, "keine gesperrten Kästchen");
+        assert.equal(await inputs.count() + await page.locator("main fieldset [data-included]").count(), 12);
         const chosen = [];
-        for (const [i, key] of Object.keys(rates).entries()) {
-          const input = inputs.nth(i);
-          const included = enthalten[id].includes(key);
-          assert.equal(await input.isDisabled(), included, key);
-          if (!included) {
-            await clearTarget(input);
-            await input.press("Space");
-            chosen.push(key);
+        for (const key of Object.keys(rates)) {
+          if (enthalten[id].includes(key)) {
+            assert.match(await page.locator(`main fieldset [data-included="${key}"]`).innerText(), /Im Paket enthalten/, key);
+            continue;
           }
+          const input = page.locator(`main fieldset input[value="${key}"]`);
+          const before = await page.locator(".package-total strong").innerText();
+          await clearTarget(input);
+          await input.press("Space");
+          chosen.push(key);
           assert.ok(await input.isChecked(), key);
+          // Alcantara und Dachhimmel zählen nur einmal, sonst steigt die Summe mit jedem Haken.
+          if (!(key === "dachhimmel" && doppelt(id))) assert.notEqual(await page.locator(".package-total strong").innerText(), before, key);
         }
         if (doppelt(id)) assert.ok(await page.locator("main [role=status]").filter({hasText:"denselben Arbeitsgang"}).first().isVisible());
         if (width === 390) {
-          await inputs.nth(6).evaluate(el => el.scrollIntoView({block: "center", behavior: "instant"}));
+          await inputs.last().evaluate(el => el.scrollIntoView({block: "center", behavior: "instant"}));
           const sum = await page.locator(".package-total").boundingBox();
           const nav = await page.locator("nav.mobile-contact:visible").boundingBox();
           assert.ok(sum && nav && sum.y >= 0 && sum.y + sum.height < nav.y && sum.x >= 0 && sum.x + sum.width <= width,
@@ -226,9 +230,9 @@ try {
     ]) {
       await check("package handoff " + slug, async () => {
         await visit("/pakete/" + slug);
-        await page.locator("main fieldset:enabled").waitFor();
+        await page.locator("main fieldset[data-ready]").waitFor();
         for (const key of keys) {
-          await page.locator("main fieldset input").nth(Object.keys(rates).indexOf(key)).press("Space");
+          await page.locator(`main fieldset input[value="${key}"]`).press("Space");
         }
         await page.locator('main a[href*="paket=' + slug + '"]').last().press("Enter");
         const form = page.locator("#paket-formular form[data-hydrated]");

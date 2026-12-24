@@ -120,7 +120,7 @@ try {
       await bar.getByRole("button", { name: "Menü öffnen" }).click();
       const menu = page.getByRole("dialog", { name: "Hauptnavigation" });
       await menu.waitFor({ state: "visible" });
-      assert.equal(await menu.locator(".mn__g a").first().getAttribute("href"), "/leistungen");
+      assert.equal(await menu.locator(".mn__g a").first().getAttribute("href"), "/pakete/classic");
       await page.keyboard.press("Escape");
       await menu.waitFor({ state: "hidden" });
     }

@@ -1,9 +1,11 @@
 import { PRICE_MODEL_V10, quoteV10, type CustomerLineV10, type QuoteV10 } from "./price-engine-v10.mjs";
 import { ANGEBOT_V10, empfehle, expressMoeglich, expressPreis, holBringMoeglich } from "./konfigurator-angebot.mjs";
+import { erkenneFahrzeug, type Aufbau, type Erkennung } from "./fahrzeuge.ts";
 import { feiertag } from "./feiertage.mjs";
 import { priced } from "../data/prices.ts";
 import { cities, cityPickupFee, freePickupWord, leasingLimit, pickupAddressNote, site } from "../data/site.ts";
 import { lossburgAddressLabel, lossburgLocation } from "../data/home-location.ts";
+import type { AngebotFahrzeug } from "./konfigurator-angebot.mjs";
 import type { PriceModelV10 as PriceModel } from "./price-engine-v10.mjs";
 
 /**
@@ -28,6 +30,8 @@ export type Angebot = {
   upgradeBisEur: number;
   /** Pakete mit Hol- und Bringservice. */
   holBring: { pakete: PaketKey[]; text: string };
+  /** Größen einzelner Modelle aus dem Panel. Sie gehen der eingebauten Erkennung vor. Vor Vertrag v6 fehlt die Liste. */
+  fahrzeuge?: AngebotFahrzeug[];
 };
 export type Katalog = { preise: PriceModel; angebot: Angebot };
 export type Stufe = "leicht" | "mittel" | "stark";
@@ -36,26 +40,26 @@ export type ZustandStufe = Stufe | "katastrophal";
 /** „unsicher“: Der Kunde kann den Lack nicht einschätzen. Wir rechnen ohne Aufschlag und nennen den Preis als Richtwert. */
 export type LackWahl = ZustandStufe | "unsicher";
 export type PaketKey = "classic" | "signature" | "ceramic" | "high_end";
-export type AufbauKey = "kleinwagen" | "kompakt" | "mittelklasse" | "limousine" | "suv" | "cabrio" | "van" | "oldtimer";
+export type AufbauKey = Aufbau;
 export type AnnahmeKey = "horb" | "lossburg";
 export type ZielKey = "alltag" | "wie_neu" | "lackglanz" | "schutz" | "leasing" | "verkauf";
 export type Auswahl = {
-  /** Aufbau wie in der Vorlage (acht Karten); der Preis rechnet nur mit der V10-Klasse in `fahrzeug`. */
+  /** Größe des Autos, aus Marke und Modell erkannt (`mitAuto`). Nur wenn das nicht eindeutig geht, wählt sie der Kunde. */
   aufbau: AufbauKey;
   /** Preisklasse, immer aus `fahrzeugKlasse` (Aufbau, Marke, Modell, Baujahr, Luxus-Schalter). */
   fahrzeug: string;
   marke: string;
   modell: string;
   baujahr: string;
-  /** Vom Kunden als Luxusfahrzeug angegeben. */
+  /** Vom Kunden als Luxus- oder Sportwagen angegeben. Zählt nur bei Autos, die wir nicht kennen. */
   luxus: boolean;
   innen: ZustandStufe;
   /** Sitzbezug: ändert den Preis nicht, zeigt aber die passenden Sonderleistungen. */
-  material: "" | "stoff" | "leder" | "alcantara";
+  material: "" | "stoff" | "leder" | "alcantara" | "gemischt" | "weiss_nicht";
   /** Sitzflecken: zählt über die höhere Stufe aus Innenraum und Sitzen, nie doppelt. */
   sitze: Stufe;
   tierhaare: "" | Stufe;
-  geruch: "" | "deutlich" | "stark";
+  geruch: "" | "leicht" | "deutlich" | "stark";
   dachhimmel: "" | "leicht" | "flecken" | "stark";
   aussen: ZustandStufe;
   lack: LackWahl;
@@ -64,7 +68,10 @@ export type Auswahl = {
   paket: PaketKey | null;
   /** Entscheidung des Kunden je Zusatz: dazu (true oder gewählte Ausführung, z. B. „front“) oder abgewählt (false). Ohne Eintrag gilt, was der Zustand vorgibt. */
   extras: Record<string, boolean | string>;
+  /** Hol- und Bringservice: „“ = Kunde bringt das Auto, „offen“ = gewünscht, aber noch kein Ort gewählt, sonst Ort oder „andere“. */
   abholung: string;
+  /** PLZ und Ort, nur bei „andere“. */
+  ort: string;
   /** Nur bei „Selbst bringen“ (abholung leer): wo wir das Auto annehmen. */
   annahme: AnnahmeKey;
   /** Partnerleistungen auf Anfrage (Meisterbetriebe), ohne Preis im Konfigurator. */
@@ -92,35 +99,68 @@ export const AUFBAUTEN: { key: AufbauKey; titel: string; beispiel: string; klass
   { key: "oldtimer", titel: "Oldtimer", beispiel: "Preis nach Prüfung", klasse: "oldtimer" },
 ];
 
-export const MARKEN = ["Alfa Romeo", "Audi", "BMW", "Citroën", "Cupra", "Dacia", "Fiat", "Ford", "Honda", "Hyundai", "Jaguar", "Jeep", "Kia", "Land Rover", "Lexus", "Mazda", "Mercedes-Benz", "Mini", "Mitsubishi", "Nissan", "Opel", "Peugeot", "Porsche", "Renault", "Seat", "Skoda", "Smart", "Subaru", "Suzuki", "Tesla", "Toyota", "Volkswagen", "Volvo"];
 const wort = (text: string) => text.trim().toLowerCase().replace(/[\s-]+/g, " ");
+type AutoAngaben = Pick<Auswahl, "aufbau" | "marke" | "modell" | "baujahr" | "luxus">;
+const jahrHeute = (heute: Date) => Number(heuteInDeutschland(heute).slice(0, 4));
 
 /** Warum es für dieses Auto keinen Festpreis gibt, oder null. Oldtimer: eingebaut ab 30 Jahren, wie beim H-Kennzeichen. */
-export function begutachtung(a: Pick<Auswahl, "aufbau" | "marke" | "modell" | "baujahr" | "luxus">, { begutachtung: regeln }: Angebot, heute = new Date()): "oldtimer" | "luxus" | null {
+export function begutachtung(a: AutoAngaben, angebot: Angebot, heute = new Date()): "oldtimer" | "luxus" | null {
+  const { luxusMarken, oldtimerJahre } = angebot.begutachtung;
   const jahr = Number(a.baujahr);
-  if (a.aufbau === "oldtimer" || (jahr > 0 && Number(heuteInDeutschland(heute).slice(0, 4)) - jahr >= regeln.oldtimerJahre)) return "oldtimer";
+  if (a.aufbau === "oldtimer" || (jahr > 0 && jahrHeute(heute) - jahr >= oldtimerJahre)) return "oldtimer";
   const marke = wort(a.marke);
-  const sKlasse = marke.startsWith("mercedes") && /^s ?klasse|^maybach/.test(wort(a.modell));
-  return a.luxus || sKlasse || regeln.luxusMarken.some((x) => marke === x || marke.startsWith(`${x} `)) ? "luxus" : null;
+  if (a.luxus || luxusMarken.some((x) => marke === x || marke.startsWith(`${x} `))) return "luxus";
+  return erkenneFahrzeug(a.marke, a.modell, angebot.fahrzeuge ?? []).art === "begutachtung" ? "luxus" : null;
 }
 /** V10-Klasse des Autos. Luxus und Oldtimer führen immer zu „Preis nach Begutachtung“. */
-export function fahrzeugKlasse(a: Pick<Auswahl, "aufbau" | "marke" | "modell" | "baujahr" | "luxus">, angebot: Angebot, heute = new Date()) {
+export function fahrzeugKlasse(a: AutoAngaben, angebot: Angebot, heute = new Date()) {
   return begutachtung(a, angebot, heute) ?? AUFBAUTEN.find((x) => x.key === a.aufbau)?.klasse ?? "kompakt";
 }
+/** Größen, die der Kunde selbst wählen kann. Oldtimer erkennen wir am Baujahr. */
+const GROESSEN = AUFBAUTEN.map((x) => x.key).filter((key) => key !== "oldtimer");
+/**
+ * Was wir über das Auto wissen (Lars, 24.12.2026, 13:57 Uhr): Die Größe kommt aus Marke und Modell. `nachfrage` nennt die Größen, die
+ * noch infrage kommen. Ist sie null, fragt die Seite nicht: Das Auto ist erkannt oder wir sehen es uns ohnehin persönlich an.
+ */
+export function autoLage(a: AutoAngaben, angebot: Angebot, heute = new Date()): { erkennung: Erkennung; nachfrage: AufbauKey[] | null } {
+  const erkennung = erkenneFahrzeug(a.marke, a.modell, angebot.fahrzeuge ?? []);
+  const persoenlich = begutachtung({ ...a, aufbau: "kompakt", luxus: false }, angebot, heute) !== null;
+  return { erkennung, nachfrage: persoenlich ? null : erkennung.art === "mehrdeutig" ? erkennung.auswahl : erkennung.art === "unbekannt" ? GROESSEN : null };
+}
+/** Größe und Preisklasse nach jeder Angabe zum Auto. Was erkannt ist, gilt immer, egal was vorher gewählt war. */
+export function mitAuto<T extends AutoAngaben>(a: T, angebot: Angebot, heute = new Date()): T & { fahrzeug: string } {
+  const { erkennung, nachfrage } = autoLage(a, angebot, heute);
+  const neu = { ...a, aufbau: erkennung.art === "erkannt" ? erkennung.aufbau : a.aufbau, luxus: a.luxus && erkennung.art === "unbekannt" && nachfrage !== null };
+  return { ...neu, fahrzeug: fahrzeugKlasse(neu, angebot, heute) };
+}
+/** Größe in Worten. Ohne Festpreis steht dort keine geratene Größe. */
+export function autoGroesse(a: AutoAngaben, angebot: Angebot, heute = new Date()): string {
+  const grund = begutachtung(a, angebot, heute);
+  return grund === "oldtimer" ? "Oldtimer" : grund === "luxus" ? "Luxus- oder Sportwagen" : AUFBAUTEN.find((x) => x.key === a.aufbau)!.titel;
+}
+
+/** Das erste Auto mit Verbrennungsmotor kam 1886. Ältere Jahre sind Tippfehler. */
+const ERSTES_BAUJAHR = 1886;
 /** Fehler in den Angaben zum Auto oder null. */
 export function fahrzeugFehler(a: Pick<Auswahl, "marke" | "modell" | "baujahr">, heute = new Date()): { feld: "marke" | "modell" | "baujahr"; text: string } | null {
-  if (!a.marke.trim() || a.marke.length > 60) return { feld: "marke", text: "Bitte gib die Marke an." };
-  if (!a.modell.trim() || a.modell.length > 60) return { feld: "modell", text: "Bitte gib das Modell an." };
+  if (!a.marke.trim()) return { feld: "marke", text: "Bitte gib die Marke an, zum Beispiel Volkswagen." };
+  if (a.marke.length > 60) return { feld: "marke", text: "Bitte gib die Marke mit höchstens 60 Zeichen an." };
+  if (!a.modell.trim()) return { feld: "modell", text: "Bitte gib das Modell an, zum Beispiel Golf." };
+  if (a.modell.length > 60) return { feld: "modell", text: "Bitte gib das Modell mit höchstens 60 Zeichen an." };
+  if (!/^\d{4}$/.test(a.baujahr)) return { feld: "baujahr", text: "Bitte gib das Baujahr mit vier Ziffern an, zum Beispiel 2019." };
   const jahr = Number(a.baujahr);
-  if (!/^\d{4}$/.test(a.baujahr) || jahr < 1900 || jahr > Number(heuteInDeutschland(heute).slice(0, 4)) + 1) return { feld: "baujahr", text: "Bitte gib das Baujahr mit vier Ziffern an, zum Beispiel 2019." };
+  const jetzt = jahrHeute(heute);
+  if (jahr > jetzt) return { feld: "baujahr", text: `Das Baujahr ${jahr} liegt in der Zukunft. Bitte gib ein Jahr von ${ERSTES_BAUJAHR} bis ${jetzt} an.` };
+  if (jahr < ERSTES_BAUJAHR) return { feld: "baujahr", text: `Das Baujahr ${jahr} kann nicht stimmen. Bitte gib ein Jahr von ${ERSTES_BAUJAHR} bis ${jetzt} an.` };
   return null;
 }
 
 /** Annahme bei „Selbst bringen“ (Fakten aus `src/data/site.ts`: Horb, Werkstatt Loßburg ab 1. Januar 2027). */
-export const ANNAHME_ORTE: { key: AnnahmeKey; titel: string; text: string }[] = [
+/** `ab`: Dort gibt es erst ab diesem Tag Termine. */
+export const ANNAHME_ORTE: { key: AnnahmeKey; titel: string; text: string; ab?: string }[] = [
   { key: "horb", titel: "Horb am Neckar", text: "Arnistal 27, 72160 Horb am Neckar · nach Termin" },
   // Vollständige Adresse aus `src/data/home-location.ts` (Gegenprüfung 22.12.2026).
-  { key: "lossburg", titel: "Loßburg", text: `${lossburgAddressLabel} · ${lossburgLocation.handover} · ab ${lossburgLocation.opening} · nach Termin` },
+  { key: "lossburg", titel: "Loßburg", text: `${lossburgAddressLabel} · ${lossburgLocation.handover} · nach Termin`, ab: lossburgLocation.opening },
 ];
 
 export const STARTAUSWAHL: Auswahl = {
@@ -142,6 +182,7 @@ export const STARTAUSWAHL: Auswahl = {
   paket: null,
   extras: {},
   abholung: "",
+  ort: "",
   annahme: "horb",
   partner: [],
 };
@@ -162,6 +203,8 @@ export type ZustandZeile = {
   /** Beispielbilder je Stufe unter `/media/konfigurator/`. */
   bilder?: true;
   optionen: { key: string; titel: string; erklaerung: string }[];
+  /** Fassung für einen bestimmten Sitzbezug: Texte aus dem Panel gelten nur für die normale Frage. */
+  variante?: true;
 };
 const RICHTWERT = "Richtwert: Den Endpreis nennen wir nach der Prüfung.";
 const KATASTROPHAL = { key: "katastrophal", titel: "Viel schlimmer", erklaerung: "Wir sehen uns dein Auto persönlich an und besprechen vorher, welche Spuren bleiben." };
@@ -180,27 +223,30 @@ export const ZUSTAND_ZEILEN: ZustandZeile[] = [
       { key: "stoff", titel: "Stoff", erklaerung: "Stoff reinigen wir mit dem Innenraum." },
       { key: "leder", titel: "Leder", erklaerung: "Leder reinigen wir mit dem Innenraum. Pflege kannst du dazu wählen." },
       { key: "alcantara", titel: "Alcantara", erklaerung: "Alcantara reinigen wir faserschonend." },
+      { key: "gemischt", titel: "Gemischt", erklaerung: "Zum Beispiel Stoff in der Mitte und Leder an den Seiten." },
+      { key: "weiss_nicht", titel: "Weiß nicht", erklaerung: "Kein Problem. Wir sehen am Auto nach, was es ist." },
     ],
   },
   {
     key: "sitze", titel: "Sitze", gruppe: "innen", bilder: true, frage: "Wie sehen deine Sitze aus?", optionen: [
       { key: "leicht", titel: "Ohne Flecken", erklaerung: "Gebrauchsspuren, aber keine Flecken auf den Sitzen." },
-      { key: "mittel", titel: "Einzelne Flecken", erklaerung: "Einzelne Flecken, zum Beispiel Kaffee auf dem Beifahrersitz. Bei Leder: leicht abgegriffen." },
-      { key: "stark", titel: "Starke Flecken", erklaerung: `Mehrere tief eingezogene Flecken, bei Leder auch abgeriebene Farbe. ${RICHTWERT}` },
+      { key: "mittel", titel: "Einzelne Flecken", erklaerung: "Einzelne Flecken, zum Beispiel Kaffee auf dem Beifahrersitz." },
+      { key: "stark", titel: "Starke Flecken", erklaerung: `Mehrere tief eingezogene Flecken. ${RICHTWERT}` },
     ],
   },
   {
     key: "tierhaare", titel: "Tierhaare", gruppe: "innen", bilder: true, optionen: [
       { key: "", titel: "Keine", erklaerung: "Du siehst keine Tierhaare im Auto." },
-      { key: "leicht", titel: "Wenig", erklaerung: "Einzelne Haare auf Sitzen oder im Kofferraum." },
-      { key: "mittel", titel: "Viel", erklaerung: "Haare sitzen in Polstern und Teppichen." },
-      { key: "stark", titel: "Extrem", erklaerung: `Viele fest sitzende Haare im ganzen Auto. ${RICHTWERT}` },
+      { key: "leicht", titel: "Leicht", erklaerung: "Einzelne Haare auf Sitzen oder im Kofferraum." },
+      { key: "mittel", titel: "Mittel", erklaerung: "Haare sitzen in Polstern und Teppichen." },
+      { key: "stark", titel: "Stark", erklaerung: `Viele fest sitzende Haare im ganzen Auto. ${RICHTWERT}` },
     ],
   },
   {
     key: "geruch", titel: "Geruch", gruppe: "innen", optionen: [
-      { key: "", titel: "Keiner", erklaerung: "Im Auto riecht es neutral oder der Geruch verfliegt beim Lüften." },
-      { key: "deutlich", titel: "Deutlich", erklaerung: "Der Geruch kommt nach dem Lüften zurück." },
+      { key: "", titel: "Keiner", erklaerung: "Im Auto riecht es neutral." },
+      { key: "leicht", titel: "Leicht", erklaerung: "Du riechst es kurz beim Einsteigen, nach dem Lüften ist es weg." },
+      { key: "deutlich", titel: "Mittel", erklaerung: "Der Geruch kommt nach dem Lüften zurück." },
       { key: "stark", titel: "Stark", erklaerung: `Starker Geruch, zum Beispiel nach Rauch. ${RICHTWERT}` },
     ],
   },
@@ -208,15 +254,15 @@ export const ZUSTAND_ZEILEN: ZustandZeile[] = [
     key: "dachhimmel", titel: "Dachhimmel", gruppe: "innen", bilder: true, optionen: [
       { key: "", titel: "Sauber", erklaerung: "Normales Abwischen ist in der Innenreinigung dabei." },
       { key: "leicht", titel: "Leicht", erklaerung: "Leichter Grauschleier, noch keine Flecken." },
-      { key: "flecken", titel: "Flecken", erklaerung: "Einzelne Flecken am Dachhimmel brauchen mehr Aufwand." },
+      { key: "flecken", titel: "Mittel", erklaerung: "Einzelne Flecken am Dachhimmel." },
       { key: "stark", titel: "Stark", erklaerung: `Die ganze Fläche ist verschmutzt. ${RICHTWERT}` },
     ],
   },
   {
     key: "aussen", titel: "Außen", gruppe: "aussen", bilder: true, frage: "Schau auf die Türen und den Bereich hinter den Rädern.", optionen: [
       { key: "leicht", titel: "Leicht", erklaerung: "Normaler Straßenschmutz." },
-      { key: "mittel", titel: "Mittel", erklaerung: "Insekten, Baumharz oder hartnäckiger Schmutz." },
-      { key: "stark", titel: "Stark", erklaerung: `Starke Ablagerungen wie Teer oder Flugrost. ${RICHTWERT}` },
+      { key: "mittel", titel: "Mittel", erklaerung: "Insekten, Baumharz oder festsitzender Schmutz, der nach der Wäsche bleibt." },
+      { key: "stark", titel: "Stark", erklaerung: `Viele schwarze Teerpunkte oder Flugrost, das sind kleine orange Punkte im Lack. ${RICHTWERT}` },
       KATASTROPHAL,
     ],
   },
@@ -239,9 +285,19 @@ const LEDER_SITZE: Pick<ZustandZeile, "titel" | "frage" | "optionen"> = {
     { key: "stark", titel: "Stark beansprucht", erklaerung: `Risse, Abrieb oder verlorene Farbe. ${RICHTWERT}` },
   ],
 };
+/** Gemischt oder unbekannt: Beides steht dabei. Wer Stoff gewählt hat, liest nichts über Leder. */
+const GEMISCHTE_SITZE: Pick<ZustandZeile, "optionen"> = {
+  optionen: [
+    { key: "leicht", titel: "Ohne Flecken", erklaerung: "Gebrauchsspuren, aber keine Flecken und kein Abrieb." },
+    { key: "mittel", titel: "Einzelne Flecken", erklaerung: "Einzelne Flecken im Stoff oder leicht abgegriffenes Leder." },
+    { key: "stark", titel: "Starke Flecken", erklaerung: `Mehrere tief eingezogene Flecken im Stoff oder abgeriebene Farbe am Leder. ${RICHTWERT}` },
+  ],
+};
 /** Die Frage, wie sie zu den bisherigen Antworten passt. Die Stufen und ihre Preise bleiben gleich. */
 export function zeileFuer(zeile: ZustandZeile, a: Pick<Auswahl, "material">): ZustandZeile {
-  return zeile.key === "sitze" && a.material === "leder" ? { ...zeile, ...LEDER_SITZE, bilder: undefined } : zeile;
+  if (zeile.key !== "sitze") return zeile;
+  if (a.material === "leder") return { ...zeile, ...LEDER_SITZE, bilder: undefined, variante: true };
+  return a.material === "gemischt" || a.material === "weiss_nicht" ? { ...zeile, ...GEMISCHTE_SITZE, variante: true } : zeile;
 }
 
 /**
@@ -252,7 +308,8 @@ export type FrageKey = "auto" | "aufbau" | "innen" | "sitze" | "besonderes" | "a
 export type Frage = { key: FrageKey; titel: string; zeilen: ZustandKey[]; ja?: true };
 export const FRAGEN: Frage[] = [
   { key: "auto", titel: "Welches Auto fährst du?", zeilen: [] },
-  { key: "aufbau", titel: "Wie groß ist dein Auto?", zeilen: [] },
+  // Nur wenn Marke und Modell die Größe nicht eindeutig verraten (`autoLage`).
+  { key: "aufbau", titel: "Welche Größe passt zu deinem Auto?", zeilen: [] },
   { key: "innen", titel: "Wie sieht’s in deinem Auto aus?", zeilen: ["innen"] },
   { key: "sitze", titel: "Welche Sitze hat dein Auto?", zeilen: ["material", "sitze"] },
   { key: "besonderes", titel: "Trifft etwas davon zu?", zeilen: ["tierhaare", "geruch", "dachhimmel"], ja: true },
@@ -260,6 +317,9 @@ export const FRAGEN: Frage[] = [
   { key: "lack", titel: "Wie sieht dein Lack aus?", zeilen: ["lack"] },
   { key: "ziel", titel: "Was möchtest du erreichen?", zeilen: [] },
 ];
+
+/** Die Fragen für dieses Auto. Nach der Größe fragen wir nur, wenn sie nicht feststeht. */
+export const fragenFuer = (a: AutoAngaben, angebot: Angebot) => (autoLage(a, angebot).nachfrage ? FRAGEN : FRAGEN.filter((f) => f.key !== "aufbau"));
 
 /** Diese Bereiche muss der Kunde selbst einschätzen, bevor es zu den Leistungen geht. */
 export const PFLICHT_ZEILEN = ZUSTAND_ZEILEN.filter((z) => z.frage).map((z) => z.key);
@@ -292,19 +352,19 @@ const AUSFUEHRUNG: Record<string, Record<string, string>> = { glas: { front: "Fr
 /** Nur für Angebote im Panel, nicht in der Preis-Matrix von Lars (24.12.2026, 02:04 Uhr). */
 const NUR_PANEL = ["politur_dreistufig", "polymer"];
 /** Zusätze, die es nur mit diesem Sitzbezug gibt. */
-const NUR_MATERIAL: Record<string, Auswahl["material"]> = { lederpflege: "leder", lederfarbe: "leder", lederreparatur: "leder", alcantara: "alcantara" };
+const NUR_MATERIAL: Record<string, Auswahl["material"][]> = { lederpflege: ["leder", "gemischt"], lederfarbe: ["leder", "gemischt"], lederreparatur: ["leder", "gemischt"], alcantara: ["alcantara", "gemischt"] };
 
 type Extra = PriceModel["extras"][string];
 const extraVon = (model: PriceModel, key: string): Extra | undefined => (Object.hasOwn(model.extras, key) ? model.extras[key as keyof PriceModel["extras"]] as Extra : undefined);
 /** Gibt es den Zusatz für dieses Paket und dieses Auto? */
 const gibtEs = (key: string, extra: Extra, a: Auswahl, paket: PaketKey, angebot: Angebot) =>
-  angebot.extras.some((x) => x.id === key) && !NUR_PANEL.includes(key) && (!extra.onlyFor || extra.onlyFor.includes(paket)) && (!NUR_MATERIAL[key] || NUR_MATERIAL[key] === a.material) && (!key.startsWith("cabrio_") || a.aufbau === "cabrio");
+  angebot.extras.some((x) => x.id === key) && !NUR_PANEL.includes(key) && (!extra.onlyFor || extra.onlyFor.includes(paket)) && (!NUR_MATERIAL[key] || NUR_MATERIAL[key].includes(a.material)) && (!key.startsWith("cabrio_") || a.aufbau === "cabrio");
 
 /** Zusätze aus den Zustandsangaben: Kennung, Grund und, wo es fachlich nicht anders geht, warum er dazugehört. */
 export function zustandZusaetze(a: Auswahl): { key: string; weil: string; zwingend: string | null }[] {
   return [
     ...(a.tierhaare ? [{ key: "tierhaare", weil: "Wegen deiner Angabe: Tierhaare im Auto.", zwingend: a.tierhaare === "stark" ? "Gehört dazu: Erst wenn die Haare raus sind, können wir Polster und Teppiche reinigen." : null }] : []),
-    ...(a.geruch ? [{ key: "geruch", weil: "Wegen deiner Angabe: Der Geruch bleibt nach dem Lüften.", zwingend: null }] : []),
+    ...(a.geruch ? [{ key: "geruch", weil: a.geruch === "leicht" ? "Wegen deiner Angabe: leichter Geruch." : "Wegen deiner Angabe: Der Geruch bleibt nach dem Lüften.", zwingend: null }] : []),
     ...(a.dachhimmel
       ? [{
           key: "dachhimmel",
@@ -316,8 +376,8 @@ export function zustandZusaetze(a: Auswahl): { key: string; weil: string; zwinge
 }
 /** Sonderleistungen, die zu den Angaben passen. Nur ein Hinweis, nie automatisch in der Summe. */
 function passtDazu(a: Auswahl, key: string): string | null {
-  if (key === "lederpflege" && a.sitze !== "leicht") return "Passt zu deinen Angaben: Dein Leder hat Gebrauchsspuren.";
-  if (key === "alcantara" && a.sitze !== "leicht") return "Passt zu deinen Angaben: Deine Alcantara-Sitze haben Flecken.";
+  if (key === "lederpflege" && a.material === "leder" && a.sitze !== "leicht") return "Passt zu deinen Angaben: Dein Leder hat Gebrauchsspuren.";
+  if (key === "alcantara" && a.material === "alcantara" && a.sitze !== "leicht") return "Passt zu deinen Angaben: Deine Alcantara-Sitze haben Flecken.";
   return null;
 }
 /** Stufe eines Zusatzes: aus dem Zustand oder vom Kunden gewählt, sonst null. */
@@ -327,7 +387,8 @@ function stufeVon(a: Auswahl, key: string, extra: Extra): string | null {
   return typeof stufe === "string" && Object.hasOwn(extra.stages, stufe) ? stufe : null;
 }
 /**
- * Geringe Verschmutzung ist kein Zusatz (Lars, 24.12.2026, 08:52 Uhr): Kostet die Stufe im Panel nichts, erscheint sie nirgends.
+ * Geringe Verschmutzung ist kein Zusatz (Lars, 24.12.2026, 08:52 Uhr): Kostet die Stufe im Panel nichts, ist sie keine Aufpreiszeile.
+ * Die Zusammenfassung nennt sie unter „Ohne Aufpreis dabei“, damit sie niemand für vergessen hält (Lars, 24.12.2026, 13:57 Uhr).
  * Trägt Lars dort einen Betrag ein, ist sie wieder ein Zusatz mit Grund.
  */
 const geringfuegig = (key: string, extra: Extra, stufe: string | null) => !AUSFUEHRUNG[key] && stufe !== null && extra.stages?.[stufe] === 0;
@@ -399,9 +460,12 @@ export const abholungVon = (a: Auswahl, kat: Katalog) => (mitAbholung(a, kat) ? 
 /** Anfang der WhatsApp-Nachricht, im Panel änderbar. Angebot, Preis und Auto hängt die Seite an. */
 export const EXPRESS_NACHRICHT = "Hallo White-Gloss, habt ihr spontan eine Lücke frei?";
 export type ExpressKarte = { id: string; titel: string; text: string; preisText: string; whatsapp: string };
+/** Express passt nicht zur Leasingrückgabe: Dort braucht es die Prüfung und Signature. Dann steht auch kein Hinweis auf Express da. */
+export const zeigtExpress = (a: Auswahl, { angebot }: Katalog) => angebot.express.length > 0 && a.ziel !== "leasing";
 /** Express füllt spontan freie Lücken und passt nur bei normalem Zustand. Sonst bleibt es bei den Paketen. */
-export function expressKarten(a: Auswahl, { angebot }: Katalog, nachricht = EXPRESS_NACHRICHT): ExpressKarte[] {
-  if (!expressMoeglich(angabenVon(a))) return [];
+export function expressKarten(a: Auswahl, kat: Katalog, nachricht = EXPRESS_NACHRICHT): ExpressKarte[] {
+  const { angebot } = kat;
+  if (!zeigtExpress(a, kat) || !expressMoeglich(angabenVon(a))) return [];
   return angebot.express.flatMap((x) => {
     const eur = expressPreis(x, a.fahrzeug);
     if (eur === null) return [];
@@ -474,31 +538,87 @@ const istRichtwert = (a: Auswahl, paket: PaketKey, kat: Katalog, q: QuoteV10) =>
   q.guideValue || (kat.preise.packages[paket].lackSurcharge && (a.lack === "unsicher" || a.lack === "stark"));
 const gesamtText = (a: Auswahl, paket: PaketKey, kat: Katalog, q: QuoteV10) =>
   q.totalEur === null ? NACH_BEGUTACHTUNG : `${istRichtwert(a, paket, kat, q) ? "Richtwert " : q.fromPrice ? "ab " : ""}${euro(q.totalEur)}`;
-const ZUSTAND_NAME: Record<string, string> = {
-  "innen:mittel": "Innen sichtbar verschmutzt", "innen:stark": "Innen stark verschmutzt",
-  "aussen:mittel": "Außen hartnäckiger Schmutz", "aussen:stark": "Außen starke Ablagerungen",
-  "lack:mittel": "Lack mit Waschspuren", "lack:stark": "Lack stark beansprucht",
-};
+/** Antwort des Kunden in Worten, zum Beispiel „Außen: Stark“. So erkennt er in der Rechnung seine eigene Angabe wieder. */
+function antwort(a: Auswahl, key: ZustandKey): string {
+  const zeile = zeileFuer(ZUSTAND_ZEILEN.find((z) => z.key === key)!, a);
+  return `${zeile.titel}: ${(zeile.optionen.find((o) => o.key === a[key]) ?? zeile.optionen[0]).titel}`;
+}
+/** Innenraum und Sitze sind ein Arbeitsgang: eine Zeile, die beide Angaben nennt. */
+const innenAntwort = (a: Auswahl) => (["innen", "sitze"] as const).filter((key) => a[key] !== "leicht").map((key) => antwort(a, key)).join(", ") || antwort(a, "innen");
+
+/** Warum diese Zeile kostet, was sie kostet. Alles kommt aus dem Preismodell und stimmt deshalb auch nach Änderungen im Panel. */
+function zeilenGrund(z: CustomerLineV10, a: Auswahl, paket: PaketKey, kat: Katalog): string | null {
+  const name = paketTitel(paket, kat);
+  if (z.key === "paket") return `Paketpreis für die Größe ${AUFBAUTEN.find((x) => x.key === a.aufbau)!.titel}.`;
+  if (z.key.startsWith("hoechstbetrag_") || z.maxAmount) return null;
+  if (z.included) return `In ${name} enthalten.`;
+  if (z.key === "innen" || z.key === "aussen" || z.key === "lack") {
+    const tabelle = (kat.preise.packages[paket].surcharges ?? kat.preise.surcharges)[z.key];
+    const spuren = z.key === "lack" ? "Mehr Spuren heißen mehr Politur." : "Mehr Schmutz heißt mehr Arbeit.";
+    return tabelle.mittel === 0 ? `${name} enthält die Arbeit bis zur mittleren Stufe. Für „Stark“ kommt etwas dazu.` : `${name} enthält die Arbeit für leichte Spuren. ${spuren}`;
+  }
+  const dabei = kat.angebot.pakete.filter((p) => p.id !== paket && extraVon(kat.preise, z.key)?.includedIn?.includes(p.id)).map((p) => p.titel);
+  return `Nicht im Preis von ${name}${dabei.length ? `, aber in ${dabei.join(" und ")} enthalten` : " enthalten"}.`;
+}
 
 /** Partnerleistungen kosten nach Prüfung, außer im Panel steht ein Ab-Preis. Sie zählen nie in der Summe. */
 export const partnerPreis = (p: Angebot["partner"][number]) => (p.preisEur === null ? "auf Anfrage" : `ab ${euro(p.preisEur)}, auf Anfrage`);
 const zusatzTitel = (key: string, kat: Katalog) => kat.angebot.extras.find((x) => x.id === key)?.titel ?? extraVon(kat.preise, key)?.label ?? key;
 
-export type PreisZeile = { key: string; label: string; betrag: string };
+export type PreisZeile = { key: string; label: string; betrag: string; /** Warum die Zeile dasteht. */ grund?: string | null };
 export type Zusammenfassung = {
   paket: PaketKey;
   /** Kein Festpreis: Wir sehen uns das Auto an und nennen dann den Preis. */
   rueckruf: boolean;
   preisEur: number | null;
   preisText: string;
+  /** Der Preis steht erst nach der Prüfung fest. */
+  richtwert: boolean;
   /** Zeilen der Preisbox. Jeder Betrag ist derselbe wie auf der Karte, alle zusammen ergeben genau den Endpreis. */
   posten: PreisZeile[];
+  /** Angaben des Kunden, die in diesem Paket nichts extra kosten. */
+  dabei: PreisZeile[];
+  /** Übergabe: selbst bringen oder Hol- und Bringservice mit Ort. */
+  uebergabe: PreisZeile;
+  /** Was zum Gesamtpreis noch dazukommt, weil wir es erst nach der Entfernung wissen. */
+  zuzueglich: string | null;
   /** Partnerleistungen, nicht in der Summe. */
   anfrage: PreisZeile[];
   /** Kennungen der gewählten Zusätze. */
   extras: string[];
   hinweise: string[];
 };
+
+/** Rechnung für ein Paket: was kostet und was ohne Aufpreis dabei ist. Karte, Preisbox und Anfrage nutzen dieselben Zeilen. */
+function rechnung(a: Auswahl, paket: PaketKey, kat: Katalog, extras: Record<string, string | boolean>, q: QuoteV10): { posten: PreisZeile[]; dabei: PreisZeile[] } {
+  const name = (key: string) =>
+    key === "innen" ? innenAntwort(a)
+      : ZUSTAND_ZEILEN.some((z) => z.key === key) ? antwort(a, key as ZustandKey)
+        : AUSFUEHRUNG[key]?.[String(extras[key])] ?? zusatzTitel(key, kat);
+  // Leichte Stufen ohne Aufpreis: kein Zusatz, aber der Kunde sieht, dass wir seine Angabe kennen.
+  const leicht = zustandZusaetze(a).flatMap(({ key }): PreisZeile[] => {
+    const extra = extraVon(kat.preise, key);
+    return extra && gibtEs(key, extra, a, paket, kat.angebot) && geringfuegig(key, extra, stufeVon(a, key, extra)) ? [{ key, label: name(key), betrag: "ohne Aufpreis" }] : [];
+  });
+  if (q.totalEur === null) {
+    const offen = "nach Begutachtung";
+    return { posten: [{ key: "paket", label: paketTitel(paket, kat), betrag: offen }, ...Object.keys(extras).map((key) => ({ key, label: name(key), betrag: offen }))], dabei: [] };
+  }
+  const zeilen = q.customerLines.map((z) => ({
+    z,
+    zeile: { key: z.key, label: z.key === "paket" ? paketTitel(paket, kat) : z.key.startsWith("hoechstbetrag_") ? z.label : name(z.key), betrag: zeilenText(z), grund: zeilenGrund(z, a, paket, kat) } as PreisZeile,
+  }));
+  const frei = ({ z }: { z: CustomerLineV10 }) => z.included || (z.eur === 0 && !z.onRequest && !z.maxAmount && z.key !== "paket");
+  return { posten: zeilen.filter((x) => !frei(x)).map((x) => x.zeile), dabei: [...zeilen.filter(frei).map((x) => x.zeile), ...leicht] };
+}
+/** Übergabe als Zeile der Rechnung. */
+function uebergabeZeile(a: Auswahl, kat: Katalog): PreisZeile {
+  const abholung = abholungVon(a, kat);
+  if (abholung === "") return { key: "uebergabe", label: `Selbst bringen, ${ANNAHME_ORTE.find((o) => o.key === a.annahme)?.titel}`, betrag: "nach Termin" };
+  if (abholung === "offen") return { key: "uebergabe", label: "Hol- und Bringservice", betrag: "Ort wählen" };
+  if (abholung === "andere") return { key: "uebergabe", label: `Hol- und Bringservice${a.ort.trim() ? `, ${a.ort.trim()}` : ""}`, betrag: "Preis nach Entfernung" };
+  return { key: "uebergabe", label: `Hol- und Bringservice, ${ABHOL_ORTE.find((o) => o.slug === abholung)?.name}`, betrag: "kostenlos" };
+}
 
 export function zusammenfassung(a: Auswahl, kat: Katalog): Zusammenfassung {
   const paket = paketVon(a, kat);
@@ -507,18 +627,15 @@ export function zusammenfassung(a: Auswahl, kat: Katalog): Zusammenfassung {
   const rueckruf = q.status !== "price" || q.totalEur === null;
   const pkg = kat.preise.packages[paket];
   const lackSpuren = a.lack === "mittel" || a.lack === "stark";
-  const name = (key: string) => {
-    const stufe = key === "innen" ? hoeher(a.innen, a.sitze) : a[key as "aussen" | "lack"];
-    return ZUSTAND_NAME[`${key}:${stufe}`] ?? AUSFUEHRUNG[key]?.[String(extras[key])] ?? zusatzTitel(key, kat);
-  };
   return {
     paket,
     rueckruf,
     preisEur: rueckruf ? null : q.totalEur,
     preisText: gesamtText(a, paket, kat, q),
-    posten: rueckruf
-      ? [{ key: "paket", label: paketTitel(paket, kat), betrag: "nach Begutachtung" }, ...Object.keys(extras).map((key) => ({ key, label: name(key), betrag: "nach Begutachtung" }))]
-      : q.customerLines.map((z) => ({ key: z.key, label: z.key === "paket" ? paketTitel(paket, kat) : z.key.startsWith("hoechstbetrag_") ? z.label : name(z.key), betrag: zeilenText(z) })),
+    richtwert: !rueckruf && istRichtwert(a, paket, kat, q),
+    ...rechnung(a, paket, kat, extras, q),
+    uebergabe: uebergabeZeile(a, kat),
+    zuzueglich: !rueckruf && abholungVon(a, kat) === "andere" ? `zzgl. Hol- und Bringservice nach ${a.ort.trim() || "Postleitzahl"}` : null,
     anfrage: kat.angebot.partner.filter((p) => a.partner.includes(p.id)).map((p) => ({ key: p.id, label: `${p.label} (Meister-Partner)`, betrag: partnerPreis(p) })),
     extras: Object.keys(extras),
     hinweise: rueckruf
@@ -537,7 +654,7 @@ export function zusammenfassung(a: Auswahl, kat: Katalog): Zusammenfassung {
   };
 }
 
-export type PaketKarte = { key: PaketKey; titel: string; text: string; punkte: string[]; garantie: string | null; preisText: string; zusammensetzung: string; empfohlen: boolean; marke: string; grund: string | null; gewaehlt: boolean };
+export type PaketKarte = { key: PaketKey; titel: string; text: string; punkte: string[]; garantie: string | null; preisText: string; zusammensetzung: string; /** Aufpreise und Enthaltenes, je mit Grund. */ aufstellung: { posten: PreisZeile[]; dabei: PreisZeile[] }; empfohlen: boolean; marke: string; grund: string | null; gewaehlt: boolean };
 /** Woraus der Preis auf der Karte besteht, in einem Satz. */
 function zusammensetzung(q: QuoteV10): string {
   if (q.totalEur === null) return "";
@@ -551,7 +668,8 @@ export function paketKarten(a: Auswahl, kat: Katalog, inhalte: Inhalte = {}): Pa
   const rat = empfehlung(a, kat);
   const gewaehlt = paketVon(a, kat);
   return kat.angebot.pakete.map(({ id: key, titel, text, enthalten, standzeit, garantie }) => {
-    const q = rechne(a, key, kat);
+    const extras = aktiveExtras(a, key, kat);
+    const q = rechne(a, key, kat, extras);
     return {
       key,
       titel,
@@ -564,6 +682,7 @@ export function paketKarten(a: Auswahl, kat: Katalog, inhalte: Inhalte = {}): Pa
       garantie,
       preisText: gesamtText(a, key, kat, q),
       zusammensetzung: zusammensetzung(q),
+      aufstellung: q.totalEur === null ? { posten: [], dabei: [] } : rechnung(a, key, kat, extras, q),
       empfohlen: rat.paket === key,
       marke: rat.paket === key ? rat.titel : "Deine Wahl",
       grund: rat.paket === key && rat.grund ? rat.grund : null,
@@ -654,6 +773,28 @@ export function istWunschtagErlaubt(tag: string, heute = new Date()) {
 /** Annahmeort, zu dem der Kunde sein Auto selbst bringt. Bei Abholung zählt der Annahmeort nicht. */
 export const bringtNach = (a: Pick<Auswahl, "abholung" | "annahme">): AnnahmeKey | null => (a.abholung === "" ? a.annahme : null);
 
+/** Fehler bei der Übergabe oder null: Beim Hol- und Bringservice brauchen wir den Ort. */
+export function uebergabeFehler(a: Auswahl, kat: Katalog): { feld: "abholung" | "ort"; text: string } | null {
+  const abholung = abholungVon(a, kat);
+  if (abholung === "offen") return { feld: "abholung", text: "Bitte wähle, wo wir dein Auto abholen." };
+  if (abholung === "andere" && !/^(?=.*(?<!\d)\d{5}(?!\d))(?=.*\p{L}{2})/u.test(a.ort)) return { feld: "ort", text: "Bitte gib Postleitzahl und Ort an, zum Beispiel 78628 Rottweil." };
+  return null;
+}
+/** Erster möglicher Wunschtag für das Datumsfeld: morgen, in Loßburg frühestens zur Eröffnung. */
+export function ersterWunschtag(annahme: AnnahmeKey | null, heute = new Date()) {
+  const tag = new Date(`${heuteInDeutschland(heute)}T12:00:00.000Z`);
+  const ab = annahme === "lossburg" ? lossburgLocation.openingIso : "";
+  do tag.setUTCDate(tag.getUTCDate() + 1); while (tag.toISOString().slice(0, 10) < ab || !istWunschtagErlaubt(tag.toISOString().slice(0, 10), heute));
+  return tag.toISOString().slice(0, 10);
+}
+/** Fehler beim Wunschtag oder null. Die Seite prüft ihn schon beim Auswählen. */
+export function wunschtagFehler(tag: string, annahme: AnnahmeKey | null, heute = new Date()): string | null {
+  if (tag === "") return null;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(tag) && tag <= heuteInDeutschland(heute)) return "Dieser Tag ist schon vorbei oder heute. Wunschtermine gibt es frühestens ab morgen.";
+  if (annahme === "lossburg" && tag < lossburgLocation.openingIso) return `Die Werkstatt in Loßburg öffnet am ${lossburgLocation.opening}. Bitte wähle einen späteren Tag oder die Übergabe in Horb.`;
+  return istWunschtagErlaubt(tag, heute) ? null : "Wunschtermine gibt es nur Montag bis Freitag, höchstens ein Jahr im Voraus. An Feiertagen sowie am 24. und 31. Dezember ist geschlossen.";
+}
+
 /**
  * Erster Fehler in den Kontaktangaben oder null. Browser und Server prüfen gleich, die Grenzen passen zur Annahme im Panel.
  * Loßburg: Vor der Eröffnung gibt es dort keine Übergabe, also auch keinen Wunschtag. Rückruf statt Festpreis: Die Telefonnummer ist Pflicht.
@@ -667,10 +808,8 @@ export function kontaktFehler(k: Kontakt, heute = new Date(), annahme: AnnahmeKe
   if (rueckruf && !telefon) return { feld: "telefon", text: "Bitte gib deine Telefonnummer an, damit wir dich zurückrufen können." };
   if (telefon && !/^\+?[\d ()/.-]{6,40}$/.test(telefon))
     return { feld: "telefon", text: "Bitte gib deine Telefonnummer mit 6 bis 40 Zeichen an oder lass das Feld leer." };
-  if (k.wunschtag !== "" && !istWunschtagErlaubt(k.wunschtag, heute))
-    return { feld: "wunschtag", text: "Wunschtermine gibt es nur Montag bis Freitag, frühestens ab morgen. An Feiertagen sowie am 24. und 31. Dezember ist geschlossen." };
-  if (k.wunschtag !== "" && annahme === "lossburg" && k.wunschtag < lossburgLocation.openingIso)
-    return { feld: "wunschtag", text: `Die Werkstatt in Loßburg öffnet am ${lossburgLocation.opening}. Bitte wähle einen späteren Tag oder die Übergabe in Horb.` };
+  const tagFehler = wunschtagFehler(k.wunschtag, annahme, heute);
+  if (tagFehler) return { feld: "wunschtag", text: tagFehler };
   if (k.datenschutz !== true) return { feld: "datenschutz", text: "Bitte bestätige den Datenschutz-Hinweis." };
   return null;
 }
@@ -684,11 +823,10 @@ function anfrageText(a: Auswahl, k: Kontakt, s: Zusammenfassung, kat: Katalog, o
     const extra = extraVon(kat.preise, z.key);
     return !s.extras.includes(z.key) && kat.angebot.extras.some((x) => x.id === z.key) && !(extra && geringfuegig(z.key, extra, stufeVon(a, z.key, extra)));
   }).map((z) => zusatzTitel(z.key, kat));
-  const grund = begutachtung(a, kat.angebot, heute);
   const abholung = abholungVon(a, kat);
   const text = (leistungen: string) => [
     "Anfrage aus dem Preis-Konfigurator",
-    `Fahrzeug: ${a.marke.trim()} ${a.modell.trim()}, Baujahr ${a.baujahr}, ${AUFBAUTEN.find((x) => x.key === a.aufbau)?.titel}${grund === "luxus" ? " (Luxusfahrzeug)" : grund === "oldtimer" && a.aufbau !== "oldtimer" ? " (Oldtimer)" : ""}`,
+    `Fahrzeug: ${a.marke.trim()} ${a.modell.trim()}, Baujahr ${a.baujahr}, ${autoGroesse(a, kat.angebot, heute)}`,
     `Zustand: ${zustand.join(", ")}`,
     `Ziel: ${kat.angebot.ziele.find((z) => z.id === a.ziel)?.titel}`,
     `Paket: ${paketTitel(s.paket, kat)}${rat === s.paket ? " (empfohlen)" : ` (empfohlen war ${paketTitel(rat, kat)})`}`,
@@ -698,7 +836,7 @@ function anfrageText(a: Auswahl, k: Kontakt, s: Zusammenfassung, kat: Katalog, o
     abgewaehlt.length ? `Vom Kunden abgewählt: ${abgewaehlt.join(", ")}` : "",
     s.anfrage.length ? `Partnerleistungen auf Anfrage: ${kat.angebot.partner.filter((p) => a.partner.includes(p.id)).map((p) => p.label).join(", ")}` : "",
     abholung === "andere"
-      ? "Hol- und Bringservice: anderer Ort, Preis nach Entfernung"
+      ? `Hol- und Bringservice: ${a.ort.trim()}, Preis nach Entfernung (nicht im Preis enthalten)`
       : ortName
         ? `Hol- und Bringservice: ${ortName} (kostenlos)`
         : `Selbst bringen: ${ANNAHME_ORTE.find((o) => o.key === a.annahme)?.titel}`,
@@ -706,7 +844,7 @@ function anfrageText(a: Auswahl, k: Kontakt, s: Zusammenfassung, kat: Katalog, o
   ].filter(Boolean).join("\n");
   // Bei sehr langer Nachricht und vielen Zusätzen wird nur die Aufzählung kürzer: erst ohne „inklusive“, zuletzt gekürzt. Alles andere bleibt vollständig.
   const zeile = (posten: typeof s.posten) => posten.map((z) => (s.rueckruf ? z.label : `${z.label} ${z.betrag}`)).join("; ");
-  const fassungen = [zeile(s.posten), zeile(s.posten.filter((z) => z.betrag !== "inklusive"))];
+  const fassungen = [zeile([...s.posten, ...s.dabei]), zeile(s.posten)];
   const passend = fassungen.find((x) => text(x).length <= MAX_ANFRAGE);
   return text(passend ?? `${fassungen[1].slice(0, Math.max(0, MAX_ANFRAGE - text("").length - 1))}…`);
 }
@@ -715,7 +853,9 @@ const MAX_ANFRAGE = 2600;
 
 export function pruefeAnfrage(raw: unknown, kat: Katalog, heute = new Date()) {
   need(keys(raw, ["auswahl", "kennung", "kontakt", "website"]), "Unbekannter Aufbau.");
-  const { auswahl: roh, kennung, kontakt: k, website } = raw as KonfiguratorAnfrage;
+  const { auswahl, kennung, kontakt: k, website } = raw as KonfiguratorAnfrage;
+  // Eine Seite, die vor dem Feld „ort“ geladen wurde, schickt es noch nicht mit.
+  const roh: Auswahl = auswahl && typeof auswahl === "object" && !("ort" in auswahl) ? { ...(auswahl as Auswahl), ort: "" } : auswahl;
   need(kurz(website, 200) && website.trim() === "", "Anfrage abgelehnt.");
   need(kurz(kennung, 36) && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(kennung), "Anfragekennung fehlt.");
   need(keys(roh, Object.keys(STARTAUSWAHL)), "Unbekannte Auswahl.");
@@ -723,8 +863,12 @@ export function pruefeAnfrage(raw: unknown, kat: Katalog, heute = new Date()) {
   need([roh.marke, roh.modell, roh.baujahr].every((x) => typeof x === "string") && typeof roh.luxus === "boolean", "Angaben zum Auto fehlen.");
   const autoFehler = fahrzeugFehler(roh, heute);
   need(!autoFehler, autoFehler?.text ?? "");
-  // Die Preisklasse bestimmt immer der Server, nie der Browser.
-  const a: Auswahl = { ...roh, fahrzeug: fahrzeugKlasse(roh, kat.angebot, heute) };
+  // Größe und Preisklasse bestimmt immer der Server, nie der Browser. Der Kunde entscheidet nur, wo die Größe offen ist.
+  need(typeof roh.ort === "string", "Unbekannter Ort.");
+  const { nachfrage } = autoLage(roh, kat.angebot, heute);
+  need(!nachfrage || nachfrage.includes(roh.aufbau), "Die Größe des Autos fehlt.");
+  const a: Auswahl = mitAuto(roh, kat.angebot, heute);
+  need(kurz(a.ort, 80), "Unbekannter Ort.");
   need(ANNAHME_ORTE.some((o) => o.key === a.annahme), "Unbekannter Annahmeort.");
   for (const z of ZUSTAND_ZEILEN) need(z.optionen.some((o) => o.key === a[z.key]), `Unbekannte Antwort bei ${z.titel}.`);
   need(kat.angebot.ziele.some((z) => z.id === a.ziel), "Ziel fehlt.");
@@ -737,12 +881,12 @@ export function pruefeAnfrage(raw: unknown, kat: Katalog, heute = new Date()) {
     Array.isArray(a.partner) && new Set(a.partner).size === a.partner.length && a.partner.every((key) => kat.angebot.partner.some((x) => x.id === key)),
     "Unbekannte Partnerleistung.",
   );
-  need(a.abholung === "" || a.abholung === "andere" || ABHOL_ORTE.some((o) => o.slug === a.abholung), "Unbekannter Abholort.");
+  need(a.abholung === "" || a.abholung === "andere" || a.abholung === "offen" || ABHOL_ORTE.some((o) => o.slug === a.abholung), "Unbekannter Abholort.");
   need(keys(k, ["name", "email", "telefon", "nachricht", "wunschtag", "datenschutz"]), "Unbekannte Kontaktangaben.");
   need(kurz(k.name, 200) && kurz(k.email, 200) && kurz(k.telefon, 60) && kurz(k.nachricht, 1500) && kurz(k.wunschtag, 10), "Angabe zu lang.");
   const s = zusammenfassung(a, kat);
   const abholung = abholungVon(a, kat);
-  const fehler = kontaktFehler(k, heute, bringtNach({ ...a, abholung }), s.rueckruf);
+  const fehler = uebergabeFehler(a, kat) ?? kontaktFehler(k, heute, bringtNach({ ...a, abholung }), s.rueckruf);
   need(!fehler, fehler?.text ?? "");
   const ort = ABHOL_ORTE.find((o) => o.slug === abholung);
   return {
@@ -751,7 +895,7 @@ export function pruefeAnfrage(raw: unknown, kat: Katalog, heute = new Date()) {
     zusammenfassung: s,
     /** Nur die Angaben des Kunden, ohne Preis: Eine Wiederholung nach einer Preisänderung bleibt dieselbe Anfrage. */
     angaben: {
-      auswahl: { ...a, abholung, partner: [...a.partner].sort(), paket: s.paket, extras: Object.fromEntries(Object.entries(a.extras).sort(([x], [y]) => (x < y ? -1 : 1))) },
+      auswahl: { ...a, abholung, ort: abholung === "andere" ? a.ort.trim() : "", partner: [...a.partner].sort(), paket: s.paket, extras: Object.fromEntries(Object.entries(a.extras).sort(([x], [y]) => (x < y ? -1 : 1))) },
       kontakt: { name: k.name.trim(), email: k.email.trim(), telefon: k.telefon.trim(), nachricht: k.nachricht.trim(), wunschtag: k.wunschtag },
     },
     inquiry: {

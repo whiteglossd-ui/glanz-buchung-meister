@@ -275,7 +275,8 @@ try {
           // Otherwise the next page.goto cancels the test's own request ("Load request cancelled").
           await pageReads.complete(`${name}-${width}: gallery and keyboard navigation`);
           phase = "business-menu";
-          const businessNav = dialog.getByRole("navigation", { name: "Business · Geschäftskunden", exact: true });
+          const businessNav = dialog.getByRole("navigation", { name: "Mehr", exact: true });
+          const businessFooter = page.getByRole("navigation", { name: "Geschäftskunden (Fußzeile)", exact: true });
           const openBusinessMenu = async () => {
             await menu.click();
             await dialog.waitFor({ state: "visible" });
@@ -286,7 +287,7 @@ try {
           await openBusinessMenu();
           await pageReads.complete(`${name}-${width}: decoded gallery pictures and business menu ready`);
           phase = "gallery-to-business-link";
-          await businessNav.getByRole("link", { name: "B2B im Überblick", exact: true }).click();
+          await businessNav.getByRole("link", { name: "Geschäftskunden", exact: true }).click();
           await page.waitForURL((url) => url.pathname === "/b2b" && !url.hash);
           await dialog.waitFor({ state: "hidden" });
           await page.getByRole("heading", { level: 1, name: "Firmenkunden, Flotten, Autohäuser.", exact: true }).waitFor();
@@ -296,12 +297,10 @@ try {
             ["Autohäuser & Fahrzeughandel", "autohaeuser", "Autohäuser & Fahrzeughandel"],
             ["Leasingrückläufer", "leasingruecklaeufer", "Leasingrückläufer"],
           ]) {
-            // Keyboard activation and the focus trap were verified above.
-            // Use the pointer for this separate link-navigation scenario.
-            await openBusinessMenu();
-            await businessNav.getByRole("link", { name: label, exact: true }).click();
+            // Das Menü führt nur noch einmal zu /b2b (Lars, 24.12.2026: keine doppelten Ziele).
+            // Die Sprungziele der Seite stehen vollständig in der Fußzeile.
+            await businessFooter.getByRole("link", { name: label, exact: true }).click();
             await page.waitForURL((url) => url.pathname === "/b2b" && url.hash === `#${id}`);
-            await dialog.waitFor({ state: "hidden" });
             const section = page.locator(`section#${id}`);
             assert.equal(await section.getByRole("heading", { level: 2, name: heading, exact: true }).count(), 1);
             await page.waitForFunction((target) => {
@@ -312,7 +311,7 @@ try {
               return top >= Math.max(0, header.getBoundingClientRect().bottom) - 2 && top < innerHeight * 0.8;
             }, id);
           }
-          report.checks.push(`${name} ${width}px: all four business menu links land below the header`);
+          report.checks.push(`${name} ${width}px: the business menu link and all four footer links land below the header`);
           await pageReads.complete(`${name}-${width}: business navigation`);
           phase = "booking";
           await verifyHomepageReviews(page, `${name}-${width}: before context close`, async () => {

@@ -81,7 +81,7 @@ async function flow(width, height, versuch = 1) {
   };
   // Die Bedienung greift immer auf die aktuelle Seite zu, auch nach einem frischen Kontext.
   const aktuell = new Proxy({}, { get: (_, name) => (typeof page[name] === "function" ? page[name].bind(page) : page[name]) });
-  const { klick, frage, antwort, weiter, auto, aufbau, besonderes, begutachten, paket, paketJetzt, preis, kartenpreise, expresspreise, posten, zusatz, oeffne } = bedienung(aktuell);
+  const { klick, frage, antwort, weiter, auto, aufbau, besonderes, begutachten, paket, paketJetzt, preis, kartenpreise, expresspreise, posten, dabei, zusatz, oeffne } = bedienung(aktuell);
   const pruefe = (gut, ok, fehler) => (gut ? results.push(`${width}px ${ok}`) : problems.push(`${width}px ${fehler}`));
   const gleich = (label, ist, soll) => {
     const [a, b] = [JSON.stringify(ist), JSON.stringify(soll)];
@@ -122,6 +122,24 @@ async function flow(width, height, versuch = 1) {
   await page.fill('[name="marke"]', "Testmarke");
   await klick("[data-weiter]");
   pruefe((await zeigt('[name="modell"][aria-invalid="true"]')) === 1, "Fehlendes Modell wird benannt", "Fehlendes Modell nicht markiert");
+  // Der Fokus folgt erst im nächsten Bildaufbau, deshalb darauf warten statt sofort ablesen.
+  const fokusAufModell = await page.waitForFunction(() => document.activeElement?.getAttribute("name") === "modell", undefined, { timeout: 5_000 }).then(() => true, () => false);
+  pruefe(/Modell/.test(await text("#kf-fehler-modell")) && fokusAufModell, "Meldung steht am Feld, Fokus springt hin", "Meldung oder Fokus am Feld „Modell“ fehlt");
+  // Baujahr: gültiger Bereich wird genannt, Zukunft abgelehnt.
+  for (const [jahr, muster] of [["1800", /1886 bis 20\d\d/], [String(new Date().getFullYear() + 2), /Zukunft/], ["19", /vier Ziffern/]]) {
+    await auto({ marke: "VW", modell: "Golf", baujahr: jahr });
+    await klick("[data-weiter]");
+    pruefe(muster.test(await text("#kf-fehler-baujahr")), `Baujahr ${jahr}: passende Meldung`, `Baujahr ${jahr}: ${await text(".kf-error")}`);
+  }
+  // Tippfehler: Vorschlag statt Raten. Danach steht die Größe fest und die Frage danach entfällt.
+  await auto({ marke: "VW", modell: "Glof", baujahr: "2019" });
+  await klick("[data-vorschlag] button");
+  gleich("Vorschlag übernommen, Größe erkannt", [await page.locator('[name="modell"]').inputValue(), await page.locator("[data-erkannt]").getAttribute("data-erkannt")], ["Golf", "kompakt"]);
+  await weiter("innen");
+  await klick("[data-weiter]");
+  pruefe(/wähle/.test(await text(".kf-error")), "VW Golf 2019: nach dem Auto direkt zum Innenraum, Antwort ist Pflicht", "Innenraum ohne Antwort übersprungen");
+  await page.locator(".kf-steps__btn").first().click();
+  await frage("auto");
   await auto();
   await passt("Frage nach dem Auto");
   await shot("0-auto");
@@ -171,7 +189,7 @@ async function flow(width, height, versuch = 1) {
     const zeilen = await posten();
     const summe = zeilen.reduce((wert, [, betrag]) => wert + (/€/.test(betrag) ? zahl(betrag) : 0), 0);
     pruefe(summe === zahl(await preis()) && !zeilen.some(([, betrag]) => /Rundung/.test(betrag)), `${key}: Zeilen ergeben ${await preis()}`, `${key}: Zeilen ergeben ${summe}, angezeigt ${await preis()} (${JSON.stringify(zeilen)})`);
-    if (key === "high_end") pruefe(zeilen.length > 1 && zeilen.slice(1).every(([, betrag]) => betrag === "inklusive"), "High End: jeder Zustand inklusive", `High End rechnet Enthaltenes: ${JSON.stringify(zeilen)}`);
+    if (key === "high_end") pruefe(zeilen.length === 1 && (await dabei()).length === 6 && (await dabei()).every(([, betrag]) => betrag === "inklusive"), "High End: jeder Zustand inklusive", `High End rechnet Enthaltenes: ${JSON.stringify([zeilen, await dabei()])}`);
   }
   pruefe(/3 Jahre Garantie auf die Schutzleistung/.test(await text(".kf-paket [data-garantie]")), "High End nennt die Garantie mit Bedingungen", "Garantie bei High End fehlt");
   await paket("ceramic");
@@ -185,12 +203,12 @@ async function flow(width, height, versuch = 1) {
   pruefe(gruende.length === 3 && gruende.every((grund) => /^Wegen deiner Angabe/.test(grund)), "Drei Zusätze, jeder mit Grund", `Gründe der Zusätze: ${gruende.join(" | ")}`);
   await zusatz("geruch");
   await expectPrice("Ozonbehandlung abgewählt", "309 €");
-  // Geringe Verschmutzung ist kein Zusatz: keine Karte, keine Zeile, kein Aufpreis, in keinem Paket.
+  // Geringe Verschmutzung ist kein Zusatz: keine Karte, kein Aufpreis. Sie steht unter „Ohne Aufpreis dabei“.
   await begutachten({ tierhaare: "leicht", dachhimmel: "leicht" });
   for (const key of ["classic", "high_end"]) {
     await paket(key);
-    gleich(`${key}: wenig Tierhaare und leichter Grauschleier nirgends aufgelistet`,
-      [await page.locator('[data-zusatz="tierhaare"], [data-zusatz="dachhimmel"]').count(), (await posten()).length, await preis()], [0, 1, key === "classic" ? "169 €" : "1.199 €"]);
+    gleich(`${key}: wenig Tierhaare und leichter Grauschleier ohne Aufpreis dabei`,
+      [await page.locator('[data-zusatz="tierhaare"], [data-zusatz="dachhimmel"]').count(), (await posten()).length, await dabei(), await preis()], [0, 1, [["tierhaare", "ohne Aufpreis"], ["dachhimmel", "ohne Aufpreis"]], key === "classic" ? "169 €" : "1.199 €"]);
   }
   await begutachten({ tierhaare: "stark" });
   await paket("classic");
@@ -219,7 +237,13 @@ async function flow(width, height, versuch = 1) {
   const leasing = await text(".kf-paket");
   pruefe(/Empfehlung für deine Leasingrückgabe/.test(leasing) && /Nachzahlung/.test(leasing) && !/349/.test(await text(".kf")), "Leasingrückgabe: Signature empfohlen, kein eigenes Leasing-Paket", `Leasing-Empfehlung: ${leasing.slice(0, 160)}`);
   await expectPrice("Leasingrückgabe mit Signature", "379 €");
+  gleich("Leasingrückgabe: Express kommt nicht vor", await zeigt("[data-express], [data-express-stark]"), 0);
   await shot("2d-leasing");
+  // Rechenbeispiel von Lars (24.12.2026): Golf mit Flecken, Geruch und stark verschmutztem Lack.
+  await begutachten({ marke: "VW", modell: "Golf", baujahr: "2019", innen: "mittel", sitze: "mittel", tierhaare: "leicht", geruch: "deutlich", dachhimmel: "leicht", aussen: "stark", lack: "mittel", ziel: "leasing" });
+  gleich("Golf vor der Leasingrückgabe", await kartenpreise(), ["Richtwert 359 €", "Richtwert 479 €", "Richtwert 709 €", "Richtwert 1.199 €"]);
+  gleich("Jede Aufpreiszeile bei Signature", await posten(), [["paket", "379 €"], ["aussen", "Richtwert 50 €"], ["geruch", "50 €"]]);
+  await begutachten({ ziel: "alltag" });
   gleich("Express über WhatsApp", (await page.locator("[data-express-karte] a").evaluateAll((links) => links.map((a) => new URL(a.href).searchParams.get("phone")))), ["4915233540284", "4915233540284", "4915233540284"]);
 
   // Hol- und Bringservice erst ab Signature.
@@ -255,7 +279,28 @@ async function flow(width, height, versuch = 1) {
   // Übergabe steht in der Übersicht (Planung Lars), Kontakt am Ende.
   gleich("Selbst bringen: Annahmeorte", await zeigt('input[name="annahme"]'), 2);
   await passt("Übersicht mit Selbst bringen");
+  // Sonderleistungen auch hier wählbar, der Preis zieht sofort mit. „Alle Scheiben“ ersetzt die Frontscheibe.
+  await zusatz("glas:front");
+  await expectPrice("Übersicht: Frontscheibe dazu", "499 €");
+  await zusatz("glas:alle");
+  await expectPrice("Übersicht: Alle Scheiben statt Frontscheibe", "569 €");
+  gleich("Frontscheibe abgewählt", await page.locator('[data-zusatz="glas:front"] input').isChecked(), false);
+  await zusatz("glas:alle");
+  await expectPrice("Übersicht: Scheiben wieder abgewählt", "439 €");
+  // Jede Angabe lässt sich einzeln ändern und führt zurück in die Übersicht.
+  for (const [angabe, ziel] of [["auto", "auto"], ["aufbau", "aufbau"], ["innen", "innen"], ["sitze", "sitze"], ["besonderes", "besonderes"], ["aussen", "aussen"], ["lack", "lack"], ["ziel", "ziel"]]) {
+    await klick(`[data-aendern="${angabe}"]`);
+    await frage(ziel);
+    await weiter("uebersicht");
+  }
+  await expectPrice("Alle Angaben aus der Übersicht erreichbar", "439 €");
   await klick('[data-uebergabe="abholung"]');
+  gleich("Kein Abholort vorausgewählt", await zeigt('input[name="abholung"]:checked'), 0);
+  await klick('[data-option="andere"]');
+  await klick("[data-senden]");
+  pruefe(/Postleitzahl/.test(await text("#kf-fehler-ort")), "Anderer Ort braucht Postleitzahl und Ort", "Anderer Ort ohne Postleitzahl möglich");
+  await page.fill('[name="ort"]', "78628 Rottweil");
+  pruefe(/zzgl\. Hol- und Bringservice nach 78628 Rottweil/.test(await text(".kf-bill [data-zuzueglich]")), "Anderer Ort: Gesamtpreis zuzüglich Hol- und Bringservice", "Hinweis „zzgl.“ fehlt bei anderem Ort");
   gleich("Hol- und Bringservice: neun kostenlose Orte und „Anderer Ort“", [await zeigt('.kf-place input[name="abholung"]'), await page.locator(".kf-place__price", { hasText: "kostenlos" }).count()], [10, 9]);
   await klick('[data-option="freudenstadt"]');
   const uebergabe = await text("[data-uebergabe-zeile]");

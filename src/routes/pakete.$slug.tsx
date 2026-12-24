@@ -1,7 +1,7 @@
 import { sectionFontPreloads } from "@/lib/public-font-preloads";
 import { createFileRoute, notFound, useRouterState } from "@tanstack/react-router";
 import { klassenPreis, surfaceNotice } from "@/data/prices";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
 import { sandboxHeroPreload } from "@/lib/sandbox-hero";
 import { PageHero } from "@/components/page-hero";
 import { CityQuestions } from "@/components/city-questions";
@@ -60,7 +60,7 @@ export const Route = createFileRoute("/pakete/$slug")({
     if (!p) return {};
     const head = pageHead({
       title: heading(p).replace(" in Horb und Loßburg – ", " Horb & Loßburg "),
-      description: `${p.name} ab ${money(p.price)} € für die Kompaktklasse ${site.vatNote} ${p.kicker}. Zusatzleistungen wählen und anfragen.`,
+      description: `${p.name} ab ${money(p.price)} € inkl. MwSt. (Kompaktklasse). ${p.kicker}. Zusätze wählen und anfragen.`,
       path: packagePath(p.id),
       robots: Object.keys(match.search).length ? "noindex,follow" : undefined,
       ...sandboxHeroPreload(packagePath(p.id)),
@@ -75,15 +75,16 @@ function PackageRoute() {
   const pack = Route.useLoaderData();
   return <PackagePage key={pack.id} pack={pack} />;
 }
-function ExtrasFieldset({ children }: { children: ReactNode }) {
-  // Enable the controls after hydration without re-rendering the entire page.
-  const [ready, setReady] = useState(false);
-  useEffect(() => setReady(true), []);
-  return <fieldset disabled={!ready}>{children}</fieldset>;
-}
-
 export function PackagePage({ pack: p }: { pack: Package }) {
   const [ids, setIds] = useState<string[]>([]);
+  const [ready, setReady] = useState(false);
+  const extrasRef = useRef<HTMLFieldSetElement>(null);
+  // Die Zusätze sind sofort bedienbar. Wer schon vor dem Start des Skripts etwas anhakt, behält seine Auswahl.
+  useEffect(() => {
+    const checked = extrasRef.current?.querySelectorAll<HTMLInputElement>("input:checked") ?? [];
+    if (checked.length) setIds([...checked].map((input) => input.value));
+    setReady(true);
+  }, []);
   const search = useRouterState({ select: (s) => s.location.searchStr });
   const params = campaignQuery(search);
   const current = new URLSearchParams(search);
@@ -106,7 +107,7 @@ export function PackagePage({ pack: p }: { pack: Package }) {
     {
       q: "Wie wirkt sich die Fahrzeugklasse aus?",
       a:
-        vehicleClasses.map((v) => `${v.label} ab ${eur(klassenPreis(p.price, v.factor))}`).join(", ") +
+        vehicleClasses.map((v) => `${v.label} ab ${eur(klassenPreis(p.id, v.id))}`).join(", ") +
         ". Zusatzleistungen kosten für jede Fahrzeugklasse gleich viel.",
     },
     { q: "Welche Arbeiten sind enthalten?", a: p.items.join(" · ") },
@@ -150,14 +151,14 @@ export function PackagePage({ pack: p }: { pack: Package }) {
       faqPageJsonLd(questions),
     ],
   };
+  const request = (label: string) => (
+    <a className={ctaPrimary} href={`${regional ? "/freudenstadt-lossburg" : "/"}?${params}#buchung`}>
+      {label}
+    </a>
+  );
   const actions = (
     <>
-      <a
-        className={ctaPrimary}
-        href={`${regional ? "/freudenstadt-lossburg" : "/"}?${params}#buchung`}
-      >
-        {p.name.replace("White-Gloss ", "")} anfragen
-      </a>
+      {request(`${p.name.replace("White-Gloss ", "")} anfragen`)}
       <a href={site.phoneHref} className={ctaGhost}>
         {site.phoneDisplay}
       </a>
@@ -245,21 +246,34 @@ export function PackagePage({ pack: p }: { pack: Package }) {
                 <th scope="row" className="py-3">
                   {v.label}
                 </th>
-                <td>ab {eur(klassenPreis(p.price, v.factor))}</td>
+                <td>ab {eur(klassenPreis(p.id, v.id))}</td>
               </tr>
             ))}
           </tbody>
         </table>
-        <KonfiguratorLink />
         <div className="package-extras">
-          <ExtrasFieldset>
+          <fieldset ref={extrasRef} data-ready={ready || undefined}>
             <legend className="heading-2">Zusatzleistungen wählen</legend>
             <p className="my-4">
               Preise {site.vatNote} Zusatzleistungen kosten für jede Fahrzeugklasse gleich viel.
             </p>
             <div className="grid gap-3 md:grid-cols-2">
               {selectableExtras.map((e) => {
-                const included = extraIncluded(p.id, e.id);
+                if (extraIncluded(p.id, e.id))
+                  return (
+                    <p
+                      key={e.id}
+                      data-included={e.id}
+                      className="flex items-start gap-3 rounded-card border border-line p-4"
+                    >
+                      <span aria-hidden="true" className="size-5 shrink-0 text-center">✓</span>
+                      <span>
+                        {e.name} · Im Paket enthalten
+                        {/* Was enthalten ist, trägt keinen Aufpreis. Sätze mit Beträgen gelten nur für die anderen Pakete. */}
+                        <small className="block text-muted">{e.hint.split(/(?<=\.) /).filter((satz) => !satz.includes("€")).join(" ")}</small>
+                      </span>
+                    </p>
+                  );
                 return (
                   <label
                     key={e.id}
@@ -268,8 +282,9 @@ export function PackagePage({ pack: p }: { pack: Package }) {
                     <input
                       type="checkbox"
                       className="mt-1 size-5 shrink-0"
-                      disabled={included}
-                      checked={included || ids.includes(e.id)}
+                      name="extra"
+                      value={e.id}
+                      checked={ids.includes(e.id)}
                       onChange={() =>
                         setIds((prev) =>
                           prev.includes(e.id) ? prev.filter((id) => id !== e.id) : [...prev, e.id],
@@ -277,19 +292,23 @@ export function PackagePage({ pack: p }: { pack: Package }) {
                       }
                     />
                     <span>
-                      {e.name} · {included ? "Im Paket enthalten" : `ab ${eur(e.price)}`}
+                      {e.name} · {`ab ${eur(e.price)}`}
                       <small className="block text-muted">{e.hint}</small>
                     </span>
                   </label>
                 );
               })}
             </div>
-          </ExtrasFieldset>
+          </fieldset>
           <div aria-live="polite" className="package-total mt-4">
             <strong>Online-Summe ab {eur(quote.total)}</strong>
             {" · "}{quote.klass.label}{quote.pickupOnRequest && pickupIncluded(p.id) && " zzgl. Abholung nach Absprache"}
           </div>
           {quote.maximum && <p className="mt-3" role="status">{surfaceNotice}</p>}
+          <div className="mt-6 flex flex-wrap gap-3">
+            {request("Mit dieser Auswahl anfragen")}
+            <KonfiguratorLink />
+          </div>
         </div>
         <section>
           <h2 className="heading-2">Häufige Fragen</h2>

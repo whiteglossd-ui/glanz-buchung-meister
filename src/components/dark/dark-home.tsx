@@ -6,6 +6,7 @@ import { Fragment, useCallback, useEffect, useMemo, useRef, useState, useSyncExt
 import {
   cities,
   aktivePakete,
+  freePickupWord,
   pickupIncluded,
   pickupKeramikNote,
   pickupTierSummary,
@@ -126,7 +127,7 @@ function Packages({ homePath }: { homePath: "/" | "/freudenstadt-lossburg" }) {
             <div className="prow__price">
               <small>ab</small>
               <span>
-                <span className="num">{money(klassenPreis(p.price, cls.factor))}</span> €
+                <span className="num">{money(klassenPreis(p.id, cls.id))}</span> €
               </span>
             </div>
             <div className="prow__act">
@@ -137,6 +138,9 @@ function Packages({ homePath }: { homePath: "/" | "/freudenstadt-lossburg" }) {
           </article>
         ))}
       </div>
+      <p className="sh-pk__note">
+        Den Hol- und Bringservice gibt es ab Signature, <Link className="sh-ul" to="/abholservice">in {freePickupWord} Orten kostenlos</Link>.
+      </p>
       <p className="sh-pk__note">
         <Link className="btn btn--solid" to="/konfigurator">Preis im Konfigurator berechnen</Link>
       </p>
@@ -393,7 +397,7 @@ function DarkBooking({
           <h2 className="h3 h3--lg chrome" id="buchung-heading" tabIndex={-1}>Jetzt Termin anfragen</h2>
           <p className="quick-pickup">
             <strong>Abholung gewünscht?</strong>{" "}
-            Wir holen dein Auto zu Hause oder am Arbeitsplatz ab. Ort, Zeit und Kosten stimmen wir vorab mit dir ab.
+            Ab Signature holen wir dein Auto zu Hause oder am Arbeitsplatz ab. Ort, Zeit und Kosten klären wir vorab.
           </p>
           <fieldset className="quick-options">
             <legend>Paket</legend>
@@ -611,6 +615,12 @@ export function DarkHome({
                 <a className="btn btn--line" data-hero-cta="pickup" href="#ablauf">Hol- &amp; Bringservice entdecken</a>
               )}
             </div>
+            {/* Preis, Pakete und Abholung ohne Scrollen erreichbar (Lars, 24.12.2026). */}
+            <nav className="hero__offer" data-hero aria-label="Preise und Abholung">
+              <a href="#preise">Pakete ab {eur(Math.min(...aktivePakete.map((p) => p.price)))}</a>
+              <Link to="/konfigurator">Preis berechnen</Link>
+              <Link to="/abholservice">Ab Signature in {freePickupWord} Orten kostenlos abgeholt</Link>
+            </nav>
             <div className="sh-cue" aria-hidden="true"><span>Scrollen</span><i /></div>
           </div>
 

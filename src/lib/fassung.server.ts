@@ -15,6 +15,8 @@ export const FASSUNG_PROTOCOL = "white-gloss-fassung/v2" as const;
 export const FASSUNG_PROTOCOL_V3 = "white-gloss-fassung/v3" as const;
 /** v5 = v3 mit dem Preismodell samt Ceramic High End, dazu wahlweise „fotos“ zu Fragen, Antworten und Zielen und „angebot“ (Pakete, Express, Partner, Empfehlungen, Hol- und Bringservice). v4 (Bausteine) liest die Webseite nicht mehr. */
 export const FASSUNG_PROTOCOL_V5 = "white-gloss-fassung/v5" as const;
+/** v6 = v5 plus `angebot.fahrzeuge` (Modell → Größe) und eigene Paketpreise je Fahrzeugklasse. Ein älteres Panel antwortet auf `?v=6` weiter mit v5. */
+export const FASSUNG_PROTOCOL_V6 = "white-gloss-fassung/v6" as const;
 export const FASSUNG_PROTOCOL_V1 = "white-gloss-fassung/v1" as const;
 /** Kennung einer Karte wie im Panel-Editor (`preistext:<bereich>:<schlüssel>` ohne Präfix). */
 export const FASSUNG_KARTE_PATTERN = /^(?:(?:paket|klasse|aufschlag|extra):[a-z0-9_]{1,60}|(?:express|partner):[a-z0-9][a-z0-9_-]{0,59})$/;
@@ -27,7 +29,7 @@ export const KARTE_TEXT_MAX = 600;
 const PANEL_MEDIEN_ENDPOINT = "https://panel.white-gloss.de/api/website/medien/";
 export const FASSUNG_MAX_BYTES = 512 * 1024;
 export const FASSUNG_HEADER = "x-white-gloss-fassung";
-export const FASSUNG_ENDPOINT = "https://panel.white-gloss.de/api/website/fassung?v=5";
+export const FASSUNG_ENDPOINT = "https://panel.white-gloss.de/api/website/fassung?v=6";
 
 export type PriceModel = import("./price-engine-v10.mjs").PriceModelV10;
 export type FassungFoto = { sha256: string; mime: "image/jpeg" | "image/png"; width: number; height: number; alt: string };
@@ -42,7 +44,7 @@ export type FassungText = { key: string; text: string };
 export type FassungFaq = { frage: string; antwort: string };
 export type FassungLive = { revision: number; payloadHash: string; publishedAt: string; priceModel: PriceModel; karten: FassungKarte[]; texte: FassungText[]; faq: FassungFaq[]; inhalte?: Record<string, unknown>; fotos?: FassungBild[]; angebot?: Angebot };
 export type Fassung = {
-  protocol: typeof FASSUNG_PROTOCOL_V5 | typeof FASSUNG_PROTOCOL_V3 | typeof FASSUNG_PROTOCOL | typeof FASSUNG_PROTOCOL_V1;
+  protocol: typeof FASSUNG_PROTOCOL_V6 | typeof FASSUNG_PROTOCOL_V5 | typeof FASSUNG_PROTOCOL_V3 | typeof FASSUNG_PROTOCOL | typeof FASSUNG_PROTOCOL_V1;
   issuedAt: string;
   gate: { open: boolean };
   live: FassungLive | null;
@@ -139,13 +141,13 @@ export function verifyFassung(raw: string, signature: string, secret: string): F
   need(timingSafeEqual(expected, Buffer.from(signature, "hex")), "Signatur passt nicht.");
   const data = JSON.parse(raw) as Fassung;
   need(exactKeys(data, ["protocol", "issuedAt", "gate", "live"]), "Unbekannter Aufbau.");
-  need(data.protocol === FASSUNG_PROTOCOL_V5 || data.protocol === FASSUNG_PROTOCOL_V3 || data.protocol === FASSUNG_PROTOCOL || data.protocol === FASSUNG_PROTOCOL_V1, "Falsches Protokoll.");
+  need(data.protocol === FASSUNG_PROTOCOL_V6 || data.protocol === FASSUNG_PROTOCOL_V5 || data.protocol === FASSUNG_PROTOCOL_V3 || data.protocol === FASSUNG_PROTOCOL || data.protocol === FASSUNG_PROTOCOL_V1, "Falsches Protokoll.");
   need(isTimestamp(data.issuedAt), "Zeitstempel fehlt.");
   need(exactKeys(data.gate, ["open"]) && typeof data.gate.open === "boolean", "Gate-Angabe fehlt.");
   if (data.live === null) return data;
   need(data.gate.open === true, "Bei geschlossenem Gate gibt es keine Live-Fassung.");
   const live = data.live;
-  const v5 = data.protocol === FASSUNG_PROTOCOL_V5;
+  const v5 = data.protocol === FASSUNG_PROTOCOL_V6 || data.protocol === FASSUNG_PROTOCOL_V5;
   const v3 = v5 || data.protocol === FASSUNG_PROTOCOL_V3;
   const v2 = v3 || data.protocol === FASSUNG_PROTOCOL;
   const keys = ["revision", "payloadHash", "publishedAt", "priceModel"];

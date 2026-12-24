@@ -420,7 +420,7 @@ export function Configurator({
                     {p.searchLabel}
                   </span>
                   <span className="block text-sm text-muted">
-                    ab {eur(klassenPreis(p.price, vehicleClass.factor))}
+                    ab {eur(klassenPreis(p.id, vehicleClass.id))}
                   </span>
                   <span className="mt-1 block text-xs leading-relaxed text-subtle">{p.kicker}</span>
                 </span>
@@ -839,7 +839,7 @@ export function Configurator({
               <dl className="booking-summary mt-3 text-sm">
                 <dt>Paket · {quote.klass.label}</dt>
                 <dd>
-                  {quote.pack.name} · ab {eur(klassenPreis(quote.pack.price, quote.klass.factor))}
+                  {quote.pack.name} · ab {eur(klassenPreis(quote.pack.id, quote.klass.id))}
                 </dd>
                 {extras
                   .filter((ex) => extraIds.includes(ex.id) && !extraIncluded(packageId, ex.id))

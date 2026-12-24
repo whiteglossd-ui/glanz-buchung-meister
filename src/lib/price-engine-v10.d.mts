@@ -4,6 +4,8 @@ export type SurchargesV10 = Record<"innen" | "aussen" | "lack", { mittel: number
 export type PackageV10 = {
   label: string;
   basePriceEur: number;
+  /** Eigener Paketpreis je Fahrzeugklasse. Ohne Eintrag gilt Grundpreis × Faktor. Nie selbst auswerten, immer über `quoteV10`. */
+  classPricesEur?: Record<string, number>;
   lackSurcharge: boolean;
   listedAsFrom: boolean;
   durations: Record<ConditionStage, string> | null;

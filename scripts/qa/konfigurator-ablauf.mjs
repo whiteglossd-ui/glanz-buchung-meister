@@ -21,7 +21,7 @@ export function bedienung(page) {
   };
   const aufbau = async (key, luxus = false) => {
     await klick(`[data-aufbau="${key}"]`);
-    if ((await page.locator("[data-luxus]").getAttribute("aria-checked")) !== String(luxus)) await klick("[data-luxus]");
+    if ((await page.locator("[data-luxus]").count()) && (await page.locator("[data-luxus]").getAttribute("aria-checked")) !== String(luxus)) await klick("[data-luxus]");
   };
   /** Besonderheit: „Nein“ oder „Ja“ und dann die Stufe. */
   const besonderes = async (zeile, wert) => {
@@ -34,9 +34,13 @@ export function bedienung(page) {
     await page.locator(".kf-steps__btn").first().click();
     await frage("auto");
     await auto(e);
-    await weiter("aufbau");
-    await aufbau(e.aufbau ?? "kompakt", e.luxus);
-    await weiter("innen");
+    await weiter();
+    // Die Größe wird nur gefragt, wenn das Auto sie nicht schon ergibt. „Testmarke Modell“ kennt der Konfigurator nicht.
+    await page.waitForSelector('[data-frage="aufbau"], [data-frage="innen"]', { timeout: 5_000 });
+    if (await page.locator('[data-frage="aufbau"]').count()) {
+      await aufbau(e.aufbau ?? "kompakt", e.luxus);
+      await weiter("innen");
+    }
     await antwort("innen", e.innen ?? "leicht");
     await weiter("sitze");
     await antwort("material", e.material ?? "stoff");
@@ -64,13 +68,15 @@ export function bedienung(page) {
   const expresspreise = () => page.locator("[data-express-karte] [data-preis]").evaluateAll((liste) => liste.map((e) => e.getAttribute("data-preis")));
   /** Beträge der Aufschlüsselung in der Preisbox. */
   const posten = () => page.locator("#kf-preis-zeilen [data-zeile-preis]").evaluateAll((liste) => liste.map((e) => [e.getAttribute("data-zeile-preis"), e.querySelector("[data-betrag]").getAttribute("data-betrag")]));
+  /** Was ohne Aufpreis dabei ist, aus der Preisbox. */
+  const dabei = () => page.locator("#kf-preis-zeilen [data-dabei]").evaluateAll((liste) => liste.map((e) => [e.getAttribute("data-dabei"), e.querySelector("[data-betrag]").getAttribute("data-betrag")]));
   /** Zusatz an- oder abwählen; der Bereich „Sonderleistungen“ wird dafür geöffnet. */
   const zusatz = async (key) => {
     await page.locator(`[data-zusatz="${key}"]`).evaluate((karte) => { const bereich = karte.closest("details.kf-bereich"); if (bereich) bereich.open = true; });
     await klick(`[data-zusatz="${key}"] label`);
   };
   const oeffne = (bereich) => page.locator(`details[data-bereich="${bereich}"]`).evaluate((details) => { details.open = true; });
-  return { klick, frage, schritt, antwort, weiter, auto, aufbau, besonderes, begutachten, paket, paketJetzt, preis, kartenpreise, expresspreise, posten, zusatz, oeffne };
+  return { klick, frage, schritt, antwort, weiter, auto, aufbau, besonderes, begutachten, paket, paketJetzt, preis, kartenpreise, expresspreise, posten, dabei, zusatz, oeffne };
 }
 
 /** Kontrollfälle nach der Preis-Matrix von Lars (24.12.2026): Angaben, Preise je Paket, Express (Außen, Innen, komplett). */
@@ -89,6 +95,10 @@ export const KONTROLLPREISE = [
   ["SUV, alles mittel", { aufbau: "suv", innen: "mittel", aussen: "mittel", lack: "mittel" }, ["299 €", "469 €", "809 €", "1.499 €"], []],
   ["Transporter, innen stark: Ceramic nach Begutachtung", { aufbau: "van", innen: "stark" }, ["Richtwert 399 €", "Richtwert 649 €", PRUEFUNG, PRUEFUNG], []],
   ["Lack unsicher: Richtwert, wo der Lack zählt", { lack: "unsicher" }, ["169 €", "Richtwert 379 €", "Richtwert 599 €", "Richtwert 1.199 €"], ["39 €", "49 €", "79 €"]],
+  ["VW Golf 2019: Größe erkannt", { marke: "VW", modell: "Golf", baujahr: "2019" }, ["169 €", "379 €", "599 €", "1.199 €"], ["39 €", "49 €", "79 €"]],
+  ["VW Tiguan 2021: Größe erkannt", { marke: "Volkswagen", modell: "tiguan", baujahr: "2021" }, ["209 €", "469 €", "749 €", "1.499 €"], ["49 €", "59 €", "99 €"]],
+  ["VW Touran: Rückfrage, als Van", { marke: "VW", modell: "Touran", baujahr: "2019", aufbau: "van" }, ["259 €", "589 €", "929 €", "1.859 €"], ["59 €", "69 €", "119 €"]],
+  ["Porsche 911 nur nach Begutachtung", { marke: "Porsche", modell: "911", baujahr: "2020" }, [PRUEFUNG, PRUEFUNG, PRUEFUNG, PRUEFUNG], []],
   ["Oldtimer ohne Festpreis", { baujahr: "1980" }, [PRUEFUNG, PRUEFUNG, PRUEFUNG, PRUEFUNG], []],
   ["Luxusfahrzeug ohne Festpreis", { luxus: true }, [PRUEFUNG, PRUEFUNG, PRUEFUNG, PRUEFUNG], []],
 ];

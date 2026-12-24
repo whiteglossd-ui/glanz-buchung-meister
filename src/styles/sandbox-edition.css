@@ -312,11 +312,10 @@ html:has([data-shell="public"]){background:#07080a;-webkit-tap-highlight-color:t
 [data-shell="public"] .wgt .mn__g a{display:block;padding:7px 0;font:300 clamp(22px,2.6vw,34px)/1.1 var(--sb-disp);letter-spacing:0;color:var(--sb-fg);hyphens:manual;-webkit-hyphens:manual;overflow-wrap:normal;word-break:normal;transition:opacity .2s,padding .3s var(--sb-ease)}
 @media (hover:hover) and (pointer:fine){[data-shell="public"] .wgt .mn__g a:hover{padding-left:10px}}
 [data-shell="public"] .wgt .mn__g a[aria-current="page"]:not([href*="#"]){text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1px}
-[data-shell="public"] .wgt .mn__foot{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:12px;border-top:1px solid var(--sb-line);padding-top:28px}
+[data-shell="public"] .wgt .mn__go{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:12px}
 @media (max-width:639px){
   [data-shell="public"] .wgt dialog.menu .mn{gap:30px;padding-bottom:calc(var(--bottom-bar,72px) + 30px + env(safe-area-inset-bottom))}
   [data-shell="public"] .wgt .mn__g a{font-size:20px;padding:6px 0}
-  [data-shell="public"] .wgt .mn__foot .btn{flex:1 1 100%}
 }
 @media (prefers-reduced-motion:reduce){[data-shell="public"] .wgt .mn__g{opacity:1;transform:none;transition:none}}
 

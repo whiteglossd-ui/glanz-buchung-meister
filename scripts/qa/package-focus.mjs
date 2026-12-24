@@ -5,7 +5,7 @@ assertIsolatedGithubCi();
 export async function packageFocus(page, engine, width) {
   for (const [slug, extra] of [["classic", "ozon"], ["signature", "ozon"], ["ceramic", "ozon"], ["high-end", "leder-repair"]]) {
     await page.goto(qaBase + "/pakete/" + slug, { waitUntil: "load" });
-    await page.locator("main fieldset:enabled").waitFor();
+    await page.locator("main fieldset[data-ready]").waitFor();
     const decline = page.getByRole("button", { name: "Ablehnen", exact: true });
     if (await decline.isVisible()) await decline.click();
     const first = page.locator("main fieldset input:enabled").first();

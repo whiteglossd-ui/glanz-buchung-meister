@@ -21,7 +21,6 @@ import {
   vehicleClasses,
   site,
 } from "@/data/site";
-import { googleRating } from "@/data/google-profile";
 import { workshopCopy } from "@/data/workshop-hours";
 import { pageHead } from "@/lib/seo";
 import { faqPageJsonLd, pricePageJsonLd } from "@/lib/page-schema";
@@ -71,7 +70,7 @@ export const Route = createFileRoute("/preise")({
     pageHead({
       title: "Fahrzeugaufbereitung Preise Horb & Loßburg",
       description:
-        `Preise Fahrzeugaufbereitung: ${aktivePakete.map((p) => `${p.name.replace("White-Gloss ", "")} ab ${money(p.price)}\u00a0€`).join(", ")} inkl. MwSt. ${googleRating.ratingValue.toLocaleString("de-DE")} Sterne (${googleRating.reviewCount} Bewertungen), Hol- und Bringservice.`,
+        `Fahrzeugaufbereitung Preise: ${aktivePakete.map((p) => `${p.name.replace("White-Gloss ", "")} ab ${money(p.price)}\u00a0€`).join(", ")} inkl. MwSt. Hol- und Bringservice ab Signature.`,
       path: "/preise",
       robots: match.search.paket ? "noindex,follow" : undefined,
       ...sandboxHeroPreload("/preise"),
@@ -223,7 +222,7 @@ function PreisePage() {
                   {aktivePakete.map((p) => (
                     <div key={p.id}>
                       <dt>{p.name.replace(/^White-Gloss /, "")}</dt>
-                      <dd>ab {eur(klassenPreis(p.price, c.factor))}</dd>
+                      <dd>ab {eur(klassenPreis(p.id, c.id))}</dd>
                     </div>
                   ))}
                 </dl>
