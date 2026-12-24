@@ -551,6 +551,9 @@ html:has(.contact-options[open]), body:has(.contact-options[open]) { overflow: h
   gap: 8px;
 }
 .wgt .quick-pills--vehicle { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* Vier Pakete in einer Zeile: Auf dem Handy bleiben die Anfrage-Knöpfe im Bild. */
+.wgt .quick-pills--pakete { grid-template-columns: repeat(var(--pakete, 4), auto); }
+.wgt .quick-pills--pakete button { padding-inline: 2px; }
 .wgt .quick-pills button, .wgt .quick-rundum, .wgt .quick-whatsapp {
   min-height: 44px;
   padding: 8px 6px;

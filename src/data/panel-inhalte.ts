@@ -6,8 +6,8 @@ import { neuBauen } from "./prices.ts";
  */
 export type PanelTag = { day: string; closed: boolean; opens: string | null; closes: string | null };
 export type PanelSondertag = { date: string; label: string; closed: boolean; opens: string | null; closes: string | null; note: string | null };
-/** Pakete und Express, wie der Betreiber sie im Panel pflegt. Pakete in Anzeigereihenfolge, nur aktive. */
-export type PanelPaket = { id: "basis" | "premium" | "keramik" | "highend"; titel: string; items: string[] | null; standzeit: string | null; garantie: string | null; inklusive: string[] };
+/** Pakete und Express, wie der Betreiber sie im Panel pflegt. Pakete in Anzeigereihenfolge, nur aktive. `items: null` und fehlende `garantie`: nicht geändert. */
+export type PanelPaket = { id: "basis" | "premium" | "keramik" | "highend"; titel: string; items: string[] | null; standzeit: string | null; garantie?: string | null; inklusive: string[] };
 export type PanelExpress = { id: string; label: string; preise: { kompakt: number; suv: number; transporter: number }; text: string };
 export type PanelInhalte = {
   leistungen: Record<string, { nav: string; intro: string; body: string[] }>;

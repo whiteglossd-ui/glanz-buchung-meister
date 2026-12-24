@@ -4,14 +4,15 @@ import { afterEach, test } from "node:test";
 import { KEINE_INHALTE, mitPanelFragen, neuePanelFragen, panelInhalte, panelSeiten, setPanelInhalte } from "../data/panel-inhalte.ts";
 import { homeCopy } from "../data/home-copy.ts";
 import { servicePageCopy } from "../data/service-page-copy.ts";
-import { cities, cityPickupFee, faqs, freePickupLocations, freePickupWord, services } from "../data/site.ts";
+import { cities, cityPickupFee, express, faqs, freePickupLocations, freePickupWord, packages, services } from "../data/site.ts";
 import { closedDays, holidayNotice, openingHours, workshopCopy } from "../data/workshop-hours.ts";
-import { FASSUNG_PROTOCOL, FASSUNG_PROTOCOL_V3, fassungSitemap, verifyFassung, type FassungState } from "./fassung.server.ts";
+import { FASSUNG_PROTOCOL, FASSUNG_PROTOCOL_V3, fassungSitemap, verifyFassung, type FassungState, type PriceModel } from "./fassung.server.ts";
 import { feiertag } from "./feiertage.mjs";
-import { ABHOL_ORTE, istWunschtagErlaubt } from "./konfigurator.model.ts";
+import { ABHOL_ORTE, istWunschtagErlaubt, type Angebot } from "./konfigurator.model.ts";
 import { offerFiles } from "./offer-files.ts";
 import { businessProfile } from "./page-schema.ts";
 import { panelFrageId, panelInhalteAus } from "./panel-inhalte.server.ts";
+import { ANGEBOT_V10 } from "./konfigurator-angebot.mjs";
 import { PRICE_MODEL_V10 } from "./price-engine-v10.mjs";
 
 // Vertrag v3: Was der Betreiber im Panel ändert, gilt auf der Webseite. Alles andere bleibt Zeichen für Zeichen eingebaut.
@@ -138,4 +139,28 @@ test("Leser nimmt v3 nur mit Inhalten und v2 nur ohne", () => {
   assert.equal(pruefe(FASSUNG_PROTOCOL, {}).live?.inhalte, undefined);
   assert.throws(() => pruefe(FASSUNG_PROTOCOL_V3, {}));
   assert.throws(() => pruefe(FASSUNG_PROTOCOL, { inhalte: {} }));
+});
+
+test("Angebot: ohne Änderung im Panel bleiben alle eingebauten Pakettexte, geänderte Pakete wirken einzeln", () => {
+  const mit = (change: (angebot: Angebot) => void) => {
+    const angebot = structuredClone(ANGEBOT_V10) as Angebot;
+    change(angebot);
+    return panelInhalteAus({ source: "fassung", revision: 1, publishedAt: "2026-12-24T07:00:00.000Z", priceModel: PRICE_MODEL_V10 as PriceModel, karten: [], texte: [], faq: [], inhalte: {}, angebot });
+  };
+  assert.equal(mit(() => {}), KEINE_INHALTE);
+
+  const vorher = JSON.stringify(packages);
+  setPanelInhalte(mit((a) => (a.express[0].preise.kompakt = 29)));
+  assert.equal(express[0].preise.kompakt, 29);
+  assert.equal(JSON.stringify(packages), vorher, "ein Express-Preis ändert kein Paket");
+
+  const classic = packages.find((p) => p.id === "basis")!.items;
+  setPanelInhalte(mit((a) => (a.pakete.find((p) => p.id === "signature")!.enthalten = ["Neu gepflegt"])));
+  assert.deepEqual(packages.find((p) => p.id === "premium")!.items, ["Neu gepflegt"]);
+  assert.deepEqual(packages.find((p) => p.id === "basis")!.items, classic);
+
+  setPanelInhalte(mit((a) => (a.pakete.find((p) => p.id === "ceramic")!.standzeit = "Standzeit bis zu 2 Jahre")));
+  assert.equal(packages.find((p) => p.id === "keramik")!.items.at(-1), "Standzeit bis zu 2 Jahre");
+  setPanelInhalte(KEINE_INHALTE);
+  assert.equal(JSON.stringify(packages), vorher);
 });

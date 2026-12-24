@@ -397,14 +397,14 @@ function DarkBooking({
           </p>
           <fieldset className="quick-options">
             <legend>Paket</legend>
-            <div className="quick-pills">
+            <div className="quick-pills quick-pills--pakete" style={{ "--pakete": aktivePakete.length } as CSSProperties}>
               {aktivePakete.map((p) => (
-                <button key={p.id} type="button" aria-pressed={!rundum && packageId === p.id}
+                <button key={p.id} type="button" aria-label={p.name.replace(/^White-Gloss /, "")} aria-pressed={!rundum && packageId === p.id}
                   onClick={(event) => {
                     chooseOnCard({ packageId: p.id });
                     if (rundum) switchMode("buchung", event.currentTarget);
                   }}>
-                  {p.name.replace(/^White-Gloss /, "")}
+                  {p.name.replace(/^White-Gloss (?:Ceramic (?=High End))?/, "")}
                 </button>
               ))}
               <div id="anfrage-heading" className="relative" tabIndex={-1}>

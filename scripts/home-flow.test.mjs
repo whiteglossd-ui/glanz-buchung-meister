@@ -350,10 +350,11 @@ test("Rundum opens the service form below four packages, advice uses WhatsApp wi
   assert.deepEqual(bookingSelection.parseBookingSelection({ paket: "Rundum-Service" }), {});
   for (const regional of [false, true]) {
     const html = render(loadDarkHome().DarkHome, { location: regional ? "lossburg" : "horb" });
-    const picker = html.match(/<div class="quick-pills">(.*?)<\/div>/s)?.[1];
+    const picker = html.match(/<div class="quick-pills quick-pills--pakete"[^>]*>(.*?)<\/div>/s)?.[1];
     assert.ok(picker);
     const buttons = Array.from(picker.matchAll(/<button[^>]*>(.*?)<\/button>/gs), (match) => text(match[1]));
-    assert.deepEqual(buttons, ["Classic", "Signature", "Ceramic", "Ceramic High End"]);
+    assert.deepEqual(buttons, ["Classic", "Signature", "Ceramic", "High End"]);
+    assert.match(picker, /aria-label="Ceramic High End"/);
     assert.match(picker, /class="quick-rundum" href="#rundum-anfrage"[^>]*>Rundum-Service ohne Paketwahl/);
     assert.ok(picker.indexOf("Ceramic") < picker.indexOf("Rundum-Service ohne Paketwahl"));
     assert.doesNotMatch(text(html), /Weiß ich noch nicht/);

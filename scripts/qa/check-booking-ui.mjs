@@ -313,7 +313,7 @@ async function checkSloganMarquee(page, width) {
 async function checkMediaCollections(page, width) {
   const packages = page.locator("#preise");
   assert.equal(await page.locator("#pakete").count(), 1, "The package anchor remains available");
-  assert.equal(await packages.locator(".prow").count(), 3, "All three packages remain available");
+  assert.equal(await packages.locator(".prow").count(), 4, "All four packages remain available");
   // Sandbox layout (owner request 15.12.2026): package rows are text-only; the photos live in the gallery.
   assert.equal(await packages.locator("img").count(), 0, "Package rows carry no images");
   const firstPrice = packages.locator(".prow__price .num").first();

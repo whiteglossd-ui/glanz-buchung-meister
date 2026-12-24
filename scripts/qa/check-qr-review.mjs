@@ -171,7 +171,7 @@ async function checkLinks() {
     assert.equal(url.origin, canonicalOrigin);
     return url.pathname;
   });
-  assert.equal(new Set(documents).size, 75);
+  assert.equal(new Set(documents).size, 76);
   assert.ok(documents.includes("/konfigurator"));
   assert.ok(!documents.includes(cardPath));
   documents.push(cardPath);

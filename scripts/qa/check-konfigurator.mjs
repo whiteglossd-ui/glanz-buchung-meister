@@ -210,7 +210,7 @@ async function flow(width, height, versuch = 1) {
   // Hol- und Bringservice erst ab Signature.
   await paket("classic");
   await weiter("uebersicht");
-  pruefe((await page.locator('[data-uebergabe="abholung"]').isDisabled()) && /ab Signature/.test(await text('[data-uebergabe="abholung"]')), "Classic: Hol- und Bringservice nicht wählbar, mit Hinweis", "Classic: Hol- und Bringservice wählbar oder ohne Hinweis");
+  pruefe((await page.locator('[data-uebergabe="abholung"]').isDisabled()) && /ab Signature/i.test(await text('[data-uebergabe="abholung"]')), "Classic: Hol- und Bringservice nicht wählbar, mit Hinweis", "Classic: Hol- und Bringservice wählbar oder ohne Hinweis");
 
   // Luxus: Rückruf statt Festpreis, keine Beträge, Telefonnummer ist Pflicht.
   await begutachten({ luxus: true });

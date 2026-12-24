@@ -108,9 +108,10 @@ export type Package = {
   garantie?: string;
 };
 
+const gesetzlicheRechte = "Deine gesetzlichen Rechte bleiben davon unberührt.";
 /** Garantie bei Ceramic High End, nur mit den Angaben von Lars (24.12.2026). Einzige Garantie-Aussage der Webseite. */
 export const highEndGarantie =
-  "3 Jahre Garantie auf die Schutzleistung der Keramik, bei jährlicher Kontrolle und Pflege bei White-Gloss. Lässt die Schutzleistung nach, bessern wir nach. Ausgenommen sind Schäden durch Unfall, Steinschlag und falsche Pflege. Deine gesetzlichen Rechte bleiben davon unberührt.";
+  `3 Jahre Garantie auf die Schutzleistung der Keramik, bei jährlicher Kontrolle und Pflege bei White-Gloss. Lässt die Schutzleistung nach, bessern wir nach. Ausgenommen sind Schäden durch Unfall, Steinschlag und falsche Pflege. ${gesetzlicheRechte}`;
 
 /** Leistungen, Garantie und Standzeit aus dem Panel gehen vor, sonst gilt der eingebaute Text. */
 const mitPanelPaketen = (liste: Package[]): Package[] =>
@@ -121,7 +122,7 @@ const mitPanelPaketen = (liste: Package[]): Package[] =>
       ...p,
       name: panel.titel.startsWith("White-Gloss ") ? panel.titel : `White-Gloss ${panel.titel}`,
       items: panel.items ? [...panel.items, ...(panel.standzeit ? [panel.standzeit] : [])] : p.items,
-      garantie: panel.garantie ?? undefined,
+      garantie: panel.garantie === undefined ? p.garantie : panel.garantie ? `${panel.garantie} ${gesetzlicheRechte}` : undefined,
     };
   });
 
