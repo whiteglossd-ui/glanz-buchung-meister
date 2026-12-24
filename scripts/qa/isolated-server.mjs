@@ -110,6 +110,15 @@ globalThis.fetch = async (input, init) => {
     // This sink proves the website's handoff, not the real panel/email implementation.
     return Response.json({ saved: true, reference: saved.reference, emailStatus: saved.emailStatus });
   }
+  if (url.origin === "https://panel.white-gloss.de" && ["/api/website/ki", "/api/website/messung"].includes(url.pathname)) {
+    if (new Headers(init?.headers).get("authorization") !== "Bearer " + process.env.HUB_SYNC_TOKEN) {
+      state.blocked.push(url.origin + url.pathname);
+      throw new Error("Unexpected unauthenticated panel help request in isolated verification");
+    }
+    if (state.failPanel) return Response.json({ error: "Simulated panel outage" }, { status: 503 });
+    // Wie im echten Panel zum Start: Hilfe an, externe KI und Fotoerkennung aus.
+    return Response.json(init?.method === "POST" ? { ok: true } : { v: 1, an: true, extern: false, foto: false });
+  }
   if (url.origin === "https://panel.white-gloss.de" && url.pathname === "/api/website/live") {
     const headers = new Headers(init?.headers);
     if ((init?.method ?? "GET") !== "GET" || headers.get("authorization") !== "Bearer " + process.env.HUB_SYNC_TOKEN) {

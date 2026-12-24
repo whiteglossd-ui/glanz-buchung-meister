@@ -2,6 +2,7 @@ import { lossburgLocation } from "@/data/home-location";
 import { freePickupWord, PARTNER_SEITE } from "@/data/site";
 import { useMemo, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
+import { AutoText } from "@/components/auto-text";
 import { InquiryConfirmation } from "@/components/inquiry-confirmation";
 import { ctaGhost, ctaPrimary } from "@/components/ui";
 import { createBookingRequestIdStore } from "@/lib/booking-request-id";
@@ -57,6 +58,7 @@ import { MARKEN, modelleVon } from "@/lib/fahrzeuge";
 import { queueBookingConversion } from "@/lib/googleTag";
 import { sendeKonfiguratorAnfrage } from "@/lib/konfigurator.functions";
 import { queueMetaLead } from "@/lib/metaPixel";
+import { zaehleBesuch } from "@/lib/website-ki.functions";
 import "@/styles/konfigurator.css";
 
 // Der Konfigurator führt wie ein Gutachter (Lars, 24.12.2026): erst das Auto, dann eine Frage nach der anderen, ohne Preis. Danach ein
@@ -277,6 +279,15 @@ export function KonfiguratorFlow({
   const [frageKey, setFrageKey] = useState<FrageKey>("auto");
   /** Schritt, aus dem der Kunde eine Angabe ändert. Danach geht es direkt dorthin zurück. */
   const [zurueck, setZurueck] = useState<number | null>(null);
+  /** Was der Kunde in eigenen Worten zum Zustand geschrieben hat. Nur eine Erinnerung an der Frage, nie eine Antwort. */
+  const [genannt, setGenannt] = useState<Partial<Record<FrageKey, string[]>>>({});
+  /** Anonyme Summe je Seitenaufruf, jede Stelle einmal. */
+  const gezaehlt = useRef(new Set<string>());
+  const zaehle = (was: "konfigurator_start" | "konfigurator_uebersicht") => {
+    if (gezaehlt.current.has(was)) return;
+    gezaehlt.current.add(was);
+    void zaehleBesuch({ data: { was } }).catch(() => undefined);
+  };
   const [kontakt, setKontakt] = useState<Kontakt>(LEER);
   const [website, setWebsite] = useState("");
   const [fehler, setFehler] = useState<Fehler>(null);
@@ -364,6 +375,7 @@ export function KonfiguratorFlow({
       zumFehler(frage.key === "aufbau" ? ".kf-car" : frage.key === "ziel" ? "[data-ziel]" : "[data-offen] .kf-antwort");
       return;
     }
+    if (frage.key === "auto") zaehle("konfigurator_start");
     const naechste = fragen[frageNr + 1];
     if (zurueck !== null) gehe(zurueck);
     else if (naechste) zeigeFrage(naechste.key);
@@ -383,6 +395,7 @@ export function KonfiguratorFlow({
     setZurueck(null);
     setPreisOffen(false);
     setSchritt(index);
+    if (index === 2) zaehle("konfigurator_uebersicht");
     nachOben();
   }
 
@@ -444,7 +457,7 @@ export function KonfiguratorFlow({
             <li>Ein Kundenkonto brauchst du dafür nicht. Ein Konto entsteht erst, nachdem du deine E-Mail-Adresse bestätigt hast.</li>
           </ul>
           <div className="kf-nav">
-            <button type="button" className={ctaGhost} onClick={() => { setErgebnis(null); setKontakt(LEER); setAuswahl(STARTAUSWAHL); setBeantwortet([]); setJaOffen([]); zeigeFrage("auto"); }}>
+            <button type="button" className={ctaGhost} onClick={() => { setErgebnis(null); setKontakt(LEER); setAuswahl(STARTAUSWAHL); setBeantwortet([]); setJaOffen([]); setGenannt({}); zeigeFrage("auto"); }}>
               Neu berechnen
             </button>
             <Link to="/preise" className={ctaPrimary}>Zur Preisübersicht</Link>
@@ -665,10 +678,17 @@ export function KonfiguratorFlow({
               <p className="kf-frage__stand" id="kf-frage-stand">Frage {frageNr + 1} von {anzahl}</p>
               <div className="kf-frage__balken" aria-hidden="true"><span style={{ width: `${((frageNr + 1) / anzahl) * 100}%` }} /></div>
               <h2 id="kf-frage" className="kf-step__title" tabIndex={-1} aria-describedby="kf-frage-stand">{frage.titel}</h2>
+              {genannt[frage.key]?.length ? <p className="kf-assure" data-genannt>Du hast geschrieben: <b>{genannt[frage.key]!.join(", ")}</b>. Wähle bitte, was am besten passt.</p> : null}
               {frage.key === "auto" ? (
                 <>
                   <SoFunktionierts texte={texte} />
                   <AbschnittText texte={texte} abschnitt="fahrzeug" />
+                  <AutoText
+                    onUebernehmen={({ marke, modell, baujahr, hinweise }) => {
+                      setzeAuto({ ...(marke ? { marke, modell } : {}), ...(baujahr ? { baujahr } : {}) });
+                      setGenannt(hinweise);
+                    }}
+                  />
                   <div className="kf-fields kf-fields--auto">
                     <Feld name="marke" titel="Marke" fehler={fehler}>
                       {(feld) => <input {...feld} required maxLength={60} autoComplete="off" list="kf-marken" placeholder="z. B. Volkswagen" value={auswahl.marke} onChange={(e) => setzeAuto({ marke: e.target.value })} />}

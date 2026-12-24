@@ -28,6 +28,7 @@ import * as voucherPeriod from "../src/lib/christmas-voucher-period.ts";
 import * as scrollFilm from "../src/data/scroll-film.ts";
 import * as studioPublic from "../src/lib/studio-public.ts";
 import * as jsonLd from "../src/lib/json-ld.ts";
+import * as faqGruppen from "../src/lib/faq-gruppen.ts";
 
 // Render production sections without a website server or customer actions.
 // The form boundary reports the props it receives; its actual submission flow
@@ -470,6 +471,8 @@ test("the FAQ publishes the visible answers for Ceramic care, pickup prices and 
     "@/data/site": siteData,
     "@/lib/booking-anchor-focus": { BOOKING_JUMP: false },
     "@/lib/cms.functions": {},
+    "@/lib/faq-gruppen": faqGruppen,
+    "@/components/hilfe-frage": { HilfeFrage: () => null },
     "@/lib/json-ld": jsonLd,
     "@/lib/page-schema": pageSchema,
     "@/lib/seo": seo,

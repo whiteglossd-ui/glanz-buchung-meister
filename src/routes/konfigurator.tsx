@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { PageHero } from "@/components/page-hero";
+import { HilfeFrage } from "@/components/hilfe-frage";
 import { KonfiguratorFlow } from "@/components/konfigurator-flow";
 import { site } from "@/data/site";
 import { pageHead } from "@/lib/seo";
@@ -42,6 +43,7 @@ function KonfiguratorPage() {
       <section className="section">
         <div className="wrap">
           <KonfiguratorFlow katalog={stand.katalog} inhalte={stand.inhalte} texte={stand.seite.texte} eigeneBilder={stand.eigeneBilder} />
+          <div className="kf-hilfe"><HilfeFrage titel="Noch eine Frage?" /></div>
           {stand.seite.faq.length > 0 ? (
             <section className="kf-faq" aria-labelledby="kf-faq-titel" data-fassung-faq>
               <h2 id="kf-faq-titel" className="kf-step__title">Häufige Fragen</h2>

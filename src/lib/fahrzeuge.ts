@@ -197,6 +197,37 @@ function vorschlagFuer(marke: string, modell: string): { marke: string; modell: 
   return { marke: bekannt.name, modell: [treffer.name, ...modell.trim().split(/\s+/).slice(1)].join(" ") };
 }
 
+/** Beginnt eine Wortfolge mit einer Marke? Der längste Name gewinnt („Alfa Romeo“ vor „Alfa“). */
+export function leseMarke(worte: string[]): { name: string; worte: number } | null {
+  for (let n = Math.min(3, worte.length); n > 0; n -= 1) {
+    const schluessel = fahrzeugSchluessel(worte.slice(0, n).join(" "));
+    if (!schluessel) continue;
+    const bekannt = VERZEICHNIS.find((v) => v.suche.includes(schluessel))?.name ?? LUXUS_VORSCHLAEGE.find((name) => fahrzeugSchluessel(name) === schluessel);
+    if (bekannt) return { name: bekannt, worte: n };
+  }
+  return null;
+}
+/** Zusätze, die zum Modell gehören: Bauform, Ausführung und Generation. */
+const MODELLZUSATZ = /^(gti|gtd|gte|gts|gt|r|rs|st|sw|cc|m|amg|variant|kombi|combi|avant|allroad|alltrack|touring|tourer|sports|sportback|sportsvan|cabrio|cabriolet|roadster|spider|spyder|targa|coupe|limousine|plus|sport|cross|maxi|life|tourneo|active|gran|grand|turnier|caravan|estate|t|klasse|e|hybrid|electric|[1-9]|i{1,3}|iv|v|vi{1,3})$/;
+/** Modell am Anfang einer Wortfolge. Ohne Marke zählt nur ein Name, den es bei genau einer Marke gibt und der kein Zahlen- oder Kurzname ist. */
+export function sucheModell(marke: string | null, worte: string[]): { marke: string; modell: string; worte: number } | null {
+  const treffer = VERZEICHNIS.filter((v) => marke === null || v.name === marke).flatMap((v) => {
+    for (const m of v.modelle) {
+      if (marke === null && (m.suche.length < 4 || /^[\d\s]+$/.test(m.suche))) continue;
+      // Wortzahl aus dem Rest: So bleibt die Schreibweise des Kunden erhalten.
+      for (let n = Math.min(4, worte.length); n > 0; n -= 1) {
+        const kopf = normal(worte.slice(0, n).join(" "));
+        if (restNach(marke === null ? kopf : motorName(v.name, kopf), m.schluessel) === "") return [{ marke: v.name, n }];
+      }
+    }
+    return [];
+  });
+  if (treffer.length === 0 || new Set(treffer.map((x) => x.marke)).size > 1) return null;
+  let { n } = treffer[0];
+  while (n < worte.length && MODELLZUSATZ.test(normal(worte[n]))) n += 1;
+  return { marke: treffer[0].marke, modell: worte.slice(0, n).join(" "), worte: n };
+}
+
 /** Größe aus Marke und Modell. `zuordnungen`: Einträge aus dem Panel, sie gehen der eingebauten Liste vor. */
 export function erkenneFahrzeug(marke: string, modell: string, zuordnungen: readonly AngebotFahrzeug[] = []): Erkennung {
   const m = markeVon(marke);
