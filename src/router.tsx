@@ -4,6 +4,7 @@ import { createScriptNonce } from "../server/security-headers";
 import { NotFoundComponent } from "@/components/not-found";
 import { AppErrorComponent } from "@/lib/error-component";
 import { handlePreloadError } from "@/lib/preload-recovery";
+import { keepScrollOnFirstRender } from "@/lib/start-scroll";
 import { routeTree } from "./routeTree.gen";
 
 // Install before the router starts loading its first lazy route, not in an effect.
@@ -19,7 +20,7 @@ const prepareRequestNonce = createIsomorphicFn()
   .client(() => undefined);
 
 export function getRouter() {
-  return createRouter({
+  return keepScrollOnFirstRender(createRouter({
     routeTree,
     defaultErrorComponent: AppErrorComponent,
     defaultNotFoundComponent: NotFoundComponent,
@@ -30,5 +31,5 @@ export function getRouter() {
     defaultHashScrollIntoView: false,
     // Start, React's stream renderer and client hydration share this nonce.
     ssr: { nonce: prepareRequestNonce() },
-  });
+  }));
 }

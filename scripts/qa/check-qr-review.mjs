@@ -96,6 +96,44 @@ async function screenshots() {
   }
 }
 
+// The HTML is readable before the scripts arrive. Starting them must not throw
+// a visitor on a slow connection back to the top of the page.
+async function verifyScrollSurvivesStart() {
+  for (const path of ["/", "/preise", "/konfigurator", "/pakete/classic"]) {
+    const context = await isolatedContext({ viewport: { width: 390, height: 844 } });
+    try {
+      let release;
+      const scrolled = new Promise(resolve => { release = resolve; });
+      const page = await context.newPage();
+      await page.route(/\.js(\?|$)/, async route => {
+        await scrolled;
+        await route.fallback();
+      });
+      await page.goto(qaBase + path, { waitUntil: "commit" });
+      await page.locator("main h1").first().waitFor();
+      await page.waitForFunction(() => {
+        if (scrollY < 600) scrollTo(0, 700);
+        return scrollY >= 600;
+      });
+      const before = await page.evaluate(() => scrollY);
+      release();
+      // The consent banner only renders once the page has started.
+      await page.getByRole("button", { name: "Ablehnen", exact: true }).waitFor();
+      await page.waitForLoadState("networkidle");
+      await page.waitForTimeout(1500);
+      const after = await page.evaluate(() => scrollY);
+      assert.ok(Math.abs(after - before) <= 100, path + " scroll position after start: " + before + " -> " + after);
+      console.log("SCROLL", path, before, "->", after);
+      if (path !== "/preise") continue;
+      // Only the first render keeps the position. Changing pages still starts at the top.
+      await page.getByRole("button", { name: "Ablehnen", exact: true }).click();
+      await page.locator('#paketkatalog a[href="/pakete/classic"]').first().click();
+      await page.waitForURL("**/pakete/classic");
+      await page.waitForFunction(() => scrollY === 0);
+    } finally { await context.close(); }
+  }
+}
+
 async function verifyCardWithoutJavaScript() {
   const context = await isolatedContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
   try {
@@ -238,6 +276,7 @@ async function checkLinks() {
 
 try {
   await screenshots();
+  await verifyScrollSurvivesStart();
   await verifyCardWithoutJavaScript();
   await verifyCardConsent();
   await checkLinks();
