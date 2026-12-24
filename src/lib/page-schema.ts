@@ -7,6 +7,7 @@ import {
   pickupTierSummary,
   packageAnchor,
   packageServiceSlug,
+  packageSlug,
   aktivePakete, packages,
   services,
   site,
@@ -132,7 +133,8 @@ export function packagesOfferCatalog() {
           name: p.seoName,
           alternateName: [p.name, p.searchLabel],
           description: p.body,
-          url: `${site.origin}/leistungen/${packageServiceSlug[p.id]}`,
+          // Ceramic High End hat eine eigene Paketseite, die Leistungsseite Keramikversiegelung steht schon bei Ceramic.
+          url: p.id === "highend" ? `${site.origin}/pakete/${packageSlug.highend}` : `${site.origin}/leistungen/${packageServiceSlug[p.id]}`,
           areaServed: cities.map(({ name }) => ({ "@type": "City", name })),
           provider: { "@id": businessId },
         },

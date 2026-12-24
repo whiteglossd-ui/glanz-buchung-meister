@@ -68,8 +68,12 @@ test("included ceramic services are omitted from stored paid extras", async () =
       sql,
       input({ packageId: "keramik", extraIds: ["glas", "leder", "felgen"] }),
     );
-    assert.deepEqual(JSON.parse(booking.extra_ids), ["felgen"]);
-    assert.equal(booking.total_cents, 101900);
+    assert.deepEqual(JSON.parse(booking.extra_ids), ["felgen", "leder", "glas"]);
+    // 599 + 60 + 150 + 120: Lederpflege, Glas und Felgen kosten bei Ceramic extra (Lars, 24.12.2026, 01:59 Uhr).
+    assert.equal(booking.total_cents, 92900);
+    const highEnd = await create(sql, input({ packageId: "highend", extraIds: ["glas", "leder", "felgen", "cabrio"] }));
+    assert.deepEqual(JSON.parse(highEnd.extra_ids), ["cabrio"]);
+    assert.equal(highEnd.total_cents, 137900);
     assert.equal(booking.status, "neu");
   } finally {
     await pg.close();

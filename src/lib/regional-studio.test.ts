@@ -124,15 +124,17 @@ test("all hubs have individual location FAQs without a Ceramic exemption", () =>
   assert.match(cityLogisticsFaq(empfingen)!.answer, /Wiesenstetten.*Dommelsberg/);
 });
 
-test("Loßburg and Alpirsbach are free with every package despite missing distance, Baiersbronn stays open", () => {
+test("Loßburg and Alpirsbach are free from Signature on despite missing distance, Baiersbronn stays open", () => {
   for (const slug of ["lossburg", "alpirsbach", "baiersbronn"]) {
     const city = cities.find((entry) => entry.slug === slug)!;
     assert.equal(city.km, null);
     if (slug === "lossburg") assert.match(city.blurb, /1\. Januar 2027.*Tiefgarage unter dem Kasino.*Horb/);
     for (const { id: packageId } of packages) {
       const quote = quoteTotal({ packageId, classId: "kompakt", citySlug: city.slug, extraIds: [] });
-      assert.equal(quote.pickup, slug === "baiersbronn" ? null : 0);
-      assert.equal(quote.pickupOnRequest, slug === "baiersbronn");
+      // Hol- und Bringservice ab Signature (Lars, 24.12.2026, 02:11 Uhr).
+      const free = slug !== "baiersbronn" && packageId !== "basis";
+      assert.equal(quote.pickup, free ? 0 : null);
+      assert.equal(quote.pickupOnRequest, !free);
     }
   }
 });

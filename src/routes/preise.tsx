@@ -243,7 +243,7 @@ function PreisePage() {
               {express.map((x) => (
                 <li key={x.id} className="pricing-vehicle">
                   <h3 className="pricing-card-title">{x.label}</h3>
-                  <p className="pricing-card-copy">{x.text}</p>
+                  {x.text ? <p className="pricing-card-copy">{x.text}</p> : null}
                   <dl className="class-prices">
                     {vehicleClasses.map((c) => (
                       <div key={c.id}>
@@ -255,7 +255,7 @@ function PreisePage() {
                 </li>
               ))}
             </ul>
-            <a className={`${ctaGhost} mt-6`} href={`${site.whatsappHref}?text=${encodeURIComponent("Hallo White-Gloss, habt ihr gerade eine Lücke für eine Express-Reinigung?")}`} target="_blank" rel="noopener noreferrer">
+            <a className={`${ctaGhost} mt-6`} href={`${site.whatsappHref}&text=${encodeURIComponent("Hallo White-Gloss, habt ihr spontan eine Lücke für eine Express-Reinigung frei?")}`} target="_blank" rel="noopener noreferrer">
               Express per WhatsApp anfragen
             </a>
           </section>

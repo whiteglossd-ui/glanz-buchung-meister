@@ -5,8 +5,7 @@ import { test } from "node:test";
 import { PGlite } from "@electric-sql/pglite";
 import type { Sql } from "./db.ts";
 import { handleHubInquiries } from "./hub-inquiries.ts";
-import { BAUSTEINE, VOREINSTELLUNGEN } from "./konfigurator-bausteine.mjs";
-import { STARTAUSWAHL, pruefeAnfrage } from "./konfigurator.model.ts";
+import { KATALOG, STARTAUSWAHL, pruefeAnfrage } from "./konfigurator.model.ts";
 import { saveKonfiguratorAnfrage } from "./konfigurator-workflow.ts";
 import { deliverPanelIntake, runPanelIntake } from "./panel-intake.ts";
 import { PRICE_MODEL_V10 } from "./price-engine-v10.mjs";
@@ -30,13 +29,13 @@ const roh = (changes: Record<string, unknown> = {}) => ({
   kennung: randomUUID() as string,
   website: "",
   auswahl: {
-    ...STARTAUSWAHL, material: "alcantara" as const, leasing: "nein" as const, aufbau: "suv" as const, fahrzeug: "mittelklasse", innen: "mittel" as const, aussen: "mittel" as const, lack: "mittel" as const,
-    marke: "Testmarke", modell: "Testmodell", tierhaare: "leicht" as const, bausteine: [...VOREINSTELLUNGEN.signature, "alcantara", "tierhaare"], abholung: "freudenstadt",
+    ...STARTAUSWAHL, material: "alcantara" as const, ziel: "lackglanz" as const, paket: "signature" as const, aufbau: "suv" as const, fahrzeug: "mittelklasse", innen: "mittel" as const, aussen: "mittel" as const, lack: "mittel" as const,
+    marke: "Testmarke", modell: "Testmodell", baujahr: "2020", tierhaare: "leicht" as const, extras: { alcantara: true, motorraum: true }, abholung: "freudenstadt",
   },
   kontakt: { name: "Synthetische Anfrage", email: "test@example.invalid", telefon: "", nachricht: "Kaffee auf dem Beifahrersitz", wunschtag: "2027-01-20", datenschutz: true },
   ...changes,
 });
-const geprueft = (daten: ReturnType<typeof roh>, liste = BAUSTEINE) => pruefeAnfrage(daten, PRICE_MODEL_V10, liste, jetzt);
+const geprueft = (daten: ReturnType<typeof roh>, kat = KATALOG) => pruefeAnfrage(daten, kat, jetzt);
 
 test("Echte Anfrage: eine Buchung, ein Eintrag im Posteingang, eine Übergabe, auch bei Doppelklick und Wiederholung", async (t) => {
   const sql = await fixture(t), daten = roh();
@@ -50,10 +49,10 @@ test("Echte Anfrage: eine Buchung, ein Eintrag im Posteingang, eine Übergabe, a
   const inquiry = JSON.parse(job.payload);
   assert.deepEqual(
     [inquiry.request_kind, inquiry.intake_version, "test" in inquiry, inquiry.customer_name, inquiry.package_id, inquiry.class_id, inquiry.extra_ids, inquiry.city_slug],
-    ["konfigurator", 1, false, "Synthetische Anfrage", "bausteine", "mittelklasse", ["alcantara", "aussen_intensiv", "innen_intensiv", "innenreinigung", "politur_einstufig", "tierhaare"], "freudenstadt"],
+    ["konfigurator", 1, false, "Synthetische Anfrage", "signature", "mittelklasse", ["tierhaare", "alcantara", "motorraum"], "freudenstadt"],
   );
-  // (89 + 60 + 60 + 89 + 129 + 99 + 30) × 1,25 + 30 + 75 = 800 → 799 € (nächste 9er-Endung).
-  assert.deepEqual([inquiry.total_cents, inquiry.pickup_cents, inquiry.preferred_date, inquiry.pickup_requested], [79900, 0, "2027-01-20", true]);
+  // Signature 469 + Tierhaare 30 + Alcantara 100 + Motorraum 100. Innen und Lack „mittel“ sind enthalten.
+  assert.deepEqual([inquiry.total_cents, inquiry.pickup_cents, inquiry.preferred_date, inquiry.pickup_requested], [69900, 0, "2027-01-20", true]);
   assert.deepEqual([inquiry.vehicle, inquiry.vehicle_make, inquiry.vehicle_model, inquiry.requested_services], ["Testmarke Testmodell", "Testmarke", "Testmodell", []]);
   assert.match(inquiry.note, /Nachricht: Kaffee auf dem Beifahrersitz/);
   assert.ok(JSON.stringify({ inquiry }).length < 16_000);
@@ -62,12 +61,13 @@ test("Echte Anfrage: eine Buchung, ein Eintrag im Posteingang, eine Übergabe, a
 test("Wiederholung nach Preisänderung bleibt dieselbe Anfrage; andere Angaben mit derselben Kennung werden abgelehnt", async (t) => {
   const sql = await fixture(t), daten = roh();
   const erste = await saveKonfiguratorAnfrage(sql, geprueft(daten));
-  const teurer = BAUSTEINE.map((b) => (b.id === "innenreinigung" ? { ...b, preisEur: 109 } : b));
-  assert.equal(geprueft(daten, teurer).inquiry.total_cents, 82900, "20 × 1,25 = 25 mehr: 825 → 829 €");
+  const teurer = { ...KATALOG, preise: structuredClone(PRICE_MODEL_V10) };
+  teurer.preise.packages.signature.basePriceEur = 399;
+  assert.equal(geprueft(daten, teurer).inquiry.total_cents, 72900, "399 × 1,25 = 499, dazu 230");
   const zweite = await saveKonfiguratorAnfrage(sql, geprueft(daten, teurer));
-  assert.deepEqual([zweite.replayed, zweite.booking.id, Number(zweite.booking.total_cents)], [true, erste.booking.id, 79900]);
-  // Reihenfolge der angeklickten Bausteine ändert nichts.
-  const umgekehrt = { ...daten, auswahl: { ...daten.auswahl, bausteine: [...daten.auswahl.bausteine].reverse() } };
+  assert.deepEqual([zweite.replayed, zweite.booking.id, Number(zweite.booking.total_cents)], [true, erste.booking.id, 69900]);
+  // Reihenfolge der angeklickten Zusätze ändert nichts.
+  const umgekehrt = { ...daten, auswahl: { ...daten.auswahl, extras: { motorraum: true, alcantara: true } } };
   assert.equal((await saveKonfiguratorAnfrage(sql, geprueft(umgekehrt))).replayed, true);
   await assert.rejects(
     saveKonfiguratorAnfrage(sql, geprueft({ ...daten, kontakt: { ...daten.kontakt, nachricht: "Andere Anfrage" } })),

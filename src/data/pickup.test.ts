@@ -33,14 +33,15 @@ describe("pickup pricing source of truth", () => {
     "empfingen", "freudenstadt", "lossburg", "alpirsbach",
   ]);
 
-  it("quotes only the nine approved free towns for every package, even without a measured route", () => {
+  it("quotes only the nine approved free towns, and only from Signature on, even without a measured route", () => {
     assert.equal(cities.filter((city) => free.has(city.slug)).length, free.size);
     for (const city of cities) {
-      const expected = free.has(city.slug) ? 0 : null;
       for (const { id: packageId, price } of packages) {
+        // Classic wird gebracht, den Hol- und Bringservice gibt es ab Signature (Lars, 24.12.2026, 02:11 Uhr).
+        const expected = free.has(city.slug) && packageId !== "basis" ? 0 : null;
         const label = `${city.slug} ${packageId}`;
         assert.equal(cityPickupFee(city, packageId), expected, label);
-        assert.equal(cityPickupPriceText(city, packageId), expected === 0 ? "kostenlos" : "Preis nach Entfernung", label);
+        assert.equal(cityPickupPriceText(city, packageId), packageId === "basis" ? "ab Signature" : expected === 0 ? "kostenlos" : "Preis nach Entfernung", label);
         const quote = quoteTotal({ packageId, classId: "kompakt", extraIds: [], citySlug: city.slug });
         assert.equal(quote.pickup, expected, label);
         assert.equal(quote.pickupOnRequest, expected === null, label);
@@ -53,7 +54,7 @@ describe("pickup pricing source of truth", () => {
     const summary = pickupTierSummary();
     for (const city of cities) assert.equal(summary.includes(city.name), free.has(city.slug), city.slug);
     assert.match(summary, /Kostenlos in .*Preis nach Entfernung.*morgens in Horb am Neckar.*Adresse vor der Zusage/);
-    assert.match(pickupKeramikNote(), /Ceramic.*dieselben Abholbedingungen/);
+    assert.match(pickupKeramikNote(), /Hol- und Bringservice.*ab White-Gloss Signature/);
     assert.doesNotMatch(summary + pickupKeramikNote(), /km|€|Festpreis|Pauschale/i);
   });
 
@@ -86,8 +87,8 @@ describe("pickup pricing source of truth", () => {
     assert.equal(none.pickupOnRequest, false);
     assert.equal(pricedLater.pickup, null);
     assert.equal(pricedLater.pickupOnRequest, true);
-    // 899 × 1,25 + 119 (Extra ohne Klassenaufschlag) = 1.242,75, nächste 9: 1.239 €.
-    assert.equal(pricedLater.total, 1239);
+    // 749 + 120 (Extra ohne Klassenaufschlag) = 869 €.
+    assert.equal(pricedLater.total, 869);
     assert.equal(pricedLater.total, none.total);
   });
 
@@ -117,7 +118,7 @@ describe("pickup pricing source of truth", () => {
     const ozon = extras.find((item) => item.id === "ozon");
     const leder = extras.find((item) => item.id === "leder");
     assert.equal(ozon?.price, 50);
-    assert.equal(leder?.price, 149);
+    assert.equal(leder?.price, 150);
     const files = walk(srcRoot).filter((file) => !file.endsWith(".test.ts"));
     const stale = [
       /59 Euro/i,

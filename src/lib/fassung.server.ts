@@ -1,5 +1,6 @@
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { ANGEBOT, fehltImAngebot, fehltImKonfigurator, type Angebot } from "./konfigurator.model.ts";
+import { validateAngebot } from "./konfigurator-angebot.mjs";
 import { PRICE_MODEL_V10, validatePriceModel } from "./price-engine-v10.mjs";
 
 /**
@@ -16,7 +17,7 @@ export const FASSUNG_PROTOCOL_V3 = "white-gloss-fassung/v3" as const;
 export const FASSUNG_PROTOCOL_V5 = "white-gloss-fassung/v5" as const;
 export const FASSUNG_PROTOCOL_V1 = "white-gloss-fassung/v1" as const;
 /** Kennung einer Karte wie im Panel-Editor (`preistext:<bereich>:<schlüssel>` ohne Präfix). */
-export const FASSUNG_KARTE_PATTERN = /^(?:paket|klasse|aufschlag|extra):[a-z0-9_]{1,60}$/;
+export const FASSUNG_KARTE_PATTERN = /^(?:(?:paket|klasse|aufschlag|extra):[a-z0-9_]{1,60}|(?:express|partner):[a-z0-9][a-z0-9_-]{0,59})$/;
 /** Webseite zeigt Fotos bis 3 MB (Mobil-Ladezeit); Speicher im Prozess höchstens 40 MB. */
 export const FASSUNG_FOTO_MAX_BYTES = 3 * 1024 * 1024;
 export const FASSUNG_FOTO_CACHE_BYTES = 40 * 1024 * 1024;
@@ -33,7 +34,7 @@ export type FassungFoto = { sha256: string; mime: "image/jpeg" | "image/png"; wi
 export type FassungKarte = { key: string; text: string | null; foto: FassungFoto | null };
 /** Etappe 7T: Seiten-, SEO- und Abschnittstexte für /konfigurator (feste Schlüssel) und FAQ, aus dem Panel-Editor. */
 export const FASSUNG_TEXT_PATTERN =
-  /^(?:seite:(?:h1|intro)|seo:(?:titel|beschreibung)|abschnitt:[a-z]{1,20}:(?:titel|text|tipp|preis|whatsapp)|frage:[a-z]{1,20}|option:[a-z]{1,20}:[a-z_-]{1,20}|ziel:[a-z_]{1,20})$/;
+  /^(?:seite:(?:h1|intro)|seo:(?:titel|beschreibung)|abschnitt:[a-z]{1,20}:(?:titel|text|tipp|preis|stark|whatsapp)|frage:[a-z]{1,20}|option:[a-z]{1,20}:[a-z_-]{1,20}|ziel:[a-z_]{1,20})$/;
 /** v5: Fotos zu Fragen, Antworten und Zielen, gleiche Schlüssel wie ihre Texte. */
 export const FASSUNG_BILD_PATTERN = /^(?:frage:[a-z]{1,20}|option:[a-z]{1,20}:[a-z_-]{1,20}|ziel:[a-z_]{1,20})$/;
 export type FassungBild = { key: string; foto: FassungFoto };
@@ -119,34 +120,14 @@ function verifyFaq(value: unknown): asserts value is FassungFaq[] {
     need(exactKeys(item, ["frage", "antwort"]) && freitext(item.frage, 300) && item.frage.trim().endsWith("?") && freitext(item.antwort, 2000), "FAQ ungültig.");
 }
 
-const kennung = (value: unknown) => typeof value === "string" && /^[a-z0-9][a-z0-9_-]{0,59}$/.test(value);
-const euroBetrag = (value: unknown) => Number.isSafeInteger(value) && (value as number) >= 0 && (value as number) <= 20_000;
-/** Liste mit eindeutigen Kennungen und genau diesen Feldern. */
-function verifyListe<T extends { id: string }>(value: unknown, felder: string[], name: string, pruefe: (item: T) => unknown): asserts value is T[] {
-  need(Array.isArray(value) && value.length <= 60 && new Set(value.map((item) => item?.id)).size === value.length, `Angebot: ${name} ungültig.`);
-  for (const item of value as T[]) need(exactKeys(item, felder) && kennung(item.id) && pruefe(item), `Angebot: ${name} ungültig.`);
-}
-/** Angebot aus dem Panel: genau der vereinbarte Aufbau, Verweise nur auf Bekanntes. Sonst gilt die ganze Fassung nicht. */
+/** Alle Texte eines Angebots, ohne Kennungen. */
+const texteVon = (value: unknown): string[] =>
+  typeof value === "string" ? [value] : value && typeof value === "object" ? Object.entries(value).filter(([key]) => key !== "id" && key !== "wenn").flatMap(([, x]) => texteVon(x)) : [];
+/** Angebot aus dem Panel: Aufbau prüft das gemeinsame Modul, dazu Platzhalter und was die Seite kennen muss. Sonst gilt die ganze Fassung nicht. */
 export function verifyAngebot(value: unknown, model: PriceModel): asserts value is Angebot {
-  need(exactKeys(value, ["pakete", "express", "partner", "extras", "ziele", "empfehlungen", "begutachtung", "upgradeBisEur", "holBring"]), "Angebot: unbekannter Aufbau.");
-  const a = value as Angebot;
-  /** Kein Text ist erlaubt, dann zeigt die Seite keinen. */
-  const text = (x: unknown, max = 600) => x === null || x === "" || freitext(x, max);
-  const wahlweise = (x: unknown, max: number) => x === null || freitext(x, max);
-  verifyListe<Angebot["pakete"][number]>(a.pakete, ["id", "titel", "text", "enthalten", "standzeit", "garantie"], "Pakete", (p) =>
-    freitext(p.titel, 80) && text(p.text) && Array.isArray(p.enthalten) && p.enthalten.length <= 30 && p.enthalten.every((x) => freitext(x, 300)) && wahlweise(p.standzeit, 80) && wahlweise(p.garantie, 1000));
-  verifyListe<Angebot["express"][number]>(a.express, ["id", "label", "preise", "text"], "Express", (x) =>
-    freitext(x.label, 80) && text(x.text) && exactKeys(x.preise, ["kompakt", "suv", "transporter"]) && Object.values(x.preise).every((eur) => euroBetrag(eur) && eur > 0));
-  verifyListe<Angebot["partner"][number]>(a.partner, ["id", "label", "text", "preisEur"], "Partner", (p) => freitext(p.label, 80) && text(p.text) && (p.preisEur === null || (euroBetrag(p.preisEur) && p.preisEur > 0)));
-  verifyListe<Angebot["extras"][number]>(a.extras, ["id", "titel", "text"], "Zusätze", (x) => freitext(x.titel, 80) && text(x.text));
-  verifyListe<Angebot["ziele"][number]>(a.ziele, ["id", "titel", "text"], "Ziele", (x) => freitext(x.titel, 80) && text(x.text));
-  verifyListe<Angebot["empfehlungen"][number]>(a.empfehlungen, ["id", "paket", "wenn", "titel", "text"], "Empfehlungen", (x) =>
-    freitext(x.titel, 80) && text(x.text) && x.wenn && typeof x.wenn === "object" && Object.entries(x.wenn).every(([feld, werte]) => kennung(feld) && Array.isArray(werte) && werte.length > 0 && werte.every(kennung)));
-  need(exactKeys(a.begutachtung, ["luxusMarken", "oldtimerJahre"]) && Array.isArray(a.begutachtung.luxusMarken) && a.begutachtung.luxusMarken.length <= 100 && a.begutachtung.luxusMarken.every((x) => freitext(x, 60)), "Angebot: Begutachtung ungültig.");
-  need(Number.isSafeInteger(a.begutachtung.oldtimerJahre) && a.begutachtung.oldtimerJahre >= 10 && a.begutachtung.oldtimerJahre <= 100, "Angebot: Begutachtung ungültig.");
-  need(euroBetrag(a.upgradeBisEur), "Angebot: Hinweis auf größeres Paket ungültig.");
-  need(exactKeys(a.holBring, ["pakete", "text"]) && Array.isArray(a.holBring.pakete) && text(a.holBring.text), "Angebot: Hol- und Bringservice ungültig.");
-  const fehlt = fehltImAngebot(a, model);
+  const angebot = validateAngebot(value, model) as Angebot;
+  need(texteVon(angebot).every((text) => freitext(text, 600)), "Angebot: Text ungültig.");
+  const fehlt = fehltImAngebot(angebot, model);
   need(fehlt.length === 0, `Angebot unvollständig: ${fehlt.join(", ")}.`);
 }
 

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { site } from "../data/site.ts";
+import { money } from "./utils.ts";
 import {
   b2bPageJsonLd,
   businessId,
@@ -47,15 +48,15 @@ test("Der Preis-Katalog bleibt eine stabile Entität mit verankerten Paketpreise
     .filter((url): url is string => Boolean(url));
   assert.equal(new Set(serviceUrls).size, serviceUrls.length);
   const priced = offers.filter((offer) => offer.priceSpecification);
-  assert.deepEqual(priced.map((offer) => offer.priceSpecification?.minPrice), [169, 379, 899, 349]);
-  assert.equal(priced.at(-1)?.name, "Leasingaufbereitung ab 349 €");
+  assert.deepEqual(priced.map((offer) => offer.priceSpecification?.minPrice), [169, 379, 599, 1199, 379]);
+  assert.equal(priced.at(-1)?.name, "Leasingaufbereitung mit White-Gloss Signature ab 379 €");
   for (const offer of priced) {
     const spec = offer.priceSpecification;
     if (!spec) continue;
     assert.equal(spec.priceCurrency, "EUR");
     assert.equal(spec.valueAddedTaxIncluded, true);
     assert.equal("price" in spec || "price" in offer, false);
-    assert.ok(offer.name?.endsWith(`ab ${spec.minPrice} €`));
+    assert.ok(offer.name?.endsWith(`ab ${money(spec.minPrice!)} €`));
     assert.equal(offer.itemOffered?.provider?.["@id"], businessId);
     if (offer === priced.at(-1)) assert.equal(offer.url, `${site.origin}/leistungen/leasingrueckgabe`);
     else assert.ok(offer.url?.startsWith(`${site.origin}/preise#paket-`));

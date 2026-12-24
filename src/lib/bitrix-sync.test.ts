@@ -230,8 +230,8 @@ test("deal payload keeps website catalog, WG id and class factor", () => {
   assert.equal(body.amount, 689);
   const items = bookingLineItems(booking, DEFAULT_PRODUCT_MAP);
   assert.equal(items[0]?.productId, 4);
-  // (379 × 1,25) + 119 + 50 = 642,75, auf die nächste 9 gerundet 639 €. Die Rundung steht beim Paket.
-  assert.equal(items[0]?.price, 639 - 119 - 50);
+  // (379 × 1,25) + 120 + 50 = 643,75, auf die nächste 9 gerundet 639 €. Die Rundung steht beim Paket.
+  assert.equal(items[0]?.price, 639 - 120 - 50);
   assert.equal(items.reduce((sum, item) => sum + item.price, 0), 689);
   assert.ok(items.some((item) => item.catalogId === "felgen" && item.productId === 20));
   assert.ok(items.some((item) => item.catalogId === "hol20" && item.price === 50));
@@ -241,7 +241,7 @@ test("deal payload keeps website catalog, WG id and class factor", () => {
 
 test("Bitrix product rows add up to the V10 total for every package, class and pair of extras", () => {
   const extraIds = ["felgen", "ozon", "alcantara", "dachhimmel", "tierhaar", "cabrio"];
-  for (const package_id of ["basis", "premium", "keramik"] as const)
+  for (const package_id of ["basis", "premium", "keramik", "highend"] as const)
     for (const class_id of ["kompakt", "suv", "transporter"] as const)
       for (const a of extraIds)
         for (const b of extraIds) {

@@ -119,8 +119,8 @@ const mitPanelPaketen = (liste: Package[]): Package[] =>
     if (!panel) return p;
     return {
       ...p,
-      name: `White-Gloss ${panel.titel}`,
-      items: panel.items ? [...panel.items, ...(panel.standzeit ? [`Standzeit der Keramik: ${panel.standzeit}`] : [])] : p.items,
+      name: panel.titel.startsWith("White-Gloss ") ? panel.titel : `White-Gloss ${panel.titel}`,
+      items: panel.items ? [...panel.items, ...(panel.standzeit ? [panel.standzeit] : [])] : p.items,
       garantie: panel.garantie ?? undefined,
     };
   });
@@ -187,7 +187,7 @@ export const packages: Package[] = priced(() => mitPanelPaketen([
     garantie: highEndGarantie,
     items: [
       "Alles aus White-Gloss Ceramic, auch bei stärkerer Verschmutzung ohne Aufpreis",
-      "Keramik-Vollstufe auf dem Lack, Standzeit 3 bis 4 Jahre",
+      "Keramikversiegelung in der höchsten Stufe, Standzeit 3 bis 4 Jahre",
       "3 Jahre Garantie auf die Schutzleistung der Keramik",
       "Räder abnehmen, Felgen reinigen und versiegeln",
       "Scheibenversiegelung",
@@ -208,8 +208,8 @@ export const aktivePakete: Package[] = priced(() => {
 
 /** Express: spontane Lücken, nur per WhatsApp und nur bei normalem Zustand (Lars, 24.12.2026, 02:11 Uhr). */
 export const express = priced(() => panelInhalte().angebot?.express ?? [
-  { id: "aussen", label: "Außen waschen", preise: { kompakt: 39, suv: 49, transporter: 59 }, text: "Dein Auto kurz außen gewaschen." },
-  { id: "innen", label: "Innen-Schnellreinigung", preise: { kompakt: 49, suv: 59, transporter: 69 }, text: "Kurze Reinigung innen, ohne Shampoonieren." },
+  { id: "aussen", label: "Außen waschen", preise: { kompakt: 39, suv: 49, transporter: 59 }, text: "Wir waschen dein Auto von außen." },
+  { id: "innen", label: "Innen-Schnellreinigung", preise: { kompakt: 49, suv: 59, transporter: 69 }, text: "Schnelle Reinigung innen, ohne Shampoonieren." },
   { id: "komplett", label: "Express komplett", preise: { kompakt: 79, suv: 99, transporter: 119 }, text: "Außen waschen und innen schnell reinigen." },
 ]);
 
@@ -634,7 +634,8 @@ export function quoteTotal(opts: {
 }) {
   const pack = packages.find((p) => p.id === opts.packageId)!;
   const klass = vehicleClasses.find((c) => c.id === opts.classId)!;
-  const maximum = opts.extraIds.includes("alcantara") && opts.extraIds.includes("dachhimmel");
+  // Der Höchstbetrag gilt nur, wenn beide Zusätze etwas kosten. Bei Ceramic High End sind sie enthalten.
+  const maximum = ["alcantara", "dachhimmel"].every((id) => opts.extraIds.includes(id) && !extraIncluded(opts.packageId, id));
   const extrasSum = extras
     .filter((e) => e.requestable !== false && opts.extraIds.includes(e.id) && !extraIncluded(opts.packageId, e.id))
     .reduce((s, e) => s + e.price, 0) - (maximum ? Math.min(prices.alcantara, prices.dachhimmel) : 0);

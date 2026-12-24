@@ -1,7 +1,8 @@
 import { PRICE_MODEL_V10, quoteV10, type CustomerLineV10, type QuoteV10 } from "./price-engine-v10.mjs";
+import { ANGEBOT_V10, empfehle, expressMoeglich, expressPreis, holBringMoeglich } from "./konfigurator-angebot.mjs";
 import { feiertag } from "./feiertage.mjs";
 import { priced } from "../data/prices.ts";
-import { cities, cityPickupFee, freePickupWord, highEndGarantie, leasingLimit, pickupAddressNote, site } from "../data/site.ts";
+import { cities, cityPickupFee, freePickupWord, leasingLimit, pickupAddressNote, site } from "../data/site.ts";
 import { lossburgAddressLabel, lossburgLocation } from "../data/home-location.ts";
 import type { PriceModelV10 as PriceModel } from "./price-engine-v10.mjs";
 
@@ -91,8 +92,6 @@ export const AUFBAUTEN: { key: AufbauKey; titel: string; beispiel: string; klass
   { key: "oldtimer", titel: "Oldtimer", beispiel: "Preis nach Prüfung", klasse: "oldtimer" },
 ];
 
-/** Bekannte Luxusmarken (eingebauter Stand): Hier gibt es nie einen Festpreis im Netz, auch wenn der Schalter aus ist. */
-const LUXUS_MARKEN = ["aston martin", "bentley", "bugatti", "ferrari", "koenigsegg", "lamborghini", "maserati", "maybach", "mclaren", "pagani", "rolls royce"];
 export const MARKEN = ["Alfa Romeo", "Audi", "BMW", "Citroën", "Cupra", "Dacia", "Fiat", "Ford", "Honda", "Hyundai", "Jaguar", "Jeep", "Kia", "Land Rover", "Lexus", "Mazda", "Mercedes-Benz", "Mini", "Mitsubishi", "Nissan", "Opel", "Peugeot", "Porsche", "Renault", "Seat", "Skoda", "Smart", "Subaru", "Suzuki", "Tesla", "Toyota", "Volkswagen", "Volvo"];
 const wort = (text: string) => text.trim().toLowerCase().replace(/[\s-]+/g, " ");
 
@@ -285,89 +284,7 @@ export function zeilenInhalt(key: ZustandKey, inhalte: Inhalte) {
 /** Was der Kunde erreichen möchte. Das Ziel entscheidet mit dem Zustand, welches Paket wir empfehlen. */
 
 /** Eingebauter Stand des Angebots. Umfang, Standzeiten, Garantie, Express und Leasing über Signature: Lars, 24.12.2026, 01:56 bis 02:12 Uhr. */
-export const ANGEBOT = priced((): Angebot => ({
-  pakete: [
-    {
-      id: "classic", titel: "Classic", text: "Gründliche Reinigung innen und außen für den Alltag.", standzeit: null, garantie: null,
-      enthalten: ["Handwäsche", "Innenraum saugen und reinigen", "Felgen, Reifen und Scheiben reinigen", "Sprühversiegelung", "Ohne Politur: Kratzer und Spuren im Lack bleiben"],
-    },
-    {
-      id: "signature", titel: "Signature", text: "Tiefenreinigung innen und eine Politur für den Lack.", standzeit: null, garantie: null,
-      enthalten: ["Alles aus Classic", "Flugrost, Teer und Harz vom Lack lösen", "Einstufige Politur", "Tiefenreinigung von Innenraum und Textilien", "Kunststoffpflege", "Wachs"],
-    },
-    {
-      id: "ceramic", titel: "Ceramic", text: "Politur und Keramikversiegelung für den Lack.", standzeit: "bis zu 1 Jahr", garantie: null,
-      enthalten: ["Reinigung außen und innen", "Flugrost, Teer, Harz und alten Schutz vom Lack lösen", "Lackdicke messen", "Zweistufige Politur, soweit der Lack es zulässt", "Keramikversiegelung auf dem Lack"],
-    },
-    {
-      id: "high_end", titel: "Ceramic High End", text: "Unser größtes Paket: starke Keramik, Räder, Glas und Innenraum in einem.", standzeit: "3 bis 4 Jahre", garantie: highEndGarantie,
-      enthalten: [
-        "Alles aus Ceramic, dein Zustand kostet nichts extra",
-        "Keramik-Vollstufe",
-        "Räder abnehmen, reinigen und Felgen versiegeln",
-        "Scheiben versiegeln",
-        "Leder oder Sitze intensiv reinigen und pflegen",
-        "Kunststoffe pflegen",
-        "Klavierlack im Innenraum polieren",
-        "Tierhaare, Gerüche und Dachhimmel",
-        "Oberflächen im Motorraum reinigen, beim Cabrio auch das Verdeck",
-        "Nicht dabei: Reparaturen und Imprägnierung des Verdecks",
-      ],
-    },
-  ],
-  express: [
-    { id: "aussen", label: "Außen waschen", preise: { kompakt: 39, suv: 49, transporter: 59 }, text: "Dein Auto kurz außen gewaschen." },
-    { id: "innen", label: "Innen-Schnellreinigung", preise: { kompakt: 49, suv: 59, transporter: 69 }, text: "Kurze Reinigung innen, ohne Shampoonieren." },
-    { id: "komplett", label: "Express komplett", preise: { kompakt: 79, suv: 99, transporter: 119 }, text: "Außen waschen und innen schnell reinigen." },
-  ],
-  // Diese Arbeiten führen Meister-Partner aus, den Preis gibt es nach der Prüfung.
-  partner: [
-    { id: "dellen", label: "Dellen und Hagelschäden", text: "", preisEur: null },
-    { id: "folierung", label: "Autofolierung", text: "", preisEur: null },
-    { id: "lackierung", label: "Lackierarbeiten", text: "", preisEur: null },
-    { id: "smart-repair", label: "Smart Repair", text: "", preisEur: null },
-    // Kein „aufbereiten“: Schleifen oder Polieren der Abdeckscheibe ist im Straßenverkehr nicht zulässig (siehe `scheinwerferaufbereitung` in site.ts).
-    { id: "scheinwerfer", label: "Scheinwerfer prüfen", text: "", preisEur: null },
-  ],
-  extras: [
-    { id: "tierhaare", titel: "Tierhaare entfernen", text: "Haare aus Polstern, Teppichen und Kofferraum holen." },
-    { id: "geruch", titel: "Ozonbehandlung", text: "Behandlung gegen Gerüche im Innenraum." },
-    { id: "dachhimmel", titel: "Dachhimmel reinigen", text: "Flecken und Grauschleier entfernen, soweit das Material es zulässt." },
-    { id: "lederpflege", titel: "Lederpflege", text: "Leder tief reinigen und imprägnieren." },
-    { id: "lederfarbe", titel: "Leder-Farbauffrischung", text: "Frischt die vorhandene Farbe auf. Kein neuer Farbton." },
-    { id: "kunststoffpflege", titel: "Kunststoffpflege", text: "Kunststoffe im Innenraum pflegen." },
-    { id: "alcantara", titel: "Alcantara reinigen", text: "Schonende Reinigung der Alcantara-Flächen." },
-    { id: "glas", titel: "Scheiben versiegeln", text: "Regen perlt besser ab." },
-    { id: "felgen_ceramic", titel: "Räder abnehmen, Felgen reinigen und versiegeln", text: "Felgen innen und außen tief reinigen, danach versiegeln." },
-    { id: "motorraum", titel: "Motorraum reinigen", text: "Schonende Reinigung mit anschließender Kunststoffpflege." },
-    { id: "lederreparatur", titel: "Lederreparatur", text: "Risse, Brandlöcher und kleine Löcher. Ob es geht, sehen wir am Auto." },
-    { id: "textilreparatur", titel: "Textilreparatur", text: "Sitz, Teppich oder Dachhimmel, wenn das Gewebe geeignet ist." },
-    { id: "klavierlack", titel: "Klavierlack innen polieren", text: "Feine Kratzer auf glänzenden Zierteilen. Den Preis nennen wir, wenn wir die Teile gesehen haben." },
-    { id: "cabrio_reinigung", titel: "Verdeck reinigen", text: "Stoffverdeck schonend reinigen." },
-    { id: "cabrio_impraegnierung", titel: "Verdeck imprägnieren", text: "Damit Regen vom Stoff abperlt. Vorher muss das Verdeck sauber sein." },
-  ],
-  ziele: [
-    { id: "alltag", titel: "Sauber für den Alltag", text: "Innen und außen gründlich sauber." },
-    { id: "lackglanz", titel: "Mehr Glanz", text: "Innen tief gereinigt, Lack poliert und mit Wachs geschützt." },
-    { id: "schutz", titel: "Lack mit Keramik schützen", text: "Lack polieren und danach versiegeln." },
-    { id: "wie_neu", titel: "Rundum wie neu", text: "Alles in einem: Keramik, Innenraum, Räder und Glas." },
-    { id: "verkauf", titel: "Verkauf vorbereiten", text: "Ein gepflegter Eindruck für den Käufer." },
-    { id: "leasing", titel: "Leasingrückgabe", text: `Wir prüfen dein Auto vor der Rückgabe. ${leasingLimit}` },
-  ],
-  empfehlungen: [
-    { id: "leasing", paket: "signature", wenn: { ziel: ["leasing"] }, titel: "Empfehlung für deine Leasingrückgabe", text: `Tiefenreinigung, Politur und Wachs. Wir prüfen dein Auto vor der Rückgabe mit dir, damit du möglichst wenig nachzahlst. ${leasingLimit}` },
-    { id: "alles", paket: "high_end", wenn: { ziel: ["wie_neu"] }, titel: "Unsere Empfehlung", text: "Weil du alles auf einmal willst. Hier kostet dein Zustand nichts extra." },
-    { id: "keramik", paket: "ceramic", wenn: { ziel: ["schutz"] }, titel: "Unsere Empfehlung", text: "Weil wir deinen Lack erst polieren und dann mit Keramik versiegeln." },
-    { id: "glanz-spuren", paket: "signature", wenn: { ziel: ["lackglanz"], lack: ["mittel", "stark"] }, titel: "Unsere Empfehlung", text: "Weil dein Lack Spuren hat und die Politur ihn wieder glänzen lässt." },
-    { id: "glanz", paket: "signature", wenn: { ziel: ["lackglanz"] }, titel: "Unsere Empfehlung", text: "Weil die Politur deinem Lack mehr Glanz gibt." },
-    { id: "verkauf-lack", paket: "signature", wenn: { ziel: ["verkauf"], lack: ["mittel", "stark"] }, titel: "Unsere Empfehlung", text: "Weil dein Lack Spuren hat, die ein Käufer sofort sieht." },
-    { id: "verkauf-innen", paket: "signature", wenn: { ziel: ["verkauf"], innen: ["mittel", "stark"] }, titel: "Unsere Empfehlung", text: "Weil dein Innenraum eine Tiefenreinigung braucht, bevor ein Käufer einsteigt." },
-    { id: "alltag", paket: "classic", wenn: {}, titel: "Unsere Empfehlung", text: "Weil eine gründliche Reinigung innen und außen für dein Ziel reicht." },
-  ],
-  begutachtung: { luxusMarken: LUXUS_MARKEN, oldtimerJahre: 30 },
-  upgradeBisEur: 100,
-  holBring: { pakete: ["signature", "ceramic", "high_end"], text: "Den Hol- und Bringservice gibt es ab Signature." },
-}));
+export const ANGEBOT = ANGEBOT_V10 as Angebot;
 export const KATALOG: Katalog = { preise: PRICE_MODEL_V10 as PriceModel, angebot: ANGEBOT };
 
 /** Zusätze, bei denen der Kunde die Ausführung wählt: je Ausführung eine Karte. */
@@ -442,13 +359,13 @@ function rechne(a: Auswahl, paket: PaketKey, kat: Katalog, extras = aktiveExtras
 
 const paketTitel = (paket: PaketKey, kat: Katalog) => kat.angebot.pakete.find((p) => p.id === paket)?.titel ?? kat.preise.packages[paket].label;
 
+/** Angaben, nach denen Empfehlung und Express fragen. Innenraum und Sitze sind ein Arbeitsgang, es zählt die höhere Stufe. */
+const angabenVon = (a: Auswahl) => ({ ziel: a.ziel, innen: hoeher(a.innen, a.sitze), aussen: a.aussen, lack: a.lack, tierhaare: a.tierhaare, geruch: a.geruch, dachhimmel: a.dachhimmel });
+
 /** Eine klare Empfehlung aus Ziel und Zustand, mit Grund. Regeln aus dem Panel. Gewählte Sonderleistungen ändern sie nicht, dafür gibt es `upgrade`. */
 export function empfehlung(a: Auswahl, { angebot }: Katalog): { paket: PaketKey; titel: string; grund: string } {
-  // Innenraum und Sitze sind ein Arbeitsgang, es zählt die höhere Stufe.
-  const angaben = { ...a, innen: hoeher(a.innen, a.sitze) } as unknown as Record<string, unknown>;
-  const regel = angebot.empfehlungen.find(
-    (x) => angebot.pakete.some((p) => p.id === x.paket) && Object.entries(x.wenn).every(([feld, werte]) => werte.includes(String(angaben[feld] || "keine"))),
-  );
+  const angaben = angabenVon(a);
+  const regel = empfehle({ ...angebot, empfehlungen: angebot.empfehlungen.filter((x) => angebot.pakete.some((p) => p.id === x.paket)) }, angaben) as Angebot["empfehlungen"][number] | null;
   return regel ? { paket: regel.paket, titel: regel.titel, grund: regel.text } : { paket: angebot.pakete[0].id, titel: "Unsere Empfehlung", grund: "" };
 }
 /** Das geltende Paket: selbst gewählt, sonst empfohlen. */
@@ -470,21 +387,22 @@ export function upgrade(a: Auswahl, kat: Katalog): { paket: PaketKey; titel: str
 }
 
 /** Hol- und Bringservice gibt es nur für die Pakete aus dem Panel (Lars, 24.12.2026: ab Signature). */
-export const mitAbholung = (a: Auswahl, kat: Katalog) => kat.angebot.holBring.pakete.includes(paketVon(a, kat));
+export const mitAbholung = (a: Auswahl, kat: Katalog) => holBringMoeglich(kat.angebot, paketVon(a, kat));
 /** Gewählter Abholort. Passt das Paket nicht dazu, bringt der Kunde sein Auto selbst. */
 export const abholungVon = (a: Auswahl, kat: Katalog) => (mitAbholung(a, kat) ? a.abholung : "");
 
-const EXPRESS_GROESSE: Record<string, ExpressGroesse> = { kleinwagen: "kompakt", kompakt: "kompakt", mittelklasse: "suv", van_transporter: "transporter" };
+/** Anfang der WhatsApp-Nachricht, im Panel änderbar. Angebot, Preis und Auto hängt die Seite an. */
+export const EXPRESS_NACHRICHT = "Hallo White-Gloss, habt ihr spontan eine Lücke frei?";
 export type ExpressKarte = { id: string; titel: string; text: string; preisText: string; whatsapp: string };
 /** Express füllt spontan freie Lücken und passt nur bei normalem Zustand. Sonst bleibt es bei den Paketen. */
-export function expressKarten(a: Auswahl, { angebot }: Katalog): ExpressKarte[] {
-  const groesse = EXPRESS_GROESSE[a.fahrzeug];
-  const normal = a.innen === "leicht" && a.sitze === "leicht" && a.aussen === "leicht" && !a.tierhaare && !a.geruch && !a.dachhimmel && a.lack !== "stark" && a.lack !== "katastrophal";
-  if (!groesse || !normal) return [];
-  return angebot.express.map((x) => ({
-    id: x.id, titel: x.label, text: x.text, preisText: euro(x.preise[groesse]),
-    whatsapp: `${site.whatsappHref}&text=${encodeURIComponent(`Hallo White-Gloss, ich hätte gern „${x.label}“ für ${euro(x.preise[groesse])}. Mein Auto: ${a.marke.trim()} ${a.modell.trim()}, Baujahr ${a.baujahr}. Wann habt ihr spontan eine freie Lücke?`)}`,
-  }));
+export function expressKarten(a: Auswahl, { angebot }: Katalog, nachricht = EXPRESS_NACHRICHT): ExpressKarte[] {
+  if (!expressMoeglich(angabenVon(a))) return [];
+  return angebot.express.flatMap((x) => {
+    const eur = expressPreis(x, a.fahrzeug);
+    if (eur === null) return [];
+    const text = `${nachricht.trim()} Ich hätte gern „${x.label}“ für ${euro(eur)}. Mein Auto: ${a.marke.trim()} ${a.modell.trim()}, Baujahr ${a.baujahr}.`;
+    return [{ id: x.id, titel: x.label, text: x.text, preisText: euro(eur), whatsapp: `${site.whatsappHref}&text=${encodeURIComponent(text)}` }];
+  });
 }
 
 /** Zusatz an- oder abwählen. Bei einer Ausführung hat der Schlüssel die Form „glas:front“. */
@@ -635,8 +553,8 @@ export function paketKarten(a: Auswahl, kat: Katalog, inhalte: Inhalte = {}): Pa
       text: inhalte[`paket:${key}`]?.text ?? text,
       punkte: [
         ...enthalten,
-        ...(standzeit ? [`Standzeit der Keramik: ${standzeit}`] : []),
-        ...(kat.angebot.holBring.pakete.includes(key) ? [`Hol- und Bringservice: in ${freePickupWord} Orten kostenlos, sonst Preis nach Entfernung`] : []),
+        ...(standzeit ? [standzeit] : []),
+        ...(holBringMoeglich(kat.angebot, key) ? [`Hol- und Bringservice: in ${freePickupWord} Orten kostenlos, sonst Preis nach Entfernung`] : []),
       ],
       garantie,
       preisText: gesamtText(a, key, kat, q),
@@ -758,7 +676,7 @@ function anfrageText(a: Auswahl, k: Kontakt, s: Zusammenfassung, kat: Katalog, o
   const abgewaehlt = zustandZusaetze(a).filter((z) => !s.extras.includes(z.key) && kat.angebot.extras.some((x) => x.id === z.key)).map((z) => zusatzTitel(z.key, kat));
   const grund = begutachtung(a, kat.angebot, heute);
   const abholung = abholungVon(a, kat);
-  return [
+  const text = (leistungen: string) => [
     "Anfrage aus dem Preis-Konfigurator",
     `Fahrzeug: ${a.marke.trim()} ${a.modell.trim()}, Baujahr ${a.baujahr}, ${AUFBAUTEN.find((x) => x.key === a.aufbau)?.titel}${grund === "luxus" ? " (Luxusfahrzeug)" : grund === "oldtimer" && a.aufbau !== "oldtimer" ? " (Oldtimer)" : ""}`,
     `Zustand: ${zustand.join(", ")}`,
@@ -766,7 +684,7 @@ function anfrageText(a: Auswahl, k: Kontakt, s: Zusammenfassung, kat: Katalog, o
     `Paket: ${paketTitel(s.paket, kat)}${rat === s.paket ? " (empfohlen)" : ` (empfohlen war ${paketTitel(rat, kat)})`}`,
     `Preis laut Konfigurator: ${s.preisText}`,
     s.rueckruf ? "Bitte zurückrufen und den Preis nach der Begutachtung nennen." : "",
-    `Leistungen: ${s.posten.map((z) => (s.rueckruf ? z.label : `${z.label} ${z.betrag}`)).join("; ")}`,
+    `Leistungen: ${leistungen}`,
     abgewaehlt.length ? `Vom Kunden abgewählt: ${abgewaehlt.join(", ")}` : "",
     s.anfrage.length ? `Partnerleistungen auf Anfrage: ${kat.angebot.partner.filter((p) => a.partner.includes(p.id)).map((p) => p.label).join(", ")}` : "",
     abholung === "andere"
@@ -776,7 +694,14 @@ function anfrageText(a: Auswahl, k: Kontakt, s: Zusammenfassung, kat: Katalog, o
         : `Selbst bringen: ${ANNAHME_ORTE.find((o) => o.key === a.annahme)?.titel}`,
     k.nachricht.trim() ? `Nachricht: ${k.nachricht.trim()}` : "",
   ].filter(Boolean).join("\n");
+  // Bei sehr langer Nachricht und vielen Zusätzen wird nur die Aufzählung kürzer: erst ohne „inklusive“, zuletzt gekürzt. Alles andere bleibt vollständig.
+  const zeile = (posten: typeof s.posten) => posten.map((z) => (s.rueckruf ? z.label : `${z.label} ${z.betrag}`)).join("; ");
+  const fassungen = [zeile(s.posten), zeile(s.posten.filter((z) => z.betrag !== "inklusive"))];
+  const passend = fassungen.find((x) => text(x).length <= MAX_ANFRAGE);
+  return text(passend ?? `${fassungen[1].slice(0, Math.max(0, MAX_ANFRAGE - text("").length - 1))}…`);
 }
+/** Grenze des Panels für den Anfragetext. */
+const MAX_ANFRAGE = 2600;
 
 export function pruefeAnfrage(raw: unknown, kat: Katalog, heute = new Date()) {
   need(keys(raw, ["auswahl", "kennung", "kontakt", "website"]), "Unbekannter Aufbau.");

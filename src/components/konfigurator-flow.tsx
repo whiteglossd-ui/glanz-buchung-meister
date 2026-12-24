@@ -165,9 +165,10 @@ function PaketGross({ karte, foto }: { karte: PaketKarte; foto: KarteFoto }) {
 }
 
 /** Express: kleine Karten, Anfrage nur über WhatsApp, weil es allein um spontan freie Lücken geht (Lars, 24.12.2026, 02:11 Uhr). */
-function Express({ karten, texte }: { karten: ExpressKarte[]; texte: Record<string, string> }) {
+function Express({ karten, stark, texte }: { karten: ExpressKarte[]; /** Express fällt nur wegen des Zustands weg. */ stark: boolean; texte: Record<string, string> }) {
   const text = (key: string, eingebaut: string) => texte[`abschnitt:express:${key}`] ?? eingebaut;
-  if (!karten.length) return null;
+  if (!karten.length)
+    return stark ? <p className="kf-paket__klein" data-express-stark>{text("stark", "Express gibt es nur für Autos in normalem Zustand. Für dein Auto passen Classic oder Signature besser.")}</p> : null;
   return (
     <section className="kf-express" aria-labelledby="kf-express" data-express>
       <h3 id="kf-express" className="kf-sub">{text("titel", "Express, wenn spontan eine Lücke frei ist")}</h3>
@@ -177,8 +178,8 @@ function Express({ karten, texte }: { karten: ExpressKarte[]; texte: Record<stri
           <li key={k.id} data-express-karte={k.id}>
             <b>{k.titel}</b>
             <span className="kf-express__preis" data-preis={k.preisText}>{k.preisText}</span>
-            <small>{k.text}</small>
-            <a className={`${ctaGhost} kf-express__knopf`} href={k.whatsapp} target="_blank" rel="noopener" aria-label={`${k.titel} per WhatsApp anfragen (neuer Tab)`}>{text("whatsapp", "Per WhatsApp anfragen")}</a>
+            {k.text ? <small>{k.text}</small> : null}
+            <a className={`${ctaGhost} kf-express__knopf`} href={k.whatsapp} target="_blank" rel="noopener" aria-label={`${k.titel} per WhatsApp anfragen (neuer Tab)`}>Per WhatsApp anfragen</a>
           </li>
         ))}
       </ul>
@@ -525,7 +526,7 @@ export function KonfiguratorFlow({
                 <div className="kf-ziele" role="group" aria-label="Dein Ziel">
                   {katalog.angebot.ziele.map((z) => (
                     <button type="button" key={z.id} className="kf-choice" aria-pressed={auswahl.ziel === z.id} data-ziel={z.id} onClick={() => { setFehler(""); setAuswahl((a) => (a.ziel === z.id ? a : { ...a, ziel: z.id, paket: null })); }}>
-                      <b>{z.titel}</b><small>{z.text}</small>
+                      <b>{z.titel}</b>{z.text ? <small>{z.text}</small> : null}
                     </button>
                   ))}
                 </div>
@@ -589,7 +590,7 @@ export function KonfiguratorFlow({
                             <span className="kf-card__price" data-preis={k.preisText}>{k.preisText}</span>
                           </span>
                           {k.zusammensetzung ? <span className="kf-bau__dazu" data-zusammensetzung>{k.zusammensetzung}</span> : null}
-                          <span className="kf-card__text">{k.text}</span>
+                          {k.text ? <span className="kf-card__text">{k.text}</span> : null}
                         </span>
                       </div>
                       <details className="kf-details">
@@ -602,7 +603,7 @@ export function KonfiguratorFlow({
                   ))}
                 </div>
               </div>
-              <Express karten={expressKarten(auswahl, katalog)} texte={texte} />
+              <Express karten={expressKarten(auswahl, katalog, texte["abschnitt:express:whatsapp"])} stark={katalog.angebot.express.length > 0 && !summe.rueckruf} texte={texte} />
               <h3 className="kf-sub">Möchtest du noch etwas dazu?</h3>
               {freiwillig.length ? (
                 <details className="kf-bereich" data-bereich="sonder">

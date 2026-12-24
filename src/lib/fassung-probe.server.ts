@@ -86,7 +86,7 @@ export function probeSeitenInhalte(): SeitenInhalte {
     texte: {
       "seite:intro": "Beispieltext aus der Panel-Fassung: Einleitung der Seite, im Panel bearbeitet und veröffentlicht.",
       "frage:lack": "Beispieltext aus der Panel-Fassung: Frage zum Lack.",
-      "ziel:alltag": "Beispieltext aus der Panel-Fassung: Ziel Alltag.",
+      "abschnitt:paketwahl:text": "Beispieltext aus der Panel-Fassung: Satz über den Paketen.",
       "abschnitt:innen:tipp": "Beispieltext aus der Panel-Fassung: Tipp zum Innenraum.",
       "abschnitt:uebersicht:text": "Beispieltext aus der Panel-Fassung: Erklärung zur Übersicht.",
     },

@@ -197,6 +197,7 @@ function evaluate(relativePath, dependencies, globals = {}) {
       if (name === "@/data/workshop-hours") return workshopHours;
       if (name === "@/data/offer-facts") return offerFacts;
       if (name === "@/components/offer-facts") return evaluate("components/offer-facts.tsx", {
+        "@/lib/utils": utils,
         "@tanstack/react-router": {
           useRouterState: () => "",
           Link: ({ to, ...props }) => React.createElement("a", { href: to, ...props }),
@@ -215,6 +216,7 @@ function evaluate(relativePath, dependencies, globals = {}) {
 }
 
 const pageSchema = evaluate("lib/page-schema.ts", {
+  "./utils.ts": utils,
   "../data/site.ts": siteData,
   "../data/google-profile.ts": googleData,
   "../data/workshop-hours.ts": workshopHours,
@@ -314,7 +316,7 @@ test("quick card renders the transferred price and the shared-surface note befor
   for (const [slug, extras, expected, shared] of [
     ["classic", "tierhaar", "199", false],
     ["signature", "ozon", "429", false],
-    ["ceramic", "alcantara,dachhimmel", "999", true],
+    ["ceramic", "alcantara,dachhimmel", "699", true],
   ]) {
     const search = "?" + new URLSearchParams({ paket: slug, klasse: "kompakt", extras });
     const initialPackage = siteData.parsePackageSearch(slug);
@@ -342,16 +344,16 @@ test("card and form agree for every package, class and subset of extras", () => 
   }
 });
 
-test("Rundum opens the service form below three packages, advice uses WhatsApp without a package or price", () => {
+test("Rundum opens the service form below four packages, advice uses WhatsApp without a package or price", () => {
   const { quickQuote } = evaluate("components/booking-choice.ts", { "@/data/site": siteData, "@/data/offer-facts": offerFacts });
-  assert.equal(siteData.packages.length, 3);
+  assert.equal(siteData.packages.length, 4);
   assert.deepEqual(bookingSelection.parseBookingSelection({ paket: "Rundum-Service" }), {});
   for (const regional of [false, true]) {
     const html = render(loadDarkHome().DarkHome, { location: regional ? "lossburg" : "horb" });
     const picker = html.match(/<div class="quick-pills">(.*?)<\/div>/s)?.[1];
     assert.ok(picker);
     const buttons = Array.from(picker.matchAll(/<button[^>]*>(.*?)<\/button>/gs), (match) => text(match[1]));
-    assert.deepEqual(buttons, ["Classic", "Signature", "Ceramic"]);
+    assert.deepEqual(buttons, ["Classic", "Signature", "Ceramic", "Ceramic High End"]);
     assert.match(picker, /class="quick-rundum" href="#rundum-anfrage"[^>]*>Rundum-Service ohne Paketwahl/);
     assert.ok(picker.indexOf("Ceramic") < picker.indexOf("Rundum-Service ohne Paketwahl"));
     assert.doesNotMatch(text(html), /Weiß ich noch nicht/);
@@ -383,7 +385,7 @@ function assertPackageCardCatalog(catalog) {
   assert.ok(catalog, "The rendered package catalog must exist");
   const links = [...catalog.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>(.*?)<\/a>/gs)];
   assert.deepEqual(links.map(([, href]) => new URL(href, siteData.site.origin).pathname),
-    ["/pakete/classic", "/pakete/signature", "/pakete/ceramic"]);
+    ["/pakete/classic", "/pakete/signature", "/pakete/ceramic", "/pakete/high-end"]);
   for (const [, , label] of links) assert.match(text(label), /\bPaketdetails\b/);
   assert.ok(text(catalog).includes(siteData.packages.find((p) => p.id === "premium").kicker));
 }
@@ -481,9 +483,11 @@ test("the FAQ publishes the visible answers for Ceramic care, pickup prices and 
     assert.ok(items[i].includes(render(() => acceptedAnswer.text)), name);
   }
   const care = items.find((item) => item.includes("Wie lange hält die Keramikversiegelung?"));
-  assert.match(care, /Lackzustand/);
-  assert.match(care, /Eine pauschale Garantiezeit versprechen wir nicht/);
-  assert.doesNotMatch(care, /Jahr/i);
+  assert.match(care, /Ceramic bis zu 1 Jahr, bei Ceramic High End 3 bis 4 Jahre/);
+  assert.match(care, /hängt vom Lack und davon ab/);
+  // Die Garantie gilt nur für High End und nur mit jährlicher Kontrolle.
+  assert.match(care, /3 Jahre Garantie/);
+  assert.match(care, /jährliche/);
   const pickup = items.find((item) => item.includes("Holt ihr mein Fahrzeug ab?"));
   assert.ok(pickup.includes(siteData.pickupTierSummary()));
   assert.match(pickup, /Kostenlos.*vor der Zusage.*href="\/abholservice"/);

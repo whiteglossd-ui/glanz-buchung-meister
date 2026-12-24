@@ -6,53 +6,84 @@ import { PRICE_MODEL_V10, quoteV10, roundToNine } from "./price-engine-v10.mjs";
 
 // Byte-gleich mit dem Panel (white-gloss-panel/src/price-engine-v10.mjs, Etappe 1).
 // Ändert sich die Engine, muss sie in beiden Repos gleich geändert und dieser Wert in beiden Tests nachgezogen werden.
-const PANEL_ENGINE_SHA256 = "ed201e419c61f061165ee02eb863dd4ba65282039baff33b06a530c407c6a046";
+const PANEL_ENGINE_SHA256 = "f6ddedd3c0e31faa4f525e60613f1d351b1841c3900cc6c419a566964f087dff";
+const PANEL_ANGEBOT_SHA256 = "61e891661dcf9605ab4d35caec78967c89d1f4c8ce425276f6b60d7696ccfb80";
 
-test("V10-Engine ist byte-gleich mit dem Panel", async () => {
+test("V10-Engine und Angebot sind byte-gleich mit dem Panel", async () => {
   const bytes = await readFile(new URL("./price-engine-v10.mjs", import.meta.url));
   assert.equal(createHash("sha256").update(bytes).digest("hex"), PANEL_ENGINE_SHA256);
+  const angebot = await readFile(new URL("./konfigurator-angebot.mjs", import.meta.url));
+  assert.equal(createHash("sha256").update(angebot).digest("hex"), PANEL_ANGEBOT_SHA256);
 });
 
-test("V10-Grundpreise: Classic 169, Signature 379, Ceramic 899, Leasing ab 349", () => {
-  const p = PRICE_MODEL_V10.packages;
-  assert.deepEqual(
-    [p.classic.basePriceEur, p.signature.basePriceEur, p.ceramic.basePriceEur, p.leasing.basePriceEur],
-    [169, 379, 899, 349],
-  );
-  assert.equal(p.leasing.listedAsFrom, true);
-  assert.equal(p.ceramic.listedAsFrom, false);
+/** Preis-Matrix von Lars (24.12.2026, 02:04 Uhr, Beträge für „stark“ und Endziffer 9 von 02:11 Uhr). `null` = Preis nach Begutachtung. */
+const PAKETE = ["classic", "signature", "ceramic", "high_end"] as const;
+const KLASSEN = ["kompakt", "mittelklasse", "van_transporter"] as const;
+const LEICHT = { innen: "leicht", aussen: "leicht", lack: "leicht" };
+const MITTEL = { innen: "mittel", aussen: "mittel", lack: "mittel" };
+const STARK = { innen: "stark", aussen: "stark", lack: "stark", extras: { tierhaare: "stark", geruch: "stark", dachhimmel: "stark" } };
+const MATRIX: [string, Record<string, unknown>, (number | null)[][]][] = [
+  ["leicht", LEICHT, [[169, 379, 599, 1199], [209, 469, 749, 1499], [259, 589, 929, 1859]]],
+  ["mittel", MITTEL, [[259, 379, 659, 1199], [299, 469, 809, 1499], [349, 589, 989, 1859]]],
+  ["stark", STARK, [[579, 749, 999, 1199], [619, 839, 1149, 1499], [669, 959, null, null]]],
+];
+/** Der Lack zählt nur bei Paketen mit Politur. */
+const quote = (paket: (typeof PAKETE)[number], input: Record<string, unknown>) =>
+  quoteV10({ vehicleClass: "kompakt", ...LEICHT, ...input, package: paket, ...(PRICE_MODEL_V10.packages[paket].lackSurcharge ? {} : { lack: "leicht" }) } as never);
+
+test("Preis-Matrix: vier Pakete, drei Größen, drei Zustände", () => {
+  for (const [name, zustand, erwartet] of MATRIX)
+    KLASSEN.forEach((vehicleClass, i) =>
+      assert.deepEqual(PAKETE.map((p) => quote(p, { ...zustand, vehicleClass }).totalEur), erwartet[i], `${name}/${vehicleClass}`));
+  assert.ok(!("leasing" in PRICE_MODEL_V10.packages), "Leasing läuft über Signature");
 });
 
-const quote = (input: Record<string, unknown>) =>
-  quoteV10({ vehicleClass: "kompakt", innen: "leicht", aussen: "leicht", lack: "leicht", ...input } as never);
-
-test("Kontrollbeispiele Lars (Etappe 4) exakt", () => {
-  assert.equal(quote({ package: "classic" }).totalEur, 169);
-  assert.equal(quote({ package: "classic", innen: "mittel" }).totalEur, 229);
-  assert.equal(quote({ package: "classic", aussen: "mittel" }).totalEur, 199);
-  assert.equal(
-    quote({ package: "signature", vehicleClass: "mittelklasse", innen: "mittel", aussen: "mittel", lack: "mittel" }).totalEur,
-    649,
-  );
-  assert.equal(quote({ package: "ceramic" }).totalEur, 899);
-  const leasing = quote({ package: "leasing", innen: "mittel", aussen: "mittel" });
-  assert.equal(leasing.totalEur, 439);
-  assert.equal(leasing.fromPrice, true);
-  const transporter = quote({ package: "ceramic", vehicleClass: "van_transporter", innen: "stark" });
-  assert.equal(transporter.status, "inspection");
-  assert.equal(transporter.totalEur, null);
-  for (const vehicleClass of ["luxus", "oldtimer"]) {
-    const luxury = quote({ package: "classic", vehicleClass });
-    assert.equal(luxury.status, "inspection");
-    assert.equal(luxury.totalEur, null);
-  }
+test("Alle 3.888 Zustände: Endziffer 9, Zeilen ergeben die Summe, größere Pakete kosten immer mehr", () => {
+  const stufen = ["leicht", "mittel", "stark"];
+  let geprueft = 0;
+  for (const vehicleClass of KLASSEN)
+    for (const innen of stufen) for (const aussen of stufen) for (const lack of stufen)
+      for (const tierhaare of ["", ...stufen]) for (const geruch of ["", "deutlich", "stark"]) for (const dachhimmel of ["", "leicht", "flecken", "stark"]) {
+        const extras = Object.fromEntries(Object.entries({ tierhaare, geruch, dachhimmel }).filter(([, x]) => x));
+        let vorher = 0;
+        for (const paket of PAKETE) {
+          const q = quote(paket, { vehicleClass, innen, aussen, lack, extras });
+          const fall = [paket, vehicleClass, innen, aussen, lack, tierhaare, geruch, dachhimmel].join("/");
+          if (q.totalEur === null) continue;
+          assert.ok(q.totalEur % 10 === 9 && q.totalEur > vorher, `${fall}: ${q.totalEur} nach ${vorher}`);
+          assert.equal(q.customerLines.reduce((n, z) => n + z.eur, 0), q.totalEur, fall);
+          assert.equal(q.customerLines[0].eur, quote(paket, { vehicleClass }).totalEur, `${fall}: erste Zeile ist der Paketpreis`);
+          vorher = q.totalEur;
+        }
+        geprueft += 1;
+      }
+  assert.equal(geprueft, 3888);
 });
 
-test("Stark ist Richtwert nach Prüfung, 9er-Rundung ohne Cent", () => {
-  const strong = quote({ package: "classic", innen: "stark" });
-  assert.equal(strong.guideValue, true);
-  assert.match(strong.notes.join(" "), /Richtwert/);
-  assert.equal(strong.totalEur, 309);
+test("Einzelne Zusätze und Bündel genau nach Matrix, Enthaltenes kostet nichts", () => {
+  const mehr = (paket: (typeof PAKETE)[number], input: Record<string, unknown>) => quote(paket, input).totalEur! - quote(paket, {}).totalEur!;
+  const reihe = (input: Record<string, unknown>) => PAKETE.map((p) => mehr(p, input));
+  assert.deepEqual(reihe({ innen: "mittel" }), [60, 0, 60, 0]);
+  assert.deepEqual(reihe({ innen: "stark" }), [140, 60, 140, 0]);
+  assert.deepEqual(reihe({ aussen: "mittel" }), [30, 0, 0, 0]);
+  assert.deepEqual(reihe({ aussen: "stark" }), [80, 50, 0, 0]);
+  assert.deepEqual(reihe({ lack: "mittel" }), [0, 0, 0, 0]);
+  assert.deepEqual(reihe({ lack: "stark" }), [0, 70, 70, 0]);
+  for (const [extra, eur] of [
+    [{ tierhaare: "leicht" }, 30], [{ tierhaare: "mittel" }, 60], [{ tierhaare: "stark" }, 100], [{ geruch: "deutlich" }, 50], [{ geruch: "stark" }, 100],
+    [{ dachhimmel: "leicht" }, 40], [{ dachhimmel: "flecken" }, 80], [{ dachhimmel: "stark" }, 140], [{ tierhaare: "stark", geruch: "stark", dachhimmel: "stark" }, 190],
+    [{ lederpflege: true }, 150], [{ alcantara: true }, 100], [{ felgen_ceramic: true }, 120], [{ motorraum: true }, 100], [{ glas: "front" }, 60], [{ glas: "alle" }, 130], [{ cabrio_reinigung: true }, 100],
+  ] as [Record<string, unknown>, number][]) assert.deepEqual(reihe({ extras: extra }), [eur, eur, eur, 0], JSON.stringify(extra));
+  assert.deepEqual(reihe({ extras: { kunststoffpflege: true } }), [40, 0, 40, 0]);
+  assert.deepEqual(reihe({ extras: { cabrio_impraegnierung: true } }), [180, 180, 180, 180], "Imprägnierung kostet auch bei High End extra");
+});
+
+test("Ohne Festpreis: Luxus, Oldtimer, Transporter mit Keramik und starkem Zustand", () => {
+  for (const vehicleClass of ["luxus", "oldtimer"]) for (const paket of PAKETE) assert.deepEqual([quote(paket, { vehicleClass }).status, quote(paket, { vehicleClass }).totalEur], ["inspection", null]);
+  const transporter = quote("ceramic", { vehicleClass: "van_transporter", innen: "stark" });
+  assert.deepEqual([transporter.status, transporter.totalEur], ["inspection", null]);
+  const stark = quote("classic", { innen: "stark" });
+  assert.equal(stark.guideValue, true);
+  assert.match(stark.notes.join(" "), /Richtwert/);
   assert.equal(roundToNine(65375), 649);
-  assert.ok(Number.isInteger(strong.totalEur) && String(strong.totalEur).endsWith("9"));
 });

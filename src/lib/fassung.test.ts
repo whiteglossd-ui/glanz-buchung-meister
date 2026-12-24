@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import { createHash, createHmac } from "node:crypto";
 import { test } from "node:test";
-import { BAUSTEINE } from "./konfigurator-bausteine.mjs";
+import { ANGEBOT } from "./konfigurator.model.ts";
 import { PRICE_MODEL_V10 } from "./price-engine-v10.mjs";
 import {
   FASSUNG_PROTOCOL,
-  FASSUNG_PROTOCOL_V4,
+  FASSUNG_PROTOCOL_V5,
   createFassungReader,
-  fassungBausteine,
+  fassungAngebot,
   fassungInhalte,
   fassungOfferFacts,
   fassungSitemap,
@@ -18,7 +18,7 @@ import {
 } from "./fassung.server.ts";
 
 // Etappe 3: Die Webseite liest die veröffentlichte Fassung aus der Panel-Zentrale.
-// Reihenfolge: gültige Lesekopie → letzte gültige Lesekopie → eingebauter Stand (V10: 169/379/899 €).
+// Reihenfolge: gültige Lesekopie → letzte gültige Lesekopie → eingebauter Stand (V10: 169/379/599/1.199 €).
 const secret = "synthetic-hub-secret-with-at-least-32-characters";
 const sign = (body: string, key = secret) => createHmac("sha256", key).update(body).digest("hex");
 const live = {
@@ -89,14 +89,14 @@ test("Leser: Start eingebaut, dann Lesekopie, Panel-Ausfall behält letzte gült
 });
 
 test("Fassung ohne ein festes Paket, eine Klasse oder eine Zustandsstufe gilt nicht: Die Seite behält den letzten gültigen Stand", async () => {
-  // Codex-Befund zu PR #128: Ohne „Leasing“ wäre /konfigurator beim Laden abgestürzt.
+  // Codex-Befund zu PR #128: Ohne ein festes Paket wäre /konfigurator beim Laden abgestürzt.
   const ohne = (change: (model: any) => void) => {
     const priceModel = structuredClone(PRICE_MODEL_V10);
     change(priceModel);
     return envelope({ live: { ...live, revision: 4, priceModel } });
   };
   const faelle: [string, RegExp][] = [
-    [ohne((x) => delete x.packages.leasing), /paket:leasing/],
+    [ohne((x) => delete x.packages.high_end), /high_end/],
     [ohne((x) => delete x.vehicleClasses.kompakt), /klasse:kompakt/],
     [ohne((x) => delete x.extras.dachhimmel.stages.leicht), /extra:dachhimmel:leicht/],
   ];
@@ -113,59 +113,68 @@ test("Fassung ohne ein festes Paket, eine Klasse oder eine Zustandsstufe gilt ni
   }
 });
 
-const v4 = (changes: Record<string, unknown> = {}) =>
-  envelope({ protocol: FASSUNG_PROTOCOL_V4, live: { ...live, texte: [], faq: [], inhalte: {}, bausteine: BAUSTEINE, fotos: [], ...changes } });
-const aendere = (id: string, changes: Record<string, unknown>) => BAUSTEINE.map((b) => (b.id === id ? { ...b, ...changes } : b));
+const v5 = (changes: Record<string, unknown> = {}) =>
+  envelope({ protocol: FASSUNG_PROTOCOL_V5, live: { ...live, texte: [], faq: [], inhalte: {}, angebot: ANGEBOT, fotos: [], ...changes } });
+const angebot = (change: (a: any) => void) => {
+  const neu = structuredClone(ANGEBOT);
+  change(neu);
+  return v5({ angebot: neu });
+};
 
-test("v4: Bausteine, Texte und Fotos aus dem Panel wirken, das Foto erst nach der Prüfung", async () => {
+test("v5: Angebot, Texte und Fotos aus dem Panel wirken, das Foto erst nach der Prüfung", async () => {
   const bytes = new Uint8Array([0xff, 0xd8, 0xff, 1, 2, 3, 4, 5, 6]);
   const foto = { sha256: createHash("sha256").update(bytes).digest("hex"), mime: "image/jpeg", width: 800, height: 600, alt: "Eigenes Foto" };
-  const raw = v4({
-    bausteine: aendere("motorraum", { preisEur: 119, foto }),
-    texte: [{ key: "frage:innen", text: "Eigene Frage?" }, { key: "option:geruch:keine", text: "Eigener Satz." }, { key: "ziel:wie_neu", text: "Eigenes Ziel." }],
-    fotos: [{ key: "option:innen:stark", foto }],
+  const neu = structuredClone(ANGEBOT);
+  neu.pakete[0].titel = "Basis";
+  neu.pakete[0].text = "Ab {preis:classic}.";
+  neu.express[0].preise.kompakt = 45;
+  const raw = v5({
+    angebot: { ...neu, partner: [{ id: "dellen", label: "Dellen", text: null, preisEur: null }], holBring: { pakete: ["classic"], text: null } },
+    karten: [{ key: "express:aussen", text: null, foto }, { key: "partner:smart-repair", text: "Kleine Schäden.", foto: null }],
+    texte: [{ key: "frage:innen", text: "Eigene Frage?" }, { key: "abschnitt:express:stark", text: "Eigener Satz." }, { key: "abschnitt:express:whatsapp", text: "Eigene Nachricht." }],
+    fotos: [{ key: "option:innen:stark", foto }, { key: "ziel:leasing", foto }],
   });
   for (const geladen of [true, false]) {
     const reader = createFassungReader({ secret, fetchRaw: async () => ({ raw, signature: sign(raw) }), fetchPhoto: async () => (geladen ? bytes : new Uint8Array(9)) });
     await reader.refresh();
-    const motorraum = fassungBausteine(reader.current(), reader.photo).find((b) => b.id === "motorraum");
-    assert.equal(motorraum?.preisEur, 119);
-    assert.equal(motorraum?.foto?.alt, geladen ? "Eigenes Foto" : undefined);
+    const stand = fassungAngebot(reader.current());
+    assert.deepEqual([stand.pakete[0].titel, stand.pakete[0].text, stand.express[0].preise.kompakt, stand.partner[0].text], ["Basis", "Ab 169 €.", 45, ""]);
+    assert.deepEqual(stand.holBring, { pakete: ["classic"], text: ANGEBOT.holBring.text });
     assert.equal(fassungInhalte(reader.current(), reader.photo)["option:innen:stark"]?.foto?.alt, geladen ? "Eigenes Foto" : undefined);
   }
-  assert.equal(fassungBausteine({ source: "eingebaut" }, () => null), BAUSTEINE);
+  assert.equal(fassungAngebot({ source: "eingebaut" }), ANGEBOT);
 });
 
-test("v4: fehlerhafte Bausteine, Fotos oder Schlüssel lassen den letzten Stand online", () => {
-  const klein = structuredClone(PRICE_MODEL_V10);
-  klein.packages.leasing.basePriceEur = 170; // Innen 89 und Außen intensiv 89 sind schon mehr.
+test("v5: fehlerhaftes Angebot, Fotos oder Schlüssel lassen den letzten Stand online", () => {
   for (const raw of [
-    v4({ bausteine: [] }),
-    v4({ bausteine: aendere("motorraum", { preisEur: 99.5 }) }),
-    v4({ bausteine: aendere("motorraum", { preis: 1 }) }),
-    v4({ bausteine: BAUSTEINE.filter((b) => b.id !== "tierhaare") }),
-    v4({ fotos: [{ key: "option:innen:stark", foto: null }] }),
-    v4({ fotos: [{ key: "paket:classic", foto: null }] }),
-    v4({ texte: [{ key: "option:innen", text: "Ohne Stufe" }] }),
-    v4({ priceModel: klein }),
-    envelope({ live: { ...live, priceModel: klein } }),
-  ]) assert.throws(() => verifyFassung(raw, sign(raw), secret), raw.slice(0, 80));
-  assert.equal(verifyFassung(v4(), sign(v4()), secret).live?.bausteine?.length, BAUSTEINE.length);
+    angebot((a) => (a.pakete = [])),
+    angebot((a) => (a.ziele = [])),
+    angebot((a) => (a.pakete[0].id = "leasing")),
+    angebot((a) => (a.pakete[0].preis = 1)),
+    angebot((a) => (a.pakete[0].text = "Nur {kosten} heute")),
+    angebot((a) => (a.express[0].preise.kompakt = 39.5)),
+    angebot((a) => (a.express[0].preise.kompakt = 0)),
+    angebot((a) => (a.empfehlungen[0].paket = "gold")),
+    angebot((a) => a.extras.push({ id: "gold", titel: "Gold", text: null })),
+    angebot((a) => (a.holBring.pakete = ["gold"])),
+    angebot((a) => (a.begutachtung.oldtimerJahre = 3)),
+    angebot((a) => (a.neu = true)),
+    v5({ fotos: [{ key: "option:innen:stark", foto: null }] }),
+    v5({ texte: [{ key: "option:innen", text: "Ohne Stufe" }] }),
+  ]) assert.throws(() => verifyFassung(raw, sign(raw), secret), raw.slice(-200));
+  assert.equal(verifyFassung(v5(), sign(v5()), secret).live?.angebot?.pakete.length, 4);
+  const ohne = v5({ angebot: undefined, fotos: undefined });
+  assert.equal(verifyFassung(ohne, sign(ohne), secret).live?.angebot, undefined, "ohne Angebot gilt der eingebaute Stand");
 });
 
-test("Älteres Panel: Kennt es v4 nicht, fragt die Webseite nach v3", async (t) => {
+test("Die Webseite fragt das Panel nach v5", async (t) => {
   const gefragt: string[] = [];
-  let neu = false;
   t.mock.method(globalThis, "fetch", async (url: unknown) => {
     gefragt.push(String(url).slice(-4));
-    const raw = neu ? v4() : envelope();
-    return new Response(raw, { headers: { "x-white-gloss-fassung": sign(raw) } });
+    return new Response(v5(), { headers: { "x-white-gloss-fassung": sign(v5()) } });
   });
   await fetchFassungFromPanel(secret);
-  assert.deepEqual(gefragt.splice(0), ["?v=4", "?v=3"]);
-  neu = true;
-  await fetchFassungFromPanel(secret);
-  assert.deepEqual(gefragt, ["?v=4"]);
+  assert.deepEqual(gefragt, ["?v=5"]);
 });
 
 test("Leser ohne Schlüssel fragt nie und bleibt eingebaut", async () => {
@@ -182,10 +191,10 @@ test("Schema und llms.txt kommen aus derselben Quelle, ohne Fassung aus den eing
     const facts = fassungOfferFacts(quelle);
     assert.deepEqual(
       facts.offers.map((o) => [o.key, o.priceEur, o.from]),
-      [["classic", 169, false], ["signature", 379, false], ["ceramic", 899, false], ["leasing", 349, true]],
+      [["classic", 169, false], ["signature", 379, false], ["ceramic", 599, false], ["high_end", 1199, false]],
     );
     const schema = offerSchema(facts);
-    assert.deepEqual(schema.map((o) => Number(o.priceSpecification.price)), [169, 379, 899, 349]);
+    assert.deepEqual(schema.map((o) => Number(o.priceSpecification.price)), [169, 379, 599, 1199]);
     assert.ok(schema.every((o) => o.priceCurrency === "EUR"));
     const llms = llmsPriceSection(facts);
     for (const o of facts.offers) assert.ok(llms.includes(`${o.label}: ${o.from ? "ab " : ""}${o.priceEur} €`), o.key);
