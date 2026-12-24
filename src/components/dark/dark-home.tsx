@@ -397,7 +397,7 @@ function DarkBooking({
           <h2 className="h3 h3--lg chrome" id="buchung-heading" tabIndex={-1}>Jetzt Termin anfragen</h2>
           <p className="quick-pickup">
             <strong>Abholung gewünscht?</strong>{" "}
-            Ab dem Paket Signature holen wir dein Auto zu Hause oder am Arbeitsplatz ab. Ort, Zeit und Kosten stimmen wir vorab mit dir ab.
+            Ab Signature holen wir dein Auto zu Hause oder am Arbeitsplatz ab. Ort, Zeit und Kosten klären wir vorab.
           </p>
           <fieldset className="quick-options">
             <legend>Paket</legend>

@@ -122,7 +122,9 @@ async function flow(width, height, versuch = 1) {
   await page.fill('[name="marke"]', "Testmarke");
   await klick("[data-weiter]");
   pruefe((await zeigt('[name="modell"][aria-invalid="true"]')) === 1, "Fehlendes Modell wird benannt", "Fehlendes Modell nicht markiert");
-  pruefe(/Modell/.test(await text("#kf-fehler-modell")) && (await page.evaluate(() => document.activeElement?.getAttribute("name"))) === "modell", "Meldung steht am Feld, Fokus springt hin", "Meldung oder Fokus am Feld „Modell“ fehlt");
+  // Der Fokus folgt erst im nächsten Bildaufbau, deshalb darauf warten statt sofort ablesen.
+  const fokusAufModell = await page.waitForFunction(() => document.activeElement?.getAttribute("name") === "modell", undefined, { timeout: 5_000 }).then(() => true, () => false);
+  pruefe(/Modell/.test(await text("#kf-fehler-modell")) && fokusAufModell, "Meldung steht am Feld, Fokus springt hin", "Meldung oder Fokus am Feld „Modell“ fehlt");
   // Baujahr: gültiger Bereich wird genannt, Zukunft abgelehnt.
   for (const [jahr, muster] of [["1800", /1886 bis 20\d\d/], [String(new Date().getFullYear() + 2), /Zukunft/], ["19", /vier Ziffern/]]) {
     await auto({ marke: "VW", modell: "Golf", baujahr: jahr });
