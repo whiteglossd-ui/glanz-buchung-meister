@@ -374,11 +374,16 @@ export function KonfiguratorFlow({
   const mindestwert = abholungUnterMindestwert(auswahl, summe);
   const aufschluesselung = (
     <>
-      <li className="kf-zwischen" data-grundpreis={summe.grundpreisText}><span>Grundpreis nach Zustand</span><span>{summe.grundpreisText}</span></li>
-      {summe.grundpreis.length > 1 ? <Zeilen zeilen={summe.grundpreis} /> : null}
+      <li className="kf-zwischen" data-grundpreis={summe.grundpreisText}><span>Grundpreis nach Zustand</span><span>{summe.grundpreis.length ? "" : summe.grundpreisText}</span></li>
+      <Zeilen zeilen={summe.grundpreis} />
       {summe.bausteine.length ? <li className="kf-zwischen"><span>Deine Bausteine</span><span /></li> : null}
       <Zeilen zeilen={summe.bausteine} />
-      {summe.rundung ? <li data-rundung><span>Rundung</span><span>{summe.rundung}</span></li> : null}
+      {summe.rundung ? (
+        <>
+          <li className="kf-zwischen" data-zusammen><span>Einzelbeträge zusammen</span><span>{summe.rundung.zusammen}</span></li>
+          <li data-rundung><span>Auf die nächste 9 gerundet</span><span>{summe.rundung.gerundet}</span></li>
+        </>
+      ) : null}
       {summe.pruefung.length ? <li className="kf-zwischen"><span>Braucht noch Prüfung, nicht in der Summe</span><span /></li> : null}
       <Zeilen zeilen={summe.pruefung} />
     </>
@@ -680,7 +685,7 @@ export function KonfiguratorFlow({
             <ul className="kf-sum__lines">{aufschluesselung}</ul>
             {offen.length ? <p className="kf-sum__note" data-offen-zahl={offen.length}>{offen.length === 1 ? "1 Angabe offen" : `${offen.length} Angaben offen`}</p> : null}
             {summe.hinweise.map((h) => <p className="kf-sum__note" key={h}>{h}</p>)}
-            <p className="kf-sum__note">Alle Preise in Euro inkl. MwSt., gerundet auf volle Euro. Der verbindliche Preis steht nach der Prüfung fest.</p>
+            <p className="kf-sum__note">Alle Preise in Euro inkl. MwSt. Einzelbeträge gelten für dein Auto. Nur die Summe runden wir auf die nächste Zahl mit 9 am Ende, mal nach oben, mal nach unten. Der verbindliche Preis steht nach der Prüfung fest.</p>
           </div>
           <div className="kf-sum__actions">
             {schritt > 0 ? (

@@ -40,23 +40,30 @@ async function nachweis() {
 }
 
 async function flow(width, height, versuch = 1) {
-  const context = await browser.newContext({
-    viewport: { width, height },
-    deviceScaleFactor: 1,
-    serviceWorkers: "block",
-    reducedMotion: "reduce",
-    extraHTTPHeaders: qaClientHeaders("responsive", `konfigurator-${width}`),
-  });
-  // Nur der isolierte Prüfserver ist erreichbar; nichts verlässt diesen Lauf.
-  await context.route("**/*", (route) =>
-    new URL(route.request().url()).origin === qaBase ? route.continue() : route.abort(),
-  );
-  const page = await context.newPage();
   const errors = [];
-  page.on("pageerror", (error) => errors.push(error.message));
-  page.on("console", (message) => {
-    if (message.type() === "error" && /hydration|Minified React error/i.test(message.text())) errors.push(message.text());
-  });
+  let context;
+  let page;
+  /** Eigener Kontext und damit eigener Seitenprozess. */
+  const neueSeite = async () => {
+    await context?.close();
+    context = await browser.newContext({
+      viewport: { width, height },
+      deviceScaleFactor: 1,
+      serviceWorkers: "block",
+      reducedMotion: "reduce",
+      extraHTTPHeaders: qaClientHeaders("responsive", `konfigurator-${width}`),
+    });
+    // Nur der isolierte Prüfserver ist erreichbar; nichts verlässt diesen Lauf.
+    await context.route("**/*", (route) =>
+      new URL(route.request().url()).origin === qaBase ? route.continue() : route.abort(),
+    );
+    page = await context.newPage();
+    page.on("pageerror", (error) => errors.push(error.message));
+    page.on("console", (message) => {
+      if (message.type() === "error" && /hydration|Minified React error/i.test(message.text())) errors.push(message.text());
+    });
+  };
+  await neueSeite();
   const zeitTexte = [];
   const shot = async (name) => {
     zeitTexte.push(await page.locator(".kf").innerText());
@@ -167,6 +174,13 @@ async function flow(width, height, versuch = 1) {
   else results.push(`${width}px Beispielbilder: drei Bilder mit Hinweis „KI-Beispiel“, Tipp wählt die Stufe`);
   await page.locator('[data-bilder="innen"]').click();
 
+  // Die Preisreihe läuft in einer frischen Seite: Alle Stillstände des Prüf-Browsers lagen kurz nach der Bildmessung
+  // mit wechselnder Breite und Vollseitenbild, in derselben Seite.
+  await neueSeite();
+  await open();
+  await page.locator('[data-aufbau="kompakt"]').click();
+  await pflicht();
+
   // Kontrollbeispiele, exakt über die Oberfläche. Rechnung von Hand steht im Abschlussbericht und in konfigurator.test.ts.
   for (const [label, eingabe, soll] of [
     ["Guter Zustand", {}, "169 €"],
@@ -184,9 +198,9 @@ async function flow(width, height, versuch = 1) {
     ["Lack schützen", { ziel: "schutz" }, "199 €"],
     ["Verkauf vorbereiten", { ziel: "verkauf" }, "279 €"],
     ["Leasingrückgabe mittel", { ziel: "leasing", innen: "mittel", aussen: "mittel" }, "ab 439 €"],
-    ["Keramik 3 bis 4 Jahre", { dazu: ["keramik"] }, "ab 899 €"],
-    ["Keramik 3 bis 4 Jahre, SUV", { aufbau: "suv", dazu: ["keramik"] }, "ab 1.119 €"],
-    ["Keramik 3 bis 4 Jahre, Transporter", { aufbau: "van", dazu: ["keramik"] }, "ab 1.389 €"],
+    ["Keramik 3–4 Jahre", { dazu: ["keramik"] }, "ab 899 €"],
+    ["Keramik 3–4 Jahre, SUV", { aufbau: "suv", dazu: ["keramik"] }, "ab 1.119 €"],
+    ["Keramik 3–4 Jahre, Transporter", { aufbau: "van", dazu: ["keramik"] }, "ab 1.389 €"],
     ["Keramik nach Politur: Politur nicht doppelt, Intensiv +60", { ziel: "wie_neu", dazu: ["keramik"] }, "ab 959 €"],
     ["Keramik, Lack mittel", { lack: "mittel", dazu: ["keramik"] }, "ab 979 €"],
     ["Keramik, Lack stark: 3 Stufen", { lack: "stark", dazu: ["keramik"] }, "Richtwert 1.049 €"],
@@ -195,8 +209,8 @@ async function flow(width, height, versuch = 1) {
     ["Keramik bis zu 1 Jahr, Innenreinigung inklusive", { dazu: ["keramik_1"] }, "ab 649 €"],
     ["Keramik bis zu 1 Jahr, Transporter", { aufbau: "van", dazu: ["keramik_1"] }, "ab 1.009 €"],
     ["Keramik bis zu 1 Jahr mit Intensiv", { dazu: ["keramik_1", "innen_intensiv"] }, "ab 709 €"],
-    ["Keramik 3 bis 4 Jahre mit Leder-Pflege", { material: "leder", dazu: ["keramik", "lederpflege"] }, "ab 1.049 €"],
-    ["Keramik 3 bis 4 Jahre mit Kunststoffpflege", { dazu: ["keramik", "kunststoffpflege"] }, "ab 939 €"],
+    ["Keramik 3–4 Jahre mit Leder-Pflege", { material: "leder", dazu: ["keramik", "lederpflege"] }, "ab 1.049 €"],
+    ["Keramik 3–4 Jahre mit Kunststoffpflege", { dazu: ["keramik", "kunststoffpflege"] }, "ab 939 €"],
     ["Dachhimmel Standard inklusive", { dachhimmel: "leicht" }, "169 €"],
     ["Dachhimmel mit Flecken", { dachhimmel: "flecken" }, "209 €"],
     ["Alcantara und Dachhimmel, gleiche Fläche einmal", { material: "alcantara", dachhimmel: "flecken", dazu: ["alcantara"] }, "ab 269 €"],
@@ -212,6 +226,30 @@ async function flow(width, height, versuch = 1) {
     await configure(eingabe);
     await expectPrice(label, soll);
   }
+
+  // Einzelpreise und Namen nach Lars (24.12.2026), direkt von den Karten gelesen.
+  const kartenpreise = async (soll) => {
+    const ist = {};
+    for (const id of Object.keys(soll)) ist[id] = await page.locator(`[data-baustein="${id}"] [data-preis]`).getAttribute("data-preis");
+    if (JSON.stringify(ist) !== JSON.stringify(soll)) problems.push(`${width}px Kartenpreise: ${JSON.stringify(ist)} statt ${JSON.stringify(soll)}`);
+    else results.push(`${width}px Kartenpreise: ${Object.entries(ist).map(([id, preis]) => `${id} ${preis}`).join(", ")}`);
+  };
+  await configure({ material: "leder", tierhaare: "leicht", geruch: "deutlich" });
+  await kartenpreise({ innenreinigung: "89 €", innen_intensiv: "60 €", tierhaare: "30 €", geruch: "50 €", lederpflege: "ab 149 €", lederfarbe: "ab 99 €",
+    aussenwaesche: "39 €", aussen_intensiv: "89 €", politur_einstufig: "129 €", keramik_1: "ab 649 €", keramik: "ab 899 €" });
+  const namen = await page.locator('[data-baustein^="keramik"]').allInnerTexts();
+  if (!/^Keramik bis zu 1 Jahr/.test(namen[0]?.trim() ?? "") || !/^Keramik 3–4 Jahre/.test(namen[1]?.trim() ?? "") || !namen.every((text) => /2-Stufen-Politur/.test(text) && !/Schicht/i.test(text)))
+    problems.push(`${width}px Keramik-Namen: ${namen.map((text) => text.slice(0, 80)).join(" | ")}`);
+  else results.push(`${width}px Keramik bis zu 1 Jahr und Keramik 3–4 Jahre, beide mit 2-Stufen-Politur`);
+  await configure({ aufbau: "suv" });
+  await kartenpreise({ keramik_1: "ab 809 €", keramik: "ab 1.119 €" });
+  await configure({ tierhaare: "mittel", geruch: "stark" });
+  await kartenpreise({ tierhaare: "60 €", geruch: "Richtwert 99 €" });
+  // Die Aufschlüsselung erklärt die 9er-Endung, statt einen Posten „Rundung +1 €“ zu zeigen.
+  await configure({});
+  const zeilen = (await page.locator("#kf-preis-zeilen").textContent()) ?? "";
+  if (/Rundung|128 €/.test(zeilen) || !/Einzelbeträge zusammen\s*167 €\s*Auf die nächste 9 gerundet\s*169 €/.test(zeilen)) problems.push(`${width}px Aufschlüsselung: ${zeilen}`);
+  else results.push(`${width}px Aufschlüsselung: 167 € zusammen, auf die nächste 9 gerundet 169 €`);
 
   // Ratgeber: Empfehlungen aus Zustand und Ziel, jede mit Grund, vorgewählt und abwählbar.
   await configure({ material: "leder", sitze: "mittel", lack: "mittel", ziel: "wie_neu" });
