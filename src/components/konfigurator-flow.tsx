@@ -1,5 +1,5 @@
 import { lossburgLocation } from "@/data/home-location";
-import { freePickupWord } from "@/data/site";
+import { freePickupWord, PARTNER_SEITE } from "@/data/site";
 import { useMemo, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { InquiryConfirmation } from "@/components/inquiry-confirmation";
@@ -11,7 +11,6 @@ import {
   ANNAHME_ORTE,
   AUFBAUTEN,
   KONFIGURATOR_SCHRITTE,
-  PARTNER_SEITE,
   PFLICHT_ZEILEN,
   STARTAUSWAHL,
   ZUSTAND_ZEILEN,
@@ -116,7 +115,7 @@ function SoFunktionierts({ texte }: { texte: Record<string, string> }) {
         <li><b>Der Zustand.</b> Beantworte die Fragen ehrlich, dann passt auch der Preis.</li>
         <li><b>Dein Paket.</b> Wir empfehlen dir eins und fügen hinzu, was dein Auto braucht. Weitere Sonderleistungen kannst du selbst wählen.</li>
       </ol>
-      <p>Oldtimer, Luxus- und Sportwagen sehen wir uns immer persönlich an. Dafür gibt es hier keinen Festpreis.</p>
+      <p>Oldtimer, Luxusautos und Luxus-Sportwagen sehen wir uns immer persönlich an. Dafür gibt es hier keinen Festpreis.</p>
       <p>Der Preis gilt, wenn deine Angaben stimmen. Weicht etwas ab, besprechen wir es vorher. Ohne deine Freigabe machen wir nichts.</p>
       <p><b>Was nicht geht:</b> Tiefe Kratzer, Steinschläge und Lackschäden lassen sich nicht wegpolieren. Wir messen die Lackdicke. Ist der Lack zu dünn, polieren wir nur schonend. Bei einem sehr schlechten Zustand holen wir das Beste heraus, aber es wird kein Neuwagen. Welche Spuren bleiben, besprechen wir vorher.</p>
     </details>
@@ -344,11 +343,16 @@ export function KonfiguratorFlow({
     zeigeFrage(key);
   }
   /** Zum Fehler springen: erst das Feld selbst, sonst die erste offene Antwort. */
-  const zumFehler = (selector: string) => requestAnimationFrame(() => {
-    const ziel = top.current?.querySelector<HTMLElement>(selector);
-    ziel?.focus({ preventScroll: true });
-    ziel?.scrollIntoView({ block: "center" });
-  });
+  const zumFehler = (selector: string) => {
+    const vorher = document.activeElement;
+    requestAnimationFrame(() => {
+      // Wer inzwischen in ein anderes Feld gegangen ist, behält es. Sonst landete das Getippte im falschen Feld.
+      if (document.activeElement !== vorher && top.current?.contains(document.activeElement) && document.activeElement?.matches("input, textarea")) return;
+      const ziel = top.current?.querySelector<HTMLElement>(selector);
+      ziel?.focus({ preventScroll: true });
+      ziel?.scrollIntoView({ block: "center" });
+    });
+  };
   function weiter() {
     if (frageOffen(frage)) {
       if (frage.key === "auto") {
@@ -706,7 +710,7 @@ export function KonfiguratorFlow({
                     ))}
                   </div>
                   {erkennung.art === "unbekannt" ? <button type="button" role="switch" aria-checked={auswahl.luxus} className="kf-switch" data-luxus onClick={() => setzeAuto({ luxus: !auswahl.luxus })}>
-                    <span><b>Luxus- oder Sportwagen</b><small>{texte["frage:luxus"] ?? "Zum Beispiel S-Klasse. Diese Autos sehen wir uns immer persönlich an."}</small></span>
+                    <span><b>Luxusauto oder Luxus-Sportwagen</b><small>{texte["frage:luxus"] ?? "Zum Beispiel S-Klasse. Diese Autos sehen wir uns immer persönlich an."}</small></span>
                     <span className="kf-switch__toggle" aria-hidden="true" />
                   </button> : null}
                 </>

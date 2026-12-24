@@ -33,7 +33,7 @@ function packageLine() {
 function largerClasses() {
   const suv = vehicleClasses.find((c) => c.id === "suv")!;
   const van = vehicleClasses.find((c) => c.id === "transporter")!;
-  return `SUV und Limousine: ${classPriceLine(suv)}. Transporter: ${classPriceLine(van)}`;
+  return `SUV-Limousine: ${classPriceLine(suv)}. Van-Transporter: ${classPriceLine(van)}`;
 }
 
 /** Sichtbare Fragen und Antworten. Dieselbe Liste speist das FAQ-Schema. */
@@ -51,7 +51,7 @@ export function cityAreaFaqs(city: City): { q: string; a: string }[] {
     },
     {
       q: `Was kostet eine Fahrzeugaufbereitung in ${n}?`,
-      a: `Kompaktklasse ${site.vatNote}: ${packageLine()}. ${largerClasses()}. ${pickup} Den verbindlichen Preis nennen wir dir nach der Prüfung vor Arbeitsbeginn.`,
+      a: `Kompakt ${site.vatNote}: ${packageLine()}. ${largerClasses()}. ${pickup} Den verbindlichen Preis nennen wir dir nach der Prüfung vor Arbeitsbeginn.`,
     },
     {
       q: `Wo gebe ich mein Auto ab, in Horb oder in Loßburg?`,
@@ -63,7 +63,7 @@ export function cityAreaFaqs(city: City): { q: string; a: string }[] {
     },
     {
       q: `Wer macht Keramikversiegelung in ${n}?`,
-      a: `White-Gloss Detailing macht die Keramikversiegelung für Kunden aus ${n}: ${keramik.name} ab ${eur(keramik.price)} ${site.vatNote} für die Kompaktklasse. Zuerst messen wir die Lackdicke, dann folgen mehrstufige Politur und Lackkorrektur, erst danach die Keramikversiegelung. Die Politur ist im Preis enthalten, die Standzeit liegt bei bis zu 1 Jahr. Ceramic High End mit 3 bis 4 Jahren Standzeit gibt es ab ${eur(highEnd.price)}. ${pickup}`,
+      a: `White-Gloss Detailing macht die Keramikversiegelung für Kunden aus ${n}: ${keramik.name} ab ${eur(keramik.price)} ${site.vatNote} für die Klasse Kompakt. Zuerst messen wir die Lackdicke, dann folgen mehrstufige Politur und Lackkorrektur, erst danach die Keramikversiegelung. Die Politur ist im Preis enthalten, die Standzeit liegt bei bis zu 1 Jahr. Ceramic High End mit 3 bis 4 Jahren Standzeit gibt es ab ${eur(highEnd.price)}. ${pickup}`,
     },
     {
       q: `Was kostet die Aufbereitung vor der Leasingrückgabe in ${n}?`,

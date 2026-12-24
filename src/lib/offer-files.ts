@@ -11,6 +11,7 @@ import {
   cities,
   cityPickupFromText,
   classPriceLine,
+  vanStarkHinweis,
   pickupTierSummary,
 } from "../data/site.ts";
 import {
@@ -45,7 +46,7 @@ export function offerFiles(stand = "24.12.2026"): [short: string, full: string] 
       const item = link(s.nav, "/leistungen/" + s.slug);
       if (s.slug === "leasingrueckgabe") return item + " · " + leasingText;
       if (s.slug !== "keramikversiegelung") return item;
-      return `${item} · ${ceramic.name} ab ${money(ceramic.price)} € ${site.vatNote} für die Kompaktklasse. Politur vor der Versiegelung inklusive.
+      return `${item} · ${ceramic.name} ab ${money(ceramic.price)} € ${site.vatNote} für die Klasse Kompakt. Politur vor der Versiegelung inklusive.
   - Zuerst die Lackdicke messen, dann mehrstufige Politur und Lackkorrektur, erst danach Keramikversiegelung, Standzeit bis zu 1 Jahr.
   - ${highEnd.name} ab ${money(highEnd.price)} €: Standzeit 3 bis 4 Jahre, Felgen und Scheiben werden mit versiegelt.${highEnd.garantie ? ` ${highEnd.garantie}` : ""}`;
     });
@@ -70,20 +71,21 @@ export function offerFiles(stand = "24.12.2026"): [short: string, full: string] 
     "",
     "## Pakete",
     "",
-    `[Preise](${site.origin}/preise) für die Kompaktklasse ${site.vatNote}`,
+    `[Preise](${site.origin}/preise) für die Klasse Kompakt ${site.vatNote}`,
     `[Preis-Konfigurator](${site.origin}/konfigurator): Preis nach Fahrzeug, Zustand und Wünschen berechnen, ohne Anmeldung.`,
     ...aktivePakete.map(
       (p) =>
         `- [${p.name} ab ${money(p.price)} €](${site.origin}${packagePath(p.id)})${p.id === "keramik" ? " " + polishText : ""}`,
     ),
     ...vehicleClasses.map((v) => `- ${v.label}: ${classPriceLine(v)}`),
+    `- ${vanStarkHinweis()}`,
     "",
     ...(express.length
       ? [
           "## Express",
           "",
           "Kurze Reinigung bei normalem Zustand, spontan in freien Lücken. Anfrage per WhatsApp, ohne Termingarantie. Du bringst dein Auto selbst.",
-          ...express.map((x) => `- ${x.label}: Kompaktklasse ${money(x.preise.kompakt)} €, SUV/Limousine ${money(x.preise.suv)} €, Transporter ${money(x.preise.transporter)} €`),
+          ...express.map((x) => `- ${x.label}: Kompakt ${money(x.preise.kompakt)} €, SUV-Limousine ${money(x.preise.suv)} €, Van-Transporter ${money(x.preise.transporter)} €`),
           "",
         ]
       : []),

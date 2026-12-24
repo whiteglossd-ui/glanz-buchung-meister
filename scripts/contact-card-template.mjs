@@ -144,7 +144,7 @@ export function renderContactCard(contact, brandImage = null) {
     </div>
     <section class="section" aria-labelledby="pakete">
       <h2 id="pakete">Pakete</h2>
-      <p class="hint">Für die Kompaktklasse, ${h(contact.vatNote)}</p>
+      <p class="hint">Für die Klasse Kompakt, ${h(contact.vatNote)}</p>
       <div class="packages">
         ${packageLinks}
       </div>

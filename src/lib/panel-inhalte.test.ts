@@ -4,7 +4,7 @@ import { afterEach, test } from "node:test";
 import { KEINE_INHALTE, mitPanelFragen, neuePanelFragen, panelInhalte, panelSeiten, setPanelInhalte } from "../data/panel-inhalte.ts";
 import { homeCopy } from "../data/home-copy.ts";
 import { servicePageCopy } from "../data/service-page-copy.ts";
-import { cities, cityPickupFee, express, faqs, freePickupLocations, freePickupWord, packages, services } from "../data/site.ts";
+import { cities, cityPickupFee, express, faqs, freePickupLocations, freePickupWord, packages, PARTNER_SEITE, partnerleistungen, services } from "../data/site.ts";
 import { closedDays, holidayNotice, openingHours, workshopCopy } from "../data/workshop-hours.ts";
 import { FASSUNG_PROTOCOL, FASSUNG_PROTOCOL_V3, fassungSitemap, verifyFassung, type FassungState, type PriceModel } from "./fassung.server.ts";
 import { feiertag } from "./feiertage.mjs";
@@ -148,6 +148,12 @@ test("Angebot: ohne Änderung im Panel bleiben alle eingebauten Pakettexte, geä
     return panelInhalteAus({ source: "fassung", revision: 1, publishedAt: "2026-12-24T07:00:00.000Z", priceModel: PRICE_MODEL_V10 as PriceModel, karten: [], texte: [], faq: [], inhalte: {}, angebot });
   };
   assert.equal(mit(() => {}), KEINE_INHALTE);
+  // /preise zeigt dieselben Partnerleistungen wie der Konfigurator, auch nach einer Änderung im Panel.
+  assert.deepEqual(partnerleistungen, ANGEBOT_V10.partner);
+  for (const p of partnerleistungen) assert.ok(PARTNER_SEITE[p.id], p.id);
+  setPanelInhalte(mit((a) => (a.partner = [{ id: "hagel", label: "Hagel", text: "", preisEur: 90 }])));
+  assert.deepEqual(partnerleistungen, [{ id: "hagel", label: "Hagel", text: "", preisEur: 90 }]);
+  setPanelInhalte(KEINE_INHALTE);
 
   const vorher = JSON.stringify(packages);
   setPanelInhalte(mit((a) => (a.express[0].preise.kompakt = 29)));

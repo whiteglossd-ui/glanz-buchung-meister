@@ -201,8 +201,8 @@ async function inhaltePruefen() {
   modell.extras.motorraum.priceEur = 130;
   angebot.extras.find((extra) => extra.id === "motorraum").text = MOTORRAUM;
   angebot.express[0].preise.kompakt = 29;
-  // Zuordnung aus dem Panel: Der Touran gilt als Van, die Rückfrage entfällt.
-  angebot.fahrzeuge = [{ id: "vw-touran", marke: "VW", modell: "Touran", aufbau: "van" }];
+  // Zuordnung aus dem Panel: Der Sharan gilt als Van, die Rückfrage entfällt.
+  angebot.fahrzeuge = [{ id: "vw-sharan", marke: "VW", modell: "Sharan", aufbau: "van" }];
   await veroeffentlichen(4, modell, EINZELPREISE, {}, {}, INHALTE, angebot, [{ key: "frage:innen", text: FRAGE }]);
   const klar = (text) => text.replace(/&amp;/g, "&").replace(/<!-- -->|\u00ad/g, "").replace(/&nbsp;|\u00a0/g, " ");
   for (const [path, texte] of Object.entries(ERWARTET)) {
@@ -245,9 +245,9 @@ async function inhaltePruefen() {
   else results.push("/konfigurator: Frage, Zusatz mit Text und Preis und Express-Preis aus dem Panel übernommen");
   await page.locator(".kf-steps__btn").first().click();
   await ablauf.frage("auto");
-  await ablauf.auto({ marke: "Volkswagen", modell: "Touran", baujahr: "2019" });
+  await ablauf.auto({ marke: "Volkswagen", modell: "Sharan", baujahr: "2019" });
   const erkannt = await page.locator("[data-erkannt]").getAttribute("data-erkannt", { timeout: 5_000 }).catch(() => null);
-  if (erkannt !== "van") problems.push(`/konfigurator: Zuordnung Touran aus dem Panel fehlt (${erkannt})`);
+  if (erkannt !== "van") problems.push(`/konfigurator: Zuordnung Sharan aus dem Panel fehlt (${erkannt})`);
   else results.push("/konfigurator: Zuordnung Modell zu Größe aus dem Panel übernommen");
   await context.close();
 }

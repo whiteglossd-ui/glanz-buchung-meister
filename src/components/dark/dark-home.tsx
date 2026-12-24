@@ -785,7 +785,7 @@ export function DarkHome({
           <nav className="sh-loc__switch" aria-label="Standort wählen">
             <span className="sh-loc__switch-l">Dein Standort</span>
             <Link to="/" aria-current={!regional ? "page" : undefined}>
-              {site.city} <small>Werkstatt</small>
+              {site.city} <small>Büro/Annahme</small>
             </Link>
             <Link to="/freudenstadt-lossburg" aria-current={regional ? "page" : undefined}>
               Loßburg (Kreis Freudenstadt) <small>Neueröffnung {lossburgLocation.opening}</small>

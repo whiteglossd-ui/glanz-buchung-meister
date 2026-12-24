@@ -146,7 +146,7 @@ test("White-Gloss Ceramic keeps the quoted starting price, treatment order and A
     .split("](https://white-gloss.de/leistungen/keramikversiegelung)")[1]?.split(/\n(?:-|#)/)[0] ?? "";
   for (const text of [lead, summary]) {
     assert.match(text, /ab 599\s€ inkl\. 19 % MwSt\./);
-    assert.ok(text.includes("Kompaktklasse") && !/ca\. \d+ (Std|Tage)/.test(text));
+    assert.ok(text.includes("Kompakt") && !/ca\. \d+ (Std|Tage)/.test(text));
     assert.doesNotMatch(text, /bis \d+\s*km/i);
   }
   assert.match(lead, /Politur vor der Versiegelung inklusive/);
@@ -173,7 +173,7 @@ test("White-Gloss Ceramic keeps the quoted starting price, treatment order and A
   assert.equal(answer("Ist die Politur vor der Keramikversiegelung inklusive?"),
     "Ja, mehrstufige Politur und Lackkorrektur nach Lackdickenmessung sind im Ceramic-Paket ab 599 € enthalten, bei Ceramic High End ebenso.");
   assert.match(answer("Was kostet Keramikversiegelung bei White-Gloss?"),
-    /ab 599\s€.*Kompaktklasse.*SUV\/Limousine.*ab 749\s€.*Transporter.*ab 929\s€.*Prüfung.*vor Arbeitsbeginn/);
+    /ab 599\s€.*Kompakt.*SUV-Limousine.*ab 749\s€.*Van-Transporter.*ab 929\s€.*Prüfung.*vor Arbeitsbeginn/);
   // Nur die eine Garantie für Ceramic High End und die beiden Standzeiten von Lars (24.12.2026, 02:02 Uhr) sind erlaubt.
   const rest = JSON.stringify({ page, copy, summary }).replaceAll(highEndGarantie, "").replace(/(?:bis zu 1 Jahr|3 bis 4 Jahren?)(?: Standzeit)?/g, "");
   assert.doesNotMatch(rest, /garantie|\d+\s*Jahr|(?:1[.\s]?800|3[.\s]?000)\s*€/i);

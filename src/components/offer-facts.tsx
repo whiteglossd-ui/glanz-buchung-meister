@@ -110,7 +110,7 @@ export function OfferFacts({ city }: { city?: City }) {
             </PackageLink>
           </span>
         ))}
-        Kompaktklasse {site.vatNote}{" "}
+        Kompakt {site.vatNote}{" "}
         <a className="underline" href="/preise">
           Preise aller Fahrzeugklassen
         </a>

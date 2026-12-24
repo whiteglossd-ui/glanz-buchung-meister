@@ -652,7 +652,7 @@ test("both home variants render one conversion flow and an accessible location c
     assert.match(text(html), /★★★★★ 4,9 von 5 · 22 Google-Bewertungen/);
     assert.doesNotMatch(html, /Erfahrungen unserer Kunden|Wir können nicht unabhängig überprüfen/);
     assert.match(html, /aria-pressed="true">Signature/);
-    assert.match(html, /aria-pressed="true">Kompaktklasse/);
+    assert.match(html, /aria-pressed="true">Kompakt/);
     assert.match(html, /ab 379\s€<small>inkl\. 19 % MwSt\./);
     const home = location === "horb" ? "/" : "/freudenstadt-lossburg";
     assert.ok(html.includes(`href="${home}#rundum-anfrage"`), `${location}: Rundum link stays on the location page`);

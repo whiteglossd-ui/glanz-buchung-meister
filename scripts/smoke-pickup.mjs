@@ -20,8 +20,8 @@ export function matchesPickupTable(table, legacyRollback) {
       /11–20 km 50\s*€/i.test(text) && /21–50 km 70\s*€/i.test(text);
   }
   const free = rows.filter((row) => / kostenlos$/i.test(row));
-  if (free.length !== 1) return false;
-  const listed = free[0].replace(/ kostenlos$/i, "").split(/, | und /);
+  // Eine Zeile je Ort oder alle Orte in einer Zeile. Es zählt, dass genau die neun Orte dastehen.
+  const listed = free.flatMap((row) => row.replace(/ kostenlos$/i, "").split(/, | und /));
   const byAddress = rows.find((row) => /nach Entfernung/i.test(row));
   return Boolean(
     listed.length === freeCities.length && freeCities.every((name) => listed.includes(name)) &&

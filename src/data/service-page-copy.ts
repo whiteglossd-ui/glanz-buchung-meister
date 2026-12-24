@@ -59,7 +59,7 @@ export const servicePageCopy: Partial<Record<string, ServiceCopy>> = priced(() =
       },
       {
         q: "Was kostet Keramikversiegelung bei White-Gloss?",
-        a: `White-Gloss Ceramic kostet ab ${prices.keramik} € inkl. 19 % MwSt. für die Kompaktklasse. Für SUV/Limousine kostet es ab ${klassenPreis("keramik", "suv").toLocaleString("de-DE")} €, für Transporter ab ${klassenPreis("keramik", "transporter").toLocaleString("de-DE")} €. Ceramic High End mit 3 bis 4 Jahren Standzeit beginnt bei ${prices.highend.toLocaleString("de-DE")} €. Den verbindlichen Preis nennen wir nach Prüfung deines Fahrzeugs vor Arbeitsbeginn.`,
+        a: `White-Gloss Ceramic kostet ab ${prices.keramik} € inkl. 19 % MwSt. für die Klasse Kompakt. In der Klasse SUV-Limousine kostet es ab ${klassenPreis("keramik", "suv").toLocaleString("de-DE")} €, in der Klasse Van-Transporter ab ${klassenPreis("keramik", "transporter").toLocaleString("de-DE")} €. Ceramic High End mit 3 bis 4 Jahren Standzeit beginnt bei ${prices.highend.toLocaleString("de-DE")} €. Bei Van-Transportern in starkem Zustand sehen wir uns das Auto zuerst persönlich an. Den verbindlichen Preis nennen wir nach Prüfung deines Fahrzeugs vor Arbeitsbeginn.`,
       },
       {
         q: "Holt ihr mein Auto für die Keramikversiegelung auch in Freudenstadt ab?",
@@ -115,7 +115,7 @@ export const servicePageCopy: Partial<Record<string, ServiceCopy>> = priced(() =
     questions: [
       {
         q: "Was kostet die Leasingaufbereitung?",
-        a: `Für die Leasingrückgabe empfehlen wir White-Gloss Signature ab ${leasingFromPrice} € für die Kompaktklasse ${site.vatNote} Dazu gehören Tiefenreinigung, Politur und Wachs. Der Endpreis hängt vom Fahrzeug und seinem Zustand ab. Wir besprechen ihn mit dir, bevor wir anfangen.`,
+        a: `Für die Leasingrückgabe empfehlen wir White-Gloss Signature ab ${leasingFromPrice} € für die Klasse Kompakt ${site.vatNote} Dazu gehören Tiefenreinigung, Politur und Wachs. Der Endpreis hängt vom Fahrzeug und seinem Zustand ab. Wir besprechen ihn mit dir, bevor wir anfangen.`,
       },
       {
         q: "Wann sollte ich vor der Leasingrückgabe kommen?",

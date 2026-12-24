@@ -39,7 +39,7 @@ export function selectedExtras(id: PackageId, raw: string) {
     .filter((e) => keys.has(e.id) && !extraIncluded(id, e.id))
     .map((e) => e.id);
 }
-/** Einstiegspreis eines Pakets (Kompaktklasse). */
+/** Einstiegspreis eines Pakets (Kompakt). */
 export const packagePrice = (id: PackageId) => packages.find((p) => p.id === id)!.price;
 export function packagePath(id: PackageId) {
   return `/pakete/${packageSlug[id]}`;
@@ -60,7 +60,7 @@ export function localQuestions(city: City) {
     { q: `Was kostet der Hol- und Bringservice in ${city.name}?`, a: pickupLine(city) },
     {
       q: `Welche Pakete gibt es für ${city.name} und wie lange dauern sie?`,
-      a: `${offerSummary}. Die Preise gelten für die Kompaktklasse ${site.vatNote} Wie lange wir brauchen, hängt vom Zustand deines Autos ab.`,
+      a: `${offerSummary}. Die Preise gelten für die Klasse Kompakt ${site.vatNote} Wie lange wir brauchen, hängt vom Zustand deines Autos ab.`,
     },
     {
       q: `Was ist bei Ceramic für Kunden aus ${city.name} dabei?`,

@@ -225,7 +225,7 @@ test("deal payload keeps website catalog, WG id and class factor", () => {
   assert.match(String(body.comments), /white-gloss.de\/#buchung/);
   assert.equal(body.ufCrmWgPackage, "White-Gloss Signature");
   assert.match(String(body.ufCrmWgExtras), /Felgenreinigung/);
-  assert.equal(body.ufCrmWgClass, "SUV / Limousine");
+  assert.equal(body.ufCrmWgClass, "SUV-Limousine");
   assert.equal(body.ufCrmWgCity, "Nagold");
   assert.equal(body.amount, 689);
   const items = bookingLineItems(booking, DEFAULT_PRODUCT_MAP);

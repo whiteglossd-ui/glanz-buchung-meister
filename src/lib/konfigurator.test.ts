@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { feiertag } from "./feiertage.mjs";
+import { vehicleClasses } from "../data/site.ts";
 import { PRICE_MODEL_V10 } from "./price-engine-v10.mjs";
 import {
   ABHOL_ORTE,
@@ -74,16 +75,20 @@ test("VW Golf 2019: keine Frage nach der Größe, nur bei unklaren Autos genau e
   assert.deepEqual(fragen("Volkswagen", "golf 7 gti"), ohne);
   assert.deepEqual(fragen("Porsche", "911"), ohne, "Begutachtung braucht keine Größe");
   assert.deepEqual(fragen("Testmarke", "Modell", "1985"), ohne, "Oldtimer erkennen wir am Baujahr");
-  assert.equal(fragen("VW", "Touran")[1], "aufbau");
+  for (const [marke, modell] of [["VW", "Touran"], ["VW", "Caddy"], ["Audi", "TT"]]) assert.deepEqual(fragen(marke, modell), ohne, modell);
+  assert.deepEqual([mit({ marke: "VW", modell: "Touran" }), mit({ marke: "VW", modell: "Caddy Maxi" }), mit({ marke: "Audi", modell: "TT" }), mit({ marke: "BMW", modell: "Z4" })].map((a) => a.fahrzeug), ["van_transporter", "van_transporter", "mittelklasse", "mittelklasse"]);
+  assert.equal(fragen("VW", "Sharan")[1], "aufbau");
   assert.equal(fragen("Testmarke", "Modell")[1], "aufbau");
-  assert.deepEqual(autoLage(mit({ marke: "VW", modell: "Touran" }), ANGEBOT).nachfrage, ["mittelklasse", "van"]);
-  assert.deepEqual(autoLage(mit(), ANGEBOT).nachfrage, ["kleinwagen", "kompakt", "mittelklasse", "limousine", "suv", "cabrio", "van"]);
+  assert.deepEqual(autoLage(mit({ marke: "VW", modell: "Sharan" }), ANGEBOT).nachfrage, ["mittelklasse", "van"]);
+  assert.deepEqual(autoLage(mit(), ANGEBOT).nachfrage, ["kompakt", "suv", "van"]);
+  assert.deepEqual([...new Set(AUFBAUTEN.filter((x) => x.key !== "oldtimer").map((x) => x.titel))], ["Kompakt", "SUV-Limousine", "Van-Transporter"], "Klassennamen wie auf /preise");
+  assert.deepEqual(vehicleClasses.map((x) => x.label), ["Kompakt", "SUV-Limousine", "Van-Transporter"]);
   // Erkanntes gilt immer, egal was vorher gewählt war. Ein Eintrag aus dem Panel geht vor.
   assert.deepEqual([mit({ marke: "VW", modell: "Tiguan", aufbau: "van", luxus: true })].map((a) => [a.aufbau, a.fahrzeug, a.luxus]), [["suv", "mittelklasse", false]]);
-  const angebot = { ...ANGEBOT, fahrzeuge: [{ id: "touran", marke: "VW", modell: "Touran", aufbau: "van" as const }] };
-  assert.equal(autoLage(mit({ marke: "Volkswagen", modell: "Touran 2.0 TDI" }), angebot).nachfrage, null);
-  assert.equal(mitAuto(mit({ marke: "Volkswagen", modell: "Touran 2.0 TDI" }), angebot).fahrzeug, "van_transporter");
-  assert.equal(autoGroesse(mit({ marke: "Porsche", modell: "911" }), ANGEBOT), "Luxus- oder Sportwagen");
+  const angebot = { ...ANGEBOT, fahrzeuge: [{ id: "sharan", marke: "VW", modell: "Sharan", aufbau: "van" as const }] };
+  assert.equal(autoLage(mit({ marke: "Volkswagen", modell: "Sharan 2.0 TDI" }), angebot).nachfrage, null);
+  assert.equal(mitAuto(mit({ marke: "Volkswagen", modell: "Sharan 2.0 TDI" }), angebot).fahrzeug, "van_transporter");
+  assert.equal(autoGroesse(mit({ marke: "Porsche", modell: "911" }), ANGEBOT), "Luxusauto oder Luxus-Sportwagen");
 });
 
 test("Baujahr: gültiger Bereich wird genannt, Zukunft abgelehnt, Oldtimer bleiben möglich", () => {
@@ -97,6 +102,7 @@ test("Baujahr: gültiger Bereich wird genannt, Zukunft abgelehnt, Oldtimer bleib
 test("Acht Aufbauten, Preis nur über die V10-Klassen", () => {
   assert.deepEqual(AUFBAUTEN.map((x) => x.key), ["kleinwagen", "kompakt", "mittelklasse", "limousine", "suv", "cabrio", "van", "oldtimer"]);
   for (const x of AUFBAUTEN) assert.ok(Object.hasOwn(m.vehicleClasses, x.klasse), x.key);
+  assert.equal(mit({ marke: "Fiat", modell: "500" }).fahrzeug, "kompakt", "Kleinwagen heißen Kompakt und rechnen auch so");
   assert.deepEqual([mit({ aufbau: "suv" }).fahrzeug, mit({ aufbau: "van" }).fahrzeug, mit({ luxus: true }).fahrzeug], ["mittelklasse", "van_transporter", "luxus"]);
 });
 
@@ -228,6 +234,8 @@ test("Zusätze aus dem Zustand: mit Grund, abwählbar, nur zwingende bleiben", (
   const keys = (changes: Partial<Auswahl>) => zusatzKarten(mit(changes), KATALOG).map((k) => k.key);
   assert.ok(!keys({}).some((k) => /leder|alcantara|cabrio/.test(k)));
   assert.ok(keys({ material: "leder" }).includes("lederpflege") && keys({ material: "alcantara" }).includes("alcantara") && keys({ aufbau: "cabrio" }).includes("cabrio_reinigung"));
+  // Unbekanntes Auto: Die Auswahl hat nur drei Klassen, das Verdeck erkennen wir am Modell.
+  assert.ok(keys({ aufbau: "suv", modell: "Modell Cabrio" }).includes("cabrio_reinigung") && !keys({ aufbau: "suv" }).includes("cabrio_reinigung"));
 });
 
 test("Innenraum und Sitze sind ein Arbeitsgang: Es zählt die höhere Stufe, nie beide", () => {
@@ -350,13 +358,16 @@ test("Anfrage-Prüfung: Server rechnet selbst, Wochenende und Fremdwerte werden 
   assert.equal(ok.preisEur, zusammenfassung(gut.auswahl).preisEur);
   assert.equal("test" in ok.inquiry, false, "echte Anfrage, keine Testanfrage");
   assert.deepEqual([ok.inquiry.total_cents, ok.inquiry.pickup_requested, ok.inquiry.city_slug, ok.inquiry.package_id, ok.inquiry.extra_ids], [ok.preisEur! * 100, true, "freudenstadt", "signature", ["tierhaare"]]);
-  assert.match(ok.inquiry.note, /^Anfrage aus dem Preis-Konfigurator\nFahrzeug: Testmarke Modell, Baujahr 2020, Kompaktklasse\nZustand: Innenraum Mittel, Sitzbezug Stoff/);
+  assert.match(ok.inquiry.note, /^Anfrage aus dem Preis-Konfigurator\nFahrzeug: Testmarke Modell, Baujahr 2020, Kompakt\nZustand: Innenraum Mittel, Sitzbezug Stoff/);
   assert.match(ok.inquiry.note, /\nPaket: Signature \(empfohlen war Classic\)\n/);
   assert.match(ok.inquiry.note, /\nHol- und Bringservice: Freudenstadt \(kostenlos\)$/);
   // Der Browser bestimmt weder Preisklasse noch Größe, sobald wir das Auto kennen.
   assert.equal(pruefeAnfrage({ ...gut, auswahl: { ...gut.auswahl, marke: "VW", modell: "Golf", aufbau: "van", fahrzeug: "van_transporter" } }, KATALOG, heute).inquiry.class_id, "kompakt");
-  assert.throws(() => pruefeAnfrage({ ...gut, auswahl: { ...gut.auswahl, marke: "VW", modell: "Touran", aufbau: "kompakt" } }, KATALOG, heute), /Größe/);
+  assert.throws(() => pruefeAnfrage({ ...gut, auswahl: { ...gut.auswahl, marke: "VW", modell: "Sharan", aufbau: "kompakt" } }, KATALOG, heute), /Größe/);
+  assert.equal(pruefeAnfrage({ ...gut, auswahl: { ...gut.auswahl, marke: "VW", modell: "Touran", aufbau: "kompakt" } }, KATALOG, heute).inquiry.class_id, "van_transporter");
   assert.equal(pruefeAnfrage({ ...gut, auswahl: { ...gut.auswahl, aufbau: "van" } }, KATALOG, heute).inquiry.class_id, "van_transporter");
+  for (const [aufbau, klasse] of [["kleinwagen", "kompakt"], ["limousine", "mittelklasse"], ["cabrio", "mittelklasse"]] as const)
+    assert.equal(pruefeAnfrage({ ...gut, auswahl: { ...gut.auswahl, aufbau } }, KATALOG, heute).inquiry.class_id, klasse, aufbau);
   const classic = pruefeAnfrage(roh({ paket: "classic", abholung: "freudenstadt" }), KATALOG, heute).inquiry;
   assert.deepEqual([classic.city_slug, classic.pickup_requested], ["", false], "Classic ohne Hol- und Bringservice");
   assert.match(classic.note, /Selbst bringen: Horb am Neckar/);
@@ -375,7 +386,7 @@ test("Anfrage-Prüfung: Server rechnet selbst, Wochenende und Fremdwerte werden 
   // Rückruf statt Festpreis: ohne Telefonnummer geht es nicht.
   assert.throws(() => pruefeAnfrage(roh({ luxus: true }), KATALOG, heute), /zurückrufen/);
   const luxus = pruefeAnfrage(roh({ luxus: true }, { telefon: "07451 000000" }), KATALOG, heute);
-  assert.match(luxus.inquiry.note, /, Luxus- oder Sportwagen\n[\s\S]*Preis nach Begutachtung[\s\S]*Bitte zurückrufen/);
+  assert.match(luxus.inquiry.note, /, Luxusauto oder Luxus-Sportwagen\n[\s\S]*Preis nach Begutachtung[\s\S]*Bitte zurückrufen/);
   assert.deepEqual([luxus.preisEur, luxus.inquiry.total_cents], [null, 0]);
 });
 
@@ -423,10 +434,10 @@ test("Fester Bedarf der Seite: Jedes fehlende Paket, jede Klasse und jede Stufe 
   for (const [key, extra] of Object.entries(m.extras))
     for (const stufe of Object.keys((extra as { stages?: object }).stages ?? {}))
       gefunden.push(...fehltImKonfigurator(modell((x) => delete x.extras[key].stages[stufe])));
-  // Genau das, was V10 an Paketen, Klassen und Stufen hat. Das Panel prüft beim Speichern und Veröffentlichen dieselbe Liste.
+  // Genau das, was V10 an Paketen, Klassen und Stufen hat. „kleinwagen“ braucht die Seite nicht mehr, Kleinwagen rechnen als Kompakt. Das Panel prüft beim Speichern und Veröffentlichen dieselbe Liste.
   assert.deepEqual(gefunden, [
     "paket:classic", "paket:signature", "paket:ceramic", "paket:high_end",
-    "klasse:kleinwagen", "klasse:kompakt", "klasse:mittelklasse", "klasse:van_transporter", "klasse:luxus", "klasse:oldtimer",
+    "klasse:kompakt", "klasse:mittelklasse", "klasse:van_transporter", "klasse:luxus", "klasse:oldtimer",
     "extra:tierhaare:leicht", "extra:tierhaare:mittel", "extra:tierhaare:stark",
     "extra:geruch:leicht", "extra:geruch:deutlich", "extra:geruch:stark",
     "extra:dachhimmel:leicht", "extra:dachhimmel:flecken", "extra:dachhimmel:stark",

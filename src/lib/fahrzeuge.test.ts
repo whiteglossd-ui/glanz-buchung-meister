@@ -26,12 +26,23 @@ test("Kombi und Cabrio: Der Zusatz zählt", () => {
 });
 
 test("Kleine Vans und Hochdachkombis: nicht raten, nachfragen", () => {
-  for (const [marke, modell] of [["VW", "Touran"], ["VW", "Caddy"], ["VW", "Sharan"], ["Opel", "Zafira"], ["Citroen", "Berlingo"], ["Ford", "Transit Connect"]]) assert.equal(kurz(marke, modell), "mittelklasse/van", modell);
+  for (const [marke, modell] of [["VW", "Sharan"], ["Opel", "Zafira"], ["Citroen", "Berlingo"], ["Ford", "Transit Connect"]]) assert.equal(kurz(marke, modell), "mittelklasse/van", modell);
   for (const [marke, modell] of [["Mercedes", "B-Klasse"], ["VW", "Golf Plus"], ["BMW", "2er Active Tourer"]]) assert.equal(kurz(marke, modell), "kompakt/mittelklasse/van", modell);
 });
 
-test("Oberklasse und Sportwagen: persönliche Begutachtung", () => {
-  for (const [marke, modell] of [["Porsche", "911"], ["Mercedes", "S 500"], ["Mercedes-Benz", "S-Klasse"], ["BMW", "M8"], ["Audi", "R8"], ["Audi", "TT Roadster"], ["Tesla", "Model S"], ["Ford", "Mustang"]]) assert.equal(kurz(marke, modell), "begutachtung", modell);
+test("VW Touran und Caddy sind Vans, ohne Rückfrage (Lars, 24.12.2026)", () => {
+  for (const [marke, modell] of [["VW", "Touran"], ["Volkswagen", "Touran 2.0 TDI"], ["VW", "Caddy"], ["VW", "Caddy Maxi"], ["VW Nutzfahrzeuge", "VW Caddy Kombi"]]) assert.equal(kurz(marke, modell), "van", modell);
+});
+
+test("Normale Sportwagen: Größe steht fest, normaler Preis (Lars, 24.12.2026)", () => {
+  for (const [marke, modell, soll] of [
+    ["Audi", "TT", "mittelklasse"], ["Audi", "TT Coupé", "mittelklasse"], ["Audi", "TT Roadster", "cabrio"], ["BMW", "Z4", "cabrio"], ["BMW", "Z4 Coupé", "mittelklasse"], ["Mercedes", "SLK 200", "cabrio"], ["Mercedes", "CLK 200 Cabrio", "cabrio"],
+    ["Ford", "Mustang GT", "mittelklasse"], ["Ford", "Mustang Cabrio", "cabrio"], ["Toyota", "GR Supra", "mittelklasse"], ["Toyota", "GT86", "mittelklasse"], ["Nissan", "370Z", "mittelklasse"], ["Peugeot", "RCZ", "mittelklasse"], ["Alpine", "A110", "mittelklasse"], ["Subaru", "BRZ", "mittelklasse"],
+  ]) assert.equal(kurz(marke, modell), soll, `${marke} ${modell}`);
+});
+
+test("Oberklasse und Luxus-Sportwagen: persönliche Begutachtung", () => {
+  for (const [marke, modell] of [["Porsche", "911"], ["Mercedes", "S 500"], ["Mercedes-Benz", "S-Klasse"], ["BMW", "M8"], ["Audi", "R8"], ["Tesla", "Model S"], ["Porsche", "718 Cayman"], ["Mercedes", "AMG GT"], ["Mercedes", "SL 500"], ["BMW", "i8"], ["Nissan", "GT-R"], ["Chevrolet", "Corvette"], ["Jaguar", "F-Type"], ["Ford", "GT"]]) assert.equal(kurz(marke, modell), "begutachtung", modell);
   assert.equal(kurz("Ford", "Mustang Mach-E"), "suv");
 });
 
@@ -45,12 +56,12 @@ test("Unbekannt: nie geraten, bei Tippfehlern ein Vorschlag", () => {
 
 test("Einträge aus dem Panel gehen vor, der genauere gewinnt", () => {
   const liste = [
-    { id: "a", marke: "VW", modell: "Touran", aufbau: "van" as const },
+    { id: "a", marke: "VW", modell: "Sharan", aufbau: "van" as const },
     { id: "b", marke: "Audi", modell: "TT", aufbau: "cabrio" as const },
     { id: "c", marke: "VW", modell: "Golf R", aufbau: "begutachtung" as const },
     { id: "d", marke: "Neue Marke", modell: "Eins", aufbau: "suv" as const },
   ];
-  assert.deepEqual(erkenneFahrzeug("Volkswagen", "touran 1.6 TDI", liste), { art: "erkannt", aufbau: "van", name: "Touran" });
+  assert.deepEqual(erkenneFahrzeug("Volkswagen", "sharan 1.6 TDI", liste), { art: "erkannt", aufbau: "van", name: "Sharan" });
   assert.deepEqual(erkenneFahrzeug("audi", "TT Coupé", liste), { art: "erkannt", aufbau: "cabrio", name: "TT" });
   assert.equal(erkenneFahrzeug("VW", "Golf R", liste).art, "begutachtung");
   assert.equal(erkenneFahrzeug("VW", "Golf GTI", liste).art, "erkannt");

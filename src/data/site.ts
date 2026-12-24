@@ -2,7 +2,7 @@ import { aufNeun, klassenPreis, onPriceChange, priced, prices, stufenPreise, veh
 import { eur, money } from "../lib/utils.ts";
 import { lossburgAddressLabel, lossburgLocation } from "./home-location.ts";
 import { openingHours, workshopCopy } from "./workshop-hours.ts";
-import { mitPanelFragen, mitPanelLeistungen, mitPanelOrten, panelInhalte } from "./panel-inhalte.ts";
+import { mitPanelFragen, mitPanelLeistungen, mitPanelOrten, panelInhalte, type PanelPartner } from "./panel-inhalte.ts";
 
 export { openingHours };
 
@@ -74,20 +74,20 @@ export type VehicleClass = {
 export const vehicleClasses: VehicleClass[] = priced(() => [
   {
     id: "kompakt",
-    label: "Kompaktklasse",
+    label: "Kompakt",
     hint: "Kleinwagen und Kompaktwagen bis 4,30 m",
     factor: vehicleFactors.kompakt,
   },
   {
     id: "suv",
-    label: "SUV / Limousine",
-    hint: "Mittelklasse, Kombi, SUV bis 5,00 m",
+    label: "SUV-Limousine",
+    hint: "Mittelklasse, Kombi, Cabrio und SUV bis 5,00 m",
     factor: vehicleFactors.suv,
   },
   {
     id: "transporter",
-    label: "Transporter",
-    hint: "Vans und Nutzfahrzeuge über 5,00 m; Grenzfälle klären wir vor Auftragsannahme",
+    label: "Van-Transporter",
+    hint: "Vans und Transporter, zum Beispiel VW Touran, Caddy und VW Bus; Grenzfälle klären wir vor Auftragsannahme",
     factor: vehicleFactors.transporter,
   },
 ]);
@@ -133,7 +133,7 @@ export const packages: Package[] = priced(() => mitPanelPaketen([
     name: "White-Gloss Classic",
     searchLabel: "Reinigung innen und außen",
     seoName: "White-Gloss Classic – Innenraum- und Außenreinigung in Horb am Neckar",
-    body: `Für ein gepflegtes Auto im Alltag: Wir waschen dein Fahrzeug von Hand und reinigen Innenraum, Felgen, Reifen und Scheiben. Eine Sprühversiegelung rundet die Pflege ab. Ohne Lackpolitur; ab ${prices.basis}\u00a0€ inkl. MwSt. für die Kompaktklasse.`,
+    body: `Für ein gepflegtes Auto im Alltag: Wir waschen dein Fahrzeug von Hand und reinigen Innenraum, Felgen, Reifen und Scheiben. Eine Sprühversiegelung rundet die Pflege ab. Ohne Lackpolitur; ab ${prices.basis}\u00a0€ inkl. MwSt. für die Klasse Kompakt.`,
     price: prices.basis,
     items: [
       "Handwäsche mit pH-neutralem Shampoo",
@@ -149,7 +149,7 @@ export const packages: Package[] = priced(() => mitPanelPaketen([
     name: "White-Gloss Signature",
     searchLabel: "Reinigung und Lackpflege",
     seoName: "White-Gloss Signature – Lackpolitur und Innenraumreinigung Horb",
-    body: `Wenn Innenraum und Lack mehr Zuwendung brauchen: Zu den Leistungen von White-Gloss Classic kommen eine gründliche Lackreinigung, eine einstufige Politur und die Tiefenreinigung von Innenraum und Textilien. Anschließend tragen wir Wachs auf. Ab ${prices.premium}\u00a0€ inkl. MwSt. für die Kompaktklasse.`,
+    body: `Wenn Innenraum und Lack mehr Zuwendung brauchen: Zu den Leistungen von White-Gloss Classic kommen eine gründliche Lackreinigung, eine einstufige Politur und die Tiefenreinigung von Innenraum und Textilien. Anschließend tragen wir Wachs auf. Ab ${prices.premium}\u00a0€ inkl. MwSt. für die Klasse Kompakt.`,
     price: prices.premium,
     featured: true,
     items: [
@@ -167,7 +167,7 @@ export const packages: Package[] = priced(() => mitPanelPaketen([
     name: "White-Gloss Ceramic",
     searchLabel: "Lackkorrektur und Versiegelung",
     seoName: "White-Gloss Ceramic – Keramikversiegelung inkl. Lackkorrektur in Horb",
-    body: `Wir reinigen dein Auto innen und außen, messen die Lackdicke und polieren den Lack in zwei Stufen. Erst danach tragen wir die Keramikversiegelung auf, Standzeit bis zu 1 Jahr. Politur vor der Versiegelung inklusive. Ab ${prices.keramik}\u00a0€ inkl. 19 % MwSt. für die Kompaktklasse.`,
+    body: `Wir reinigen dein Auto innen und außen, messen die Lackdicke und polieren den Lack in zwei Stufen. Erst danach tragen wir die Keramikversiegelung auf, Standzeit bis zu 1 Jahr. Politur vor der Versiegelung inklusive. Ab ${prices.keramik}\u00a0€ inkl. 19 % MwSt. für die Klasse Kompakt.`,
     price: prices.keramik,
     items: [
       "Reinigung außen und innen; Flugrost, Teer, Harz und alter Schutz kommen vom Lack",
@@ -183,7 +183,7 @@ export const packages: Package[] = priced(() => mitPanelPaketen([
     name: "White-Gloss Ceramic High End",
     searchLabel: "Keramik-Vollstufe",
     seoName: "White-Gloss Ceramic High End – Keramikversiegelung mit 3 Jahren Garantie in Horb",
-    body: `Unser größtes Paket: Zur zweistufigen Politur kommt eine Keramikversiegelung mit 3 bis 4 Jahren Standzeit. Räder, Scheiben, Leder, Kunststoffe und Klavierlack sind dabei. Der Zustand deines Autos kostet hier nichts extra. Ab ${prices.highend.toLocaleString("de-DE")}\u00a0€ inkl. 19 % MwSt. für die Kompaktklasse.`,
+    body: `Unser größtes Paket: Zur zweistufigen Politur kommt eine Keramikversiegelung mit 3 bis 4 Jahren Standzeit. Räder, Scheiben, Leder, Kunststoffe und Klavierlack sind dabei. Der Zustand deines Autos kostet hier nichts extra. Ab ${prices.highend.toLocaleString("de-DE")}\u00a0€ inkl. 19 % MwSt. für die Klasse Kompakt.`,
     price: prices.highend,
     garantie: highEndGarantie,
     items: [
@@ -213,6 +213,20 @@ export const express = priced(() => panelInhalte().angebot?.express ?? [
   { id: "innen", label: "Innen-Schnellreinigung", preise: { kompakt: 49, suv: 59, transporter: 69 }, text: "Schnelle Reinigung innen, ohne Shampoonieren." },
   { id: "komplett", label: "Express komplett", preise: { kompakt: 79, suv: 99, transporter: 119 }, text: "Außen waschen und innen schnell reinigen." },
 ]);
+
+/** Partnerleistungen auf Anfrage, dieselbe Liste wie im Konfigurator (`ANGEBOT_V10.partner`, Test in `panel-inhalte.test.ts`). */
+export const partnerleistungen: PanelPartner[] = priced(() => panelInhalte().angebot?.partner ?? [
+  { id: "dellen", label: "Dellenentfernung", text: "Unser Partnerbetrieb prüft, ob sich die Delle ohne Lackieren drücken lässt.", preisEur: null },
+  { id: "hagel", label: "Hagelschaden", text: "Unser Partnerbetrieb prüft, ob sich die Hageldellen ohne Lackieren herausdrücken lassen.", preisEur: null },
+  { id: "folierung", label: "Autofolierung", text: "Ein Partner-Folierer übernimmt die Arbeit. Farbe, Folie und Umfang stimmen wir vorher ab.", preisEur: null },
+  { id: "lackierung", label: "Lackierarbeiten", text: "Ein Meisterbetrieb lackiert, wenn eine Politur nicht reicht.", preisEur: null },
+  { id: "smart-repair", label: "Smart Repair", text: "Kleine Schäden punktuell ausbessern. Ob es geht, prüfen wir am Auto.", preisEur: null },
+  { id: "scheinwerfer", label: "Scheinwerfer prüfen und austauschen", text: "Ein Meisterbetrieb prüft matte Scheinwerfer und tauscht sie bei Bedarf aus.", preisEur: null },
+]);
+/** Seite mit mehr Infos zu einer Partnerleistung. */
+export const PARTNER_SEITE: Record<string, string> = {
+  dellen: "/dellen-druecken", hagel: "/dellen-druecken#hagel", folierung: "/folierung", lackierung: "/lackierarbeiten", "smart-repair": "/smart-repair", scheinwerfer: "/leistungen/scheinwerferaufbereitung",
+};
 
 export const packageSlug = { basis: "classic", premium: "signature", keramik: "ceramic", highend: "high-end" } as const;
 
@@ -569,6 +583,8 @@ const freePickup = () => {
     count: ["null", "einem", "zwei", "drei", "vier", "fünf", "sechs", "sieben", "acht", "neun", "zehn", "elf", "zwölf"][slugs.length] ?? String(slugs.length),
   };
 };
+/** Orte mit kostenlosem Hol- und Bringservice, einzeln und in der Reihenfolge aus dem Panel. */
+export const freePickupCities = priced(() => [...freePickup().slugs].map((slug) => cities.find((city) => city.slug === slug)!));
 let free = freePickup();
 export let freePickupLocations = free.names;
 /** „neun“ in „in neun Orten kostenlos“, als Zahl für kurze Titel. */
@@ -622,6 +638,12 @@ export function extraIncluded(packageId: PackageId | undefined, extraId: string)
   if (!packageId) return false;
   const panel = panelInhalte().angebot?.pakete.find((p) => p.id === packageId);
   return (panel?.inklusive ?? INKLUSIVE[packageId] ?? []).includes(extraId);
+}
+
+/** Begutachtung nur bei starkem Zustand, sonst Festpreis (Lars, 24.12.2026, 17:11 Uhr; Regel `noPriceRules` im Preismodell). */
+export function vanStarkHinweis() {
+  const ab = (id: PackageId) => `${packageById(id).name.replace(/^White-Gloss /, "")} ab ${eur(klassenPreis(id, "transporter"))}`;
+  return `Van-Transporter: Bei leichtem und mittlerem Zustand gilt ein Festpreis, ${ab("keramik")} und ${ab("highend")}. Nur bei starkem Zustand sehen wir uns das Auto zuerst persönlich an.`;
 }
 
 /** Ab-Preise aller Pakete für eine Fahrzeugklasse, z. B. „Classic ab 209 €, Signature ab 469 €, Ceramic ab 749 €, Ceramic High End ab 1.499 €“. */
@@ -727,7 +749,7 @@ export const services: ServicePage[] = priced(() => mitPanelLeistungen([
     metaTitle: `Autoaufbereitung Horb ab ${eur(packageById("basis").price)} | White-Gloss Detailing`,
     description: `Autoaufbereitung in Horb am Neckar ab ${eur(packageById("basis").price)}: Handwäsche, Innenraum & Lackpflege, Hol- und Bringservice. 4,9 Sterne. Preis nach Prüfung, keine Anzahlung.`,
     teaser: "Handwäsche, Innenraumreinigung und Lackpflege passend zu deinem Fahrzeug.",
-    intro: `Autoaufbereitung in Horb ab ${eur(packageById("basis").price)} für die Kompaktklasse. Wir waschen dein Auto von Hand, reinigen den Innenraum und stimmen die Lackpflege auf den Zustand ab.`,
+    intro: `Autoaufbereitung in Horb ab ${eur(packageById("basis").price)} für die Klasse Kompakt. Wir waschen dein Auto von Hand, reinigen den Innenraum und stimmen die Lackpflege auf den Zustand ab.`,
     group: "atelier",
     fromPrice: prices.basis,
     image: "/media/dark/customer-selection/own-11-full.webp",
@@ -747,7 +769,7 @@ export const services: ServicePage[] = priced(() => mitPanelLeistungen([
       "Alltagsfahrzeuge, die innen und außen gründlich gereinigt werden sollen",
       "Gebrauchtwagen vor dem Verkauf oder vor einer Leasingrückgabe",
       "Fahrzeuge mit stumpfem oder fein verkratztem Lack, bei denen eine Politur infrage kommt",
-      "Kleinwagen bis Transporter; die Fahrzeugklasse bestimmt den Endpreis",
+      "Kompakt, SUV-Limousine und Van-Transporter; die Fahrzeugklasse bestimmt den Endpreis",
     ],
     outcome:
       "Ziel ist ein sauberer Innenraum und ein gleichmäßig gepflegter Lack. Wie weit sich Flecken, Gebrauchsspuren oder Kratzer reduzieren lassen, hängt vom Zustand des Fahrzeugs ab. Was erreichbar ist, sagen wir dir nach der Prüfung und vor Beginn der Arbeiten.",
@@ -772,7 +794,7 @@ export const services: ServicePage[] = priced(() => mitPanelLeistungen([
         },
         {
           name: "Fahrzeugklasse",
-          text: `Die Preise gelten für die ${vehicleClasses[0].label} inkl. MwSt. ${vehicleClasses
+          text: `Die Preise gelten für die Klasse ${vehicleClasses[0].label} inkl. MwSt. ${vehicleClasses
             .slice(1)
             .map((klass) => `${klass.label}: ${classPriceLine(klass)}.`)
             .join(" ")}`,
@@ -788,7 +810,7 @@ export const services: ServicePage[] = priced(() => mitPanelLeistungen([
       "Bitte nimm Wertsachen und persönliche Gegenstände vor der Abgabe aus dem Fahrzeug.",
     ],
     requestDetails: [
-      "Fahrzeugmarke, Modell und Fahrzeugart, zum Beispiel Kombi, SUV oder Transporter",
+      "Fahrzeugmarke, Modell und Fahrzeugklasse: Kompakt, SUV-Limousine oder Van-Transporter",
       "Gewünschte Arbeiten: innen, außen, Politur oder Lackschutz",
       "Auffälligkeiten wie Flecken, Tierhaare, Gerüche oder Kratzer",
       "Wenn möglich 2–3 Fotos von Lack und Innenraum",
@@ -836,7 +858,7 @@ export const services: ServicePage[] = priced(() => mitPanelLeistungen([
     ],
     body: [
       "Die Auto-Innenreinigung umfasst Fußräume und Teppiche, Sitze, Armaturen, Mittelkonsole und Verkleidungen sowie die Scheiben von innen. Dachhimmel, Alcantara- und Lederflächen sowie die Entfernung von Tierhaaren bieten wir als Zusatzleistungen an.",
-      "Zur textilen Tiefenreinigung im Paket White-Gloss Signature gehören Sitze und Teppiche. Für beide Pakete gilt der Einstiegspreis für die Kompaktklasse inklusive Mehrwertsteuer.",
+      "Zur textilen Tiefenreinigung im Paket White-Gloss Signature gehören Sitze und Teppiche. Für beide Pakete gilt der Einstiegspreis für die Klasse Kompakt inklusive Mehrwertsteuer.",
       "Bei Gerüchen behandeln wir zuerst die Ursache. Falls nötig, kann eine zusätzliche Ozonbehandlung geruchsbildende Moleküle abbauen.",
     ],
     suitedFor: [
@@ -999,7 +1021,7 @@ export const services: ServicePage[] = priced(() => mitPanelLeistungen([
       `Keramikversiegelung für dein Auto in Horb, Loßburg und Freudenstadt ab ${eur(packageById("keramik").price)}. Politur inklusive. Dort ist der Hol- und Bringservice ab Signature kostenlos.`,
     teaser: "Lackkorrektur und anschließende Keramikversiegelung.",
     intro:
-      `Kompaktklasse ab ${eur(packageById("keramik").price)} ${site.vatNote} Politur vor der Versiegelung inklusive. Auf Wunsch mit Hol- und Bringservice.`,
+      `Kompakt ab ${eur(packageById("keramik").price)} ${site.vatNote} Politur vor der Versiegelung inklusive. Auf Wunsch mit Hol- und Bringservice.`,
     group: "atelier",
     fromPrice: packageById("keramik").price,
     image: "/media/keramik.webp",
@@ -1116,7 +1138,7 @@ export const services: ServicePage[] = priced(() => mitPanelLeistungen([
     group: "finish",
     fromPrice: leasingFromPrice,
     image: "/media/hero.webp",
-    imageAlt: "Schwarzes Fahrzeug vor der Übergabe bei White-Gloss Detailing in Horb",
+    imageAlt: "Schwarzer Oldtimer schräg von hinten zwischen zwei senkrechten Lichtleisten",
     bullets: [
       "Lack auf Kratzer und Waschspuren, Karosserie auf Dellen",
       "Felgen auf Bordsteinspuren und Scheiben auf Beschädigungen",
@@ -1280,7 +1302,7 @@ export const faqs = priced(() => mitPanelFragen([
   {
     group: "Kosten",
     q: "Was kostet eine Keramikversiegelung?",
-    a: `White-Gloss Ceramic ab ${money(packageById("keramik").price)} € für die Kompaktklasse ${site.vatNote} Die mehrstufige Politur und Lackkorrektur vor der Versiegelung ist inklusive, die Standzeit liegt bei bis zu 1 Jahr. Mit 3 bis 4 Jahren Standzeit gibt es Ceramic High End ab ${eur(prices.highend)}. Der Endpreis hängt von Fahrzeugklasse und Lackzustand ab.`,
+    a: `White-Gloss Ceramic ab ${money(packageById("keramik").price)} € für die Klasse Kompakt ${site.vatNote} Die mehrstufige Politur und Lackkorrektur vor der Versiegelung ist inklusive, die Standzeit liegt bei bis zu 1 Jahr. Mit 3 bis 4 Jahren Standzeit gibt es Ceramic High End ab ${eur(prices.highend)}. Der Endpreis hängt von Fahrzeugklasse und Lackzustand ab.`,
   },
   {
     group: "Dauer",
@@ -1295,7 +1317,7 @@ export const faqs = priced(() => mitPanelFragen([
   {
     group: "Fahrzeugaufbereitung",
     q: "Was kostet eine Autoaufbereitung?",
-    a: `Für die ${vehicleClasses[0].label} beginnt die Aufbereitung mit ${packageFrom("basis")}. ${packageFrom("premium")} enthält zusätzlich Politur und Tiefenreinigung, ${packageFrom("keramik")} Lackkorrektur und Keramikversiegelung. Die Keramik-Vollstufe ist ${packageFrom("highend")}. Alle Preise inkl. MwSt.; für ${vehicleClasses
+    a: `Für die Klasse ${vehicleClasses[0].label} beginnt die Aufbereitung mit ${packageFrom("basis")}. ${packageFrom("premium")} enthält zusätzlich Politur und Tiefenreinigung, ${packageFrom("keramik")} Lackkorrektur und Keramikversiegelung. Die Keramik-Vollstufe ist ${packageFrom("highend")}. Alle Preise inkl. MwSt.; für ${vehicleClasses
       .slice(1)
       .map((klass) => klass.label)
       .join(" und ")} ist der Paketpreis höher, Zusatzleistungen kosten gleich viel. Den verbindlichen Preis nennen wir nach der Prüfung des Fahrzeugs.`,

@@ -317,9 +317,9 @@ async function checkMediaCollections(page, width) {
   // Sandbox layout (owner request 15.12.2026): package rows are text-only; the photos live in the gallery.
   assert.equal(await packages.locator("img").count(), 0, "Package rows carry no images");
   const firstPrice = packages.locator(".prow__price .num").first();
-  await packages.getByRole("radio", { name: "SUV / Limousine", exact: true }).click();
+  await packages.getByRole("radio", { name: "SUV-Limousine", exact: true }).click();
   await page.waitForFunction(() => document.querySelector("#preise .prow__price .num")?.textContent?.trim() === "209");
-  await packages.getByRole("radio", { name: "Kompaktklasse", exact: true }).click();
+  await packages.getByRole("radio", { name: "Kompakt", exact: true }).click();
   await page.waitForFunction(() => document.querySelector("#preise .prow__price .num")?.textContent?.trim() === "169");
   assert.equal(flat(await firstPrice.textContent()), "169");
 

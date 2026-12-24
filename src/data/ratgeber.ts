@@ -74,11 +74,11 @@ export const articles: Article[] = priced(() => [
     slug: "keramikversiegelung-kosten",
     cardText: "Beim Preis zählt vor allem, wie viel Arbeit der Lack vor der Beschichtung braucht.",
     seoExcerpt:
-      `White-Gloss Ceramic ab ${prices.keramik} € für die Kompaktklasse in Horb. Wie Lackzustand, Fahrzeuggröße und Vorbereitung den Preis der Keramikversiegelung beeinflussen.`,
+      `White-Gloss Ceramic ab ${prices.keramik} € für die Klasse Kompakt in Horb. Wie Lackzustand, Fahrzeuggröße und Vorbereitung den Preis der Keramikversiegelung beeinflussen.`,
     category: "Keramikversiegelung",
     title: "Was kostet eine Keramikversiegelung in Horb?",
     excerpt:
-      `White-Gloss Ceramic beginnt bei ${prices.keramik}\u00a0€ für die Kompaktklasse. Entscheidend für den Aufwand ist, wie viel Vorbereitung dein Lack braucht.`,
+      `White-Gloss Ceramic beginnt bei ${prices.keramik}\u00a0€ für die Klasse Kompakt. Entscheidend für den Aufwand ist, wie viel Vorbereitung dein Lack braucht.`,
     date: "2026-08-12",
     image: "/media/keramik.webp",
     minutes: 6,
@@ -86,8 +86,8 @@ export const articles: Article[] = priced(() => [
       {
         heading: "Was den Preis beeinflusst",
         paragraphs: [
-          `Der Einstiegspreis von ${prices.keramik}\u00a0€ für White-Gloss Ceramic gilt für die Kompaktklasse inklusive MwSt. Wir prüfen vorab, welche Lackkorrektur möglich und sinnvoll ist.`,
-          `Für SUV und Limousinen beginnt das Paket bei ${klassenPreis("keramik", "suv").toLocaleString("de-DE")}\u00a0€, für Transporter bei ${klassenPreis("keramik", "transporter").toLocaleString("de-DE")}\u00a0€. Viele Waschkratzer und alte Wachsschichten können die Vorbereitung verlängern. Bei Steinschlägen prüfen wir, ob sich der Lack überhaupt polieren lässt.`,
+          `Der Einstiegspreis von ${prices.keramik}\u00a0€ für White-Gloss Ceramic gilt für die Klasse Kompakt inklusive MwSt. Wir prüfen vorab, welche Lackkorrektur möglich und sinnvoll ist.`,
+          `In der Klasse SUV-Limousine beginnt das Paket bei ${klassenPreis("keramik", "suv").toLocaleString("de-DE")}\u00a0€, in der Klasse Van-Transporter bei ${klassenPreis("keramik", "transporter").toLocaleString("de-DE")}\u00a0€. Viele Waschkratzer und alte Wachsschichten können die Vorbereitung verlängern. Bei Steinschlägen prüfen wir, ob sich der Lack überhaupt polieren lässt.`,
         ],
       },
       {
@@ -279,7 +279,7 @@ export const articles: Article[] = priced(() => [
         heading: "Was Politur kann – und wo sie endet",
         paragraphs: [
           "Feine Waschkratzer, auch Swirls genannt, liegen im Klarlack. Eine kontrollierte Politur trägt so wenig Material ab, dass das Licht wieder gleichmäßig reflektiert. Tiefe Kratzer bis zur Grundierung oder ins Blech schließt sie nicht.",
-          `Bei White-Gloss Detailing gehört die einstufige Lackpolitur zum Paket White-Gloss Signature ab ${prices.premium}\u00a0€. Mehrstufige Korrektur ist Teil des Pakets White-Gloss Ceramic ab ${prices.keramik}\u00a0€. Für SUV und Limousinen kostet Signature ab ${klassenPreis("premium", "suv")}\u00a0€, für Transporter ab ${klassenPreis("premium", "transporter")}\u00a0€.`,
+          `Bei White-Gloss Detailing gehört die einstufige Lackpolitur zum Paket White-Gloss Signature ab ${prices.premium}\u00a0€. Mehrstufige Korrektur ist Teil des Pakets White-Gloss Ceramic ab ${prices.keramik}\u00a0€. In der Klasse SUV-Limousine kostet Signature ab ${klassenPreis("premium", "suv")}\u00a0€, in der Klasse Van-Transporter ab ${klassenPreis("premium", "transporter")}\u00a0€.`,
           "Eine Spur am Türgriff kann anders aussehen als eine Schramme an der Ladekante. Zeig uns beide, auch wenn nur eine davon auf dem Foto deutlich zu sehen ist. Wir entscheiden am jeweiligen Bauteil, was sich mit einer Politur erreichen lässt.",
         ],
       },
@@ -310,7 +310,7 @@ export const articles: Article[] = priced(() => [
         heading: "Der Ablauf der Innenraumreinigung",
         paragraphs: [
           "Sind es hauptsächlich Krümel und Staub oder ist etwas in den Sitz eingezogen? Das macht bei der Reinigung einen Unterschied. Bei einem Fleck im Stoff reicht Saugen allein oft nicht aus. Zeig uns die betroffene Stelle, bevor du dich für ein Paket entscheidest.",
-          `Das Paket White-Gloss Classic enthält Aussaugen und Entstauben. Das Paket White-Gloss Signature ergänzt die Tiefenreinigung von Textilien. Lederpflege ist ab ${extraEuro("leder")} zusätzlich erhältlich, Geruchsbehandlung mit Ozon ab ${extraEuro("ozon")}. Die Einstiegspreise gelten für die Kompaktklasse und enthalten die Mehrwertsteuer.`,
+          `Das Paket White-Gloss Classic enthält Aussaugen und Entstauben. Das Paket White-Gloss Signature ergänzt die Tiefenreinigung von Textilien. Lederpflege ist ab ${extraEuro("leder")} zusätzlich erhältlich, Geruchsbehandlung mit Ozon ab ${extraEuro("ozon")}. Die Einstiegspreise gelten für die Klasse Kompakt und enthalten die Mehrwertsteuer.`,
         ],
       },
       {

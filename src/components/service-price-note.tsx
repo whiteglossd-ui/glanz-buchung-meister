@@ -13,7 +13,7 @@ export function ServicePriceNote({ service }: { service: ServicePage }) {
           ? "Die Preise gelten je Reparaturstelle oder Fläche, für jede Fahrzeugklasse gleich."
           : classIndependent.has(service.slug)
             ? "Der Einstiegspreis gilt für jede Fahrzeugklasse."
-            : "Der Einstiegspreis gilt für die Kompaktklasse."}{" "}
+            : "Der Einstiegspreis gilt für die Klasse Kompakt."}{" "}
         Den verbindlichen Preis stimmen wir nach der Prüfung mit dir ab.
       </p>
       <ServiceDetail title="Wie beeinflusst die Fahrzeugklasse den Preis?">

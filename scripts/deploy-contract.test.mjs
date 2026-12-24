@@ -45,6 +45,12 @@ test("live pickup check requires nine free towns and an address quote before acc
       und klären den Preis für deine Adresse vor der Zusage.</td></tr>
   </table>`;
   assert.ok(matchesPickupTable(table, false));
+  // Seit 24.12.2026 steht jeder Ort in einer eigenen Zeile.
+  const orte = ["Horb am Neckar", "Vöhringen", "Sulz am Neckar", "Schopfloch", "Dornstetten", "Empfingen", "Freudenstadt", "Loßburg", "Alpirsbach"];
+  const einzeln = (namen) => table.replace(/<tr><th>Horb[\s\S]*?<\/tr>/, namen.map((ort) => `<tr><th><a href="/abholservice">${ort}</a></th><td>kostenlos</td></tr>`).join(""));
+  assert.ok(matchesPickupTable(einzeln(orte), false));
+  assert.equal(matchesPickupTable(einzeln(orte.slice(0, 8)), false), false);
+  assert.equal(matchesPickupTable(einzeln([...orte, "Baiersbronn"]), false), false);
   for (const bad of [
     table.replace("Alpirsbach", "Baiersbronn"),
     table.replace("Alpirsbach", "Alpirsbach, Baiersbronn"),

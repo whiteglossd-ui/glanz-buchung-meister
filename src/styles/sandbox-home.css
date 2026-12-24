@@ -257,7 +257,7 @@
 
 /* ---------- Fahrzeugklassen: Knöpfe umbrechen als Ganzes, nie mitten im Wort ----------
    Die ältere Vorlage erzwingt mobil drei gleich breite Spalten (display:grid !important);
-   bei 320 px oder doppelter Grundschrift reichte die Spalte nicht für „Kompaktklasse“. */
+   bei 320 px oder doppelter Grundschrift reichte die Spalte nicht für „Van-Transporter“. */
 [data-shell="public"] .wgt main .tabs.sh-tabs{display:flex!important;flex-wrap:wrap;grid-template-columns:none}
 [data-shell="public"] .wgt main .tabs.sh-tabs button{flex:1 1 auto;overflow-wrap:normal;word-break:normal;hyphens:manual}
 @media (max-width:820px){[data-shell="public"] .wgt main .tabs.sh-tabs{width:100%;border-radius:24px}}

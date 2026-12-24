@@ -78,7 +78,7 @@ export function CityRegionalService({
           Welche Pflege passt zu deinem Auto?
         </h2>
         <p className="mt-4 max-w-2xl leading-relaxed text-muted">
-          Die Einstiegspreise gelten für die Kompaktklasse {site.vatNote}{" "}
+          Die Einstiegspreise gelten für die Klasse Kompakt {site.vatNote}{" "}
           <Link to="/preise" className="underline">Alle Fahrzeugklassen und Preise</Link>
         </p>
         <ul className="mt-8 divide-y divide-line border-y border-line">

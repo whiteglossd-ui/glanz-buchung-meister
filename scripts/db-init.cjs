@@ -107,9 +107,9 @@ async function run() {
         ('addon','leder','Lederpflege Deluxe',119),
         ('addon','scheinwerfer','Scheinwerfer-Aufbereitung',79),
         ('addon','hol','Hol- & Bringservice (Abholservice)',60),
-        ('vehicle','kompakt','Kompaktklasse (Faktor)',1),
-        ('vehicle','suv','SUV / Limousine (Faktor)',1.25),
-        ('vehicle','transporter','Transporter (Faktor)',1.55)
+        ('vehicle','kompakt','Kompakt (Faktor)',1),
+        ('vehicle','suv','SUV-Limousine (Faktor)',1.25),
+        ('vehicle','transporter','Van-Transporter (Faktor)',1.55)
       ON CONFLICT (item_type, item_id) DO NOTHING;
     `);
 

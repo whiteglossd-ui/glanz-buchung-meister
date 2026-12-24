@@ -132,7 +132,7 @@ export function CityLanding({ city, serviceSlug, editorial }: { city: City; serv
         <div className="section mx-auto max-w-7xl px-4 sm:px-6">
           <h2 className="heading-2">Pakete für {city.name}</h2>
           <p className="mt-4 max-w-xl text-muted">
-            Die Einstiegspreise gelten für die Kompaktklasse {site.vatNote}{" "}
+            Die Einstiegspreise gelten für die Klasse Kompakt {site.vatNote}{" "}
             <Link to="/preise" className="underline">Alle Fahrzeugklassen und Preise</Link>
           </p>
           <ol className="mt-12 divide-y divide-line border-y border-line">

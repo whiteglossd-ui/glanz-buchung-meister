@@ -161,7 +161,7 @@ function ArticlePage() {
           ) : null}
           {showsPrices ? (
             <p className="mb-6 text-muted">
-              Die Einstiegspreise gelten für die Kompaktklasse {site.vatNote} Den verbindlichen
+              Die Einstiegspreise gelten für die Klasse Kompakt {site.vatNote} Den verbindlichen
               Preis vereinbaren wir nach der Prüfung mit dir.
             </p>
           ) : null}

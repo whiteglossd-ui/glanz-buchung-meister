@@ -59,7 +59,7 @@ it("propagates a test-only ceramic price from the catalogue to every sales surfa
   for (const file of offerFiles()) {
     assert.match(file, /White-Gloss Ceramic ab 977 €/);
     assert.match(file, /Leasingaufbereitung mit White-Gloss Signature ab 357 €/);
-    assert.match(file, /- SUV \/ Limousine: Classic ab 199\s€, Signature ab 429\s€, Ceramic ab 1\.169\s€, Ceramic High End ab 1\.439\s€\n/);
+    assert.match(file, /- SUV-Limousine: Classic ab 199\s€, Signature ab 429\s€, Ceramic ab 1\.169\s€, Ceramic High End ab 1\.439\s€\n/);
   }
   const chosen = selectedExtras("keramik", "leder,glas,felgen,alcantara,dachhimmel");
   // Leder- und Glasschutz sind bei Ceramic nicht dabei, bei High End ist alles enthalten.
