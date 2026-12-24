@@ -846,7 +846,8 @@ try {
     await page.evaluate(() => document.fonts.ready);
     assert.equal(await page.locator("main .phero-photo").count(), 0);
     const catalog = page.locator("#paketkatalog");
-    const vehicleGrid = page.locator(".pricing-vehicles");
+    // Express uses the same grid further down the page.
+    const vehicleGrid = page.locator(".pricing-vehicles").first();
     const [catalogBox, vehicleBox] = await Promise.all([
       catalog.boundingBox(),
       vehicleGrid.boundingBox(),

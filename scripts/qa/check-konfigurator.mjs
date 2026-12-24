@@ -294,7 +294,7 @@ async function flow(width, height, versuch = 1) {
   const nummer = await page.locator("[data-konfigurator-ergebnis]").getAttribute("data-konfigurator-ergebnis").catch(() => null);
   const eingang = eingaenge[0]?.inquiry;
   if (buchungen.length !== 1 || eingaenge.length !== 1 || eingaenge[0].reference !== nummer || eingang.request_kind !== "konfigurator" ||
-    Number(eingang.total_cents) !== 40_900 || Number(buchungen[0].total_cents) !== 40_900)
+    Number(eingang.total_cents) !== 43_900 || Number(buchungen[0].total_cents) !== 43_900)
     problems.push(`${width}px Übergabe: ${buchungen.length} Buchungen, ${eingaenge.length} Eingänge, Nummer ${nummer}, ${eingang?.request_kind}, ${eingang?.total_cents} Cent`);
   else results.push(`${width}px Anfrage gespeichert und an das Panel übergeben (Nummer ${nummer}, 439 €)`);
   if (nachher.blocked.length !== vorher.blocked.length) problems.push(`${width}px Unerwarteter Zugriff nach außen: ${nachher.blocked.slice(vorher.blocked.length).join(", ")}`);
