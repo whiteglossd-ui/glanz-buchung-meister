@@ -12,7 +12,8 @@ export const getKonfiguratorStand = createServerFn({ method: "GET" })
     const stand = konfiguratorStand(process.env, reader.current(), undefined, { probe: data.probe, photo: reader.photo });
     // Im Panel ersetzte Beispielbilder: Dort steht kein Hinweis „KI-Beispiel“ mehr.
     const { photoAlts } = await import("@/data/foto-alt");
-    return { ...stand, eigeneBilder: Object.keys(photoAlts()).filter((src) => src.startsWith("/media/konfigurator/")) };
+    const { websiteKi } = await import("./website-ki.server");
+    return { ...stand, hilfe: websiteKi().aktuell().an, eigeneBilder: Object.keys(photoAlts()).filter((src) => src.startsWith("/media/konfigurator/")) };
   });
 
 /** Anfrage aus dem Konfigurator. Der Server prüft alles, rechnet den Preis selbst und speichert vor der Übergabe an das Panel. */

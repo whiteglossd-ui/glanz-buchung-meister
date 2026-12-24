@@ -461,7 +461,7 @@ function legalSections(page) {
 test("the FAQ publishes the visible answers for Ceramic care, pickup prices and both locations", () => {
   const { Route } = evaluate("routes/faq.tsx", {
     "@tanstack/react-router": {
-      createFileRoute: () => (options) => ({ ...options, useLoaderData: () => ({ extra: [] }) }),
+      createFileRoute: () => (options) => ({ ...options, useLoaderData: () => ({ extra: [], hilfe: true }) }),
       Link: ({ to, children }) => React.createElement("a", { href: to }, children),
     },
     "@/components/page-hero": { PageHero: () => null },
@@ -473,6 +473,7 @@ test("the FAQ publishes the visible answers for Ceramic care, pickup prices and 
     "@/lib/cms.functions": {},
     "@/lib/faq-gruppen": faqGruppen,
     "@/components/hilfe-frage": { HilfeFrage: () => null },
+    "@/lib/website-ki.functions": {},
     "@/lib/json-ld": jsonLd,
     "@/lib/page-schema": pageSchema,
     "@/lib/seo": seo,

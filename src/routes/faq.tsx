@@ -11,15 +11,18 @@ import editorial from "@/data/editorial-guides.json";
 import editorialHead from "@/data/editorial-head.json";
 import { listPublishedCms } from "@/lib/cms.functions";
 import { pageHead } from "@/lib/seo";
+import { holeKiStand } from "@/lib/website-ki.functions";
 import { faqGruppen } from "@/lib/faq-gruppen";
 import { HilfeFrage } from "@/components/hilfe-frage";
 
 export const Route = createFileRoute("/faq")({
   loader: async () => {
+    // Der Schalter im Panel blendet die Hilfe ganz aus.
+    const hilfe = await holeKiStand().then((stand) => stand.an, () => true);
     try {
-      return { extra: await listPublishedCms({ data: { kind: "faq" } }) };
+      return { hilfe, extra: await listPublishedCms({ data: { kind: "faq" } }) };
     } catch {
-      return { extra: [] as Awaited<ReturnType<typeof listPublishedCms>> };
+      return { hilfe, extra: [] as Awaited<ReturnType<typeof listPublishedCms>> };
     }
   },
   component: FaqPage,
@@ -33,7 +36,7 @@ export const Route = createFileRoute("/faq")({
 });
 
 function FaqPage() {
-  const { extra } = Route.useLoaderData();
+  const { extra, hilfe } = Route.useLoaderData();
   const groups = faqGruppen(extra);
   const jsonLd = faqPageJsonLd(groups.flatMap((group) => group.items));
 
@@ -84,7 +87,7 @@ function FaqPage() {
             </ul>
           </nav>
           <div className="min-w-0">
-            <HilfeFrage />
+            {hilfe ? <HilfeFrage /> : null}
             {groups.map((g) => (
               <section key={g.id} id={g.id} className="mb-12 scroll-mt-28 [overflow-wrap:anywhere]">
                 <h2 className="font-display text-3xl sm:text-4xl">{g.title}</h2>
