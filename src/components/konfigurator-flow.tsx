@@ -257,6 +257,8 @@ export function KonfiguratorFlow({
   const ersteOffene = FRAGEN.findIndex((_, nr) => frageOffen(nr));
   const nachOben = () => requestAnimationFrame(() => {
     top.current?.scrollIntoView({ block: "start" });
+    // Wer in diesem Moment schon in einem Feld steht, behält es. Sonst ging beim Tippen das Baujahr verloren.
+    if (top.current?.contains(document.activeElement) && document.activeElement?.matches("input, textarea")) return;
     top.current?.querySelector<HTMLElement>(".kf-step__title")?.focus({ preventScroll: true });
   });
 

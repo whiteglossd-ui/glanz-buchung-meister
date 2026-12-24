@@ -125,6 +125,14 @@ async function flow(width, height, versuch = 1) {
   await auto();
   await passt("Frage nach dem Auto");
   await shot("0-auto");
+  // Der Schrittwechsel setzt den Fokus einen Bildtakt später auf die Überschrift, aber nie aus einem Feld heraus.
+  pruefe(await page.evaluate(async () => {
+    const feld = document.querySelector('[name="baujahr"]');
+    document.querySelector(".kf-steps__btn").click();
+    feld.focus();
+    for (let takt = 0; takt < 3; takt += 1) await new Promise((fertig) => requestAnimationFrame(fertig));
+    return document.activeElement === feld;
+  }), "Schrittwechsel nimmt einem Eingabefeld nicht den Fokus", "Schrittwechsel nimmt dem Eingabefeld den Fokus");
   await weiter("aufbau");
   await klick("[data-weiter]");
   pruefe((await zeigt('[data-frage="aufbau"]')) === 1 && /wähle/.test(await text(".kf-error")), "Fahrzeuggröße ist Pflicht", "Weiter ohne Fahrzeuggröße möglich");
