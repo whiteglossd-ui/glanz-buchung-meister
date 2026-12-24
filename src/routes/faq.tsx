@@ -6,21 +6,23 @@ import { serializeJsonLd } from "@/lib/json-ld";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageHero } from "@/components/page-hero";
 import { ctaGhost, ctaPrimary } from "@/components/ui";
-import { holidayNotice } from "@/data/workshop-hours";
-import { leasingText, ratingText } from "@/data/offer-facts";
-import { faqs, aktivePakete, site } from "@/data/site";
+import { aktivePakete, site } from "@/data/site";
 import editorial from "@/data/editorial-guides.json";
 import editorialHead from "@/data/editorial-head.json";
 import { listPublishedCms } from "@/lib/cms.functions";
 import { pageHead } from "@/lib/seo";
-import { mitPanelFragen, neuePanelFragen } from "@/data/panel-inhalte";
+import { holeKiStand } from "@/lib/website-ki.functions";
+import { faqGruppen } from "@/data/faq-gruppen";
+import { HilfeFrage } from "@/components/hilfe-frage";
 
 export const Route = createFileRoute("/faq")({
   loader: async () => {
+    // Der Schalter im Panel blendet die Hilfe ganz aus.
+    const hilfe = await holeKiStand().then((stand) => stand.an, () => true);
     try {
-      return { extra: await listPublishedCms({ data: { kind: "faq" } }) };
+      return { hilfe, extra: await listPublishedCms({ data: { kind: "faq" } }) };
     } catch {
-      return { extra: [] as Awaited<ReturnType<typeof listPublishedCms>> };
+      return { hilfe, extra: [] as Awaited<ReturnType<typeof listPublishedCms>> };
     }
   },
   component: FaqPage,
@@ -34,46 +36,8 @@ export const Route = createFileRoute("/faq")({
 });
 
 function FaqPage() {
-  const { extra } = Route.useLoaderData();
-  const extraFaqs = extra.map((row) => {
-    let group = "Aktuell";
-    try {
-      group = (JSON.parse(row.extra) as { note?: string }).note || group;
-    } catch {
-      /* ignore */
-    }
-    return { group, q: row.title, a: row.body };
-  });
-  type Question = { q: string; a: string; link?: { path: string; label: string } };
-  const seen = new Set<string>();
-  const dedupe = (items: Question[]) =>
-    items.filter(({ q }) => {
-      const key = q
-        .toLocaleLowerCase("de-DE")
-        .normalize("NFKC")
-        .trim()
-        .replace(/\s+/g, " ")
-        .replace(/[?.!]+$/, "");
-      if (seen.has(key)) return false;
-      seen.add(key);
-      return true;
-    });
-  const holidays = holidayNotice();
-  const base = [
-    { group:"Kosten", q:"Was kostet die Leasingaufbereitung und kann trotzdem eine Nachzahlung anfallen?", a:leasingText },
-    { group:"Allgemein", q:"Wie wird White-Gloss bei Google bewertet?", a:ratingText },
-    ...(holidays ? [{group:"Allgemein", q:"Wann ist über Weihnachten und Neujahr geschlossen?",a:holidays}]:[]),
-    ...faqs, ...extraFaqs,
-    ...neuePanelFragen("/faq").map((frage) => ({ group: "Weitere Fragen", ...frage })),
-  ];
-  const groups = [
-    ...editorial.faq.groups.map((group) => ({ ...group, items: dedupe(mitPanelFragen(group.items)) })),
-    ...[...new Set(base.map((f) => f.group))].map((title, i) => ({
-      id: title === "Dauer" ? "faq-dauer" : `faq-basis-${i}`,
-      title,
-      items: dedupe(base.filter((f) => f.group === title)),
-    })),
-  ].filter((group) => group.items.length > 0);
+  const { extra, hilfe } = Route.useLoaderData();
+  const groups = faqGruppen(extra);
   const jsonLd = faqPageJsonLd(groups.flatMap((group) => group.items));
 
   return (
@@ -123,6 +87,7 @@ function FaqPage() {
             </ul>
           </nav>
           <div className="min-w-0">
+            {hilfe ? <HilfeFrage /> : null}
             {groups.map((g) => (
               <section key={g.id} id={g.id} className="mb-12 scroll-mt-28 [overflow-wrap:anywhere]">
                 <h2 className="font-display text-3xl sm:text-4xl">{g.title}</h2>

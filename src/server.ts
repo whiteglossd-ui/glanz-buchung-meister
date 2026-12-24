@@ -1,6 +1,7 @@
 import { createStartHandler, defaultStreamHandler } from "@tanstack/react-start/server";
 import { applySecurityHeaders } from "../server/security-headers";
 import { webseiteLiveReady } from "./lib/webseite-live.server";
+import { istBesuch, websiteKi } from "./lib/website-ki.server";
 
 // The installed Start entry hook preserves its normal request/context handling.
 // Apply CSP to the renderer's response headers, including SSR 404 responses:
@@ -16,6 +17,7 @@ const start = createStartHandler((context) => {
 
 // Zuerst die im Panel veröffentlichten Preise, dann die Seite. Ohne Veröffentlichung ändert sich nichts.
 const fetch: typeof start = async (...args) => {
+  if (istBesuch(args[0])) websiteKi().zaehle("besuch");
   await webseiteLiveReady();
   return start(...args);
 };

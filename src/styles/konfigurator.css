@@ -369,3 +369,11 @@
 .kf-dabei + .kf-sum__lines,.kf-sum__lines[data-sonst]{margin-top:12px}
 /* Am PC bleibt der Knopf der Preisbox im Bild, auch wenn die Aufschlüsselung lang ist. */
 @media (min-width:1000px){.kf-sum{display:flex;flex-direction:column;max-height:max(420px,calc(100dvh - 130px))}.kf-sum__detail{flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}}
+/* Auto in eigenen Worten (Schritt 3, 24.12.2026). */
+.kf-autotext{margin-bottom:20px}
+.kf-autotext__inhalt{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;padding:4px 18px 18px}
+.kf-autotext__inhalt>.btn{justify-self:start}
+.kf-autotext__foto{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.kf-autotext textarea,.kf-autotext input[type="file"]{width:100%;min-width:0}
+.kf.kf .kf-autotext .kf-assure p{margin:0 0 6px}
+.kf-hilfe{margin:64px 0 0;max-width:820px}.kf-hilfe .hilfe{margin:0}

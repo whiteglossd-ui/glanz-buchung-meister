@@ -28,6 +28,7 @@ import * as voucherPeriod from "../src/lib/christmas-voucher-period.ts";
 import * as scrollFilm from "../src/data/scroll-film.ts";
 import * as studioPublic from "../src/lib/studio-public.ts";
 import * as jsonLd from "../src/lib/json-ld.ts";
+import * as faqGruppen from "../src/data/faq-gruppen.ts";
 
 // Render production sections without a website server or customer actions.
 // The form boundary reports the props it receives; its actual submission flow
@@ -460,7 +461,7 @@ function legalSections(page) {
 test("the FAQ publishes the visible answers for Ceramic care, pickup prices and both locations", () => {
   const { Route } = evaluate("routes/faq.tsx", {
     "@tanstack/react-router": {
-      createFileRoute: () => (options) => ({ ...options, useLoaderData: () => ({ extra: [] }) }),
+      createFileRoute: () => (options) => ({ ...options, useLoaderData: () => ({ extra: [], hilfe: true }) }),
       Link: ({ to, children }) => React.createElement("a", { href: to }, children),
     },
     "@/components/page-hero": { PageHero: () => null },
@@ -470,6 +471,9 @@ test("the FAQ publishes the visible answers for Ceramic care, pickup prices and 
     "@/data/site": siteData,
     "@/lib/booking-anchor-focus": { BOOKING_JUMP: false },
     "@/lib/cms.functions": {},
+    "@/data/faq-gruppen": faqGruppen,
+    "@/components/hilfe-frage": { HilfeFrage: () => null },
+    "@/lib/website-ki.functions": {},
     "@/lib/json-ld": jsonLd,
     "@/lib/page-schema": pageSchema,
     "@/lib/seo": seo,
