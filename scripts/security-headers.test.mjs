@@ -124,6 +124,7 @@ test("the real router nonce setup isolates every SSR request and leaves preview 
   );
   const getRouter = execute(declaration, source, {
     createRouter: (options) => options,
+    keepScrollOnFirstRender: (router) => router,
     routeTree: {},
     NotFoundComponent() {},
     AppErrorComponent() {},
