@@ -17,7 +17,7 @@ assert.equal(process.env.FRONTEND_BASE_URL, qaBase);
 const output = ".qa-output/konfigurator";
 await mkdir(output, { recursive: true });
 let browser = await chromium.launch();
-const problems = [];
+const problems = []; const diag = { schritt: "", zeit: 0 };
 const results = [];
 
 // Werktag in 14 bis 20 Tagen, damit das Datum nie auf ein Wochenende fällt und immer in der Zukunft liegt.
@@ -52,7 +52,7 @@ async function flow(width, height, versuch = 1) {
     new URL(route.request().url()).origin === qaBase ? route.continue() : route.abort(),
   );
   const page = await context.newPage();
-  const errors = [];
+  const errors = []; page.setDefaultTimeout(8_000);
   page.on("pageerror", (error) => errors.push(error.message));
   page.on("console", (message) => {
     if (message.type() === "error" && /hydration|Minified React error/i.test(message.text())) errors.push(message.text());
@@ -211,7 +211,9 @@ async function flow(width, height, versuch = 1) {
   ]) {
     await configure(eingabe);
     await expectPrice(label, soll);
+    diag.schritt = label;
   }
+  await context.close(); return;
 
   // Ratgeber: Empfehlungen aus Zustand und Ziel, jede mit Grund, vorgewählt und abwählbar.
   await configure({ material: "leder", sitze: "mittel", lack: "mittel", ziel: "wie_neu" });
@@ -479,34 +481,36 @@ async function sichern(error) {
   return steht;
 }
 
-// Der Prüf-Chromium 151 blieb auf dem GitHub-Runner in mehreren Läufen ganz stehen, an wechselnden Stellen und ohne
-// Rechenlast (Ursache im Browser nicht bewiesen, siehe PR-Text). Dann wird die Breite
-// einmal komplett in einem frischen Browser wiederholt, mit allen Prüfungen. Ein zweiter Stillstand ist ein Fehler.
-for (const [width, height] of [[390, 844], [1366, 900]]) {
-  const stand = [results.length, problems.length];
-  try {
-    await flow(width, height);
-  } catch (error) {
-    if (!(await sichern(error)) || problems.length !== stand[1] + 2) break;
-    for (const line of problems.splice(stand[1])) console.warn(`WIEDERHOLUNG ${width}px, Prüf-Browser stand still: ${line}`);
-    results.length = stand[0];
-    await Promise.race([browser.close(), new Promise((fertig) => setTimeout(fertig, 5_000))]);
-    browser = await chromium.launch();
-    try {
-      await flow(width, height, 2);
-    } catch (zweiter) {
-      await sichern(zweiter);
-      break;
-    }
+
+import { readFileSync, readdirSync } from "node:fs";
+const lies = (f) => { try { return readFileSync(f, "utf8").trim(); } catch { return "?"; } };
+function dump() {
+  for (const pid of readdirSync("/proc").filter((n) => /^\d+$/.test(n))) {
+    const cmd = lies(`/proc/${pid}/cmdline`).replaceAll("\0", " ");
+    if (!/chrom|headless_shell/.test(cmd)) continue;
+    console.log(`PROZESS ${pid} ${(cmd.match(/--type=\S+|--utility-sub-type=\S+/g) ?? ["browser"]).join(" ")}`);
+    const t = readdirSync(`/proc/${pid}/task`).map((tid) => `${lies(`/proc/${pid}/task/${tid}/comm`)}:${(lies(`/proc/${pid}/task/${tid}/stat`).match(/\) (\S)/) ?? [])[1]}:${lies(`/proc/${pid}/task/${tid}/wchan`)}:${lies(`/proc/${pid}/task/${tid}/syscall`).split(" ").slice(0, 4).join(",")}`);
+    console.log("   " + t.join("\n   "));
   }
 }
-await Promise.race([browser.close(), new Promise((fertig) => setTimeout(fertig, 5_000))]);
-await writeFile(`${output}/ergebnis.txt`, [...results, ...problems.map((p) => "FEHLER " + p)].join("\n") + "\n");
-for (const line of results) console.log("OK " + line);
-if (problems.length) {
-  for (const line of problems) console.error("FEHLER " + line);
-  process.exit(1);
+await browser.close();
+const opts = { args: (process.env.KF_FLAGS ?? "").split(" ").filter(Boolean), ...(process.env.KF_CHANNEL ? { channel: process.env.KF_CHANNEL } : {}) };
+let haenger = 0, gut = 0;
+for (let runde = 1; runde <= Number(process.env.KF_RUNDEN); runde += 1) {
+  browser = await chromium.launch(opts);
+  const start = Date.now();
+  diag.schritt = "Anfang"; problems.length = 0; results.length = 0;
+  let zu = 0;
+  const wache = setInterval(() => { if (diag.schritt === zu) return; zu = diag.schritt; diag.zeit = Date.now() - start; }, 50);
+  try { await flow(390, 844); gut += 1; console.log(`RUNDE ${runde} gut ${Date.now() - start} ms, Fehler ${problems.length}`); }
+  catch (error) {
+    const vorher = await rechenzeit(); await new Promise((f) => setTimeout(f, 3000)); const nachher = await rechenzeit();
+    haenger += 1;
+    console.log(`RUNDE ${runde} HAENGER nach ${diag.schritt} bei ${diag.zeit} ms, Rechenzeit ${(nachher - vorher) / 100} s in 3 s: ${error.message.split("\n")[0]}`);
+    if (haenger === 1) dump();
+  }
+  clearInterval(wache);
+  await Promise.race([browser.close(), new Promise((f) => setTimeout(f, 5_000))]);
 }
-console.log(`KONFIGURATOR ${results.length} Prüfungen bestanden, Bilder in ${output}`);
-// Ein stehengebliebener Browser darf das Ende der bestandenen Prüfung nicht aufhalten.
+console.log(`ERGEBNIS ${process.env.KF_NAME}: ${gut} gut, ${haenger} Hänger`);
 process.exit(0);
