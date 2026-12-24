@@ -444,7 +444,7 @@ export function offerSchema(facts: OfferFacts) {
 }
 
 export function llmsPriceSection(facts: OfferFacts) {
-  const lines = facts.offers.map((o) => `- ${o.label}: ${o.from ? "ab " : ""}${o.priceEur} € (Kompaktklasse, guter Zustand)`);
+  const lines = facts.offers.map((o) => `- ${o.label}: ${o.from ? "ab " : ""}${o.priceEur} € (Kompakt, guter Zustand)`);
   return [
     facts.publishedAt ? `## Preise (Freigabe ${facts.revision}, ${facts.publishedAt.slice(0, 10)})` : "## Preise",
     ...lines,

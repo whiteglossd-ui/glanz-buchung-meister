@@ -153,6 +153,7 @@ async function flow(width, height, versuch = 1) {
   }), "Schrittwechsel nimmt einem Eingabefeld nicht den Fokus", "Schrittwechsel nimmt dem Eingabefeld den Fokus");
   await weiter("aufbau");
   await klick("[data-weiter]");
+  gleich("Unbekanntes Auto: Auswahl nach den drei Preisklassen", (await page.locator(".kf-car__name").allInnerTexts()).map((x) => x.trim()), ["Kompakt", "SUV-Limousine", "Van-Transporter"]);
   pruefe((await zeigt('[data-frage="aufbau"]')) === 1 && /wähle/.test(await text(".kf-error")), "Fahrzeuggröße ist Pflicht", "Weiter ohne Fahrzeuggröße möglich");
   await aufbau("kompakt");
   await passt("Fahrzeuggröße");
@@ -271,6 +272,7 @@ async function flow(width, height, versuch = 1) {
   await expectPrice("Bilderstrecke: Signature empfohlen, mit Tierhaaren", "439 €");
   await oeffne("partner");
   await page.locator('input[name="partner"][value="dellen"]').check();
+  await page.locator('input[name="partner"][value="hagel"]').check();
   await expectPrice("Partnerleistung ändert den Preis nicht", "439 €");
   await passt("Leistungen");
   await shot("2-leistungen");
@@ -306,6 +308,7 @@ async function flow(width, height, versuch = 1) {
   const uebergabe = await text("[data-uebergabe-zeile]");
   pruefe(/Freudenstadt/.test(uebergabe) && /kostenlos/.test(uebergabe), "Übersicht nennt die Abholung", `Übersicht ohne Übergabe: ${uebergabe}`);
   pruefe((await text('.kf-bill [data-zeile-preis="dellen"]')).includes("auf Anfrage"), "Partnerleistung steht als „auf Anfrage“ in der Übersicht", "Partnerleistung fehlt in der Übersicht");
+  gleich("Hagelschaden steht in der Übersicht", (await text('.kf-bill [data-zeile-preis="hagel"]')).trim(), "auf Anfrage");
   await passt("Übersicht");
   await shot("3-uebersicht");
   await page.fill('input[autocomplete="name"]', "Synthetische Prüfanfrage");

@@ -117,7 +117,7 @@ function LeistungenIndex() {
         <div className="section mx-auto max-w-7xl px-4 sm:px-6 pt-16 pb-4">
           <h2 className="heading-2 mt-4">Innenraum, Lack und Schutz</h2>
           <p className="mt-4 max-w-2xl text-muted leading-relaxed">
-            Die Einstiegspreise gelten für die Kompaktklasse. Vergleiche die{" "}
+            Die Einstiegspreise gelten für die Klasse Kompakt. Vergleiche die{" "}
             <Link to="/preise" className="underline underline-offset-4 hover:text-fg">
               Pakete und Fahrzeugklassen
             </Link>{" "}

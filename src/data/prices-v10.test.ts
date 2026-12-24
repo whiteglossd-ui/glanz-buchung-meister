@@ -71,6 +71,6 @@ test("Kundentexte nennen keine Faktoren und keine alten Paketpreise", () => {
   for (const text of dateien) {
     assert.doesNotMatch(text, /Faktor|×\s?1,/);
     assert.doesNotMatch(text, /(?:Classic|Basis)[^\n]{0,40}149|Signature[^\n]{0,40}349/);
-    assert.match(text, /SUV \/ Limousine: Classic ab 209\u00a0€, Signature ab 469\u00a0€, Ceramic ab 749\u00a0€/);
+    assert.match(text, /SUV-Limousine: Classic ab 209\u00a0€, Signature ab 469\u00a0€, Ceramic ab 749\u00a0€/);
   }
 });

@@ -1,4 +1,4 @@
-// Preissystem V10 (Lars, 24.12.2026, 02:12 Uhr). Euro inkl. MwSt., Pakete für die Kompaktklasse, Extras gleich für jede Fahrzeugklasse.
+// Preissystem V10 (Lars, 24.12.2026, 02:12 Uhr). Euro inkl. MwSt., Pakete für die Klasse Kompakt, Extras gleich für jede Fahrzeugklasse.
 // Zusätze sind runde Zehner, Endpreise enden auf 9. Leasing läuft über Signature. Extras mit Stufen: hier der günstigste Aufpreis („ab“).
 // Eingebauter Stand. Er gilt, solange im Panel nichts für die Webseite veröffentlicht ist.
 export const builtInPrices = {
@@ -25,7 +25,7 @@ export const builtInPrices = {
   naht: 159,
   lenkrad: 179,
   farbe: 189,
-  // Weitere Stufen der Extras und Größenfaktoren in Prozent (Kompaktklasse = 100).
+  // Weitere Stufen der Extras und Größenfaktoren in Prozent (Kompakt = 100).
   tierhaarMittel: 60,
   tierhaarStark: 100,
   ozonStark: 100,

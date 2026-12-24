@@ -9,6 +9,8 @@ export type PanelSondertag = { date: string; label: string; closed: boolean; ope
 /** Pakete und Express, wie der Betreiber sie im Panel pflegt. Pakete in Anzeigereihenfolge, nur aktive. `items: null` und fehlende `garantie`: nicht geändert. */
 export type PanelPaket = { id: "basis" | "premium" | "keramik" | "highend"; titel: string; items: string[] | null; standzeit: string | null; garantie?: string | null; inklusive: string[] };
 export type PanelExpress = { id: string; label: string; preise: { kompakt: number; suv: number; transporter: number }; text: string };
+/** Partnerleistung auf Anfrage. `preisEur: null` = Preis erst nach der Prüfung. */
+export type PanelPartner = { id: string; label: string; text: string; preisEur: number | null };
 export type PanelInhalte = {
   leistungen: Record<string, { nav: string; intro: string; body: string[] }>;
   orte: Record<string, { blurb: string; pickupNote: string }>;
@@ -20,7 +22,7 @@ export type PanelInhalte = {
   neueFragen: { q: string; a: string; seiten: string[] }[];
   zeiten: { week: PanelTag[]; specialDays: PanelSondertag[] } | null;
   abholorte: string[] | null;
-  angebot: { pakete: PanelPaket[]; express: PanelExpress[]; holBring: PanelPaket["id"][] } | null;
+  angebot: { pakete: PanelPaket[]; express: PanelExpress[]; partner: PanelPartner[]; holBring: PanelPaket["id"][] } | null;
 };
 
 export const INHALTE_GLOBAL = "__WG_INHALTE__";

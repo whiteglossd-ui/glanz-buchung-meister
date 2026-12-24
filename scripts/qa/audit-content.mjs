@@ -30,7 +30,7 @@ try {
     assert.ok(data.some((s) => s["@type"] === "BreadcrumbList" && s.itemListElement.length === 3));
     const content = text(html);
     assert.ok(!content.includes("Std.."));
-    if (service.fromPrice) assert.match(content, /Kompaktklasse/);
+    if (service.fromPrice) assert.match(content, /Kompakt/);
     if (service.slug === "innenraumreinigung") assert.match(content, /textile Tiefenreinigung.*Reinigung &amp; Politur.*379/);
     if (service.pendingApproval) {
       assert.match(content, /nicht buchbar/);

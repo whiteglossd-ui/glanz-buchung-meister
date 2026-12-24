@@ -93,7 +93,7 @@ function seitenAngebot(state: Fassung): NonNullable<PanelInhalte["angebot"]> {
   const garantien = new Map((ANGEBOT_V10 as Angebot).pakete.map((p) => [p.id, p.garantie]));
   const eingebaut = new Map((ANGEBOT_V10 as Angebot).pakete.map((p) => [p.id, JSON.stringify([p.enthalten, p.standzeit])]));
   const geaendert = new Set(state.angebot?.pakete.filter((p) => JSON.stringify([p.enthalten, p.standzeit]) !== eingebaut.get(p.id)).map((p) => p.id));
-  const { pakete, express, holBring } = fassungAngebot(state);
+  const { pakete, express, partner, holBring } = fassungAngebot(state);
   const extras = state.priceModel.extras as Record<string, { includedIn?: string[] } | undefined>;
   const seite = (paket: string) => (Object.keys(PAKET_IM_MODELL) as PanelPaket["id"][]).find((id) => PAKET_IM_MODELL[id] === paket);
   return {
@@ -103,6 +103,7 @@ function seitenAngebot(state: Fassung): NonNullable<PanelInhalte["angebot"]> {
       return id ? [{ id, titel, items: geaendert.has(paket) && enthalten.length ? enthalten : null, standzeit, ...(garantie !== garantien.get(paket) && { garantie }), inklusive }] : [];
     }),
     express,
+    partner,
     holBring: holBring.pakete.flatMap((paket) => seite(paket) ?? []),
   };
 }

@@ -35,7 +35,7 @@ export function CityAreaGuide({ city, area }: { city: City; area: CityAreaPage }
     { label: `Hol- und Bringservice ${n}`, value: cityAreaPickupPrice(city) },
     {
       label: "Preise",
-      value: `Kompaktklasse ${site.vatNote}: ${aktivePakete.map((p) => `${p.name.replace(/^White-Gloss /, "")} ab ${eur(p.price)}`).join(" · ")}`,
+      value: `Kompakt ${site.vatNote}: ${aktivePakete.map((p) => `${p.name.replace(/^White-Gloss /, "")} ab ${eur(p.price)}`).join(" · ")}`,
     },
     { label: "Kontakt", value: `${site.phoneDisplay} · ${site.email} · ${workshopCopy.regular}` },
   ];

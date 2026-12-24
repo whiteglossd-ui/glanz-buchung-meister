@@ -38,7 +38,7 @@ const pageShots: Record<ShotName, { width: number; height: number; alt: string }
   hero: {
     width: 1600,
     height: 907,
-    alt: "Schwarzer Klassiker zwischen zwei senkrechten Lichtleisten",
+    alt: "Schwarzer Oldtimer schräg von hinten zwischen zwei senkrechten Lichtleisten",
   },
   atelier: { width: 1200, height: 675, alt: "Schwarzer BMW in Seitenansicht vor einem Holztor" },
   lack: {

@@ -62,7 +62,7 @@ export function verifyOriginalIconHead(documentHtml, label) {
 
 // Read-only controls and layout checks. The CI runner supplies the browser;
 // these actions never submit a request, upload a file or open WhatsApp.
-export async function verifyQuickContacts(page, { pack = "Signature", vehicle = "Kompaktklasse", city = "Horb am Neckar" } = {}) {
+export async function verifyQuickContacts(page, { pack = "Signature", vehicle = "Kompakt", city = "Horb am Neckar" } = {}) {
   const contact = new URL(await page.locator("[data-wa-float]").getAttribute("href"));
   const advice = page.locator(".quick-links .quick-whatsapp");
   const consultation = new URL(await advice.getAttribute("href"));

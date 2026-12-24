@@ -47,7 +47,7 @@ const luxuryPhotos = [
 });
 
 const DESCRIPTION =
-  "Aufbereitung für Luxus-, Sport- und Sammlerfahrzeuge ab ca. 80.000 € in Horb am Neckar. Persönliche Beratung und Angebot nach Begutachtung.";
+  "Aufbereitung für Luxusfahrzeuge und Luxus-Sportwagen ab ca. 80.000 € sowie Oldtimer in Horb am Neckar. Angebot nach persönlicher Begutachtung.";
 
 export const Route = createFileRoute("/luxusfahrzeuge")({
   component: LuxuryPage,
@@ -65,7 +65,7 @@ function LuxuryPage() {
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Service",
-    name: "Individuelle Aufbereitung für Luxusfahrzeuge",
+    name: "Individuelle Aufbereitung für Luxusfahrzeuge und Oldtimer",
     description: DESCRIPTION,
     url: absUrl("/luxusfahrzeuge"),
     image: absUrl(luxuryPhoto.src),
@@ -82,8 +82,8 @@ function LuxuryPage() {
         src={luxuryPhoto.src}
         alt="Schwarze Mercedes S-Klasse mit spiegelnder Lackfläche und gereinigten Felgen"
         kicker="Luxusfahrzeuge"
-        title="Aufbereitung für Luxus- und Sammlerfahrzeuge"
-        lead="Wir besprechen deine Wünsche am Telefon und erstellen nach der Begutachtung ein individuelles Angebot für Fahrzeuge ab etwa 80.000 €."
+        title="Aufbereitung für Luxusfahrzeuge, Oldtimer und Sammlerfahrzeuge"
+        lead="Wir besprechen deine Wünsche am Telefon und erstellen nach der Begutachtung ein individuelles Angebot. Das gilt für Fahrzeuge ab etwa 80.000 € und für jeden Oldtimer."
         crumbs={[
           { label: "Startseite", to: "/" },
           { label: "Luxusfahrzeuge" },
@@ -101,6 +101,7 @@ function LuxuryPage() {
       />
       <EditorialLayout links={[
         { id: "beratung", label: "Beratung und Ablauf" },
+        { id: "oldtimer", label: "Oldtimer" },
         { id: "diskretion", label: "Persönliche Abstimmung" },
         { id: "motive", label: "Aus der Werkstatt" },
       ]}>
@@ -133,6 +134,12 @@ function LuxuryPage() {
             </li>
           ))}
         </ol>
+        <h2 id="oldtimer" className="mt-14 font-display text-2xl">Oldtimer</h2>
+        <p className="mt-5 text-muted">
+          Autos ab 30 Jahren sehen wir uns immer persönlich an, egal was sie wert sind. Alter Lack kann dünn oder nachlackiert sein.
+          Deshalb messen wir zuerst die Lackdicke und prüfen Leder, Stoffe und Zierteile. Dann besprechen wir mit dir, was wir
+          aufarbeiten und welche Spuren bleiben. Den Preis bekommst du nach der Begutachtung.
+        </p>
         <h2 id="diskretion" className="mt-14 font-display text-2xl">Persönliche Abstimmung</h2>
         <p className="mt-5 text-muted">
           Diese Aufbereitung vereinbaren wir ausschließlich persönlich. Im Online-Konfigurator findest du dafür kein Standardpaket. Auf Wunsch stimmen wir auch den{" "}

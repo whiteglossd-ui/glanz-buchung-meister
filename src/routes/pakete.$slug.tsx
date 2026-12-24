@@ -60,7 +60,7 @@ export const Route = createFileRoute("/pakete/$slug")({
     if (!p) return {};
     const head = pageHead({
       title: heading(p).replace(" in Horb und Loßburg – ", " Horb & Loßburg "),
-      description: `${p.name} ab ${money(p.price)} € inkl. MwSt. (Kompaktklasse). ${p.kicker}. Zusätze wählen und anfragen.`,
+      description: `${p.name} ab ${money(p.price)} € inkl. MwSt. (Kompakt). ${p.kicker}. Zusätze wählen und anfragen.`,
       path: packagePath(p.id),
       robots: Object.keys(match.search).length ? "noindex,follow" : undefined,
       ...sandboxHeroPreload(packagePath(p.id)),
@@ -99,7 +99,7 @@ export function PackagePage({ pack: p }: { pack: Package }) {
   const ceramic = p.id === "keramik" || p.id === "highend";
   const path = packagePath(p.id);
   const service = services.find((item) => item.slug === packageServiceSlug[p.id])!;
-  const price = `Ab ${money(p.price)} € für die Kompaktklasse ${site.vatNote}`;
+  const price = `Ab ${money(p.price)} € für die Klasse Kompakt ${site.vatNote}`;
   const limit =
     "Fahrzeugklasse und Zustand beeinflussen den Endpreis. Nach der Prüfung stimmen wir die Arbeiten und den Preis mit dir ab.";
   const questions = [

@@ -10,8 +10,11 @@ import { PageHero } from "@/components/page-hero";
 import { GoogleRating } from "@/components/google-rating";
 import { heroText } from "@/components/hero-text";
 import {
-  freePickupLocations,
+  freePickupCities,
   extras,
+  PARTNER_SEITE,
+  partnerleistungen,
+  vanStarkHinweis,
   packageAnchor,
   aktivePakete,
   express,
@@ -96,7 +99,7 @@ function PreisePage() {
         alt=""
         kicker="Preisübersicht"
         title="Was kostet eine Fahrzeugaufbereitung in Horb und Loßburg?"
-        lead={`Vergleiche die Pakete oder berechne den Preis für dein Auto. Die Einstiegspreise gelten für die Kompaktklasse ${site.vatNote}`}
+        lead={`Vergleiche die Pakete oder berechne den Preis für dein Auto. Die Einstiegspreise gelten für die Klasse Kompakt ${site.vatNote}`}
         crumbs={[
           { label: "Startseite", to: "/" },
           { label: "Preise & Pakete" },
@@ -229,6 +232,7 @@ function PreisePage() {
               </li>
             ))}
           </ul>
+          <p className="pricing-intro mt-6">{vanStarkHinweis()}</p>
         </section>
 
         {express.length > 0 && (
@@ -290,6 +294,30 @@ function PreisePage() {
           ))}
         </section>
 
+        {partnerleistungen.length > 0 && (
+          <section className="pricing-section" aria-labelledby="partnerleistungen">
+            <h2 id="partnerleistungen" className="pricing-section-title">Partnerleistungen auf Anfrage</h2>
+            <p className="pricing-intro">
+              Diese Arbeiten übernehmen unsere Meister-Partner, wir stimmen alles für dich ab. Den Preis nennen wir nach der Prüfung,
+              er gehört nicht zum Paketpreis.
+            </p>
+            <ul className="mt-6 divide-y divide-line border-y border-line" role="list">
+              {partnerleistungen.map((p) => (
+                <li key={p.id} className="py-4">
+                  <div className="flex items-baseline gap-3">
+                    {PARTNER_SEITE[p.id]
+                      ? <a href={PARTNER_SEITE[p.id]} className="min-w-0 break-words text-fg underline underline-offset-4">{p.label}</a>
+                      : <span className="min-w-0 break-words text-fg">{p.label}</span>}
+                    <span className="min-w-6 flex-1 border-b border-dotted border-line" aria-hidden />
+                    <span className="shrink-0 text-fg">{p.preisEur === null ? "auf Anfrage" : `ab ${eur(p.preisEur)}`}</span>
+                  </div>
+                  {p.text ? <p className="mt-1 text-sm text-muted">{p.text}</p> : null}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
         <section className="pricing-section" aria-labelledby="abholpreise-heading">
           <h2 id="abholpreise-heading" className="pricing-section-title">Hol- und Bringservice</h2>
           <p className="pricing-intro">{workshopCopy.pickup}</p>
@@ -309,10 +337,14 @@ function PreisePage() {
                 </tr>
               </thead>
               <tbody>
-                <tr>
-                  <th scope="row">{freePickupLocations}</th>
-                  <td>kostenlos</td>
-                </tr>
+                {freePickupCities.map((city) => (
+                  <tr key={city.slug} data-abholort={city.slug}>
+                    <th scope="row">
+                      <Link to="/abholservice/$city" params={{ city: city.slug }} className="underline underline-offset-4">{city.name}</Link>
+                    </th>
+                    <td>kostenlos</td>
+                  </tr>
+                ))}
                 <tr>
                   <th scope="row">Alle anderen Orte</th>
                   <td>Preis nach Entfernung ab Horb am Neckar, kein Festpreis. {pickupAddressNote}.</td>

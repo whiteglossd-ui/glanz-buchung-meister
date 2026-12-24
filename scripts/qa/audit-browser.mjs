@@ -139,7 +139,7 @@ try {
   await page.getByRole("button", { name: "Weiter zu Kontakt & Anfrage" }).click();
   const summary = await page.getByRole("region", { name: "Zusammenfassung deiner Anfrage" }).innerText();
   assert.match(summary, /White-Gloss Ceramic/);
-  assert.match(summary, /SUV \/ Limousine/);
+  assert.match(summary, /SUV-Limousine/);
   assert.match(summary, /Nagold/);
   assert.match(summary, /1\.119/);
   assert.match(summary, /Preis nach Entfernung/);

@@ -222,7 +222,7 @@ try {
         return [url.search + url.hash, id, chosen.length, amount];
       });
     for (const [slug, keys, expected, expectedSuv] of [
-      // Kompaktklasse, dann SUV / Limousine: (Paket × 1,25) + Extras, gerundet auf die nächste 9.
+      // Kompakt, dann SUV-Limousine: (Paket × 1,25) + Extras, gerundet auf die nächste 9.
       ["classic", ["tierhaar"], 229, 269],
       ["signature", ["ozon"], 429, 519],
       ["ceramic", ["alcantara", "dachhimmel"], 699, 849],
