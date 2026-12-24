@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { CeramicFact, LeasingFact } from "@/components/offer-facts";
-import { cities, cityPickupPriceText, pickupKeramikNote, site } from "@/data/site";
+import { cities, cityPickupFromText, cityPickupPriceText, pickupKeramikNote, site } from "@/data/site";
 import { holidayNotice, workshopCopy } from "@/data/workshop-hours";
 import { lossburgAddressLabel, lossburgFaqs, lossburgLocation, lossburgServiceCities } from "@/data/home-location";
 import { BOOKING_JUMP, focusBookingHeading } from "@/lib/booking-anchor-focus";
@@ -70,7 +70,7 @@ export function RegionalHomeDetails() {
             <h3 className="h3">Abholung in Loßburg</h3>
             <p className="muted">
               Wir holen dein Auto in Loßburg ab und bringen es zurück.
-              Der Hol- und Bringservice ist {cityPickupPriceText(lossburg)}.
+              Der Hol- und Bringservice ist {cityPickupFromText(lossburg)}.
             </p>
             <Link className="tlink min-h-11" to="/abholservice/$city" params={{ city: "lossburg" }}>
               Abholung vor Eröffnung anfragen <span aria-hidden="true">→</span>

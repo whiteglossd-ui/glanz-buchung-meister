@@ -9,7 +9,7 @@ import { GoogleRating } from "@/components/google-rating";
 import { PageHero } from "@/components/page-hero";
 import { KonfiguratorLink } from "@/components/offer-facts";
 import { ctaPrimary } from "@/components/ui";
-import { cities, cityPickupPriceText, services, site } from "@/data/site";
+import { cities, cityPickupFromText, services, site } from "@/data/site";
 import { cityAreaWorkshopLine } from "@/lib/city-area";
 import { cityAreaPickupSentence } from "@/lib/city-logistics";
 import { workshopCopy } from "@/data/workshop-hours";
@@ -34,7 +34,7 @@ export const Route = createFileRoute("/leistungen/$slug/$city")({
     const service = loaderData?.service;
     const city = loaderData?.city;
     if (!service || !city) return {};
-    const pickup = cityPickupPriceText(city);
+    const pickup = cityPickupFromText(city);
     return pageHead({
       title: serviceCityTitle(service.seoNav, city),
       description: service.pendingApproval

@@ -261,7 +261,7 @@ describe("Ortsseiten mit eigenem Ortsabschnitt", () => {
     for (const slug of slugs) {
       const city = cities.find((entry) => entry.slug === slug)!;
       const free = ["alpirsbach", "freudenstadt", "sulz-am-neckar"].includes(slug);
-      assert.equal(cityAreaPickupPrice(city), free ? "kostenlos" : "Preis nach Entfernung");
+      assert.equal(cityAreaPickupPrice(city), free ? "ab Signature kostenlos" : "Preis nach Entfernung");
       const faq = cityAreaFaqs(city).map(({ a }) => a).join(" ");
       if (free) assert.match(faq, /Hol- und Bringservice ab dem Paket Signature kostenlos/);
       else assert.match(faq, /Preis nach Entfernung.*morgens in Horb am Neckar.*Adresse.*vor der Zusage/);

@@ -1,4 +1,4 @@
-import { cityPickupFee, cityPickupPriceText, pickupAddressNote, site, type City } from "../data/site.ts";
+import { cityPickupFee, cityPickupFromText, pickupAddressNote, site, type City } from "../data/site.ts";
 import { lossburgAddressLabel, lossburgHandoverNote, lossburgLocation } from "../data/home-location.ts";
 import { cityJourneyText } from "./city-copy.ts";
 
@@ -12,7 +12,7 @@ export function cityAreaPickupSentence(city: City): string {
 /** Die Angabe ab Ortsmitte dient nur zur Planung. */
 export function cityPlanningText(city: City) {
   if (city.pickupNote) return city.pickupNote;
-  const price = cityPickupPriceText(city);
+  const price = cityPickupFromText(city);
   const journey = cityJourneyText(city).replace(/Min\.$/, "Minuten");
   switch (city.slug) {
     case "horb-am-neckar":

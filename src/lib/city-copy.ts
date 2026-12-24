@@ -56,11 +56,10 @@ export function citySeoCopy(city: City) {
       : `Fahrzeugaufbereitung ${area ? "in" : "für"} ${city.name}`;
   const free = cityPickupFee(city) === 0;
   const titel = `Fahrzeugaufbereitung ${city.name} ab ${money(packagePrice("basis"))} €`;
-  // Freudenstadt (Lars, 24.12.2026): „kostenlos“ ergäbe 63 Zeichen, Google schneidet nach 60 ab.
-  const mitAbholung = `${titel}, Abholung ${city.slug === "freudenstadt" ? "gratis" : "kostenlos"}`;
   const detail = localDetails[city.slug] ?? "Wir stimmen die Übergabe mit dir ab.";
   return {
-    title: free && mitAbholung.length <= 60 ? mitAbholung : titel,
+    // Ohne Abholung im Titel: „ab 169 €, Abholung gratis“ gilt nicht, kostenlos ist sie erst ab Signature (Lars, 24.12.2026).
+    title: titel,
     heading,
     detail,
     description: `Fahrzeugaufbereitung ${city.name} ab ${money(packagePrice("basis"))} €. Hol- und Bringservice: ${free ? `ab Signature kostenlos. Keramikversiegelung ab ${money(packagePrice("keramik"))} €` : "Preis nach Entfernung ab Horb am Neckar, kein Festpreis"}.`,

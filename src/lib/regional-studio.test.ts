@@ -82,6 +82,7 @@ test("all pickup plans add useful information without repeating the introduction
     assert.ok(!plan.includes(city.blurb), `${city.slug}: do not repeat the hero introduction`);
     if (city.pickupNote) assert.equal(plan, city.pickupNote, city.slug);
     else assert.ok(plan.includes(cityPickupPriceText(city)), city.slug);
+    if (/kostenlos/.test(plan)) assert.match(plan, /ab (?:dem Paket )?Signature kostenlos/, city.slug);
   }
   assert.equal(cities.filter((city) => city.pickupNote).length, 8);
   const nagold = cities.find((city) => city.slug === "nagold")!;

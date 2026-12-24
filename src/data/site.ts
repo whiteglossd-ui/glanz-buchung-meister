@@ -599,6 +599,12 @@ export function cityPickupPriceText(city: PickupCity, packageId?: PackageId) {
   return cityPickupFee(city, packageId) === 0 ? "kostenlos" : "Preis nach Entfernung";
 }
 
+/** Angabe ohne gewähltes Paket: Kostenlos ist die Abholung nur ab Signature (Lars, 24.12.2026). */
+export function cityPickupFromText(city: PickupCity) {
+  const price = cityPickupPriceText(city);
+  return price === "kostenlos" ? "ab Signature kostenlos" : price;
+}
+
 export function pickupTierSummary(): string {
   return `Kostenlos in ${freePickupLocations}, ab dem Paket Signature. Für alle anderen Orte gilt der Preis nach Entfernung ab Horb am Neckar, ohne festen Tarif. ${pickupAddressNote}`;
 }

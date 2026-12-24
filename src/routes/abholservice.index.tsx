@@ -18,8 +18,8 @@ export const Route = createFileRoute("/abholservice/")({
   component: AbholIndex,
   head: () =>
     pageHead({
-      title: `Hol- und Bringservice in ${freePickupCount} Orten kostenlos | ${site.name}`,
-      description: `Hol- und Bringservice für deine Fahrzeugaufbereitung in Horb und Loßburg. In ${freePickupWord} Orten kostenlos, sonst Preis nach Entfernung ab Horb. Alle ${cities.length} Orte.`,
+      title: `Hol- und Bringservice ab Signature in ${freePickupCount} Orten kostenlos | ${site.name}`,
+      description: `Hol- und Bringservice für deine Fahrzeugaufbereitung in Horb und Loßburg. In ${freePickupWord} Orten ab Signature kostenlos, sonst Preis nach Entfernung. Alle ${cities.length} Orte.`,
       path: "/abholservice",
       ...sandboxHeroPreload("/abholservice"),
     }),

@@ -9,7 +9,7 @@ import {
   services,
   vehicleClasses,
   cities,
-  cityPickupPriceText,
+  cityPickupFromText,
   classPriceLine,
   pickupTierSummary,
 } from "../data/site.ts";
@@ -111,7 +111,7 @@ export function offerFiles(stand = "24.12.2026"): [short: string, full: string] 
     "",
     ...cities.map(
       (c) =>
-        `- [Fahrzeugaufbereitung in ${c.name}](${site.origin}/abholservice/${c.slug}) · ${cityPickupPriceText(c)}`,
+        `- [Fahrzeugaufbereitung in ${c.name}](${site.origin}/abholservice/${c.slug}) · ${cityPickupFromText(c)}`,
     ),
     "",
     "## Weitere Seiten",

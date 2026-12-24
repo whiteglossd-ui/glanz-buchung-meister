@@ -2,7 +2,7 @@ import { cityAreaPages, type CityAreaPage } from "../data/city-area-pages.ts";
 import { cityAreaPickupSentence } from "./city-logistics.ts";
 import { lossburgLocation, lossburgAddressLabel, lossburgHandoverNote } from "../data/home-location.ts";
 import {
-  cityPickupPriceText,
+  cityPickupFromText,
   classPriceLine,
   leasingFromPrice,
   aktivePakete, packages,
@@ -23,7 +23,7 @@ export function cityAreaFor(city: Pick<City, "slug">): CityAreaPage | undefined 
 export const cityAreaWorkshopLine = `Büro und Fahrzeugannahme im ${site.street}, ${site.postalCode} ${site.city}. Werkstatt ab ${lossburgLocation.opening} in der ${lossburgAddressLabel}. ${lossburgHandoverNote}`;
 
 export function cityAreaPickupPrice(city: City): string {
-  return cityPickupPriceText(city);
+  return cityPickupFromText(city);
 }
 
 function packageLine() {
