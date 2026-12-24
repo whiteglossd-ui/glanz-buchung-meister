@@ -24,10 +24,10 @@ const rates = {
   motor: 100,
   leder: 150,
   alcantara: 100,
-  dachhimmel: 40,
+  dachhimmel: 80,
   glas: 60,
   cabrio: 180,
-  tierhaar: 30,
+  tierhaar: 60,
   kunststoff: 40,
   "leder-repair": 140,
   "stoff-loch": 120,
@@ -219,7 +219,7 @@ try {
       });
     for (const [slug, keys, expected, expectedSuv] of [
       // Kompaktklasse, dann SUV / Limousine: (Paket × 1,25) + Extras, gerundet auf die nächste 9.
-      ["classic", ["tierhaar"], 199, 239],
+      ["classic", ["tierhaar"], 229, 269],
       ["signature", ["ozon"], 429, 519],
       ["ceramic", ["alcantara", "dachhimmel"], 699, 849],
       ["high-end", ["cabrio"], 1379, 1679],

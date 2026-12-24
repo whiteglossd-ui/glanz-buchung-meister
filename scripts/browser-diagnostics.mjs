@@ -20,7 +20,7 @@ function reportOnlyWarning(text) {
   return null;
 }
 
-export function createBrowserDiagnostics({ origin, label = "" }) {
+export function createBrowserDiagnostics({ origin, label = "", now = () => performance.now() }) {
   const allowedOrigin = new URL(origin).origin;
   const errors = [];
   const warnings = [];
@@ -37,10 +37,13 @@ export function createBrowserDiagnostics({ origin, label = "" }) {
     request.resourceType() === "media" && request.url() === filmUrl;
   // WebKit reports the film's range requests as "other" and cancels them with
   // "Load request cancelled" when the page navigates away. Only that case is
-  // ignored: the request must belong to a document that was already replaced.
+  // ignored: the request must belong to a document that was already replaced,
+  // or that is replaced within a second. WebKit can report the cancelled film
+  // before it reports the request for the next page (main run of #145).
   const isWebKitShowcase = (request) => request.method() === "GET" &&
     request.resourceType() === "other" && request.url() === filmUrl;
   const showcaseRequestDocuments = new WeakMap();
+  const cancelledFilms = [];
   let tearingDown = false;
   const externalReadUrls = new Set();
   const requestEvidence = (request) => ({
@@ -52,8 +55,11 @@ export function createBrowserDiagnostics({ origin, label = "" }) {
     attach(page) {
       mediaDocuments.set(page, {});
       page.on("request", (request) => {
-        if (request.resourceType() === "document" && request.frame() === page.mainFrame())
+        if (request.resourceType() === "document" && request.frame() === page.mainFrame()) {
+          const left = mediaDocuments.get(page);
+          for (const film of cancelledFilms) if (film.media === left) film.leftAfterMs ??= now() - film.at;
           mediaDocuments.set(page, {});
+        }
         else if (isWebKitShowcase(request)) showcaseRequestDocuments.set(request, mediaDocuments.get(page));
       });
       const record = (type, details) => ({ type, label, page: evidenceUrl(page.url()), ...details });
@@ -93,9 +99,11 @@ export function createBrowserDiagnostics({ origin, label = "" }) {
         else if (tearingDown && /(?:ERR_ABORTED|NS_BINDING_ABORTED)$/.test(evidence.message ?? ""))
           ignored.push({ ...evidence, reason: "context-close" });
         else if (isWebKitShowcase(request) && evidence.message === "Load request cancelled" &&
-          showcaseRequestDocuments.has(request) &&
-          showcaseRequestDocuments.get(request) !== mediaDocuments.get(page))
-          ignored.push({ ...evidence, reason: "navigation-cancelled-media" });
+          showcaseRequestDocuments.has(request)) {
+          if (showcaseRequestDocuments.get(request) !== mediaDocuments.get(page))
+            ignored.push({ ...evidence, reason: "navigation-cancelled-media" });
+          else cancelledFilms.push({ evidence, media: mediaDocuments.get(page), at: now() });
+        }
         else if (isShowcase(request) && ["NS_ERROR_PARSED_DATA_CACHED", "net::ERR_ABORTED"].includes(evidence.message))
           mediaEvents.push({ evidence, media: mediaDocuments.get(page) });
         else errors.push(evidence);
@@ -151,6 +159,10 @@ export function createBrowserDiagnostics({ origin, label = "" }) {
     },
     snapshot() {
       const result = { errors: [...errors], warnings: [...warnings], blocked: [...blocked], ignored: [...ignored] };
+      for (const { evidence, leftAfterMs } of cancelledFilms) {
+        if (leftAfterMs <= 1_000) result.ignored.push({ ...evidence, reason: "navigation-cancelled-media", leftAfterMs });
+        else result.errors.push({ ...evidence, leftAfterMs: leftAfterMs ?? null });
+      }
       for (const { evidence, media } of mediaEvents) {
         if (!media.failed && media.played && evidence.message === "NS_ERROR_PARSED_DATA_CACHED")
           result.warnings.push({ ...evidence, reason: "cached-media-playback-verified" });

@@ -6,7 +6,7 @@ import { PRICE_MODEL_V10, quoteV10, roundToNine } from "./price-engine-v10.mjs";
 
 // Byte-gleich mit dem Panel (white-gloss-panel/src/price-engine-v10.mjs, Etappe 1).
 // Ändert sich die Engine, muss sie in beiden Repos gleich geändert und dieser Wert in beiden Tests nachgezogen werden.
-const PANEL_ENGINE_SHA256 = "f6ddedd3c0e31faa4f525e60613f1d351b1841c3900cc6c419a566964f087dff";
+const PANEL_ENGINE_SHA256 = "d936eb6b44bea0dd0659e4395e59ad880b08fa2fca3fe03c501fe7ec8de6bdbe";
 const PANEL_ANGEBOT_SHA256 = "61e891661dcf9605ab4d35caec78967c89d1f4c8ce425276f6b60d7696ccfb80";
 
 test("V10-Engine und Angebot sind byte-gleich mit dem Panel", async () => {
@@ -70,8 +70,8 @@ test("Einzelne Zusätze und Bündel genau nach Matrix, Enthaltenes kostet nichts
   assert.deepEqual(reihe({ lack: "mittel" }), [0, 0, 0, 0]);
   assert.deepEqual(reihe({ lack: "stark" }), [0, 70, 70, 0]);
   for (const [extra, eur] of [
-    [{ tierhaare: "leicht" }, 30], [{ tierhaare: "mittel" }, 60], [{ tierhaare: "stark" }, 100], [{ geruch: "deutlich" }, 50], [{ geruch: "stark" }, 100],
-    [{ dachhimmel: "leicht" }, 40], [{ dachhimmel: "flecken" }, 80], [{ dachhimmel: "stark" }, 140], [{ tierhaare: "stark", geruch: "stark", dachhimmel: "stark" }, 190],
+    [{ tierhaare: "leicht" }, 0], [{ tierhaare: "mittel" }, 60], [{ tierhaare: "stark" }, 100], [{ geruch: "deutlich" }, 50], [{ geruch: "stark" }, 100],
+    [{ dachhimmel: "leicht" }, 0], [{ dachhimmel: "flecken" }, 80], [{ dachhimmel: "stark" }, 140], [{ tierhaare: "stark", geruch: "stark", dachhimmel: "stark" }, 190],
     [{ lederpflege: true }, 150], [{ alcantara: true }, 100], [{ felgen_ceramic: true }, 120], [{ motorraum: true }, 100], [{ glas: "front" }, 60], [{ glas: "alle" }, 130], [{ cabrio_reinigung: true }, 100],
   ] as [Record<string, unknown>, number][]) assert.deepEqual(reihe({ extras: extra }), [eur, eur, eur, 0], JSON.stringify(extra));
   assert.deepEqual(reihe({ extras: { kunststoffpflege: true } }), [40, 0, 40, 0]);

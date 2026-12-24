@@ -30,7 +30,7 @@ const roh = (changes: Record<string, unknown> = {}) => ({
   website: "",
   auswahl: {
     ...STARTAUSWAHL, material: "alcantara" as const, ziel: "lackglanz" as const, paket: "signature" as const, aufbau: "suv" as const, fahrzeug: "mittelklasse", innen: "mittel" as const, aussen: "mittel" as const, lack: "mittel" as const,
-    marke: "Testmarke", modell: "Testmodell", baujahr: "2020", tierhaare: "leicht" as const, extras: { alcantara: true, motorraum: true }, abholung: "freudenstadt",
+    marke: "Testmarke", modell: "Testmodell", baujahr: "2020", tierhaare: "mittel" as const, extras: { alcantara: true, motorraum: true }, abholung: "freudenstadt",
   },
   kontakt: { name: "Synthetische Anfrage", email: "test@example.invalid", telefon: "", nachricht: "Kaffee auf dem Beifahrersitz", wunschtag: "2027-01-20", datenschutz: true },
   ...changes,
@@ -51,8 +51,8 @@ test("Echte Anfrage: eine Buchung, ein Eintrag im Posteingang, eine Übergabe, a
     [inquiry.request_kind, inquiry.intake_version, "test" in inquiry, inquiry.customer_name, inquiry.package_id, inquiry.class_id, inquiry.extra_ids, inquiry.city_slug],
     ["konfigurator", 1, false, "Synthetische Anfrage", "signature", "mittelklasse", ["tierhaare", "alcantara", "motorraum"], "freudenstadt"],
   );
-  // Signature 469 + Tierhaare 30 + Alcantara 100 + Motorraum 100. Innen und Lack „mittel“ sind enthalten.
-  assert.deepEqual([inquiry.total_cents, inquiry.pickup_cents, inquiry.preferred_date, inquiry.pickup_requested], [69900, 0, "2027-01-20", true]);
+  // Signature 469 + Tierhaare 60 + Alcantara 100 + Motorraum 100. Innen und Lack „mittel“ sind enthalten.
+  assert.deepEqual([inquiry.total_cents, inquiry.pickup_cents, inquiry.preferred_date, inquiry.pickup_requested], [72900, 0, "2027-01-20", true]);
   assert.deepEqual([inquiry.vehicle, inquiry.vehicle_make, inquiry.vehicle_model, inquiry.requested_services], ["Testmarke Testmodell", "Testmarke", "Testmodell", []]);
   assert.match(inquiry.note, /Nachricht: Kaffee auf dem Beifahrersitz/);
   assert.ok(JSON.stringify({ inquiry }).length < 16_000);
@@ -63,9 +63,9 @@ test("Wiederholung nach Preisänderung bleibt dieselbe Anfrage; andere Angaben m
   const erste = await saveKonfiguratorAnfrage(sql, geprueft(daten));
   const teurer = { ...KATALOG, preise: structuredClone(PRICE_MODEL_V10) };
   teurer.preise.packages.signature.basePriceEur = 399;
-  assert.equal(geprueft(daten, teurer).inquiry.total_cents, 72900, "399 × 1,25 = 499, dazu 230");
+  assert.equal(geprueft(daten, teurer).inquiry.total_cents, 75900, "399 × 1,25 = 499, dazu 260");
   const zweite = await saveKonfiguratorAnfrage(sql, geprueft(daten, teurer));
-  assert.deepEqual([zweite.replayed, zweite.booking.id, Number(zweite.booking.total_cents)], [true, erste.booking.id, 69900]);
+  assert.deepEqual([zweite.replayed, zweite.booking.id, Number(zweite.booking.total_cents)], [true, erste.booking.id, 72900]);
   // Reihenfolge der angeklickten Zusätze ändert nichts.
   const umgekehrt = { ...daten, auswahl: { ...daten.auswahl, extras: { motorraum: true, alcantara: true } } };
   assert.equal((await saveKonfiguratorAnfrage(sql, geprueft(umgekehrt))).replayed, true);

@@ -314,7 +314,7 @@ function routeHref(to, params, hash) {
 
 test("quick card renders the transferred price and the shared-surface note before hydration", () => {
   for (const [slug, extras, expected, shared] of [
-    ["classic", "tierhaar", "199", false],
+    ["classic", "tierhaar", "229", false],
     ["signature", "ozon", "429", false],
     ["ceramic", "alcantara,dachhimmel", "699", true],
   ]) {

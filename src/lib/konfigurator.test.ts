@@ -130,10 +130,29 @@ test("Enthaltenes kostet nie extra: Ceramic High End deckt den ganzen Zustand ab
   assert.ok(["cabrio_reinigung", "felgen_ceramic", "glas", "klavierlack", "kunststoffpflege", "lederpflege", "motorraum"].every((x) => inklusive("high_end").includes(x)), String(inklusive("high_end")));
 });
 
+test("Geringe Verschmutzung ist kein Zusatz und kostet nichts, im Panel einstellbar", () => {
+  const wenig = { tierhaare: "leicht", dachhimmel: "leicht" } as const;
+  for (const paket of ["classic", "signature", "ceramic", "high_end"] as const) {
+    const a = mit({ ...wenig, paket }), sauber = mit({ paket });
+    assert.deepEqual(zusammenfassung(a), zusammenfassung(sauber), `${paket}: Preisbox und Übersicht wie ohne Angabe`);
+    assert.deepEqual(paketKarten(a, KATALOG), paketKarten(sauber, KATALOG), `${paket}: Paketkarten wie ohne Angabe`);
+    assert.deepEqual(zusatzKarten(a, KATALOG), zusatzKarten(sauber, KATALOG), `${paket}: keine Karte, auch nicht als „inklusive“`);
+  }
+  const anfrage = pruefeAnfrage(roh(wenig), KATALOG, new Date("2026-12-21T12:00:00.000Z")).inquiry;
+  assert.deepEqual(anfrage.extra_ids, []);
+  assert.match(anfrage.note, /Tierhaare Wenig/, "Der Betrieb sieht die Angabe trotzdem");
+  assert.doesNotMatch(anfrage.note, /abgewählt/);
+  // Trägt Lars im Panel einen Betrag ein, erscheint die Stufe wieder, mit Grund.
+  const preise = structuredClone(KATALOG.preise);
+  preise.extras.tierhaare.stages!.leicht = 20;
+  const karte = zusatzKarten(mit(wenig), { ...KATALOG, preise }).filter((k) => k.weil);
+  assert.deepEqual(karte.map((k) => [k.key, k.preisText, k.an]), [["tierhaare", "20 €", true]]);
+});
+
 test("Zusätze aus dem Zustand: mit Grund, abwählbar, nur zwingende bleiben", () => {
-  const a = mit({ tierhaare: "leicht", geruch: "deutlich", dachhimmel: "flecken" });
+  const a = mit({ tierhaare: "mittel", geruch: "deutlich", dachhimmel: "flecken" });
   const karten = zusatzKarten(a, KATALOG).filter((k) => k.weil);
-  assert.deepEqual(karten.map((k) => [k.key, k.an, k.preisText]), [["tierhaare", true, "30 €"], ["geruch", true, "50 €"], ["dachhimmel", true, "80 €"]]);
+  assert.deepEqual(karten.map((k) => [k.key, k.an, k.preisText]), [["tierhaare", true, "60 €"], ["geruch", true, "50 €"], ["dachhimmel", true, "80 €"]]);
   assert.ok(karten.every((k) => /^Wegen deiner Angabe/.test(k.weil!) && !k.zwingend));
   const ohne = schalte(a, "geruch", false);
   assert.ok(!zusammenfassung(ohne).extras.includes("geruch"));
@@ -244,7 +263,7 @@ const roh = (auswahl: Partial<Auswahl>, kontakt: Record<string, unknown> = {}) =
 
 test("Anfrage-Prüfung: Server rechnet selbst, Wochenende und Fremdwerte werden abgelehnt", () => {
   const heute = new Date("2026-12-21T12:00:00.000Z");
-  const gut = roh({ paket: "signature", innen: "mittel", tierhaare: "leicht", abholung: "freudenstadt" });
+  const gut = roh({ paket: "signature", innen: "mittel", tierhaare: "mittel", abholung: "freudenstadt" });
   const ok = pruefeAnfrage(gut, KATALOG, heute);
   assert.equal(ok.preisEur, zusammenfassung(gut.auswahl).preisEur);
   assert.equal("test" in ok.inquiry, false, "echte Anfrage, keine Testanfrage");

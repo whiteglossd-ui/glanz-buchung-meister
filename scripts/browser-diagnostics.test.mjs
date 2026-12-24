@@ -212,6 +212,23 @@ test("a WebKit film request cancelled by leaving the page is ignored, but not wh
   stayedPage.emit("requestfailed", sameDocument);
   assert.throws(() => assertBrowserDiagnostics([stayed]), /Load request cancelled/);
 
+  // The cancellation can arrive just before the request for the next page. Later than a second it is a real failure.
+  for (const [wait, reasons, failures] of [[40, ["navigation-cancelled-media"], 0], [1_500, [], 1]]) {
+    let clock = 0;
+    const early = createBrowserDiagnostics({ origin, now: () => clock });
+    const earlyPage = framedPage();
+    early.attach(earlyPage);
+    const film = webkitFilm();
+    earlyPage.emit("request", film);
+    earlyPage.emit("requestfailed", film);
+    clock += wait;
+    earlyPage.emit("request", navigation(earlyPage));
+    clock += 5_000;
+    earlyPage.emit("request", navigation(earlyPage));
+    assert.deepEqual(early.snapshot().ignored.map(({ reason }) => reason), reasons);
+    assert.equal(early.snapshot().errors.length, failures);
+  }
+
   const other = createBrowserDiagnostics({ origin });
   const otherPage = framedPage();
   other.attach(otherPage);

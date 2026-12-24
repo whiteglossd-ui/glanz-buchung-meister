@@ -13,13 +13,13 @@ const QUELLEN = {
   faktorKompakt: (m) => m.vehicleClasses.kompakt?.factorPercent,
   faktorSuv: (m) => m.vehicleClasses.mittelklasse?.factorPercent,
   faktorTransporter: (m) => m.vehicleClasses.van_transporter?.factorPercent,
-  tierhaar: (m) => m.extras.tierhaare?.stages?.leicht,
+  tierhaar: (m) => m.extras.tierhaare?.stages?.leicht || m.extras.tierhaare?.stages?.mittel,
   tierhaarMittel: (m) => m.extras.tierhaare?.stages?.mittel,
   tierhaarStark: (m) => m.extras.tierhaare?.stages?.stark,
   ozon: (m) => m.extras.geruch?.stages?.deutlich,
   ozonStark: (m) => m.extras.geruch?.stages?.stark,
-  // Normales Abwischen (Stufe „standard“) ist in der Innenreinigung dabei. Der Ab-Preis beginnt beim leichten Grauschleier.
-  dachhimmel: (m) => m.extras.dachhimmel?.stages?.leicht,
+  // Normales Abwischen (Stufe „standard“) ist in der Innenreinigung dabei. Der Ab-Preis ist die erste Stufe, die etwas kostet.
+  dachhimmel: (m) => m.extras.dachhimmel?.stages?.leicht || m.extras.dachhimmel?.stages?.flecken,
   dachhimmelFlecken: (m) => m.extras.dachhimmel?.stages?.flecken,
   dachhimmelStark: (m) => m.extras.dachhimmel?.stages?.stark,
   leder: (m) => m.extras.lederpflege?.priceEur,

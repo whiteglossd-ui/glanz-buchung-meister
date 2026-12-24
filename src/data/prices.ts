@@ -11,7 +11,7 @@ export const builtInPrices = {
   motor: 100,
   leder: 150,
   alcantara: 100,
-  dachhimmel: 40,
+  dachhimmel: 80,
   scheinwerfer: 99,
   glas: 60,
   glasAlle: 130,
@@ -19,7 +19,7 @@ export const builtInPrices = {
   keramikUltra: 699,
   cabrio: 180,
   cabrioReinigung: 100,
-  tierhaar: 30,
+  tierhaar: 60,
   lederRepair: 140,
   stoffLoch: 120,
   naht: 159,
@@ -109,10 +109,15 @@ onPriceChange(() => {
 });
 /** Aufpreise mit drei Stufen, wie im Preis-Konfigurator. */
 export const stufenPreise = priced(() => ({
-  tierhaar: `${prices.tierhaar}, ${prices.tierhaarMittel} oder ${prices.tierhaarStark} € je nach Menge der Haare`,
+  // Geringe Verschmutzung kostet nichts extra (Lars, 24.12.2026, 08:52 Uhr). Trägt das Panel dafür einen Betrag ein, ist er der günstigste.
+  tierhaar: prices.tierhaar < prices.tierhaarMittel
+    ? `${prices.tierhaar}, ${prices.tierhaarMittel} oder ${prices.tierhaarStark} € je nach Menge der Haare`
+    : `Einzelne Haare kosten nichts extra, viele Haare ${prices.tierhaarMittel} €, extrem viele ${prices.tierhaarStark} €`,
   ozon: `Deutlicher Geruch ${prices.ozon} €, starker Geruch ${prices.ozonStark} €`,
   glas: `Frontscheibe ${prices.glas} €, alle Scheiben ${prices.glasAlle} €`,
-  dachhimmel: `Normales Abwischen ist in der Innenreinigung inklusive, leichter Grauschleier ${prices.dachhimmel} €, Flecken ${prices.dachhimmelFlecken} €, stark ab ${prices.dachhimmelStark} €`,
+  dachhimmel: `${prices.dachhimmel < prices.dachhimmelFlecken
+    ? `Normales Abwischen ist in der Innenreinigung inklusive, leichter Grauschleier ${prices.dachhimmel} €`
+    : "Normales Abwischen ist in der Innenreinigung inklusive, leichter Grauschleier kostet nichts extra"}, Flecken ${prices.dachhimmelFlecken} €, stark ab ${prices.dachhimmelStark} €`,
 }));
 export const surfaceNotice = "Alcantara und Dachhimmel können dieselbe Fläche betreffen. Online zählt nur der höhere der beiden Beträge, weil wir denselben Arbeitsgang nur einmal berechnen. Der verbindliche Preis steht nach der Prüfung fest.";
 

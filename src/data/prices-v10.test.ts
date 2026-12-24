@@ -51,7 +51,7 @@ test("Klassenpreise ohne Cent: 169/209/259, 379/469/589, 599/749/929, 1.199/1.49
 test("Alter Rechner und Preis-Engine ergeben für jede gemeinsame Auswahl denselben Endpreis", () => {
   const paket = { basis: "classic", premium: "signature", keramik: "ceramic", highend: "high_end" } as const;
   const klasse = { kompakt: "kompakt", suv: "mittelklasse", transporter: "van_transporter" } as const;
-  const gemeinsam = [["tierhaar", "tierhaare", "leicht"], ["ozon", "geruch", "deutlich"], ["dachhimmel", "dachhimmel", "leicht"], ["leder", "lederpflege", true], ["alcantara", "alcantara", true]] as const;
+  const gemeinsam = [["tierhaar", "tierhaare", "mittel"], ["ozon", "geruch", "deutlich"], ["dachhimmel", "dachhimmel", "flecken"], ["leder", "lederpflege", true], ["alcantara", "alcantara", true]] as const;
   let geprueft = 0;
   for (const packageId of ["basis", "premium", "keramik", "highend"] as const)
     for (const classId of ["kompakt", "suv", "transporter"] as const)

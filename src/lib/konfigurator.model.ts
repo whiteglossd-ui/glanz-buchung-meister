@@ -200,7 +200,7 @@ export const ZUSTAND_ZEILEN: ZustandZeile[] = [
   {
     key: "geruch", titel: "Geruch", gruppe: "innen", optionen: [
       { key: "", titel: "Keiner", erklaerung: "Im Auto riecht es neutral oder der Geruch verfliegt beim Lüften." },
-      { key: "deutlich", titel: "Leicht", erklaerung: "Der Geruch kommt nach dem Lüften zurück." },
+      { key: "deutlich", titel: "Deutlich", erklaerung: "Der Geruch kommt nach dem Lüften zurück." },
       { key: "stark", titel: "Stark", erklaerung: `Starker Geruch, zum Beispiel nach Rauch. ${RICHTWERT}` },
     ],
   },
@@ -326,6 +326,11 @@ function stufeVon(a: Auswahl, key: string, extra: Extra): string | null {
   const stufe = AUSFUEHRUNG[key] ? a.extras[key] : (a as unknown as Record<string, unknown>)[key];
   return typeof stufe === "string" && Object.hasOwn(extra.stages, stufe) ? stufe : null;
 }
+/**
+ * Geringe Verschmutzung ist kein Zusatz (Lars, 24.12.2026, 08:52 Uhr): Kostet die Stufe im Panel nichts, erscheint sie nirgends.
+ * Trägt Lars dort einen Betrag ein, ist sie wieder ein Zusatz mit Grund.
+ */
+const geringfuegig = (key: string, extra: Extra, stufe: string | null) => !AUSFUEHRUNG[key] && stufe !== null && extra.stages?.[stufe] === 0;
 /** Aktive Zusätze für ein Paket: vom Zustand vorgegeben oder selbst gewählt. Was es für Paket oder Auto nicht gibt, fällt weg. */
 function aktiveExtras(a: Auswahl, paket: PaketKey, kat: Katalog): Record<string, string | boolean> {
   const vorgabe = new Map(zustandZusaetze(a).map((z) => [z.key, z]));
@@ -336,7 +341,7 @@ function aktiveExtras(a: Auswahl, paket: PaketKey, kat: Katalog): Record<string,
     const z = vorgabe.get(key);
     if (!(z?.zwingend || (a.extras[key] ?? Boolean(z)))) continue;
     const stufe = stufeVon(a, key, extra);
-    if (extra.stages && !stufe) continue;
+    if ((extra.stages && !stufe) || geringfuegig(key, extra, stufe)) continue;
     aktiv[key] = stufe ?? true;
   }
   return aktiv;
@@ -595,6 +600,7 @@ export function zusatzKarten(a: Auswahl, kat: Katalog, inhalte: Inhalte = {}): Z
     const gewaehlt = AUSFUEHRUNG[id] ? Object.keys(AUSFUEHRUNG[id]) : [stufeVon(a, id, extra)];
     // Zustands-Zusätze mit Stufen gibt es nur, wenn der Kunde eine angegeben hat.
     if (extra.stages && !AUSFUEHRUNG[id] && !z) return [];
+    if (geringfuegig(id, extra, stufeVon(a, id, extra))) return [];
     return (inklusive ? gewaehlt.slice(-1) : gewaehlt).map((stufe): ZusatzKarte => {
       const zeile = rechne(a, paket, kat, { ...aktiv, [id]: stufe ?? true }).customerLines.find((x) => x.key === id);
       return {
@@ -673,7 +679,11 @@ export function kontaktFehler(k: Kontakt, heute = new Date(), annahme: AnnahmeKe
 function anfrageText(a: Auswahl, k: Kontakt, s: Zusammenfassung, kat: Katalog, ortName: string | undefined, heute: Date) {
   const zustand = ZUSTAND_ZEILEN.map((zeile) => zeileFuer(zeile, a)).map((z) => `${z.titel} ${(z.optionen.find((o) => o.key === a[z.key]) ?? z.optionen[0]).titel}`);
   const rat = empfehlung(a, kat).paket;
-  const abgewaehlt = zustandZusaetze(a).filter((z) => !s.extras.includes(z.key) && kat.angebot.extras.some((x) => x.id === z.key)).map((z) => zusatzTitel(z.key, kat));
+  // Geringe Verschmutzung war nie ein Zusatz, also hat der Kunde sie auch nicht abgewählt.
+  const abgewaehlt = zustandZusaetze(a).filter((z) => {
+    const extra = extraVon(kat.preise, z.key);
+    return !s.extras.includes(z.key) && kat.angebot.extras.some((x) => x.id === z.key) && !(extra && geringfuegig(z.key, extra, stufeVon(a, z.key, extra)));
+  }).map((z) => zusatzTitel(z.key, kat));
   const grund = begutachtung(a, kat.angebot, heute);
   const abholung = abholungVon(a, kat);
   const text = (leistungen: string) => [

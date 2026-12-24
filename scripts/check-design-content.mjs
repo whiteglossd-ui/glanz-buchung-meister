@@ -996,7 +996,7 @@ const PANEL_PREISE_BLOBS = Object.freeze({
   "src/components/customer-photo-gallery.tsx": "174bf3fa945b1ea22098fd29ba3a3fb5bee42167",
   "src/components/offer-facts.tsx": "15c5605cf58cd1792690c1f1b54c962cb51613fc",
   "src/components/dark/dark-chrome.tsx": "49942d48fe522ea5085987968bfae0e65014fad6",
-  "public/llms.txt": "78ac754ed164df89250600a184bee2b029ff3b21",
+  "public/llms.txt": "3ca7170ca3442a585646871745f62d070605bd5c",
   "src/components/city-landing.tsx": "5a8873369a5f92dcbe23f16463e18c3b6a774e7e",
   "src/components/city-regional-service.tsx": "1549fbb8d5efc2201f8db838fc38761bd5f6dedb",
   "src/components/package-showcase.tsx": "786a677cb70d7ed533a22556a1a8096d3115f461",

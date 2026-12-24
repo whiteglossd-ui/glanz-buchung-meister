@@ -170,13 +170,20 @@ async function flow(width, height, versuch = 1) {
   pruefe(!(await zeigt(".kf-paket [data-garantie]")) && /bis zu 1 Jahr/.test(await text(".kf-paket")), "Ceramic: Standzeit bis zu 1 Jahr, keine Garantie", "Ceramic mit falscher Standzeit oder Garantie");
 
   // Zusätze aus dem Zustand: mit Grund, abwählbar. Extreme Tierhaare bleiben.
-  await begutachten({ tierhaare: "leicht", geruch: "deutlich", dachhimmel: "flecken" });
+  await begutachten({ tierhaare: "mittel", geruch: "deutlich", dachhimmel: "flecken" });
   await paket("classic");
-  await expectPrice("Tierhaare 30, Geruch 50, Dachhimmel 80 zu Classic", "329 €");
+  await expectPrice("Tierhaare 60, Geruch 50, Dachhimmel 80 zu Classic", "359 €");
   const gruende = await page.locator("[data-empfehlungen] [data-warum]").allInnerTexts();
   pruefe(gruende.length === 3 && gruende.every((grund) => /^Wegen deiner Angabe/.test(grund)), "Drei Zusätze, jeder mit Grund", `Gründe der Zusätze: ${gruende.join(" | ")}`);
   await zusatz("geruch");
-  await expectPrice("Ozonbehandlung abgewählt", "279 €");
+  await expectPrice("Ozonbehandlung abgewählt", "309 €");
+  // Geringe Verschmutzung ist kein Zusatz: keine Karte, keine Zeile, kein Aufpreis, in keinem Paket.
+  await begutachten({ tierhaare: "leicht", dachhimmel: "leicht" });
+  for (const key of ["classic", "high_end"]) {
+    await paket(key);
+    gleich(`${key}: wenig Tierhaare und leichter Grauschleier nirgends aufgelistet`,
+      [await page.locator('[data-zusatz="tierhaare"], [data-zusatz="dachhimmel"]').count(), (await posten()).length, await preis()], [0, 1, key === "classic" ? "169 €" : "1.199 €"]);
+  }
   await begutachten({ tierhaare: "stark" });
   await paket("classic");
   pruefe(await page.locator('[data-zusatz="tierhaare"] input').isDisabled(), "Extreme Tierhaare gehören dazu, mit Begründung", "Extreme Tierhaare abwählbar");
@@ -228,15 +235,15 @@ async function flow(width, height, versuch = 1) {
 
   // Bilderstrecke: kompletter Ablauf eines typischen Kunden, je Schritt ein Bild, frisch geladen.
   await open();
-  await begutachten({ innen: "mittel", tierhaare: "leicht", lack: "mittel", ziel: "lackglanz" });
-  await expectPrice("Bilderstrecke: Signature empfohlen, mit Tierhaaren", "409 €");
+  await begutachten({ innen: "mittel", tierhaare: "mittel", lack: "mittel", ziel: "lackglanz" });
+  await expectPrice("Bilderstrecke: Signature empfohlen, mit Tierhaaren", "439 €");
   await oeffne("partner");
   await page.locator('input[name="partner"][value="dellen"]').check();
-  await expectPrice("Partnerleistung ändert den Preis nicht", "409 €");
+  await expectPrice("Partnerleistung ändert den Preis nicht", "439 €");
   await passt("Leistungen");
   await shot("2-leistungen");
   await weiter("uebersicht");
-  gleich("Übersicht Gesamtpreis", await page.locator("[data-preis-gesamt]").getAttribute("data-preis-gesamt"), "409 €");
+  gleich("Übersicht Gesamtpreis", await page.locator("[data-preis-gesamt]").getAttribute("data-preis-gesamt"), "439 €");
   // Übergabe steht in der Übersicht (Planung Lars), Kontakt am Ende.
   gleich("Selbst bringen: Annahmeorte", await zeigt('input[name="annahme"]'), 2);
   await passt("Übersicht mit Selbst bringen");
@@ -289,9 +296,9 @@ async function flow(width, height, versuch = 1) {
   if (buchungen.length !== 1 || eingaenge.length !== 1 || eingaenge[0].reference !== nummer || eingang.request_kind !== "konfigurator" ||
     Number(eingang.total_cents) !== 40_900 || Number(buchungen[0].total_cents) !== 40_900)
     problems.push(`${width}px Übergabe: ${buchungen.length} Buchungen, ${eingaenge.length} Eingänge, Nummer ${nummer}, ${eingang?.request_kind}, ${eingang?.total_cents} Cent`);
-  else results.push(`${width}px Anfrage gespeichert und an das Panel übergeben (Nummer ${nummer}, 409 €)`);
+  else results.push(`${width}px Anfrage gespeichert und an das Panel übergeben (Nummer ${nummer}, 439 €)`);
   if (nachher.blocked.length !== vorher.blocked.length) problems.push(`${width}px Unerwarteter Zugriff nach außen: ${nachher.blocked.slice(vorher.blocked.length).join(", ")}`);
-  gleich("Endpreis in der Bestätigung", await page.locator("[data-preis-ende]").getAttribute("data-preis-ende", { timeout: 5_000 }).catch(() => null), "409 €");
+  gleich("Endpreis in der Bestätigung", await page.locator("[data-preis-ende]").getAttribute("data-preis-ende", { timeout: 5_000 }).catch(() => null), "439 €");
   await passt("Bestätigung");
   await shot("6-ergebnis");
 
