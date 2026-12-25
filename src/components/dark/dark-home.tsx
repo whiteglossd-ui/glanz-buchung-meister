@@ -1,35 +1,28 @@
 import { PackageLink } from "@/components/offer-facts";
-import "@/styles/quick-booking.css";
 import { WorkshopFacts } from "@/components/workshop-facts";
-import { Link, useRouter, useRouterState } from "@tanstack/react-router";
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type MouseEvent, type ReactNode, type RefObject } from "react";
+import { Link } from "@tanstack/react-router";
+import { Fragment, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import {
   cities,
   aktivePakete,
   freePickupWord,
-  pickupIncluded,
   pickupKeramikNote,
   pickupTierSummary,
   services,
   site,
   vehicleClasses,
-  type PackageId,
-  type VehicleClass,
 } from "@/data/site";
 import { holidayNotice, workshopCopy } from "@/data/workshop-hours";
 import { homeCopy } from "@/data/home-copy";
 import { homeHero, scrollFilm } from "@/data/scroll-film";
-import { LazyConfigurator } from "@/components/lazy-configurator";
 import { ChristmasVoucher } from "@/components/christmas-voucher";
-import { LazyRundumInquiry } from "@/components/lazy-rundum-inquiry";
-import { BOOKING_JUMP, focusBookingHeading } from "@/lib/booking-anchor-focus";
-import { keepScrollOnNextNavigation, scrollToAnchor } from "@/lib/anchor-scroll";
 import { lossburgAddressLabel, lossburgHandoverNote, lossburgLocation } from "@/data/home-location";
 import { pickupCardDistance, pickupCardLabel, pickupCardPrice } from "@/lib/city-copy";
 import { isConsolidatedService } from "@/lib/seo-policy";
 import { BeforeAfterSlider, sectionComparisonSizes } from "@/components/before-after-slider";
-import { klassenPreis, surfaceNotice } from "@/data/prices";
-import { chooseOnCard, quickQuote, transferredOptions, useBookingChoice } from "@/components/booking-choice";
+import { klassenPreis } from "@/data/prices";
+import { KonfiguratorCta } from "@/components/konfigurator-cta";
+import type { KonfiguratorWunsch } from "@/lib/konfigurator-wunsch";
 import { GoogleRating } from "@/components/google-rating";
 import { eur, money } from "@/lib/utils";
 import { heroText } from "@/components/hero-text";
@@ -62,9 +55,9 @@ const partnerLinks = [
 
 function Packages({ homePath }: { homePath: "/" | "/freudenstadt-lossburg" }) {
   const regional = homePath === "/freudenstadt-lossburg";
-  const { classId } = useBookingChoice();
-  const cls = vehicleClasses.find((item) => item.id === classId)!;
-  const setCls = (vehicle: VehicleClass) => chooseOnCard({ classId: vehicle.id });
+  const [classId, setClassId] = useState(vehicleClasses[0].id);
+  const cls = vehicleClasses.find((item) => item.id === classId) ?? vehicleClasses[0];
+  const setCls = (vehicle: { id: typeof classId }) => setClassId(vehicle.id);
   const tabsRef = useRef<HTMLDivElement>(null);
   const onKey = (e: React.KeyboardEvent) => {
     if (!["ArrowRight", "ArrowLeft", "ArrowDown", "ArrowUp", "Home", "End"].includes(e.key)) return;
@@ -131,8 +124,8 @@ function Packages({ homePath }: { homePath: "/" | "/freudenstadt-lossburg" }) {
               </span>
             </div>
             <div className="prow__act">
-              <PackageLink pack={p} regional={regional} vehicle={cls.id} className={`btn ${p.featured ? "btn--solid" : "btn--line"}`}>
-                Paketdetails<span className="sr-only"> für {p.name}</span>
+              <PackageLink pack={p} regional={regional} className="btn btn--line">
+                {`${p.name.replace("White-Gloss ", "")} ansehen`}
               </PackageLink>
             </div>
           </article>
@@ -142,7 +135,7 @@ function Packages({ homePath }: { homePath: "/" | "/freudenstadt-lossburg" }) {
         Den Hol- und Bringservice gibt es ab Signature, <Link className="sh-ul" to="/abholservice">in {freePickupWord} Orten kostenlos</Link>.
       </p>
       <p className="sh-pk__note">
-        <Link className="btn btn--solid" to="/konfigurator">Preis im Konfigurator berechnen</Link>
+        <KonfiguratorCta wunsch={regional ? { standort: "lossburg" } : undefined}>Preis für dein Auto berechnen</KonfiguratorCta>
       </p>
       <p className="sh-pk__note">
         <Link className="sh-ul" to="/preise">
@@ -275,13 +268,6 @@ const gallery = [
 const homeGallery = ([[0, "Exterieur"], [4, "Exterieur"], [6, "Interieur"], [5, "Interieur"], [8, "Exterieur"], [9, "Interieur"]] as const)
   .map(([index, caption]) => ({ ...gallery[index], caption }));
 const stepShots = [3, 4, 1, 2].map((index) => gallery[index]);
-// Breite der Galerie-Spur in Kartenhöhen (Hochformat 3:4, Querformat 8:5, Film 9:16).
-// Das CSS berechnet daraus die Scrollstrecke schon vor dem Skript: kein Sprung bei #buchung.
-const homeTrack = {
-  "--sh-span": homeGallery.reduce((sum, { shape }) => sum + (shape === "w" ? 1.6 : 0.75), 9 / 16).toFixed(4),
-  "--sh-gaps": homeGallery.length,
-} as CSSProperties;
-
 const steps = [
   ["Persönliche Beratung & Preis", "Schick uns deine Wünsche und gern ein Foto. Wir besprechen mit dir, welche Arbeiten sinnvoll sind und was sie kosten. Deinen Termin bestätigen wir persönlich."],
   ["Abholung vereinbaren", "Du sagst uns, wo dein Auto steht. Wir vereinbaren die Uhrzeit und nennen dir den Abholpreis, bevor du zusagst."],
@@ -296,176 +282,56 @@ const regionalSteps = [
   ["Gemeinsam ums Auto gehen", "Bei der Rückgabe zeigen wir dir, was wir gemacht haben. Wenn du wissen willst, wie du den Sitz oder die frisch polierte Fläche pflegst, schauen wir es uns direkt am Auto an."],
 ];
 
-const bookingHash = () => window.location.hash;
+/** Der Weg zur Anfrage: drei Schritte im Konfigurator (Lars, 25.12.2026, ersetzt Paketkarte und Buchungsformular). */
+const anfrageSchritte = [
+  ["Auto auswählen", "Marke, Modell und Baujahr. Die Größe erkennen wir selbst."],
+  ["Zustand angeben", "Ein paar kurze Fragen zu Innenraum, Lack und Besonderheiten."],
+  ["Preis sehen und Termin wünschen", "Du bekommst eine Empfehlung mit Gesamtpreis und schickst uns deinen Wunschtag."],
+];
 
-/** Terminanfrage im Vorlagen-Look – mit dem echten Buchungsformular. */
+/** Terminanfrage auf der Startseite. Die Anker (#buchung, #rundum-anfrage …) bleiben, weil Anzeigen und Texte sie verlinken. */
 function DarkBooking({
   regional,
-  initialPackage,
-  initialCity,
+  wunsch,
   serviceArea,
 }: {
-  initialPackage?: PackageId;
-  initialCity?: string;
+  /** Was der Link schon mitbringt: Paket, Ort, Leistung oder Partnerleistung. */
+  wunsch?: KonfiguratorWunsch;
   serviceArea: string;
   regional: boolean;
 }) {
-  const router = useRouter();
-  const choice = useBookingChoice();
-  const [opened, setOpened] = useState(Boolean(initialPackage));
-  const classic = useRef<HTMLDivElement>(null);
-  const search = useRouterState({ select: (state) => state.location.searchStr });
-  const entryOptions = useMemo(() => transferredOptions(initialPackage, search), [initialPackage, search]);
-  const [enteredPackage, setEnteredPackage] = useState(initialPackage);
-  // A package deep link takes precedence on entry, then the visitor owns the selection.
-  useEffect(() => {
-    if (initialPackage) {
-      chooseOnCard({ packageId: initialPackage, ...entryOptions, ...(initialCity ? { citySlug: initialCity } : {}) });
-      // Package links arrive as a full document, outside the router's path-change event.
-      if (window.location.hash === "#buchung" && document.activeElement === document.body &&
-          !document.querySelector(".consent-banner")) {
-        document.getElementById("buchung-heading")?.focus({ preventScroll: true });
-      }
-    }
-    setEnteredPackage(undefined);
-  }, [initialPackage, initialCity, entryOptions]);
-  const packageId = enteredPackage ?? choice.packageId;
-  const displayChoice = enteredPackage
-    ? { ...choice, ...entryOptions, packageId, citySlug: initialCity ?? choice.citySlug }
-    : choice;
-  const quote = quickQuote(displayChoice, regional);
-  const subscribe = useCallback(
-    (notify: () => void) => {
-      const unsubscribe = router.history.subscribe(() => queueMicrotask(notify));
-      addEventListener("hashchange", notify);
-      return () => {
-        unsubscribe();
-        removeEventListener("hashchange", notify);
-      };
-    },
-    [router],
-  );
-  const fragment = useSyncExternalStore(subscribe, bookingHash, () => "");
-  const rundum = ["#rundum-anfrage", "#rundum-service", "#service", "#rundum-formular"].includes(fragment);
-  // A native click before React starts must still open the form after hydration.
-  const classicOpen = opened || fragment === "#paket-formular";
-  useEffect(() => {
-    if (fragment === "#paket-formular" || initialPackage) setOpened(true);
-  }, [fragment, initialPackage]);
-
-  // Keep the public #buchung address for normal in-page navigation.
-  function switchMode(hash: "buchung" | "rundum-anfrage", trigger: HTMLElement) {
-    if (window.location.hash.slice(1) === hash) return;
-    keepScrollOnNextNavigation(trigger);
-    void router.navigate({ to: ".", search: true, hash, resetScroll: false, hashScrollIntoView: false });
-  }
-
-  function selectMode(event: MouseEvent<HTMLAnchorElement>) {
-    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
-    event.preventDefault();
-    const isPackageRequest = event.currentTarget.hash === "#paket-formular";
-    if (isPackageRequest) {
-      setOpened(true);
-      requestAnimationFrame(() => {
-        if (!classic.current) return;
-        classic.current.focus({ preventScroll: true });
-        scrollToAnchor(classic.current);
-      });
-    }
-    switchMode(isPackageRequest || rundum ? "buchung" : "rundum-anfrage", event.currentTarget);
-  }
   return (
     <section className="sh-end" id="buchung" aria-labelledby="buchung-heading">
-      <span id="termin" className="anchor" aria-hidden="true" />
-      <div className="sh-end__in book quick-book">
+      {["termin", "service", "rundum-service", "rundum-anfrage"].map((id) => <span key={id} id={id} className="anchor" aria-hidden="true" />)}
+      <div className="sh-end__in">
         <div className="sh-end__head" data-booking-promise>
           <p className="sh-eyebrow">Pflege und Reparatur aus einer Hand</p>
-          <h2 className="sh-end__title">{regional ? "Termin für Loßburg anfragen." : "Gib uns den Schlüssel."}</h2>
-          {regional && (
-            <p className="sh-end__p">Wähle dein Paket für Loßburg. Ab Signature holen wir dein Auto kostenlos ab und bringen es zurück.</p>
-          )}
+          <h2 className="sh-end__title" id="buchung-heading" tabIndex={-1}>{regional ? "Termin für Loßburg anfragen." : "Gib uns den Schlüssel."}</h2>
           <p className="sh-end__p">Du kennst Leistungen und Preis, bevor du zusagst. Wir bestätigen deinen Termin persönlich.</p>
-          <p className="sh-end__alt">
-            Lieber direkt? Telefon <a className="sh-ul" href={site.phoneHref}>{site.phoneDisplay}</a> ·{" "}
-            <a className="sh-ul" href={site.whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp</a>
+          <p className="sh-end__p">
+            {regional ? "Ab Signature holen wir dein Auto kostenlos ab und bringen es zurück." : "Ab Signature holen wir dein Auto zu Hause oder am Arbeitsplatz ab. Ort, Zeit und Kosten klären wir vorab."}
           </p>
           <p className="sh-end__note">{workshopCopy.booking}</p>
           <p className="sh-end__note">Dein Servicegebiet: {serviceArea}. Den Abholpreis klären wir vor deiner Zusage.</p>
         </div>
 
-        <div className="cfg wgt-booking quick-card" data-booking-form aria-labelledby="buchung-heading">
-          <h2 className="h3 h3--lg chrome" id="buchung-heading" tabIndex={-1}>Jetzt Termin anfragen</h2>
-          <p className="quick-pickup">
-            <strong>Abholung gewünscht?</strong>{" "}
-            Ab Signature holen wir dein Auto zu Hause oder am Arbeitsplatz ab. Ort, Zeit und Kosten klären wir vorab.
+        <div className="sh-weg" data-booking-form>
+          <ol className="sh-weg__liste">
+            {anfrageSchritte.map(([titel, text]) => (
+              <li key={titel}><h3>{titel}</h3><p>{text}</p></li>
+            ))}
+          </ol>
+          <KonfiguratorCta
+            className="btn btn--solid sh-weg__knopf"
+            data-anfrage-start=""
+            wunsch={{ ...wunsch, ...(regional ? { standort: "lossburg" } : {}) }}
+          >
+            Preis &amp; Termin anfragen <span aria-hidden="true">→</span>
+          </KonfiguratorCta>
+          <p className="sh-weg__direkt">
+            Lieber persönlich? Telefon <a className="sh-ul" href={site.phoneHref}>{site.phoneDisplay}</a> oder{" "}
+            <a className="sh-ul" href={site.whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp</a>
           </p>
-          <fieldset className="quick-options">
-            <legend>Paket</legend>
-            <div className="quick-pills quick-pills--pakete" style={{ "--pakete": aktivePakete.length } as CSSProperties}>
-              {aktivePakete.map((p) => (
-                <button key={p.id} type="button" aria-label={p.name.replace(/^White-Gloss /, "")} aria-pressed={!rundum && packageId === p.id}
-                  onClick={(event) => {
-                    chooseOnCard({ packageId: p.id });
-                    if (rundum) switchMode("buchung", event.currentTarget);
-                  }}>
-                  {p.name.replace(/^White-Gloss (?:Ceramic (?=High End))?/, "")}
-                </button>
-              ))}
-              <div id="anfrage-heading" className="relative" tabIndex={-1}>
-                {["service", "rundum-service", "rundum-anfrage"].map((id) => (
-                  <span key={id} id={id} className="anchor" aria-hidden="true" />
-                ))}
-                <a className="quick-rundum" href="#rundum-anfrage" data-keep-scroll onClick={selectMode}
-                  aria-current={rundum ? "location" : undefined} aria-expanded={rundum} aria-controls="rundum-formular">
-                  Rundum-Service ohne Paketwahl
-                </a>
-              </div>
-            </div>
-          </fieldset>
-          <div id="rundum-formular" hidden={!rundum}>
-            <p className="muted small cfg__intro">
-              Wähle aus, wobei wir helfen dürfen. Du bekommst ein persönliches Angebot, bevor du zusagst.
-            </p>
-            <LazyRundumInquiry />
-          </div>
-          <div hidden={rundum}>
-            <fieldset className="quick-options">
-              <legend>Fahrzeugklasse</legend>
-              <div className="quick-pills quick-pills--vehicle">
-                {vehicleClasses.map((vehicle) => (
-                  <button key={vehicle.id} type="button" aria-pressed={displayChoice.classId === vehicle.id}
-                    onClick={() => chooseOnCard({ classId: vehicle.id })}>
-                    {vehicle.label}
-                  </button>
-                ))}
-              </div>
-            </fieldset>
-            <div className="quick-total" aria-live="polite" aria-atomic="true">
-              <span>{quote.label} · {quote.vehicle.label}{quote.pickupOnRequest && packageId && pickupIncluded(packageId) && " zzgl. Abholung nach Absprache"}</span>
-              <strong>{quote.price === undefined ? "Nach Beratung" : `ab ${eur(quote.price)}`}
-                {quote.price !== undefined && <small>{site.vatNote}</small>}
-              </strong>
-            </div>
-            {quote.maximum && <p className="small" role="status">{surfaceNotice}</p>}
-            <nav className="quick-links" aria-label="Art der Anfrage">
-              <a className="quick-request" href="#paket-formular" data-keep-scroll onClick={selectMode}
-                aria-current={!rundum ? "location" : undefined} aria-expanded={classicOpen && !rundum} aria-controls="paket-formular">
-                Jetzt Termin anfragen <span aria-hidden="true">→</span>
-              </a>
-              <a className="quick-whatsapp" href={quote.adviceWhatsapp} target="_blank" rel="noopener noreferrer"
-                aria-description="Öffnet WhatsApp in einem neuen Tab. Dabei werden Daten an Meta übertragen.">
-                Brauche Beratung <span>· WhatsApp</span>
-              </a>
-            </nav>
-          </div>
-          <noscript>
-            <p>Für die Paketauswahl brauchst du JavaScript. Du kannst deinen Termin auch telefonisch
-              oder per <a href={site.whatsapp} className="underline">WhatsApp</a> anfragen.</p>
-          </noscript>
-          <p className="quick-phone">Oder direkt anrufen: <a href={site.phoneHref}>{site.phoneDisplay}</a></p>
-          <div id="paket-formular" ref={classic} tabIndex={-1} hidden={rundum || !classicOpen}>
-            {classicOpen && <LazyConfigurator eager initialPackage={initialPackage} initialCity={initialCity} />}
-          </div>
         </div>
       </div>
     </section>
@@ -514,8 +380,7 @@ export function DarkHome({
   location = "horb",
   title = homeCopy.title,
   lead = homeCopy.lead,
-  initialPackage,
-  initialCity,
+  wunsch,
   jsonLd,
   studio,
   aboutPublished = false,
@@ -524,8 +389,8 @@ export function DarkHome({
   location?: "horb" | "lossburg";
   title?: string;
   lead?: string;
-  initialPackage?: PackageId;
-  initialCity?: string;
+  /** Was der Link schon mitbringt: Paket, Ort, Leistung oder Partnerleistung. */
+  wunsch?: KonfiguratorWunsch;
   jsonLd?: ReactNode;
   studio?: ReactNode;
 }) {
@@ -541,8 +406,7 @@ export function DarkHome({
   const booking = (
     <DarkBooking
       regional={regional}
-      initialPackage={initialPackage}
-      initialCity={initialCity}
+      wunsch={wunsch}
       serviceArea={serviceArea}
     />
   );
@@ -604,9 +468,9 @@ export function DarkHome({
             <p className="hero__lead" data-hero>{lead}</p>
 
             <div className="hero__actions" data-hero data-hero-actions>
-              <Link className="btn btn--solid" data-hero-cta="booking" to={homePath} hash="buchung" hashScrollIntoView={BOOKING_JUMP} onClick={focusBookingHeading}>
-                {regional ? "Termin vorab anfragen" : "Jetzt Termin anfragen"} <span className="arr" aria-hidden="true">→</span>
-              </Link>
+              <KonfiguratorCta data-hero-cta="booking" wunsch={regional ? { standort: "lossburg" } : undefined}>
+                Preis &amp; Termin anfragen <span className="arr" aria-hidden="true">→</span>
+              </KonfiguratorCta>
               {regional ? (
                 <Link className="btn btn--line" data-hero-cta="pickup" to="/abholservice/$city" params={{ city: "lossburg" }}>
                   Abholung vor Eröffnung anfragen
@@ -618,7 +482,6 @@ export function DarkHome({
             {/* Preis, Pakete und Abholung ohne Scrollen erreichbar (Lars, 24.12.2026). */}
             <nav className="hero__offer" data-hero aria-label="Preise und Abholung">
               <a href="#preise">Pakete ab {eur(Math.min(...aktivePakete.map((p) => p.price)))}</a>
-              <Link to="/konfigurator">Preis berechnen</Link>
               <Link to="/abholservice">Ab Signature in {freePickupWord} Orten kostenlos abgeholt</Link>
             </nav>
             <div className="sh-cue" aria-hidden="true"><span>Scrollen</span><i /></div>
@@ -653,7 +516,7 @@ export function DarkHome({
           </section>
         </section>
 
-        <section className="sh-pin" id="ablauf" aria-labelledby="ablauf-h" data-steps={processSteps.length}>
+        <section className="sh-pin" id="ablauf" aria-labelledby="ablauf-h">
           <div className="sh-pin__in">
             <div className="sh-pin__head">
               <p className="sh-eyebrow">{regional ? "Deine Anfrage für Loßburg" : "Dein Hol- und Bringservice"}</p>
@@ -666,30 +529,24 @@ export function DarkHome({
                   : "Du übergibst uns den Schlüssel. Wir übernehmen die vereinbarten Arbeiten und bringen dir dein Auto zurück."}
               </p>
             </div>
-            <div className="sh-pin__body">
-              <ol className="steps sh-steps">
-                {processSteps.map(([t, d], i) => (
-                  <li key={t} className={`step sh-step${i === 0 ? " on" : ""}`}>
+            <ol className="steps sh-steps">
+              {processSteps.map(([t, d], i) => {
+                const shot = stepShots[i];
+                return (
+                  <li key={t} className="step sh-step">
+                    <img src={shot.src} srcSet={shot.srcSet} sizes="(min-width: 1200px) 22vw, (min-width: 640px) 45vw, 92vw"
+                      width={shot.width} height={shot.height} alt="" aria-hidden="true" loading="lazy" decoding="async" />
                     <span className="sh-step__n" aria-hidden="true">0{i + 1}</span>
                     <h3 className="sh-step__t">{t}</h3>
                     <p>{d}</p>
                   </li>
-                ))}
-              </ol>
-              <div className="sh-prog" aria-hidden="true">
-                {processSteps.map(([t], i) => <i key={t} className={i === 0 ? "on" : undefined} />)}
-              </div>
-              <div className="sh-shots" aria-hidden="true">
-                {stepShots.map((shot, i) => (
-                  <img key={shot.src} className={i === 0 ? "on" : undefined} src={shot.src} srcSet={shot.srcSet}
-                    sizes="(min-width: 900px) 46vw, 92vw" width={shot.width} height={shot.height} alt="" aria-hidden="true" loading="lazy" decoding="async" />
-                ))}
-              </div>
-            </div>
+                );
+              })}
+            </ol>
           </div>
         </section>
 
-        <section className="sh-hs" id="ergebnisse" aria-labelledby="ergebnisse-h" style={homeTrack}>
+        <section className="sh-hs" id="ergebnisse" aria-labelledby="ergebnisse-h">
           <div className="sh-hs__in">
             <div className="sh-hs__head">
               <div>
@@ -698,7 +555,11 @@ export function DarkHome({
                   {regional ? "Ergebnisse aus unserer Werkstatt." : "So sieht unsere Arbeit aus."}
                 </h2>
               </div>
-              <Link className="sh-hs__all" to="/galerie">Alle Ergebnisse <span aria-hidden="true">→</span></Link>
+              <div className="sh-hs__nav">
+                <Link className="sh-hs__all" to="/galerie">Alle Ergebnisse <span aria-hidden="true">→</span></Link>
+                <button type="button" className="sh-hs__btn" data-track="-1" aria-label="Vorherige Fotos">‹</button>
+                <button type="button" className="sh-hs__btn" data-track="1" aria-label="Weitere Fotos">›</button>
+              </div>
             </div>
             <div className="sh-track" tabIndex={0} role="group" aria-label="Fahrzeugfotos durchblättern">
               <div className="sh-card sh-card--film">
@@ -774,7 +635,7 @@ export function DarkHome({
             </p>
             <p className="sh-loc__links">
               {regional ? (
-                <Link className="sh-ul" to="/freudenstadt-lossburg" hash="buchung" hashScrollIntoView={BOOKING_JUMP} onClick={focusBookingHeading}>Termin in Loßburg vorab anfragen <span aria-hidden="true">→</span></Link>
+                <KonfiguratorCta className="sh-ul" wunsch={{ standort: "lossburg" }}>Termin in Loßburg vorab anfragen <span aria-hidden="true">→</span></KonfiguratorCta>
               ) : (
                 <Link className="sh-ul" to="/freudenstadt-lossburg">Standort Loßburg (Kreis Freudenstadt) <span aria-hidden="true">→</span></Link>
               )}

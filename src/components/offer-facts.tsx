@@ -1,4 +1,4 @@
-import { Link, useRouterState } from "@tanstack/react-router";
+import { useRouterState } from "@tanstack/react-router";
 import { money } from "@/lib/utils";
 import type { ReactNode } from "react";
 import {
@@ -24,13 +24,11 @@ import {
 export function PackageLink({
   pack,
   regional,
-  vehicle,
   city,
   children,
   className = "underline",
 }: {
   pack: Package;
-  vehicle?: string;
   regional?: boolean;
   city?: City;
   children: ReactNode;
@@ -39,7 +37,6 @@ export function PackageLink({
   const params = campaignQuery(useRouterState({ select: (s) => s.location.searchStr }));
   if (city) params.set("ort", city.slug);
   if (regional) params.set("standort", "lossburg");
-  if (vehicle && vehicle !== "kompakt") params.set("klasse", vehicle);
   return (
     <a className={className} href={packagePath(pack.id) + (params.size ? "?" + params : "")}>
       {children}
@@ -57,17 +54,6 @@ const relatedPlaces = [
   ["tuebingen", "rottenburg-am-neckar", "reutlingen"],
   ["oberndorf-am-neckar", "rottweil", "balingen"],
 ];
-
-/** Weg zum eigenen Preis auf Paket-, Leistungs- und Ortsseiten (Freigabe Lars, 22.12.2026). */
-export function KonfiguratorLink() {
-  return (
-    <p>
-      <Link to="/konfigurator" className="btn btn-secondary">
-        Preis im Konfigurator berechnen
-      </Link>
-    </p>
-  );
-}
 
 export function CeramicFact({ place, className }: { place: string; className?: string }) {
   return (
@@ -106,7 +92,7 @@ export function OfferFacts({ city }: { city?: City }) {
         {aktivePakete.map((p) => (
           <span key={p.id} className="block">
             <PackageLink city={city} pack={p}>
-              {p.name} ab {money(p.price)} € für {place} · Paketdetails
+              {p.name} ab {money(p.price)} € für {place}
             </PackageLink>
           </span>
         ))}
@@ -115,7 +101,6 @@ export function OfferFacts({ city }: { city?: City }) {
           Preise aller Fahrzeugklassen
         </a>
       </p>
-      <KonfiguratorLink />
       {city && <h2 className="heading-3">Keramikversiegelung in {place}</h2>}
       <CeramicFact place={place} />
       {city && <h2 className="heading-3">Leasingaufbereitung für {place}</h2>}

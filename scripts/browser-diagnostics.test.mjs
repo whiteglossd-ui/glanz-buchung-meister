@@ -101,6 +101,19 @@ test("all write attempts are blocked and fail, for both local and external URLs"
   }
 });
 
+test("the anonymous configurator counter is blocked without counting as a page error, a real request still fails", () => {
+  const attempt = (url, body) => {
+    const diagnostic = createBrowserDiagnostics({ origin: "https://white-gloss.de" });
+    const allowed = diagnostic.allowRequest({ url: () => url, method: () => "POST", resourceType: () => "fetch", postData: () => body });
+    return { allowed, errors: diagnostic.snapshot().errors.length, reason: diagnostic.snapshot().blocked[0].reason };
+  };
+  const counter = '{"t":{"p":{"v":"konfigurator_start"}}}';
+  assert.deepEqual(attempt("https://white-gloss.de/_serverFn/abc", counter), { allowed: false, errors: 0, reason: "anonymous-counter" });
+  assert.deepEqual(attempt("https://white-gloss.de/_serverFn/abc", '{"name":"Kunde"}'), { allowed: false, errors: 1, reason: "write" });
+  assert.deepEqual(attempt("https://example.com/_serverFn/abc", counter), { allowed: false, errors: 1, reason: "write" });
+  assert.deepEqual(attempt("https://white-gloss.de/_serverFn/abc", counter + "x".repeat(600)), { allowed: false, errors: 1, reason: "write" });
+});
+
 test("healthy same-origin reads pass and a crashed page fails", () => {
   const diagnostics = createBrowserDiagnostics({ origin });
   const browserPage = page();

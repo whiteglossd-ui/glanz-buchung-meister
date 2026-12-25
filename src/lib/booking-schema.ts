@@ -64,16 +64,19 @@ const bookingFields = z.object({
   town: z.string().trim().max(80).optional(),
 });
 
+/** Freiwillige Anzeigenmessung: nur Einwilligung und Klickkennung, sonst nichts. */
+export const openAiMeasurementSchema = z.object({
+  consent: z.literal(OPENAI_CONSENT_VERSION),
+  oppref: z.string().min(1).max(2048).refine((value) => value.trim().length > 0).optional(),
+});
+
 /** Online requests need an e-mail and a billing address; see public-form-validation. */
 export const publicBookingSchema = bookingFields.extend({
   date: bookingFields.shape.date.refine(
     (v) => !v || !isClosedCalendarDate(v),
     "Bitte einen Wunschtermin von Montag bis Freitag wählen, keinen Feiertag.",
   ),
-  openAiMeasurement: z.object({
-    consent: z.literal(OPENAI_CONSENT_VERSION),
-    oppref: z.string().min(1).max(2048).refine((value) => value.trim().length > 0).optional(),
-  }).optional(),
+  openAiMeasurement: openAiMeasurementSchema.optional(),
   email: z
     .string()
     .trim()

@@ -3,7 +3,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { HomePage } from "@/components/home-page";
 import { lossburgHome } from "@/data/home-location";
 import { scrollFilmPreloads } from "@/data/scroll-film";
-import { bookingQuery, parseBookingSelection } from "@/lib/booking-selection";
+import { bookingQuery } from "@/lib/booking-selection";
+import { leseWunsch } from "@/lib/konfigurator-wunsch";
 import { pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/freudenstadt-lossburg")({
@@ -29,6 +30,5 @@ export const Route = createFileRoute("/freudenstadt-lossburg")({
 });
 
 function RegionalHome() {
-  const { paket, ort } = parseBookingSelection(Route.useSearch());
-  return <HomePage location="lossburg" initialPackage={paket} initialCity={ort} />;
+  return <HomePage location="lossburg" wunsch={leseWunsch(Route.useSearch())} />;
 }

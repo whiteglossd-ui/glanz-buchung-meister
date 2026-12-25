@@ -27,7 +27,10 @@ export const sendeKonfiguratorAnfrage = createServerFn({ method: "POST" })
     const { sharedFassungReader } = await import("./fassung.server");
     const { bearbeiteKonfiguratorAnfrage, konfiguratorStand } = await import("./konfigurator.server");
     const { katalog } = konfiguratorStand(process.env, sharedFassungReader().current());
-    return bearbeiteKonfiguratorAnfrage(data, {
+    // Die freiwillige OpenAI-Messung läuft neben der Anfrage: Sie steht weder in der Prüfung noch in der Datenbank.
+    const { openAiMeasurement, ...anfrageDaten } = (typeof data === "object" && data !== null ? data : {}) as Record<string, unknown>;
+    let gemessen = false;
+    const ergebnis = await bearbeiteKonfiguratorAnfrage(anfrageDaten, {
       katalog,
       uebergabe: async (anfrage) => {
         const { getSql } = await import("./db");
@@ -35,10 +38,18 @@ export const sendeKonfiguratorAnfrage = createServerFn({ method: "POST" })
         const { deliverPanelIntake } = await import("./panel-intake");
         const { kickBookingDelivery } = await import("./booking-delivery");
         const sql = await getSql();
-        const { booking } = await saveKonfiguratorAnfrage(sql, anfrage);
+        const { booking, replayed } = await saveKonfiguratorAnfrage(sql, anfrage);
+        gemessen = replayed;
         const handoff = await deliverPanelIntake(sql, Number(booking.id));
         kickBookingDelivery(sql);
         return handoff;
       },
     });
+    if (openAiMeasurement && !gemessen) {
+      const { openAiMeasurementSchema } = await import("./booking-schema");
+      const { reportOpenAiLead } = await import("./openai-conversions.server");
+      const messung = openAiMeasurementSchema.safeParse(openAiMeasurement);
+      if (messung.success && (await reportOpenAiLead(String(anfrageDaten.kennung), messung.data)) === "failed") console.warn("OpenAI conversion delivery failed");
+    }
+    return ergebnis;
   });

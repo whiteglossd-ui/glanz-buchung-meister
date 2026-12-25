@@ -10,6 +10,7 @@ import { chromium } from "playwright";
 import { qaBase, controlBase } from "./ports.mjs";
 import { qaClientHeaders } from "./client-identity.mjs";
 import { prepareBrowserFixture } from "./browser-fixture.mjs";
+import { bedienung } from "./konfigurator-ablauf.mjs";
 
 const output = ".qa-output/booking-recovery";
 await mkdir(output, { recursive: true });
@@ -20,12 +21,15 @@ assert.deepEqual(await identity.json(), { isolated: true, database: "in-memory-p
 await prepareBrowserFixture({ scenario: "booking-recovery" });
 const ids = {};
 for (const file of await readdir(".output/server/_ssr")) {
-  if (!/^bookings\.functions-/.test(file)) continue;
+  if (!/^(?:konfigurator|website-ki)\.functions-/.test(file)) continue;
   const source = await readFile(".output/server/_ssr/" + file, "utf8");
   for (const match of source.matchAll(/id: "([a-f0-9]+)",\s*name: "(\w+)"/g)) ids[match[2]] = match[1];
 }
-assert.ok(ids.createPublicBooking);
-const createPath = "/_serverFn/" + ids.createPublicBooking;
+assert.ok(ids.sendeKonfiguratorAnfrage && ids.zaehleBesuch);
+const createPath = "/_serverFn/" + ids.sendeKonfiguratorAnfrage;
+/** Anonymer Tageszähler ohne Kundendaten. */
+const countPath = "/_serverFn/" + ids.zaehleBesuch;
+const REQUEST_KEY = "white-gloss.konfigurator-request.v1";
 const results = [];
 async function evidence() {
   const response = await fetch(controlBase + "/evidence", { signal: AbortSignal.timeout(5000) });
@@ -75,6 +79,7 @@ async function scenario({ name, loseResponse }) {
       return route.abort();
     }
     if (["GET", "HEAD"].includes(request.method())) return route.continue();
+    if (request.method() === "POST" && url.pathname === countPath) return route.continue();
     if (request.method() !== "POST" || url.pathname !== createPath) {
       requests.photos++;
       errors.push("Unexpected public write " + url.pathname);
@@ -90,8 +95,9 @@ async function scenario({ name, loseResponse }) {
     }
     return route.continue();
   });
+  const { begutachten, weiter, preis } = bedienung(page);
   const fill = async () => {
-    await page.goto(qaBase + "/#buchung", { waitUntil: "networkidle" });
+    await page.goto(qaBase + "/konfigurator?paket=signature", { waitUntil: "networkidle" });
     assert.deepEqual(network,[]);
     console.log("TRACK", name, "before decision or on rejected reload", "GA4=Ads=0");
     const reject = page.getByRole("button", { name: loseResponse ? "Ablehnen" : "Akzeptieren", exact: true });
@@ -101,43 +107,53 @@ async function scenario({ name, loseResponse }) {
     if (!loseResponse) await page.waitForFunction(()=>window.dataLayer?.length>=4);
     await page.waitForLoadState("networkidle");
     await checkContacts(page,!loseResponse,network);
-    await page.locator('.quick-links a[aria-controls="paket-formular"]').click();
-    await page.locator("form.booking-flow").waitFor();
-    assert.equal(await page.locator('form.booking-flow input[type="file"]').count(), 0);
-    await page.locator('input[name="paket"][value="premium"]').check();
-    await page.locator(".booking-steps button").nth(2).click();
-    for (const [id, value] of Object.entries({ name: "Synthetic recovery customer", phone: "+490000000099", email,
-      street: "Musterweg 1", postalCode: "72160", town: "Horb am Neckar" })) await page.locator("#" + id).fill(value);
-    await page.locator("#privacy").check();
+    // Die Seite antwortet erst nach der Hydration. Die Pflichtmeldung zeigt, dass React übernommen hat.
+    for (let tries = 0; !(await page.locator(".kf-error").count()); tries += 1) {
+      assert.ok(tries < 40, "The configurator must hydrate");
+      await page.locator("[data-weiter]").click();
+      await delay(250);
+    }
+    assert.match(await page.locator("[data-vorgemerkt]").innerText(), /Signature/);
+    await begutachten({ marke: "VW", modell: "Golf", baujahr: "2019" });
+    assert.equal(await page.locator(".kf-paket").getAttribute("data-paket"), "signature", "The package chosen on the website stays selected");
+    assert.equal(await preis(), "379 €");
+    await weiter("uebersicht");
+    assert.equal(await page.locator('main input[type="file"]').count(), 0);
+    await page.fill('input[autocomplete="name"]', "Synthetic recovery customer");
+    await page.fill('input[autocomplete="email"]', email);
+    await page.fill('input[type="date"]', "");
+    await page.locator(".kf-consent input").check();
   };
-  const submitTwice = () => page.locator('form.booking-flow button[type="submit"]').evaluate((button) => { button.click(); button.click(); });
+  const submitTwice = () => page.locator("[data-senden]").evaluate((button) => { button.click(); button.click(); });
   try {
     const before = await evidence();
     await fill();
     await checkReceipt(page,false);
     await submitTwice();
     if (loseResponse) {
-      await page.locator('form.booking-flow [role="alert"]').waitFor({ state: "visible" });
+      await page.locator(".kf-error").waitFor({ state: "visible" });
+      assert.match(await page.locator(".kf-error").innerText(), /noch nicht bestätigt/);
       assert.equal(requests.create, 1, "Synchronous submit lock rejects the doubleclick");
-      const requestId = await page.evaluate(() => sessionStorage.getItem("white-gloss.booking-request.v1"));
+      const requestId = await page.evaluate((key) => sessionStorage.getItem(key), REQUEST_KEY);
       assert.ok(requestId, "The request ID remains after an unconfirmed response");
       await page.reload({ waitUntil: "networkidle" });
-      assert.equal(await page.evaluate(() => sessionStorage.getItem("white-gloss.booking-request.v1")), requestId);
+      assert.equal(await page.evaluate((key) => sessionStorage.getItem(key), REQUEST_KEY), requestId);
       await fill();
       await submitTwice();
     }
-    await page.waitForURL((url) => url.pathname === "/danke");
-    await page.getByText(/WG-\d+/).first().waitFor({ state: "visible" });
+    await page.locator('[data-konfigurator-ergebnis^="WG-"]').waitFor({ state: "visible" });
     // Google liest die Adresszeile mit: Dort darf keine Vorgangsnummer stehen.
-    assert.equal(new URL(page.url()).search, "", "The address bar must not contain the booking reference");
-    assert.equal(await page.locator('input[type="file"]').count(), 0, "The public thank-you page contains no upload");
+    assert.doesNotMatch(page.url(), /WG-/, "The address bar must not contain the booking reference");
+    assert.equal(await page.locator('input[type="file"]').count(), 0, "The public confirmation contains no upload");
     const state = await settled(email), rows = state.tables.bookings.filter((row) => row.email === email);
     assert.equal(rows.length, 1);
     await checkReceipt(page,!loseResponse);
     assert.equal(network.length,loseResponse?0:1);
     console.log("TRACK",name,"intercepted",JSON.stringify(network),"externalSent=0","saved=1","generate_lead=conversion="+Number(!loseResponse));
     const row = rows[0];
-    assert.equal(state.tables.booking_events.filter((event) => String(event.booking_id) === String(row.id)).length, 1);
+    assert.equal(row.request_kind, "konfigurator");
+    assert.equal(Number(row.total_cents), 37_900);
+    assert.equal(state.tables.inbox_messages.filter((item) => String(item.booking_id) === String(row.id)).length, 1);
     assert.equal(state.panelIntakes.filter((item) => item.inquiry.email === email).length, 1, "Website retries reuse one panel handoff");
     assert.equal(state.tables.outbound_queue.filter((item) => item.to_addr === email).length, 0, "Only the panel owns the combined customer receipt");
     assert.equal(requests.create, loseResponse ? 2 : 1);

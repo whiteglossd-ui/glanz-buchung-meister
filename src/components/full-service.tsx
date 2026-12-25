@@ -1,5 +1,5 @@
+import { KonfiguratorCta } from "@/components/konfigurator-cta";
 import { Link } from "@tanstack/react-router";
-import { BOOKING_JUMP, focusBookingHeading } from "@/lib/booking-anchor-focus";
 
 const steps = [
   {
@@ -46,9 +46,9 @@ export function FullService({ homePath = "/" }: { homePath?: "/" | "/freudenstad
           ))}
         </ol>
         <div className="sh-cta">
-          <Link to={homePath} hash="rundum-anfrage" hashScrollIntoView={BOOKING_JUMP} onClick={focusBookingHeading} className="btn btn--solid">
-            Angebot anfragen <span aria-hidden="true">→</span>
-          </Link>
+          <KonfiguratorCta wunsch={regional ? { standort: "lossburg" } : undefined}>
+            Aufbereitung und Reparatur anfragen <span aria-hidden="true">→</span>
+          </KonfiguratorCta>
           <Link to="/folierung-smart-repair" className="btn btn--line">
             Folierung, Lack &amp; Smart Repair
           </Link>

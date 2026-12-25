@@ -145,7 +145,7 @@ test("paint thickness measurement renders as advice, not a standalone booking", 
   assert.match(main, /Bei allen Polierarbeiten gehört die Lackdickenmessung bei uns zum Service/);
   assert.match(main, /nicht einzeln buchbar/);
   assert.equal([...main.matchAll(/href="\/kontakt#nachricht"/g)].length, 2);
-  assert.doesNotMatch(main, /href="[^"]*(?:#buchung|leistung=lackdickenmessung)|Preis nach Prüfung|Termin(?: in \w+)? anfragen/);
+  assert.doesNotMatch(main, /href="[^"]*(?:#buchung|\/konfigurator|leistung=lackdickenmessung)|Preis nach Prüfung|Termin(?: in \w+)? anfragen/);
   const jsonLd = [...main.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>(.*?)<\/script>/gs)]
     .map(([, source]) => JSON.parse(source));
   const page = jsonLd.flatMap((item) => item["@graph"] ?? [])
@@ -202,35 +202,29 @@ test("unknown services and cities preserve real 404 responses", async () => {
   }
 });
 
-test("city context survives consolidated details and both booking destinations", async () => {
+test("city context survives consolidated details on the way into the configurator", async () => {
   const { html: city } = await get("/abholservice/nagold");
   assert.match(city, /href="\/leistungen\/keramikversiegelung\?ort=nagold"/);
-  for (const [slug, destination] of [
-    ["keramikversiegelung", "/"],
-    ["lederreparatur", "/fahrzeug-zustand"],
-  ]) {
+  for (const slug of ["keramikversiegelung", "lederreparatur"]) {
     const { response, html } = await get(`/leistungen/${slug}?ort=nagold`);
     assert.equal(response.status, 200);
     assert.deepEqual(canonicalLinks(html), [`https://white-gloss.de/leistungen/${slug}`]);
     const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1] || "";
     const links = [...main.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)];
-    // Two workshops (owner request 28.11.2026): the first CTA books in Horb.
-    const cta = links.find(([, , text]) => /Termin (?:in Horb )?anfragen/.test(text));
+    const cta = links.find(([, , text]) => /Preis &amp; Termin anfragen/.test(text));
     assert.ok(cta, slug);
     const target = new URL(cta[1].replaceAll("&amp;", "&"), base);
-    assert.equal(target.pathname, destination);
+    assert.equal(target.pathname, "/konfigurator");
     assert.equal(target.searchParams.get("ort"), "nagold");
-    assert.equal(target.hash, "#buchung");
+    assert.equal(target.searchParams.get("leistung"), slug);
+    assert.equal(target.hash, "");
   }
   const { html } = await get("/leistungen/keramikversiegelung?ort=unknown-city");
   assert.doesNotMatch(html, /href="[^"]*ort=unknown-city/);
 });
 
 test("selected service survives the indexable pickup hub before booking", async () => {
-  for (const [slug, destination, key, value] of [
-    ["keramikversiegelung", "/", "paket", "keramik"],
-    ["lederreparatur", "/fahrzeug-zustand", "leistung", "lederreparatur"],
-  ]) {
+  for (const slug of ["keramikversiegelung", "lederreparatur"]) {
     const { html: service } = await get(`/leistungen/${slug}`);
     assert.ok(service.includes(`/abholservice/nagold?leistung=${slug}`));
     const { response, html } = await get(`/abholservice/nagold?leistung=${slug}`);
@@ -238,13 +232,13 @@ test("selected service survives the indexable pickup hub before booking", async 
     assert.deepEqual(canonicalLinks(html), ["https://white-gloss.de/abholservice/nagold"]);
     const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1] || "";
     const cta = [...main.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)].find(
-      ([, , text]) => text.includes("Termin anfragen"),
+      ([, , text]) => text.includes("Preis &amp; Termin anfragen"),
     );
     assert.ok(cta, slug);
     const target = new URL(cta[1].replaceAll("&amp;", "&"), base);
-    assert.equal(target.pathname, destination);
+    assert.equal(target.pathname, "/konfigurator");
     assert.equal(target.searchParams.get("ort"), "nagold");
-    assert.equal(target.searchParams.get(key), value);
+    assert.equal(target.searchParams.get("leistung"), slug);
   }
 });
 
@@ -466,8 +460,8 @@ test("in-page contact, Google profile and slogan are available before hydration"
       assert.equal(rating[0].replace(/<[^>]*>/g, "").trim(), "★★★★★ 4,9 von 5 · 22 Google-Bewertungen");
     }
     if (path !== "/preise") {
-      const actions = main.match(/<a\b[^>]*href="\/#buchung"[^>]*>[\s\S]*?<\/a>/g) ?? [];
-      assert.ok(actions.some((link) => link.replace(/<[^>]*>/g, "").trim() === "Termin anfragen"), path);
+      const actions = main.match(/<a\b[^>]*href="\/konfigurator[^"]*"[^>]*>[\s\S]*?<\/a>/g) ?? [];
+      assert.ok(actions.some((link) => link.replace(/<[^>]*>/g, "").trim() === "Preis &amp; Termin anfragen"), path);
     }
     if (path === "/kontakt") {
       assert.match(main, /href="#nachricht"/);

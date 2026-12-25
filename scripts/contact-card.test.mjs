@@ -14,7 +14,7 @@ test("the printed QR address exposes the current contact and package targets in 
       "/visitenkarte.vcf",
       "tel:+4915233540284",
       contactCard.whatsapp,
-      "https://white-gloss.de/kontakt",
+      "https://white-gloss.de/konfigurator",
       "https://white-gloss.de/preise",
     ],
   );

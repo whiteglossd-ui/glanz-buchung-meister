@@ -138,7 +138,7 @@ export function renderContactCard(contact, brandImage = null) {
         ${action("/visitenkarte.vcf", "Kontakt speichern", "contact", true)}
         ${action(`tel:${c.phone}`, "Anrufen", "phone")}
         ${action(c.whatsapp, "WhatsApp", "chat")}
-        ${action(url("/kontakt"), "Termin anfragen", "arrow")}
+        ${action(url("/konfigurator"), "Preis & Termin anfragen", "arrow")}
         ${action(url("/preise"), "Pakete und Preise", "arrow")}
       </nav>
     </div>

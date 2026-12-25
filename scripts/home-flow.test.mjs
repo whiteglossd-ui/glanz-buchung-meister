@@ -29,11 +29,10 @@ import * as scrollFilm from "../src/data/scroll-film.ts";
 import * as studioPublic from "../src/lib/studio-public.ts";
 import * as jsonLd from "../src/lib/json-ld.ts";
 import * as faqGruppen from "../src/data/faq-gruppen.ts";
+import * as konfiguratorWunsch from "../src/lib/konfigurator-wunsch.ts";
 
 // Render production sections without a website server or customer actions.
-// The form boundary reports the props it receives; its actual submission flow
-// remains covered by the existing booking and rundum tests.
-function loadSection(file, { hash = "", hydrated = false } = {}) {
+function loadSection(file) {
   const module = { exports: {} };
   const code = ts.transpileModule(
     readFileSync(new URL(`../src/components/${file}.tsx`, import.meta.url), "utf8"),
@@ -47,14 +46,9 @@ function loadSection(file, { hash = "", hydrated = false } = {}) {
   ).outputText;
   runInNewContext(code, {
     exports: module.exports,
-    window: { location: { hash } },
     require(name) {
       if (name === "@/data/prices" || name === "../data/prices.ts") return priceData;
-      if (name === "react") return {
-        ...React,
-        useSyncExternalStore: (_subscribe, getSnapshot, getServerSnapshot) =>
-          hydrated ? getSnapshot() : getServerSnapshot(),
-      };
+      if (name === "react") return React;
       if (name === "react/jsx-runtime") return jsxRuntime;
       if (name === "@tanstack/react-router") return {
         useRouter: () => ({ history: { subscribe: () => () => {} } }),
@@ -65,17 +59,6 @@ function loadSection(file, { hash = "", hydrated = false } = {}) {
         RevealLines: ({ lines }) => React.createElement(React.Fragment, null, lines.join(" ")),
       };
       if (name === "./icons") return { IconArrowRight: () => React.createElement("svg") };
-      if (name === "./lazy-configurator") return {
-        LazyConfigurator: ({ initialPackage, initialCity, eager }) => React.createElement("form", {
-          "data-test-form": "package",
-          "data-package": initialPackage,
-          "data-city": initialCity,
-          "data-eager": String(eager),
-        }),
-      };
-      if (name === "./lazy-rundum-inquiry") return {
-        LazyRundumInquiry: () => React.createElement("form", { "data-test-form": "rundum" }),
-      };
       if (name.endsWith(".css")) return {};
       throw new Error(`Unexpected section dependency: ${name}`);
     },
@@ -119,17 +102,6 @@ test("the voucher invitation ends at Berlin midnight and never creates an order"
   assert.doesNotMatch(html, /<form/);
 });
 
-test("an inquiry load failure leaves the operator's two contact links available", () => {
-  const { InquiryLoadBoundary } = evaluate("components/inquiry-load-boundary.tsx", { "@/data/site": siteData });
-  const boundary = new InquiryLoadBoundary({ children: "Anfrageformular" });
-  assert.equal(boundary.render(), "Anfrageformular");
-  boundary.state = InquiryLoadBoundary.getDerivedStateFromError(new Error("offline"));
-  const html = renderToStaticMarkup(boundary.render());
-  assert.match(html, /role="alert"/);
-  assert.ok(html.includes(siteData.site.phoneHref));
-  assert.ok(html.includes(siteData.site.whatsapp.replaceAll("&", "&amp;")));
-});
-
 test("the shared process has four distinct steps and retains its existing anchor", () => {
   const { HomeProcess } = loadSection("home-process");
   const html = render(HomeProcess, { serviceArea: "Loßburg, Freudenstadt und Nordschwarzwald" });
@@ -144,40 +116,10 @@ test("the shared process has four distinct steps and retains its existing anchor
   assert.doesNotMatch(text(html), /\b(?:Sie|Ihr|Ihnen)\b/);
 });
 
-test("all former conversion anchors resolve inside one booking section", () => {
-  const { HomeBooking } = loadSection("home-booking");
-  const html = render(HomeBooking);
-  assert.equal((html.match(/<section(?:\s|>)/g) ?? []).length, 1);
-  const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]);
-  assert.equal(ids.length, new Set(ids).size, "Shared conversion anchors must be unique.");
-  for (const anchor of ["buchung", "termin", "service", "rundum-service", "rundum-anfrage"]) {
-    assert.ok(ids.includes(anchor), `Missing legacy conversion anchor #${anchor}`);
-  }
-  for (const match of html.matchAll(/aria-controls="([^"]+)"/g)) {
-    assert.ok(ids.includes(match[1]), `Unresolved form control ${match[1]}`);
-  }
-  assert.match(html, /id="paket-formular">/);
-  assert.match(html, /id="rundum-formular"[^>]*hidden=""/);
-  assert.doesNotMatch(text(html), /\b(?:Sie|Ihr|Ihnen)\b/);
-});
-
-for (const hash of ["#buchung", "#termin", "#service", "#rundum-service", "#rundum-anfrage"]) {
-  test(`${hash} selects the matching form without losing package or city selection`, () => {
-    const { HomeBooking } = loadSection("home-booking", { hash, hydrated: true });
-    const html = render(HomeBooking, {
-      initialPackage: "keramik",
-      initialCity: "lossburg",
-      serviceArea: "Loßburg und Freudenstadt",
-    });
-    const rundum = ["#service", "#rundum-service", "#rundum-anfrage"].includes(hash);
-    const packageTag = /<div id="paket-formular"[^>]*>/.exec(html)?.[0];
-    const rundumTag = /<div id="rundum-formular"[^>]*>/.exec(html)?.[0];
-    assert.equal(packageTag?.includes('hidden=""'), rundum);
-    assert.equal(rundumTag?.includes('hidden=""'), !rundum);
-    assert.match(html, /data-package="keramik" data-city="lossburg" data-eager="true"/);
-    assert.match(text(html), /Loßburg und Freudenstadt/);
-  });
-}
+const konfiguratorHref = (to, search = {}) => {
+  const query = new URLSearchParams(Object.entries(search).filter(([, value]) => value !== undefined));
+  return query.size ? `${to}?${query}` : to;
+};
 
 function evaluate(relativePath, dependencies, globals = {}) {
   const module = { exports: {} };
@@ -205,6 +147,13 @@ function evaluate(relativePath, dependencies, globals = {}) {
         },
       });
       if (name in dependencies) return dependencies[name];
+      if (name === "@/lib/konfigurator-wunsch") return konfiguratorWunsch;
+      if (name === "@/components/konfigurator-cta" || name === "./konfigurator-cta") return evaluate("components/konfigurator-cta.tsx", {
+        "@tanstack/react-router": {
+          useRouterState: () => globals.location?.search ?? "",
+          Link: ({ to, search, ...props }) => React.createElement("a", { ...props, href: konfiguratorHref(to, search) }),
+        },
+      });
       if (name === "@/components/hero-text") return evaluate("components/hero-text.tsx", {});
       if (name === "@/lib/sandbox-hero") return evaluate("lib/sandbox-hero.ts", {});
       if (name === "react") return React;
@@ -260,7 +209,7 @@ test("the Loßburg route has its own canonical and truthful local metadata", () 
   assert.deepEqual(Route.validateSearch({ ort: "lossburg" }), { ort: "lossburg" });
 });
 
-function loadDarkHome({ hash = "", search = "", hydrated = false } = {}) {
+function loadDarkHome({ search = "" } = {}) {
   const router = {
     useRouterState: ({ select }) => select({ location: { searchStr: search } }),
     useRouter: () => ({ history: { subscribe: () => () => {} } }),
@@ -272,11 +221,6 @@ function loadDarkHome({ hash = "", search = "", hydrated = false } = {}) {
     "./slogan-marquee": evaluate("components/dark/slogan-marquee.tsx", { react: React }),
     "@/components/workshop-facts": evaluate("components/workshop-facts.tsx", { "@/data/home-copy": homeCopy }),
     "@/components/google-rating": evaluate("components/google-rating.tsx", { "@/data/google-profile": googleData }),
-    react: {
-      ...React,
-      useSyncExternalStore: (_subscribe, getSnapshot, getServerSnapshot) =>
-        hydrated ? getSnapshot() : getServerSnapshot(),
-    },
     "@tanstack/react-router": router,
     "@/data/site": siteData,
     "@/data/workshop-hours": workshopHours,
@@ -285,27 +229,13 @@ function loadDarkHome({ hash = "", search = "", hydrated = false } = {}) {
     "@/data/scroll-film": scrollFilm,
     "@/lib/city-copy": cityCopy,
     "@/lib/seo-policy": seoPolicy,
-    "@/lib/booking-anchor-focus": { focusBookingHeading: () => {} },
-    "@/lib/anchor-scroll": { keepScrollOnNextNavigation: () => {} },
     "@/data/home-location": homeLocation,
     "@/lib/dark-motion": { initDarkHome: () => () => {}, tweenNumber: () => {} },
     "@/components/christmas-voucher": evaluate("components/christmas-voucher.tsx", { "@/data/site": siteData, "@/lib/christmas-voucher-period": voucherPeriod }),
-    "@/components/lazy-configurator": {
-      LazyConfigurator: ({ initialPackage, initialCity, eager }) => React.createElement("form", {
-        "data-test-form": "package",
-        "data-package": initialPackage,
-        "data-city": initialCity,
-        "data-eager": String(eager),
-      }),
-    },
-    "@/components/booking-choice": evaluate("components/booking-choice.ts", { "@/data/site": siteData, "@/data/offer-facts": offerFacts }),
     "@/components/before-after-slider": { BeforeAfterSlider: () => React.createElement("div", { role: "slider" }) },
     "@/data/google-profile": googleData,
     "@/lib/utils": utils,
-    "@/components/lazy-rundum-inquiry": {
-      LazyRundumInquiry: () => React.createElement("form", { "data-test-form": "rundum" }),
-    },
-  }, { location: { hash } });
+  }, { location: { search } });
 }
 
 function routeHref(to, params, hash) {
@@ -313,82 +243,12 @@ function routeHref(to, params, hash) {
   return hash ? `${path}#${hash}` : path;
 }
 
-test("quick card renders the transferred price and the shared-surface note before hydration", () => {
-  for (const [slug, extras, expected, shared] of [
-    ["classic", "tierhaar", "229", false],
-    ["signature", "ozon", "429", false],
-    ["ceramic", "alcantara,dachhimmel", "699", true],
-  ]) {
-    const search = "?" + new URLSearchParams({ paket: slug, klasse: "kompakt", extras });
-    const initialPackage = siteData.parsePackageSearch(slug);
-    const html = render(loadDarkHome({ search }).DarkHome, { location: "horb", initialPackage });
-    const card = html.match(/<div class="quick-total".*?<\/div>/s)?.[0];
-    assert.ok(card?.includes("ab " + expected + "\u00a0€"), card);
-    assert.equal(html.includes(priceData.surfaceNotice), shared);
-  }
-});
-
-test("card and form agree for every package, class and subset of extras", () => {
-  const { quickQuote } = evaluate("components/booking-choice.ts", { "@/data/site": siteData, "@/data/offer-facts": offerFacts });
-  for (const { id: packageId } of siteData.packages) {
-    for (const { id: classId } of siteData.vehicleClasses) {
-      for (let mask = 0; mask < 2 ** offerFacts.selectableExtras.length; mask++) {
-        const extraIds = offerFacts.selectableExtras.filter((_, i) => mask & (1 << i)).map(e => e.id);
-        const selection = { packageId, classId, extraIds, citySlug: "nagold" };
-        const card = quickQuote(selection, false);
-        const form = siteData.quoteTotal(selection);
-        assert.equal(card.price, form.total);
-        assert.equal(card.maximum, form.maximum);
-        assert.equal(card.pickupOnRequest, form.pickupOnRequest);
-      }
-    }
-  }
-});
-
-test("Rundum opens the service form below four packages, advice uses WhatsApp without a package or price", () => {
-  const { quickQuote } = evaluate("components/booking-choice.ts", { "@/data/site": siteData, "@/data/offer-facts": offerFacts });
-  assert.equal(siteData.packages.length, 4);
-  assert.deepEqual(bookingSelection.parseBookingSelection({ paket: "Rundum-Service" }), {});
-  for (const regional of [false, true]) {
-    const html = render(loadDarkHome().DarkHome, { location: regional ? "lossburg" : "horb" });
-    const picker = html.match(/<div class="quick-pills quick-pills--pakete"[^>]*>(.*?)<\/div>/s)?.[1];
-    assert.ok(picker);
-    const buttons = Array.from(picker.matchAll(/<button[^>]*>(.*?)<\/button>/gs), (match) => text(match[1]));
-    assert.deepEqual(buttons, ["Classic", "Signature", "Ceramic", "High End"]);
-    assert.match(picker, /aria-label="Ceramic High End"/);
-    assert.match(picker, /class="quick-rundum" href="#rundum-anfrage"[^>]*>Rundum-Service ohne Paketwahl/);
-    assert.ok(picker.indexOf("Ceramic") < picker.indexOf("Rundum-Service ohne Paketwahl"));
-    assert.doesNotMatch(text(html), /Weiß ich noch nicht/);
-    for (const vehicle of siteData.vehicleClasses) {
-      const quote = quickQuote({ packageId: undefined, classId: vehicle.id }, regional);
-      assert.equal(quote.price, undefined);
-      const target = new URL(quote.whatsapp);
-      assert.equal(target.origin + target.pathname, "https://wa.me/4915233540284");
-      const message = target.searchParams.get("text");
-      assert.ok(message.includes(`Paket: Beratung\nFahrzeugklasse: ${vehicle.label}\n`));
-      assert.ok(message.includes(`Standort: ${regional ? "Loßburg" : "Horb am Neckar"}\n`));
-      const advice = new URL(quote.adviceWhatsapp);
-      assert.equal(advice.origin + advice.pathname, target.origin + target.pathname);
-      assert.equal(advice.searchParams.get("text"), [
-        "Hallo White-Gloss Detailing, ich brauche Beratung zur Fahrzeugaufbereitung.",
-        `Fahrzeugklasse: ${vehicle.label}`,
-        `Standort: ${regional ? "Loßburg" : "Horb am Neckar"}`,
-      ].join("\n"));
-      for (const pack of siteData.packages) {
-        const selected = quickQuote({ packageId: pack.id, classId: vehicle.id }, regional);
-        assert.equal(selected.adviceWhatsapp, advice.href);
-        assert.ok(new URL(selected.whatsapp).searchParams.get("text").includes(`Paket: ${pack.name.replace(/^White-Gloss /, "")}\n`));
-      }
-    }
-  }
-});
-
 function assertPackageCardCatalog(catalog) {
   assert.ok(catalog, "The rendered package catalog must exist");
   const links = [...catalog.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>(.*?)<\/a>/gs)];
   assert.deepEqual(links.map(([, href]) => new URL(href, siteData.site.origin).pathname),
     ["/pakete/classic", "/pakete/signature", "/pakete/ceramic", "/pakete/high-end"]);
-  for (const [, , label] of links) assert.match(text(label), /\bPaketdetails\b/);
+  assert.deepEqual(links.map(([, , label]) => text(label)), ["Classic ansehen", "Signature ansehen", "Ceramic ansehen", "Ceramic High End ansehen"]);
   assert.ok(text(catalog).includes(siteData.packages.find((p) => p.id === "premium").kicker));
 }
 
@@ -400,7 +260,6 @@ test("prices expose every available extra and complete package details in the in
   };
   const { Route } = evaluate("routes/preise.tsx", {
     "@tanstack/react-router": router,
-    "@/components/lazy-configurator": { LazyConfigurator: () => null },
     "@/components/whatsapp-photo-cta": { WhatsAppPhotoCta: () => null },
     "@/components/page-hero": evaluate("components/page-hero.tsx", {
       "@tanstack/react-router": router, "@/lib/utils": utils, "@/data/media-src": mediaData, "@/lib/seo": seo,
@@ -416,7 +275,6 @@ test("prices expose every available extra and complete package details in the in
     "@/lib/json-ld": jsonLd,
     "@/lib/booking-selection": bookingSelection,
     "@/lib/utils": utils,
-    "@/lib/booking-anchor-focus": { BOOKING_JUMP: false, focusBookingHeading: () => {} },
   });
   assert.equal(Route.head({match:{search:{}}}).links.find((link) => link.rel === "canonical").href, siteData.site.origin + "/preise");
   const html = render(Route.component);
@@ -428,7 +286,9 @@ test("prices expose every available extra and complete package details in the in
     .map(([, value]) => JSON.parse(value)).filter((schema) => schema["@type"] === "FAQPage");
   assert.equal(questions.length, 1);
   assert.equal(questions[0].mainEntity.length, 3);
-  assert.match(html, /href="\/#rundum-anfrage"/);
+  // Preise zeigen und zum Konfigurator führen, kein Formular auf der Seite (Lars, 25.12.2026).
+  assert.equal((html.match(/href="\/konfigurator"/g) ?? []).length, 2);
+  assert.doesNotMatch(html, /<form\b|#buchung"|#rundum-anfrage/);
   assert.doesNotMatch(html, /<details[^>]*\bopen=/);
   const disclosures = [...html.matchAll(/<details class="pack__det">(.*?)<\/details>/gs)];
   assert.equal(disclosures.length, siteData.packages.length);
@@ -469,7 +329,6 @@ test("the FAQ publishes the visible answers for Ceramic care, pickup prices and 
     "@/data/editorial-guides.json": { default: JSON.parse(readFileSync(new URL("../src/data/editorial-guides.json", import.meta.url), "utf8")) },
     "@/data/editorial-head.json": { default: JSON.parse(readFileSync(new URL("../src/data/editorial-head.json", import.meta.url), "utf8")) },
     "@/data/site": siteData,
-    "@/lib/booking-anchor-focus": { BOOKING_JUMP: false },
     "@/lib/cms.functions": {},
     "@/data/faq-gruppen": faqGruppen,
     "@/components/hilfe-frage": { HilfeFrage: () => null },
@@ -545,46 +404,36 @@ test("the contact form needs JavaScript to send and keeps direct contact links w
   }
 });
 
-test("the native classic form link also works before the page is interactive", () => {
-  const initial = render(loadDarkHome().DarkHome, {});
-  assert.match(initial, /href="#paket-formular"[^>]+aria-expanded="false"/);
-  const fragment = render(loadDarkHome({ hash: "#paket-formular", hydrated: true }).DarkHome, {});
-  assert.match(fragment, /href="#paket-formular"[^>]+aria-expanded="true"/);
-  assert.match(fragment, /data-test-form="package"/);
-});
-
-test("the dark home keeps every conversion anchor in one booking section", () => {
-  for (const hash of ["", "#buchung", "#termin", "#service", "#rundum-service", "#rundum-anfrage"]) {
-    const { DarkHome } = loadDarkHome({ hash, hydrated: Boolean(hash) });
-    const html = render(DarkHome, { initialPackage: "keramik", initialCity: "lossburg" });
-    const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]);
-    assert.equal(ids.length, new Set(ids).size, "Anchors must be unique.");
-    for (const anchor of ["buchung", "termin", "service", "rundum-service", "rundum-anfrage", "buchung-heading"]) {
-      assert.ok(ids.includes(anchor), `Missing conversion anchor #${anchor}`);
+test("the dark home keeps every conversion anchor in one section that leads to the Konfigurator", () => {
+  const { DarkHome } = loadDarkHome();
+  for (const [location, wunsch, ziel] of [
+    ["horb", undefined, "/konfigurator"],
+    ["horb", konfiguratorWunsch.leseWunsch({ paket: "keramik", ort: "nagold" }), "/konfigurator?paket=ceramic&ort=nagold"],
+    ["horb", konfiguratorWunsch.leseWunsch({ anliegen: "folierung" }), "/konfigurator?partner=folierung"],
+    ["lossburg", undefined, "/konfigurator?standort=lossburg"],
+  ]) {
+    const html = render(DarkHome, { location, wunsch });
+    const start = html.indexOf('<section class="sh-end" id="buchung"');
+    assert.ok(start > 0);
+    const booking = html.slice(start, html.indexOf("</section>", start));
+    for (const id of ["buchung", "termin", "service", "rundum-service", "rundum-anfrage"]) {
+      assert.equal(html.split(`id="${id}"`).length - 1, 1, id);
+      assert.ok(booking.includes(`id="${id}"`), id);
     }
-    for (const match of html.matchAll(/aria-controls="([^"]+)"/g)) {
-      assert.ok(ids.includes(match[1]), `Unresolved form control ${match[1]}`);
-    }
-    const rundum = ["#service", "#rundum-service", "#rundum-anfrage"].includes(hash);
-    assert.equal(/<div id="paket-formular"[^>]*>/.exec(html)?.[0].includes('hidden=""'), rundum);
-    assert.equal(/<div id="rundum-formular"[^>]*>/.exec(html)?.[0].includes('hidden=""'), !rundum);
-    assert.match(html, /data-city="lossburg" data-eager="true"/);
-    assert.ok(html.includes(`aria-pressed="${!rundum}">Ceramic`));
-    assert.ok(html.includes(`aria-expanded="${rundum}" aria-controls="rundum-formular"`));
-    const advice = new URL(/class="quick-whatsapp" href="([^"]+)"/.exec(html)[1]).searchParams.get("text");
-    assert.match(advice, /ich brauche Beratung/);
-    assert.doesNotMatch(advice, /Paket|Ceramic|Termin/);
-    const formCard = html.slice(html.indexOf("data-booking-form"), html.indexOf("</section>", html.indexOf("data-booking-form")));
-    assert.match(formCard, /href="#rundum-anfrage"[^>]*aria-controls="rundum-formular">Rundum-Service ohne Paketwahl/);
-    assert.match(formCard, /class="h3 h3--lg chrome" id="buchung-heading"[^>]*>Jetzt Termin anfragen/);
-    assert.match(formCard, /class="quick-request" href="#paket-formular"[^>]*aria-controls="paket-formular">Jetzt Termin anfragen/);
-    assert.match(formCard, /class="quick-whatsapp"[^>]*target="_blank" rel="noopener noreferrer"[^>]*>Brauche Beratung <span>· WhatsApp/);
-    assert.match(formCard, /Rundum-Service ohne Paketwahl.*<legend>Fahrzeugklasse<\/legend>.*class="quick-request".*<\/a><a class="quick-whatsapp"/s);
-    const pickup = formCard.indexOf("Abholung gewünscht?");
-    assert.ok(pickup >= 0 && pickup < formCard.indexOf('id="paket-formular"'));
-    assert.match(text(formCard), /zu Hause oder am Arbeitsplatz/);
+    assert.match(booking, /id="buchung-heading" tabindex="-1"/i);
+    assert.equal(new URL(/data-anfrage-start="" href="([^"]+)"|href="([^"]+)" [^>]*data-anfrage-start/.exec(booking.replaceAll("&amp;", "&")).slice(1).find(Boolean), siteData.site.origin).href, siteData.site.origin + ziel);
+    assert.equal((booking.match(/href="\/konfigurator/g) ?? []).length, 1, "Ein Hauptknopf im Abschnitt");
+    assert.ok(booking.includes(siteData.site.phoneHref) && booking.includes(siteData.site.whatsapp.replaceAll("&", "&amp;")));
+    assert.doesNotMatch(html, /<form\b|quick-|paket-formular|rundum-formular/, "Keine Direktbuchung auf der Startseite");
+    assert.match(text(booking), /zu Hause oder am Arbeitsplatz|kostenlos ab und bringen es zurück/);
     assert.doesNotMatch(text(html), /\b(?:Sie|Ihr|Ihnen)\b/);
   }
+});
+
+test("Kampagnen-Kennungen aus Anzeigen gehen mit zum Konfigurator", () => {
+  const html = render(loadDarkHome({ search: "?utm_source=google&gclid=abc&foo=1" }).DarkHome, {}).replaceAll("&amp;", "&");
+  assert.ok(html.includes('href="/konfigurator?utm_source=google&gclid=abc"'));
+  assert.doesNotMatch(html, /foo=1/);
 });
 
 test("both home variants render one conversion flow and an accessible location choice", () => {
@@ -597,7 +446,6 @@ test("both home variants render one conversion flow and an accessible location c
     "@/data/site": siteData,
     "@/data/workshop-hours": workshopHours,
     "@/data/home-location": homeLocation,
-    "@/lib/booking-anchor-focus": { BOOKING_JUMP: false, focusBookingHeading: () => {} },
   });
   const { FullService } = evaluate("components/full-service.tsx", {
     "@tanstack/react-router": {
@@ -605,7 +453,6 @@ test("both home variants render one conversion flow and an accessible location c
         React.createElement("a", { ...props, href: `${to}#${hash}` }, children),
     },
     "lucide-react": lucide,
-    "@/lib/booking-anchor-focus": { BOOKING_JUMP: {}, focusBookingHeading: () => {} },
   });
   const { HomePage } = evaluate("components/home-page.tsx", {
     "@/lib/page-schema": pageSchema,
@@ -655,11 +502,10 @@ test("both home variants render one conversion flow and an accessible location c
       assert.ok(html.indexOf(`id="${order[i - 1]}"`) < html.indexOf(`id="${order[i]}"`), `${location}: #${order[i - 1]} before #${order[i]}`);
     assert.match(text(html), /★★★★★ 4,9 von 5 · 22 Google-Bewertungen/);
     assert.doesNotMatch(html, /Erfahrungen unserer Kunden|Wir können nicht unabhängig überprüfen/);
-    assert.match(html, /aria-pressed="true">Signature/);
-    assert.match(html, /aria-pressed="true">Kompakt/);
-    assert.match(html, /ab 379\s€<small>inkl\. 19 % MwSt\./);
+    assert.match(html, /role="radio" aria-checked="true"[^>]*>Kompakt/);
+    assert.match(text(html), /ab379 €/);
     const home = location === "horb" ? "/" : "/freudenstadt-lossburg";
-    assert.ok(html.includes(`href="${home}#rundum-anfrage"`), `${location}: Rundum link stays on the location page`);
+    assert.doesNotMatch(html, /href="[^"]*#(?:rundum-anfrage|buchung)"/, `${location}: Alle Knöpfe führen in den Konfigurator`);
     const switcher = /<nav[^>]*aria-label="Standort wählen"[^>]*>([\s\S]*?)<\/nav>/.exec(html)?.[1];
     assert.ok(switcher);
     assert.match(switcher, /href="\/"/);
@@ -668,17 +514,16 @@ test("both home variants render one conversion flow and an accessible location c
     const current = /<a[^>]*aria-current="page"[^>]*>([\s\S]*?)<\/a>/.exec(switcher)?.[1];
     assert.match(text(current), location === "horb" ? /Horb am Neckar/ : /Loßburg \(Kreis Freudenstadt\)/);
     if (location === "lossburg") {
-      assert.match(new URL(/class="quick-whatsapp" href="([^"]+)"/.exec(html)[1]).searchParams.get("text"), /Standort: Loßburg/);
       assert.match(text(html), /Abholung in Freudenstadt/);
       assert.match(text(html), /Abholung in Loßburg/);
       assert.match(text(html), /Werkstatt in Loßburg ab/);
       assert.match(html, /data-opening-badge/);
       assert.ok(html.indexOf('id="standorte"') < html.indexOf('id="eroeffnung"'));
       assert.ok(html.indexOf('id="eroeffnung"') < html.indexOf('id="full-service"'));
-      assert.match(html, /data-hero-cta="booking" href="\/freudenstadt-lossburg#buchung">Termin vorab anfragen/);
+      assert.match(html, /<a class="[^"]*" data-hero-cta="booking" href="\/konfigurator\?standort=lossburg">/);
       assert.match(html, /data-hero-cta="pickup" href="\/abholservice\/lossburg">Abholung vor Eröffnung anfragen/);
       const opening = html.slice(html.indexOf('id="eroeffnung"'), html.indexOf('id="full-service"'));
-      assert.match(opening, /href="\/freudenstadt-lossburg#buchung">Termin in Loßburg vorab anfragen/);
+      assert.match(opening, /href="\/konfigurator\?standort=lossburg">Termin in Loßburg vorab anfragen/);
       assert.match(opening, /href="\/abholservice\/lossburg">Abholung vor Eröffnung anfragen/);
       assert.match(text(opening), /Der Hol- und Bringservice ist ab Signature kostenlos/);
       assert.match(text(opening), /Am Neujahrstag ist geschlossen/);
@@ -773,27 +618,22 @@ test("Loßburg keeps the confirmed public opening and does not change Horb reque
 });
 
 test("mobile navigation and the closed contact dialog preserve booking and contact targets in SSR", () => {
-  const choice = evaluate("components/booking-choice.ts", { "@/data/site": siteData, "@/data/offer-facts": offerFacts });
   const citySeo = evaluate("lib/city-seo.ts", {
     "./city-logistics.ts": cityLogistics,
     "@/data/site": siteData, "@/lib/page-schema": pageSchema, "@/lib/seo": seo,
   });
   for (const [pathname, destination, whatsapp] of [
-    ["/", "/", choice.quickQuote({ packageId: "premium", classId: "kompakt" }, false).whatsapp],
-    ["/freudenstadt-lossburg", "/freudenstadt-lossburg", choice.quickQuote({ packageId: "premium", classId: "kompakt" }, true).whatsapp],
-    ["/abholservice/nagold", "/", citySeo.whatsappForCity("Nagold")],
-    ["/preise", "/", siteData.site.whatsapp],
+    ["/", "/konfigurator", siteData.site.whatsapp],
+    ["/freudenstadt-lossburg", "/konfigurator?standort=lossburg", citySeo.whatsappForCity("Loßburg")],
+    ["/abholservice/nagold", "/konfigurator?ort=nagold", citySeo.whatsappForCity("Nagold")],
+    ["/preise", "/konfigurator", siteData.site.whatsapp],
   ]) {
     const { WhatsAppFloat } = evaluate("components/whatsapp-float.tsx", {
       "@tanstack/react-router": {
         useRouterState: ({ select }) => select({ location: { pathname } }),
-        Link: ({ to, hash, hashScrollIntoView: _scroll, activeOptions: _options, ...props }) =>
-          React.createElement("a", { ...props, href: routeHref(to, undefined, hash) }),
       },
       "@/data/site": siteData,
       "@/lib/city-seo": citySeo,
-      "@/lib/booking-anchor-focus": { BOOKING_JUMP: false, focusBookingHeading: () => {} },
-      "./booking-choice": choice,
       "./icons": evaluate("components/icons.tsx", {}),
     });
     const html = render(WhatsAppFloat);
@@ -801,7 +641,7 @@ test("mobile navigation and the closed contact dialog preserve booking and conta
     assert.ok(bar);
     assert.deepEqual(Array.from(bar.matchAll(/<(button|a)\b[^>]*>(.*?)<\/\1>/gs), (match) => text(match[2])),
       ["Menü", "Termin", "Kontakt"]);
-    assert.ok(bar.includes(`href="${destination}#buchung"`));
+    assert.ok(bar.includes(`href="${destination}"`));
     assert.match(bar, /aria-controls="wgt-menu"/);
     assert.match(bar, /aria-controls="mobile-contact-options"/);
     const contact = html.match(/<dialog id="mobile-contact-options"[^>]*>.*?<\/dialog>/s)?.[0];

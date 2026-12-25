@@ -53,7 +53,7 @@ try {
             }
             window.__qaEarlyBookingIntent = {
               before, after: document.querySelectorAll(selector).length,
-              hash: new URL(link.href).hash, prevented: !!event?.defaultPrevented,
+              target: new URL(link.href).pathname, prevented: !!event?.defaultPrevented,
             };
           });
         }, earlyIntent);
@@ -78,7 +78,7 @@ try {
       await page.goto(qaBase, { waitUntil: "domcontentloaded" });
       if (earlyIntent) {
         assert.deepEqual(await page.evaluate(() => window.__qaEarlyBookingIntent),
-          { before: 0, after: 1, hash: "#buchung", prevented: false },
+          { before: 0, after: 1, target: "/konfigurator", prevented: false },
           `${earlyIntent}: the real booking link requests its client synchronously and retains native navigation`);
       }
       // The real inline startup script and CSS run; only the client JS waits.
@@ -102,11 +102,11 @@ try {
       await page.screenshot({ path: output + "/" + scenario + "-before-hydration.png" });
       if (scenario === "rejected") {
         // A fast click must survive the interval between SSR and hydration.
-        await page.locator('.quick-links a[aria-controls="paket-formular"]').click();
-        await page.waitForFunction(() => location.hash === "#paket-formular");
+        await page.locator("[data-mobile-cta=booking]").click();
+        await page.waitForURL((url) => url.pathname === "/konfigurator", { waitUntil: "commit" });
       }
       releaseModules();
-      if (scenario === "rejected") await page.locator("#paket-formular form.booking-flow").waitFor();
+      if (scenario === "rejected") await page.locator('[data-frage="auto"]').waitFor();
 
       const dialog = page.getByRole("dialog", { name: "Cookie-Einstellungen", exact: true });
       if (returning) {

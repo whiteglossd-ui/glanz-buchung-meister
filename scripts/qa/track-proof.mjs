@@ -28,7 +28,7 @@ export async function checkContacts(page, accepted, network) {
     );
   for (const [selector, channel] of [
     ['a[href^="tel:"]', "phone"],
-    ['a[href^="https://wa.me/"]', "whatsapp"],
+    ['a[href^="https://api.whatsapp.com/"]', "whatsapp"],
     ['a[href^="mailto:"]', "email"],
   ]) {
     const before = (await events(page)).length;

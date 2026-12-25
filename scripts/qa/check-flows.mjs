@@ -6,6 +6,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { toJSONAsync, fromCrossJSON } from "seroval";
 import { defaultSerovalPlugins } from "@tanstack/router-core/ssr/client";
 import { feiertag } from "../../src/lib/feiertage.mjs";
+import { STARTAUSWAHL } from "../../src/lib/konfigurator.model.ts";
 const base = qaBase;
 const identity = await fetch(controlBase + "/identity");
 const qaRunId = identity.headers.get("x-qa-run-id");
@@ -17,7 +18,7 @@ assert.deepEqual(
 );
 const ids = {};
 for (const file of await readdir(".output/server/_ssr")) {
-  if (!/^(bookings|admin)\.functions-/.test(file)) continue;
+  if (!/^(bookings|konfigurator|admin)\.functions-/.test(file)) continue;
   const source = await readFile(".output/server/_ssr/" + file, "utf8");
   for (const match of source.matchAll(/id: "([a-f0-9]+)",\s*name: "(\w+)"/g))
     ids[match[2]] = match[1];
@@ -95,55 +96,60 @@ const control = (flags) =>
     return response;
   });
 const results = [];
+// Einziger Buchungsweg der Webseite ist der Konfigurator (Lars, 25.12.2026). Die alten Endpunkte gibt es nicht mehr.
+for (const name of ["createPublicBooking", "createPublicRundumInquiry"])
+  assert.equal(ids[name], undefined, name + " must not be published");
 const input = {
-  idempotencyKey: randomUUID(),
-  name: "QA Integration",
-  phone: "+490000000010",
-  email: "qa@example.invalid",
-  street: "Musterweg 1",
-  postalCode: "72160",
-  town: "Horb am Neckar",
-  date: "",
-  slot: "",
-  note: "Isolierter Test",
-  packageId: "premium",
-  classId: "kompakt",
-  extraIds: [],
-  citySlug: "horb-am-neckar",
-  kind: "booking",
-  privacy: true,
+  kennung: randomUUID(),
   website: "",
+  auswahl: {
+    ...STARTAUSWAHL, marke: "VW", modell: "Golf", baujahr: "2019", material: "stoff", ziel: "lackglanz", paket: "signature",
+    partner: ["dellen", "lackierung"], abholung: "nagold-unbekannt",
+  },
+  kontakt: { name: "QA Integration", email: "qa@example.invalid", telefon: "", nachricht: "Isolierter Test", wunschtag: "", datenschutz: true },
 };
-const booking = await rpc("createPublicBooking", input);
-assert.ok(booking.body.result?.reference, JSON.stringify(booking.body));
-assert.equal(booking.body.result.confirmed, false);
-// A legacy status cookie may remain; the public upload endpoint rejects it below.
+const unknownPlace = await rpc("sendeKonfiguratorAnfrage", input);
+assert.ok(unknownPlace.body.error, "An unknown pickup place is rejected before storage");
+assert.equal((await evidence()).tables.bookings.length, 0);
+input.auswahl.abholung = "freudenstadt";
+const noConsent = await rpc("sendeKonfiguratorAnfrage", { ...input, kontakt: { ...input.kontakt, datenschutz: false } });
+assert.ok(noConsent.body.error, "Without the privacy confirmation nothing is stored");
+const forgedPrice = await rpc("sendeKonfiguratorAnfrage", { ...input, auswahl: { ...input.auswahl, preisEur: 1 } });
+assert.ok(forgedPrice.body.error, "The browser cannot send a price of its own");
+assert.equal((await evidence()).tables.bookings.length, 0);
+const booking = await rpc("sendeKonfiguratorAnfrage", input);
+assert.match(booking.body.result?.referenz ?? "", /^WG-\d+$/, JSON.stringify(booking.body));
+assert.equal(booking.body.result.panelSaved, true);
 let state = await evidence();
-assert.equal(state.tables.bookings.at(-1).total_cents, 37900);
-assert.equal(state.tables.bookings.at(-1).status, "neu");
-assert.equal(state.mails.length, 2);
-assert.equal(state.whatsapp.length, 1);
+const first = state.tables.bookings.at(-1);
+assert.equal(first.total_cents, 37900);
+assert.equal(first.status, "neu");
+assert.equal(first.request_kind, "konfigurator");
+assert.equal(first.pickup_requested, true);
+assert.equal(first.vehicle_make, "VW");
+assert.equal(first.vehicle_model, "Golf");
+assert.match(first.note, /Isolierter Test/);
+assert.equal(state.panelIntakes.length, 1);
+assert.equal(Number(state.panelIntakes[0].inquiry.total_cents), 37900);
+assert.equal(state.mails.length + state.whatsapp.length, 0, "Only the panel writes to the customer");
 results.push(
-  "Booking stays pending without photos; persistence, inbox and isolated legacy notification sinks",
+  "Configurator request: price computed by the server, partner work without a price, stored once, pending, handed to the panel",
 );
-const duplicate = await rpc("createPublicBooking", input);
-assert.equal(duplicate.body.result?.id, booking.body.result.id);
-assert.ok(duplicate.cookie === booking.cookie, "A retry must recover the same upload cookie");
+const duplicate = await rpc("sendeKonfiguratorAnfrage", input);
+assert.equal(duplicate.body.result?.referenz, booking.body.result.referenz);
 state = await evidence();
 assert.equal(state.tables.bookings.length, 1);
-assert.equal(state.tables.customers.length, 1);
-assert.equal(state.tables.booking_events.length, 1);
-assert.equal(state.mails.length, 2);
-assert.equal(state.whatsapp.length, 1);
+assert.equal(state.tables.inbox_messages.length, 1);
+assert.equal(state.panelIntakes.length, 1);
 results.push(
-  "Same request UUID is idempotent across response loss: one booking, customer, event and notification set; no public upload capability",
+  "Same request UUID is idempotent across response loss: one booking, one inbox entry, one panel handoff",
 );
-const changedReplay = await rpc("createPublicBooking", { ...input, name: "Changed request" });
+const changedReplay = await rpc("sendeKonfiguratorAnfrage", { ...input, kontakt: { ...input.kontakt, name: "Changed request" } });
 assert.ok(changedReplay.body.error, "Reusing a UUID with changed data must fail");
 assert.equal((await evidence()).tables.bookings.length, 1);
 results.push("Reused UUID with different booking data is rejected");
 const file = { name: "fahrzeug.webp", mime: "image/webp", base64: (await readFile("public/media/hero-720.webp")).toString("base64") };
-const payload = { vorgang: booking.body.result.reference, files: [file] };
+const payload = { vorgang: booking.body.result.referenz, files: [file] };
 for (const cookie of ["", booking.cookie, "__Host-wg-upload-legacy=retained-old-value"]) {
   const denied = await rpc("attachBookingPhotos", payload, cookie);
   assert.ok(denied.body.error, "Public uploads are rejected even for a former request browser");
@@ -166,81 +172,36 @@ assert.equal(repairInquiry.request_kind, "service-inquiry");
 assert.equal(repairInquiry.phone, "");
 assert.equal(repairInquiry.note, "Begutachtung Dellen\nDelle links");
 results.push("Existing repair inquiry persists without photos or a mandatory phone number");
-const rundumInput = {
-  idempotencyKey: randomUUID(), name: "QA Rundum", email: "rundum@example.invalid", phone: "",
-  vehicleMake: "Testmarke", vehicleModel: "Testmodell", services: ["Dellenentfernung", "Lackierarbeiten", "Folierung", "Scheinwerferprüfung durch Meisterpartner"],
-  text: "Individuelle Begutachtung gewünscht.", pickupRequested: true, date: "", privacy: true, website: "",
-};
-const rundum = await rpc("createPublicRundumInquiry", rundumInput);
-assert.ok(rundum.body.result?.reference, JSON.stringify(rundum.body));
-const rundumReplay = await rpc("createPublicRundumInquiry", rundumInput);
-assert.equal(rundumReplay.body.result?.reference, rundum.body.result.reference);
-state = await evidence();
-const rundumRow = state.tables.bookings.find((row) => row.email === rundumInput.email);
-assert.equal(state.tables.bookings.filter((row) => row.email === rundumInput.email).length, 1);
-assert.equal(rundumRow.request_kind, "rundum-service");
-assert.deepEqual(JSON.parse(rundumRow.requested_services), rundumInput.services);
-assert.equal(rundumRow.pickup_requested, true);
-assert.equal(rundumRow.vehicle_make, rundumInput.vehicleMake);
-assert.equal(rundumRow.vehicle_model, rundumInput.vehicleModel);
-assert.equal(rundumRow.total_cents, 0, "Unquoted repairs have no invented fixed price");
-assert.equal(rundumRow.status, "neu");
-assert.equal(state.tables.booking_photos.length, 0);
-results.push("Rundum request persists all service, vehicle and collection wishes once without photos or a confirmed appointment");
-await control({ failMail: true, failWhatsApp: true });
+await control({ failPanel: true });
 const future = new Date();
 future.setUTCDate(future.getUTCDate() + 14);
 // Wochenenden und Feiertage sind als Termin gesperrt.
 while ([0, 6].includes(future.getUTCDay()) || feiertag(future.toISOString().slice(0, 10)))
   future.setUTCDate(future.getUTCDate() + 1);
-const booking2 = await rpc("createPublicBooking", {
-  ...input,
-  idempotencyKey: randomUUID(),
-  name: "QA Mailfehler",
-  phone: "+490000000012",
-  date: future.toISOString().slice(0, 10),
-  slot: "09:00",
-});
-assert.equal(booking2.body.result?.confirmed, false, JSON.stringify(booking2.body));
+const saturday = new Date(future);
+while (saturday.getUTCDay() !== 6) saturday.setUTCDate(saturday.getUTCDate() + 1);
+const request = (name, day) => ({ ...input, kennung: randomUUID(),
+  kontakt: { ...input.kontakt, name, email: `${name.toLowerCase().replaceAll(" ", "-")}@example.invalid`, wunschtag: day.toISOString().slice(0, 10) } });
+const weekend = await rpc("sendeKonfiguratorAnfrage", request("QA Samstag", saturday));
+assert.ok(weekend.body.error, "Weekends are not offered as an appointment");
+const booking2 = await rpc("sendeKonfiguratorAnfrage", request("QA Panelausfall", future));
+assert.equal(booking2.body.result?.panelSaved, false, JSON.stringify(booking2.body));
+await control({ failPanel: false });
 state = await evidence();
-await control({ failMail: false, failWhatsApp: false });
-const queuedAfterFailure = state.tables.outbound_queue.filter(
-  (row) => row.booking_id === booking2.body.result.id,
-);
-assert.equal(queuedAfterFailure.length, 3);
-assert.ok(
-  queuedAfterFailure.every(
-    (row) => row.status === "queued" && row.attempt_count === 1 && row.last_error_code,
-  ),
-);
-assert.ok(queuedAfterFailure.every((row) => new Date(row.next_attempt_at).getTime() > Date.now()));
-assert.equal(state.tables.bookings.find((row) => row.id === booking2.body.result.id).status, "neu");
-results.push(
-  "Free weekday remains pending; mail/WhatsApp failures keep booking durable and schedule bounded retries with backoff",
-);
-const foreign = await rpc(
-  "attachBookingPhotos",
-  { ...payload, vorgang: booking2.body.result.reference },
-  booking.cookie,
-);
+const row2 = state.tables.bookings.find((row) => row.email === "qa-panelausfall@example.invalid");
+assert.equal(row2.status, "neu");
+assert.equal(state.panelIntakes.length, 2, "Configurator and repair form reached the panel, the failed handoff did not");
+results.push("Panel outage keeps the request durable and pending; weekends are rejected by the server");
+const foreign = await rpc("attachBookingPhotos", { ...payload, vorgang: booking2.body.result.referenz }, booking.cookie);
 assert.ok(foreign.body.error);
 assert.equal((await evidence()).objects.length, 0);
 results.push("Cookie for another booking cannot authorize upload");
-
-const secondRequest = {
-  ...input,
-  idempotencyKey: randomUUID(),
-  name: "QA Gleicher Wunschtermin",
-  phone: "+490000000013",
-  date: future.toISOString().slice(0, 10),
-  slot: "09:00",
-};
-const booking3 = await rpc("createPublicBooking", secondRequest);
-assert.equal(booking3.body.result?.confirmed, false, JSON.stringify(booking3.body));
+const booking3 = await rpc("sendeKonfiguratorAnfrage", request("QA Gleicher Wunschtermin", future));
+assert.equal(booking3.body.result?.panelSaved, true, JSON.stringify(booking3.body));
 state = await evidence();
-for (const id of [booking2.body.result.id, booking3.body.result.id]) {
-  assert.equal(state.tables.bookings.find((row) => row.id === id).status, "neu");
-}
+const row3 = state.tables.bookings.find((row) => row.email === "qa-gleicher-wunschtermin@example.invalid");
+const id2 = row2.id, id3 = row3.id;
+for (const row of [row2, row3]) assert.equal(row.status, "neu");
 results.push(
   "Different UUIDs for the same desired appointment are both recorded as pending requests",
 );
@@ -273,9 +234,9 @@ assert.equal(hubFirst.status, 200);
 assert.equal(hubFirst.headers.get("access-control-allow-origin"), null);
 const pulled = (await hubFirst.json()).inquiries;
 const pulledIds = pulled.map((row) => row.id);
-for (const id of [booking3.body.result.id, booking2.body.result.id])
+for (const id of [id3, id2])
   assert.equal(pulledIds.filter((value) => value === id).length, 1, String(id));
-assert.ok(pulledIds.indexOf(booking3.body.result.id) < pulledIds.indexOf(booking2.body.result.id));
+assert.ok(pulledIds.indexOf(id3) < pulledIds.indexOf(id2));
 for (const row of pulled) {
   assert.ok(Number.isSafeInteger(row.id) && row.id > 0);
   assert.ok(Number.isInteger(row.total_cents) && Number.isInteger(row.pickup_cents));
@@ -285,8 +246,6 @@ for (const row of pulled) {
 assert.deepEqual((await (await hub()).json()).inquiries, pulled);
 results.push("Hub pull lists open requests with stable ids; missing or wrong token gets 401");
 
-const id2 = booking2.body.result.id;
-const id3 = booking3.body.result.id;
 // The former website CRM cannot be used to bypass Bitrix24 decisions.
 for (const name of [
   "confirmBooking",
@@ -321,17 +280,12 @@ const cron = await fetch(base + "/api/automation-cron", {
 });
 assert.equal(cron.status, 200);
 state = await evidence();
-assert.ok(
-  state.tables.outbound_queue
-    .filter((row) => row.booking_id === id2)
-    .every((row) => row.status === "sent" && row.attempt_count === 2),
-);
+assert.equal(state.panelIntakes.filter((item) => item.inquiry.id === id2).length, 1);
+assert.equal(state.panelIntakes.length, 4);
 assert.equal(state.tables.bookings.find((row) => row.id === id2).status, "neu");
-results.push("Authenticated cron recovers queued delivery once without confirming the booking");
+results.push("Authenticated cron delivers the missed panel handoff once without confirming the booking");
 
-const deliveredMessage = state.tables.outbound_queue.find(
-  (row) => row.channel === "whatsapp" && row.provider_message_id,
-);
+// Zustellung und Wiederholung des Nachrichtenversands prüft src/lib/notification-worker.test.ts gegen dieselbe Datenbank.
 const receipt = JSON.stringify({
   object: "whatsapp_business_account",
   entry: [
@@ -345,7 +299,7 @@ const receipt = JSON.stringify({
             metadata: { phone_number_id: "000000000000" },
             statuses: [
               {
-                id: deliveredMessage.provider_message_id,
+                id: "local-whatsapp-unknown",
                 status: "delivered",
                 timestamp: String(Math.floor(Date.now() / 1000)),
                 recipient_id: "490000000000",
@@ -371,10 +325,6 @@ const webhook = (signed) =>
 assert.equal((await webhook(false)).status, 403);
 assert.equal((await webhook(true)).status, 200);
 const afterWebhook = await evidence();
-assert.equal(
-  afterWebhook.tables.outbound_queue.find((row) => row.id === deliveredMessage.id).delivery_status,
-  "delivered",
-);
 assert.equal((await webhook(true)).status, 200);
 state = await evidence();
 assert.equal(state.webhookReceiptCount, 1);

@@ -1,8 +1,8 @@
+import { KonfiguratorCta } from "@/components/konfigurator-cta";
 import { prices } from "../data/prices.ts";
 import { OfferFacts } from "@/components/offer-facts";
 import { heroText } from "@/components/hero-text";
 import { sandboxHeroPreload } from "@/lib/sandbox-hero";
-import { BOOKING_JUMP } from "@/lib/booking-anchor-focus";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { IconArrowRight } from "@/components/icons";
 import { MediaTile, PageHero } from "@/components/page-hero";
@@ -89,10 +89,7 @@ function LeistungenIndex() {
           { label: "Leistungen" },
         ]}
         actions={
-          <Link to="/" hash="buchung" hashScrollIntoView={BOOKING_JUMP} className={ctaPrimary}>
-            Termin anfragen
-            <IconArrowRight className="size-4" />
-          </Link>
+          <KonfiguratorCta className={ctaPrimary} />
         }
       >
         <GoogleRating />

@@ -1,27 +1,23 @@
 // Browser execution is restricted to the existing isolated Linux GitHub CI job.
-// Exercises the booking selection, price summary, gallery viewer and responsive
-// layout. Only same-origin GET requests are allowed; nothing is submitted.
+// Exercises the way into the configurator, gallery viewer and responsive layout.
+// Only same-origin GET requests are allowed; nothing is submitted.
 import { assertIsolatedGithubCi } from "../hosting-policy.mjs";
 assertIsolatedGithubCi();
 import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
 import { chromium } from "playwright";
 import { contrastRatio } from "../../src/lib/contrast.ts";
-import { extras, packages, vehicleClasses } from "../../src/data/site.ts";
 import { qaBase } from "./ports.mjs";
 import { qaClientHeaders } from "./client-identity.mjs";
 import { prepareBrowserFixture } from "./browser-fixture.mjs";
 import { assertBrowserDiagnostics, createBrowserDiagnostics } from "../browser-diagnostics.mjs";
-import { verifyQuickContacts, verifyInitialRundumHero, verifyRundumUi, verifyRundumIntentLoading, iconPreloadObservations, rundumArrivalObservations } from "./rundum-ui.mjs";
-import { completeSuccessfulRead, observeReadDuringAction } from "./read-completion.mjs";
+import { bedienung } from "./konfigurator-ablauf.mjs";
+import { verifyAnfrageweg, verifyQuickContacts, verifyInitialRundumHero, iconPreloadObservations } from "./rundum-ui.mjs";
 
 const output = ".qa-output/booking-ui";
 await mkdir(output, { recursive: true });
 const results = [];
 const diagnostics = [];
-const requestable = extras.filter((extra) => extra.requestable !== false);
-assert.equal(requestable.length, 12, "Twelve bookable extras remain after retiring ceramic layers");
-
 const browser = await chromium.launch({ headless: true });
 
 async function openContext(options, beforeRead) {
@@ -64,60 +60,6 @@ async function assertPrimaryContrast(button) {
 async function dismissConsent(page) {
   const reject = page.getByRole("button", { name: "Ablehnen" });
   if (await reject.isVisible().catch(() => false)) await reject.click();
-}
-
-async function openClassic(page) {
-  const link = page.locator('.quick-links a[aria-controls="paket-formular"][aria-expanded="false"]');
-  if (await link.count()) await link.click();
-  await page.locator("form.booking-flow").waitFor();
-}
-
-async function checkStepOffset(page, number) {
-  await page.waitForFunction((step) => {
-    const nav = document.querySelector(".booking-steps"), header = document.querySelector("[data-site-header]");
-    const top = nav.getBoundingClientRect().top;
-    return nav.querySelector(".booking-progress").textContent.includes("Schritt " + step + " von 3") &&
-      top >= header.offsetHeight - 1 && nav.getBoundingClientRect().bottom < innerHeight &&
-      parseFloat(getComputedStyle(nav).scrollMarginTop) >= header.offsetHeight;
-  }, number, { timeout: 5000 });
-}
-
-// Preissystem V10 (Lars, 22.12.2026), bewusst als feste Zahlen: Paketpreis × Fahrzeugklasse, volle Euro mit Endziffer 9.
-const classPrices = {
-  basis: { kompakt: "169", suv: "209", transporter: "259" },
-  premium: { kompakt: "379", suv: "469", transporter: "589" },
-  keramik: { kompakt: "599", suv: "749", transporter: "929" },
-  highend: { kompakt: "1.199", suv: "1.499", transporter: "1.859" },
-};
-async function verifyQuickBooking(page) {
-  const card = page.locator(".quick-card");
-  const packButtons = card.locator(".quick-pills").first();
-  const classButtons = card.locator(".quick-pills--vehicle");
-  assert.equal(await packButtons.getByRole("button").count(), 4);
-  for (const pack of [...packages, null]) {
-    const name = pack?.name.replace(/^White-Gloss /, "") ?? "Beratung";
-    if (pack) await packButtons.getByRole("button", { name, exact: true }).click();
-    else await card.getByRole("radio", { name: "Brauche Beratung", exact: true }).check();
-    for (const vehicle of vehicleClasses) {
-      await classButtons.getByRole("button", { name: vehicle.label, exact: true }).click();
-      await verifyQuickContacts(page, { pack: name, vehicle: vehicle.label });
-      const expected = pack ? `ab ${classPrices[pack.id][vehicle.id]} €` : "Nach Beratung";
-      assert.equal(flat(await card.locator(".quick-total span").textContent()), name + " · " + vehicle.label);
-      assert.ok(flat(await card.locator(".quick-total strong").textContent()).startsWith(expected), expected);
-      assert.equal(await card.locator('input[name="paket"]:checked').inputValue(), pack?.id ?? "offen");
-      assert.equal(await card.locator('input[name="klasse"]:checked').inputValue(), vehicle.id);
-    }
-  }
-  results.push("All 15 package and vehicle combinations match the form, prices and both WhatsApp messages");
-}
-
-async function openBooking(page, path = "/") {
-  await page.goto(`${qaBase}${path}#buchung`, { waitUntil: "networkidle" });
-  await dismissConsent(page);
-  await openClassic(page);
-  assert.equal(await page.locator("form.booking-flow #city, form.booking-flow #slot").count(), 0,
-    "The extras and contact controls mount only when their step is opened");
-  await placeBelowHeader(page, "form.booking-flow");
 }
 
 const flat = (value) => (value ?? "").replace(/\s+/g, " ").trim();
@@ -177,92 +119,6 @@ async function placeBelowHeader(page, selector) {
     if (Math.abs(geometry.top - geometry.headerBottom - 16) <= 2 && geometry.top < geometry.viewportHeight) return;
   }
   assert.fail(`${selector}: could not establish a stable position below the header: ${JSON.stringify(geometry)}`);
-}
-
-async function captureBookingStep(page, filename, { includeSteps = false } = {}) {
-  await placeBelowHeader(page, includeSteps ? "form.booking-flow" : ".booking-step-title");
-  const state = await page.locator("form.booking-flow").evaluate((form) => {
-    const title = form.querySelector(".booking-step-title");
-    const panel = form.querySelector(".booking-step-panel:not([hidden])");
-    const current = form.querySelector('.booking-steps button[aria-current="step"]');
-    const titleBox = title.getBoundingClientRect();
-    return {
-      title: title.textContent.replace(/\s+/g, " ").trim(),
-      current: current.textContent.replace(/^\s*\d+\.\s*/, "").replace(/\s+/g, " ").trim(),
-      titleVisible: titleBox.top >= (document.querySelector("[data-site-header]")?.getBoundingClientRect().bottom ?? 0) && titleBox.bottom < innerHeight,
-      panelVisible: panel.getBoundingClientRect().top < innerHeight,
-    };
-  });
-  assert.equal(state.title, state.current, "The screenshot must show the current booking step");
-  assert.ok(state.titleVisible && state.panelVisible,
-    `The current step heading and its form content must be in the screenshot: ${JSON.stringify(state)}`);
-  await page.screenshot({ path: `${output}/${filename}` });
-}
-
-async function bookingLayout(page, { desktop, embedded }) {
-  const geometry = await page.locator("form.booking-flow").evaluate((form) => {
-    const rect = (element) => element.getBoundingClientRect().toJSON();
-    const price = form.querySelector(".booking-price");
-    const panel = form.querySelector(".booking-step-panel:not([hidden])");
-    const title = form.querySelector(".booking-step-title");
-    const home = form.closest("[data-booking-form]") ? form.closest("#buchung") : null;
-    const homeForm = home?.querySelector("[data-booking-form]");
-    const homeStyle = homeForm ? getComputedStyle(homeForm) : null;
-    return {
-      embedded: Boolean(home),
-      form: rect(form),
-      steps: rect(form.querySelector(".booking-steps")),
-      price: rect(price),
-      panel: rect(panel),
-      title: rect(title),
-      actions: rect(form.querySelector(".booking-actions")),
-      columns: getComputedStyle(form).gridTemplateColumns.split(/\s+/).length,
-      pricePosition: getComputedStyle(price).position,
-      excess: form.scrollWidth - form.clientWidth,
-      home: home ? {
-        promise: rect(home.querySelector("[data-booking-promise]")),
-        card: rect(homeForm),
-        contentWidth: homeForm.clientWidth - parseFloat(homeStyle.paddingLeft) - parseFloat(homeStyle.paddingRight),
-        split: matchMedia("(min-width: 1080px)").matches,
-      } : null,
-    };
-  });
-  assert.equal(geometry.embedded, embedded, "The requested booking layout is actually mounted");
-  assert.ok(geometry.excess <= 2, "The configurator itself has no horizontal overflow");
-  if (embedded) {
-    assert.equal(geometry.columns, 1, "The homepage form has one real column, with no implicit price column");
-    assert.equal(geometry.pricePosition, "static", "The homepage price stays in normal document flow");
-    assert.ok(Math.abs(geometry.form.width - geometry.home.contentWidth) <= 2,
-      "The homepage configurator uses the full available width inside its card");
-    for (const child of ["steps", "price", "title", "panel", "actions"]) {
-      assert.ok(Math.abs(geometry[child].left - geometry.form.left) <= 2 &&
-        Math.abs(geometry[child].width - geometry.form.width) <= 2,
-      `Homepage ${child} uses the full form column: ${JSON.stringify(geometry)}`);
-    }
-    assert.ok(geometry.steps.bottom <= geometry.price.top + 2 &&
-      geometry.price.bottom <= geometry.title.top + 2 &&
-      geometry.title.bottom <= geometry.panel.top + 2 &&
-      geometry.panel.bottom <= geometry.actions.top + 2,
-    "Homepage steps, price, title, active panel and actions follow each other without overlap");
-    if (geometry.home.split) {
-      assert.ok(geometry.home.promise.right <= geometry.home.card.left,
-        "The desktop homepage promise and form occupy separate side-by-side columns");
-    } else {
-      assert.ok(geometry.home.card.bottom <= geometry.home.promise.top,
-        "The narrower homepage stacks its promise below the full-width form card");
-    }
-  } else if (desktop) {
-    assert.equal(geometry.columns, 2, "The standalone desktop calculator retains two columns");
-    assert.equal(geometry.pricePosition, "sticky", "The standalone desktop price remains sticky in its side column");
-    assert.ok(geometry.price.left >= geometry.panel.right,
-      "The standalone desktop price summary must not cover the active form step");
-  } else {
-    assert.equal(geometry.columns, 1, "The standalone mobile calculator uses one column");
-    assert.notEqual(geometry.pricePosition, "fixed", "The mobile price must not cover form controls");
-    assert.ok(geometry.price.bottom <= geometry.title.top + 1,
-      "The compact mobile price stays above the active step heading");
-  }
-  results.push(`${embedded ? "Homepage" : "Standalone"} ${desktop ? "desktop" : "mobile"} booking layout: usable form width and non-overlapping price`);
 }
 
 // Sandbox layout (owner request 15.12.2026): the slogan is a thin outline band that
@@ -341,12 +197,12 @@ async function checkMediaCollections(page, width) {
   await comparison.scrollIntoViewIfNeeded();
   const comparisonSize = await comparison.evaluate((node) => {
     const frame = node.getBoundingClientRect();
-    const booking = document.querySelector(".sh-end .quick-card").getBoundingClientRect();
+    const content = document.querySelector(".sh-end__in").getBoundingClientRect();
     const header = document.querySelector(".hdr").getBoundingClientRect();
-    return { width: frame.width, height: frame.height, bookingWidth: booking.width, viewport: innerHeight, header: header.height };
+    return { width: frame.width, height: frame.height, contentWidth: content.width, viewport: innerHeight, header: header.height };
   });
-  assert.ok(comparisonSize.width <= comparisonSize.bookingWidth + 2,
-    `The comparison should be no wider than the booking card: ${JSON.stringify(comparisonSize)}`);
+  assert.ok(comparisonSize.width <= comparisonSize.contentWidth + 2,
+    `The comparison should be no wider than the page content: ${JSON.stringify(comparisonSize)}`);
   assert.ok(comparisonSize.height + comparisonSize.header <= comparisonSize.viewport + 2,
     `The complete comparison should fit below the header: ${JSON.stringify(comparisonSize)}`);
   assert.ok(Math.abs(comparisonSize.height - comparisonSize.width * 904 / 1200) <= 2,
@@ -450,7 +306,6 @@ try {
         documentHtml,
         screenshot: (name) => page.screenshot({ path: `${output}/${name}` }),
       }));
-      results.push(await verifyRundumIntentLoading(page, { label: `chromium-${width}`, base: qaBase }));
     } finally { await context.close(); }
   }
   // Test the real API limit, then give each unrelated browser scenario its own
@@ -470,43 +325,34 @@ try {
   results.push("Real availability limiter: eight allowed, ninth blocked, independent client unaffected");
   {
     const { context, page } = await openContext({ viewport: { width: 390, height: 844 } });
-    for (const [path, service] of [
+    for (const [path, partner] of [
       ["/dellen-druecken", "Dellenentfernung"],
       ["/smart-repair", "Smart Repair"],
-      ["/folierung", "Folierung"],
+      ["/folierung", "Autofolierung"],
       ["/lackierarbeiten", "Lackierarbeiten"],
-      ["/leistungen/scheinwerferaufbereitung", "Scheinwerferprüfung durch Meisterpartner"],
+      ["/leistungen/scheinwerferaufbereitung", "Scheinwerfer prüfen und austauschen"],
     ]) {
       await page.goto(qaBase + path, { waitUntil: "networkidle" });
       await dismissConsent(page);
-      const link = page.locator('main a[href*="anliegen="][href$="#rundum-anfrage"]').first();
+      const link = page.locator('main a[href^="/konfigurator?partner="]').first();
       if (path === "/folierung") await assertPrimaryContrast(link);
       await link.focus();
       await link.press("Enter");
-      const form = page.getByRole("form", { name: "Rundum-Service anfragen" });
-      await form.getByRole("checkbox", { name: service, exact: true }).waitFor();
-      assert.deepEqual(await form.locator('input[name="services"]:checked').evaluateAll(
-        (inputs) => inputs.map((input) => input.value)), [service], path);
-      await page.waitForFunction(() => {
-        const heading = document.getElementById("anfrage-heading");
-        const header = document.querySelector("[data-site-header]");
-        const top = heading.getBoundingClientRect().top;
-        return heading === document.activeElement && top >= header.getBoundingClientRect().bottom - 1 &&
-          top < innerHeight / 2;
-      }, undefined, { timeout: 5000 }).catch(async (error) => {
-        const position = await page.evaluate(() => ({
-          focus: document.activeElement?.id,
-          headingTop: document.getElementById("anfrage-heading")?.getBoundingClientRect().top,
-          headerBottom: document.querySelector("[data-site-header]")?.getBoundingClientRect().bottom,
-          scrollY,
-        }));
-        throw new Error(`${path}: partner inquiry landing ${JSON.stringify(position)}`, { cause: error });
-      });
-      await assertPrimaryContrast(form.getByRole("button", { name: "Weiter zu Kontakt & Anfrage" }));
+      await page.waitForURL((url) => url.pathname === "/konfigurator" && url.searchParams.has("partner"));
+      await page.locator("[data-vorgemerkt]").waitFor();
+      assert.ok((await page.locator("[data-vorgemerkt]").innerText()).includes(`${partner} (Partner, auf Anfrage)`), path);
       assert.ok(await overflow(page) <= 2, path);
+      await page.waitForLoadState("networkidle");
     }
+    // Bis zum Ende: Die Partnerleistung ist angehakt, ändert den Preis nicht und steht als „auf Anfrage“ in der Übersicht.
+    const { begutachten, weiter, preis } = bedienung(page);
+    await begutachten({ marke: "VW", modell: "Golf", baujahr: "2019" });
+    assert.equal(await preis(), "169 €");
+    assert.deepEqual(await page.locator('input[name="partner"]:checked').evaluateAll((inputs) => inputs.map((input) => input.value)), ["scheinwerfer"]);
+    await weiter("uebersicht");
+    assert.match(await page.locator('.kf-bill [data-zeile-preis="scheinwerfer"]').innerText(), /auf Anfrage/);
     await context.close();
-    results.push("Five partner links open the shared form by keyboard with exactly the requested service");
+    results.push("Five partner links open the configurator by keyboard with exactly the requested service on request");
   }
   // External Maps link on a fresh desktop load: check the real landing position
   // after native gallery layout, before any click or test scroll.
@@ -519,7 +365,7 @@ try {
     });
     await page.goto(qaBase + "/?utm_source=google&utm_medium=organic&utm_campaign=gbp-horb&utm_content=booking#buchung", { waitUntil: "networkidle" });
     assert.equal(await page.locator("main #buchung").count(), 1, "One booking section closes the homepage");
-    await page.locator(".quick-whatsapp").waitFor();
+    await page.locator("#buchung [data-anfrage-start]").waitFor();
     // The sideways gallery above the form sizes itself from CSS, so hydration must not move the anchor.
     await page.waitForFunction(() => {
       const gallery = document.querySelector("#ergebnisse .sh-track");
@@ -529,147 +375,42 @@ try {
     }, undefined, { timeout: 5000 });
     assert.deepEqual(requestedFilms, [], "Direct booking arrivals skip the background film");
     await dismissConsent(page);
-    await openClassic(page);
-    assert.equal(await page.locator('#paket-formular input[name="paket"]:checked').inputValue(), "premium");
+    await page.locator("#buchung [data-anfrage-start]").click();
+    await page.waitForURL((url) => url.pathname === "/konfigurator");
+    assert.deepEqual(["utm_source", "utm_medium", "utm_campaign", "utm_content"].map((key) => new URL(page.url()).searchParams.get(key)),
+      ["google", "organic", "gbp-horb", "booking"], "Campaign parameters survive the way into the configurator");
     await context.close();
-    results.push("Direct desktop Maps arrival remains aligned below the header after gallery hydration");
+    results.push("Direct desktop Maps arrival remains aligned below the header and keeps its campaign parameters");
   }
   {
-    // Delay the real form through the existing guarded request handler.
-    // The form is taller than its skeleton, so scroll anchoring could skip step 1.
-    let delayed = false;
-    const { context, page } = await openContext({
-      viewport: { width: 390, height: 844 },
-      reducedMotion: "reduce",
-    }, async (path) => {
-      if (!delayed && /^\/assets\/configurator-[^/]+\.js$/.test(path)) {
-        delayed = true;
-        await new Promise((resolve) => setTimeout(resolve, 900));
-      }
-    });
+    const { context, page } = await openContext({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
     try {
-      await page.goto(qaBase + "/freudenstadt-lossburg?utm_source=google&utm_medium=organic&utm_campaign=gbp_horb&utm_content=post_lossburg");
+      await page.goto(qaBase + "/freudenstadt-lossburg?utm_source=google&utm_medium=organic&utm_campaign=gbp_horb&utm_content=post_lossburg", { waitUntil: "networkidle" });
       const pickup = page.locator("[data-hero-cta=pickup]");
       assert.equal(new URL(await pickup.getAttribute("href"), page.url()).pathname, "/abholservice/lossburg");
       assert.equal(flat(await pickup.textContent()), "Abholung vor Eröffnung anfragen");
-      const reject = page.getByRole("button", { name: "Ablehnen", exact: true });
-      if (await reject.isVisible()) await reject.click();
+      await dismissConsent(page);
+      await verifyQuickContacts(page, { city: "Loßburg" });
       const advance = page.locator("[data-mobile-cta=booking]");
       await advance.waitFor({ state: "visible" });
       await advance.click();
-      await page.waitForURL(/\/freudenstadt-lossburg.*#buchung$/);
-      await page.locator(".quick-pills").getByRole("button", { name: "Classic", exact: true }).click();
-      await verifyQuickContacts(page, { pack: "Classic", city: "Loßburg" });
-      assert.equal(delayed, false, "The form stays deferred until the request button is used");
-      await openClassic(page);
-      assert.ok(delayed, "The package form was loaded on demand");
-      const firstStep = await page.locator("#paket-formular .booking-step-title").evaluate(async (heading) => {
-        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-        const box = heading.getBoundingClientRect();
-        const header = document.querySelector("[data-site-header]").getBoundingClientRect();
-        return { top: box.top, bottom: box.bottom, header: header.bottom, height: innerHeight };
-      });
-      assert.ok(firstStep.top >= firstStep.header - 1 && firstStep.bottom <= firstStep.height,
-        `Step 1 remains visible after the delayed form replaces its skeleton: ${JSON.stringify(firstStep)}`);
-      assert.equal(await page.locator('#paket-formular input[name="paket"]:checked').inputValue(), "basis");
-      await page.getByRole("button", { name: "Weiter zu Extras & Abholung", exact: true }).click();
-      assert.equal(await page.locator("#workshop").inputValue(), "lossburg");
-      assert.equal(await page.locator("#city").inputValue(), "lossburg");
+      await page.waitForURL((url) => url.pathname === "/konfigurator" && url.searchParams.get("standort") === "lossburg");
+      assert.equal(new URL(page.url()).searchParams.get("utm_content"), "post_lossburg");
+      await page.locator("[data-vorgemerkt]").waitFor();
+      assert.match(await page.locator("[data-vorgemerkt]").innerText(), /Annahme in Loßburg/);
+      const { begutachten, weiter } = bedienung(page);
+      await begutachten({ marke: "VW", modell: "Golf", baujahr: "2019" });
+      await weiter("uebersicht");
+      assert.equal(await page.locator('input[name="annahme"]:checked').inputValue(), "lossburg");
       assert.ok(await overflow(page) <= 2);
-      results.push("Mobile Loßburg entry starts the advance request via the bottom bar with Loßburg selected");
+      results.push("Mobile Loßburg entry opens the configurator via the bottom bar with Loßburg selected");
     } finally { await context.close(); }
   }
-  /* ---- Desktop: existing three-step form, prices, package/vehicle changes, pickup ---- */
+  /* ---- Desktop: homepage directories and pickup prices ---- */
   {
-    const { context, page, assets } = await openContext({ viewport: { width: 1280, height: 900 } });
-    await openBooking(page);
-    await bookingLayout(page, { desktop: true, embedded: true });
-    await verifyQuickBooking(page);
-    const total = ".booking-price strong";
-    const step = async (number) => {
-      await page
-        .locator(".booking-steps button")
-        .nth(number - 1)
-        .click();
-      if (number === 2) {
-        const extrasBox = page.locator("details.booking-extras");
-        if (!(await extrasBox.evaluate((details) => details.open)))
-          await extrasBox.locator("summary").click();
-      }
-    };
-    await page.locator('input[name="klasse"][value="kompakt"]').check();
-    await page.locator('input[name="paket"][value="premium"]').check();
-    await step(2);
-    await page.selectOption("#city", "horb-am-neckar");
-    const ids = await page
-      .locator('input[type=checkbox][id^="extra-"]')
-      .evaluateAll((inputs) => inputs.map((input) => input.id));
-    assert.deepEqual(
-      ids.sort(),
-      requestable.map((extra) => `extra-${extra.id}`).sort(),
-      "Every bookable extra must be selectable with its production ID",
-    );
-    assert.equal(await page.locator("#extra-keramik-ultra").count(), 0, "Retired ceramic layers must not be offered");
-    results.push("All 12 bookable extras render with their production IDs");
-
-    await page.locator("#extra-felgen").check();
-    await expectText(page, total, "499 €", "Kompakt · White-Gloss Signature + Felgen");
-    await step(1);
-    await page.locator('input[name="klasse"][value="suv"]').check();
-    await expectText(page, total, "589 €", "SUV · White-Gloss Signature + Felgen");
-    await captureBookingStep(page, "desktop-1280-auswahl.png", { includeSteps: true });
-
-    await step(2);
-    await page.locator("#extra-leder").check();
-    await expectText(page, total, "739 €", "SUV · Politur + Felgen + Lederpflege");
-    await step(1);
-    await page.locator('input[name="paket"][value="keramik"]').check();
-    await step(2);
-    assert.equal(await page.locator("#extra-glas").isDisabled(), false, "Glass sealing is an extra with Ceramic");
-    await expectText(page, total, "1.019 €", "SUV · White-Gloss Ceramic + Felgen + Lederpflege");
-    await step(1);
-    await page.locator('input[name="paket"][value="highend"]').check();
-    await step(2);
-    for (const id of ["felgen", "leder", "glas"]) {
-      assert.ok(await page.locator(`#extra-${id}`).isChecked(), `${id} shown as included`);
-      assert.ok(await page.locator(`#extra-${id}`).isDisabled(), `${id} not selectable twice`);
-    }
-    await expectText(page, total, "1.499 €", "SUV · Ceramic High End, everything included and never charged twice");
-    await step(1);
-    await page.locator('input[name="paket"][value="premium"]').check();
-    await step(2);
-    assert.equal(await page.locator("#extra-leder").isChecked(), false, "Included extra dropped");
-    await page.locator("#extra-felgen").check();
-    await expectText(page, total, "589 €", "Back to White-Gloss Signature without leftover extras");
-
-    await step(1);
-    await page.locator('input[name="klasse"][value="kompakt"]').check();
-    await step(2);
-    await page.selectOption("#city", "nagold");
-    await expectText(page, total, "499 €", "Kompakt · Politur + Felgen · Abholung Nagold nach Entfernung");
-    await expectText(page, ".booking-price", "zzgl. Abholung nach Absprache", "Nagold needs address");
-    await page.selectOption("#city", "sindelfingen");
-    await expectText(page, total, "499 €", "Sindelfingen needs address");
-    await expectText(page, ".booking-price", "zzgl. Abholung nach Absprache", "Pickup on request");
-    await step(1);
-    await page.locator('input[name="paket"][value="keramik"]').check();
-    await expectText(page, total, "719 €", "Ceramic price before distance-based pickup");
-    await expectText(page, ".booking-price", "zzgl. Abholung nach Absprache", "Ceramic follows the same rule");
-
-    assert.equal(assets.includes("/api/availability"), false, "Selecting packages and extras does not start a calendar read");
-    const calendarResponse = await observeReadDuringAction(page, (response) =>
-      new URL(response.url()).pathname === "/api/availability", () => step(3));
-    await completeSuccessfulRead(calendarResponse, { expectedStatuses: [200] });
-    await page.locator("#slot:enabled").waitFor({ state: "visible" });
-    await page.locator("#name").waitFor({ state: "visible" });
-    assert.ok(await page.locator('form.booking-flow button[type="submit"]').isVisible());
-    await captureBookingStep(page, "desktop-1280-kontakt.png");
-    await step(2);
-    assert.equal(await page.locator("#extra-felgen").isChecked(), true, "Selection is kept");
-    results.push("Contact step reachable and reversible without losing the selection");
-
+    const { context, page } = await openContext({ viewport: { width: 1280, height: 900 } });
     await page.goto(`${qaBase}/`, { waitUntil: "networkidle" });
-
+    await dismissConsent(page);
     for (const selector of [".svc--wide", ".hpart__grid"]) {
       const list = page.locator("#leistungen " + selector);
       const toggle = list.locator("..").locator("summary");
@@ -721,84 +462,25 @@ try {
     await context.close();
   }
 
-  /* ---- Mobile: form without overflow, no desktop motion download ---- */
+  /* ---- Mobile: whole homepage without overflow, no desktop motion download ---- */
   {
     const { context, page, assets } = await openContext({
       viewport: { width: 390, height: 844 },
       isMobile: true,
       hasTouch: true,
     });
-    await openBooking(page, "/?utm_source=google&utm_medium=organic&utm_campaign=gbp-horb&utm_content=booking");
-    assert.equal(new URL(page.url()).hash, "#buchung");
-    assert.equal(new URL(page.url()).searchParams.get("utm_campaign"), "gbp-horb");
-    assert.equal(await page.locator('input[name="paket"]:checked').inputValue(), "premium");
-    assert.equal(await page.locator('input[name="klasse"]:checked').inputValue(), "kompakt");
-    assert.ok(await page.locator(".booking-steps button").nth(2).isEnabled());
-    await page.getByRole("radio", { name: "Brauche Beratung", exact: true }).check();
-    assert.equal(await page.locator('input[name="paket"]:checked').inputValue(), "offen");
-    assert.ok(await page.locator(".booking-steps button").nth(2).isDisabled());
-    await bookingLayout(page, { desktop: false, embedded: true });
-    await captureBookingStep(page, "mobile-390-auswahl.png", { includeSteps: true });
-    await page.locator('input[name="paket"][value="premium"]').check();
-    await page.locator(".booking-steps button").nth(1).click();
-    await checkStepOffset(page, 2);
-    const extrasBox = page.locator("details.booking-extras");
-    if (!(await extrasBox.evaluate((details) => details.open)))
-      await extrasBox.locator("summary").click();
-    await page.locator("#extra-ozon").check();
-    await page.locator("#extra-leder").check();
-    await expectText(page, ".booking-price strong", "579 €", "Mobile total");
-    assert.ok((await overflow(page)) <= 2, "No horizontal overflow in the extras step");
-    await placeBelowHeader(page, "form.booking-flow");
-    await page.waitForFunction(
-      () => document.querySelector("[data-wa-float]")?.getAttribute("aria-hidden") === "true",
-      undefined,
-      { timeout: 5000 },
-    );
-    results.push("WhatsApp button hides over the lazily loaded booking form");
-    await captureBookingStep(page, "mobile-390-extras.png");
-    await page.locator(".booking-steps button").nth(2).click();
-    await checkStepOffset(page, 3);
-    await page.locator("#name").waitFor({ state: "visible" });
-    assert.ok((await overflow(page)) <= 2, "No horizontal overflow in the contact step");
-    await captureBookingStep(page, "mobile-390-kontakt.png");
+    await page.goto(`${qaBase}/`, { waitUntil: "networkidle" });
+    await dismissConsent(page);
+    for (let y = 0; y < await page.evaluate(() => document.documentElement.scrollHeight); y += 700) {
+      await page.evaluate((top) => window.scrollTo(0, top), y);
+      assert.ok((await overflow(page)) <= 2, `No horizontal overflow at ${y}`);
+    }
     assert.ok(
       !assets.some((path) => /\/assets\/(gsap|ScrollTrigger)-/.test(path)),
       "Phones never download the desktop motion chunk",
     );
-    results.push("Phones: booking without overflow, no GSAP download");
+    results.push("Phones: homepage without overflow, no GSAP download");
     await context.close();
-  }
-
-  /* ---- Standalone calculator: its own desktop sidebar must remain intact. ---- */
-  for (const width of [390, 1280]) {
-    const { context, page } = await openContext({
-      viewport: { width, height: width < 700 ? 844 : 900 },
-      reducedMotion: "reduce",
-    });
-    try {
-      await openBooking(page, "/preise");
-      await bookingLayout(page, { desktop: width >= 960, embedded: false });
-      await captureBookingStep(page, `standalone-preise-${width}.png`, { includeSteps: true });
-      // A mounted price calculator must not consume the destination's choice.
-      await page.locator('input[name="paket"][value="premium"]').check();
-      await page.locator('#paket-keramik .pricing-actions a[href="/pakete/ceramic"]').click();
-      await page.waitForURL(url => url.pathname === "/pakete/ceramic");
-      await page.locator("main fieldset[data-ready]").waitFor();
-      const extras = page.locator("main fieldset input[type=checkbox]");
-      assert.equal(await extras.count(), 12);
-      await page.locator("main fieldset label").filter({hasText:"Ozon"}).locator("input").check();
-      await page.waitForFunction(() => [...document.querySelectorAll("main a[href]")].some(link =>
-        new URL(link.href).searchParams.get("extras") === "ozon"));
-      await page.locator('main a[href*="paket=ceramic"][href*="extras=ozon"]').last().click();
-      await page.waitForURL((url) =>
-        url.pathname === "/" && url.hash === "#buchung" && url.searchParams.get("paket") === "ceramic" && url.searchParams.get("extras") === "ozon");
-      await page.waitForFunction(() =>
-        document.querySelector('#paket-formular input[name="paket"][value="keramik"]')?.checked);
-      assert.equal(await page.locator("#paket-formular #slot").count(), 0);
-      await page.waitForFunction(() => document.activeElement?.id === "buchung-heading");
-      results.push(`Price-card navigation @${width}: Ceramic replaces the older Signature selection`);
-    } finally { await context.close(); }
   }
 
   /* ---- Gallery: curated selection, all photos, uncropped viewer, keyboard ---- */
@@ -845,6 +527,7 @@ try {
     await page.goto(`${qaBase}/preise`, { waitUntil: "networkidle" });
     await page.evaluate(() => document.fonts.ready);
     assert.equal(await page.locator("main .phero-photo").count(), 0);
+    assert.equal(await page.locator("main form, main input[type=radio][name=paket]").count(), 0, "The price page carries no booking form");
     const catalog = page.locator("#paketkatalog");
     // Express uses the same grid further down the page.
     const vehicleGrid = page.locator(".pricing-vehicles").first();
@@ -854,12 +537,12 @@ try {
     ]);
     assert.ok(catalogBox && vehicleBox && Math.abs(catalogBox.width - vehicleBox.width) <= 1,
       "Vehicle prices use the same content width as the packages");
-    const bookingButtons = await catalog.locator(".pricing-actions .btn-primary").evaluateAll(
+    const packageLinks = await catalog.locator(".pricing-actions a").evaluateAll(
       (buttons) => buttons.map((button) => button.getBoundingClientRect().top),
     );
-    assert.equal(bookingButtons.length, 4);
-    assert.ok(Math.max(...bookingButtons) - Math.min(...bookingButtons) <= 1,
-      `Desktop package booking actions must line up. Top positions: ${bookingButtons.join(", ")}`);
+    assert.equal(packageLinks.length, 4);
+    assert.ok(Math.max(...packageLinks) - Math.min(...packageLinks) <= 1,
+      `Desktop package actions must line up. Top positions: ${packageLinks.join(", ")}`);
     for (const title of await page.locator("#paketkatalog h2").all()) {
       await title.scrollIntoViewIfNeeded();
       await page.waitForFunction((heading) =>
@@ -902,22 +585,9 @@ try {
         });
       if (path === "/") {
         await page.evaluate(() => document.fonts.ready);
-        const pickup = await page.locator("#buchung .quick-pickup").evaluate((paragraph) => {
-          const style = getComputedStyle(paragraph);
-          return {
-            lines: Math.round(paragraph.getBoundingClientRect().height / parseFloat(style.lineHeight)),
-            font: parseFloat(style.fontSize),
-            family: style.fontFamily, width: paragraph.clientWidth,
-            overflow: paragraph.scrollWidth - paragraph.clientWidth,
-          };
-        });
-        assert.ok(pickup.lines >= 2 && pickup.lines <= 3 && pickup.font >= 14 && pickup.overflow <= 1,
-          `${width}px: complete pickup note in two or three lines at a readable size: ${JSON.stringify(pickup)}`);
-        if ([320, 768, 1024, 1440].includes(width)) results.push(await verifyRundumUi(page, {
+        if ([320, 768, 1024, 1440].includes(width)) results.push(await verifyAnfrageweg(page, {
           label: `chromium-${width}`,
-          screenshot: async (name, target, options) => options
-            ? page.screenshot({ path: `${output}/${name}`, ...options })
-            : target.screenshot({ path: `${output}/${name}` }),
+          screenshot: (name, target) => target.screenshot({ path: `${output}/${name}` }),
         }));
         await checkMediaCollections(page, width);
         if (width === 1280) {
@@ -926,9 +596,6 @@ try {
         }
       }
     }
-    await openBooking(page);
-    await bookingLayout(page, { desktop: width >= 960, embedded: true });
-    await captureBookingStep(page, `buchung-${width}.png`, { includeSteps: true });
     results.push(`No horizontal overflow at ${width}px on ${paths.join(", ")}`);
     await context.close();
   }
@@ -947,7 +614,6 @@ try {
       passed: results.length,
       results,
       iconPreloadObservations,
-      rundumArrivalObservations,
       errors: evidence.flatMap((item) => item.errors),
       blocked: evidence.flatMap((item) => item.blocked),
       ignored: evidence.flatMap((item) => item.ignored),

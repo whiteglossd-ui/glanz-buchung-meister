@@ -2,19 +2,19 @@ import assert from "node:assert/strict";
 import { qaBase } from "./ports.mjs";
 import { assertIsolatedGithubCi } from "../hosting-policy.mjs";
 assertIsolatedGithubCi();
-export async function packageFocus(page, engine, width) {
-  for (const [slug, extra] of [["classic", "ozon"], ["signature", "ozon"], ["ceramic", "ozon"], ["high-end", "leder-repair"]]) {
-    await page.goto(qaBase + "/pakete/" + slug, { waitUntil: "load" });
-    await page.locator("main fieldset[data-ready]").waitFor();
+/** Tastatur auf den Paketseiten: Der Hauptknopf ist sichtbar im Fokus und nimmt das Paket mit in den Konfigurator. */
+export async function packageFocus(page, engine, width, settle = () => page.waitForLoadState("networkidle")) {
+  for (const [slug, name] of [["classic", "Classic"], ["signature", "Signature"], ["ceramic", "Ceramic"], ["high-end", "Ceramic High End"]]) {
+    await page.goto(qaBase + "/pakete/" + slug, { waitUntil: "networkidle" });
     const decline = page.getByRole("button", { name: "Ablehnen", exact: true });
     if (await decline.isVisible()) await decline.click();
-    const first = page.locator("main fieldset input:enabled").first();
-    await first.focus();
+    const cta = page.locator("main .phero a[href^='/konfigurator']");
+    assert.equal(await cta.count(), 1, engine + " " + slug + ": one main action in the hero");
+    // Safari springt mit Tab nur zu Feldern, deshalb Fokus setzen und die sichtbare Markierung über die Tastatur auslösen.
     await page.keyboard.press("Tab");
-    const focus = page.locator("main fieldset input:focus");
-    await focus.waitFor({ timeout: 3000 });
+    await cta.focus();
     assert.ok(
-      await focus.evaluate((el) => {
+      await cta.evaluate((el) => {
         el.scrollIntoView({ block: "center", behavior: "instant" });
         const style = getComputedStyle(el),
           b = el.getBoundingClientRect();
@@ -22,17 +22,17 @@ export async function packageFocus(page, engine, width) {
           el.matches(":focus-visible") &&
           parseFloat(style.outlineWidth) > 0 &&
           style.outlineStyle !== "none" &&
-          document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2) === el
+          el.contains(document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2))
         );
       }),
       engine + " " + slug + " focus",
     );
-    await page.keyboard.press("Space");
-    assert.ok(await focus.isChecked());
-    assert.match(
-      await page.locator("main a[href*='paket=']").last().getAttribute("href"),
-      new RegExp("extras=" + extra),
-    );
-    console.log("FOCUS", engine, width, slug, "Tab, outline, Space,", extra);
+    await page.keyboard.press("Enter");
+    await page.waitForURL((url) => url.pathname === "/konfigurator" && url.searchParams.get("paket") === slug);
+    const note = page.locator("[data-vorgemerkt]");
+    await note.waitFor({ state: "visible" });
+    assert.ok((await note.innerText()).includes("Paket " + name + "."), await note.innerText());
+    await settle();
+    console.log("FOCUS", engine, width, slug, "outline, Enter, vorgemerkt");
   }
 }

@@ -5,6 +5,7 @@ import { spawn } from "node:child_process";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import { createInterface } from "node:readline";
+import { bedienung } from "./konfigurator-ablauf.mjs";
 import { filterIndexableSitemap } from "../../src/lib/seo-policy.ts";
 assertIsolatedGithubCi();
 export async function exportReview(runId) {
@@ -45,9 +46,7 @@ export async function exportReview(runId) {
   for (const path of [
     ...paths,
     "/ueber-uns",
-    ...["/", "/preise", "/freudenstadt-lossburg"].flatMap((p) =>
-      ["classic", "signature", "ceramic", "basis", "premium"].map((k) => p + "?paket=" + k),
-    ),
+    ...["classic", "signature", "ceramic", "high-end"].map((k) => "/konfigurator?paket=" + k),
   ]) {
     const res = await fetch(qaBase + path, { headers: { "x-forwarded-host": "white-gloss.de" } });
     assert.equal(res.status, 200, path);
@@ -105,54 +104,25 @@ export async function exportReview(runId) {
       page.on("pageerror", (err) => console.log("Review error", err.message.slice(0, 160)));
       await page.goto(first.value, { waitUntil: "networkidle" });
       if (new URL(page.url()).pathname !== "/") throw Error("Review session failed");
-      for (const [slug, id] of [
-        ["classic", "basis"],
-        ["signature", "premium"],
-        ["ceramic", "keramik"],
-      ]) {
-        await page.goto(origin + "/pakete/" + slug, { waitUntil: "networkidle" });
-        await page.locator("main fieldset[data-ready]").waitFor();
-        await page
-          .locator("main fieldset label")
-          .filter({ hasText: "Ozon" })
-          .locator("input")
-          .check();
-        const cta = page.locator('main a[href*="extras=ozon"]').last();
-        await cta.click();
-        await page.waitForURL((u) => u.hash === "#buchung");
-        await page.waitForSelector(
-          "#paket-formular form[data-hydrated] input[value=" + id + "]:checked",
-        );
-        await page.getByRole("button", { name: "Weiter zu Extras & Abholung" }).click();
-        await page.locator("#extra-ozon:checked").waitFor({ state: "attached" });
-        console.log("REVIEW preselection", id);
-        console.log("REVIEW", width, slug, "+ Ozon OK");
-      }
-      await page.goto(origin + "/preise", { waitUntil: "networkidle" });
-      await page.locator('[data-inquiry-start="booking"]').first().scrollIntoViewIfNeeded();
-      await page.locator('form[data-hydrated] input[value="keramik"]').press("Space");
-      await page.getByRole("button", { name: "Weiter zu Extras & Abholung" }).click();
-      const details = page.locator("details.booking-extras");
-      if (!(await details.evaluate((e) => e.open))) await details.locator("summary").click();
-      await page.locator("#extra-felgen").press("Space");
-      await page.waitForFunction(
-        () =>
-          document.querySelector(".booking-price strong")?.textContent.replace(/\D/g, "") ===
-          "719",
-      );
-      for (const id of ["alcantara", "dachhimmel"])
-        await page.locator("#extra-" + id).press("Space");
-      // 599 + 120 + 100 (nur der höhere Betrag von Alcantara und Dachhimmel) = 819 €.
-      await page.waitForFunction(() =>
-        document.querySelector(".booking-price strong")?.textContent.replace(/\D/g, "") === "819");
-      console.log("REVIEW", width, "Ceramic + Felgen 719, + Alcantara + Dachhimmel 819");
       const writes = [];
       page.on("request", (req) => {
-        if (!["GET", "HEAD"].includes(req.method())) writes.push(req.method());
+        // Die anonyme Tagessumme ist kein Versand, der Vorschau-Server lehnt sie ohnehin ab.
+        if (!["GET", "HEAD"].includes(req.method()) && !/"konfigurator_(?:start|uebersicht)"/.test(req.postData() ?? "")) writes.push(req.method());
       });
-      await page.getByRole("button", { name: "Weiter zu Kontakt & Anfrage" }).press("Enter");
-      await page.locator('form.booking-flow button[type="submit"]').press("Enter");
-      await page.locator("form.booking-flow [data-simulation]").waitFor();
+      for (const [slug, preis] of [["classic", "169 €"], ["signature", "379 €"], ["ceramic", "599 €"], ["high-end", "1.199 €"]]) {
+        await page.goto(origin + "/pakete/" + slug, { waitUntil: "networkidle" });
+        await page.locator('main .phero a[href^="/konfigurator"]').click();
+        await page.waitForURL((u) => u.pathname === "/konfigurator" && u.searchParams.get("paket") === slug);
+        await page.locator("[data-vorgemerkt]").waitFor();
+        const ablauf = bedienung(page);
+        await ablauf.begutachten({ marke: "VW", modell: "Golf", baujahr: "2019" });
+        assert.equal(await ablauf.preis(), preis, slug);
+        await ablauf.weiter("uebersicht");
+        assert.equal(await page.locator("[data-preis-gesamt]").getAttribute("data-preis-gesamt"), preis, slug);
+        console.log("REVIEW", width, slug, preis, "OK");
+      }
+      await page.locator("[data-senden]").press("Enter");
+      await page.locator(".kf-form [data-simulation]").waitFor();
       await page.waitForLoadState("networkidle");
       assert.deepEqual(writes, []);
       console.log("REVIEW", width, "simulation confirmed, writes=0");

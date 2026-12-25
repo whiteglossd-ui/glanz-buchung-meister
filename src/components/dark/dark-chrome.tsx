@@ -2,12 +2,11 @@ import { brandLogoHeight, logoWebpSrcSet, originalLogoHref } from "@/data/media-
 import { PackageLink } from "@/components/offer-facts";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
-import { site, services, cities, aktivePakete, express } from "@/data/site";
+import { site, services, cities, cityPickupFee, aktivePakete, express, freePickupWord } from "@/data/site";
 import { eur } from "@/lib/utils";
 import { holidayNotice, workshopCopy } from "@/data/workshop-hours";
-import { heroText } from "@/components/hero-text";
 import { CookieSettingsButton } from "@/components/consent-banner";
-import { BOOKING_JUMP, focusBookingHeading } from "@/lib/booking-anchor-focus";
+import { KonfiguratorCta } from "@/components/konfigurator-cta";
 import { isConsolidatedService } from "@/lib/seo-policy";
 import { lossburgAddressLabel, lossburgHandoverNote, lossburgLocation } from "@/data/home-location";
 
@@ -25,101 +24,77 @@ function useHomePath() {
 
 type MenuItem = { to: string; label: string; params?: Record<string, string>; hash?: string; note?: string };
 
-/** Alle Gruppen für die Fußzeile, wie im Sandbox-Nachbau (Pflege, Partnerbetriebe, Service, Mehr). */
-const menuGroups: { title: string; label?: string; items: MenuItem[] }[] = [
-  {
-    title: "Pflege",
-    items: [
-      { to: "/leistungen", label: "Alle Leistungen" },
-      ...services
-        .filter((s) => !isConsolidatedService(s.slug))
-        .map((s) => ({ to: "/leistungen/$slug", params: { slug: s.slug }, label: s.nav })),
-    ],
-  },
-  {
-    title: "Partnerbetriebe",
-    items: [
-      { to: "/folierung", label: "Autofolierung" },
-      { to: "/lackierarbeiten", label: "Lackierarbeiten" },
-      { to: "/dellen-druecken", label: "Dellen & Hagelschäden" },
-      { to: "/smart-repair", label: "Smart Repair" },
-      { to: "/folierung-smart-repair", label: "Folierung, Lack & Smart Repair" },
-    ],
-  },
-  {
-    title: "Service",
-    items: [
-      { to: "/preise", label: "Preise" },
-      { to: "/konfigurator", label: "Preis-Konfigurator" },
-      { to: "/abholservice", label: "Hol- und Bringservice" },
-      { to: "/galerie", label: "Ergebnisse" },
-      { to: "/qualitaet", label: "Arbeitsweise" },
-      { to: "/luxusfahrzeuge", label: "Luxusfahrzeuge" },
-      { to: "/fahrzeug-zustand", label: "Individuelles Angebot" },
-    ],
-  },
-  {
-    title: "Geschäftskunden",
-    label: "Business · Geschäftskunden",
-    items: [
-      { to: "/b2b", label: "B2B im Überblick" },
-      { to: "/b2b", hash: "firmenfahrzeuge", label: "Firmen- & Poolfahrzeuge" },
-      { to: "/b2b", hash: "fuhrpark", label: "Flotten & Fuhrpark" },
-      { to: "/b2b", hash: "autohaeuser", label: "Autohäuser & Fahrzeughandel" },
-      { to: "/b2b", hash: "leasingruecklaeufer", label: "Leasingrückläufer" },
-    ],
-  },
-  {
-    title: "Mehr",
-    items: [
-      { to: "/", label: "Startseite Horb" },
-      { to: "/freudenstadt-lossburg", label: "Standort Loßburg" },
-      { to: "/ratgeber", label: "Ratgeber" },
-      { to: "/faq", label: "Häufige Fragen" },
-      { to: "/kontakt", label: "Kontakt" },
-    ],
-  },
+const leistungen: MenuItem[] = [
+  { to: "/leistungen", label: "Alle Leistungen" },
+  ...services
+    .filter((s) => !isConsolidatedService(s.slug))
+    .map((s) => ({ to: "/leistungen/$slug", params: { slug: s.slug }, label: s.nav })),
+];
+const partner: MenuItem[] = [
+  { to: "/folierung", label: "Autofolierung" },
+  { to: "/lackierarbeiten", label: "Lackierarbeiten" },
+  { to: "/dellen-druecken", label: "Dellen & Hagelschäden" },
+  { to: "/smart-repair", label: "Smart Repair" },
+];
+const service: MenuItem[] = [
+  { to: "/abholservice", label: "Hol- und Bringservice", note: "ab Signature" },
+  { to: "/galerie", label: "Ergebnisse" },
+  { to: "/qualitaet", label: "Arbeitsweise" },
+  { to: "/luxusfahrzeuge", label: "Luxusfahrzeuge" },
+  { to: "/fahrzeug-zustand", label: "Individuelles Angebot" },
+];
+const mehr: MenuItem[] = [
+  { to: "/b2b", label: "Geschäftskunden" },
+  { to: "/", label: "Startseite Horb" },
+  { to: "/freudenstadt-lossburg", label: "Standort Loßburg" },
+  { to: "/ratgeber", label: "Ratgeber" },
+  { to: "/faq", label: "Häufige Fragen" },
+  { to: "/kontakt", label: "Kontakt" },
 ];
 
 /**
- * Gruppen im Vollbild-Menü (Lars, 24.12.2026, 13:57 Uhr): jedes Ziel genau einmal. Pakete und Preise stehen vorn, der
- * Konfigurator oben als Knopf. Die Sprungmarken der Geschäftskunden und die Sammelseite der Partner stehen in der Fußzeile.
+ * Gruppen im Menü (Lars, 24.12.2026, 13:57 Uhr): jedes Ziel genau einmal. Pakete und Preise stehen vorn, der
+ * Konfigurator oben als Knopf.
  */
-function overlayGroups(): typeof menuGroups {
-  const [pflege, partner, service, , mehr] = menuGroups;
+function overlayGroups(): { title: string; items: MenuItem[] }[] {
   const expressFrom = Math.min(...express.map((item) => item.preise.kompakt));
   return [
-    pflege,
-    { ...partner, items: partner.items.filter((item) => item.to !== "/folierung-smart-repair") },
+    { title: "Pflege", items: leistungen },
+    { title: "Partnerbetriebe", items: partner },
     {
-      ...service,
+      title: "Service",
       items: [
-        ...service.items
-          .filter((item) => item.to !== "/preise" && item.to !== "/konfigurator")
-          .map((item) => (item.to === "/abholservice" ? { ...item, note: "ab Signature" } : item)),
+        ...service,
         ...(express.length ? [{ to: "/preise", hash: "express-heading", label: "Express", note: `ab ${eur(expressFrom)}` }] : []),
       ],
     },
-    { ...mehr, items: [{ to: "/b2b", label: "Geschäftskunden" }, ...mehr.items] },
+    { title: "Mehr", items: mehr },
   ];
 }
 
-/** Kopfzeile und Vollbild-Menü der Dark Edition (Vorlage 25.11.2026). */
+/** Fußzeile: vier kurze Gruppen, jede Seite einmal, keine Sprungmarken und keine Wortwiederholungen (Lars, 25.12.2026). */
+const footerGroups: { title: string; items: MenuItem[] }[] = [
+  { title: "Pflege", items: leistungen },
+  { title: "Partner & Firmen", items: [...partner, { to: "/folierung-smart-repair", label: "Fotoanfrage an die Partner" }, mehr[0]] },
+  { title: "White-Gloss", items: [...service, ...mehr.slice(1)] },
+];
+
+/** Kopfzeile und Menü der Dark Edition (Vorlage 25.11.2026). */
 export function DarkHeader() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const hash = useRouterState({ select: (s) => s.location.hash });
   const homePath = useHomePath();
+  const regional = homePath === "/freudenstadt-lossburg";
   const [open, setOpen] = useState(false);
   const [visible, setVisible] = useState(false);
   const [solid, setSolid] = useState(false);
-  const [up, setUp] = useState(false);
-  const openRef = useRef(false);
+  /** Steht gerade ein Knopf zum Konfigurator im Bild, zeigt die Kopfzeile keinen zweiten. */
+  const [doppelt, setDoppelt] = useState(true);
   // "navigate": Menülink gewählt → Modal sofort schließen, Fokus übernimmt die Zielseite.
   const closeMode = useRef<"dismiss" | "navigate">("dismiss");
   const toggleRef = useRef<HTMLButtonElement>(null);
   const returnFocusRef = useRef<HTMLButtonElement | null>(null);
   const menuRef = useRef<HTMLDialogElement>(null);
-  openRef.current = open;
 
   useEffect(() => {
     const onOpenMenu = (event: Event) => {
@@ -149,7 +124,6 @@ export function DarkHeader() {
       closeMode.current = "dismiss";
       if (!dialog.open) dialog.showModal();
       dialog.scrollTop = 0;
-      setUp(false);
       // Erst der Schließen-Knopf: ein fokussierter Link würde seine Zielseite
       // schon beim Öffnen vorladen. Tab führt direkt zu den Menüpunkten.
       dialog.querySelector<HTMLElement>(".hdr__menu")?.focus({ preventScroll: true });
@@ -175,30 +149,29 @@ export function DarkHeader() {
     }
   }, [open]);
 
+  // Die Kopfzeile bleibt beim Scrollen stehen (Lars, 25.12.2026).
   useEffect(() => {
-    const reduce = matchMedia("(prefers-reduced-motion: reduce)");
-    let lastY = scrollY;
     let frame = 0;
     const update = () => {
       frame = 0;
-      const y = scrollY;
-      setSolid(y > 30);
-      if (!openRef.current) {
-        if (!reduce.matches && y > 700 && y > lastY + 4) setUp(true);
-        else if (y < lastY - 4 || y < 700 || reduce.matches) setUp(false);
-      }
-      lastY = y;
+      setSolid(scrollY > 30);
+      setDoppelt(pathname === "/konfigurator" || [...document.querySelectorAll('main a.btn[href^="/konfigurator"], .sp-end a.btn[href^="/konfigurator"]')].some((a) => {
+        const { top, bottom } = a.getBoundingClientRect();
+        return bottom > 0 && top < innerHeight;
+      }));
     };
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(update);
     };
-    update();
+    onScroll();
     addEventListener("scroll", onScroll, { passive: true });
+    addEventListener("resize", onScroll);
     return () => {
       removeEventListener("scroll", onScroll);
+      removeEventListener("resize", onScroll);
       cancelAnimationFrame(frame);
     };
-  }, []);
+  }, [pathname]);
 
   const dismiss = () => {
     closeMode.current = "dismiss";
@@ -259,9 +232,8 @@ export function DarkHeader() {
   return (
     <div className="wgt wgt-chrome">
       <header
-        className={`hdr${solid ? " is-solid" : ""}${up ? " is-up" : ""}`}
+        className={`hdr${solid ? " is-solid" : ""}`}
         data-site-header
-        onFocusCapture={() => setUp(false)}
       >
         <nav className="hdr__links" aria-label="Hauptnavigation">
           <Link to="/leistungen" activeProps={{ className: "is-active" }}>Leistungen</Link>
@@ -273,17 +245,15 @@ export function DarkHeader() {
         </nav>
         {logo()}
         <div className="hdr__right">
-          <Link
-            to={homePath}
-            hash="buchung" hashScrollIntoView={BOOKING_JUMP}
-            className="btn btn--solid btn--sm hdr__cta"
-            data-header-cta
-            aria-label="Jetzt Termin anfragen"
-            onClick={focusBookingHeading}
+          <KonfiguratorCta
+            className={`btn btn--solid btn--sm hdr__cta${doppelt ? " is-doppelt" : ""}`}
+            data-header-cta=""
+            aria-label="Preis & Termin anfragen"
+            wunsch={regional ? { standort: "lossburg" } : undefined}
           >
-            <span className="hdr__cta-long">Jetzt Termin anfragen</span>
-            <span className="hdr__cta-short" aria-hidden="true">Termin</span>
-          </Link>
+            <span className="hdr__cta-long">Preis &amp; Termin anfragen</span>
+            <span className="hdr__cta-short" aria-hidden="true">Preis &amp; Termin</span>
+          </KonfiguratorCta>
           <noscript><a className="hdr__menu" href="#seitenmenue">Menü</a></noscript>
           <button
             ref={toggleRef}
@@ -334,10 +304,7 @@ export function DarkHeader() {
             Alle Ziele sind bestehende Seiten. */}
         <div className="mn">
           <div className="mn__go">
-            <Link to="/konfigurator" className="btn btn--solid" onClick={close}>Preis im Konfigurator berechnen</Link>
-            <Link to={homePath} hash="buchung" hashScrollIntoView={BOOKING_JUMP} className="btn btn--line" onClick={(e) => { close(); focusBookingHeading(e); }}>
-              Jetzt Termin anfragen
-            </Link>
+            <KonfiguratorCta onClick={close} wunsch={regional ? { standort: "lossburg" } : undefined}>Preis &amp; Termin anfragen</KonfiguratorCta>
             <a className="btn btn--line" href={site.whatsapp} target="_blank" rel="noopener noreferrer"
               aria-label="WhatsApp, öffnet in neuem Tab. Dabei werden Daten an Meta übertragen.">WhatsApp</a>
             <a className="btn btn--line" href={site.phoneHref}>{site.phoneDisplay}</a>
@@ -350,11 +317,11 @@ export function DarkHeader() {
                   <PackageLink pack={p} className="">{p.name.replace(/^White-Gloss /, "")} <small>ab {eur(p.price)}</small></PackageLink>
                 </li>
               ))}
-              <li><Link to="/preise" onClick={close}>Preise</Link></li>
+              <li><Link to="/preise" onClick={close}>Alle Preise</Link></li>
             </ul>
           </nav>
           {overlayGroups().map((group, index) => (
-            <nav key={group.title} className="mn__g" style={{ ["--i" as string]: index + 1 }} aria-label={group.label ?? group.title}>
+            <nav key={group.title} className="mn__g" style={{ ["--i" as string]: index + 1 }} aria-label={group.title}>
               <p className="mn__h">{group.title}</p>
               <ul>
                 {group.items.map((item) => (
@@ -440,11 +407,15 @@ export function DarkFooter() {
           </div>
           <div id="seitenmenue" className="ft__cols" tabIndex={-1}>
             <noscript><a href="/">Startseite</a></noscript>
-            <nav aria-label="Pakete">
-              <p className="label">Pakete</p>
-              <ul>{aktivePakete.map(p => <li key={p.id}><PackageLink pack={p}>{p.name}</PackageLink></li>)}</ul>
+            <nav aria-label="Pakete und Preise (Fußzeile)">
+              <p className="label">Pakete &amp; Preise</p>
+              <ul>
+                {aktivePakete.map((p) => <li key={p.id}><PackageLink pack={p} className="">{p.name.replace(/^White-Gloss /, "")}</PackageLink></li>)}
+                <li><Link to="/preise">Alle Preise</Link></li>
+                <li><Link to="/konfigurator">Preis-Konfigurator</Link></li>
+              </ul>
             </nav>
-            {menuGroups.map((group) => (
+            {footerGroups.map((group) => (
               <nav key={group.title} aria-label={`${group.title} (Fußzeile)`}>
                 <p className="label">{group.title}</p>
                 <ul>
@@ -458,16 +429,14 @@ export function DarkFooter() {
             ))}
           </div>
         </div>
-        <nav className="wrap ft__city" aria-label="Hol- und Bringservice nach Ort">
-          <p className="label">Hol- und Bringservice nach Ort</p>
+        {/* Nur Ortsnamen: Alle Orte stehen auf der Übersicht, dort ist jede Ortsseite verlinkt. */}
+        <nav className="wrap ft__city" aria-label="Abholorte">
+          <p className="label">Kostenlose Abholung ab Signature in {freePickupWord} Orten</p>
           <ul>
-            {cities.map((city) => (
-              <li key={city.slug}>
-                <Link to="/abholservice/$city" params={{ city: city.slug }}>
-                  <span>{heroText("Fahrzeugaufbereitung")} {city.name}</span>
-                </Link>
-              </li>
+            {cities.filter((city) => cityPickupFee(city) === 0).map((city) => (
+              <li key={city.slug}><Link to="/abholservice/$city" params={{ city: city.slug }}>{city.name}</Link></li>
             ))}
+            <li><Link to="/abholservice">Alle {cities.length} Abholorte und Preise</Link></li>
           </ul>
         </nav>
         <div className="wrap ft__bot">

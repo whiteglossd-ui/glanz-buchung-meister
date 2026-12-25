@@ -21,7 +21,7 @@ const files = [
   ...qrScreenshots,
   ...packageImages,
   ...[390, 1440].flatMap((width) => [`booking-ui/chromium-${width}-rundum-initial-first-visit.png`, `booking-ui/chromium-${width}-rundum-initial-consent-dismissed.png`]),
-  ...[320, 768, 1024, 1440].flatMap((width) => [`booking-ui/chromium-${width}-rundum-intro.png`, `booking-ui/chromium-${width}-rundum-form.png`]),
+  ...[320, 768, 1024, 1440].flatMap((width) => [`booking-ui/chromium-${width}-anfrage.png`]),
   ...[320, 390, 768, 900, 959, 960, 1024, 1440].map((width) => `review-header-${width}.png`),
   ...[390, 1440].map((width) => `review-booking-target-${width}.png`),
   ...["home", "leistungen", "luxusfahrzeuge"].flatMap((page) =>
@@ -31,13 +31,7 @@ const files = [
   "hero-stability/landscape-first-visit.png",
   "hero-stability/narrow-mobile-first-visit.png",
   "hero-stability/compact-desktop-first-visit.png",
-  "booking-ui/desktop-package-1.png",
-  "booking-ui/desktop-package-2.png",
-  "booking-ui/desktop-package-3.png",
   "booking-ui/desktop-packages-reduced-motion.png",
-  "booking-ui/desktop-1280-kontakt.png",
-  "booking-ui/mobile-390-auswahl.png",
-  "booking-ui/mobile-390-kontakt.png",
   "mobile-390--abholservice-nagold.png",
   // The independent Studio job produces only these fixtures. Keep its existing
   // evidence available without adding another five images to the public run.

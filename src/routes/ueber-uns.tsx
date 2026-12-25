@@ -1,4 +1,4 @@
-import { BOOKING_JUMP } from "@/lib/booking-anchor-focus";
+import { KonfiguratorCta } from "@/components/konfigurator-cta";
 import { sandboxHeroPreload } from "@/lib/sandbox-hero";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { PageHero } from "@/components/page-hero";
@@ -78,9 +78,7 @@ function AboutPage() {
         crumbs={[{ label: "Startseite", to: "/" }, { label: "Über uns" }]}
         actions={
           <>
-            <Link to="/" hash="buchung" hashScrollIntoView={BOOKING_JUMP} className={ctaPrimary}>
-              Termin anfragen
-            </Link>
+            <KonfiguratorCta className={ctaPrimary} />
             <Link to="/kontakt" className={ctaGhost}>
               Kontakt aufnehmen
             </Link>

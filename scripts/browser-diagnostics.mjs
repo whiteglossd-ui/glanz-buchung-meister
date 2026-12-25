@@ -20,6 +20,13 @@ function reportOnlyWarning(text) {
   return null;
 }
 
+/** Anonyme Tagessumme des Konfigurators (zaehleBesuch). Prüfungen zählen nie mit, das Blockieren ist aber kein Fehler der Seite. */
+function isAnonymousCounter(request, origin) {
+  const url = new URL(request.url());
+  const body = request.method() === "POST" && url.origin === origin && url.pathname.startsWith("/_serverFn/") ? request.postData?.() ?? "" : "";
+  return body.length < 600 && /"konfigurator_(?:start|uebersicht)"/.test(body);
+}
+
 export function createBrowserDiagnostics({ origin, label = "", now = () => performance.now() }) {
   const allowedOrigin = new URL(origin).origin;
   const errors = [];
@@ -150,10 +157,11 @@ export function createBrowserDiagnostics({ origin, label = "", now = () => perfo
     allowRequest(request) {
       const read = ["GET", "HEAD"].includes(request.method());
       if (read && new URL(request.url()).origin === allowedOrigin) return true;
-      const evidence = { label, ...requestEvidence(request), reason: read ? "external-read" : "write" };
+      const counter = !read && isAnonymousCounter(request, allowedOrigin);
+      const evidence = { label, ...requestEvidence(request), reason: read ? "external-read" : counter ? "anonymous-counter" : "write" };
       blocked.push(evidence);
       abortedRequests.add(request);
-      if (read) externalReadUrls.add(request.url());
+      if (read || counter) externalReadUrls.add(request.url());
       else errors.push({ type: "write", ...evidence, message: "Write request prevented" });
       return false;
     },

@@ -39,7 +39,7 @@ html.lenis,html.lenis body{height:auto}
 .wgt .tlink:hover{border-color:var(--ink)}
 .wgt .hdr{position:fixed;inset:0 0 auto;z-index:50;height:var(--hdr);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 27px;border-bottom:1px solid transparent;transition:background .6s var(--ease),border-color .6s,transform .6s var(--ease)}
 .wgt .hdr.is-solid{background:rgba(9,10,13,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-color:var(--line)}
-@media (min-width:821px){.wgt .hdr.is-up{transform:translateY(-100%)}}
+.wgt .hdr__cta.is-doppelt{visibility:hidden}
 .wgt .hdr__links{display:flex;gap:21px}
 .wgt .hdr__links a{font:500 11px/1 var(--ui);letter-spacing:.14em;text-transform:uppercase;padding:6px 0;position:relative;color:var(--ink)}
 .wgt .hdr__links a::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:currentColor;transform:scaleX(0);transform-origin:right;transition:transform .5s var(--ease)}
@@ -110,7 +110,6 @@ html.lenis,html.lenis body{height:auto}
 .wgt .city{border:1px solid var(--line);border-radius:3px;padding:14px 14px 12px;display:flex;flex-direction:column;gap:12px;transition:border-color .45s,background .45s}
 .wgt .city:hover{border-color:var(--line-2);background:var(--card)}
 .wgt .city__p{color:var(--ink)}
-.wgt .book{display:grid;grid-template-columns:.9fr 1.1fr;gap:clamp(40px,6vw,90px);align-items:start}
 .wgt .cfg{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:clamp(24px,3vw,40px)}
 .wgt .opts{display:grid;gap:8px}
 .wgt .extras{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -138,7 +137,7 @@ html.lenis,html.lenis body{height:auto}
 .wgt .hero__actions .btn{min-width:0;width:100%}
 .wgt .hero__lead{font-size:16px}
 .wgt .sec__head{flex-direction:column;align-items:flex-start}
-.wgt .packs,.wgt .locs,.wgt .review,.wgt .process,.wgt .services,.wgt .pickup,.wgt .book{grid-template-columns:1fr}
+.wgt .packs, .wgt .locs, .wgt .review, .wgt .process, .wgt .services, .wgt .pickup{grid-template-columns:1fr}
 .wgt .pack__body > .muted:first-of-type{min-height:0}
 .wgt .svc{grid-template-columns:1fr}
 .wgt .extras{grid-template-columns:1fr}
@@ -394,15 +393,8 @@ html:has(#wgt-menu[open]),body:has(#wgt-menu[open]){overflow:hidden}
 .wgt .hdr__links a::after{bottom:10px}
 /* Echtes Buchungsformular in der schmalen Spalte (wie bisher in home-booking.css):
    keine eigene Preisspalte, alles untereinander. */
-.wgt .book > *{min-width:0}
-.wgt .wgt-booking .booking-editorial{grid-template-columns:minmax(0,1fr);gap:1.5rem;margin-top:1.5rem}
-.wgt .wgt-booking .booking-editorial > :is(.booking-steps,.booking-price,.booking-step-title,.booking-step-panel,.booking-actions){grid-column:1;grid-row:auto}
-.wgt .wgt-booking .booking-editorial .booking-price{position:static;flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;padding-block:1.25rem}
-.wgt .wgt-booking .booking-editorial .booking-price strong{font-size:clamp(2rem,3vw,3rem)}
-.wgt .wgt-booking .booking-editorial .booking-vehicle-options{grid-template-columns:minmax(0,1fr)}
 /* Vergleichsregler: sichtbarer Tastaturfokus (Range-Input ist transparent). */
 /* Buchung: Zusage und Formular erst ab 1080px nebeneinander, darunter gestapelt (volle Formularbreite). */
-@media (max-width:1079px){.wgt .book{grid-template-columns:1fr}}
 /* 25.11.2026 Terminbuchung: beide Formulare (Paket + Rundum-Service) mit denselben Feldern, Karten und
    Häkchen. ID-Bereich, damit die älteren Formular-Regeln (booking-editorial, .wgt input) nicht greifen. */
 .wgt :is(#buchung,.booking-flow){--field-r:10px}
@@ -417,24 +409,11 @@ html:has(#wgt-menu[open]),body:has(#wgt-menu[open]){overflow:hidden}
 .wgt :is(#buchung,.booking-flow) select.input-line option{background:#0e0f12;color:#f3f0e8}
 .wgt :is(#buchung,.booking-flow) input[type=date].input-line{display:block;color-scheme:dark;text-align:left}
 .wgt :is(#buchung,.booking-flow) input[type=date].input-line::-webkit-date-and-time-value{text-align:left;min-height:1.4em}
-.wgt :is(#buchung,.booking-flow) :is(.booking-choice,.booking-extra-choice){border-radius:var(--field-r)}
 .wgt :is(#buchung,.booking-flow) label.uppercase{color:var(--ink-2);font:500 11px/1.4 var(--ui);letter-spacing:.18em}
 /* Häkchen wie im Paket-Formular, auch im Rundum-Service. */
-.wgt #rundum-formular input[type=checkbox]{-webkit-appearance:none;appearance:none;flex:0 0 auto;display:inline-grid;place-content:center;width:18px;height:18px;margin:0;border:1px solid var(--line-2);border-radius:4px;background:transparent;cursor:pointer;transition:background-color .25s,border-color .25s}
-.wgt #rundum-formular input[type=checkbox]:checked{border-color:var(--cream);background:var(--cream) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%230b0c0f' stroke-width='1.8'/%3E%3C/svg%3E") center/12px no-repeat}
-.wgt #rundum-formular input[type=checkbox]:focus-visible{outline:1px solid var(--cream);outline-offset:3px}
 /* Rundum-Service: Leistungen als Auswahlkarten wie die Zusatzleistungen. */
-.wgt #rundum-formular .rundum-services{min-width:0;margin:0;padding:0;border:0}
-.wgt #rundum-formular .rundum-services legend{margin-bottom:14px;color:var(--ink-2);font:400 11px/1.6 var(--ui);letter-spacing:.2em;text-transform:uppercase}
-.wgt #rundum-formular .rundum-services > div{display:grid;gap:8px}
-.wgt :is(.wgt-booking,#paket-formular,#rundum-formular,#rundum-formular form,#rundum-formular .grid){min-inline-size:0}
-.wgt #rundum-formular .grid > *, .wgt #rundum-formular :is(.input-line,textarea){min-inline-size:0;max-inline-size:100%}
-.wgt #rundum-formular .rundum-services label{padding:12px 14px;border:1px solid var(--line);border-radius:var(--field-r);font:400 14px/1.35 var(--ui);cursor:pointer;transition:border-color .4s,background-color .4s}
-.wgt #rundum-formular .rundum-services label:has(input:checked){border-color:var(--ink);background:rgba(243,240,232,.03)}
-@media (hover:hover){.wgt #rundum-formular .rundum-services label:hover{border-color:var(--line-2)}}
-@media (prefers-reduced-motion:reduce){.wgt :is(#buchung,.booking-flow) .input-line,.wgt #rundum-formular input[type=checkbox],.wgt #rundum-formular .rundum-services label{transition:none}}
+@media (prefers-reduced-motion:reduce){.wgt :is(#buchung,.booking-flow) .input-line{transition:none}}
 
 /* At the booking destination, show the choice immediately, without a reveal delay. */
 .wgt #buchung{padding-block:clamp(36px,5vw,80px) clamp(76px,8vw,120px)}
-@media(max-width:1079px){.wgt .book{gap:20px}.wgt .wgt-booking{padding:clamp(14px,4vw,28px)}}
 @media(prefers-reduced-motion:no-preference){@keyframes book-selection{from{transform:scaleX(0)}to{transform:scaleX(1)}}}

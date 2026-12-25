@@ -4,7 +4,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { HomePage } from "@/components/home-page";
 import { site } from "@/data/site";
 import { pageHead } from "@/lib/seo";
-import { bookingQuery, parseBookingSelection } from "@/lib/booking-selection";
+import { bookingQuery } from "@/lib/booking-selection";
+import { leseWunsch } from "@/lib/konfigurator-wunsch";
 import { scrollFilmPreloads } from "@/data/scroll-film";
 import { loadPublicStudioDocument } from "@/lib/studio-public.functions";
 import { studioHero, studioMetadata } from "@/lib/studio-public";
@@ -36,14 +37,12 @@ export const Route = createFileRoute("/")({
 });
 
 function Home() {
-  const { paket, ort } = parseBookingSelection(Route.useSearch());
   const { document, aboutPublished } = Route.useLoaderData();
   return (
     <HomePage
       document={document}
       aboutPublished={aboutPublished}
-      initialPackage={paket}
-      initialCity={ort}
+      wunsch={leseWunsch(Route.useSearch())}
     />
   );
 }
