@@ -69,7 +69,10 @@ function PrivacyPage() {
           <p>
             Wenn Sie den Online-Konfigurator nutzen, verarbeiten wir die von Ihnen eingegebenen
             Angaben. Dazu können Name, Telefonnummer, E-Mail-Adresse, Wunschtermin, Zeitfenster,
-            Abholort, Fahrzeugklasse, Paket, Zusatzleistungen und Hinweise gehören. Die Daten werden
+            Abholort, Marke, Modell, Baujahr und Fahrzeugart, Angaben zum Zustand, Paket,
+            Zusatzleistungen und Hinweise gehören. Wir erhalten sie erst, wenn Sie die Anfrage
+            absenden. Eine zufällige Kennung im Sitzungsspeicher Ihres Browsers verhindert, dass
+            dieselbe Anfrage doppelt ankommt (§ 25 Abs. 2 Nr. 2 TDDDG). Die Daten werden
             zur Bearbeitung Ihrer Anfrage, zur Terminabstimmung und zur Vorbereitung eines möglichen
             Vertrags verwendet.
           </p>
@@ -77,6 +80,55 @@ function PrivacyPage() {
             Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (vorvertragliche Maßnahmen auf Ihre
             Anfrage). Die Anfrage ist unverbindlich. Ein Vertrag kommt erst mit unserer
             ausdrücklichen Zusage oder mit Arbeitsbeginn nach abgestimmtem Umfang zustande.
+          </p>
+        </section>
+
+        <section>
+          <h2>{heroText("3a. Fahrzeugauswahl, Hilfe und Fotoerkennung")}</h2>
+          <p>
+            Marke, Modell und Baujahr wählen Sie aus unserer eigenen Fahrzeugliste. Sie wird mit der
+            Seite geladen. Die Auswahl und die Preisberechnung laufen in Ihrem Browser. Dafür fragen
+            wir keinen Datenanbieter ab. Auch die Beschreibung Ihres Autos in eigenen Worten wertet
+            nur Ihr Browser aus.
+          </p>
+          <p>
+            Stellen Sie eine Frage an unsere automatische Hilfe, vergleicht unser Server sie mit
+            unseren geprüften Antworten. Passt keine, kann er die Frage an die Gemini API von Google
+            senden. Die KI sucht dann nur die passende Frage aus unserer Liste heraus. Erkennbare
+            E-Mail-Adressen, Telefonnummern, Kennzeichen und Fahrgestellnummern entfernen wir vorher
+            automatisch. Bitte geben Sie trotzdem keine persönlichen Daten ein. Wir speichern die
+            Frage nicht. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Unser berechtigtes Interesse
+            ist eine schnelle Antwort auf Ihre Frage.
+          </p>
+          <p>
+            Bietet der Konfigurator die freiwillige Fotoerkennung an, nutzen wir sie nur mit Ihrer
+            Einwilligung (Art. 6 Abs. 1 lit. a DSGVO). Ihr Browser verkleinert das Foto und entfernt
+            dabei Standort und Kameradaten. Unser Server sendet es an die Gemini API von Google und
+            erhält Marke und Modell zurück. Wir speichern das Foto nicht. Bitte wählen Sie ein Bild
+            ohne Personen und ohne Kennzeichen. Ohne Einwilligung tragen Sie Ihr Auto einfach selbst
+            ein. Sie können die Einwilligung mit Wirkung für die Zukunft widerrufen.
+          </p>
+          <p>
+            Bei der Bearbeitung Ihrer Anfrage kann die Gemini API unsere Antwortentwürfe sprachlich
+            glätten. Dafür senden wir den Entwurf und Ihre Nachricht ohne Ihren Namen, Ihre
+            Kontaktdaten, Ihre Anschrift, das Kennzeichen und die Fahrgestellnummer. Ein Mensch prüft
+            jeden Entwurf, bevor Sie ihn erhalten. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO.
+            Unser berechtigtes Interesse ist eine zügige und verständliche Antwort.
+          </p>
+          <p>
+            Anbieter der Gemini API ist die Google Cloud EMEA Limited, 70 Sir John Rogerson’s Quay,
+            Dublin 2, Irland. Nach Angaben von Google werden Eingaben und Antworten 55 Tage
+            aufbewahrt, um Missbrauch zu erkennen, und bei Nutzung im Europäischen Wirtschaftsraum
+            nicht zur Verbesserung der Produkte verwendet. Eine Verarbeitung außerhalb der EU, auch
+            in den USA, ist möglich. Mehr in den{" "}
+            <a href="https://ai.google.dev/gemini-api/terms">{heroText("Nutzungsbedingungen der Gemini API")}</a>.
+          </p>
+          <p>
+            Wir zählen, wie oft unsere Seite besucht, der Konfigurator genutzt und die Hilfe gefragt
+            wird. Gespeichert werden nur Summen je Tag, ohne Cookie, ohne Kennung und ohne IP-Adresse.
+            Zum Schutz vor Missbrauch hält unser Server Ihre IP-Adresse dabei nur im Arbeitsspeicher
+            vor. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Unser berechtigtes Interesse ist der
+            sichere Betrieb und eine verständliche Website.
           </p>
         </section>
 
@@ -237,7 +289,8 @@ function PrivacyPage() {
           <p>
             Die öffentlichen Anfrage- und Buchungsformulare übermitteln Ihre Kontaktdaten,
             Fahrzeugangaben und Beschreibung an unser White-Gloss-Panel. Sie enthalten keinen
-            Foto-Upload. Name und E-Mail-Adresse ermöglichen die Zuordnung und den Zugang zu Ihrem
+            Foto-Upload. Die freiwillige Fotoerkennung im Konfigurator (Abschnitt 3a) gehört nicht zur
+            Anfrage. Name und E-Mail-Adresse ermöglichen die Zuordnung und den Zugang zu Ihrem
             Kundenkonto. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO.
           </p>
           <p>
@@ -294,6 +347,12 @@ function PrivacyPage() {
             Buchungshinweise zur Zustellung an den Inhaber.
           </p>
           <p>
+            Für die Hilfe, die freiwillige Fotoerkennung und Antwortentwürfe setzen wir die Gemini API
+            der Google Cloud EMEA Limited ein (Abschnitt 3a). Für interne Erinnerungen nutzen wir den
+            Automatisierungsdienst n8n. Er erhält nur eine Vorgangskennung, die Vorgangsnummer und den
+            Terminbeginn, aber keine Namen, Kontaktdaten, Kennzeichen oder Fahrgestellnummern.
+          </p>
+          <p>
             Google Ads, gegebenenfalls Analytics und das Meta-Pixel werden erst nach Ihrer Einwilligung
             geladen.
             Nach bewusstem Klick werden außerdem Google Ireland Limited (Karten, interne Anmeldung)
@@ -342,7 +401,7 @@ function PrivacyPage() {
         <p>
           <CookieSettingsButton />
         </p>
-        <p className="text-xs text-subtle">Stand: 13. Dezember 2026</p>
+        <p className="text-xs text-subtle">Stand: 25. Dezember 2026</p>
       </LegalDocument>
     </main>
   );
