@@ -925,7 +925,7 @@ export function KonfiguratorFlow({
                   <legend className="kf-legend">Wo bringst du dein Auto vorbei?</legend>
                   {ANNAHME_ORTE.map((o) => (
                     <label className="kf-place kf-place--stack" key={o.key} data-option={o.key} data-checked={auswahl.annahme === o.key || undefined}>
-                      <input type="radio" name="annahme" checked={auswahl.annahme === o.key} onChange={() => setze({ annahme: o.key })} />
+                      <input type="radio" name="annahme" value={o.key} checked={auswahl.annahme === o.key} onChange={() => setze({ annahme: o.key })} />
                       <span className="kf-place__name">{o.titel}{o.ab ? <span className="kf-place__ab"> · erst ab {o.ab}</span> : null}</span>
                       <span className="kf-place__price">{o.text}</span>
                     </label>

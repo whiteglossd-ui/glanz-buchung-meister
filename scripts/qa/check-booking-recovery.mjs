@@ -122,7 +122,7 @@ async function scenario({ name, loseResponse }) {
     await page.fill('input[autocomplete="name"]', "Synthetic recovery customer");
     await page.fill('input[autocomplete="email"]', email);
     await page.fill('input[type="date"]', "");
-    await page.locator(".kf-consent input").check();
+    await page.locator('.kf-consent input[name="datenschutz"]').check();
   };
   const submitTwice = () => page.locator("[data-senden]").evaluate((button) => { button.click(); button.click(); });
   try {

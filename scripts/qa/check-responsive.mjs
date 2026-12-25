@@ -284,7 +284,7 @@ try {
       assert.equal(await booking.isVisible(), false, `${width}px: hero and header never show the same action at once.`);
       assert.equal(await page.locator(".mobile-contact").isVisible(), mobileBottomBar);
       assert.equal(await booking.getAttribute("href"), "/konfigurator");
-      assert.equal((await booking.textContent()).trim(), CTA_NAME, `${width}px: the primary header CTA keeps its exact name.`);
+      assert.equal(await booking.getAttribute("aria-label"), CTA_NAME, `${width}px: the primary header CTA keeps its exact name.`);
       // Dark Edition (25.11.2026): the desktop links follow the template breakpoint
       // (>1100px) and lead to the pickup page; the phone menu offers the same page.
       const pickupLink = header.locator('.hdr__links a[href="/abholservice"]');

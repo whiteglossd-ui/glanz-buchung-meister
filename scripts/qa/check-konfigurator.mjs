@@ -297,7 +297,7 @@ async function flow(width, height, versuch = 1) {
   await weiter("uebersicht");
   await page.fill('input[autocomplete="name"]', "Synthetische Prüfanfrage");
   await page.fill('input[autocomplete="email"]', "luxus@example.invalid");
-  await page.locator(".kf-consent input").check();
+  await page.locator('.kf-consent input[name="datenschutz"]').check();
   const knopf = await text("[data-senden]");
   await klick("[data-senden]");
   const rueckruf = await text(".kf-error");
@@ -360,7 +360,7 @@ async function flow(width, height, versuch = 1) {
   const email = `konfigurator-${width}-${versuch}@example.invalid`;
   await page.fill('input[autocomplete="email"]', email);
   await page.fill('input[type="date"]', saturday());
-  await page.locator(".kf-consent input").check();
+  await page.locator('.kf-consent input[name="datenschutz"]').check();
   await klick("[data-senden]");
   pruefe(/Montag bis Freitag/.test(await text(".kf-error")), "Wochenendtermin abgelehnt", "Wochenende nicht abgelehnt");
   const feiertagsTag = [...Array(360).keys()].map((offset) => new Date(Date.now() + (offset + 2) * 86_400_000)).find((d) => ![0, 6].includes(d.getUTCDay()) && feiertag(d.toISOString().slice(0, 10)));
