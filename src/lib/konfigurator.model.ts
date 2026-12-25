@@ -914,3 +914,23 @@ export function pruefeAnfrage(raw: unknown, kat: Katalog, heute = new Date()) {
   };
 }
 export type GepruefteAnfrage = ReturnType<typeof pruefeAnfrage>;
+
+/** Kasten „So funktioniert der Preisrechner“: eingebauter Text. */
+export const PREISRECHNER = {
+  schritte: [
+    ["Dein Auto.", "An Marke und Modell erkennen wir die Größe. Daraus ergibt sich der Grundpreis."],
+    ["Der Zustand.", "Beantworte die Fragen ehrlich, dann passt auch der Preis."],
+    ["Dein Paket.", "Wir empfehlen dir eins und fügen hinzu, was dein Auto braucht. Weitere Sonderleistungen kannst du selbst wählen."],
+  ],
+  hinweise: [
+    "Oldtimer, Luxusautos und Luxus-Sportwagen sehen wir uns immer persönlich an. Dafür gibt es hier keinen Festpreis.",
+    "Der Preis gilt, wenn deine Angaben stimmen. Weicht etwas ab, besprechen wir es vorher. Ohne deine Freigabe machen wir nichts.",
+  ],
+  grenzen: ["Was nicht geht:", "Tiefe Kratzer, Steinschläge und Lackschäden lassen sich nicht wegpolieren. Wir messen die Lackdicke. Ist der Lack zu dünn, polieren wir nur schonend. Bei einem sehr schlechten Zustand holen wir das Beste heraus, aber es wird kein Neuwagen. Welche Spuren bleiben, besprechen wir vorher."],
+} as const;
+/** Zeilen aus dem Panel, aber nur wenn Lars sie geändert hat. Der unveränderte Text behält Nummern und Hervorhebung. */
+export function eigenerPreisrechnerText(texte: Record<string, string>): string[] {
+  const zeilen = [texte["abschnitt:preisrechner:text"], texte["abschnitt:preisrechner:tipp"]].filter(Boolean).join("\n").split("\n").map((x) => x.trim()).filter(Boolean);
+  const eingebaut = [...PREISRECHNER.schritte.map((x) => x.join(" ")), ...PREISRECHNER.hinweise, PREISRECHNER.grenzen.join(" ")];
+  return zeilen.join("\n") === eingebaut.join("\n") ? [] : zeilen;
+}
