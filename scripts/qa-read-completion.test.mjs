@@ -148,3 +148,41 @@ test("missing page images remain HTTP failures and open media streams are not tr
   try { assert.equal((await reads.complete("gallery", { timeoutMs: 5 })).pending, 0); }
   finally { media.finish(); }
 });
+
+test("quiet waits for a late lazy image, still fails on a broken one and only names an open film", async () => {
+  const page = new EventEmitter();
+  const reads = observePageReads(page, origin);
+  const film = pendingRead(page, "/videos/white-gloss-showcase.mp4", "media");
+  let left = false;
+  const leaving = reads.quiet("configurator", { quietMs: 60 }).then((result) => { left = true; return result; });
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  const lazy = pendingRead(page, "/media/brand/wordmark-360.webp");
+  await new Promise((resolve) => setTimeout(resolve, 80));
+  assert.equal(left, false, "Leaving now would cancel the image that has just started");
+  lazy.finish();
+  assert.deepEqual((await leaving).openMedia, ["/videos/white-gloss-showcase.mp4"]);
+  film.finish();
+  assert.deepEqual((await reads.quiet("film closed", { quietMs: 1 })).openMedia, []);
+  const missing = pendingRead(page, "/media/missing.webp", "image", 404);
+  missing.finish();
+  await assert.rejects(reads.quiet("gallery", { quietMs: 1 }), /must succeed/);
+});
+
+test("quiet rejects a read that breaks off, and one that hangs, by its path only", async () => {
+  const page = new EventEmitter();
+  const reads = observePageReads(page, origin);
+  const image = pendingRead(page, "/media/atelier-480.webp?token=private");
+  setTimeout(() => image.fail(), 10);
+  await assert.rejects(reads.quiet("gallery"), /break off/);
+  const hung = pendingRead(page, "/media/atelier-480.webp?token=private");
+  await assert.rejects(reads.quiet("gallery", { timeoutMs: 30 }), (error) => /did not come to rest.*atelier-480\.webp/.test(error.message) && !/private/.test(error.message));
+  hung.finish();
+});
+
+test("quiet gives up on a page that never stops loading", async () => {
+  const page = new EventEmitter();
+  const reads = observePageReads(page, origin);
+  const timer = setInterval(() => pendingRead(page, "/api/poll", "fetch").finish(), 5);
+  try { await assert.rejects(reads.quiet("polling page", { timeoutMs: 80, quietMs: 40 }), /did not come to rest/); }
+  finally { clearInterval(timer); }
+});
