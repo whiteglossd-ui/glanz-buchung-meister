@@ -85,7 +85,7 @@
 }
 
 [data-shell="public"] .wgt .pricing-content .pricing-actions .btn {
-  padding: .6rem 1rem;
+  padding: .6rem .5rem;
 }
 
 [data-shell="public"] .wgt .pricing-content .pack__det {
@@ -145,6 +145,12 @@
       grid-row: span 6;
       grid-template-rows: subgrid;
       align-items: start;
+    }
+
+    /* Bricht ein Knopf in zwei Zeilen um, wachsen alle Knöpfe der Reihe mit. So bleiben sie auf einer Linie. */
+    [data-shell="public"] .wgt .pricing-content .pack__body > .pricing-actions {
+      align-self: stretch;
+      margin-block-start: .5rem;
     }
   }
 }

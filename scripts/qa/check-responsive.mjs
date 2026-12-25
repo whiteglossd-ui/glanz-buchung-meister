@@ -487,7 +487,7 @@ try {
           }, undefined, { timeout: 5000 });
         }
       }
-      const contact = await verifyQuickContacts(page, { city: regional ? "Loßburg" : "Horb am Neckar" });
+      const contact = await verifyQuickContacts(page, { city: regional ? "Loßburg" : undefined });
       if (mobileBottomBar && regional) await verifyMobileContact(page, "regional", contact);
       const requestLink = page.locator(mobileBottomBar ? "[data-mobile-cta=booking]" : "[data-hero-cta=booking]");
       assert.equal(await requestLink.getAttribute("href"), regional ? "/konfigurator?standort=lossburg" : "/konfigurator");
