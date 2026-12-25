@@ -10,8 +10,8 @@ const PANEL_ENGINE_SHA256 = "bff5971471d04d62060c2ccf7abbd7f7f0ea0d2232f6ac6d14b
 const PANEL_ANGEBOT_SHA256 = "c68ae1d71da566cd81eed7539e91d6f8859a1f80d119adeb867eed6646fd535b";
 /** Fahrzeugliste und Erkennung, seit Vertrag v7. */
 const PANEL_FAHRZEUGE_SHA256 = {
-  "fahrzeugliste.mjs": "f8e4c14714144e19cb1b1384f93745bf78f289c0ce785eaa2a347b6cbae80977",
-  "fahrzeugerkennung.mjs": "96b9ec35adee8a4d604d3f4a20b498e9bcfac18907e892fe569bdade37b12212",
+  "fahrzeugliste.mjs": "aff104f30b1e041e39f6d83588db0a271a8cf718e71cf7114251295047c98fc8",
+  "fahrzeugerkennung.mjs": "8c2fc0624eeccc96a7b2a10df593844667469ff32a933c8a1c575a25cd72ae9c",
 };
 
 test("V10-Engine, Angebot und Fahrzeugliste sind byte-gleich mit dem Panel", async () => {

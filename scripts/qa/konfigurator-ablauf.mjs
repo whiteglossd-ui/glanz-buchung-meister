@@ -14,12 +14,14 @@ export function bedienung(page) {
     await klick("[data-weiter]");
     if (ziel) await (FRAGEN.includes(ziel) ? frage(ziel) : schritt(ziel));
   };
-  const auto = async ({ marke = "Testmarke", modell = "Modell", baujahr = "2020" } = {}) => {
+  /** `ausfuehrung`: Antwort bei mehrdeutigen Modellen, sonst das Grundmodell. `null` lässt die Frage offen. */
+  const auto = async ({ marke = "Testmarke", modell = "Modell", baujahr = "2020", ausfuehrung } = {}) => {
     await page.fill('[name="marke"]', marke);
     await page.fill('[name="modell"]', modell);
     await page.fill('[name="baujahr"]', baujahr);
     // Vorschlagsliste schließen wie mit „Fertig“ auf der Tastatur, sonst liegt sie über „Weiter“.
     await page.locator('[name="baujahr"]').press("Escape");
+    if (ausfuehrung !== null && (await page.locator("[data-ausfuehrung]").count())) await (ausfuehrung ? page.locator(`[data-ausfuehrung="${ausfuehrung}"]`) : page.locator("[data-ausfuehrung]").first()).click();
   };
   const aufbau = async (key, luxus = false) => {
     await klick(`[data-aufbau="${key}"]`);

@@ -1,6 +1,6 @@
 import { PRICE_MODEL_V10, quoteV10, type CustomerLineV10, type QuoteV10 } from "./price-engine-v10.mjs";
 import { ANGEBOT_V10, empfehle, expressMoeglich, expressPreis, holBringMoeglich } from "./konfigurator-angebot.mjs";
-import { erkenneFahrzeug, nenntCabrio, type Aufbau, type Erkennung } from "./fahrzeugerkennung.mjs";
+import { ausfuehrungen, erkenneFahrzeug, normal, nenntCabrio, type Aufbau, type Ausfuehrungen, type Erkennung } from "./fahrzeugerkennung.mjs";
 import { feiertag } from "./feiertage.mjs";
 import { priced } from "../data/prices.ts";
 import { cities, cityPickupFee, freePickupWord, leasingLimit, pickupAddressNote, site } from "../data/site.ts";
@@ -55,6 +55,8 @@ export type Auswahl = {
   marke: string;
   modell: string;
   baujahr: string;
+  /** Gewählte Ausführung, wenn der Modellname allein nicht reicht („Astra“ oder „Astra Sports Tourer“). Leer: nicht gefragt oder noch offen. */
+  ausfuehrung: string;
   /** Vom Kunden als Luxusauto oder Luxus-Sportwagen angegeben. Zählt nur bei Autos, die wir nicht kennen. */
   luxus: boolean;
   innen: ZustandStufe;
@@ -105,8 +107,27 @@ export const AUFBAUTEN: { key: AufbauKey; titel: string; beispiel: string; klass
 ];
 
 const wort = (text: string) => text.trim().toLowerCase().replace(/[\s-]+/g, " ");
-type AutoAngaben = Pick<Auswahl, "aufbau" | "marke" | "modell" | "baujahr" | "luxus">;
-const erkenne = (a: Pick<Auswahl, "marke" | "modell" | "baujahr">, angebot: Angebot) => erkenneFahrzeug(angebot.fahrzeuge ?? [], a.marke, a.modell, { baujahr: a.baujahr, abEur: angebot.begutachtung.abEur });
+type AutoName = Pick<Auswahl, "marke" | "modell" | "baujahr"> & Partial<Pick<Auswahl, "ausfuehrung">>;
+type AutoAngaben = AutoName & Pick<Auswahl, "aufbau" | "luxus">;
+/**
+ * Ausführungen zur Wahl (Lars, 25.12.2026, 23:19 Uhr): „Opel Astra 2023“ kann ein Schrägheck oder ein Kombi sein. Null heißt: Der Name reicht.
+ * `gewaehlt` ist null, solange der Kunde noch wählen muss. Nennt schon das Modell die Ausführung, fragt die Seite nicht (`genannt`).
+ */
+export function ausfuehrung(a: AutoName, angebot: Angebot): (Ausfuehrungen & { genannt: boolean }) | null {
+  const x = ausfuehrungen(angebot.fahrzeuge ?? [], a.marke, a.modell, { baujahr: a.baujahr, abEur: angebot.begutachtung.abEur });
+  return x && { ...x, genannt: x.gewaehlt !== null, gewaehlt: x.gewaehlt ?? x.wahl.find((w) => w.modell === a.ausfuehrung)?.modell ?? null };
+}
+/** Modell so genau, wie wir es wissen: „Astra Sports Tourer“ statt „Astra“, „320d (3er Touring)“ statt „320d“. */
+export function autoModell(a: AutoName, angebot: Angebot): string {
+  const modell = a.modell.trim();
+  const x = ausfuehrung(a, angebot);
+  if (!x || x.genannt || x.gewaehlt === null || x.gewaehlt === x.modell) return modell;
+  return normal(modell) === normal(x.modell) ? x.gewaehlt : `${modell} (${x.gewaehlt})`;
+}
+const erkenne = (a: AutoName, angebot: Angebot) => {
+  const x = ausfuehrung(a, angebot);
+  return erkenneFahrzeug(angebot.fahrzeuge ?? [], a.marke, x && !x.genannt && x.gewaehlt !== null ? x.gewaehlt : a.modell, { baujahr: a.baujahr, abEur: angebot.begutachtung.abEur });
+};
 const jahrHeute = (heute: Date) => Number(heuteInDeutschland(heute).slice(0, 4));
 
 /** Warum es für dieses Auto keinen Festpreis gibt, oder null. Oldtimer: eingebaut ab 30 Jahren, wie beim H-Kennzeichen. */
@@ -161,6 +182,11 @@ export function fahrzeugFehler(a: Pick<Auswahl, "marke" | "modell" | "baujahr">,
   return null;
 }
 
+/** Was in der ersten Frage noch fehlt: Marke, Modell, Baujahr und bei mehrdeutigen Modellen die Ausführung. */
+export function autoFehler(a: AutoName, angebot: Angebot, heute = new Date()): { feld: "marke" | "modell" | "baujahr" | "ausfuehrung"; text: string } | null {
+  return fahrzeugFehler(a, heute) ?? (ausfuehrung(a, angebot)?.gewaehlt === null ? { feld: "ausfuehrung", text: "Bitte wähle die Ausführung. Sie bestimmt deinen Grundpreis." } : null);
+}
+
 /** Annahme bei „Selbst bringen“ (Fakten aus `src/data/site.ts`: Horb, Werkstatt Loßburg ab 1. Januar 2027). */
 /** `ab`: Dort gibt es erst ab diesem Tag Termine. */
 export const ANNAHME_ORTE: { key: AnnahmeKey; titel: string; text: string; ab?: string }[] = [
@@ -175,6 +201,7 @@ export const STARTAUSWAHL: Auswahl = {
   marke: "",
   modell: "",
   baujahr: "",
+  ausfuehrung: "",
   luxus: false,
   innen: "leicht",
   material: "",
@@ -475,7 +502,7 @@ export function expressKarten(a: Auswahl, kat: Katalog, nachricht = EXPRESS_NACH
   return angebot.express.flatMap((x) => {
     const eur = expressPreis(x, a.fahrzeug);
     if (eur === null) return [];
-    const text = `${nachricht.trim()} Ich hätte gern „${x.label}“ für ${euro(eur)}. Mein Auto: ${a.marke.trim()} ${a.modell.trim()}, Baujahr ${a.baujahr}.`;
+    const text = `${nachricht.trim()} Ich hätte gern „${x.label}“ für ${euro(eur)}. Mein Auto: ${a.marke.trim()} ${autoModell(a, angebot)}, Baujahr ${a.baujahr}.`;
     return [{ id: x.id, titel: x.label, text: x.text, preisText: euro(eur), whatsapp: `${site.whatsappHref}&text=${encodeURIComponent(text)}` }];
   });
 }
@@ -820,6 +847,14 @@ export function kontaktFehler(k: Kontakt, heute = new Date(), annahme: AnnahmeKe
   return null;
 }
 
+/** Zeile „Ausführung“ für den Betreiber: was der Kunde gewählt hat, oder dass es noch offen ist. */
+function ausfuehrungText(a: Auswahl, angebot: Angebot) {
+  const x = ausfuehrung(a, angebot);
+  if (!x || x.genannt) return "";
+  if (x.gewaehlt === null) return `Ausführung: nicht angegeben (${x.wahl.map((w) => w.modell).join(" oder ")}), bitte nachfragen`;
+  const hinweis = x.wahl.find((w) => w.modell === x.gewaehlt)?.hinweis;
+  return `Ausführung: ${x.gewaehlt}${hinweis ? ` (${hinweis})` : ""}`;
+}
 /** Alles, was der Betreiber für den Auftrag wissen muss, in lesbaren Zeilen (Grenze im Panel: 2600 Zeichen, die Nachricht hat höchstens 1500). */
 function anfrageText(a: Auswahl, k: Kontakt, s: Zusammenfassung, kat: Katalog, ortName: string | undefined, heute: Date) {
   const zustand = ZUSTAND_ZEILEN.map((zeile) => zeileFuer(zeile, a)).map((z) => `${z.titel} ${(z.optionen.find((o) => o.key === a[z.key]) ?? z.optionen[0]).titel}`);
@@ -832,7 +867,8 @@ function anfrageText(a: Auswahl, k: Kontakt, s: Zusammenfassung, kat: Katalog, o
   const abholung = abholungVon(a, kat);
   const text = (leistungen: string) => [
     "Anfrage aus dem Preis-Konfigurator",
-    `Fahrzeug: ${a.marke.trim()} ${a.modell.trim()}, Baujahr ${a.baujahr}, ${autoGroesse(a, kat.angebot, heute)}`,
+    `Fahrzeug: ${a.marke.trim()} ${autoModell(a, kat.angebot)}, Baujahr ${a.baujahr}, ${autoGroesse(a, kat.angebot, heute)}`,
+    ausfuehrungText(a, kat.angebot),
     `Zustand: ${zustand.join(", ")}`,
     `Ziel: ${kat.angebot.ziele.find((z) => z.id === a.ziel)?.titel}`,
     `Paket: ${paketTitel(s.paket, kat)}${rat === s.paket ? " (empfohlen)" : ` (empfohlen war ${paketTitel(rat, kat)})`}`,
@@ -860,13 +896,13 @@ const MAX_ANFRAGE = 2600;
 export function pruefeAnfrage(raw: unknown, kat: Katalog, heute = new Date()) {
   need(keys(raw, ["auswahl", "kennung", "kontakt", "website"]), "Unbekannter Aufbau.");
   const { auswahl, kennung, kontakt: k, website } = raw as KonfiguratorAnfrage;
-  // Eine Seite, die vor dem Feld „ort“ geladen wurde, schickt es noch nicht mit.
-  const roh: Auswahl = auswahl && typeof auswahl === "object" && !("ort" in auswahl) ? { ...(auswahl as Auswahl), ort: "" } : auswahl;
+  // Eine Seite, die vor den Feldern „ort“ und „ausfuehrung“ geladen wurde, schickt sie noch nicht mit.
+  const roh: Auswahl = auswahl && typeof auswahl === "object" && !Array.isArray(auswahl) ? { ort: "", ausfuehrung: "", ...(auswahl as Partial<Auswahl>) } as Auswahl : auswahl;
   need(kurz(website, 200) && website.trim() === "", "Anfrage abgelehnt.");
   need(kurz(kennung, 36) && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(kennung), "Anfragekennung fehlt.");
   need(keys(roh, Object.keys(STARTAUSWAHL)), "Unbekannte Auswahl.");
   need(AUFBAUTEN.some((x) => x.key === roh.aufbau), "Unbekannter Aufbau.");
-  need([roh.marke, roh.modell, roh.baujahr].every((x) => typeof x === "string") && typeof roh.luxus === "boolean", "Angaben zum Auto fehlen.");
+  need([roh.marke, roh.modell, roh.baujahr, roh.ausfuehrung].every((x) => typeof x === "string") && typeof roh.luxus === "boolean", "Angaben zum Auto fehlen.");
   const autoFehler = fahrzeugFehler(roh, heute);
   need(!autoFehler, autoFehler?.text ?? "");
   // Größe und Preisklasse bestimmt immer der Server, nie der Browser. Der Kunde entscheidet nur, wo die Größe offen ist.
@@ -875,7 +911,9 @@ export function pruefeAnfrage(raw: unknown, kat: Katalog, heute = new Date()) {
   // Es zählt die Preisklasse: Eine Seite von vor den drei Klassen schickt zum Beispiel noch „limousine“.
   const klasseVon = (key: AufbauKey) => AUFBAUTEN.find((x) => x.key === key)!.klasse;
   need(!nachfrage || nachfrage.some((key) => klasseVon(key) === klasseVon(roh.aufbau)), "Die Fahrzeugart fehlt.");
-  const a: Auswahl = mitAuto(roh, kat.angebot, heute);
+  // Es zählt nur eine Ausführung aus der Liste. Fehlt sie (alte Seite), steht das im Anfragetext und Lars fragt nach.
+  const gewaehlt = ausfuehrung(roh, kat.angebot);
+  const a: Auswahl = mitAuto({ ...roh, ausfuehrung: gewaehlt && !gewaehlt.genannt ? gewaehlt.gewaehlt ?? "" : "" }, kat.angebot, heute);
   need(kurz(a.ort, 80), "Unbekannter Ort.");
   need(ANNAHME_ORTE.some((o) => o.key === a.annahme), "Unbekannter Annahmeort.");
   for (const z of ZUSTAND_ZEILEN) need(z.optionen.some((o) => o.key === a[z.key]), `Unbekannte Antwort bei ${z.titel}.`);
@@ -911,7 +949,8 @@ export function pruefeAnfrage(raw: unknown, kat: Katalog, heute = new Date()) {
       email: k.email.trim(),
       phone: k.telefon.trim(),
       vehicle_make: a.marke.trim(),
-      vehicle_model: a.modell.trim(),
+      // Grenze des Panels: 80 Zeichen.
+      vehicle_model: autoModell(a, kat.angebot).slice(0, 80),
       package_id: s.paket,
       class_id: a.fahrzeug,
       extra_ids: s.extras,

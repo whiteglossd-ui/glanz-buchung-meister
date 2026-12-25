@@ -104,7 +104,7 @@ const input = {
   kennung: randomUUID(),
   website: "",
   auswahl: {
-    ...STARTAUSWAHL, marke: "VW", modell: "Golf", baujahr: "2019", material: "stoff", ziel: "lackglanz", paket: "signature",
+    ...STARTAUSWAHL, marke: "VW", modell: "Golf", baujahr: "2019", ausfuehrung: "Golf", material: "stoff", ziel: "lackglanz", paket: "signature",
     partner: ["dellen", "lackierung"], abholung: "nagold-unbekannt",
   },
   kontakt: { name: "QA Integration", email: "qa@example.invalid", telefon: "", nachricht: "Isolierter Test", wunschtag: "", datenschutz: true },
