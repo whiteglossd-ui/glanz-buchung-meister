@@ -26,6 +26,9 @@ import {
   bringtNach,
   ersterWunschtag,
   expressKarten,
+  ausfuehrung,
+  autoFehler as fehlerAmAuto,
+  autoModell,
   fahrzeugFehler,
   fragenFuer,
   kontaktFehler,
@@ -339,7 +342,7 @@ export function KonfiguratorFlow({
     const anderes = "marke" in changes || "modell" in changes;
     setFehler(null);
     if (anderes) setBeantwortet((alt) => alt.filter((key) => key !== "aufbau"));
-    setAuswahl((a) => mitAuto({ ...a, ...(anderes ? { luxus: false } : {}), ...changes }, katalog.angebot));
+    setAuswahl((a) => mitAuto({ ...a, ...(anderes ? { luxus: false, ausfuehrung: "" } : {}), ...changes }, katalog.angebot));
   };
   const wunschPaket = start(vorgemerkt).paket;
   const ohneFestpreis = begutachtung(auswahl, katalog.angebot);
@@ -356,7 +359,9 @@ export function KonfiguratorFlow({
   const fragen = fragenFuer(auswahl, katalog.angebot);
   const frageNr = Math.max(0, fragen.findIndex((f) => f.key === frageKey));
   const frage = fragen[frageNr];
-  const autoFehler = fahrzeugFehler(auswahl);
+  const autoFehler = fehlerAmAuto(auswahl, katalog.angebot);
+  /** „Astra“ gibt es als Schrägheck und als Kombi: Erst wenn Marke, Modell und Baujahr stehen, fragen wir nach der Ausführung. */
+  const ausfuehrungen = fahrzeugFehler(auswahl) ? null : ausfuehrung(auswahl, katalog.angebot);
   const frageOffen = ({ key, zeilen: teile }: (typeof fragen)[number]) => {
     if (key === "auto") return autoFehler !== null;
     if (key === "aufbau") return !auswahl.luxus && !beantwortet.includes("aufbau");
@@ -402,11 +407,17 @@ export function KonfiguratorFlow({
   };
   /** Marke gewählt: weiter zum Modell, danach zum Baujahr. */
   const zumFeld = (name: string) => requestAnimationFrame(() => top.current?.querySelector<HTMLElement>(`[name="${name}"]`)?.focus());
+  /** Baujahr gewählt: weiter zur Ausführung, wenn danach gefragt wird, sonst zu „Weiter“. */
+  const nachDemBaujahr = () => requestAnimationFrame(() => {
+    const wahl = top.current?.querySelector<HTMLElement>("[data-ausfuehrung]");
+    (wahl ?? top.current?.querySelector<HTMLElement>("[data-weiter]"))?.focus({ preventScroll: true });
+    wahl?.closest("[data-ausfuehrungen]")?.scrollIntoView({ block: "nearest" });
+  });
   function weiter() {
     if (frageOffen(frage)) {
       if (frage.key === "auto") {
         setFehler({ stelle: autoFehler!.feld, text: autoFehler!.text });
-        zumFehler(`[name="${autoFehler!.feld}"]`);
+        zumFehler(autoFehler!.feld === "ausfuehrung" ? "[data-ausfuehrung]" : `[name="${autoFehler!.feld}"]`);
         return;
       }
       setFehler({ stelle: "frage", text: frage.key === "ziel" ? "Bitte wähle dein Ziel." : frage.ja ? "Bitte wähle noch, wie stark es ist." : "Bitte wähle aus, was am besten passt." });
@@ -451,10 +462,10 @@ export function KonfiguratorFlow({
   /** Vorauswahl verwerfen: Dann entscheidet allein die Empfehlung. */
   function ohneVorauswahl() {
     const leer = vorauswahl(KEIN_WUNSCH);
-    const { marke, modell, baujahr } = auswahl;
+    const { marke, modell, baujahr, ausfuehrung: variante } = auswahl;
     setKontakt((k) => (k.nachricht === vorgemerkt.notiz ? { ...k, nachricht: "" } : k));
     setVorgemerkt(leer);
-    setAuswahl(mitAuto({ ...start(leer), marke, modell, baujahr }, katalog.angebot));
+    setAuswahl(mitAuto({ ...start(leer), marke, modell, baujahr, ausfuehrung: variante }, katalog.angebot));
   }
 
   const bringt = bringtNach({ ...auswahl, abholung });
@@ -606,7 +617,7 @@ export function KonfiguratorFlow({
   const empfohlen = pakete.find((k) => k.empfohlen);
   const paketFoto = (key: PaketKey) => inhalte[`paket:${key}`]?.foto ?? PAKET_FOTO[key];
   const ziel = katalog.angebot.ziele.find((z) => z.id === auswahl.ziel);
-  const autoName = [auswahl.marke.trim(), auswahl.modell.trim()].filter(Boolean).join(" ");
+  const autoName = [auswahl.marke.trim(), autoModell(auswahl, katalog.angebot)].filter(Boolean).join(" ");
   const autoText = [autoName, auswahl.baujahr, groesse].filter(Boolean).join(", ");
   const zusatzWahl = (k: ZusatzKarte) => <ZusatzWahl key={k.key} karte={k} onSelect={() => setAuswahl((a) => schalte(a, k.key, !k.an))} />;
   const waehlePaket = (key: PaketKey) => { setze({ paket: key }); nachOben(); };
@@ -746,9 +757,23 @@ export function KonfiguratorFlow({
                       {(feld) => <AutoFeld feld={feld} maxLength={60} placeholder={frei ? "Modell eintippen" : auswahl.marke ? "Modell wählen" : "Erst die Marke, dann das Modell"} wert={auswahl.modell} optionen={modellListe.map((wert) => ({ wert }))} hinweis="Kombi, Cabrio oder Sportmodell? Einfach dazu tippen, zum Beispiel „Golf Kombi“." leer={frei || !auswahl.marke.trim() ? undefined : "Dieses Modell steht nicht in der Liste. Wir übernehmen es so."} onWert={(modell) => setzeAuto({ modell })} onGewaehlt={(modell) => { if (auswahl.baujahr && !jahreVon(modell).includes(auswahl.baujahr)) setzeAuto({ baujahr: "" }); zumFeld("baujahr"); }} />}
                     </Feld>
                     <Feld name="baujahr" titel="Baujahr" fehler={fehler}>
-                      {(feld) => <AutoFeld feld={feld} inputMode="numeric" maxLength={4} placeholder={frei ? "Baujahr eintippen" : "Baujahr wählen"} wert={auswahl.baujahr} optionen={frei ? [] : jahreVon(auswahl.modell).filter((jahr) => jahr.startsWith(auswahl.baujahr)).map((wert) => ({ wert }))} hinweis="Im Fahrzeugschein steht unter B die Erstzulassung." onWert={(baujahr) => setzeAuto({ baujahr: baujahr.replace(/\D/g, "") })} onGewaehlt={() => top.current?.querySelector<HTMLElement>("[data-weiter]")?.focus({ preventScroll: true })} />}
+                      {(feld) => <AutoFeld feld={feld} inputMode="numeric" maxLength={4} placeholder={frei ? "Baujahr eintippen" : "Baujahr wählen"} wert={auswahl.baujahr} optionen={frei ? [] : jahreVon(auswahl.modell).filter((jahr) => jahr.startsWith(auswahl.baujahr)).map((wert) => ({ wert }))} hinweis="Im Fahrzeugschein steht unter B die Erstzulassung." onWert={(baujahr) => setzeAuto({ baujahr: baujahr.replace(/\D/g, "") })} onGewaehlt={nachDemBaujahr} />}
                     </Feld>
                   </div>
+                  {ausfuehrungen && !ausfuehrungen.genannt ? (
+                    <div className="kf-ausfuehrung" role="group" aria-labelledby="kf-ausfuehrung" data-ausfuehrungen>
+                      <h3 id="kf-ausfuehrung" className="kf-ausfuehrung__titel">Welche Ausführung ist es?</h3>
+                      <p className="kf-field__hinweis">„{ausfuehrungen.modell}“ gibt es in mehreren Ausführungen. Wähle deine, dann stimmt dein Grundpreis.</p>
+                      <div className="kf-ziele">
+                        {ausfuehrungen.wahl.map((x) => (
+                          <button type="button" key={x.modell} className="kf-choice" aria-pressed={ausfuehrungen.gewaehlt === x.modell} data-ausfuehrung={x.modell} onClick={() => setzeAuto({ ausfuehrung: x.modell })}>
+                            <b>{x.modell}</b>{x.hinweis ? <small>{x.hinweis}</small> : null}
+                          </button>
+                        ))}
+                      </div>
+                      <FehlerText fehler={fehler} stelle="ausfuehrung" />
+                    </div>
+                  ) : null}
                   {frei && erkennung.art === "unbekannt" ? <p className="kf-assure" role="status" data-frei>Tippe Marke, Modell und Baujahr so ein, wie sie im Fahrzeugschein stehen. Danach fragen wir dich einmal nach der Fahrzeugart.</p> : null}
                   <button type="button" className="kf-link" data-nicht-dabei aria-pressed={frei} onClick={wechsleFrei}>{frei ? "Doch aus der Liste wählen" : "Mein Auto ist nicht dabei"}</button>
                   {meintestDu}

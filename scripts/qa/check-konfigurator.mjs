@@ -142,6 +142,14 @@ async function flow(width, height, versuch = 1) {
   // Tippfehler: Vorschlag statt Raten. Danach steht die Größe fest und die Frage danach entfällt.
   await auto({ marke: "VW", modell: "Glof", baujahr: "2019" });
   await klick("[data-vorschlag] button");
+  // Mehrdeutiges Modell (Lars, 25.12.2026, 23:19 Uhr): Ohne Ausführung keine Klasse, danach folgt sie von selbst.
+  await klick("[data-weiter]");
+  pruefe(!(await zeigt("[data-erkannt]")) && /Ausführung/.test(await text("#kf-fehler-ausfuehrung")), "Golf: Ausführung wird verlangt, nichts geraten", "Golf ohne Ausführung: Klasse geraten oder Meldung fehlt");
+  for (const [marke, modell, baujahr, ausfuehrung, klasse] of [["Opel", "Astra", "2023", "Astra Sports Tourer", "mittelklasse"], ["Opel", "Astra", "2023", "Astra", "kompakt"], ["VW", "Passat", "2019", "Passat Variant", "mittelklasse"], ["VW", "Golf", "2019", "Golf Variant", "mittelklasse"], ["VW", "Golf", "2019", "Golf", "kompakt"]]) {
+    await auto({ marke, modell, baujahr, ausfuehrung });
+    gleich(`${ausfuehrung}: Klasse folgt aus der Ausführung`, [await page.locator("[data-erkannt]").getAttribute("data-erkannt"), await page.locator('[data-ausfuehrung][aria-pressed="true"]').getAttribute("data-ausfuehrung")], [klasse, ausfuehrung]);
+    if (ausfuehrung === "Astra Sports Tourer") { await shot("0-ausfuehrung"); await passt("Frage nach der Ausführung"); }
+  }
   gleich("Vorschlag übernommen, Größe erkannt", [await page.locator('[name="modell"]').inputValue(), await page.locator("[data-erkannt]").getAttribute("data-erkannt")], ["Golf", "kompakt"]);
   // Auto in eigenen Worten: Es ist ein Vorschlag, übernommen wird erst nach dem Antippen. Danach gilt wieder der Golf von oben.
   await page.locator("[data-autotext]").evaluate((details) => { details.open = true; });
@@ -172,6 +180,7 @@ async function flow(width, height, versuch = 1) {
     if (name !== "marke") await page.fill(`[name="${name}"]`, "");
     await page.locator(`[data-auswahl="${name}"] [data-option-wert="${wert}"]`).click();
   }
+  await klick('[data-ausfuehrung="A3"]');
   gleich("Auto nur durch Antippen gewählt", [await page.locator('[name="marke"]').inputValue(), await page.locator('[name="modell"]').inputValue(), await page.locator('[name="baujahr"]').inputValue(), await page.locator("[data-erkannt]").getAttribute("data-erkannt")], ["Audi", "A3", "2021", "kompakt"]);
   await passt("Auto antippen");
   // Nur Baujahre und Modelle, die es gab: Touran seit 2003, Tesla nicht im Jahr 2000.

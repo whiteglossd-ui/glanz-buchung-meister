@@ -15,7 +15,7 @@ test("liest Marke, Modell und Baujahr aus normalen Sätzen", () => {
     ["vw caddy maxi, EZ 03/2019", ["Volkswagen", "caddy maxi", "2019"]],
     ["Mazda MX-5 Baujahr 2020", ["Mazda", "MX-5", "2020"]],
     ["BMW 320d Touring 2017", ["BMW", "320d Touring", "2017"]],
-    ["Mercedes C 220 d T-Modell, 2021", ["Mercedes-Benz", "C 220 d", "2021"]],
+    ["Mercedes C 220 d T-Modell, 2021", ["Mercedes-Benz", "C 220 d T-Modell", "2021"]],
     ["mein Porsche 911 aus 2015", ["Porsche", "911", "2015"]],
     ["Peugeot 2008 Baujahr 2021", ["Peugeot", "2008", "2021"]],
     ["Bentley Continental 2019", ["Bentley", "Continental", "2019"]],

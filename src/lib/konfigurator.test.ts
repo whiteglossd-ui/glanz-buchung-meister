@@ -18,7 +18,9 @@ import {
   STARTAUSWAHL,
   ZUSTAND_ZEILEN,
   abholungVon,
+  autoFehler,
   autoGroesse,
+  autoModell,
   autoLage,
   begutachtung,
   beantworte,
@@ -340,6 +342,30 @@ test("Nirgends im Konfigurator stehen Arbeitszeiten", () => {
     assert.doesNotMatch(readFileSync(datei, "utf8").replace(/^\s*\/\/.*$/gm, ""), /zeitText|durations|\bStd\b|Stunden|Voraussichtliche Zeit/, datei);
 });
 
+test("Mehrdeutiges Modell: Ausführung ist Pflicht, Klasse und Preis folgen daraus", () => {
+  const astra = { marke: "Opel", modell: "Astra", baujahr: "2023" };
+  assert.equal(autoFehler(mit(astra), ANGEBOT, heuteFest)?.feld, "ausfuehrung");
+  assert.equal(autoFehler({ ...mit(astra), baujahr: "" }, ANGEBOT, heuteFest)?.feld, "baujahr", "erst Marke, Modell und Baujahr");
+  const preis = (changes: Partial<Auswahl>) => { const a = mit({ paket: "classic", ...changes }); assert.equal(autoFehler(a, ANGEBOT, heuteFest), null, autoModell(a, ANGEBOT)); return [autoModell(a, ANGEBOT), autoGroesse(a, ANGEBOT, heuteFest), fasse(a, KATALOG).preisEur]; };
+  // Prüfautos von Lars (25.12.2026, 23:19 Uhr), Classic bei normalem Zustand.
+  assert.deepEqual(preis({ ...astra, ausfuehrung: "Astra" }), ["Astra", "Kompakt", 169]);
+  assert.deepEqual(preis({ ...astra, ausfuehrung: "Astra Sports Tourer" }), ["Astra Sports Tourer", "SUV-Limousine", 209]);
+  assert.deepEqual(preis({ marke: "VW", modell: "Golf", baujahr: "2021", ausfuehrung: "Golf Variant" }), ["Golf Variant", "SUV-Limousine", 209]);
+  assert.deepEqual(preis({ marke: "VW", modell: "Golf Variant", baujahr: "2021" }), ["Golf Variant", "SUV-Limousine", 209]);
+  assert.deepEqual(preis({ marke: "VW", modell: "Passat", baujahr: "2019", ausfuehrung: "Passat Variant" }), ["Passat Variant", "SUV-Limousine", 209]);
+  assert.deepEqual(preis({ marke: "BMW", modell: "320d", baujahr: "2018", ausfuehrung: "3er Touring" }), ["320d (3er Touring)", "SUV-Limousine", 209]);
+  assert.deepEqual(preis({ marke: "VW", modell: "Golf GTI", baujahr: "2022" }), ["Golf GTI", "Kompakt", 169]);
+  assert.deepEqual(preis({ marke: "VW", modell: "Touran", baujahr: "2020" }), ["Touran", "Van-Transporter", 259]);
+  assert.deepEqual(preis({ marke: "VW", modell: "Caddy", baujahr: "2021" }), ["Caddy", "Van-Transporter", 259]);
+  assert.deepEqual(preis({ marke: "Mazda", modell: "MX-5", baujahr: "2021" }), ["MX-5", "Kompakt", 169]);
+  assert.equal(begutachtung(mit({ marke: "Porsche", modell: "911", baujahr: "2022" }), ANGEBOT, heuteFest), "luxus");
+  // Eine Antwort, die nicht zum Auto gehört, zählt nicht.
+  assert.equal(autoFehler(mit({ ...astra, ausfuehrung: "Golf Variant" }), ANGEBOT, heuteFest)?.feld, "ausfuehrung");
+  // Die Ausführung bestimmt auch, ob Zusätze fürs Verdeck erscheinen.
+  const zusaetze = (ausfuehrung: string) => zusatzKarten(mit({ marke: "VW", modell: "Golf", baujahr: "2014", ausfuehrung }), KATALOG).map((k) => k.key);
+  assert.ok(zusaetze("Golf Cabrio").includes("cabrio_reinigung") && !zusaetze("Golf").includes("cabrio_reinigung"));
+});
+
 test("Panel: Namen, Preise, Reihenfolge, Empfehlung und Express wirken ohne Codeänderung", () => {
   const angebot = structuredClone(ANGEBOT) as Angebot;
   angebot.pakete = [angebot.pakete[1], { ...angebot.pakete[0], titel: "Basis neu" }];
@@ -376,6 +402,17 @@ test("Anfrage-Prüfung: Server rechnet selbst, Wochenende und Fremdwerte werden 
   assert.equal(pruefeAnfrage({ ...gut, auswahl: { ...gut.auswahl, marke: "VW", modell: "Sharan", aufbau: "kompakt" } }, KATALOG, heute).inquiry.class_id, "van_transporter");
   assert.equal(pruefeAnfrage({ ...gut, auswahl: { ...gut.auswahl, marke: "VW", modell: "Touran", aufbau: "kompakt" } }, KATALOG, heute).inquiry.class_id, "van_transporter");
   assert.equal(pruefeAnfrage({ ...gut, auswahl: { ...gut.auswahl, aufbau: "van" } }, KATALOG, heute).inquiry.class_id, "van_transporter");
+  // Ausführung: steht in der Anfrage und bestimmt die Klasse. Eine alte Seite ohne das Feld geht nicht verloren, Lars sieht die offene Frage.
+  const astra = { ...gut.auswahl, marke: "Opel", modell: "Astra", baujahr: "2023" };
+  const kombi = pruefeAnfrage({ ...gut, auswahl: { ...astra, ausfuehrung: "Astra Sports Tourer" } }, KATALOG, heute);
+  assert.deepEqual([kombi.inquiry.vehicle_model, kombi.inquiry.class_id, kombi.angaben.auswahl.ausfuehrung], ["Astra Sports Tourer", "mittelklasse", "Astra Sports Tourer"]);
+  assert.match(kombi.inquiry.note, /\nFahrzeug: Opel Astra Sports Tourer, Baujahr 2023, SUV-Limousine\nAusführung: Astra Sports Tourer \(Kombi\)\n/);
+  const { ausfuehrung: _ohne, ...alt } = astra;
+  const alteSeite = pruefeAnfrage({ ...gut, auswahl: alt }, KATALOG, heute);
+  assert.equal(alteSeite.inquiry.class_id, "kompakt");
+  assert.match(alteSeite.inquiry.note, /\nAusführung: nicht angegeben \(Astra oder Astra Sports Tourer\), bitte nachfragen\n/);
+  assert.equal(pruefeAnfrage({ ...gut, auswahl: { ...astra, ausfuehrung: "Fantasie" } }, KATALOG, heute).angaben.auswahl.ausfuehrung, "");
+  assert.throws(() => pruefeAnfrage({ ...gut, auswahl: { ...astra, ausfuehrung: 5 as unknown as string } }, KATALOG, heute));
   for (const [aufbau, klasse] of [["kleinwagen", "kompakt"], ["limousine", "mittelklasse"], ["cabrio", "mittelklasse"]] as const)
     assert.equal(pruefeAnfrage({ ...gut, auswahl: { ...gut.auswahl, aufbau } }, KATALOG, heute).inquiry.class_id, klasse, aufbau);
   const classic = pruefeAnfrage(roh({ paket: "classic", abholung: "freudenstadt" }), KATALOG, heute).inquiry;

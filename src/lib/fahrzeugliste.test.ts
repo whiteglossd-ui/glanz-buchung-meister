@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {ANGEBOT_V10,FAHRZEUG_AUFBAUTEN,nurBegutachtung,validateAngebot} from './konfigurator-angebot.mjs';
 import {PRICE_MODEL_V10,quoteV10} from './price-engine-v10.mjs';
 import {fahrzeugliste,mitFahrzeugliste} from './fahrzeugliste.mjs';
-import {entpackeFahrzeuge,erkenneFahrzeug,jahreAuswahl,marken,markenAuswahl,modelleAuswahl,packeFahrzeuge} from './fahrzeugerkennung.mjs';
+import {ausfuehrungen,entpackeFahrzeuge,erkenneFahrzeug,jahreAuswahl,marken,markenAuswahl,modelleAuswahl,packeFahrzeuge} from './fahrzeugerkennung.mjs';
 
 const liste=fahrzeugliste(),abEur=ANGEBOT_V10.begutachtung.abEur,auto=(marke: string,modell: string,baujahr?: number)=>erkenneFahrzeug(liste,marke,modell,{baujahr,abEur});
 const groesse=(...angaben: [string,string,number?])=>{const x=auto(...angaben);return x.art==='erkannt'?x.aufbau:x.art;};
@@ -64,4 +64,46 @@ test('Eigene Einträge von Lars gehen vor, auch in der alten Form ohne Baujahre'
 
 test('Übertragung an den Browser: verlustfrei bis auf die Kennung und klein',()=>{
   const text=packeFahrzeuge(liste);assert.deepEqual(entpackeFahrzeuge(text),liste.map(item=>({...item,namen:[...item.namen],id:''})));assert.ok(text.length<40000,String(text.length));assert.deepEqual(entpackeFahrzeuge(''),[]);
+});
+
+test('Mehrdeutige Modelle: Die Ausführung entscheidet, die Klasse folgt daraus',()=>{
+  const frage=(marke: string,modell: string,baujahr: number)=>ausfuehrungen(liste,marke,modell,{baujahr,abEur}),namen=(...angaben: [string,string,number])=>frage(...angaben)?.wahl.map(x=>x.modell);
+  // Prüfautos von Lars (25.12.2026, 23:19 Uhr).
+  for(const [marke,modell,baujahr,erwartet,klasse] of [['Opel','Astra',2023,'Astra','kompakt'],['Opel','Astra',2023,'Astra Sports Tourer','mittelklasse'],['VW','Golf',2021,'Golf','kompakt'],['VW','Golf',2021,'Golf Variant','mittelklasse'],
+    ['VW','Passat',2019,'Passat','mittelklasse'],['VW','Passat',2019,'Passat Variant','mittelklasse'],['Skoda','Octavia',2020,'Octavia Combi','mittelklasse'],['Ford','Focus',2020,'Focus Turnier','mittelklasse']] as [string,string,number,string,string][]){
+    const x=frage(marke,modell,baujahr)!;assert.equal(x.gewaehlt,null,modell+' bleibt offen, bis der Kunde wählt');assert.ok(x.wahl.some(w=>w.modell===erwartet),erwartet);
+    assert.equal(groesse(marke,erwartet,baujahr),klasse,erwartet);
+  }
+  assert.deepEqual(frage('Opel','Astra',2023),{modell:'Astra',wahl:[{modell:'Astra',hinweis:'Schrägheck, Limousine oder Coupé'},{modell:'Astra Sports Tourer',hinweis:'Kombi'}],gewaehlt:null});
+  // Keine Frage, wo der Name reicht.
+  for(const [marke,modell,baujahr] of [['VW','Touran',2020],['VW','Caddy',2021],['Mazda','MX-5',2021],['Porsche','911',2022],['Porsche','Cayenne',2024],['VW','Tiguan',2020],['Fantasia','Turbo',2020],['VW','',2020]] as [string,string,number][])assert.equal(frage(marke,modell,baujahr),null,marke+' '+modell);
+  // Das Baujahr lässt weg, was es damals nicht gab.
+  assert.deepEqual(namen('VW','Golf',2023),['Golf','Golf Variant']);assert.deepEqual(namen('VW','Golf',1990),['Golf','Golf Cabrio']);assert.equal(frage('Porsche','Macan',2020),null,'Macan Turbo über 100.000 € gibt es erst später');
+});
+
+test('Wer die Ausführung schon nennt, wird nicht noch einmal gefragt',()=>{
+  const gewaehlt=(marke: string,modell: string,baujahr=2019)=>ausfuehrungen(liste,marke,modell,{baujahr,abEur})?.gewaehlt;
+  for(const [marke,modell,erwartet] of [['VW','Golf Variant','Golf Variant'],['VW','Golf Kombi','Golf Variant'],['VW','Golf 7 Variant','Golf Variant'],['VW','Golf GTI','Golf'],['VW','Golf 8 GTI','Golf'],['Opel','Astra Kombi','Astra Sports Tourer'],['Opel','Astra Schrägheck','Astra'],
+    ['VW','Passat Variant','Passat Variant'],['VW','Passat 2.0 TDI Variant','Passat Variant'],['BMW','3er Touring','3er Touring'],['BMW','320d',null],['Audi','A4 Avant','A4 Avant'],['Mercedes','C-Klasse T-Modell','C-Klasse T-Modell'],['VW','Golf',null],['VW','Golf 1.5 TSI',null],['VW','Golf R',null],['VW','Golf R Variant','Golf Variant'],['BMW','M3 Touring','3er Touring'],['Audi','RS3','A3']] as [string,string,string|null][])assert.equal(gewaehlt(marke,modell),erwartet,marke+' '+modell);
+});
+
+test('Jede Antwort findet genau ihr Auto, und jeder Kombi eines Kleinwagens oder Kompakten wird gefragt',()=>{
+  for(const item of liste){
+    const baujahr=item.von??item.bis??undefined,x=ausfuehrungen(liste,item.marke,item.modell,{baujahr,abEur});if(!x)continue;
+    assert.ok(x.wahl.length>1&&x.wahl.some(w=>w.modell===x.modell),item.id);assert.equal(new Set(x.wahl.map(w=>w.modell)).size,x.wahl.length,item.id+' doppelt');
+    for(const w of x.wahl){assert.notEqual(groesse(item.marke,w.modell,baujahr),'unbekannt',w.modell);const y=ausfuehrungen(liste,item.marke,w.modell,{baujahr,abEur});if(w.modell!==x.modell&&y?.modell===x.modell)assert.equal(y.gewaehlt,w.modell,item.marke+' '+w.modell);}
+  }
+  const grund=new Set(liste.map(item=>item.marke+' '+item.modell));
+  for(const item of liste.filter(x=>x.aufbau==='mittelklasse'&&/ (Kombi|Combi|Variant|Turnier|SW|Break|Sportswagon|Sportstourer|Sports Tourer|Grandtour|Touring Sports|MCV|ST|Tourer|Caravan)$/.test(x.modell))){
+    const basis=item.modell.split(' ')[0];if(grund.has(item.marke+' '+basis))assert.ok(ausfuehrungen(liste,item.marke,basis,{baujahr:item.von??item.bis,abEur})?.wahl.some(w=>w.modell===item.modell),item.marke+' '+item.modell);
+  }
+});
+
+test('Lars trägt im Panel eine neue Ausführung ein: Die Frage erscheint ohne Programmänderung',()=>{
+  const eigene=(x: {id: string;marke: string;modell: string;aufbau: 'mittelklasse'|'van'})=>mitFahrzeugliste({...ANGEBOT_V10,fahrzeuge:[x]}).fahrzeuge;
+  const aufbau=(...angaben: [typeof liste,string,string])=>{const x=erkenneFahrzeug(...angaben,{baujahr:2024,abEur});return x.art==='erkannt'?x.aufbau:x.art;};
+  assert.equal(ausfuehrungen(liste,'VW','ID.3',{baujahr:2024,abEur}),null);
+  const mit=eigene({id:'neu',marke:'VW',modell:'ID.3 Kombi',aufbau:'mittelklasse'});
+  assert.deepEqual(ausfuehrungen(mit,'VW','ID.3',{baujahr:2024,abEur})!.wahl.map(x=>x.modell),['ID.3','ID.3 Kombi']);assert.equal(aufbau(mit,'VW','ID.3 Kombi'),'mittelklasse');
+  const anders=eigene({id:'vw-golf-variant',marke:'VW',modell:'Golf Variant',aufbau:'van'});assert.equal(aufbau(anders,'VW','Golf Variant'),'van','Seine Korrektur gilt');
 });

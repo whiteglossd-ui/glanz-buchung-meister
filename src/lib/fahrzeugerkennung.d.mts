@@ -15,6 +15,9 @@ export function markeOffiziell(marke: string): string;
 export function normal(text: string): string;
 export function nenntCabrio(modell: string): boolean;
 export function erkenneFahrzeug(liste: Liste, marke: string, modell: string, optionen?: { baujahr?: string | number | null; abEur?: number }): Erkennung;
+/** Ausführungen eines mehrdeutigen Modells („Astra“: Schrägheck oder Sports Tourer) oder null. `gewaehlt` steht nur, wenn die Eingabe sie schon nennt. */
+export type Ausfuehrungen = { modell: string; wahl: { modell: string; hinweis: string }[]; gewaehlt: string | null };
+export function ausfuehrungen(liste: Liste, marke: string, modell: string, optionen?: { baujahr?: string | number | null; abEur?: number }): Ausfuehrungen | null;
 export function marken(liste: Liste): string[];
 export function markenAuswahl(liste: Liste, eingabe: string, baujahr?: string): string[];
 export function modelleAuswahl(liste: Liste, marke: string, eingabe: string, baujahr?: string): string[];
