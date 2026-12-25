@@ -11,7 +11,10 @@ import { cities, cityPickupFee, services } from "../../src/data/site.ts";
 import { CTA_NAME, verifyAnfrageweg, verifyMobileContact, verifyQuickContacts } from "./rundum-ui.mjs";
 
 const responsiveStarted = Date.now();
-const browser = await chromium.launch({ headless: true });
+// The reduced headless shell sometimes puts the renderer to sleep while scrolling the
+// start page (0 % CPU, no script running). The complete Chromium, the engine customers
+// use, did not hang in 251 runs of the same page. Checks and deadline stay the same.
+const browser = await chromium.launch({ headless: true, channel: "chromium" });
 const results = [];
 const failures = [];
 let progress = { stage: "starting", completed: 0, updatedAt: new Date().toISOString() };

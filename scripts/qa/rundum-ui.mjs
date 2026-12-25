@@ -181,19 +181,20 @@ export async function verifyAnfrageweg(page, { label, screenshot, regional = fal
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
   const start = page.locator(mobileBottomBar ? "[data-mobile-cta=booking]" : "[data-hero-cta=booking]");
   await start.waitFor({ state: "visible" });
-  await reads.complete(`${label}: before opening the configurator`);
+  await reads.quiet(`${label}: before opening the configurator`);
   await start.click();
   await page.waitForURL((url) => url.pathname + url.search === ziel);
   await page.locator('[data-frage="auto"]').waitFor({ state: "visible" });
   await page.waitForFunction(() => scrollY <= 2);
   assert.equal(await page.locator("h1").count(), 1);
   assert.equal(await page.locator("[data-site-header] [data-header-cta]").isVisible(), false, `${label}: no link to the open page itself`);
-  await reads.complete(`${label}: configurator open`);
-  await page.goBack({ waitUntil: "networkidle" });
+  await reads.quiet(`${label}: configurator open`);
+  await page.goBack({ waitUntil: "load" });
   await page.waitForURL((url) => url.pathname === home);
   for (const id of ["rundum-anfrage", "buchung"]) {
-    await reads.complete(`${label}: before the old link #${id}`);
-    await page.goto(new URL(`${home}#${id}`, page.url()).href, { waitUntil: "networkidle" });
+    await reads.quiet(`${label}: before the old link #${id}`);
+    await page.goto(new URL(`${home}#${id}`, page.url()).href, { waitUntil: "load" });
+    await reads.quiet(`${label}: old link #${id} open`);
     await page.waitForFunction(() => {
       const box = document.getElementById("buchung-heading")?.getBoundingClientRect();
       const header = document.querySelector("[data-site-header]")?.getBoundingClientRect();
@@ -232,7 +233,8 @@ export async function verifyAnfrageweg(page, { label, screenshot, regional = fal
   await cta.press("Enter");
   await page.waitForURL((url) => url.pathname + url.search === ziel);
   await page.locator('[data-frage="auto"]').waitFor({ state: "visible" });
-  await reads.complete(`${label}: configurator opened by keyboard`);
-  await page.goto(new URL(home, page.url()).href, { waitUntil: "networkidle" });
+  await reads.quiet(`${label}: configurator opened by keyboard`);
+  await page.goto(new URL(home, page.url()).href, { waitUntil: "load" });
+  await reads.quiet(`${label}: back on the start page`);
   return `${label}: hero and closing action open the configurator, old anchors still arrive, one main action, no second form`;
 }

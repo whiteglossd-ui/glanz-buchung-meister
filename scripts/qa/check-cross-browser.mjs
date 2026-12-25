@@ -19,7 +19,7 @@ await mkdir(output, { recursive: true });
 const report = {
   status: "running",
   scope: "Playwright Firefox and WebKit on Linux, 390px and 1440px viewports. WebKit is not a real Safari/iOS test; no physical device or native Windows/macOS browser claim.",
-  films: [], checks: [], diagnostics: [], failures: [], screenshots: [], reviews: [], reviewRequests: [], galleryImages: [], galleryTransitions: [],
+  films: [], checks: [], diagnostics: [], failures: [], screenshots: [], reviews: [], reviewRequests: [], galleryImages: [], galleryTransitions: [], openMedia: [],
 };
 const diagnostics = [];
 const engineNames = ["firefox", "webkit"], viewportWidths = [390, 1440];
@@ -140,12 +140,13 @@ try {
               // A stationary pointer can hover a booking link as the layout check scrolls.
               // Move it to the viewport margin and finish the outgoing page's reads before goto.
               await page.mouse.move(1, 1);
-              await pageReads.complete(`${name}-${width}: before loading ${path}`);
+              await pageReads.quiet(`${name}-${width}: before loading ${path}`);
             }
             phase = `navigate/layout:${path}`;
             const visit = async () => {
-              const response = await page.goto(qaBase + path, { waitUntil: "networkidle" });
+              const response = await page.goto(qaBase + path, { waitUntil: "load" });
               assert.equal(response.status(), 200, `${name} ${path}`);
+              report.openMedia.push(...(await pageReads.quiet(`${name}-${width}: ${path} open`)).openMedia.map((film) => `${name}-${width} ${path} ${film}`));
               if (path === "/") report.checks.push(await verifyInitialRundumHero(page, {
                 label: `${name}-${width}`,
                 documentHtml: await response.text(),
@@ -272,7 +273,7 @@ try {
           await page.evaluate(() => window.scrollTo(0, 0));
           // Let intent preloads started during the keyboard/menu checks finish first.
           // Otherwise the next page.goto cancels the test's own request ("Load request cancelled").
-          await pageReads.complete(`${name}-${width}: gallery and keyboard navigation`);
+          await pageReads.quiet(`${name}-${width}: gallery and keyboard navigation`);
           phase = "business-menu";
           const businessNav = dialog.getByRole("navigation", { name: "Mehr", exact: true });
           const openBusinessMenu = async () => {
@@ -283,7 +284,7 @@ try {
           // Start from the hydrated gallery with the real link, rather than
           // replacing the document (and its preloads) with page.goto().
           await openBusinessMenu();
-          await pageReads.complete(`${name}-${width}: decoded gallery pictures and business menu ready`);
+          await pageReads.quiet(`${name}-${width}: decoded gallery pictures and business menu ready`);
           phase = "gallery-to-business-link";
           await businessNav.getByRole("link", { name: "Geschäftskunden", exact: true }).click();
           await page.waitForURL((url) => url.pathname === "/b2b" && !url.hash);
@@ -310,10 +311,11 @@ try {
             }, id);
           }
           report.checks.push(`${name} ${width}px: the business menu link and all four section links land below the header`);
-          await pageReads.complete(`${name}-${width}: business navigation`);
+          await pageReads.quiet(`${name}-${width}: business navigation`);
           phase = "booking";
           await verifyHomepageReviews(page, `${name}-${width}: before context close`, async () => {
-          await page.goto(`${qaBase}/konfigurator`, { waitUntil: "networkidle" });
+          await page.goto(`${qaBase}/konfigurator`, { waitUntil: "load" });
+          await pageReads.quiet(`${name}-${width}: configurator open`);
           await rejectConsent(page);
           const { begutachten, weiter, paketJetzt, preis, kartenpreise } = bedienung(page);
           await begutachten({ marke: "VW", modell: "Golf", baujahr: "2019", ziel: "lackglanz" });
@@ -326,12 +328,13 @@ try {
           await screenshot(page, `${name}-${width}-booking.png`);
           report.checks.push(`${name} ${width}px: configurator totals 379 EUR for a VW Golf without submission`);
           // Zurück zur Startseite: Bewertung und Film müssen auch beim zweiten Besuch stimmen.
-          await pageReads.complete(`${name}-${width}: configurator`);
-          await page.goto(`${qaBase}/`, { waitUntil: "networkidle" });
+          await pageReads.quiet(`${name}-${width}: configurator`);
+          await page.goto(`${qaBase}/`, { waitUntil: "load" });
+          await pageReads.quiet(`${name}-${width}: second visit open`);
           });
           if (name === "firefox") await verifyFirefoxFilm(page, diagnostic, `${name}-${width}: return`);
           phase = "contact-card";
-          await pageReads.complete(`${name}-${width}: booking`);
+          await pageReads.quiet(`${name}-${width}: booking`);
           await verifyContactCard(page, `${name}-${width}`);
           await packageFocus(page,name,width);
           assert.equal(report.checks.length - checksBeforeScenario, expectedChecksPerScenario,
@@ -363,4 +366,4 @@ try {
   await writeFile(resolve(output, "results.json"), JSON.stringify(report, null, 2));
 }
 console.log(JSON.stringify(report, null, 2));
-console.log("Cross-browser read evidence: " + JSON.stringify({ status: report.status, failures: report.failures, lastLayout: report.lastLayout, links: report.reviews, reads: report.reviewRequests, gallery: report.galleryImages, galleryTransitions: report.galleryTransitions, errors: report.diagnostics.flatMap((item) => item.errors) }));
+console.log("Cross-browser read evidence: " + JSON.stringify({ status: report.status, failures: report.failures, lastLayout: report.lastLayout, links: report.reviews, openMedia: report.openMedia, reads: report.reviewRequests, gallery: report.galleryImages, galleryTransitions: report.galleryTransitions, errors: report.diagnostics.flatMap((item) => item.errors) }));
