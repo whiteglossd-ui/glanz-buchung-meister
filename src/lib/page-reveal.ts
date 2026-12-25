@@ -17,11 +17,21 @@ function textNodes(root: Node) {
   return nodes;
 }
 
+/** Hat React den Bereich nach dem Laden schon übernommen? React markiert jedes Element,
+ * sobald es samt Inhalt abgeglichen ist, den umgebenden Bereich also zuletzt. Eine
+ * Wortkopie davor wäre für React ein fremdes Element: Es meldet Fehler 418 und baut die
+ * Seite neu auf (langsame Handys, sofortiges Scrollen). Ändert React den Namen der
+ * Markierung, bewegt sich die Überschrift nur als Ganzes. */
+export function takenOver(area: Element | null) {
+  return Boolean(area && Object.keys(area).some((key) => key.startsWith("__reactFiber$")));
+}
+
 /** Legt für die Dauer des Auftritts eine Kopie der Überschrift in Wörtern über
  * das unsichtbare Original. Das Original bleibt an seinem Platz: React, Screenreader
  * und Suchmaschinen sehen immer denselben Text. Bricht die Kopie anders um als das
  * Original, entfällt sie und die Überschrift bewegt sich als Ganzes. */
 export function splitWords(title: HTMLElement) {
+  if (!takenOver(title.closest("main"))) return;
   const boxes: DOMRect[] = [];
   const range = document.createRange();
   for (const node of textNodes(title)) {

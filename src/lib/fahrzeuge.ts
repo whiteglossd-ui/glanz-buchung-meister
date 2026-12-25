@@ -94,7 +94,12 @@ const FRAGE: Partial<Record<Klasse, Aufbau[]>> = {
 };
 const AUFBAU: Partial<Record<Klasse, Aufbau>> = { klein: "kleinwagen", kompakt: "kompakt", mittel: "mittelklasse", ober: "limousine", suv: "suv", cabrio: "cabrio", van: "van" };
 type Eintrag = { suche: string; schluessel: string; /** Schreibweise wie in der Liste oben. */ titel: string; name: string; klasse: Klasse };
-const VERZEICHNIS = MARKENDATEN.map((m) => {
+/** Erst beim ersten Aufruf rechnen: Die Datei liegt im Startpaket jeder Seite, gebraucht wird die Liste nur im Konfigurator. */
+function einmal<T>(rechne: () => T): () => T {
+  let wert: { v: T } | undefined;
+  return () => (wert ??= { v: rechne() }).v;
+}
+const verzeichnis = einmal(() => MARKENDATEN.map((m) => {
   const modelle: Eintrag[] = [];
   for (const klasse of ["klein", "kompakt", "mittel", "ober", "suv", "cabrio", "van", "begutachtung", "minivan", "familienvan", "pickup", "crossover"] as Klasse[])
     for (const reihe of (m[klasse] ?? "").split(",").map((x) => x.trim()).filter(Boolean)) {
@@ -104,10 +109,10 @@ const VERZEICHNIS = MARKENDATEN.map((m) => {
   // Der längste Name zuerst: „Transit Connect“ vor „Transit“.
   modelle.sort((x, y) => y.schluessel.length - x.schluessel.length);
   return { name: m.name, suche: [m.name, ...(m.alias ?? [])].map(fahrzeugSchluessel).sort((x, y) => y.length - x.length), modelle };
-});
+}));
 
 /** Marken für die Vorschläge im Eingabefeld. */
-export const MARKEN = [...MARKENDATEN.map((m) => m.name), ...LUXUS_VORSCHLAEGE].sort((x, y) => x.localeCompare(y, "de"));
+export const marken = einmal(() => [...MARKENDATEN.map((m) => m.name), ...LUXUS_VORSCHLAEGE].sort((x, y) => x.localeCompare(y, "de")));
 
 /**
  * Beginnt der Text mit diesem Namen? Ergebnis: der Rest dahinter, sonst null. Verglichen wird wortweise mit `fahrzeugSchluessel`,
@@ -126,7 +131,7 @@ function restNach(text: string, schluessel: string): string | null {
 const markeVon = (marke: string) => {
   const ganz = fahrzeugSchluessel(marke);
   // Erst der ganze Name, dann der Anfang: „VW Golf“ im Feld Marke ist trotzdem ein Volkswagen.
-  return VERZEICHNIS.find((x) => x.suche.includes(ganz)) ?? VERZEICHNIS.find((x) => x.suche.some((name) => restNach(normal(marke), name) !== null)) ?? null;
+  return verzeichnis().find((x) => x.suche.includes(ganz)) ?? verzeichnis().find((x) => x.suche.some((name) => restNach(normal(marke), name) !== null)) ?? null;
 };
 /** Modelle einer Marke für die Vorschläge, ohne Schreibvarianten. */
 export const modelleVon = (marke: string) => [...new Set(markeVon(marke)?.modelle.map((m) => m.name) ?? [])].sort((x, y) => x.localeCompare(y, "de", { numeric: true }));
@@ -137,8 +142,8 @@ const passtZu = (text: string, name: string) => normal(name).startsWith(text) ||
 /** Marken zur Auswahl: leer = alle, sonst die Treffer. „vw“ und „mercedes“ finden auch die Kurznamen. */
 export function markenAuswahl(eingabe: string): string[] {
   const text = normal(eingabe);
-  if (!text) return [...OBEN, ...MARKEN.filter((m) => !OBEN.includes(m))];
-  const treffer = MARKEN.filter((m) => passtZu(text, m) || (MARKENDATEN.find((x) => x.name === m)?.alias ?? []).some((a) => normal(a).startsWith(text)));
+  if (!text) return [...OBEN, ...marken().filter((m) => !OBEN.includes(m))];
+  const treffer = marken().filter((m) => passtZu(text, m) || (MARKENDATEN.find((x) => x.name === m)?.alias ?? []).some((a) => normal(a).startsWith(text)));
   // Der Anfang des Namens zählt zuerst: „s“ zeigt Saab und Seat vor „Aston Martin“.
   return treffer.sort((x, y) => Number(normal(y).startsWith(text)) - Number(normal(x).startsWith(text)));
 }
@@ -213,7 +218,7 @@ function aehnlich<T>(text: string, liste: T[], name: (x: T) => string): T | null
 
 /** Vorschlag bei einem Tippfehler. Die Seite fragt nach, sie übernimmt nichts von allein. */
 function vorschlagFuer(marke: string, modell: string): { marke: string; modell: string } | null {
-  const bekannt = markeVon(marke) ?? aehnlich(normal(marke), VERZEICHNIS.flatMap((v) => v.suche.map((suche) => ({ suche, v }))), (x) => x.suche)?.v ?? null;
+  const bekannt = markeVon(marke) ?? aehnlich(normal(marke), verzeichnis().flatMap((v) => v.suche.map((suche) => ({ suche, v }))), (x) => x.suche)?.v ?? null;
   if (!bekannt) return null;
   const text = normal(modell);
   if (bekannt.modelle.some((m) => restNach(motorName(bekannt.name, text), m.schluessel) !== null)) return { marke: bekannt.name, modell: modell.trim() };
@@ -227,7 +232,7 @@ export function leseMarke(worte: string[]): { name: string; worte: number } | nu
   for (let n = Math.min(3, worte.length); n > 0; n -= 1) {
     const schluessel = fahrzeugSchluessel(worte.slice(0, n).join(" "));
     if (!schluessel) continue;
-    const bekannt = VERZEICHNIS.find((v) => v.suche.includes(schluessel))?.name ?? LUXUS_VORSCHLAEGE.find((name) => fahrzeugSchluessel(name) === schluessel);
+    const bekannt = verzeichnis().find((v) => v.suche.includes(schluessel))?.name ?? LUXUS_VORSCHLAEGE.find((name) => fahrzeugSchluessel(name) === schluessel);
     if (bekannt) return { name: bekannt, worte: n };
   }
   return null;
@@ -236,7 +241,7 @@ export function leseMarke(worte: string[]): { name: string; worte: number } | nu
 const MODELLZUSATZ = /^(gti|gtd|gte|gts|gt|r|rs|st|sw|cc|m|amg|variant|kombi|combi|avant|allroad|alltrack|touring|tourer|sports|sportback|sportsvan|cabrio|cabriolet|roadster|spider|spyder|targa|coupe|limousine|plus|sport|cross|maxi|life|tourneo|active|gran|grand|turnier|caravan|estate|t|klasse|e|hybrid|electric|[1-9]|i{1,3}|iv|v|vi{1,3})$/;
 /** Modell am Anfang einer Wortfolge. Ohne Marke zählt nur ein Name, den es bei genau einer Marke gibt und der kein Zahlen- oder Kurzname ist. */
 export function sucheModell(marke: string | null, worte: string[]): { marke: string; modell: string; worte: number } | null {
-  const treffer = VERZEICHNIS.filter((v) => marke === null || v.name === marke).flatMap((v) => {
+  const treffer = verzeichnis().filter((v) => marke === null || v.name === marke).flatMap((v) => {
     for (const m of v.modelle) {
       if (marke === null && (m.suche.length < 4 || /^[\d\s]+$/.test(m.suche))) continue;
       // Wortzahl aus dem Rest: So bleibt die Schreibweise des Kunden erhalten.

@@ -579,7 +579,8 @@ const freePickup = () => {
   const slugs = (panelInhalte().abholorte ?? FREE_PICKUP).filter((slug) => cities.some((city) => city.slug === slug));
   return {
     slugs: new Set(slugs),
-    names: new Intl.ListFormat("de-DE").format(slugs.map((slug) => cities.find((city) => city.slug === slug)!.name)),
+    // „A, B und C“ von Hand: Intl.ListFormat kostet beim Start jeder Seite spürbar Rechenzeit.
+    names: slugs.map((slug) => cities.find((city) => city.slug === slug)!.name).join(", ").replace(/, ([^,]*)$/, " und $1"),
     count: ["null", "einem", "zwei", "drei", "vier", "fünf", "sechs", "sieben", "acht", "neun", "zehn", "elf", "zwölf"][slugs.length] ?? String(slugs.length),
   };
 };
