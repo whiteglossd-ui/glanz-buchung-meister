@@ -4,6 +4,7 @@ import { runInNewContext } from "node:vm";
 import test from "node:test";
 import ts from "typescript";
 import { scrollPosition } from "../src/lib/compare-gesture.ts";
+import { splitWords, takenOver } from "../src/lib/page-reveal.ts";
 
 // Exercise the production hook effect without a website server or GSAP DOM.
 const source = ts.createSourceFile(
@@ -402,3 +403,19 @@ test("page headers leave only while scrolling down and rest without motion on th
   dispose();
 });
 
+
+test("headings are only split into words after React has taken over the page", () => {
+  assert.equal(takenOver(null), false);
+  assert.equal(takenOver({}), false);
+  assert.equal(takenOver({ __reactFiber$abc: {} }), true);
+  // Vor der Übernahme darf der Titel weder gemessen noch verändert werden (React-Fehler 418).
+  const touched = [];
+  const title = new Proxy({}, {
+    get(_, key) {
+      if (key === "closest") return (selector) => (assert.equal(selector, "main"), {});
+      touched.push(key);
+    },
+  });
+  assert.equal(splitWords(title), undefined);
+  assert.deepEqual(touched, []);
+});
