@@ -269,19 +269,6 @@ html:has([data-shell="public"]){background:#07080a;-webkit-tap-highlight-color:t
 /* ---------- Buchung (Startseite + Konfigurator): Karte und Optionen wie Sandbox .bk ---------- */
 [data-shell="public"] .wgt :is(.quick-card,.cfg){border:1px solid var(--sb-line);border-radius:22px;background:rgba(13,15,18,.72);
   -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:none}
-[data-shell="public"] .wgt .quick-card #buchung-heading{font:300 clamp(26px,2.6vw,38px)/1.1 var(--sb-disp)}
-[data-shell="public"] .wgt .quick-card :is(.quick-options legend,legend){font:400 11px/1 var(--sb-sans);letter-spacing:.2em;text-transform:uppercase;color:var(--sb-mute)}
-[data-shell="public"] .wgt .quick-card .quick-pills button,[data-shell="public"] .wgt .quick-card .quick-rundum{min-height:48px;border-radius:14px;border:1px solid var(--sb-line);
-  background:transparent;color:var(--sb-fg);font:400 14px/1.2 var(--sb-sans);letter-spacing:.02em;box-shadow:none;transition:border-color .2s,background .2s,transform .16s var(--sb-ease)}
-[data-shell="public"] .wgt .quick-card .quick-pills button[aria-pressed="true"]{border-color:transparent;background:var(--sb-silver);color:#0a0b0d}
-[data-shell="public"] .wgt .quick-card .quick-pills button:active{transform:scale(.97)}
-@media (hover:hover) and (pointer:fine){[data-shell="public"] .wgt .quick-card .quick-pills button:hover{border-color:rgba(255,255,255,.4)}}
-[data-shell="public"] .wgt .quick-card .quick-total{border-block:1px solid var(--sb-line);padding:14px 0}
-[data-shell="public"] .wgt .quick-card .quick-total > span{font:400 12px/1.4 var(--sb-sans);letter-spacing:.14em;text-transform:uppercase;color:var(--sb-mute)}
-[data-shell="public"] .wgt .quick-card .quick-total strong{font:300 clamp(34px,4vw,52px)/1 var(--sb-disp);font-variant-numeric:tabular-nums}
-[data-shell="public"] .wgt .quick-card .quick-total strong small{font:400 11px/1.3 var(--sb-sans);letter-spacing:.04em;color:var(--sb-mute)}
-[data-shell="public"] .wgt .quick-card .quick-request{min-height:52px;border-radius:14px;background:var(--sb-silver);color:#0a0b0d;border:0;font:400 13px/1 var(--sb-sans);letter-spacing:.2em;text-transform:uppercase}
-[data-shell="public"] .wgt .quick-card .quick-whatsapp{border-radius:14px;border:1px solid rgba(255,255,255,.28);min-height:48px}
 /* Formularfelder im Sandbox-Stil (16px gegen iOS-Zoom) */
 [data-shell="public"] .wgt main form :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){min-height:48px;border-radius:12px;border:1px solid rgba(255,255,255,.2);
   background:rgba(255,255,255,.03);color:var(--sb-fg);font:300 16px/1.4 var(--sb-sans);color-scheme:dark}
@@ -331,14 +318,12 @@ html:has([data-shell="public"]){background:#07080a;-webkit-tap-highlight-color:t
 [data-shell="public"] .wgt .foot--sb :is(.ft__cols,.ft__city) a{display:inline-flex;align-items:center;min-height:36px;padding:3px 0;color:#cfd0d3;font-size:.95em;font-weight:300}
 @media (hover:hover) and (pointer:fine){[data-shell="public"] .wgt .foot--sb a:hover{color:#fff}}
 [data-shell="public"] .wgt .foot--sb .ft__city{margin-top:50px;padding-top:30px;border-top:1px solid var(--sb-line)}
-[data-shell="public"] .wgt .foot--sb .ft__city ul{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:2px 24px;margin-top:10px}
-[data-shell="public"] .wgt .foot--sb .ft__city .wg-break::after{content:"\00ad"}
+[data-shell="public"] .wgt .foot--sb .ft__city ul{display:flex;flex-wrap:wrap;gap:2px 28px;margin-top:10px}
 [data-shell="public"] .wgt .foot--sb .ft__bot{display:flex;flex-wrap:wrap;align-items:center;gap:6px 24px;margin-top:60px;padding-top:24px;border-top:1px solid var(--sb-line);
   font:400 11px/1.4 var(--sb-sans);letter-spacing:.14em;text-transform:uppercase;color:var(--sb-mute)}
 [data-shell="public"] .wgt .foot--sb .ft__bot :is(a,button){display:inline-flex;align-items:center;min-height:44px;font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 [data-shell="public"] .wgt .foot--sb .ft__bot > span{flex-basis:100%}
 @media (min-width:900px){[data-shell="public"] .wgt .foot--sb .ft__bot > span{flex-basis:auto}}
-@media (max-width:639px){[data-shell="public"] .wgt .foot--sb .ft__city ul{grid-template-columns:1fr 1fr}}
 
 /* Cookie-Hinweis: auf breiten Bildschirmen schwebende Karte unten rechts wie in der Sandbox. */
 @media (min-width:1280px){

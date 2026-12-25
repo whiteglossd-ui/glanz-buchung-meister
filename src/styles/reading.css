@@ -213,10 +213,6 @@
 }
 /* Auch bei doppelter Grundschrift kann eine ganze Zeile für eine
    Option genutzt werden. Die Reihenfolge der Auswahl bleibt gleich. */
-.wgt .quick-card .quick-options { container: quick-options / inline-size; }
-@container quick-options (width < 15.75rem) {
-  .wgt .quick-card .quick-pills { grid-template-columns: minmax(0, 1fr); }
-}
 @media (max-width: 820px) {
   [data-shell="public"] .wgt main .tabs button { padding-inline: .25em; }
   .wgt .tabs { grid-template-columns: 1.18fr 1fr 1fr; }

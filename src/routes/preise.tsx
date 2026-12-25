@@ -4,7 +4,7 @@ import { ceramicWheels, klassenPreis, priced, surfaceNotice } from "@/data/price
 import { PackageLink } from "@/components/offer-facts";
 import { sandboxHeroPreload } from "@/lib/sandbox-hero";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { LazyConfigurator } from "@/components/lazy-configurator";
+import { KonfiguratorCta } from "@/components/konfigurator-cta";
 import { WhatsAppPhotoCta } from "@/components/whatsapp-photo-cta";
 import { PageHero } from "@/components/page-hero";
 import { GoogleRating } from "@/components/google-rating";
@@ -28,9 +28,9 @@ import { workshopCopy } from "@/data/workshop-hours";
 import { pageHead } from "@/lib/seo";
 import { faqPageJsonLd, pricePageJsonLd } from "@/lib/page-schema";
 import { serializeJsonLd } from "@/lib/json-ld";
-import { bookingQuery, parseBookingSelection } from "@/lib/booking-selection";
+import { bookingQuery } from "@/lib/booking-selection";
+import { leseWunsch } from "@/lib/konfigurator-wunsch";
 import { eur, money } from "@/lib/utils";
-import { BOOKING_JUMP } from "@/lib/booking-anchor-focus";
 import { ctaGhost, ctaPrimary, PriceLine } from "@/components/ui";
 import { lossburgAddressLabel, lossburgLocation } from "@/data/home-location";
 import "@/components/dark/home-partner.css";
@@ -81,7 +81,7 @@ export const Route = createFileRoute("/preise")({
 });
 
 function PreisePage() {
-  const { paket, ort } = parseBookingSelection(Route.useSearch());
+  const wunsch = leseWunsch(Route.useSearch());
 
   return (
     <main id="main-content" tabIndex={-1}>
@@ -105,14 +105,7 @@ function PreisePage() {
           { label: "Preise & Pakete" },
         ]}
         actions={
-          <>
-            <Link to="/konfigurator" className={ctaPrimary}>
-              Preis direkt berechnen
-            </Link>
-            <Link to="/freudenstadt-lossburg" hash="buchung" hashScrollIntoView={BOOKING_JUMP} className={ctaGhost}>
-              Termin für Loßburg anfragen
-            </Link>
-          </>
+          <KonfiguratorCta wunsch={wunsch} className={ctaPrimary}>Preis für dein Auto berechnen</KonfiguratorCta>
         }
       >
         <GoogleRating />
@@ -159,8 +152,8 @@ function PreisePage() {
                     {p.id === "keramik" || p.id === "highend" ? " · Politur vor dem Versiegeln inklusive" : ""}
                   </p>
                   <div className="pricing-actions">
-                    <PackageLink pack={p} className={ctaPrimary}>
-                      Paketdetails<span className="sr-only"> für {p.name}</span>
+                    <PackageLink pack={p} className={ctaGhost}>
+                      {p.name.replace(/^White-Gloss /, "")} ansehen
                     </PackageLink>
                   </div>
                   <details className="pack__det">
@@ -196,8 +189,6 @@ function PreisePage() {
           </div>
           <Link
             to="/freudenstadt-lossburg"
-            hash="buchung"
-            hashScrollIntoView={BOOKING_JUMP}
             className="tlink shrink-0"
           >
             Zur Werkstatt Loßburg <span aria-hidden="true">→</span>
@@ -354,26 +345,16 @@ function PreisePage() {
           </div>
         </section>
 
+        {/* Der Anker bleibt: Anzeigen und alte Links führen hierher. Gebucht wird nur noch im Konfigurator. */}
         <div id="buchung" className="pricing-section">
           <h2 id="buchung-heading" tabIndex={-1} className="pricing-section-title">
-            Preis berechnen
+            Dein Preis in drei Schritten
           </h2>
-          <p className="pricing-intro mb-6">
-            Zustand und Politur mit einrechnen?{" "}
-            <Link to="/konfigurator" className="underline underline-offset-4">
-              Zum Preis-Konfigurator
-            </Link>
-            <br />
-            Du bist dir unsicher, was dein Auto braucht?{" "}
-            <Link to="/" hash="rundum-anfrage" hashScrollIntoView={BOOKING_JUMP} className="underline underline-offset-4">
-              Rundum-Service ohne Paketwahl anfragen
-            </Link>
+          <p className="pricing-intro">
+            Nenne uns dein Auto und seinen Zustand. Der Konfigurator empfiehlt dir das passende Paket, rechnet Größe und
+            Verschmutzung ein und zeigt dir den Gesamtpreis. Am Ende wählst du deinen Wunschtermin und schickst die Anfrage ab.
           </p>
-          <LazyConfigurator
-            eager={Boolean(paket || ort)}
-            initialPackage={paket}
-            initialCity={ort}
-          />
+          <KonfiguratorCta wunsch={wunsch} className={`${ctaPrimary} mt-6`}>Preis &amp; Termin anfragen</KonfiguratorCta>
           <details className="home-disclosure mt-6">
             <summary>Wann kann ich mein Auto abgeben?</summary>
             <p className="muted small">{workshopCopy.booking}</p>

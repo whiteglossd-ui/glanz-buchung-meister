@@ -150,7 +150,7 @@ async function verifyCardWithoutJavaScript() {
     const destinations = hrefs.map(href => new URL(href, contactCard.cardUrl).href);
     assert.deepEqual(destinations, [
       canonicalOrigin + "/visitenkarte.vcf", "tel:" + contactCard.phone, contactCard.whatsapp,
-      canonicalOrigin + "/kontakt", canonicalOrigin + "/preise",
+      canonicalOrigin + "/konfigurator", canonicalOrigin + "/preise",
     ]);
     const links = await page.locator("a[href]").evaluateAll(nodes => nodes.map(a => ({
       href: a.getAttribute("href"),

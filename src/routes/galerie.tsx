@@ -1,5 +1,5 @@
+import { KonfiguratorCta } from "@/components/konfigurator-cta";
 import { heroText } from "@/components/hero-text";
-import { BOOKING_JUMP } from "@/lib/booking-anchor-focus";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { CustomerPhotoGallery } from "@/components/customer-photo-gallery";
 import { CustomerProjectStory } from "@/components/customer-project-story";
@@ -69,9 +69,7 @@ function GaleriePage() {
         alt=""
         crumbs={[{ label: "Startseite", to: "/" }, { label: "Ergebnisse" }]}
         actions={
-          <Link to="/" hash="buchung" hashScrollIntoView={BOOKING_JUMP} className={ctaPrimary}>
-            Termin anfragen
-          </Link>
+          <KonfiguratorCta className={ctaPrimary} />
         }
       />
       <SbSection>

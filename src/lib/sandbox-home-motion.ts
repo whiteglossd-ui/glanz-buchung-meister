@@ -1,66 +1,47 @@
 import { exitOnScrollDown } from "@/lib/page-motion";
-import { scrollChapter } from "@/lib/scroll-chapter";
 
 /**
  * Scrollgekoppelte Kapitel der Startseite im Sandbox-Aufbau (15.12.2026):
- * Hero-Ausstieg, Statement Wort für Wort, Ablauf als fixiertes Kapitel,
- * horizontale Galerie, Hintergrund-Parallaxe und Auftritt der Pakete.
+ * Hero-Ausstieg, Statement Wort für Wort, Hintergrund-Parallaxe und Auftritt der Blöcke.
+ * Kein Abschnitt hält die Seite fest (Lars, 25.12.2026): Ablauf und Galerie scrollen normal mit,
+ * die Galerie lässt sich seitwärts wischen oder mit den Pfeilen blättern.
  * Alles läuft nur beim Herunterscrollen. Beim Zurückscrollen bleibt der erreichte Stand stehen.
  * Nur Klassen und transform werden gesetzt; ohne Bewegung (reduced motion)
  * oder in flachen Fenstern zeigt das CSS alle Inhalte statisch.
  */
 export function sandboxHomeMotion(root: HTMLElement, signal: AbortSignal) {
   const still = matchMedia("(prefers-reduced-motion: reduce), (max-height: 560px)");
-  const wide = matchMedia("(min-width: 900px)");
   const stmt = root.querySelector<HTMLElement>(".sh-stmt");
   const words = stmt ? [...stmt.querySelectorAll<HTMLElement>(".sh-word")] : [];
   const stmtP = stmt?.querySelector<HTMLElement>(".sh-stmt__p");
-  const pin = root.querySelector<HTMLElement>(".sh-pin");
-  const steps = pin ? [...pin.querySelectorAll<HTMLElement>(".sh-step")] : [];
-  const bars = pin ? [...pin.querySelectorAll<HTMLElement>(".sh-prog i")] : [];
-  const shots = pin ? [...pin.querySelectorAll<HTMLElement>(".sh-shots img")] : [];
-  const hs = root.querySelector<HTMLElement>(".sh-hs");
-  const track = hs?.querySelector<HTMLElement>(".sh-track");
-  const hsBar = hs?.querySelector<HTMLElement>(".sh-hs__bar i");
+  const track = root.querySelector<HTMLElement>(".sh-track");
+  const trackBar = root.querySelector<HTMLElement>(".sh-hs__bar i");
+  const trackButtons = [...root.querySelectorAll<HTMLButtonElement>("[data-track]")];
   const hero = root.querySelector<HTMLElement>(".reel__ch--0");
   const backdrops = [...root.querySelectorAll<HTMLElement>(".sbs__bg")].flatMap((frame) => {
     const image = frame.querySelector<HTMLElement>("img");
     return image ? [{ frame, image }] : [];
   });
   let pending = 0;
-  let dist = 0;
   let lastY = scrollY;
   let up = false;
   let exit = 0;
   let read = 0;
   const depth = new Map<HTMLElement, number>();
 
+  /** 0, wenn der Satz unten ins Bild kommt, 1, sobald er in der Mitte steht. */
   const progress = (el: HTMLElement) => {
     const r = el.getBoundingClientRect();
-    return Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - innerHeight)));
+    return Math.min(1, Math.max(0, (innerHeight * 0.95 - r.top) / (innerHeight * 0.45 + r.height / 2)));
   };
 
-  // Die Höhe des Abschnitts legt das CSS fest (Spurbreite aus dem Markup); hier wird sie nur gelesen.
-  const hsIn = hs?.querySelector<HTMLElement>(".sh-hs__in");
-  function measure() {
-    if (!hs || !track || !hsIn) return;
-    if (still.matches || !wide.matches) {
-      track.style.transform = "";
-      dist = 0;
-      return;
-    }
-    dist = Math.max(0, hs.offsetHeight - hsIn.offsetHeight);
-  }
-  function drawTrack(p: number) {
-    if (!track || dist <= 0) return;
-    track.style.transform = `translate3d(${-p * dist}px,0,0)`;
-    if (hsBar) hsBar.style.transform = `scaleX(${p})`;
-  }
-  function drawSteps(p: number) {
-    const index = Math.min(steps.length - 1, Math.floor(p * steps.length));
-    steps.forEach((s, i) => s.classList.toggle("on", i === index));
-    bars.forEach((b, i) => b.classList.toggle("on", i <= index));
-    shots.forEach((img, i) => img.classList.toggle("on", i <= index));
+  // Galerie: Der Balken zeigt, wie weit man geblättert hat. Am Anfang und Ende ruht der passende Pfeil.
+  function drawTrack() {
+    if (!track) return;
+    const weg = track.scrollWidth - track.clientWidth;
+    const p = weg > 0 ? Math.min(1, Math.max(0, track.scrollLeft / weg)) : 1;
+    if (trackBar) trackBar.style.transform = `scaleX(${p})`;
+    for (const button of trackButtons) button.disabled = weg <= 0 || (button.dataset.track === "1" ? p >= 0.995 : p <= 0.005);
   }
 
   function update() {
@@ -68,7 +49,6 @@ export function sandboxHomeMotion(root: HTMLElement, signal: AbortSignal) {
     if (still.matches) {
       words.forEach((w) => w.classList.add("on"));
       stmtP?.classList.add("on");
-      steps.forEach((s) => s.classList.add("on"));
       hero?.style.removeProperty("--sh-p");
       backdrops.forEach(({ image }) => { image.style.transform = ""; });
       return;
@@ -93,8 +73,9 @@ export function sandboxHomeMotion(root: HTMLElement, signal: AbortSignal) {
       image.style.transform = `translate3d(0,${(k * -14).toFixed(2)}%,0) scale(1.08)`;
     }
     if (stmt) {
-      read = stmt.getBoundingClientRect().top >= innerHeight ? 0 : Math.max(read, progress(stmt));
-      const lit = Math.round(Math.min(1, read * 1.25) * words.length);
+      const satz = stmt.querySelector<HTMLElement>("h2") ?? stmt;
+      read = stmt.getBoundingClientRect().top >= innerHeight ? 0 : Math.max(read, progress(satz));
+      const lit = Math.round(Math.min(1, read * 1.1) * words.length);
       words.forEach((w, i) => w.classList.toggle("on", i < lit));
       stmtP?.classList.toggle("on", read > 0.82);
     }
@@ -104,39 +85,25 @@ export function sandboxHomeMotion(root: HTMLElement, signal: AbortSignal) {
   const request = () => {
     if (!pending && !signal.aborted) pending = requestAnimationFrame(update);
   };
-  const remeasure = () => {
-    measure();
-    request();
-  };
-  // Tastatur: Fokus in der seitwärts laufenden Spur scrollt die Seite zur Karte,
-  // statt den abgeschnittenen Rahmen zu verschieben.
-  track?.addEventListener("focusin", (event) => {
-    if (!hs || !hsIn || dist <= 0) return;
-    hsIn.scrollLeft = 0;
-    const card = (event.target as HTMLElement).closest<HTMLElement>(".sh-card");
-    if (!card) return;
-    const pad = parseFloat(getComputedStyle(track).paddingLeft) || 0;
-    const p = Math.min(1, Math.max(0, (card.offsetLeft + card.offsetWidth + pad - innerWidth) / dist));
-    const top = hs.getBoundingClientRect().top + scrollY + p * (hs.offsetHeight - innerHeight);
-    scrollTo({ top, behavior: "instant" });
-  }, { signal });
-  if (pin && steps.length) scrollChapter(pin, () => !still.matches, drawSteps, signal);
-  if (hs && hsIn && track) scrollChapter(hs, () => !still.matches && wide.matches, drawTrack, signal);
+  for (const button of trackButtons)
+    button.addEventListener("click", () => {
+      track?.scrollBy({ left: Number(button.dataset.track) * track.clientWidth * 0.8, behavior: still.matches ? "auto" : "smooth" });
+    }, { signal });
+  track?.addEventListener("scroll", drawTrack, { passive: true, signal });
   addEventListener("scroll", request, { passive: true, signal });
-  addEventListener("resize", remeasure, { signal });
-  still.addEventListener("change", remeasure, { signal });
-  wide.addEventListener("change", remeasure, { signal });
+  addEventListener("resize", () => { drawTrack(); request(); }, { signal });
+  still.addEventListener("change", request, { signal });
   signal.addEventListener("abort", () => {
     cancelAnimationFrame(pending);
-    if (track) track.style.transform = "";
     hero?.style.removeProperty("--sh-p");
     backdrops.forEach(({ image }) => { image.style.transform = ""; });
   }, { once: true });
-  remeasure();
+  drawTrack();
+  request();
   revealBlocks(root, still, signal);
 }
 
-const BLOCKS = ".sh-tabs, .sh-pkg, .sh-pk__note, .sh-partner, .sh-stp, .sh-cta, .sh-acc, .sh-loc__switch";
+const BLOCKS = ".sh-step, .sh-track, .sh-tabs, .sh-pkg, .sh-pk__note, .sh-partner, .sh-stp, .sh-cta, .sh-acc, .sh-loc__switch";
 
 /**
  * Auftritt wie in der Sandbox: Karten steigen gestaffelt auf, Paketpreise zählen hoch.

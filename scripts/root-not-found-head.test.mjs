@@ -3,7 +3,6 @@ import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import test from "node:test";
 import { site } from "../src/data/site.ts";
-import { BOOKING_JUMP } from "../src/lib/booking-anchor-focus.ts";
 
 const require = createRequire(import.meta.url);
 const ts = require("typescript");
@@ -55,7 +54,7 @@ new Function("require", "exports", notFoundCompiled.outputText)((specifier) => {
   if (specifier === "@tanstack/react-router") return routerApi;
   if (specifier === "@/components/ui") return { ctaPrimary: "primary", ctaGhost: "secondary" };
   if (specifier === "@/data/site") return { site };
-  if (specifier === "@/lib/booking-anchor-focus") return { BOOKING_JUMP };
+  if (specifier === "@/components/konfigurator-cta") return { KonfiguratorCta: () => createElement("a", { href: "/konfigurator" }, "Preis & Termin anfragen") };
   throw new Error(`Unexpected NotFound dependency: ${specifier}`);
 }, notFoundExports);
 

@@ -1,3 +1,4 @@
+import { KonfiguratorCta } from "@/components/konfigurator-cta";
 import { imageDescription } from "@/lib/image-description";
 import { businessProfile } from "@/lib/page-schema";
 import { Link } from "@tanstack/react-router";
@@ -155,6 +156,9 @@ function OptionFigure({ option }: { option: LandingOption }) {
   );
 }
 
+/** Partnerseite → Partnerleistung im Konfigurator. */
+const PARTNER = { "dellen-druecken": "dellen", "smart-repair": "smart-repair", folierung: "folierung", lackierarbeiten: "lackierung" } as const;
+
 export function PartnerLanding({ config: eingebaut }: { config: PartnerLandingConfig }) {
   // Im Panel geänderte Texte gehen vor.
   const config: PartnerLandingConfig = {
@@ -162,7 +166,7 @@ export function PartnerLanding({ config: eingebaut }: { config: PartnerLandingCo
     ...panelInhalte().seiten[eingebaut.path],
     faqs: [...mitPanelFragen(eingebaut.faqs), ...neuePanelFragen(eingebaut.path)],
   };
-  const inquiry = config.id;
+  const wunsch = { partner: PARTNER[config.id] };
   const url = absUrl(config.path);
   const serviceLd = {
     "@context": "https://schema.org",
@@ -243,9 +247,9 @@ export function PartnerLanding({ config: eingebaut }: { config: PartnerLandingCo
           </h1>
           <p className="pl-hero__lead">{config.lead}</p>
           <div className="pl-hero__actions">
-            <Link to="/" search={{ anliegen: inquiry }} hash="rundum-anfrage" hashScrollIntoView={false} className="btn btn--solid">
+            <KonfiguratorCta wunsch={wunsch}>
               {config.primaryCta} <span className="arr" aria-hidden="true">→</span>
-            </Link>
+            </KonfiguratorCta>
             <a href={site.whatsapp} className="btn btn--line" target="_blank" rel="noopener noreferrer">
               Fotos per WhatsApp
             </a>
@@ -426,9 +430,7 @@ export function PartnerLanding({ config: eingebaut }: { config: PartnerLandingCo
           </div>
           <div id="anfrage" className="pl-inquiry__form">
             <p className="muted">{config.inquiryHint}</p>
-            <Link to="/" search={{ anliegen: inquiry }} hash="rundum-anfrage" hashScrollIntoView={false} className="btn btn--solid">
-              {config.inquiryTitle}
-            </Link>
+            <KonfiguratorCta wunsch={wunsch}>{config.inquiryTitle}</KonfiguratorCta>
           </div>
           <p className="muted pl-inquiry__phone">
             Lieber direkt sprechen? <a href={site.phoneHref}>{site.phoneDisplay}</a>

@@ -312,6 +312,7 @@ createServer(async (req, res) => {
           "update outbound_queue set next_attempt_at=now() where booking_id=$1 and status='queued' and attempt_count>0 and last_error_code is not null",
           [flags.retryBookingId],
         );
+        await pg.query("update panel_intake_queue set next_attempt_at=now() where booking_id=$1 and state='failed'", [flags.retryBookingId]);
       }
       if (pg && !pg.__qaWrapped) {
         const query = pg.query.bind(pg);

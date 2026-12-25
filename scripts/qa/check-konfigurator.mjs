@@ -165,6 +165,16 @@ async function flow(width, height, versuch = 1) {
   await klick(".hilfe__form button");
   await page.waitForSelector("[data-hilfe-unbekannt]", { timeout: 10_000 }).catch(() => undefined);
   pruefe((await zeigt("[data-hilfe-unbekannt]")) === 1 && !(await zeigt("[data-hilfe-antwort]")) && (await zeigt('.hilfe__wege a[href^="tel:"]')) === 1, "Hilfe: Unbekanntes ehrlich mit Kontakt", "Hilfe erfindet eine Antwort oder nennt keinen Kontakt");
+  // Geführte Auswahl (Lars, 25.12.2026): Marke, Modell und Baujahr nur antippen, das nächste Feld öffnet sich von selbst.
+  for (const [name, wert] of [["marke", "Audi"], ["modell", "A3"], ["baujahr", "2021"]]) {
+    if (name === "marke") await page.fill('[name="marke"]', "");
+    await page.locator(`[name="${name}"]`).click();
+    if (name !== "marke") await page.fill(`[name="${name}"]`, "");
+    await page.locator(`[data-auswahl="${name}"] [data-option-wert="${wert}"]`).click();
+  }
+  gleich("Auto nur durch Antippen gewählt", [await page.locator('[name="marke"]').inputValue(), await page.locator('[name="modell"]').inputValue(), await page.locator('[name="baujahr"]').inputValue(), await page.locator("[data-erkannt]").getAttribute("data-erkannt")], ["Audi", "A3", "2021", "kompakt"]);
+  await passt("Auto antippen");
+  await auto({ marke: "VW", modell: "Golf", baujahr: "2019" });
   await weiter("innen");
   await klick("[data-weiter]");
   pruefe(/wähle/.test(await text(".kf-error")), "VW Golf 2019: nach dem Auto direkt zum Innenraum, Antwort ist Pflicht", "Innenraum ohne Antwort übersprungen");
@@ -287,7 +297,7 @@ async function flow(width, height, versuch = 1) {
   await weiter("uebersicht");
   await page.fill('input[autocomplete="name"]', "Synthetische Prüfanfrage");
   await page.fill('input[autocomplete="email"]', "luxus@example.invalid");
-  await page.locator(".kf-consent input").check();
+  await page.locator('.kf-consent input[name="datenschutz"]').check();
   const knopf = await text("[data-senden]");
   await klick("[data-senden]");
   const rueckruf = await text(".kf-error");
@@ -308,6 +318,11 @@ async function flow(width, height, versuch = 1) {
   await shot("2-leistungen");
   await weiter("uebersicht");
   gleich("Übersicht Gesamtpreis", await page.locator("[data-preis-gesamt]").getAttribute("data-preis-gesamt"), "439 €");
+  // Lars, 25.12.2026: Auto, Zustand, Paket, Preis, Spezialleistungen, Hol-Bring, Termin, Kontakt. Paket und Klasse werden hier nicht noch einmal abgefragt.
+  gleich("Übersicht in der Reihenfolge von Lars", await page.locator(".kf-step").evaluate((step) => ["#kf-angaben", "[data-paket-uebersicht]", ".kf-bill", '[data-bereich="partner"]', "#kf-uebergabe", "[data-terminwunsch]", "#kf-kontakt", "[data-senden]"]
+    .map((selector) => step.querySelector(selector)).every((element, index, all) => element && (!index || all[index - 1].compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING))), true);
+  gleich("Übersicht fragt weder Paket noch Klasse ab", await page.locator('.kf-step :is([data-paket-karte], [data-paket-wahl], [data-aufbau], input[name="paket"], input[name="vehicleClass"], select)').count(), 0);
+  gleich("Übersicht nennt das Paket", await page.locator("[data-paket-uebersicht]").getAttribute("data-paket-uebersicht"), "signature");
   // Übergabe steht in der Übersicht (Planung Lars), Kontakt am Ende.
   gleich("Selbst bringen: Annahmeorte", await zeigt('input[name="annahme"]'), 2);
   await passt("Übersicht mit Selbst bringen");
@@ -345,7 +360,7 @@ async function flow(width, height, versuch = 1) {
   const email = `konfigurator-${width}-${versuch}@example.invalid`;
   await page.fill('input[autocomplete="email"]', email);
   await page.fill('input[type="date"]', saturday());
-  await page.locator(".kf-consent input").check();
+  await page.locator('.kf-consent input[name="datenschutz"]').check();
   await klick("[data-senden]");
   pruefe(/Montag bis Freitag/.test(await text(".kf-error")), "Wochenendtermin abgelehnt", "Wochenende nicht abgelehnt");
   const feiertagsTag = [...Array(360).keys()].map((offset) => new Date(Date.now() + (offset + 2) * 86_400_000)).find((d) => ![0, 6].includes(d.getUTCDay()) && feiertag(d.toISOString().slice(0, 10)));

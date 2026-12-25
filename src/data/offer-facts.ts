@@ -44,10 +44,12 @@ export const packagePrice = (id: PackageId) => packages.find((p) => p.id === id)
 export function packagePath(id: PackageId) {
   return `/pakete/${packageSlug[id]}`;
 }
+/** Kennungen aus Anzeigen. `oppref` braucht die freiwillige OpenAI-Messung im Konfigurator. */
+export const KAMPAGNE = /^(utm_\w+|gclid|gbraid|wbraid|oppref)$/i;
 export function campaignQuery(search: string) {
   const params = new URLSearchParams(search);
   for (const key of [...params.keys()])
-    if (!/^(utm_\w+|gclid|gbraid|wbraid)$/i.test(key)) params.delete(key);
+    if (!KAMPAGNE.test(key)) params.delete(key);
   return params;
 }
 export function pickupLine(city: City) {

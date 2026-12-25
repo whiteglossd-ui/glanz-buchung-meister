@@ -3,11 +3,10 @@ import { serializeJsonLd } from "@/lib/json-ld";
 import { faqPageJsonLd } from "@/lib/page-schema";
 import { Link } from "@tanstack/react-router";
 
-import { ctaGhost, ctaPrimary } from "@/components/ui";
+import { ctaGhost } from "@/components/ui";
 import { detailingFaqs, leasingFromPrice, aktivePakete, services, site, type City } from "@/data/site";
 import { cityPlanningText } from "@/lib/city-logistics";
 import { CityQuestions } from "@/components/city-questions";
-import { BOOKING_JUMP } from "@/lib/booking-anchor-focus";
 import { PartnerCityLinks } from "@/components/partner-city-links";
 import { isConsolidatedService, serviceAreaLink } from "@/lib/seo-policy";
 import type { CityLocalProof } from "@/data/local-proof";
@@ -91,7 +90,7 @@ export function CityRegionalService({
               </p>
               <span className="font-display text-lg">ab {eur(item.price)}</span>{" "}
               <PackageLink pack={item} city={city} className="underline">
-                Paketdetails<span className="sr-only"> mit Abholung in {city.name}</span>
+                {item.name.replace(/^White-Gloss /, "")} ansehen
               </PackageLink>
             </li>
           ))}
@@ -149,9 +148,6 @@ export function CityRegionalService({
               : "Sag uns, ob du das Auto vor dem nächsten Arbeitstag oder einem Leasingtermin zurückbrauchst. Wir stimmen die Zeiten vorab mit dir ab."}
           </p>
           <div className="mt-7 flex flex-wrap gap-3">
-            <Link to="/" search={{ ort: city.slug }} hash="buchung" hashScrollIntoView={BOOKING_JUMP} className={ctaPrimary}>
-              Termin anfragen
-            </Link>
             <Link to="/galerie" className={ctaGhost}>
               Ergebnisse ansehen
             </Link>

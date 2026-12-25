@@ -1,7 +1,7 @@
+import { KonfiguratorCta } from "@/components/konfigurator-cta";
 import { PackageLink } from "@/components/offer-facts";
 import { faqPageJsonLd } from "@/lib/page-schema";
 import { sandboxHeroPreload } from "@/lib/sandbox-hero";
-import { BOOKING_JUMP } from "@/lib/booking-anchor-focus";
 import { serializeJsonLd } from "@/lib/json-ld";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageHero } from "@/components/page-hero";
@@ -55,18 +55,16 @@ function FaqPage() {
         crumbs={[{ label: "Startseite", to: "/" }, { label: "Häufige Fragen" }]}
         actions={
           <>
-            <Link to="/" hash="buchung" hashScrollIntoView={BOOKING_JUMP} className={ctaPrimary}>
-              Termin anfragen
-            </Link>
+            <KonfiguratorCta className={ctaPrimary} />
             <a href={site.phoneHref} className={ctaGhost}>
               {site.phoneDisplay}
             </a>
           </>
         }
       />
-        <nav aria-label="Paketdetails" className="flex flex-wrap gap-5 pt-8">
+        <nav aria-label="Pakete" className="flex flex-wrap gap-5 pt-8">
           {aktivePakete.map((p) => (
-            <PackageLink key={p.id} pack={p}>{p.name} · Paketdetails</PackageLink>
+            <PackageLink key={p.id} pack={p}>{p.name} ansehen</PackageLink>
           ))}
         </nav>
       <div className="wrap">

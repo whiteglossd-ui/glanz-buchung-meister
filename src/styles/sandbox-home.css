@@ -37,8 +37,8 @@
 }
 
 /* ---------- Statement: Wort für Wort ---------- */
-[data-shell="public"] .wgt .sh-stmt{position:relative;height:230vh;height:230svh}
-[data-shell="public"] .wgt .sh-stmt__in{position:sticky;top:0;height:100vh;height:100svh;display:flex;flex-direction:column;justify-content:center;padding:0 var(--sb-pad)}
+[data-shell="public"] .wgt .sh-stmt{position:relative}
+[data-shell="public"] .wgt .sh-stmt__in{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding:0 var(--sb-pad)}
 [data-shell="public"] .wgt .sh-stmt h2{font:300 clamp(38px,6.6vw,112px)/1.02 var(--sb-disp);max-width:19ch;margin:0;color:var(--sb-fg)}
 /* Noch nicht beleuchtete Wörter bleiben mit 3:1 lesbar (große Schrift, WCAG 1.4.3). */
 [data-shell="public"] .wgt .sh-word{display:inline;opacity:.4;transition:opacity .25s linear}
@@ -51,83 +51,51 @@
   [data-shell="public"] .wgt .sh-stmt__p{opacity:1;transform:none}
 }
 
-/* ---------- Ablauf: fixiertes Kapitel ---------- */
-[data-shell="public"] .wgt .sh-pin{position:relative;height:420vh;height:420svh;border-top:1px solid var(--sb-line)}
-[data-shell="public"] .wgt .sh-pin__in{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;display:grid;gap:clamp(20px,4vw,64px);
-  padding:calc(76px + env(safe-area-inset-top)) var(--sb-pad) 28px;grid-template-rows:auto minmax(0,1fr)}
+/* ---------- Ablauf: vier Schritte mit Foto, scrollt normal mit (Lars, 25.12.2026) ---------- */
+[data-shell="public"] .wgt .sh-pin{border-top:1px solid var(--sb-line)}
+[data-shell="public"] .wgt .sh-pin__in{display:grid;gap:clamp(32px,4vw,56px);padding:var(--section-space) var(--sb-pad)}
+[data-shell="public"] .wgt .sh-pin__head{display:grid;gap:16px}
 [data-shell="public"] .wgt .sh-pin__head .sh-h2{font-size:var(--section-size);max-width:24ch;margin-top:6px}
-[data-shell="public"] .wgt .sh-pin__lead{margin:16px 0 0;max-width:46ch;color:var(--sb-mute)}
-[data-shell="public"] .wgt .sh-pin__body{position:relative;display:grid;gap:clamp(14px,4vw,40px);min-height:0;grid-template-rows:auto auto minmax(0,1fr)}
-[data-shell="public"] .wgt .sh-steps{list-style:none;margin:0;padding:0;position:relative;display:grid;align-content:start;border:0}
-[data-shell="public"] .wgt .sh-step{display:block;grid-area:1/1;margin:0;padding:0;border:0;opacity:0;transform:translateY(24px);
-  transition:opacity .6s var(--sb-ease),transform .8s var(--sb-ease);pointer-events:none}
-[data-shell="public"] .wgt .sh-step.on{opacity:1;transform:none;pointer-events:auto}
-[data-shell="public"] .wgt .sh-step__n{display:block;font:300 clamp(44px,10vw,150px)/1 var(--sb-disp);color:rgba(255,255,255,.4)}
-[data-shell="public"] .wgt .sh-step__t{font:300 clamp(28px,4vw,56px)/1.05 var(--sb-disp);margin:2px 0 10px;color:var(--sb-fg)}
-[data-shell="public"] .wgt .sh-step p{max-width:40ch;margin:0;color:#d5d6d9}
-[data-shell="public"] .wgt .sh-prog{display:flex;gap:6px;width:min(280px,100%)}
-[data-shell="public"] .wgt .sh-prog i{flex:1;height:2px;background:var(--sb-line);overflow:hidden;position:relative}
-[data-shell="public"] .wgt .sh-prog i::after{content:"";position:absolute;inset:0;background:var(--sb-fg);transform:scaleX(0);transform-origin:left;transition:transform .8s var(--sb-ease-io)}
-[data-shell="public"] .wgt .sh-prog i.on::after{transform:scaleX(1)}
-[data-shell="public"] .wgt .sh-shots{position:relative;border-radius:18px;overflow:hidden;background:var(--sb-bg2);min-height:30svh}
-[data-shell="public"] .wgt .sh-shots img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;clip-path:inset(100% 0 0 0);transform:scale(1.08);
-  transition:clip-path 1s var(--sb-ease-io),transform 1.4s var(--sb-ease)}
-[data-shell="public"] .wgt .sh-shots img.on,[data-shell="public"] .wgt .sh-shots img:first-child{clip-path:inset(0);transform:scale(1)}
-@media (min-width:900px){
-  [data-shell="public"] .wgt .sh-pin__in{grid-template-rows:none;grid-template-columns:1fr 1.1fr;align-items:center;padding-top:60px}
-  [data-shell="public"] .wgt .sh-pin__body{height:min(72vh,720px)}
-}
-/* Ohne Bewegung, ohne Skript oder in flachen Fenstern: alle Schritte untereinander. */
-@media (prefers-reduced-motion:reduce),(max-height:560px){
-  [data-shell="public"] .wgt .sh-pin{height:auto}
-  [data-shell="public"] .wgt .sh-pin__in{position:static;height:auto;padding-block:90px}
-  [data-shell="public"] .wgt .sh-pin__body{height:auto;grid-template-rows:none}
-  [data-shell="public"] .wgt .sh-step{grid-area:auto;opacity:1;transform:none;pointer-events:auto;margin-bottom:30px}
-  [data-shell="public"] .wgt .sh-prog,[data-shell="public"] .wgt .sh-shots{display:none}
-}
-@media (scripting:none){
-  [data-shell="public"] .wgt .sh-pin{height:auto}
-  [data-shell="public"] .wgt .sh-pin__in{position:static;height:auto}
-  [data-shell="public"] .wgt .sh-step{grid-area:auto;opacity:1;transform:none;margin-bottom:30px}
-}
+[data-shell="public"] .wgt .sh-pin__lead{margin:0;max-width:52ch;color:var(--sb-mute)}
+[data-shell="public"] .wgt .sh-steps{list-style:none;margin:0;padding:0;border:0;display:grid;gap:36px 20px;grid-template-columns:minmax(0,1fr)}
+[data-shell="public"] .wgt .sh-step{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 14px;align-content:start;align-items:baseline;margin:0;padding:0;border:0}
+[data-shell="public"] .wgt .sh-step > img{grid-column:1/-1;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;border-radius:16px;background:var(--sb-bg2);margin:0 0 18px}
+[data-shell="public"] .wgt .sh-step__n{font:300 28px/1 var(--sb-disp);color:var(--sb-mute)}
+[data-shell="public"] .wgt .sh-step__t{font:400 var(--subtitle-size)/1.16 var(--sb-disp);margin:0;color:var(--sb-fg)}
+[data-shell="public"] .wgt .sh-step p{grid-column:1/-1;max-width:46ch;margin:10px 0 0;color:#d5d6d9}
+@media (min-width:640px){[data-shell="public"] .wgt .sh-steps{grid-template-columns:repeat(2,minmax(0,1fr))}[data-shell="public"] .wgt .sh-step > img{aspect-ratio:4/3}}
+@media (min-width:900px){[data-shell="public"] .wgt .sh-pin__head{grid-template-columns:minmax(0,7fr) minmax(0,5fr);align-items:end}[data-shell="public"] .wgt .sh-pin__head .sh-eyebrow{grid-column:1/-1}}
+@media (min-width:1200px){[data-shell="public"] .wgt .sh-steps{grid-template-columns:repeat(4,minmax(0,1fr))}[data-shell="public"] .wgt .sh-step > img{aspect-ratio:4/5}}
 
-/* ---------- Ergebnisse: horizontale Galerie ---------- */
-/* Scrollstrecke = Spurbreite - Fensterbreite, rein aus CSS (Kartenhöhe x --sh-span aus dem Markup). */
-[data-shell="public"] .wgt .sh-hs{--sh-h:min(58svh,620px);--sh-gap:clamp(12px,1.6vw,24px);
-  --sh-dist:max(0px,calc(var(--sh-span,4) * var(--sh-h) + var(--sh-gaps,6) * var(--sh-gap) + 2 * var(--sb-pad) - 100vw));
-  position:relative;height:calc(var(--sh-dist) + 100vh);height:calc(var(--sh-dist) + 100svh);border-top:1px solid var(--sb-line)}
-[data-shell="public"] .wgt .sh-hs__in{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;display:flex;flex-direction:column;justify-content:center;gap:clamp(18px,3vh,36px)}
+/* ---------- Ergebnisse: Galerie zum Wischen, am PC auch mit Pfeilen ---------- */
+[data-shell="public"] .wgt .sh-hs{--sh-h:min(58svh,600px);--sh-gap:clamp(12px,1.6vw,24px);position:relative;border-top:1px solid var(--sb-line)}
+[data-shell="public"] .wgt .sh-hs__in{display:flex;flex-direction:column;gap:clamp(20px,3vh,36px);padding:var(--section-space) 0}
 [data-shell="public"] .wgt .sh-hs__head{padding:0 var(--sb-pad);display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap}
 [data-shell="public"] .wgt .sh-hs__head .sh-h2{margin-top:6px;max-width:18ch}
-[data-shell="public"] .wgt .sh-hs__all{font:400 12px/1 var(--sb-sans);letter-spacing:.2em;text-transform:uppercase;color:var(--sb-fg);text-decoration:none;border-bottom:1px solid var(--sb-line);padding:10px 0}
-[data-shell="public"] .wgt .sh-track{display:flex;gap:var(--sh-gap);padding:0 var(--sb-pad);will-change:transform;outline-offset:-2px}
-[data-shell="public"] .wgt .sh-card{flex:0 0 auto;min-width:0;height:var(--sh-h);aspect-ratio:3/4;border-radius:16px;overflow:hidden;position:relative;background:var(--sb-bg2);margin:0}
+[data-shell="public"] .wgt .sh-hs__nav{display:flex;align-items:center;gap:10px}
+[data-shell="public"] .wgt .sh-hs__all{font:400 12px/1 var(--sb-sans);letter-spacing:.2em;text-transform:uppercase;color:var(--sb-fg);text-decoration:none;border-bottom:1px solid var(--sb-line);padding:16px 0;margin-right:12px}
+[data-shell="public"] .wgt .sh-hs__btn{display:grid;place-items:center;width:48px;height:48px;padding:0 0 4px;border:1px solid rgba(255,255,255,.28);border-radius:50%;background:none;color:var(--sb-fg);font:400 26px/1 var(--sb-sans);cursor:pointer;touch-action:manipulation}
+[data-shell="public"] .wgt .sh-hs__btn:disabled{opacity:.35;cursor:default}
+[data-shell="public"] .wgt .sh-hs__btn:focus-visible{outline:2px solid #f4f3ed;outline-offset:3px}
+@media (hover:none),(scripting:none){[data-shell="public"] .wgt .sh-hs__btn{display:none}}
+[data-shell="public"] .wgt .sh-track{display:flex;gap:var(--sh-gap);padding:0 var(--sb-pad);outline-offset:-2px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scroll-padding-inline:var(--sb-pad);scrollbar-width:none}
+[data-shell="public"] .wgt .sh-track::-webkit-scrollbar{display:none}
+[data-shell="public"] .wgt .sh-card{flex:0 0 auto;min-width:0;height:var(--sh-h);aspect-ratio:3/4;border-radius:16px;overflow:hidden;position:relative;background:var(--sb-bg2);margin:0;scroll-snap-align:start}
 [data-shell="public"] .wgt .sh-card--wide{aspect-ratio:8/5}
 [data-shell="public"] .wgt .sh-card > img{width:100%;height:100%;object-fit:cover}
 [data-shell="public"] .wgt .sh-card figcaption{position:absolute;z-index:1;left:16px;bottom:14px;font:400 11px/1 var(--sb-sans);letter-spacing:.2em;text-transform:uppercase;text-shadow:0 1px 8px rgba(0,0,0,.8)}
 [data-shell="public"] .wgt figure.sh-card::after{content:"";position:absolute;inset:auto 0 0 0;height:34%;background:linear-gradient(transparent,rgba(0,0,0,.55));pointer-events:none}
-/* Kundenfilm als letzte Karte (Hochformat) */
+/* Kundenfilm im Hochformat */
 [data-shell="public"] .wgt .sh-card--film{aspect-ratio:9/16;overflow:visible;background:none}
 [data-shell="public"] .wgt .sh-card--film .showcase{height:100%;margin:0;border-radius:16px;overflow:hidden}
 [data-shell="public"] .wgt .sh-card--film video{width:100%;height:100%;object-fit:cover}
-/* Seitwärts wischen auch über dem Film (Galerie scrollt mobil nativ); der Zeitregler behält seine eigene Geste. */
+/* Seitwärts wischen auch über dem Film; der Zeitregler behält seine eigene Geste. */
 [data-shell="public"] .wgt .sh-card--film :is(.showcase, .showcase__toggle, video){touch-action:pan-x pan-y pinch-zoom}
 [data-shell="public"] .wgt .sh-hs__bar{margin:0 var(--sb-pad);height:2px;background:var(--sb-line);position:relative;overflow:hidden}
 [data-shell="public"] .wgt .sh-hs__bar i{position:absolute;inset:0;background:var(--sb-fg);transform:scaleX(0);transform-origin:left}
-@media (max-width:899px),(prefers-reduced-motion:reduce),(max-height:560px){
-  [data-shell="public"] .wgt .sh-hs{height:auto}
-  [data-shell="public"] .wgt .sh-hs__in{position:static;height:auto;padding:90px 0}
-  [data-shell="public"] .wgt .sh-track{overflow-x:auto;scroll-snap-type:x mandatory;transform:none!important;overscroll-behavior-x:contain;scrollbar-width:none}
-  [data-shell="public"] .wgt .sh-track::-webkit-scrollbar{display:none}
-  [data-shell="public"] .wgt .sh-card{scroll-snap-align:center;height:62svh}
-  [data-shell="public"] .wgt .sh-hs__bar{display:none}
-}
+@media (max-width:899px){[data-shell="public"] .wgt .sh-track{scroll-snap-type:x mandatory}[data-shell="public"] .wgt .sh-card{height:62svh;scroll-snap-align:center}}
 @media (max-height:560px){[data-shell="public"] .wgt .sh-card{height:80svh}}
-@media (scripting:none){
-  [data-shell="public"] .wgt .sh-hs{height:auto}
-  [data-shell="public"] .wgt .sh-hs__in{position:static;height:auto;padding:90px 0}
-  [data-shell="public"] .wgt .sh-track{overflow-x:auto}
-}
+@media (scripting:none){[data-shell="public"] .wgt .sh-hs__bar{display:none}}
 
 /* ---------- Vorher/Nachher ---------- */
 [data-shell="public"] .wgt .sh-ba{display:flex;flex-direction:column;gap:clamp(18px,3vh,32px);padding:clamp(70px,9vw,130px) var(--sb-pad);border-top:1px solid var(--sb-line)}
@@ -230,15 +198,13 @@
 
 /* ---------- Ohne Bewegung ---------- */
 @media (prefers-reduced-motion:reduce){
-  [data-shell="public"] .wgt .sh-stmt{height:auto}
-  [data-shell="public"] .wgt .sh-stmt__in{position:static;height:auto;min-height:0;padding-block:90px}
+  [data-shell="public"] .wgt .sh-stmt__in{min-height:0;padding-block:90px}
   [data-shell="public"] .wgt .sh-word{opacity:1;transition:none}
   [data-shell="public"] .wgt .sh-stmt__p{opacity:1;transform:none;transition:none}
   [data-shell="public"] .wgt .sh-cue i{animation:none}
 }
 @media (max-height:560px){
-  [data-shell="public"] .wgt .sh-stmt{height:auto}
-  [data-shell="public"] .wgt .sh-stmt__in{position:static;height:auto;padding-block:70px}
+  [data-shell="public"] .wgt .sh-stmt__in{min-height:0;padding-block:70px}
   [data-shell="public"] .wgt .sh-word{opacity:1}
   [data-shell="public"] .wgt .sh-stmt__p{opacity:1;transform:none}
 }
@@ -262,8 +228,18 @@
 [data-shell="public"] .wgt main .tabs.sh-tabs button{flex:1 1 auto;overflow-wrap:normal;word-break:normal;hyphens:manual}
 @media (max-width:820px){[data-shell="public"] .wgt main .tabs.sh-tabs{width:100%;border-radius:24px}}
 
-/* ---------- Buchung einspaltig (unter 1100 px): Karte nicht über die ganze Breite ziehen ---------- */
-@media (max-width:1099px){[data-shell="public"] .wgt .sh-end .quick-card{max-width:720px}}
+/* ---------- Weg zur Anfrage: drei Schritte im Konfigurator (Lars, 25.12.2026) ---------- */
+[data-shell="public"] .wgt .sh-weg{display:grid;gap:28px;min-width:0;padding:clamp(22px,3vw,40px);border:1px solid var(--sb-line);border-radius:22px;background:rgba(13,15,18,.72)}
+[data-shell="public"] .wgt .sh-weg__liste{display:grid;margin:0;padding:0;list-style:none;counter-reset:weg}
+[data-shell="public"] .wgt .sh-weg__liste li{display:grid;grid-template-columns:44px minmax(0,1fr);column-gap:12px;padding:18px 0;border-bottom:1px solid var(--sb-line);counter-increment:weg}
+[data-shell="public"] .wgt .sh-weg__liste li:first-child{padding-top:0}
+[data-shell="public"] .wgt .sh-weg__liste li::before{content:counter(weg);grid-row:1/span 2;font:300 30px/1.1 var(--sb-disp);color:var(--sb-mute)}
+[data-shell="public"] .wgt .sh-weg__liste h3{margin:0;font:400 clamp(20px,1.6vw,24px)/1.25 var(--sb-disp);color:var(--sb-fg)}
+[data-shell="public"] .wgt .sh-weg__liste p{margin:6px 0 0;color:var(--sb-mute);max-width:52ch}
+[data-shell="public"] .wgt .sh-weg__knopf{justify-content:center;width:100%;min-height:56px}
+[data-shell="public"] .wgt .sh-weg__direkt{margin:0;color:var(--sb-mute)}
+[data-shell="public"] .wgt .sh-weg__direkt a{display:inline-flex;align-items:center;min-height:44px;color:var(--sb-fg)}
+[data-shell="public"] .wgt .sh-end__title:focus{outline:none}
 
 /* ---------- Film-Standbild ohne JavaScript ----------
    Das <img> erhält seine Quelle erst nach dem Laden der Seite (es liegt unter dem Hero-Bild

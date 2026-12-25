@@ -1,5 +1,5 @@
+import { KonfiguratorCta } from "@/components/konfigurator-cta";
 import { OfferFacts } from "@/components/offer-facts";
-import { BOOKING_JUMP } from "@/lib/booking-anchor-focus";
 import { serializeJsonLd } from "@/lib/json-ld";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { PageHero } from "@/components/page-hero";
@@ -9,7 +9,7 @@ import type { Article } from "@/data/ratgeber";
 import { listPublishedCms } from "@/lib/cms.functions";
 import { cmsPublishedDate } from "@/lib/cms-date";
 import { logoJsonLdHref } from "@/data/media-src";
-import { services, site } from "@/data/site";
+import { packageSlug, services, site } from "@/data/site";
 import { pageHead } from "@/lib/seo";
 import { consolidatedServices } from "@/lib/seo-policy";
 import { articleBookingSelection, articleNavigation } from "@/lib/article-navigation";
@@ -72,7 +72,8 @@ export const Route = createFileRoute("/ratgeber/$slug")({
 function ArticlePage() {
   const a = Route.useLoaderData();
   const guide = articleNavigation[a.slug];
-  const request = articleBookingSelection(a.slug);
+  const { paket, ort, leistung } = articleBookingSelection(a.slug);
+  const request = { ...(paket ? { paket: packageSlug[paket] } : {}), ...(ort ? { ort } : {}), ...(leistung ? { leistung } : {}) };
   const service = services.find((s) => s.slug === guide?.service);
   const showsPrices =
     a.slug !== "hol-und-bringservice" &&
@@ -135,15 +136,7 @@ function ArticlePage() {
           { label: a.title },
         ]}
         actions={
-          <Link
-            to={request.leistung ? "/fahrzeug-zustand" : "/"}
-            search={request}
-            hash="buchung"
-            hashScrollIntoView={BOOKING_JUMP}
-            className={ctaPrimary}
-          >
-            Termin anfragen
-          </Link>
+          <KonfiguratorCta wunsch={request} className={ctaPrimary} />
         }
       />
       <div className="wrap">
@@ -217,8 +210,8 @@ function ArticlePage() {
               )}
               .{" "}
               {request.paket || request.leistung
-                ? "Deine Auswahl ist vorbelegt."
-                : "Paket und Ort sind frei wählbar."}
+                ? "Im Konfigurator ist die Leistung schon vorgemerkt."
+                : "Den Preis für dein Auto berechnest du im Konfigurator."}
               {pickupGuideSlugs.has(a.slug) ? (
                 <>
                   {" "}
@@ -231,15 +224,9 @@ function ArticlePage() {
               ) : null}
             </p>
           ) : null}
-          <Link
-            to={request.leistung ? "/fahrzeug-zustand" : "/"}
-            search={request}
-            hash="buchung"
-            hashScrollIntoView={BOOKING_JUMP}
-            className={`${ctaPrimary} mt-12`}
-          >
-            Termin anfragen
-          </Link>
+          <KonfiguratorCta wunsch={request} className={`${ctaPrimary} mt-12`}>
+            {request.leistung || request.paket ? "Mit dieser Auswahl Preis berechnen" : "Preis für dein Auto berechnen"}
+          </KonfiguratorCta>
           <h2 id="weitere-beitraege" className="mt-16 scroll-mt-28 font-display text-2xl">
             Weitere Beiträge
           </h2>

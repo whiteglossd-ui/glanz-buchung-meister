@@ -1,7 +1,7 @@
+import { KonfiguratorCta } from "@/components/konfigurator-cta";
 import { packagePrice } from "@/data/offer-facts";
 import { workshopCopy } from "@/data/workshop-hours";
 import { Link } from "@tanstack/react-router";
-import { BOOKING_JUMP } from "@/lib/booking-anchor-focus";
 import { ctaGhost, ctaPrimary } from "@/components/ui";
 import { ServiceDetail } from "@/components/service-detail";
 import { leasingFromPrice, aktivePakete, packages, site, type City } from "@/data/site";
@@ -12,7 +12,6 @@ import {
   cityAreaServiceNote,
   cityAreaWorkshopLine,
 } from "@/lib/city-area";
-import { serviceBookingSelection } from "@/lib/booking-selection";
 import { eur } from "@/lib/utils";
 
 /**
@@ -22,7 +21,6 @@ import { eur } from "@/lib/utils";
  * `city-area-pages.ts`.
  */
 export function CityAreaGuide({ city, area }: { city: City; area: CityAreaPage }) {
-  const request = serviceBookingSelection("fahrzeugaufbereitung", city.slug);
   const n = city.name;
   const keramik = packages.find((p) => p.id === "keramik")!;
   const facts = [
@@ -72,15 +70,9 @@ export function CityAreaGuide({ city, area }: { city: City; area: CityAreaPage }
             ))}
           </dl>
           <div className="mt-6 flex flex-wrap gap-3">
-            <Link
-              to={request.leistung ? "/fahrzeug-zustand" : "/"}
-              hash="buchung"
-              hashScrollIntoView={BOOKING_JUMP}
-              search={request}
-              className={ctaPrimary}
-            >
-              Termin anfragen
-            </Link>
+            <KonfiguratorCta wunsch={{ ort: city.slug }} className={ctaPrimary}>
+              Preis für dein Auto berechnen
+            </KonfiguratorCta>
             <Link to="/kontakt" className={ctaGhost}>
               Kontakt und Annahme
             </Link>

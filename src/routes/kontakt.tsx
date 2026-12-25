@@ -1,5 +1,5 @@
+import { KonfiguratorCta } from "@/components/konfigurator-cta";
 import { prices } from "../data/prices.ts";
-import { BOOKING_JUMP } from "@/lib/booking-anchor-focus";
 import { sandboxHeroPreload } from "@/lib/sandbox-hero";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PhotoInquiry } from "@/components/photo-inquiry";
@@ -46,12 +46,10 @@ function KontaktPage() {
         crumbs={[{ label: "Startseite", to: "/" }, { label: "Kontakt" }]}
         actions={
           <>
-            <a href="#nachricht" className={ctaPrimary}>
+            <KonfiguratorCta className={ctaPrimary} />
+            <a href="#nachricht" className={ctaGhost}>
               Nachricht schreiben
             </a>
-            <Link to="/" hash="buchung" hashScrollIntoView={BOOKING_JUMP} className={ctaGhost}>
-              Termin anfragen
-            </Link>
           </>
         }
       >

@@ -8,11 +8,11 @@ import { resolve } from "node:path";
 import { qaBase, controlBase } from "./ports.mjs";
 import { qaClientHeaders } from "./client-identity.mjs";
 import { prepareBrowserFixture } from "./browser-fixture.mjs";
-import { displayedPriceEquals } from "./displayed-price.mjs";
+import { bedienung } from "./konfigurator-ablauf.mjs";
 import { observePageReads } from "./read-completion.mjs";
 import { decodedGalleryImage } from "./gallery-image.mjs";
 import { assertBrowserDiagnostics, createBrowserDiagnostics } from "../browser-diagnostics.mjs";
-import { verifyInitialRundumHero, verifyRundumUi } from "./rundum-ui.mjs";
+import { verifyAnfrageweg, verifyInitialRundumHero } from "./rundum-ui.mjs";
 
 const output = resolve(".qa-output/cross-browser");
 await mkdir(output, { recursive: true });
@@ -23,7 +23,7 @@ const report = {
 };
 const diagnostics = [];
 const engineNames = ["firefox", "webkit"], viewportWidths = [390, 1440];
-const expectedChecksPerScenario = 10; // four pages, initial Rundum CTA, Rundum form, navigation, business links, booking, contact card
+const expectedChecksPerScenario = 10; // four pages, initial CTA, way into the configurator, navigation, business links, configurator, contact card
 
 async function rejectConsent(page) {
   const reject = page.getByRole("button", { name: "Ablehnen", exact: true });
@@ -93,7 +93,7 @@ async function verifyContactCard(page, label) {
   await page.evaluate(() => document.fonts.ready);
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${label}: QR layout fits the viewport`);
   const actions = page.locator("nav.actions a");
-  assert.deepEqual(await actions.allTextContents(), ["Kontakt speichern", "Anrufen", "WhatsApp", "Termin anfragen", "Pakete und Preise"]);
+  assert.deepEqual(await actions.allTextContents(), ["Kontakt speichern", "Anrufen", "WhatsApp", "Preis & Termin anfragen", "Pakete und Preise"]);
   await actions.first().focus();
   await page.keyboard.press("Tab");
   assert.ok(await actions.nth(1).evaluate(el => el.matches(":focus-visible") && parseFloat(getComputedStyle(el).outlineWidth) >= 2),
@@ -157,11 +157,10 @@ try {
             if (path === "/") {
               await verifyHomepageReviews(page, `${name}-${width}: before next navigation`, visit);
               if (name === "firefox") await verifyFirefoxFilm(page, diagnostic, `${name}-${width}: first visit`);
-              report.checks.push(await verifyRundumUi(page, {
+              report.checks.push(await verifyAnfrageweg(page, {
                 label: `${name}-${width}`,
-                screenshot: async (filename, target, options) => {
-                  if (options) await page.screenshot({ path: resolve(output, filename), ...options });
-                  else await target.screenshot({ path: resolve(output, filename) });
+                screenshot: async (filename, target) => {
+                  await target.screenshot({ path: resolve(output, filename) });
                   report.screenshots.push(filename);
                 },
               }));
@@ -213,7 +212,7 @@ try {
           await page.keyboard.press("Enter");
           const dialog = page.getByRole("dialog", { name: "Hauptnavigation", exact: true });
           await dialog.waitFor({ state: "visible" });
-          const controls = dialog.locator('a[href],button:not([disabled])');
+          const controls = dialog.locator('a[href]:visible,button:not([disabled]):visible');
           await controls.first().focus();
           await page.keyboard.press("Shift+Tab");
           assert.ok(await controls.last().evaluate((element) => element === document.activeElement));
@@ -276,7 +275,6 @@ try {
           await pageReads.complete(`${name}-${width}: gallery and keyboard navigation`);
           phase = "business-menu";
           const businessNav = dialog.getByRole("navigation", { name: "Mehr", exact: true });
-          const businessFooter = page.getByRole("navigation", { name: "Geschäftskunden (Fußzeile)", exact: true });
           const openBusinessMenu = async () => {
             await menu.click();
             await dialog.waitFor({ state: "visible" });
@@ -291,15 +289,15 @@ try {
           await page.waitForURL((url) => url.pathname === "/b2b" && !url.hash);
           await dialog.waitFor({ state: "hidden" });
           await page.getByRole("heading", { level: 1, name: "Firmenkunden, Flotten, Autohäuser.", exact: true }).waitFor();
-          for (const [label, id, heading] of [
-            ["Firmen- & Poolfahrzeuge", "firmenfahrzeuge", "Firmen- & Poolfahrzeuge"],
-            ["Flotten & Fuhrpark", "fuhrpark", "Flotten- & Fuhrparkreinigung"],
-            ["Autohäuser & Fahrzeughandel", "autohaeuser", "Autohäuser & Fahrzeughandel"],
-            ["Leasingrückläufer", "leasingruecklaeufer", "Leasingrückläufer"],
+          for (const [id, heading] of [
+            ["firmenfahrzeuge", "Firmen- & Poolfahrzeuge"],
+            ["fuhrpark", "Flotten- & Fuhrparkreinigung"],
+            ["autohaeuser", "Autohäuser & Fahrzeughandel"],
+            ["leasingruecklaeufer", "Leasingrückläufer"],
           ]) {
-            // Das Menü führt nur noch einmal zu /b2b (Lars, 24.12.2026: keine doppelten Ziele).
-            // Die Sprungziele der Seite stehen vollständig in der Fußzeile.
-            await businessFooter.getByRole("link", { name: label, exact: true }).click();
+            // Menü und Fußzeile führen je einmal zu /b2b (Lars, 24. und 25.12.2026: keine doppelten Ziele).
+            // Bestehende Links von außen auf einen Abschnitt müssen weiter genau dort ankommen.
+            await page.evaluate((target) => { location.hash = target; }, id);
             await page.waitForURL((url) => url.pathname === "/b2b" && url.hash === `#${id}`);
             const section = page.locator(`section#${id}`);
             assert.equal(await section.getByRole("heading", { level: 2, name: heading, exact: true }).count(), 1);
@@ -311,35 +309,25 @@ try {
               return top >= Math.max(0, header.getBoundingClientRect().bottom) - 2 && top < innerHeight * 0.8;
             }, id);
           }
-          report.checks.push(`${name} ${width}px: the business menu link and all four footer links land below the header`);
+          report.checks.push(`${name} ${width}px: the business menu link and all four section links land below the header`);
           await pageReads.complete(`${name}-${width}: business navigation`);
           phase = "booking";
           await verifyHomepageReviews(page, `${name}-${width}: before context close`, async () => {
-          await page.goto(`${qaBase}/#buchung`, { waitUntil: "networkidle" });
+          await page.goto(`${qaBase}/konfigurator`, { waitUntil: "networkidle" });
           await rejectConsent(page);
-          await page.locator('.quick-links a[aria-controls="paket-formular"]').click();
-          await page.locator("form.booking-flow").waitFor().catch(async (error) => {
-            const state = await page.evaluate(() => ({
-              fragment: location.hash, active: document.activeElement?.outerHTML.slice(0, 130),
-              ready: !!document.querySelector(".wgt-root.is-ready"),
-              open: document.querySelector(".quick-links a")?.ariaExpanded,
-              panel: document.querySelector("#paket-formular")?.outerHTML.slice(0, 250),
-            }));
-            throw new Error(`${name}-${width}: classic form ${JSON.stringify(state)}`, { cause: error });
-          });
-          await page.locator('input[name="klasse"][value="kompakt"]').check();
-          await page.locator('input[name="paket"][value="premium"]').check();
-          await page.locator(".booking-steps button").nth(1).click();
-          const extras = page.locator("details.booking-extras");
-          if (!(await extras.evaluate((element) => element.open))) await extras.locator("summary").click();
-          assert.equal(await page.locator("#extra-keramik-ultra").count(), 0);
-          await page.locator("#extra-felgen").check();
-          await page.waitForFunction(displayedPriceEquals, { selector: ".booking-price strong", expected: "ab 499 €" }).catch(async () => {
-            throw new Error(`Expected booking starting price ab 499 EUR; actual display: ${JSON.stringify(await page.locator(".booking-price strong").textContent())}`);
-          });
+          const { begutachten, weiter, paketJetzt, preis, kartenpreise } = bedienung(page);
+          await begutachten({ marke: "VW", modell: "Golf", baujahr: "2019", ziel: "lackglanz" });
+          assert.deepEqual([await paketJetzt(), await preis()], ["signature", "379 €"]);
+          assert.deepEqual(await kartenpreise(), ["169 €", "379 €", "599 €", "1.199 €"]);
+          await weiter("uebersicht");
+          assert.equal(await page.locator("[data-preis-gesamt]").getAttribute("data-preis-gesamt"), "379 €");
+          assert.equal(await page.locator(".kf-step :is([data-paket-karte], [data-aufbau], select)").count(), 0, "The overview never asks for package or class again");
           assert.ok((await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)) <= 2);
           await screenshot(page, `${name}-${width}-booking.png`);
-          report.checks.push(`${name} ${width}px: real booking selection totals 499 EUR without submission`);
+          report.checks.push(`${name} ${width}px: configurator totals 379 EUR for a VW Golf without submission`);
+          // Zurück zur Startseite: Bewertung und Film müssen auch beim zweiten Besuch stimmen.
+          await pageReads.complete(`${name}-${width}: configurator`);
+          await page.goto(`${qaBase}/`, { waitUntil: "networkidle" });
           });
           if (name === "firefox") await verifyFirefoxFilm(page, diagnostic, `${name}-${width}: return`);
           phase = "contact-card";

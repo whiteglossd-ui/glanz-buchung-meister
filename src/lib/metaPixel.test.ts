@@ -299,10 +299,8 @@ describe("Meta Pixel: Pause vor Danke-Seite (Vorgangsnummer in der Adresse)", ()
     assert.equal(loadMetaPixel(), true, "Pause vor dem Laden blockiert späteres Laden nicht");
   });
 
-  it("Konfigurator pausiert vor der Navigation auf /danke, Seitenrahmen bei Links auf gesperrte Seiten", () => {
+  it("Seitenrahmen pausiert bei Links auf gesperrte Seiten", () => {
     const read = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
-    assert.match(read("src/components/configurator.tsx"), /pauseMetaPixel\(\);\s*await navigate\(\{\s*to: "\/danke",/);
-    assert.match(read("src/components/configurator.tsx"), /mask: \{ to: "\/danke", unmaskOnReload: true \}/);
     assert.match(read("src/components/site-chrome.tsx"), /url\.origin === window\.location\.origin && !metaPixelPathAllowed\(url\.pathname\)\) pauseMetaPixel\(\);/);
   });
 });
@@ -355,9 +353,7 @@ describe("Meta Pixel: Anbindung im Code", () => {
     const chrome = read("src/components/site-chrome.tsx");
     assert.match(chrome, /if \(channel === "phone" \|\| channel === "whatsapp"\) \{\s*trackContactClick\(channel, placement\);\s*trackMetaContact\(channel\);/);
     assert.match(chrome, /isMetaPixelLoaded\(\)\) window\.location\.reload\(\)/);
-    assert.match(read("src/components/configurator.tsx"), /queueBookingConversion\(created\.reference\);\s*queueMetaLead\(created\.reference, "terminanfrage"\);/);
     assert.match(read("src/components/photo-inquiry.tsx"), /queueBookingConversion\(result\.reference\);\s*queueMetaLead\(result\.reference, "fotoanfrage"\);/);
-    assert.match(read("src/components/rundum-service-form.tsx"), /queueBookingConversion\(saved\.reference\);\s*queueMetaLead\(saved\.reference, "rundum-service"\);/);
     assert.match(read("src/components/konfigurator-flow.tsx"), /queueBookingConversion\(r\.referenz\);\s*queueMetaLead\(r\.referenz, "konfigurator"\);/);
     const card = read("scripts/contact-card-consent.ts");
     assert.match(card, /loadMetaPixel\(\)/);

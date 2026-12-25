@@ -1,5 +1,5 @@
+import { KonfiguratorCta } from "@/components/konfigurator-cta";
 import { packagePrice } from "@/data/offer-facts";
-import { BOOKING_JUMP } from "@/lib/booking-anchor-focus";
 import { EditorialLayout } from "@/components/editorial-layout";
 import { ServiceDetail } from "@/components/service-detail";
 import { ServiceQuestions, ServiceSteps } from "@/components/service-sections";
@@ -7,13 +7,11 @@ import { serializeJsonLd } from "@/lib/json-ld";
 import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-router";
 import { GoogleRating } from "@/components/google-rating";
 import { PageHero } from "@/components/page-hero";
-import { KonfiguratorLink } from "@/components/offer-facts";
 import { ctaPrimary } from "@/components/ui";
 import { cities, cityPickupFromText, services, site } from "@/data/site";
 import { cityAreaWorkshopLine } from "@/lib/city-area";
 import { cityAreaPickupSentence } from "@/lib/city-logistics";
 import { workshopCopy } from "@/data/workshop-hours";
-import { serviceBookingSelection } from "@/lib/booking-selection";
 import { serviceCityHeading, serviceCityTitle } from "@/lib/city-seo";
 import { businessProfile } from "@/lib/page-schema";
 import { pageHead } from "@/lib/seo";
@@ -48,7 +46,7 @@ export const Route = createFileRoute("/leistungen/$slug/$city")({
 
 function ServiceCityPage() {
   const { service, city } = Route.useLoaderData();
-  const request = serviceBookingSelection(service.slug, city.slug);
+  const wunsch = { leistung: service.slug, ort: city.slug };
   const otherServices = services.filter((s) => s.slug !== service.slug && !s.pendingApproval && !isConsolidatedService(s.slug));
   const evidence = localSeoEvidence[`${service.slug}/${city.slug}`];
   const pickup = cityAreaPickupSentence(city);
@@ -112,14 +110,7 @@ function ServiceCityPage() {
           { label: city.name },
         ]}
         actions={service.pendingApproval ? <Link to="/kontakt" className={ctaPrimary}>Rückfrage zur Zulässigkeit</Link> :
-          <Link
-            to={request.leistung ? "/fahrzeug-zustand" : "/"}
-            hash="buchung" hashScrollIntoView={BOOKING_JUMP}
-            search={request}
-            className={ctaPrimary}
-          >
-            Abholung anfragen
-          </Link>
+          <KonfiguratorCta wunsch={wunsch} className={ctaPrimary}>Abholung anfragen</KonfiguratorCta>
         }
       >
         <GoogleRating />
@@ -192,15 +183,9 @@ function ServiceCityPage() {
             Paket White-Gloss Ceramic ab {eur(packagePrice("keramik"))} {site.vatNote} Politur vor der Versiegelung inklusive.
           </p>
         ) : null}
-        {service.pendingApproval ? null : <Link
-          to={request.leistung ? "/fahrzeug-zustand" : "/"}
-          search={request}
-          hash="buchung" hashScrollIntoView={BOOKING_JUMP}
-          className={`${ctaPrimary} mt-10`}
-        >
+        {service.pendingApproval ? null : <KonfiguratorCta wunsch={wunsch} className={`${ctaPrimary} mt-10`}>
           Abholung aus {city.name} anfragen
-        </Link>}
-        <div className="mt-6"><KonfiguratorLink /></div>
+        </KonfiguratorCta>}
         <h2 id="leistungen" className="mt-16 font-display text-2xl">Weitere Leistungen für {city.name}</h2>
         <ul className="mt-4 grid gap-2 text-muted sm:grid-cols-2">
           {otherServices.map((s) => (

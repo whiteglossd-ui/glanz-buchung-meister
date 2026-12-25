@@ -54,11 +54,11 @@ const pageChecks = [
   { path: "/luxusfahrzeuge", markers: ["Luxusfahrzeuge", "80.000", "/media/dark/customer-selection/own-11-480.webp", "Schwarze Mercedes S-Klasse"] },
   { path: "/qualitaet", markers: ["Wie wir arbeiten"] },
   { path: "/fahrzeug-zustand", markers: ["Zustand prüfen"] },
-  { path: "/folierung", markers: ["Autofolierung in Horb", "anliegen=folierung#rundum-anfrage", "Farbe und Oberfläche wählen", "Welche Folie passt zu deinem Auto?", "So pflegst du ein foliertes Auto."] },
-  { path: "/lackierarbeiten", markers: ["Lackierarbeiten in Horb", "anliegen=lackierarbeiten#rundum-anfrage", "Reicht eine Politur?"] },
-  { path: "/dellen-druecken", markers: ["Dellenentfernung bei Parkdellen und Hagel", "anliegen=dellen-druecken#rundum-anfrage", "Grenzen der Reparatur"] },
-  { path: "/leistungen/scheinwerferaufbereitung", heading: "Matte Scheinwerfer prüfen lassen", markers: ["Für den Straßenverkehr ist eine Aufbereitung nicht buchbar", "reine Ausstellungsobjekte ohne Teilnahme am öffentlichen Straßenverkehr", "anliegen=scheinwerferpruefung#rundum-anfrage"] },
-  { path: "/smart-repair", markers: ["Smart Repair für Lack, Felgen und Innenraum", "Welche Schäden eignen sich?", "anliegen=smart-repair#rundum-anfrage"] },
+  { path: "/folierung", markers: ["Autofolierung in Horb", "/konfigurator?partner=folierung", "Farbe und Oberfläche wählen", "Welche Folie passt zu deinem Auto?", "So pflegst du ein foliertes Auto."] },
+  { path: "/lackierarbeiten", markers: ["Lackierarbeiten in Horb", "/konfigurator?partner=lackierung", "Reicht eine Politur?"] },
+  { path: "/dellen-druecken", markers: ["Dellenentfernung bei Parkdellen und Hagel", "/konfigurator?partner=dellen", "Grenzen der Reparatur"] },
+  { path: "/leistungen/scheinwerferaufbereitung", heading: "Matte Scheinwerfer prüfen lassen", markers: ["Für den Straßenverkehr ist eine Aufbereitung nicht buchbar", "reine Ausstellungsobjekte ohne Teilnahme am öffentlichen Straßenverkehr", "/konfigurator?partner=scheinwerfer"] },
+  { path: "/smart-repair", markers: ["Smart Repair für Lack, Felgen und Innenraum", "Welche Schäden eignen sich?", "/konfigurator?partner=smart-repair"] },
   { path: "/folierung-smart-repair", markers: ["Folierung, Dellen, Lack und Smart Repair", "Dellen drücken ohne Lackieren"] },
 ];
 

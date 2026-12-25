@@ -18,6 +18,8 @@ export function bedienung(page) {
     await page.fill('[name="marke"]', marke);
     await page.fill('[name="modell"]', modell);
     await page.fill('[name="baujahr"]', baujahr);
+    // Vorschlagsliste schließen wie mit „Fertig“ auf der Tastatur, sonst liegt sie über „Weiter“.
+    await page.locator('[name="baujahr"]').press("Escape");
   };
   const aufbau = async (key, luxus = false) => {
     await klick(`[data-aufbau="${key}"]`);

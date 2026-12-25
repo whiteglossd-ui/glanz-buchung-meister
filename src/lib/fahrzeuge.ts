@@ -93,13 +93,13 @@ const FRAGE: Partial<Record<Klasse, Aufbau[]>> = {
   crossover: ["kleinwagen", "suv"],
 };
 const AUFBAU: Partial<Record<Klasse, Aufbau>> = { klein: "kleinwagen", kompakt: "kompakt", mittel: "mittelklasse", ober: "limousine", suv: "suv", cabrio: "cabrio", van: "van" };
-type Eintrag = { suche: string; schluessel: string; name: string; klasse: Klasse };
+type Eintrag = { suche: string; schluessel: string; /** Schreibweise wie in der Liste oben. */ titel: string; name: string; klasse: Klasse };
 const VERZEICHNIS = MARKENDATEN.map((m) => {
   const modelle: Eintrag[] = [];
   for (const klasse of ["klein", "kompakt", "mittel", "ober", "suv", "cabrio", "van", "begutachtung", "minivan", "familienvan", "pickup", "crossover"] as Klasse[])
     for (const reihe of (m[klasse] ?? "").split(",").map((x) => x.trim()).filter(Boolean)) {
       const namen = reihe.split("|");
-      for (const n of namen) modelle.push({ suche: normal(n), schluessel: fahrzeugSchluessel(n), name: namen[0], klasse });
+      for (const n of namen) modelle.push({ suche: normal(n), schluessel: fahrzeugSchluessel(n), titel: n, name: namen[0], klasse });
     }
   // Der längste Name zuerst: „Transit Connect“ vor „Transit“.
   modelle.sort((x, y) => y.schluessel.length - x.schluessel.length);
@@ -130,6 +130,31 @@ const markeVon = (marke: string) => {
 };
 /** Modelle einer Marke für die Vorschläge, ohne Schreibvarianten. */
 export const modelleVon = (marke: string) => [...new Set(markeVon(marke)?.modelle.map((m) => m.name) ?? [])].sort((x, y) => x.localeCompare(y, "de", { numeric: true }));
+
+/** Marken, die in der leeren Auswahl oben stehen. Danach folgen alle anderen von A bis Z. */
+const OBEN = ["Volkswagen", "Mercedes-Benz", "Audi", "BMW", "Opel", "Ford", "Skoda", "Seat"];
+const passtZu = (text: string, name: string) => normal(name).startsWith(text) || normal(name).split(" ").some((wort) => wort.startsWith(text)) || (fahrzeugSchluessel(text) !== "" && fahrzeugSchluessel(name).startsWith(fahrzeugSchluessel(text)));
+/** Marken zur Auswahl: leer = alle, sonst die Treffer. „vw“ und „mercedes“ finden auch die Kurznamen. */
+export function markenAuswahl(eingabe: string): string[] {
+  const text = normal(eingabe);
+  if (!text) return [...OBEN, ...MARKEN.filter((m) => !OBEN.includes(m))];
+  const treffer = MARKEN.filter((m) => passtZu(text, m) || (MARKENDATEN.find((x) => x.name === m)?.alias ?? []).some((a) => normal(a).startsWith(text)));
+  // Der Anfang des Namens zählt zuerst: „s“ zeigt Saab und Seat vor „Aston Martin“.
+  return treffer.sort((x, y) => Number(normal(y).startsWith(text)) - Number(normal(x).startsWith(text)));
+}
+/** Modelle einer Marke zur Auswahl. Beim Tippen auch Ausführungen wie „GTI“ oder „M3“. */
+export function modelleAuswahl(marke: string, eingabe: string): string[] {
+  const text = normal(eingabe);
+  if (!text) return modelleVon(marke);
+  const alle = markeVon(marke)?.modelle ?? [];
+  // Reine Schreibvarianten wie „e-Golf“ und „eGolf“ nur einmal.
+  const gesehen = new Set<string>();
+  return alle
+    .filter((m) => passtZu(text, m.titel))
+    .sort((x, y) => Number(y.titel === y.name) - Number(x.titel === x.name) || x.titel.localeCompare(y.titel, "de", { numeric: true }))
+    .filter((m) => !gesehen.has(m.schluessel) && gesehen.add(m.schluessel))
+    .map((m) => m.titel);
+}
 
 /** BMW und Mercedes schreibt man oft nach dem Motor: „320d“, „C 220 d“. */
 function motorName(marke: string, modell: string): string {

@@ -1,5 +1,5 @@
+import { KonfiguratorCta } from "@/components/konfigurator-cta";
 import { OfferFacts } from "@/components/offer-facts";
-import { BOOKING_JUMP } from "@/lib/booking-anchor-focus";
 import { sandboxHeroPreload } from "@/lib/sandbox-hero";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { GoogleRating } from "@/components/google-rating";
@@ -40,9 +40,7 @@ function AbholIndex() {
         lead="Wir holen dein Auto ab und bringen es nach der Aufbereitung zurück. Du hast einen Ansprechpartner für die vereinbarten Arbeiten und bekommst eine Rechnung."
         crumbs={[{ label: "Startseite", to: "/" }, { label: "Hol- und Bringservice" }]}
         actions={
-          <Link to="/" hash="buchung" hashScrollIntoView={BOOKING_JUMP} className={ctaPrimary}>
-            Termin anfragen
-          </Link>
+          <KonfiguratorCta className={ctaPrimary} />
         }
       >
         <GoogleRating />

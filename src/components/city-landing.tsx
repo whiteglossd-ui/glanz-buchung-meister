@@ -1,7 +1,7 @@
+import { KonfiguratorCta } from "@/components/konfigurator-cta";
 import { PackageLink, OfferFacts } from "@/components/offer-facts";
 import { serializeJsonLd } from "@/lib/json-ld";
 import { Link } from "@tanstack/react-router";
-import { BOOKING_JUMP } from "@/lib/booking-anchor-focus";
 import { GoogleRating } from "@/components/google-rating";
 import { PageHero } from "@/components/page-hero";
 import { ctaGhost, ctaPrimary } from "@/components/ui";
@@ -21,7 +21,6 @@ import { isConsolidatedService, serviceAreaLink } from "@/lib/seo-policy";
 import { ServiceDetail } from "@/components/service-detail";
 import { citySeoCopy } from "@/lib/city-copy";
 import { cityPlanningText, cityLogisticsFaq, cityAreaPickupSentence } from "@/lib/city-logistics";
-import { serviceBookingSelection } from "@/lib/booking-selection";
 import { localProofFor } from "@/lib/local-proof";
 import { CityRegionalService } from "@/components/city-regional-service";
 import { PartnerCityLinks } from "@/components/partner-city-links";
@@ -41,7 +40,7 @@ export function CityLanding({ city, serviceSlug, editorial }: { city: City; serv
   const pickup = cityPickupFromText(city);
   const copy = citySeoCopy(city);
   const logisticsFaq = cityLogisticsFaq(city);
-  const request = serviceBookingSelection(serviceSlug || "fahrzeugaufbereitung", city.slug);
+  const wunsch = { ort: city.slug, ...(serviceSlug ? { leistung: serviceSlug } : {}) };
   const selectedService = services.find((s) => s.slug === serviceSlug && !s.pendingApproval);
   const proof = localProofFor(city.slug);
   const hero = studioHero(editorial);
@@ -85,9 +84,7 @@ export function CityLanding({ city, serviceSlug, editorial }: { city: City; serv
         title={copy.heading}
         lead={editorial?.content.lead.trim() || city.blurb}
         actions={<>
-          <Link to={request.leistung ? "/fahrzeug-zustand" : "/"} hash="buchung" hashScrollIntoView={BOOKING_JUMP} search={request} className={ctaPrimary}>
-            Termin anfragen
-          </Link>
+          <KonfiguratorCta wunsch={wunsch} className={ctaPrimary} />
           <a data-city-whatsapp href={wa} className={ctaGhost} target="_blank" rel="noopener noreferrer">
             <IconMessage className="size-4" aria-hidden />
             Beratung per WhatsApp
@@ -158,7 +155,7 @@ export function CityLanding({ city, serviceSlug, editorial }: { city: City; serv
                   <PackageLink pack={p} city={city}
                     className="mt-3 inline-flex min-h-11 items-center text-sm text-fg hover:underline"
                   >
-                    Paketdetails
+                    {p.name.replace(/^White-Gloss /, "")} ansehen
                   </PackageLink>
                 </p>
               </li>
@@ -243,14 +240,6 @@ export function CityLanding({ city, serviceSlug, editorial }: { city: City; serv
           </ul>
           <PartnerCityLinks city={city} />
           <div className="mt-12 flex flex-wrap gap-3">
-            <Link
-              to={request.leistung ? "/fahrzeug-zustand" : "/"}
-              hash="buchung" hashScrollIntoView={BOOKING_JUMP}
-              search={request}
-              className={ctaPrimary}
-            >
-              Termin anfragen
-            </Link>
             <Link to="/abholservice" className={ctaGhost}>
               Alle Abholorte
             </Link>

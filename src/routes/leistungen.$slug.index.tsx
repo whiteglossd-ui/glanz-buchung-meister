@@ -1,3 +1,4 @@
+import { KonfiguratorCta } from "@/components/konfigurator-cta";
 import { packagePrice } from "@/data/offer-facts";
 import { OfferFacts } from "@/components/offer-facts";
 import { servicePageCopy } from "@/data/service-page-copy";
@@ -9,7 +10,7 @@ import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-route
 import { PageHero } from "@/components/page-hero";
 import { GoogleRating } from "@/components/google-rating";
 import { WhatsAppPhotoCta } from "@/components/whatsapp-photo-cta";
-import { ctaGhost, ctaPrimary, PriceLine } from "@/components/ui";
+import { ctaPrimary, PriceLine } from "@/components/ui";
 import {
   cities,
   leasingLimit,
@@ -20,7 +21,7 @@ import {
   services,
   site,
 } from "@/data/site";
-import { parseBookingSelection, serviceBookingSelection } from "@/lib/booking-selection";
+import { parseBookingSelection } from "@/lib/booking-selection";
 import { pageHead } from "@/lib/seo";
 import { eur, money } from "@/lib/utils";
 import { ResultsTeaser } from "@/components/results-teaser";
@@ -84,7 +85,7 @@ function ServicePage() {
   const intro = document?.content.lead.trim() || servicePageCopy[s.slug]?.intro || s.intro || s.teaser;
   const lead = isLeasing ? `${intro} ${leasingLimit}` : intro;
   const { ort } = Route.useSearch();
-  const request = serviceBookingSelection(s.slug, ort);
+  const wunsch = { leistung: s.slug, ...(ort ? { ort } : {}) };
   const advisoryCta = s.advisoryOnly ? (
     <Link to="/kontakt" hash="nachricht" hashScrollIntoView={BOOKING_JUMP} className={ctaPrimary}>
       Frage zur Lackprüfung stellen
@@ -193,31 +194,10 @@ function ServicePage() {
         ]}
         actions={
           s.pendingApproval ? (
-            <Link to="/" search={{ anliegen: "scheinwerferpruefung" }} hash="rundum-anfrage" hashScrollIntoView={BOOKING_JUMP} className={ctaPrimary}>
+            <KonfiguratorCta wunsch={{ partner: "scheinwerfer" }} className={ctaPrimary}>
               Scheinwerferprüfung anfragen
-            </Link>
-          ) : advisoryCta ?? (
-            <>
-              <Link
-                to={request.leistung ? "/fahrzeug-zustand" : "/"}
-                hash="buchung" hashScrollIntoView={BOOKING_JUMP}
-                search={request}
-                className={ctaPrimary}
-              >
-                {request.leistung || isDetailing ? "Termin anfragen" : "Termin in Horb anfragen"}
-              </Link>
-              {!request.leistung && (
-                <Link
-                  to="/freudenstadt-lossburg"
-                  hash="buchung" hashScrollIntoView={BOOKING_JUMP}
-                  search={request}
-                  className={ctaGhost}
-                >
-                  Termin in Loßburg anfragen
-                </Link>
-              )}
-            </>
-          )
+            </KonfiguratorCta>
+          ) : advisoryCta ?? <KonfiguratorCta wunsch={wunsch} className={ctaPrimary} />
         }
       >
         {(isDetailing || isCeramic || isLeasing) && <GoogleRating />}
@@ -404,28 +384,7 @@ function ServicePage() {
               </p>
             )}
             <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
-              {advisoryCta ?? (
-                <>
-                  <Link
-                    to={request.leistung ? "/fahrzeug-zustand" : "/"}
-                    hash="buchung" hashScrollIntoView={BOOKING_JUMP}
-                    search={request}
-                    className={ctaPrimary}
-                  >
-                    {request.leistung ? "Termin anfragen" : "Termin in Horb anfragen"}
-                  </Link>
-                  {!request.leistung && (
-                    <Link
-                      to="/freudenstadt-lossburg"
-                      hash="buchung" hashScrollIntoView={BOOKING_JUMP}
-                      search={request}
-                      className={ctaGhost}
-                    >
-                      Termin in Loßburg anfragen
-                    </Link>
-                  )}
-                </>
-              )}
+              {advisoryCta ?? <KonfiguratorCta wunsch={wunsch} className={ctaPrimary} />}
               <a
                 href={site.phoneHref}
                 className="inline-flex min-h-11 items-center text-sm text-fg underline-offset-4 hover:underline"

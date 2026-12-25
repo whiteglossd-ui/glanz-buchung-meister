@@ -6,12 +6,14 @@ import { site } from "@/data/site";
 import { pageHead } from "@/lib/seo";
 import { serializeJsonLd } from "@/lib/json-ld";
 import { getKonfiguratorStand } from "@/lib/konfigurator.functions";
+import { leseKonfiguratorSuche, leseWunsch } from "@/lib/konfigurator-wunsch";
 
 // Preis-Konfigurator, ohne Login. Preise, Erklärungen und Fotos kommen aus der im Panel veröffentlichten Fassung,
 // ohne Fassung aus den eingebauten V10-Werten. `?probe=fassung` zeigt Beispiel-Inhalte, wirkt aber nur im isolierten
-// Prüfserver (sonst ignoriert der Server den Wunsch).
+// Prüfserver (sonst ignoriert der Server den Wunsch). Paket, Ort, Leistung, Partner, Ziel und Standort sind die Vorauswahl
+// der Knöpfe auf der Webseite. Der Canonical zeigt immer auf /konfigurator ohne Zusätze.
 export const Route = createFileRoute("/konfigurator")({
-  validateSearch: (search: Record<string, unknown>): { probe?: "fassung" } => (search.probe === "fassung" ? { probe: "fassung" } : {}),
+  validateSearch: leseKonfiguratorSuche,
   loaderDeps: ({ search }) => ({ probe: search.probe === "fassung" }),
   loader: ({ deps }) => getKonfiguratorStand({ data: { probe: deps.probe } }),
   component: KonfiguratorPage,
@@ -28,6 +30,7 @@ export const Route = createFileRoute("/konfigurator")({
 
 function KonfiguratorPage() {
   const stand = Route.useLoaderData();
+  const wunsch = leseWunsch({ ...Route.useSearch() });
   return (
     <main id="main-content" className="kf-page" tabIndex={-1}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(stand.schema) }} />
@@ -42,7 +45,7 @@ function KonfiguratorPage() {
       />
       <section className="section">
         <div className="wrap">
-          <KonfiguratorFlow katalog={stand.katalog} inhalte={stand.inhalte} texte={stand.seite.texte} eigeneBilder={stand.eigeneBilder} />
+          <KonfiguratorFlow katalog={stand.katalog} inhalte={stand.inhalte} texte={stand.seite.texte} eigeneBilder={stand.eigeneBilder} wunsch={wunsch} />
           {stand.hilfe ? <div className="kf-hilfe"><HilfeFrage titel="Noch eine Frage?" /></div> : null}
           {stand.seite.faq.length > 0 ? (
             <section className="kf-faq" aria-labelledby="kf-faq-titel" data-fassung-faq>

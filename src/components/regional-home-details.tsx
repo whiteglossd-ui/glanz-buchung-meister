@@ -1,9 +1,9 @@
+import { KonfiguratorCta } from "@/components/konfigurator-cta";
 import { Link } from "@tanstack/react-router";
 import { CeramicFact, LeasingFact } from "@/components/offer-facts";
 import { cities, cityPickupFromText, cityPickupPriceText, pickupKeramikNote, site } from "@/data/site";
 import { holidayNotice, workshopCopy } from "@/data/workshop-hours";
 import { lossburgAddressLabel, lossburgFaqs, lossburgLocation, lossburgServiceCities } from "@/data/home-location";
-import { BOOKING_JUMP, focusBookingHeading } from "@/lib/booking-anchor-focus";
 
 function regionalCity(slug: "freudenstadt" | "lossburg") {
   const city = cities.find((entry) => entry.slug === slug);
@@ -43,18 +43,12 @@ export function RegionalHomeDetails() {
           <article className="loc" data-reveal>
             <h3 className="h3">Termin ab der Eröffnung</h3>
             <p className="muted">
-              Im Formular ist Loßburg vorausgewählt. Nenne uns deinen Wunschtermin.
+              Im Konfigurator ist Loßburg als Annahme vorausgewählt. Nenne uns deinen Wunschtermin.
               Wir stimmen die Pflege und die Übergabe persönlich mit dir ab.
             </p>
-            <Link
-              className="btn btn--solid btn--sm"
-              to="/freudenstadt-lossburg"
-              hash="buchung"
-              hashScrollIntoView={BOOKING_JUMP}
-              onClick={focusBookingHeading}
-            >
+            <KonfiguratorCta wunsch={{ standort: "lossburg" }} className="btn btn--solid btn--sm">
               Termin in Loßburg vorab anfragen <span aria-hidden="true">→</span>
-            </Link>
+            </KonfiguratorCta>
           </article>
           <article className="loc" data-reveal>
             <h3 className="h3">Abholung in Freudenstadt</h3>

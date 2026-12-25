@@ -2,6 +2,7 @@ import { lossburgLocation } from "@/data/home-location";
 import { freePickupWord, PARTNER_SEITE } from "@/data/site";
 import { useMemo, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
+import { AutoFeld } from "@/components/auto-feld";
 import { AutoText } from "@/components/auto-text";
 import { InquiryConfirmation } from "@/components/inquiry-confirmation";
 import { ctaGhost, ctaPrimary } from "@/components/ui";
@@ -54,10 +55,12 @@ import {
   type ZustandKey,
   type ZustandZeile,
 } from "@/lib/konfigurator.model";
-import { MARKEN, modelleVon } from "@/lib/fahrzeuge";
+import { markenAuswahl, modelleAuswahl } from "@/lib/fahrzeuge";
 import { queueBookingConversion } from "@/lib/googleTag";
 import { sendeKonfiguratorAnfrage } from "@/lib/konfigurator.functions";
+import { vorauswahl, type KonfiguratorWunsch } from "@/lib/konfigurator-wunsch";
 import { queueMetaLead } from "@/lib/metaPixel";
+import { bookingMeasurement } from "@/lib/openai-measurement";
 import { zaehleBesuch } from "@/lib/website-ki.functions";
 import "@/styles/konfigurator.css";
 
@@ -71,6 +74,9 @@ const LEER: Kontakt = { name: "", email: "", telefon: "", nachricht: "", wunscht
 const KEINE_INHALTE: Inhalte = {};
 const KEINE_TEXTE: Record<string, string> = {};
 const KEINE_BILDER: string[] = [];
+const KEIN_WUNSCH: KonfiguratorWunsch = {};
+/** Baujahre zur Auswahl. Ältere Autos lassen sich eintippen. */
+const jahre = (anfang: string) => Array.from({ length: 50 }, (_, i) => String(new Date().getFullYear() - i)).filter((jahr) => jahr.startsWith(anfang));
 
 /** Eigene Fotos der Webseite zu den Paketen. Ein Foto aus der Panel-Fassung geht vor. */
 const kundenfoto = (name: string, height: number, alt: string): KarteFoto => ({
@@ -261,6 +267,7 @@ export function KonfiguratorFlow({
   inhalte = KEINE_INHALTE,
   texte = KEINE_TEXTE,
   eigeneBilder = KEINE_BILDER,
+  wunsch = KEIN_WUNSCH,
 }: {
   katalog: Katalog;
   inhalte?: Inhalte;
@@ -268,8 +275,23 @@ export function KonfiguratorFlow({
   texte?: Record<string, string>;
   /** Beispielbilder, die der Betreiber im Panel durch eigene Fotos ersetzt hat: Dort entfällt der Hinweis „KI-Beispiel“. */
   eigeneBilder?: string[];
+  /** Was der Kunde auf der Webseite schon ausgesucht hat, zum Beispiel ein Paket oder seinen Ort. */
+  wunsch?: KonfiguratorWunsch;
 }) {
-  const [auswahl, setAuswahl] = useState<Auswahl>(STARTAUSWAHL);
+  const [vorgemerkt, setVorgemerkt] = useState(() => vorauswahl(wunsch));
+  /** Vorauswahl nur aus dem, was es im Panel noch gibt. */
+  const start = (v: ReturnType<typeof vorauswahl>): Auswahl => ({
+    ...STARTAUSWAHL,
+    paket: katalog.angebot.pakete.some((p) => p.id === v.paket) ? v.paket : null,
+    ziel: katalog.angebot.ziele.some((z) => z.id === v.ziel) ? v.ziel : STARTAUSWAHL.ziel,
+    partner: v.partner.filter((id) => katalog.angebot.partner.some((p) => p.id === id)),
+    extras: { ...v.extras },
+    annahme: v.annahme,
+    abholung: v.abholung,
+  });
+  const [auswahl, setAuswahl] = useState<Auswahl>(() => start(vorgemerkt));
+  /** Bis zur Paketwahl bleibt eine vorgemerkte Sonderleistung stehen, auch wenn der Kunde die Sitze erst danach angibt. */
+  const extrasOffen = useRef(true);
   const [schritt, setSchritt] = useState(0);
   /** Selbst beantwortete Fragen. Vorher ist nichts vorgewählt. */
   const [beantwortet, setBeantwortet] = useState<string[]>([]);
@@ -288,8 +310,10 @@ export function KonfiguratorFlow({
     gezaehlt.current.add(was);
     void zaehleBesuch({ data: { was } }).catch(() => undefined);
   };
-  const [kontakt, setKontakt] = useState<Kontakt>(LEER);
+  const [kontakt, setKontakt] = useState<Kontakt>({ ...LEER, nachricht: vorgemerkt.notiz });
   const [website, setWebsite] = useState("");
+  /** Freiwillig und nur für diese Anfrage (Datenschutz, Abschnitt 6a). */
+  const [messung, setMessung] = useState(false);
   const [fehler, setFehler] = useState<Fehler>(null);
   const [sendet, setSendet] = useState(false);
   const [ergebnis, setErgebnis] = useState<Ergebnis | null>(null);
@@ -318,6 +342,7 @@ export function KonfiguratorFlow({
     if (anderes) setBeantwortet((alt) => alt.filter((key) => key !== "aufbau"));
     setAuswahl((a) => mitAuto({ ...a, ...(anderes ? { luxus: false } : {}), ...changes }, katalog.angebot));
   };
+  const wunschPaket = start(vorgemerkt).paket;
   const ohneFestpreis = begutachtung(auswahl, katalog.angebot);
   const { erkennung, nachfrage } = autoLage(auswahl, katalog.angebot);
   const abholung = abholungVon(auswahl, katalog);
@@ -364,6 +389,8 @@ export function KonfiguratorFlow({
       ziel?.scrollIntoView({ block: "center" });
     });
   };
+  /** Marke gewählt: weiter zum Modell, danach zum Baujahr. */
+  const zumFeld = (name: string) => requestAnimationFrame(() => top.current?.querySelector<HTMLElement>(`[name="${name}"]`)?.focus());
   function weiter() {
     if (frageOffen(frage)) {
       if (frage.key === "auto") {
@@ -394,6 +421,7 @@ export function KonfiguratorFlow({
     }
     setZurueck(null);
     setPreisOffen(false);
+    extrasOffen.current = false;
     setSchritt(index);
     if (index === 2) zaehle("konfigurator_uebersicht");
     nachOben();
@@ -406,7 +434,16 @@ export function KonfiguratorFlow({
     merke(zeile.key);
     setJaOffen((alt) => alt.filter((key) => key !== zeile.key));
     setFehler(null);
-    setAuswahl((a) => beantworte(a, zeile.key, option));
+    const merken = extrasOffen.current ? vorgemerkt.extras : {};
+    setAuswahl((a) => { const neu = beantworte(a, zeile.key, option); return { ...neu, extras: { ...merken, ...neu.extras } }; });
+  }
+  /** Vorauswahl verwerfen: Dann entscheidet allein die Empfehlung. */
+  function ohneVorauswahl() {
+    const leer = vorauswahl(KEIN_WUNSCH);
+    const { marke, modell, baujahr } = auswahl;
+    setKontakt((k) => (k.nachricht === vorgemerkt.notiz ? { ...k, nachricht: "" } : k));
+    setVorgemerkt(leer);
+    setAuswahl(mitAuto({ ...start(leer), marke, modell, baujahr }, katalog.angebot));
   }
 
   const bringt = bringtNach({ ...auswahl, abholung });
@@ -427,7 +464,7 @@ export function KonfiguratorFlow({
     laeuft.current = true;
     setSendet(true);
     try {
-      const r = await sendeKonfiguratorAnfrage({ data: { kennung: anfrageId.get(), website, auswahl, kontakt } });
+      const r = await sendeKonfiguratorAnfrage({ data: { kennung: anfrageId.get(), website, auswahl, kontakt, openAiMeasurement: bookingMeasurement(messung, () => window.location.search) } });
       setErgebnis(r);
       anfrageId.clear();
       queueBookingConversion(r.referenz);
@@ -457,7 +494,7 @@ export function KonfiguratorFlow({
             <li>Ein Kundenkonto brauchst du dafür nicht. Ein Konto entsteht erst, nachdem du deine E-Mail-Adresse bestätigt hast.</li>
           </ul>
           <div className="kf-nav">
-            <button type="button" className={ctaGhost} onClick={() => { setErgebnis(null); setKontakt(LEER); setAuswahl(STARTAUSWAHL); setBeantwortet([]); setJaOffen([]); setGenannt({}); zeigeFrage("auto"); }}>
+            <button type="button" className={ctaGhost} onClick={() => { setErgebnis(null); setMessung(false); setKontakt(LEER); setVorgemerkt(vorauswahl(KEIN_WUNSCH)); setAuswahl(STARTAUSWAHL); setBeantwortet([]); setJaOffen([]); setGenannt({}); zeigeFrage("auto"); }}>
               Neu berechnen
             </button>
             <Link to="/preise" className={ctaPrimary}>Zur Preisübersicht</Link>
@@ -555,6 +592,7 @@ export function KonfiguratorFlow({
   const passend = freiwillig.filter((k) => k.passt && !k.an);
   const dazu = freiwillig.filter((k) => k.an).length;
   const groesser = upgrade(auswahl, katalog);
+  const empfohlen = pakete.find((k) => k.empfohlen);
   const paketFoto = (key: PaketKey) => inhalte[`paket:${key}`]?.foto ?? PAKET_FOTO[key];
   const ziel = katalog.angebot.ziele.find((z) => z.id === auswahl.ziel);
   const autoName = [auswahl.marke.trim(), auswahl.modell.trim()].filter(Boolean).join(" ");
@@ -567,7 +605,8 @@ export function KonfiguratorFlow({
   /** Alles, was der Kunde angegeben hat, jede Zeile einzeln änderbar. */
   const angaben: { key: string; text: string; onClick: () => void }[] = [
     { key: "auto", text: `Auto: ${autoName}, Baujahr ${auswahl.baujahr}`, onClick: () => aendere("auto") },
-    { key: "aufbau", text: `Größe: ${groesse}${erkennung.art === "erkannt" && !ohneFestpreis ? " (am Modell erkannt)" : ""}`, onClick: () => aendere(nachfrage ? "aufbau" : "auto") },
+    // Die Klasse kommt aus dem Modell. Nur wenn der Kunde sie selbst wählen musste, lässt sie sich hier ändern.
+    ...(nachfrage ? [{ key: "aufbau", text: `Größe: ${groesse}`, onClick: () => aendere("aufbau") }] : []),
     ...fragen.filter((f) => f.zeilen.length).map((f) => ({
       key: f.key as string,
       text: f.zeilen.map((key) => zeilen.find((z) => z.key === key)!).map((z) => `${z.titel}: ${stufenName(z)}`).join(", "),
@@ -681,34 +720,40 @@ export function KonfiguratorFlow({
               {genannt[frage.key]?.length ? <p className="kf-assure" data-genannt>Du hast geschrieben: <b>{genannt[frage.key]!.join(", ")}</b>. Wähle bitte, was am besten passt.</p> : null}
               {frage.key === "auto" ? (
                 <>
-                  <SoFunktionierts texte={texte} />
+                  {vorgemerkt.merkliste.length ? (
+                    <p className="kf-assure" data-vorgemerkt>
+                      <b>Vorgemerkt:</b> {vorgemerkt.merkliste.join(", ")}. Den Preis berechnen wir für dein Auto und seinen Zustand.{" "}
+                      <button type="button" className="kf-link" onClick={ohneVorauswahl}>Ohne Vorauswahl starten</button>
+                    </p>
+                  ) : null}
                   <AbschnittText texte={texte} abschnitt="fahrzeug" />
+                  <div className="kf-fields kf-fields--auto">
+                    <Feld name="marke" titel="Marke" fehler={fehler}>
+                      {(feld) => <AutoFeld feld={feld} maxLength={60} placeholder="Marke wählen" wert={auswahl.marke} optionen={markenAuswahl(auswahl.marke).map((wert) => ({ wert }))} hinweis="Nicht dabei? Einfach eintippen." leer="Diese Marke übernehmen wir so." onWert={(marke) => setzeAuto({ marke })} onGewaehlt={() => { setzeAuto({ modell: "" }); zumFeld("modell"); }} />}
+                    </Feld>
+                    <Feld name="modell" titel="Modell" fehler={fehler}>
+                      {(feld) => <AutoFeld feld={feld} maxLength={60} placeholder={auswahl.marke ? "Modell wählen" : "Erst die Marke, dann das Modell"} wert={auswahl.modell} optionen={modelleAuswahl(auswahl.marke, auswahl.modell).map((wert) => ({ wert }))} hinweis="Nicht dabei? Einfach eintippen, auch mit Zusatz wie „Kombi“." onWert={(modell) => setzeAuto({ modell })} onGewaehlt={() => zumFeld("baujahr")} />}
+                    </Feld>
+                    <Feld name="baujahr" titel="Baujahr" fehler={fehler}>
+                      {(feld) => <AutoFeld feld={feld} inputMode="numeric" maxLength={4} placeholder="Baujahr wählen" wert={auswahl.baujahr} optionen={jahre(auswahl.baujahr).map((wert) => ({ wert }))} hinweis="Älter? Einfach eintippen." onWert={(baujahr) => setzeAuto({ baujahr: baujahr.replace(/\D/g, "") })} onGewaehlt={() => top.current?.querySelector<HTMLElement>("[data-weiter]")?.focus({ preventScroll: true })} />}
+                    </Feld>
+                  </div>
+                  {meintestDu}
+                  {!autoFehler && !ohneFestpreis && erkennung.art === "erkannt" ? (
+                    <p className="kf-assure" role="status" data-erkannt={auswahl.aufbau}>
+                      <b>Erkannt: {groesse}.</b> Daraus ergibt sich dein Grundpreis.{" "}
+                      {auswahl.aufbau === "kompakt" || auswahl.aufbau === "kleinwagen" ? (
+                        <>Ist es ein <button type="button" className="kf-link" data-bauart="Kombi" onClick={() => setzeAuto({ modell: `${auswahl.modell.trim()} Kombi` })}>Kombi</button> oder ein <button type="button" className="kf-link" data-bauart="Cabrio" onClick={() => setzeAuto({ modell: `${auswahl.modell.trim()} Cabrio` })}>Cabrio</button>? Tippe es an, dann stimmt die Größe.</>
+                      ) : null}
+                    </p>
+                  ) : null}
                   <AutoText
                     onUebernehmen={({ marke, modell, baujahr, hinweise }) => {
                       setzeAuto({ ...(marke ? { marke, modell } : {}), ...(baujahr ? { baujahr } : {}) });
                       setGenannt(hinweise);
                     }}
                   />
-                  <div className="kf-fields kf-fields--auto">
-                    <Feld name="marke" titel="Marke" fehler={fehler}>
-                      {(feld) => <input {...feld} required maxLength={60} autoComplete="off" list="kf-marken" placeholder="z. B. Volkswagen" value={auswahl.marke} onChange={(e) => setzeAuto({ marke: e.target.value })} />}
-                    </Feld>
-                    <Feld name="modell" titel="Modell" fehler={fehler}>
-                      {(feld) => <input {...feld} required maxLength={60} autoComplete="off" list="kf-modelle" placeholder="z. B. Golf" value={auswahl.modell} onChange={(e) => setzeAuto({ modell: e.target.value })} />}
-                    </Feld>
-                    <Feld name="baujahr" titel="Baujahr" fehler={fehler}>
-                      {(feld) => <input {...feld} required inputMode="numeric" maxLength={4} autoComplete="off" placeholder="z. B. 2019" value={auswahl.baujahr} onChange={(e) => setzeAuto({ baujahr: e.target.value.replace(/\D/g, "") })} />}
-                    </Feld>
-                    <datalist id="kf-marken">{MARKEN.map((m) => <option key={m} value={m} />)}</datalist>
-                    <datalist id="kf-modelle">{modelleVon(auswahl.marke).map((m) => <option key={m} value={m} />)}</datalist>
-                  </div>
-                  {meintestDu}
-                  {!autoFehler && !ohneFestpreis && erkennung.art === "erkannt" ? (
-                    <p className="kf-assure" role="status" data-erkannt={auswahl.aufbau}>
-                      <b>Erkannt: {groesse}.</b> Daraus ergibt sich dein Grundpreis.{" "}
-                      {auswahl.aufbau === "kompakt" || auswahl.aufbau === "kleinwagen" ? `Fährst du einen Kombi oder ein Cabrio, schreib es beim Modell dazu, zum Beispiel „${erkennung.name} Kombi“.` : null}
-                    </p>
-                  ) : null}
+                  <SoFunktionierts texte={texte} />
                 </>
               ) : frage.key === "aufbau" ? (
                 <>
@@ -737,7 +782,7 @@ export function KonfiguratorFlow({
               ) : frage.key === "ziel" ? (
                 <div className="kf-ziele" role="group" aria-label="Dein Ziel">
                   {katalog.angebot.ziele.map((z) => (
-                    <button type="button" key={z.id} className="kf-choice" aria-pressed={auswahl.ziel === z.id} data-ziel={z.id} onClick={() => { setFehler(null); setAuswahl((a) => (a.ziel === z.id ? a : { ...a, ziel: z.id, paket: null })); }}>
+                    <button type="button" key={z.id} className="kf-choice" aria-pressed={auswahl.ziel === z.id} data-ziel={z.id} onClick={() => { setFehler(null); setAuswahl((a) => (a.ziel === z.id ? a : { ...a, ziel: z.id, paket: wunschPaket })); }}>
                       <b>{z.titel}</b>{z.text ? <small>{z.text}</small> : null}
                     </button>
                   ))}
@@ -773,6 +818,12 @@ export function KonfiguratorFlow({
                 <summary>{autoText} · Angaben ändern</summary>
                 {angabenListe}
               </details>
+              {wunschPaket === paket.key && empfohlen && !paket.empfohlen ? (
+                <div className="kf-assure kf-upgrade" data-wunsch-hinweis={empfohlen.key}>
+                  <p><b>Du hast {paket.titel} vorgemerkt.</b> Nach deinen Angaben empfehlen wir {empfohlen.titel} für {empfohlen.preisText}. {empfohlen.grund ?? ""}</p>
+                  <button type="button" className="kf-link" onClick={() => waehlePaket(empfohlen.key)}>Zu {empfohlen.titel} wechseln</button>
+                </div>
+              ) : null}
               <PaketGross karte={paket} foto={paketFoto(paket.key)} />
               {groesser ? (
                 <div className="kf-assure kf-upgrade" data-upgrade={groesser.paket}>
@@ -825,7 +876,13 @@ export function KonfiguratorFlow({
             <section className="kf-step" aria-labelledby="kf-uebersicht">
               <h2 id="kf-uebersicht" className="kf-step__title" tabIndex={-1}>Deine Aufbereitung</h2>
               <AbschnittText texte={texte} abschnitt="uebersicht" />
-              <p className="kf-step__lead">{autoText}. Dein Ziel: {ziel?.titel}.</p>
+              <section className="kf-angaben" aria-labelledby="kf-angaben">
+                <h3 id="kf-angaben" className="kf-sub" data-angaben tabIndex={-1}>Dein Auto und sein Zustand</h3>
+                {angabenListe}
+              </section>
+              <h3 className="kf-sub" data-paket-uebersicht={paket.key}>
+                Dein Paket: {paket.titel}{paket.empfohlen ? <span className="kf-sub__marke"> · unsere Empfehlung</span> : null}
+              </h3>
               <div className="kf-bill">
                 <ul className="kf-bill__lines">
                   <Zeilen zeilen={summe.posten} mitGrund />
@@ -842,10 +899,6 @@ export function KonfiguratorFlow({
                   <button type="button" className="kf-link" onClick={() => springeZu("#kf-uebergabe")}>Übergabe ändern</button>
                 </p>
               </div>
-              <section className="kf-angaben" aria-labelledby="kf-angaben">
-                <h3 id="kf-angaben" className="kf-sub" data-angaben tabIndex={-1}>Deine Angaben</h3>
-                {angabenListe}
-              </section>
               {noetigBlock}
               {zusatzBereiche}
 
@@ -872,7 +925,7 @@ export function KonfiguratorFlow({
                   <legend className="kf-legend">Wo bringst du dein Auto vorbei?</legend>
                   {ANNAHME_ORTE.map((o) => (
                     <label className="kf-place kf-place--stack" key={o.key} data-option={o.key} data-checked={auswahl.annahme === o.key || undefined}>
-                      <input type="radio" name="annahme" checked={auswahl.annahme === o.key} onChange={() => setze({ annahme: o.key })} />
+                      <input type="radio" name="annahme" value={o.key} checked={auswahl.annahme === o.key} onChange={() => setze({ annahme: o.key })} />
                       <span className="kf-place__name">{o.titel}{o.ab ? <span className="kf-place__ab"> · erst ab {o.ab}</span> : null}</span>
                       <span className="kf-place__price">{o.text}</span>
                     </label>
@@ -906,6 +959,12 @@ export function KonfiguratorFlow({
               </p>
 
               <form ref={formular} className="kf-form" aria-labelledby="kf-kontakt" onSubmit={absenden} noValidate>
+                <h3 className="kf-sub" data-terminwunsch>Wann passt es dir?</h3>
+                <div className="kf-fields">
+                  <Feld name="wunschtag" titel="Wunschtag (optional)" hinweis={bringt === "lossburg" ? `Montag bis Freitag, nicht an Feiertagen. In Loßburg ab ${lossburgLocation.opening}.` : "Montag bis Freitag, nicht an Feiertagen."} fehler={feldFehler}>
+                    {(feld) => <input {...feld} type="date" min={ersterWunschtag(bringt)} value={kontakt.wunschtag} onChange={(e) => setzeKontakt({ wunschtag: e.target.value })} />}
+                  </Feld>
+                </div>
                 <h3 id="kf-kontakt" className="kf-sub">Wie erreichen wir dich?</h3>
                 <AbschnittText texte={texte} abschnitt="anfrage" />
                 <div className="kf-fields">
@@ -917,9 +976,6 @@ export function KonfiguratorFlow({
                   </Feld>
                   <Feld name="telefon" titel={summe.rueckruf ? "Telefon für den Rückruf" : "Telefon (optional)"} fehler={feldFehler}>
                     {(feld) => <input {...feld} required={summe.rueckruf} type="tel" maxLength={40} autoComplete="tel" value={kontakt.telefon} onChange={(e) => setzeKontakt({ telefon: e.target.value })} />}
-                  </Feld>
-                  <Feld name="wunschtag" titel="Wunschtag (optional)" hinweis={bringt === "lossburg" ? `Montag bis Freitag, nicht an Feiertagen. In Loßburg ab ${lossburgLocation.opening}.` : "Montag bis Freitag, nicht an Feiertagen."} fehler={feldFehler}>
-                    {(feld) => <input {...feld} type="date" min={ersterWunschtag(bringt)} value={kontakt.wunschtag} onChange={(e) => setzeKontakt({ wunschtag: e.target.value })} />}
                   </Feld>
                   <Feld name="nachricht" titel="Was sollten wir noch wissen? (optional)" fehler={feldFehler} breit>
                     {(feld) => <textarea {...feld} rows={3} maxLength={1500} placeholder="Zum Beispiel Kaffee auf dem Beifahrersitz" value={kontakt.nachricht} onChange={(e) => setzeKontakt({ nachricht: e.target.value })} />}
@@ -934,6 +990,10 @@ export function KonfiguratorFlow({
                   <span>Ich habe die <Link to="/datenschutz">Datenschutzerklärung</Link> gelesen. Meine Angaben werden nur für diese Anfrage verwendet.</span>
                 </label>
                 <FehlerText fehler={fehler} stelle="datenschutz" />
+                <label className="kf-consent">
+                  <input name="messung" type="checkbox" checked={messung} onChange={(e) => setMessung(e.target.checked)} />
+                  <span>Freiwillig: White-Gloss darf OpenAI melden, dass diese Anfrage angekommen ist, um Anzeigen zu messen. Ohne Kontakt- und Fahrzeugdaten, nur für diese Anfrage. <Link to="/datenschutz">Mehr dazu</Link></span>
+                </label>
                 <FehlerText fehler={fehler} stelle="senden" />
                 <div className="kf-nav">
                   <button type="button" className={ctaGhost} onClick={() => gehe(1)}>Zurück</button>

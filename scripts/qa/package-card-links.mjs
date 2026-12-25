@@ -38,7 +38,8 @@ export async function verifyPackageLinks(page, path, html = null) {
     assert.ok(card, `${path}: missing ${name}`);
     assert.equal(card.links.length, 1, `${path} ${name}: ${JSON.stringify(card.links)}`);
     const [link] = card.links;
-    assert.match(link.label, /\bPaketdetails\b/, path);
+    // Der Linktext nennt das Paket, statt viermal gleich „Paketdetails“ zu heißen (Lars, 25.12.2026).
+    assert.ok(link.label.includes(name.replace(/^White-Gloss /, "")), `${path}: ${link.label}`);
     let target = `/pakete/${slug}`;
     if (path === "/freudenstadt-lossburg") target += "?standort=lossburg";
     if (path.startsWith("/abholservice/")) target += `?ort=${path.split("/").at(-1)}`;

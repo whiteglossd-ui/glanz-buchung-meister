@@ -80,6 +80,13 @@
   & .mn__g ul{gap:0}
   & .mn__g a{display:flex;flex-wrap:wrap;align-items:baseline;align-content:center;gap:2px 10px;min-height:44px;padding:4px 0;font:400 1.25rem/1.2 var(--sb-disp)}
   & .mn__g a small{flex:0 0 auto;font:400 var(--note-size)/1.2 var(--sb-sans);color:var(--sb-mute)}
+  /* Am PC steht die Hauptnavigation schon in der Kopfzeile: Das Menü ist nur ein Fenster rechts, nicht der ganze Bildschirm. */
+  @media (min-width:1101px){
+    & dialog.menu{inset:0 0 0 auto;width:min(820px,72vw);border-left:1px solid var(--sb-line)}
+    & dialog.menu::backdrop{background:rgba(3,4,7,.62)}
+    & dialog.menu .mn{grid-template-columns:repeat(3,minmax(0,1fr));gap:30px 34px;padding-inline:40px}
+    & dialog.menu .hdr__logo{visibility:hidden}
+  }
   @media (max-width:1100px){& dialog.menu .mn{grid-template-columns:repeat(3,minmax(0,1fr))}}
   @media (max-width:639px){
     & dialog.menu .mn{display:block;columns:2;column-gap:20px;padding-top:calc(var(--hdr,76px) + 14px + env(safe-area-inset-top))}
@@ -88,7 +95,7 @@
     & .mn__g a{font-size:18px;line-height:1.15;min-height:44px;overflow-wrap:break-word}
     & .mn__go{column-span:all;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 22px}
     & .mn__go .btn{min-width:0;padding-inline:10px}
-    & .mn__go .btn:nth-child(-n+2){grid-column:1/-1}
+    & .mn__go .btn:first-child{grid-column:1/-1}
     & .mn__g--pk{column-span:all}
     & .mn__g--pk ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:20px}
   }

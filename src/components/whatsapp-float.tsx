@@ -2,9 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { IconMessage, IconPhone } from "./icons";
 import { cities, site } from "@/data/site";
 import { whatsappForCity } from "@/lib/city-seo";
-import { Link, useRouterState } from "@tanstack/react-router";
-import { quickQuote, useBookingChoice } from "./booking-choice";
-import { BOOKING_JUMP, focusBookingHeading } from "@/lib/booking-anchor-focus";
+import { useRouterState } from "@tanstack/react-router";
+import { KonfiguratorCta } from "./konfigurator-cta";
 
 export function WhatsAppFloat() {
   const [hidden, setHidden] = useState(false);
@@ -13,11 +12,8 @@ export function WhatsAppFloat() {
   const contactTrigger = useRef<HTMLButtonElement>(null);
   const path = useRouterState({ select: (state) => state.location.pathname });
   const regional = path === "/freudenstadt-lossburg";
-  const choice = useBookingChoice();
   const city = cities.find(({ slug }) => path === `/abholservice/${slug}`);
-  const whatsapp = path === "/" || regional
-    ? quickQuote(choice, regional).whatsapp
-    : city ? whatsappForCity(city.name) : site.whatsapp;
+  const whatsapp = city ? whatsappForCity(city.name) : regional ? whatsappForCity("Loßburg") : site.whatsapp;
 
   useEffect(() => {
     // Also leave the native modal when navigating with browser history.
@@ -103,17 +99,17 @@ export function WhatsAppFloat() {
         >
           Menü
         </button>
-        <Link
-          to={regional ? "/freudenstadt-lossburg" : "/"}
-          hash="buchung"
-          hashScrollIntoView={BOOKING_JUMP}
-          activeOptions={{ exact: true, includeHash: true }}
-          data-mobile-cta="booking"
-          aria-label="Termin anfragen"
-          onClick={focusBookingHeading}
-        >
-          Termin
-        </Link>
+        {/* Im Konfigurator selbst führt „Termin“ nirgendwohin: Dort steht der Anruf als Nebenweg. */}
+        {path === "/konfigurator" ? <a href={site.phoneHref}>Anrufen</a> : (
+          <KonfiguratorCta
+            className=""
+            wunsch={regional ? { standort: "lossburg" } : city ? { ort: city.slug } : undefined}
+            data-mobile-cta="booking"
+            aria-label="Preis & Termin anfragen"
+          >
+            Termin
+          </KonfiguratorCta>
+        )}
         <button
           ref={contactTrigger}
           type="button"
@@ -127,7 +123,7 @@ export function WhatsAppFloat() {
       <noscript>
         <nav className="mobile-contact mobile-fallback" aria-label="Schnellnavigation">
           <a href="#seitenmenue">Menü</a>
-          <a href={regional ? "/freudenstadt-lossburg#buchung" : "/#buchung"} data-mobile-cta="booking">Termin</a>
+          <a href={regional ? "/konfigurator?standort=lossburg" : "/konfigurator"} data-mobile-cta="booking">Termin</a>
           <a href="/kontakt">Kontakt</a>
         </nav>
       </noscript>

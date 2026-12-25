@@ -1,5 +1,5 @@
+import { KonfiguratorCta } from "@/components/konfigurator-cta";
 import { sandboxHeroPreload } from "@/lib/sandbox-hero";
-import { BOOKING_JUMP } from "@/lib/booking-anchor-focus";
 import { serializeJsonLd } from "@/lib/json-ld";
 import { qualityPageJsonLd } from "@/lib/page-schema";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -36,9 +36,7 @@ function QualityPage() {
         lead="Zeig uns die Stelle, die dich am meisten stört. Gemeinsam schauen wir uns dein Auto an und klären vorab, welche Arbeiten sich lohnen und was sie kosten."
         crumbs={[{ label: "Startseite", to: "/" }, { label: "Arbeitsweise" }]}
         actions={
-          <Link to="/" hash="buchung" hashScrollIntoView={BOOKING_JUMP} className={ctaPrimary}>
-            Termin anfragen
-          </Link>
+          <KonfiguratorCta className={ctaPrimary} />
         }
       />
       <SbSection>
@@ -87,11 +85,6 @@ function QualityPage() {
               </p>
             </SbAccordion>
           ))}
-        </div>
-        <div className="sb-cta">
-          <Link to="/" hash="buchung" hashScrollIntoView={BOOKING_JUMP} className={ctaPrimary}>
-            Aufbereitung anfragen
-          </Link>
         </div>
       </SbSection>
     </main>

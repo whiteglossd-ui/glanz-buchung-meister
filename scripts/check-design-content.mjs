@@ -8,7 +8,7 @@
  */
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
@@ -1057,6 +1057,48 @@ const KI_HILFE_BLOBS = Object.freeze({
   "src/routes/faq.tsx": "bbee5cf016d04398f310bdd7b107f1c6b6c30c24",
 });
 
+// 25.12.2026 – Lars: Paketbuchung komplett durch den Konfigurator ersetzen. Alle Knöpfe führen nach /konfigurator, die
+// früheren Buchungsformulare sind gelöscht und dürfen nicht zurückkommen. Kopfzeile, Menü und Fußzeile ohne doppelte Ziele.
+const KONFIGURATOR_WEG_BLOBS = Object.freeze({
+  "src/components/city-area-guide.tsx": "57dcb17e81d19109bf6db621a1b9f707c91cab54",
+  "src/components/city-landing.tsx": "e02d8143329d192590724d7fdb5ec7b41ceecc97",
+  "src/components/city-regional-service.tsx": "179e0d38eca51a7bf61c012b97daa913c18c87f4",
+  "src/components/dark/dark-chrome.tsx": "c3f3586cf612558823ca0fd0b8d1ee6a44a5e1a5",
+  "src/components/dark/dark-home.tsx": "4ec449b10dfde472641338443d3e3e2e8ff89aeb",
+  "src/components/full-service.tsx": "f8c6fad640766d9aa0f6cdd948e0daf63dd4f906",
+  "src/components/home-page.tsx": "ea0f6a61703a180b9a01f21a5e3d25555599feb3",
+  "src/components/not-found.tsx": "fbc4d281d53ec4c56504cdb168f045059c3ef71a",
+  "src/components/offer-facts.tsx": "d7cdaf8e01cccf4daefd856eadeee9797a1f98d4",
+  "src/components/partner-landing.tsx": "e95644c5dabe62c3d70e8ff15e5e21909502f2f0",
+  "src/components/regional-home-details.tsx": "aec05d0522e8ec50fe76c6507dc1c1d7ca1255cc",
+  "src/components/sandbox-page-end.tsx": "36cf1d06d915509fe369d943ead340eb164142e5",
+  "src/components/site-chrome.tsx": "312699a90ce82e4fa68b916d266d44fbad327399",
+  "src/components/whatsapp-float.tsx": "a1feab27da751d6689d0a7d5a434e78a8e06a926",
+  "src/data/offer-facts.ts": "c3982d080fd68dccff2032e0077b07e11d27fcb0",
+  "src/routes/abholservice.index.tsx": "0803fbe57574bfe51b4524be8f2b029a97341685",
+  "src/routes/fahrzeug-zustand.tsx": "5f571e86263cbbe140fbdd1d8193f17a772b781f",
+  "src/routes/faq.tsx": "9d3ee41227958dddbb2d7c2dfcb6eab2f54a4037",
+  "src/routes/galerie.tsx": "15bd870a46fbc936cbc3d71eba292998ea5a640c",
+  "src/routes/index.tsx": "fe96c144eb62a786fb668ba1d82cc7aaaf478384",
+  "src/routes/kontakt.tsx": "aa9d98860e1fcf0832a19d210209fd204a5dc676",
+  "src/routes/leistungen.$slug.$city.tsx": "4f9b88aeeda5dd707e73858fb419b1d6330029ad",
+  "src/routes/leistungen.$slug.index.tsx": "347cb0e67322be0c41600db4ac26200530d52b38",
+  "src/routes/leistungen.index.tsx": "12301f17e3568ddbf77cd3582fe775529ad587f9",
+  "src/routes/preise.tsx": "6bd21fe115ae8e2e7332fb015f246f1d23f3e698",
+  "src/routes/qualitaet.tsx": "70b52d17e5974f34ecac7ed00d977eb70130b34a",
+  "src/routes/ratgeber.$slug.tsx": "5d76a6b171f5e01a0c44d2f3020a12ba3d80e58b",
+  "src/routes/ratgeber.index.tsx": "ed60e7817ec0ad2c2d68d4439699e66a296c2c1e",
+  "src/routes/ueber-uns.tsx": "decc2844f89effc8c48a1554f171f5f6a2a072cb",
+});
+export const REMOVED_BOOKING_FILES = Object.freeze([
+  "src/components/configurator.tsx",
+  "src/components/home-booking.tsx",
+  "src/components/inquiry-load-boundary.tsx",
+  "src/components/lazy-configurator.tsx",
+  "src/components/lazy-rundum-inquiry.tsx",
+  "src/components/rundum-service-form.tsx",
+]);
+
 function sourceBlobId(source) {
   const bytes = Buffer.from(source.replace(/\r\n/g, "\n"), "utf8");
   return createHash("sha1").update(`blob ${bytes.length}\0`).update(bytes).digest("hex");
@@ -1367,9 +1409,14 @@ export function inspectDesignContent({
       throw new Error(`Invalid approved protected Rundum source: ${name}`);
   }
   const homeBlobs = approvedHomeBlobs ?? (commit === DESIGN_BASE
-    ? { ...APPROVED_HOME_BLOBS, ...APPROVED_SITE_AUDIT_BLOBS, ...APPROVED_SUBPAGE_BLOBS, ...APPROVED_PARTNER_SERVICES_BLOBS, ...APPROVED_LOSSBURG_BLOBS, ...APPROVED_HEADING_SPACE_BLOBS, ...APPROVED_GESAMTPRUEFUNG_BLOBS, ...APPROVED_LUXURY_PHOTOS_BLOBS, ...APPROVED_ONPAGE_FAHRZEUGAUFBEREITUNG_BLOBS, ...LOCAL_INQUIRY_CONTENT_BLOBS, ...GALLERY_BOOKING_BLOBS, ...LOCAL_SERVICE_CLARITY_BLOBS, ...HORB_HOMEPAGE_SCHEMA_BLOBS, ...APPROVED_LACKDICKENMESSUNG_BLOBS, ...HOME_SEOCHECK_BLOBS, ...SEOBILITY_DECEMBER_BLOBS, ...SEOBILITY_FOLLOWUP_BLOBS, ...GOOGLE_PROFILE_INQUIRY_BLOBS, ...APPROVED_LOSSBURG_JANUARY_FIRST_BLOBS, ...APPROVED_HERO_VIDEO_SEO_OPTIK_BLOBS, ...DECEMBER_CONTACT_BLOBS, ...DECEMBER_MERGED_BLOBS, ...APPROVED_DEC10_AUDIT_BLOBS, ...WORKSHOP_HOURS_BLOBS, ...APPROVED_SHOWCASE_BLOBS, ...APPROVED_SEO_WORKSHOP_BLOBS, ...APPROVED_LOSSBURG_HANDOVER_BLOBS, ...APPROVED_RATING_BLOBS, ...APPROVED_QUICK_BOOKING_BLOBS, ...APPROVED_LOSSBURG_RESTORED_DATE_BLOBS, ...DECEMBER_SITE_REVIEW_BLOBS, ...DECEMBER_META_TRACKING_BLOBS, ...DECEMBER_COMBINED_BLOBS, ...DECEMBER_CORRECTION_BLOBS, ...DECEMBER_SEO_CONVERSION_BLOBS, ...CERAMIC_CONTENT_BLOBS, ...PANEL_REQUEST_BLOBS, ...RUNDUM_ADVICE_BLOBS, ...LEASING_SEO_BLOBS, ...SANDBOX_EDITION_BLOBS, ...SANDBOX_LAYOUT_BLOBS, ...KORREKTUREN_V2_BLOBS, ...CITY_AREA_BLOBS, ...APPROVED_LOCAL_PICKUP_BLOBS, ...PACKAGE_PAGE_BLOBS, ...QR_REVIEW_BLOBS, ...WEEKEND_LOGO_CARD_BLOBS, ...FASSUNG_SITEMAP_BLOBS, ...META_PIXEL_BLOBS, ...V10_LIVE_BLOBS, ...PANEL_PREISE_BLOBS, ...AUDIT_WEIHNACHTEN_BLOBS, ...KI_HILFE_BLOBS }
+    ? { ...APPROVED_HOME_BLOBS, ...APPROVED_SITE_AUDIT_BLOBS, ...APPROVED_SUBPAGE_BLOBS, ...APPROVED_PARTNER_SERVICES_BLOBS, ...APPROVED_LOSSBURG_BLOBS, ...APPROVED_HEADING_SPACE_BLOBS, ...APPROVED_GESAMTPRUEFUNG_BLOBS, ...APPROVED_LUXURY_PHOTOS_BLOBS, ...APPROVED_ONPAGE_FAHRZEUGAUFBEREITUNG_BLOBS, ...LOCAL_INQUIRY_CONTENT_BLOBS, ...GALLERY_BOOKING_BLOBS, ...LOCAL_SERVICE_CLARITY_BLOBS, ...HORB_HOMEPAGE_SCHEMA_BLOBS, ...APPROVED_LACKDICKENMESSUNG_BLOBS, ...HOME_SEOCHECK_BLOBS, ...SEOBILITY_DECEMBER_BLOBS, ...SEOBILITY_FOLLOWUP_BLOBS, ...GOOGLE_PROFILE_INQUIRY_BLOBS, ...APPROVED_LOSSBURG_JANUARY_FIRST_BLOBS, ...APPROVED_HERO_VIDEO_SEO_OPTIK_BLOBS, ...DECEMBER_CONTACT_BLOBS, ...DECEMBER_MERGED_BLOBS, ...APPROVED_DEC10_AUDIT_BLOBS, ...WORKSHOP_HOURS_BLOBS, ...APPROVED_SHOWCASE_BLOBS, ...APPROVED_SEO_WORKSHOP_BLOBS, ...APPROVED_LOSSBURG_HANDOVER_BLOBS, ...APPROVED_RATING_BLOBS, ...APPROVED_QUICK_BOOKING_BLOBS, ...APPROVED_LOSSBURG_RESTORED_DATE_BLOBS, ...DECEMBER_SITE_REVIEW_BLOBS, ...DECEMBER_META_TRACKING_BLOBS, ...DECEMBER_COMBINED_BLOBS, ...DECEMBER_CORRECTION_BLOBS, ...DECEMBER_SEO_CONVERSION_BLOBS, ...CERAMIC_CONTENT_BLOBS, ...PANEL_REQUEST_BLOBS, ...RUNDUM_ADVICE_BLOBS, ...LEASING_SEO_BLOBS, ...SANDBOX_EDITION_BLOBS, ...SANDBOX_LAYOUT_BLOBS, ...KORREKTUREN_V2_BLOBS, ...CITY_AREA_BLOBS, ...APPROVED_LOCAL_PICKUP_BLOBS, ...PACKAGE_PAGE_BLOBS, ...QR_REVIEW_BLOBS, ...WEEKEND_LOGO_CARD_BLOBS, ...FASSUNG_SITEMAP_BLOBS, ...META_PIXEL_BLOBS, ...V10_LIVE_BLOBS, ...PANEL_PREISE_BLOBS, ...AUDIT_WEIHNACHTEN_BLOBS, ...KI_HILFE_BLOBS, ...KONFIGURATOR_WEG_BLOBS }
     : {});
   const failures = [];
+  const removedFiles = commit === DESIGN_BASE && !approvedHomeBlobs ? REMOVED_BOOKING_FILES : [];
+  for (const name of removedFiles) {
+    delete homeBlobs[name];
+    if (existsSync(resolve(cwd, name))) failures.push({ file: name, kind: "removed-booking", value: "The former booking form must remain removed", count: 1 });
+  }
   for (const [name, blobId] of Object.entries(homeBlobs)) {
     const publicContent = /^(?:src\/components\/(?:dark\/)?[\w-]+\.tsx|src\/data\/[\w-]+\.ts)$/.test(name);
     if ((!sources.includes(name) && !protectedPresent.includes(name) && !publicContent)
@@ -1389,6 +1436,7 @@ export function inspectDesignContent({
   let linkEntries = 0;
   let seoEntries = 0;
   for (const name of sources) {
+    if (removedFiles.includes(name)) continue;
     const taskApproval = rundum.files?.[name];
     const sourceCommit = taskApproval ? rundum.commit : actualSourceBaselines[name].commit;
     let before;

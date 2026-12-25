@@ -1,4 +1,4 @@
-import { BOOKING_JUMP } from "@/lib/booking-anchor-focus";
+import { KonfiguratorCta } from "@/components/konfigurator-cta";
 import { sandboxHeroPreload } from "@/lib/sandbox-hero";
 import { serializeJsonLd } from "@/lib/json-ld";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -149,9 +149,7 @@ function RatgeberIndex() {
         lead={editorial.blog.lead}
         crumbs={[{ label: "Startseite", to: "/" }, { label: "Ratgeber" }]}
         actions={
-          <Link to="/" hash="buchung" hashScrollIntoView={BOOKING_JUMP} className={ctaPrimary}>
-            Termin anfragen
-          </Link>
+          <KonfiguratorCta className={ctaPrimary} />
         }
       />
       <div className="wrap">

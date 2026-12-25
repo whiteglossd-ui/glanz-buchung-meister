@@ -320,7 +320,7 @@ try {
         assert.equal(await page.locator(".reel .hero__loc").count(), 0, "The hero carries no second location menu");
       }
       assert.equal(result.initial.actionCount, 2, "The hero has exactly two primary actions.");
-      assert.deepEqual(result.initial.actionTargets, ["/#ablauf", "/#buchung"], "Hero actions lead to pickup process and request.");
+      assert.deepEqual(result.initial.actionTargets, ["/#ablauf", "/konfigurator"], "Hero actions lead to pickup process and configurator.");
       assert.ok(result.initial.poster?.complete && result.initial.poster.width > 0, "The first hero frame is decoded.");
       assert.ok(result.initial.heroFrame?.complete && result.initial.heroFrame.width > 0, "The hero still is decoded.");
       assert.ok(result.initial.heroFrame.preloaded, "Preload the displayed hero frame rather than an unused poster.");

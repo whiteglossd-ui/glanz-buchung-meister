@@ -1,16 +1,15 @@
 import { sectionFontPreloads } from "@/lib/public-font-preloads";
 import { createFileRoute, notFound, useRouterState } from "@tanstack/react-router";
 import { klassenPreis, surfaceNotice } from "@/data/prices";
-import { useEffect, useRef, useState } from "react";
 import { sandboxHeroPreload } from "@/lib/sandbox-hero";
 import { PageHero } from "@/components/page-hero";
 import { CityQuestions } from "@/components/city-questions";
-import { KonfiguratorLink, PackageLink } from "@/components/offer-facts";
-import { ctaGhost, ctaPrimary } from "@/components/ui";
+import { PackageLink } from "@/components/offer-facts";
+import { KonfiguratorCta } from "@/components/konfigurator-cta";
+import { ctaGhost, ctaPrimary, PriceLine } from "@/components/ui";
 import {
   cities,
   extraIncluded,
-  quoteTotal,
   aktivePakete, packages,
   packageServiceSlug,
   packageSlug,
@@ -24,7 +23,6 @@ import {
   freePickupWord,
 } from "@/data/site";
 import {
-  campaignQuery,
   locationText,
   packagePath,
   polishText,
@@ -35,7 +33,6 @@ import { parseBookingSelection } from "@/lib/booking-selection";
 import { breadcrumb, businessProfile, faqPageJsonLd, startingPrice } from "@/lib/page-schema";
 import { serializeJsonLd } from "@/lib/json-ld";
 import { pageHead } from "@/lib/seo";
-import "@/styles/package-extras.css";
 import { eur, money } from "@/lib/utils";
 
 const fit = {
@@ -60,7 +57,7 @@ export const Route = createFileRoute("/pakete/$slug")({
     if (!p) return {};
     const head = pageHead({
       title: heading(p).replace(" in Horb und Loßburg – ", " Horb & Loßburg "),
-      description: `${p.name} ab ${money(p.price)} € inkl. MwSt. (Kompakt). ${p.kicker}. Zusätze wählen und anfragen.`,
+      description: `${p.name} ab ${money(p.price)} € inkl. MwSt. (Kompakt). ${p.kicker}. Preis für dein Auto im Konfigurator berechnen.`,
       path: packagePath(p.id),
       robots: Object.keys(match.search).length ? "noindex,follow" : undefined,
       ...sandboxHeroPreload(packagePath(p.id)),
@@ -76,26 +73,15 @@ function PackageRoute() {
   return <PackagePage key={pack.id} pack={pack} />;
 }
 export function PackagePage({ pack: p }: { pack: Package }) {
-  const [ids, setIds] = useState<string[]>([]);
-  const [ready, setReady] = useState(false);
-  const extrasRef = useRef<HTMLFieldSetElement>(null);
-  // Die Zusätze sind sofort bedienbar. Wer schon vor dem Start des Skripts etwas anhakt, behält seine Auswahl.
-  useEffect(() => {
-    const checked = extrasRef.current?.querySelectorAll<HTMLInputElement>("input:checked") ?? [];
-    if (checked.length) setIds([...checked].map((input) => input.value));
-    setReady(true);
-  }, []);
   const search = useRouterState({ select: (s) => s.location.searchStr });
-  const params = campaignQuery(search);
   const current = new URLSearchParams(search);
   const regional = current.get("standort") === "lossburg";
   const { ort } = parseBookingSelection({ ort: current.get("ort") });
-  const vehicle = vehicleClasses.find((v) => v.id === current.get("klasse"));
-  if (vehicle) params.set("klasse", vehicle.id);
-  if (ort) params.set("ort", ort);
-  params.set("paket", packageSlug[p.id]);
-  params.set("extras", ids.join(","));
-  const quote = quoteTotal({ packageId: p.id, classId: vehicle?.id ?? "kompakt", extraIds: ids, citySlug: ort });
+  const wunsch = {
+    paket: packageSlug[p.id],
+    ...(ort ? { ort } : {}),
+    ...(regional ? { standort: "lossburg" as const } : {}),
+  };
   const ceramic = p.id === "keramik" || p.id === "highend";
   const path = packagePath(p.id);
   const service = services.find((item) => item.slug === packageServiceSlug[p.id])!;
@@ -125,7 +111,7 @@ export function PackagePage({ pack: p }: { pack: Package }) {
     { q: "Was kostet die Abholung und wo kann ich mein Auto abgeben?", a: (pickupIncluded(p.id) ? "" : `Den Hol- und Bringservice gibt es ab dem Paket Signature, bei ${p.name} bringst du dein Auto zu uns. `) + pickupTierSummary() + ". " + locationText },
     {
       q: "Wie frage ich einen Termin an?",
-      a: `Wähle bei Bedarf Extras und öffne die Anfrage. Prüfe deine Auswahl vor dem Absenden oder rufe uns unter ${site.phoneDisplay} an.`,
+      a: `Über den Konfigurator. Du nennst dein Auto und seinen Zustand, siehst deinen Preis und wählst einen Wunschtermin. ${p.name} ist schon vorgemerkt. Oder ruf uns unter ${site.phoneDisplay} an.`,
     },
   ];
   const schema = {
@@ -151,14 +137,11 @@ export function PackagePage({ pack: p }: { pack: Package }) {
       faqPageJsonLd(questions),
     ],
   };
-  const request = (label: string) => (
-    <a className={ctaPrimary} href={`${regional ? "/freudenstadt-lossburg" : "/"}?${params}#buchung`}>
-      {label}
-    </a>
-  );
   const actions = (
     <>
-      {request(`${p.name.replace("White-Gloss ", "")} anfragen`)}
+      <KonfiguratorCta wunsch={wunsch} className={ctaPrimary}>
+        Preis mit {p.name.replace("White-Gloss ", "")} berechnen
+      </KonfiguratorCta>
       <a href={site.phoneHref} className={ctaGhost}>
         {site.phoneDisplay}
       </a>
@@ -251,65 +234,29 @@ export function PackagePage({ pack: p }: { pack: Package }) {
             ))}
           </tbody>
         </table>
-        <div className="package-extras">
-          <fieldset ref={extrasRef} data-ready={ready || undefined}>
-            <legend className="heading-2">Zusatzleistungen wählen</legend>
-            <p className="my-4">
-              Preise {site.vatNote} Zusatzleistungen kosten für jede Fahrzeugklasse gleich viel.
-            </p>
-            <div className="grid gap-3 md:grid-cols-2">
-              {selectableExtras.map((e) => {
-                if (extraIncluded(p.id, e.id))
-                  return (
-                    <p
-                      key={e.id}
-                      data-included={e.id}
-                      className="flex items-start gap-3 rounded-card border border-line p-4"
-                    >
-                      <span aria-hidden="true" className="size-5 shrink-0 text-center">✓</span>
-                      <span>
-                        {e.name} · Im Paket enthalten
-                        {/* Was enthalten ist, trägt keinen Aufpreis. Sätze mit Beträgen gelten nur für die anderen Pakete. */}
-                        <small className="block text-muted">{e.hint.split(/(?<=\.) /).filter((satz) => !satz.includes("€")).join(" ")}</small>
-                      </span>
-                    </p>
-                  );
-                return (
-                  <label
-                    key={e.id}
-                    className="flex items-start gap-3 rounded-card border border-line bg-surface p-4"
-                  >
-                    <input
-                      type="checkbox"
-                      className="mt-1 size-5 shrink-0"
-                      name="extra"
-                      value={e.id}
-                      checked={ids.includes(e.id)}
-                      onChange={() =>
-                        setIds((prev) =>
-                          prev.includes(e.id) ? prev.filter((id) => id !== e.id) : [...prev, e.id],
-                        )
-                      }
-                    />
-                    <span>
-                      {e.name} · {`ab ${eur(e.price)}`}
-                      <small className="block text-muted">{e.hint}</small>
-                    </span>
-                  </label>
-                );
-              })}
-            </div>
-          </fieldset>
-          <div aria-live="polite" className="package-total mt-4">
-            <strong>Online-Summe ab {eur(quote.total)}</strong>
-            {" · "}{quote.klass.label}{quote.pickupOnRequest && pickupIncluded(p.id) && " zzgl. Abholung nach Absprache"}
-          </div>
-          {quote.maximum && <p className="mt-3" role="status">{surfaceNotice}</p>}
-          <div className="mt-6 flex flex-wrap gap-3">
-            {request("Mit dieser Auswahl anfragen")}
-            <KonfiguratorLink />
-          </div>
-        </div>
+        <section className="max-w-3xl" aria-labelledby="zusatz-heading">
+          <h2 id="zusatz-heading" className="heading-2">Zusatzleistungen zu {p.name.replace("White-Gloss ", "")}</h2>
+          <p className="mt-4">
+            Preise {site.vatNote} Zusatzleistungen kosten für jede Fahrzeugklasse gleich viel. Im Konfigurator wählst du
+            aus, was du dazu möchtest.
+          </p>
+          <ul className="mt-4 divide-y divide-line border-y border-line">
+            {selectableExtras.map((e) =>
+              extraIncluded(p.id, e.id) ? (
+                <li key={e.id} data-included={e.id} className="py-4">
+                  <span className="flex items-baseline justify-between gap-3">
+                    <span>{e.name}</span>
+                    <span className="shrink-0">Im Paket enthalten</span>
+                  </span>
+                  {/* Was enthalten ist, trägt keinen Aufpreis. Sätze mit Beträgen gelten nur für die anderen Pakete. */}
+                  <small className="block text-muted">{e.hint.split(/(?<=\.) /).filter((satz) => !satz.includes("€")).join(" ")}</small>
+                </li>
+              ) : (
+                <PriceLine key={e.id} name={e.name} hint={e.hint} price={e.price} note={e.inspect ? "nach Prüfung am Fahrzeug" : undefined} />
+              ),
+            )}
+          </ul>
+        </section>
         <section>
           <h2 className="heading-2">Häufige Fragen</h2>
           <CityQuestions questions={questions} />
@@ -323,7 +270,6 @@ export function PackagePage({ pack: p }: { pack: Package }) {
                 pack={other}
                 city={cities.find((c) => c.slug === ort)}
                 regional={regional}
-                vehicle={vehicle?.id}
               >
                 {other.name}
               </PackageLink>
@@ -335,20 +281,6 @@ export function PackagePage({ pack: p }: { pack: Package }) {
           <a href="/abholservice">Hol- und Bringservice</a>
           <a href="/kontakt">Kontakt</a>
         </nav>
-        <section className="space-y-4 pb-20">
-          <h2 className="heading-2">Deine Auswahl</h2>
-          <p aria-live="polite">
-            {p.name} ·{" "}
-            {selectableExtras
-              .filter((e) => ids.includes(e.id))
-              .map((e) => e.name)
-              .join(", ") || "Keine zusätzlichen Leistungen"}
-          </p>
-          <div className="flex flex-wrap gap-3">{actions}</div>
-          <a className="underline" href={`mailto:${site.email}`}>
-            {site.email}
-          </a>
-        </section>
       </div>
     </main>
   );

@@ -1,9 +1,9 @@
+import { KonfiguratorCta } from "@/components/konfigurator-cta";
 import { workshopCopy } from "@/data/workshop-hours";
 import { sandboxHeroPreload } from "@/lib/sandbox-hero";
-import { BOOKING_JUMP } from "@/lib/booking-anchor-focus";
 import { serializeJsonLd } from "@/lib/json-ld";
 import { conditionCheckPageJsonLd } from "@/lib/page-schema";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { PhotoInquiry } from "@/components/photo-inquiry";
 import { PageHero, PagePhoto } from "@/components/page-hero";
 import { SbSection } from "@/components/sb-section";
@@ -50,9 +50,7 @@ function ZustandPage() {
             <a href="#buchung" className={ctaPrimary}>
               Zustand beschreiben
             </a>
-            <Link to="/" hash="buchung" hashScrollIntoView={BOOKING_JUMP} className={ctaGhost}>
-              Termin anfragen
-            </Link>
+            <KonfiguratorCta className={ctaGhost} />
           </>
         }
       />

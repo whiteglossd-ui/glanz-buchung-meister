@@ -1,44 +1,47 @@
 import { SloganBand } from "@/components/slogan-band";
-import { Link } from "@tanstack/react-router";
 import { useEffect, useState, type ComponentType } from "react";
 import { site } from "@/data/site";
-import { BOOKING_JUMP } from "@/lib/booking-anchor-focus";
+import { KonfiguratorCta } from "@/components/konfigurator-cta";
+import { leseWunsch } from "@/lib/konfigurator-wunsch";
 import "@/styles/sandbox-pages.css";
 
 // Seiten mit eigenem Formular oder rein rechtlichem Inhalt: kein zweiter Terminblock.
 const NO_REQUEST_BLOCK = [
-  "/pakete", "/kontakt", "/preise", "/danke", "/auftragsstatus", "/fahrzeug-zustand", "/login",
+  "/konfigurator", "/kontakt", "/preise", "/danke", "/auftragsstatus", "/fahrzeug-zustand", "/login",
   "/agb", "/datenschutz", "/datenloeschung", "/impressum", "/widerruf", "/barrierefreiheit",
   "/folierung", "/lackierarbeiten", "/dellen-druecken", "/smart-repair",
 ];
 
 /**
  * Abschluss jeder Unterseite im Aufbau der Sandbox (Inhaberauftrag 15.12.2026):
- * Terminblock „Gib uns den Schlüssel.“ mit Weg zum bestehenden Buchungsformular
- * und das Schriftband vor der Fußzeile (wie auf der Startseite, gleitet nur beim
- * Scrollen). Das Formular selbst bleibt auf der Startseite, damit es genau eine
- * Buchungsstrecke gibt (Inhaberentscheidung: Knopf statt Formular). Ratgeber-Artikel
+ * Terminblock „Gib uns den Schlüssel.“ mit Weg zum Konfigurator, der einzigen
+ * Buchungsstrecke (Lars, 25.12.2026), und das Schriftband vor der Fußzeile (wie auf der
+ * Startseite, gleitet nur beim Scrollen). Ort und Leistung der Seite sind dort vorgemerkt. Ratgeber-Artikel
  * enden wie in der Sandbox ohne Schriftband.
  */
 export function SandboxPageEnd({ pathname }: { pathname: string }) {
   const path = pathname.replace(/\/$/, "") || "/";
   const request = !NO_REQUEST_BLOCK.some((entry) => path === entry || path.startsWith(`${entry}/`));
-  const regional = /lossburg|freudenstadt/.test(path);
+  const [bereich, erstes, zweites] = path.split("/").slice(1);
+  const wunsch = bereich === "abholservice" ? { ort: erstes }
+    : bereich === "leistungen" ? { leistung: erstes, ort: zweites }
+    : bereich === "pakete" ? { paket: erstes }
+    : {};
   const article = path.startsWith("/ratgeber/");
   return (
     <>
       {request && (
         <section className="sp-end" aria-labelledby="sp-end-h">
           <div className="sp-end__head">
-            <p className="sh-eyebrow">Jetzt Termin anfragen</p>
+            <p className="sh-eyebrow">Preis und Termin</p>
             <h2 className="sp-end__title" id="sp-end-h">Gib uns den Schlüssel.</h2>
           </div>
           <div className="sp-end__body">
             <p>Du kennst Leistungen und Preis, bevor du zusagst. Wir bestätigen deinen Termin persönlich.</p>
             <div className="sh-cta">
-              <Link className="btn btn--solid" to={regional ? "/freudenstadt-lossburg" : "/"} hash="buchung" hashScrollIntoView={BOOKING_JUMP}>
-                Zum Anfrageformular <span aria-hidden="true">→</span>
-              </Link>
+              <KonfiguratorCta wunsch={leseWunsch(wunsch)}>
+                Preis &amp; Termin anfragen <span aria-hidden="true">→</span>
+              </KonfiguratorCta>
             </div>
             <p className="sp-end__alt">
               Lieber direkt? Telefon <a className="sh-ul" href={site.phoneHref}>{site.phoneDisplay}</a>
