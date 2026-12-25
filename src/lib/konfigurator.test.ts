@@ -24,6 +24,7 @@ import {
   beispielBild,
   bringtNach,
   empfehlung,
+  eigenerPreisrechnerText,
   expressKarten,
   fahrzeugFehler,
   fragenFuer,
@@ -509,4 +510,14 @@ test("Beispielbilder: jede Stufe mit Schaden hat ein Bild, jede Datei ist vorhan
   const bilder = ZUSTAND_ZEILEN.flatMap((z) => z.optionen.map((o) => beispielBild(z, o.key)).filter((src) => src !== null));
   assert.equal(bilder.length, 18);
   for (const src of [...bilder, ...AUFBAUTEN.map((x) => `/media/konfigurator/auto-${x.key}.svg`)]) assert.ok(existsSync(`public${src}`), src);
+});
+
+test("Preisrechner: unveränderter Panel-Text behält die Darstellung, nur eine echte Änderung ersetzt ihn", () => {
+  // Wortlaut wie im Panel hinterlegt (white-gloss-panel, src/konfigurator-fragen.mjs).
+  const text = "Dein Auto. An Marke und Modell erkennen wir die Größe. Daraus ergibt sich der Grundpreis.\nDer Zustand. Beantworte die Fragen ehrlich, dann passt auch der Preis.\nDein Paket. Wir empfehlen dir eins und fügen hinzu, was dein Auto braucht. Weitere Sonderleistungen kannst du selbst wählen.\nOldtimer, Luxusautos und Luxus-Sportwagen sehen wir uns immer persönlich an. Dafür gibt es hier keinen Festpreis.\nDer Preis gilt, wenn deine Angaben stimmen. Weicht etwas ab, besprechen wir es vorher. Ohne deine Freigabe machen wir nichts.";
+  const tipp = "Was nicht geht: Tiefe Kratzer, Steinschläge und Lackschäden lassen sich nicht wegpolieren. Wir messen die Lackdicke. Ist der Lack zu dünn, polieren wir nur schonend. Bei einem sehr schlechten Zustand holen wir das Beste heraus, aber es wird kein Neuwagen. Welche Spuren bleiben, besprechen wir vorher.";
+  assert.deepEqual(eigenerPreisrechnerText({}), []);
+  assert.deepEqual(eigenerPreisrechnerText({ "abschnitt:preisrechner:text": text, "abschnitt:preisrechner:tipp": tipp }), []);
+  const neu = eigenerPreisrechnerText({ "abschnitt:preisrechner:text": "Neuer Text von Lars.", "abschnitt:preisrechner:tipp": tipp });
+  assert.deepEqual(neu, ["Neuer Text von Lars.", tipp]);
 });

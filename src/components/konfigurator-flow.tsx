@@ -29,6 +29,8 @@ import {
   fragenFuer,
   kontaktFehler,
   mitAbholung,
+  PREISRECHNER,
+  eigenerPreisrechnerText,
   mitAuto,
   paketKarten,
   partnerPreis,
@@ -104,9 +106,9 @@ function AbschnittText({ texte, abschnitt }: { texte: Record<string, string>; ab
   );
 }
 
-/** So rechnet der Konfigurator und wo Aufbereitung an Grenzen kommt (Lars, 24.12.2026, 02:00 Uhr). Der Text aus dem Panel geht vor. */
+/** So rechnet der Konfigurator und wo Aufbereitung an Grenzen kommt (Lars, 24.12.2026, 02:00 Uhr). Ein geänderter Text aus dem Panel geht vor. */
 function SoFunktionierts({ texte }: { texte: Record<string, string> }) {
-  const eigen = [texte["abschnitt:preisrechner:text"], texte["abschnitt:preisrechner:tipp"]].filter(Boolean).join("\n").split("\n").filter((x) => x.trim());
+  const eigen = eigenerPreisrechnerText(texte);
   if (eigen.length) {
     return (
       <details className="kf-details kf-details--box" data-erklaerung data-fassung-text>
@@ -119,13 +121,10 @@ function SoFunktionierts({ texte }: { texte: Record<string, string> }) {
     <details className="kf-details kf-details--box" data-erklaerung>
       <summary>So funktioniert der Preisrechner</summary>
       <ol className="kf-erklaerung">
-        <li><b>Dein Auto.</b> An Marke und Modell erkennen wir die Größe. Daraus ergibt sich der Grundpreis.</li>
-        <li><b>Der Zustand.</b> Beantworte die Fragen ehrlich, dann passt auch der Preis.</li>
-        <li><b>Dein Paket.</b> Wir empfehlen dir eins und fügen hinzu, was dein Auto braucht. Weitere Sonderleistungen kannst du selbst wählen.</li>
+        {PREISRECHNER.schritte.map(([titel, text]) => <li key={titel}><b>{titel}</b> {text}</li>)}
       </ol>
-      <p>Oldtimer, Luxusautos und Luxus-Sportwagen sehen wir uns immer persönlich an. Dafür gibt es hier keinen Festpreis.</p>
-      <p>Der Preis gilt, wenn deine Angaben stimmen. Weicht etwas ab, besprechen wir es vorher. Ohne deine Freigabe machen wir nichts.</p>
-      <p><b>Was nicht geht:</b> Tiefe Kratzer, Steinschläge und Lackschäden lassen sich nicht wegpolieren. Wir messen die Lackdicke. Ist der Lack zu dünn, polieren wir nur schonend. Bei einem sehr schlechten Zustand holen wir das Beste heraus, aber es wird kein Neuwagen. Welche Spuren bleiben, besprechen wir vorher.</p>
+      {PREISRECHNER.hinweise.map((text) => <p key={text}>{text}</p>)}
+      <p><b>{PREISRECHNER.grenzen[0]}</b> {PREISRECHNER.grenzen[1]}</p>
     </details>
   );
 }
