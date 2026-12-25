@@ -189,6 +189,15 @@ export async function verifyAnfrageweg(page, { label, screenshot, regional = fal
   assert.equal(await page.locator("h1").count(), 1);
   assert.equal(await page.locator("[data-site-header] [data-header-cta]").isVisible(), false, `${label}: no link to the open page itself`);
   await reads.quiet(`${label}: configurator open`);
+  // Über das Logo zurück auf die Startseite, ohne Neuladen: Auch dann steht der Knopf nicht zusätzlich in der Kopfzeile (Lars, 25.12.2026).
+  await page.locator("[data-site-header] .hdr__logo").click();
+  await page.waitForURL((url) => url.pathname === "/");
+  await start.waitFor({ state: "visible" });
+  await reads.quiet(`${label}: start page opened by the logo`);
+  assert.equal(await page.locator("[data-site-header] [data-header-cta]").isVisible(), false, `${label}: no duplicate header booking link after the logo`);
+  await page.goBack({ waitUntil: "load" });
+  await page.waitForURL((url) => url.pathname === "/konfigurator");
+  await reads.quiet(`${label}: configurator open again`);
   await page.goBack({ waitUntil: "load" });
   await page.waitForURL((url) => url.pathname === home);
   for (const id of ["rundum-anfrage", "buchung"]) {

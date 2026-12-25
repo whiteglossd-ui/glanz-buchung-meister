@@ -114,6 +114,16 @@ describe("pickup pricing source of truth", () => {
     assert.deepEqual(hits, []);
   });
 
+  it("offers no fixed pickup price, neither the former 30 € nor any other, and none for Classic or Express", () => {
+    // Bis 16.12.2026 standen 30 € für Sulz, Vöhringen und Schopfloch in den Texten. Das darf nicht zurückkommen (Lars, 25.12.2026).
+    const pickup = /abhol|hol-\s?(?:und|\/|&)\s?bring|pickup/i, amount = /(?<![\d.,])[1-9]\d*(?:,\d{2})?\s*(?:€|Euro)/;
+    const hits: string[] = [];
+    for (const file of walk(srcRoot).filter((name) => !/\.test\.ts$/.test(name)))
+      for (const line of readFileSync(file, "utf8").split("\n").filter((text) => !/^\s*(?:\/\/|\*|\/\*)/.test(text)))
+        for (const sentence of line.split(/(?<=[.!?])\s/)) if (pickup.test(sentence) && amount.test(sentence)) hits.push(`${file}: ${sentence.trim().slice(0, 160)}`);
+    assert.deepEqual(hits, []);
+  });
+
   it("does not advertise obsolete extra prices", () => {
     const ozon = extras.find((item) => item.id === "ozon");
     const leder = extras.find((item) => item.id === "leder");

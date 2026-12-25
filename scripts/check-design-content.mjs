@@ -1063,7 +1063,7 @@ const KONFIGURATOR_WEG_BLOBS = Object.freeze({
   "src/components/city-area-guide.tsx": "57dcb17e81d19109bf6db621a1b9f707c91cab54",
   "src/components/city-landing.tsx": "e02d8143329d192590724d7fdb5ec7b41ceecc97",
   "src/components/city-regional-service.tsx": "179e0d38eca51a7bf61c012b97daa913c18c87f4",
-  "src/components/dark/dark-chrome.tsx": "c3f3586cf612558823ca0fd0b8d1ee6a44a5e1a5",
+  "src/components/dark/dark-chrome.tsx": "05180bb6348bba601bf4cc1d46df0ea203b2a8df",
   "src/components/dark/dark-home.tsx": "4ec449b10dfde472641338443d3e3e2e8ff89aeb",
   "src/components/full-service.tsx": "f8c6fad640766d9aa0f6cdd948e0daf63dd4f906",
   "src/components/home-page.tsx": "ea0f6a61703a180b9a01f21a5e3d25555599feb3",

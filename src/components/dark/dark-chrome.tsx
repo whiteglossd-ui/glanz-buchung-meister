@@ -164,9 +164,16 @@ export function DarkHeader() {
       if (!frame) frame = requestAnimationFrame(update);
     };
     onScroll();
+    // Beim Seitenwechsel ohne Neuladen kommt der Inhalt oft erst nach der Kopfzeile: neu prüfen, sobald er steht.
+    const inhalt = new MutationObserver(onScroll);
+    inhalt.observe(document.body, { childList: true, subtree: true });
+    const hoehe = new ResizeObserver(onScroll);
+    hoehe.observe(document.body);
     addEventListener("scroll", onScroll, { passive: true });
     addEventListener("resize", onScroll);
     return () => {
+      inhalt.disconnect();
+      hoehe.disconnect();
       removeEventListener("scroll", onScroll);
       removeEventListener("resize", onScroll);
       cancelAnimationFrame(frame);
