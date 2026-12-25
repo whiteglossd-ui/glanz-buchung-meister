@@ -13,7 +13,10 @@ export const getKonfiguratorStand = createServerFn({ method: "GET" })
     // Im Panel ersetzte Beispielbilder: Dort steht kein Hinweis „KI-Beispiel“ mehr.
     const { photoAlts } = await import("@/data/foto-alt");
     const { websiteKi } = await import("./website-ki.server");
-    return { ...stand, hilfe: websiteKi().aktuell().an, eigeneBilder: Object.keys(photoAlts()).filter((src) => src.startsWith("/media/konfigurator/")) };
+    // Die Fahrzeugliste geht gepackt an den Browser, rund ein Viertel so groß. Nichts davon kommt von Dritten.
+    const { packeFahrzeuge } = await import("./fahrzeugerkennung.mjs");
+    const { fahrzeuge, ...angebot } = stand.katalog.angebot;
+    return { ...stand, katalog: { ...stand.katalog, angebot }, fahrzeuge: packeFahrzeuge(fahrzeuge), hilfe: websiteKi().aktuell().an, eigeneBilder: Object.keys(photoAlts()).filter((src) => src.startsWith("/media/konfigurator/")) };
   });
 
 /** Anfrage aus dem Konfigurator. Der Server prüft alles, rechnet den Preis selbst und speichert vor der Übergabe an das Panel. */

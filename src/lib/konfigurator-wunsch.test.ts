@@ -3,7 +3,6 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
 import { cities, services } from "../data/site.ts";
-import { markenAuswahl, modelleAuswahl } from "./fahrzeuge.ts";
 import { leseKonfiguratorSuche, leseWunsch, vorauswahl } from "./konfigurator-wunsch.ts";
 
 test("Vorauswahl: nur bekannte Werte, alte Paketnamen und frühere Rundum-Links zählen weiter", () => {
@@ -31,14 +30,6 @@ test("Jede Leistung und jeder Ort kommt im Konfigurator an", () => {
     assert.ok(v.abholung === city.slug || v.notiz.includes(city.name), city.slug);
   }
   assert.deepEqual([vorauswahl({ paket: "high-end" }).paket, vorauswahl({ standort: "lossburg" }).annahme, vorauswahl({}).merkliste], ["high_end", "lossburg", []]);
-});
-
-test("Autoauswahl: häufige Marken zuerst, Suche findet Marke, Alias und Modell", () => {
-  assert.ok(markenAuswahl("").length > 30);
-  assert.ok(markenAuswahl("merc").some((m) => /Mercedes/.test(m)));
-  assert.ok(modelleAuswahl("VW", "gol").includes("Golf"));
-  assert.deepEqual(markenAuswahl("zzzz"), []);
-  assert.deepEqual(modelleAuswahl("Unbekannt", "x"), []);
 });
 
 /** Lars, 25.12.2026: Die alte Maske „Jetzt Termin anfragen“ mit Paket- und Klassenwahl ist weg und darf nicht zurückkommen. */

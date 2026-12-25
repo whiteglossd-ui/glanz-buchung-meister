@@ -17,7 +17,7 @@ export function AutoFeld({ feld, wert, optionen, hinweis, leer, onWert, onGewaeh
   leer?: string;
   onWert: (wert: string) => void;
   /** Nach dem Antippen eines Vorschlags geht es im nächsten Feld weiter. */
-  onGewaehlt: () => void;
+  onGewaehlt: (wert: string) => void;
 } & Pick<React.InputHTMLAttributes<HTMLInputElement>, "placeholder" | "maxLength" | "inputMode">) {
   const liste = useId();
   const [offen, setOffen] = useState(false);
@@ -26,7 +26,7 @@ export function AutoFeld({ feld, wert, optionen, hinweis, leer, onWert, onGewaeh
   // Steht der einzige Treffer schon im Feld, gibt es nichts mehr zu wählen.
   const fertig = optionen.length === 1 && optionen[0].wert.toLowerCase() === wert.trim().toLowerCase();
   const zeigt = offen && optionen.length > 0 && !fertig;
-  const waehle = (option: AutoOption) => { onWert(option.wert); setOffen(false); setAktiv(-1); onGewaehlt(); };
+  const waehle = (option: AutoOption) => { onWert(option.wert); setOffen(false); setAktiv(-1); onGewaehlt(option.wert); };
   const gehe = (index: number) => {
     setOffen(true);
     setAktiv(index);
@@ -66,7 +66,7 @@ export function AutoFeld({ feld, wert, optionen, hinweis, leer, onWert, onGewaeh
           }
         }}
       />
-      <span className="kf-auswahl__pfeil" aria-hidden="true" />
+      {optionen.length ? <span className="kf-auswahl__pfeil" aria-hidden="true" /> : null}
       <div className="kf-auswahl__box" hidden={!zeigt} onMouseDown={(e) => e.preventDefault()}>
         <ul ref={box} id={liste} role="listbox" aria-label={`Vorschläge: ${feld.name === "marke" ? "Marke" : feld.name === "modell" ? "Modell" : "Baujahr"}`} data-auswahl={feld.name}>
           {zeigt && optionen.map((option, i) => (

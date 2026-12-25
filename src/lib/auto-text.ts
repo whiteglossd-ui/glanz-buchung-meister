@@ -3,7 +3,8 @@
  * Rechnet nur im Browser, ohne KI und ohne Übertragung. Das Ergebnis ist immer ein Vorschlag: Der Kunde übernimmt ihn selbst,
  * und jede Zustandsstufe wählt er weiterhin in der passenden Frage.
  */
-import { leseMarke, marken, normal, sucheModell } from "./fahrzeuge.ts";
+import { leseMarke, marken, normal, sucheModell } from "./fahrzeugerkennung.mjs";
+import type { AngebotFahrzeug } from "./konfigurator-angebot.mjs";
 import type { FrageKey } from "./konfigurator.model.ts";
 
 export type AutoVorschlag = {
@@ -34,7 +35,7 @@ const HINWEISE: [FrageKey, string, RegExp][] = [
 const VERNEINT = /\b(kein|keine|keinen|keinerlei|ohne|nicht|nie|weder|noch)( \w+)? $/;
 const umlaute = (text: string) => text.toLowerCase().replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss").replace(/[^a-z0-9]+/g, " ");
 
-export function leseAutoText(roh: string, heute = new Date()): AutoVorschlag {
+export function leseAutoText(liste: readonly AngebotFahrzeug[], roh: string, heute = new Date()): AutoVorschlag {
   const text = roh.slice(0, AUTO_TEXT_MAX);
   const worte = text.replace(/[,;!?()"„“]+/g, " , ").split(/\s+/).map((x) => x.replace(/^[.:]+|[.:]+$/g, "")).filter(Boolean);
   let marke = "";
@@ -47,15 +48,15 @@ export function leseAutoText(roh: string, heute = new Date()): AutoVorschlag {
   };
   // Erst eine genannte Marke mit Modell dahinter, dann ein Modell, das es nur bei einer Marke gibt („Touran 2016“).
   for (let i = 0; i < worte.length && !modell; i += 1) {
-    const m = leseMarke(worte.slice(i, i + 3));
+    const m = leseMarke(liste, worte.slice(i, i + 3));
     if (!m) continue;
     if (!marke) marke = m.name;
     const ab = i + m.worte;
-    const treffer = sucheModell(m.name, worte.slice(ab, ab + 6));
+    const treffer = sucheModell(liste, m.name, worte.slice(ab, ab + 6));
     if (treffer) uebernimm(ab, m.name, treffer);
   }
   for (let i = 0; i < worte.length && !modell; i += 1) {
-    const treffer = sucheModell(marke || null, worte.slice(i, i + 6));
+    const treffer = sucheModell(liste, marke || null, worte.slice(i, i + 6));
     if (treffer) uebernimm(i, treffer.marke, treffer);
   }
   const grenze = heute.getFullYear();
@@ -80,10 +81,10 @@ export function leseAutoText(roh: string, heute = new Date()): AutoVorschlag {
 }
 
 /** Antwort der Fotoerkennung prüfen: nur bekannte Marken, das Modell nur, wenn wir es bei dieser Marke kennen. */
-export function pruefeFotoVorschlag(antwort: unknown): { marke: string; modell: string } | null {
+export function pruefeFotoVorschlag(liste: readonly AngebotFahrzeug[], antwort: unknown): { marke: string; modell: string } | null {
   const { marke, modell } = (antwort ?? {}) as { marke?: unknown; modell?: unknown };
-  if (typeof marke !== "string" || !marken().includes(marke)) return null;
+  if (typeof marke !== "string" || !marken(liste).includes(marke)) return null;
   const worte = typeof modell === "string" && modell.length <= 40 ? modell.split(/\s+/).filter(Boolean) : [];
   const ohneMarke = worte.length && normal(worte[0]) === normal(marke) ? worte.slice(1) : worte;
-  return { marke, modell: ohneMarke.length ? sucheModell(marke, ohneMarke)?.modell ?? "" : "" };
+  return { marke, modell: ohneMarke.length ? sucheModell(liste, marke, ohneMarke)?.modell ?? "" : "" };
 }

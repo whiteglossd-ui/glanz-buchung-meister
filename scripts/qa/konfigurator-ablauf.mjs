@@ -37,7 +37,7 @@ export function bedienung(page) {
     await frage("auto");
     await auto(e);
     await weiter();
-    // Die Größe wird nur gefragt, wenn das Auto sie nicht schon ergibt. „Testmarke Modell“ kennt der Konfigurator nicht.
+    // Die Fahrzeugart wird nur gefragt, wenn das Auto nicht in der Liste steht. „Testmarke Modell“ kennt der Konfigurator nicht.
     await page.waitForSelector('[data-frage="aufbau"], [data-frage="innen"]', { timeout: 5_000 });
     if (await page.locator('[data-frage="aufbau"]').count()) {
       await aufbau(e.aufbau ?? "kompakt", e.luxus);
@@ -102,7 +102,10 @@ export const KONTROLLPREISE = [
   ["VW Tiguan 2021: Größe erkannt", { marke: "Volkswagen", modell: "tiguan", baujahr: "2021" }, ["209 €", "469 €", "749 €", "1.499 €"], ["49 €", "59 €", "99 €"]],
   ["VW Touran: Van ohne Rückfrage", { marke: "VW", modell: "Touran", baujahr: "2019" }, ["259 €", "589 €", "929 €", "1.859 €"], ["59 €", "69 €", "119 €"]],
   ["VW Caddy: Van ohne Rückfrage", { marke: "VW", modell: "Caddy Maxi", baujahr: "2020" }, ["259 €", "589 €", "929 €", "1.859 €"], ["59 €", "69 €", "119 €"]],
-  ["VW Sharan: Rückfrage, als Van", { marke: "VW", modell: "Sharan", baujahr: "2019", aufbau: "van" }, ["259 €", "589 €", "929 €", "1.859 €"], ["59 €", "69 €", "119 €"]],
+  ["VW Golf GTI: normaler Preis", { marke: "VW", modell: "Golf GTI", baujahr: "2022" }, ["169 €", "379 €", "599 €", "1.199 €"], ["39 €", "49 €", "79 €"]],
+  ["Mazda MX-5: Kompakt", { marke: "Mazda", modell: "MX-5", baujahr: "2021" }, ["169 €", "379 €", "599 €", "1.199 €"], ["39 €", "49 €", "79 €"]],
+  ["Porsche Macan: normaler Preis unter der Grenze", { marke: "Porsche", modell: "Macan", baujahr: "2020" }, ["209 €", "469 €", "749 €", "1.499 €"], ["49 €", "59 €", "99 €"]],
+  ["VW Sharan: Van ohne Rückfrage", { marke: "VW", modell: "Sharan", baujahr: "2019" }, ["259 €", "589 €", "929 €", "1.859 €"], ["59 €", "69 €", "119 €"]],
   ["Audi TT: normaler Preis", { marke: "Audi", modell: "TT", baujahr: "2018" }, ["209 €", "469 €", "749 €", "1.499 €"], ["49 €", "59 €", "99 €"]],
   ["BMW Z4: normaler Preis", { marke: "BMW", modell: "Z4", baujahr: "2020" }, ["209 €", "469 €", "749 €", "1.499 €"], ["49 €", "59 €", "99 €"]],
   ["Porsche 911 nur nach Begutachtung", { marke: "Porsche", modell: "911", baujahr: "2020" }, [PRUEFUNG, PRUEFUNG, PRUEFUNG, PRUEFUNG], []],

@@ -1,6 +1,6 @@
 import { PRICE_MODEL_V10, quoteV10, type CustomerLineV10, type QuoteV10 } from "./price-engine-v10.mjs";
 import { ANGEBOT_V10, empfehle, expressMoeglich, expressPreis, holBringMoeglich } from "./konfigurator-angebot.mjs";
-import { erkenneFahrzeug, type Aufbau, type Erkennung, nenntCabrio } from "./fahrzeuge.ts";
+import { erkenneFahrzeug, nenntCabrio, type Aufbau, type Erkennung } from "./fahrzeugerkennung.mjs";
 import { feiertag } from "./feiertage.mjs";
 import { priced } from "../data/prices.ts";
 import { cities, cityPickupFee, freePickupWord, leasingLimit, pickupAddressNote, site } from "../data/site.ts";
@@ -25,13 +25,16 @@ export type Angebot = {
   ziele: { id: ZielKey; titel: string; text: string }[];
   /** Die erste passende Regel gewinnt. `wenn`: Alle genannten Felder müssen passen, leer passt immer. */
   empfehlungen: { id: string; paket: PaketKey; wenn: Record<string, string[]>; titel: string; text: string }[];
-  begutachtung: { luxusMarken: string[]; oldtimerJahre: number };
+  begutachtung: { luxusMarken: string[]; oldtimerJahre: number; abEur?: number };
   /** Bis zu diesem Aufpreis weisen wir auf das größere Paket hin. */
   upgradeBisEur: number;
   /** Pakete mit Hol- und Bringservice. */
   holBring: { pakete: PaketKey[]; text: string };
-  /** Größen einzelner Modelle aus dem Panel. Sie gehen der eingebauten Erkennung vor. Vor Vertrag v6 fehlt die Liste. */
-  fahrzeuge?: AngebotFahrzeug[];
+  /**
+   * Alle Fahrzeuge mit Größe und Baujahren, aus dem Panel oder der eingebauten Liste (`mitFahrzeugliste` auf dem Server).
+   * Im eingebauten `ANGEBOT` ist sie leer, damit sie nicht im Startpaket jeder Seite liegt.
+   */
+  fahrzeuge?: readonly AngebotFahrzeug[];
 };
 export type Katalog = { preise: PriceModel; angebot: Angebot };
 export type Stufe = "leicht" | "mittel" | "stark";
@@ -40,11 +43,12 @@ export type ZustandStufe = Stufe | "katastrophal";
 /** „unsicher“: Der Kunde kann den Lack nicht einschätzen. Wir rechnen ohne Aufschlag und nennen den Preis als Richtwert. */
 export type LackWahl = ZustandStufe | "unsicher";
 export type PaketKey = "classic" | "signature" | "ceramic" | "high_end";
-export type AufbauKey = Aufbau;
+/** „cabrio“ schicken nur noch Seiten, die vor dem 25.12.2026 geladen wurden. */
+export type AufbauKey = Aufbau | "cabrio" | "oldtimer";
 export type AnnahmeKey = "horb" | "lossburg";
 export type ZielKey = "alltag" | "wie_neu" | "lackglanz" | "schutz" | "leasing" | "verkauf";
 export type Auswahl = {
-  /** Größe des Autos, aus Marke und Modell erkannt (`mitAuto`). Nur wenn das nicht eindeutig geht, wählt sie der Kunde. */
+  /** Größe des Autos, aus Marke, Modell und Baujahr erkannt (`mitAuto`). Nur bei einem Auto, das nicht in der Liste steht, wählt sie der Kunde. */
   aufbau: AufbauKey;
   /** Preisklasse, immer aus `fahrzeugKlasse` (Aufbau, Marke, Modell, Baujahr, Luxus-Schalter). */
   fahrzeug: string;
@@ -92,9 +96,9 @@ export const KONFIGURATOR_SCHRITTE = [
 export const AUFBAUTEN: { key: AufbauKey; titel: string; beispiel: string; klasse: string }[] = [
   { key: "kleinwagen", titel: "Kompakt", beispiel: "z. B. Fiat 500", klasse: "kompakt" },
   { key: "kompakt", titel: "Kompakt", beispiel: "Kleinwagen und Kompaktwagen, z. B. VW Golf", klasse: "kompakt" },
-  { key: "mittelklasse", titel: "SUV-Limousine", beispiel: "Mittelklasse, Kombi, Cabrio, SUV, z. B. VW Tiguan", klasse: "mittelklasse" },
+  { key: "mittelklasse", titel: "SUV-Limousine", beispiel: "Mittelklasse, Kombi, SUV, z. B. VW Tiguan", klasse: "mittelklasse" },
   { key: "limousine", titel: "SUV-Limousine", beispiel: "z. B. BMW 5er", klasse: "mittelklasse" },
-  { key: "suv", titel: "SUV-Limousine", beispiel: "Mittelklasse, Kombi, Cabrio, SUV, z. B. VW Tiguan", klasse: "mittelklasse" },
+  { key: "suv", titel: "SUV-Limousine", beispiel: "Mittelklasse, Kombi, SUV, z. B. VW Tiguan", klasse: "mittelklasse" },
   { key: "cabrio", titel: "SUV-Limousine", beispiel: "Stoff- oder Klappdach", klasse: "mittelklasse" },
   { key: "van", titel: "Van-Transporter", beispiel: "z. B. VW Touran, Caddy, VW Bus", klasse: "van_transporter" },
   { key: "oldtimer", titel: "Oldtimer", beispiel: "Preis nach Prüfung", klasse: "oldtimer" },
@@ -102,6 +106,7 @@ export const AUFBAUTEN: { key: AufbauKey; titel: string; beispiel: string; klass
 
 const wort = (text: string) => text.trim().toLowerCase().replace(/[\s-]+/g, " ");
 type AutoAngaben = Pick<Auswahl, "aufbau" | "marke" | "modell" | "baujahr" | "luxus">;
+const erkenne = (a: Pick<Auswahl, "marke" | "modell" | "baujahr">, angebot: Angebot) => erkenneFahrzeug(angebot.fahrzeuge ?? [], a.marke, a.modell, { baujahr: a.baujahr, abEur: angebot.begutachtung.abEur });
 const jahrHeute = (heute: Date) => Number(heuteInDeutschland(heute).slice(0, 4));
 
 /** Warum es für dieses Auto keinen Festpreis gibt, oder null. Oldtimer: eingebaut ab 30 Jahren, wie beim H-Kennzeichen. */
@@ -111,22 +116,22 @@ export function begutachtung(a: AutoAngaben, angebot: Angebot, heute = new Date(
   if (a.aufbau === "oldtimer" || (jahr > 0 && jahrHeute(heute) - jahr >= oldtimerJahre)) return "oldtimer";
   const marke = wort(a.marke);
   if (a.luxus || luxusMarken.some((x) => marke === x || marke.startsWith(`${x} `))) return "luxus";
-  return erkenneFahrzeug(a.marke, a.modell, angebot.fahrzeuge ?? []).art === "begutachtung" ? "luxus" : null;
+  return erkenne(a, angebot).art === "begutachtung" ? "luxus" : null;
 }
 /** V10-Klasse des Autos. Luxus und Oldtimer führen immer zu „Preis nach Begutachtung“. */
 export function fahrzeugKlasse(a: AutoAngaben, angebot: Angebot, heute = new Date()) {
   return begutachtung(a, angebot, heute) ?? AUFBAUTEN.find((x) => x.key === a.aufbau)?.klasse ?? "kompakt";
 }
-/** Bei unbekannten Autos wählt der Kunde eine der drei Preisklassen. Oldtimer erkennen wir am Baujahr. */
+/** Nur bei unbekannten Autos wählt der Kunde eine der drei Fahrzeugarten. Oldtimer erkennen wir am Baujahr. */
 const GROESSEN: AufbauKey[] = ["kompakt", "suv", "van"];
 /**
- * Was wir über das Auto wissen (Lars, 24.12.2026, 13:57 Uhr): Die Größe kommt aus Marke und Modell. `nachfrage` nennt die Größen, die
- * noch infrage kommen. Ist sie null, fragt die Seite nicht: Das Auto ist erkannt oder wir sehen es uns ohnehin persönlich an.
+ * Was wir über das Auto wissen (Lars, 25.12.2026): Die Größe kommt aus Marke, Modell und Baujahr. `nachfrage` nennt die Fahrzeugarten zur
+ * Wahl. Ist sie null, fragt die Seite nicht: Das Auto steht in der Liste oder wir sehen es uns ohnehin persönlich an.
  */
 export function autoLage(a: AutoAngaben, angebot: Angebot, heute = new Date()): { erkennung: Erkennung; nachfrage: AufbauKey[] | null } {
-  const erkennung = erkenneFahrzeug(a.marke, a.modell, angebot.fahrzeuge ?? []);
+  const erkennung = erkenne(a, angebot);
   const persoenlich = begutachtung({ ...a, aufbau: "kompakt", luxus: false }, angebot, heute) !== null;
-  return { erkennung, nachfrage: persoenlich ? null : erkennung.art === "mehrdeutig" ? erkennung.auswahl : erkennung.art === "unbekannt" ? GROESSEN : null };
+  return { erkennung, nachfrage: !persoenlich && erkennung.art === "unbekannt" ? GROESSEN : null };
 }
 /** Größe und Preisklasse nach jeder Angabe zum Auto. Was erkannt ist, gilt immer, egal was vorher gewählt war. */
 export function mitAuto<T extends AutoAngaben>(a: T, angebot: Angebot, heute = new Date()): T & { fahrzeug: string } {
@@ -304,8 +309,8 @@ export type FrageKey = "auto" | "aufbau" | "innen" | "sitze" | "besonderes" | "a
 export type Frage = { key: FrageKey; titel: string; zeilen: ZustandKey[]; ja?: true };
 export const FRAGEN: Frage[] = [
   { key: "auto", titel: "Welches Auto fährst du?", zeilen: [] },
-  // Nur wenn Marke und Modell die Größe nicht eindeutig verraten (`autoLage`).
-  { key: "aufbau", titel: "Welche Größe passt zu deinem Auto?", zeilen: [] },
+  // Nur bei einem Auto, das nicht in der Liste steht (`autoLage`).
+  { key: "aufbau", titel: "Welche Fahrzeugart passt zu deinem Auto?", zeilen: [] },
   { key: "innen", titel: "Wie sieht’s in deinem Auto aus?", zeilen: ["innen"] },
   { key: "sitze", titel: "Welche Sitze hat dein Auto?", zeilen: ["material", "sitze"] },
   { key: "besonderes", titel: "Trifft etwas davon zu?", zeilen: ["tierhaare", "geruch", "dachhimmel"], ja: true },
@@ -314,7 +319,7 @@ export const FRAGEN: Frage[] = [
   { key: "ziel", titel: "Was möchtest du erreichen?", zeilen: [] },
 ];
 
-/** Die Fragen für dieses Auto. Nach der Größe fragen wir nur, wenn sie nicht feststeht. */
+/** Die Fragen für dieses Auto. Nach der Fahrzeugart fragen wir nur, wenn das Auto nicht in der Liste steht. */
 export const fragenFuer = (a: AutoAngaben, angebot: Angebot) => (autoLage(a, angebot).nachfrage ? FRAGEN : FRAGEN.filter((f) => f.key !== "aufbau"));
 
 /** Diese Bereiche muss der Kunde selbst einschätzen, bevor es zu den Leistungen geht. */
@@ -353,8 +358,13 @@ const NUR_MATERIAL: Record<string, Auswahl["material"][]> = { lederpflege: ["led
 type Extra = PriceModel["extras"][string];
 const extraVon = (model: PriceModel, key: string): Extra | undefined => (Object.hasOwn(model.extras, key) ? model.extras[key as keyof PriceModel["extras"]] as Extra : undefined);
 /** Gibt es den Zusatz für dieses Paket und dieses Auto? */
+/** Cabrio ist keine Preisklasse, es bekommt nur die Zusätze fürs Verdeck. Bei unbekannten Autos zählt, was im Modell steht. */
+const hatVerdeck = (a: Auswahl, angebot: Angebot) => {
+  const erkennung = erkenne(a, angebot);
+  return erkennung.art === "unbekannt" ? a.aufbau === "cabrio" || nenntCabrio(a.modell) : erkennung.verdeck;
+};
 const gibtEs = (key: string, extra: Extra, a: Auswahl, paket: PaketKey, angebot: Angebot) =>
-  angebot.extras.some((x) => x.id === key) && !NUR_PANEL.includes(key) && (!extra.onlyFor || extra.onlyFor.includes(paket)) && (!NUR_MATERIAL[key] || NUR_MATERIAL[key].includes(a.material)) && (!key.startsWith("cabrio_") || a.aufbau === "cabrio" || (a.aufbau === "suv" && nenntCabrio(a.modell)));
+  angebot.extras.some((x) => x.id === key) && !NUR_PANEL.includes(key) && (!extra.onlyFor || extra.onlyFor.includes(paket)) && (!NUR_MATERIAL[key] || NUR_MATERIAL[key].includes(a.material)) && (!key.startsWith("cabrio_") || hatVerdeck(a, angebot));
 
 /** Zusätze aus den Zustandsangaben: Kennung, Grund und, wo es fachlich nicht anders geht, warum er dazugehört. */
 export function zustandZusaetze(a: Auswahl): { key: string; weil: string; zwingend: string | null }[] {
@@ -864,7 +874,7 @@ export function pruefeAnfrage(raw: unknown, kat: Katalog, heute = new Date()) {
   const { nachfrage } = autoLage(roh, kat.angebot, heute);
   // Es zählt die Preisklasse: Eine Seite von vor den drei Klassen schickt zum Beispiel noch „limousine“.
   const klasseVon = (key: AufbauKey) => AUFBAUTEN.find((x) => x.key === key)!.klasse;
-  need(!nachfrage || nachfrage.some((key) => klasseVon(key) === klasseVon(roh.aufbau)), "Die Größe des Autos fehlt.");
+  need(!nachfrage || nachfrage.some((key) => klasseVon(key) === klasseVon(roh.aufbau)), "Die Fahrzeugart fehlt.");
   const a: Auswahl = mitAuto(roh, kat.angebot, heute);
   need(kurz(a.ort, 80), "Unbekannter Ort.");
   need(ANNAHME_ORTE.some((o) => o.key === a.annahme), "Unbekannter Annahmeort.");

@@ -9,6 +9,7 @@ import { createHash } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import { chromium } from "playwright";
 import sharp from "sharp";
+import { fahrzeugliste } from "../../src/lib/fahrzeugliste.mjs";
 import { ANGEBOT_V10 } from "../../src/lib/konfigurator-angebot.mjs";
 import { PRICE_MODEL_V10 } from "../../src/lib/price-engine-v10.mjs";
 import { faqs } from "../../src/data/site.ts";
@@ -201,8 +202,9 @@ async function inhaltePruefen() {
   modell.extras.motorraum.priceEur = 130;
   angebot.extras.find((extra) => extra.id === "motorraum").text = MOTORRAUM;
   angebot.express[0].preise.kompakt = 29;
-  // Zuordnung aus dem Panel: Der Sharan gilt als Van, die Rückfrage entfällt.
-  angebot.fahrzeuge = [{ id: "vw-sharan", marke: "VW", modell: "Sharan", aufbau: "van" }];
+  // Fahrzeugliste aus dem Panel (Vertrag v7): ein eigenes Modell, das es in der eingebauten Liste nicht gibt, und eine höhere Preisgrenze.
+  angebot.begutachtung.abEur = 200_000;
+  angebot.fahrzeuge = [...fahrzeugliste(), { id: "pruefmarke-kastenwagen", marke: "Prüfmarke", modell: "Kastenwagen", aufbau: "van", von: 2015, bis: null, namen: [], verdeck: false, oben: false, wertEur: null }];
   await veroeffentlichen(4, modell, EINZELPREISE, {}, {}, INHALTE, angebot, [{ key: "frage:innen", text: FRAGE }]);
   const klar = (text) => text.replace(/&amp;/g, "&").replace(/<!-- -->|\u00ad/g, "").replace(/&nbsp;|\u00a0/g, " ");
   for (const [path, texte] of Object.entries(ERWARTET)) {
@@ -245,10 +247,14 @@ async function inhaltePruefen() {
   else results.push("/konfigurator: Frage, Zusatz mit Text und Preis und Express-Preis aus dem Panel übernommen");
   await page.locator(".kf-steps__btn").first().click();
   await ablauf.frage("auto");
-  await ablauf.auto({ marke: "Volkswagen", modell: "Sharan", baujahr: "2019" });
+  await ablauf.auto({ marke: "Prüfmarke", modell: "Kastenwagen", baujahr: "2019" });
   const erkannt = await page.locator("[data-erkannt]").getAttribute("data-erkannt", { timeout: 5_000 }).catch(() => null);
-  if (erkannt !== "van") problems.push(`/konfigurator: Zuordnung Sharan aus dem Panel fehlt (${erkannt})`);
-  else results.push("/konfigurator: Zuordnung Modell zu Größe aus dem Panel übernommen");
+  if (erkannt !== "van") problems.push(`/konfigurator: Eigenes Fahrzeug aus dem Panel fehlt (${erkannt})`);
+  else results.push("/konfigurator: eigenes Fahrzeug aus dem Panel übernommen");
+  await ablauf.auto({ marke: "BMW", modell: "M5", baujahr: "2020" });
+  const unterGrenze = await page.locator("[data-erkannt]").getAttribute("data-erkannt", { timeout: 5_000 }).catch(() => null);
+  if (!unterGrenze) problems.push("/konfigurator: Preisgrenze für die Begutachtung aus dem Panel wirkt nicht");
+  else results.push("/konfigurator: Preisgrenze für die Begutachtung aus dem Panel übernommen");
   await context.close();
 }
 

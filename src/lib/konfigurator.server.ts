@@ -1,3 +1,4 @@
+import { mitFahrzeugliste } from "./fahrzeugliste.mjs";
 import { PRICE_MODEL_V10 } from "./price-engine-v10.mjs";
 import {
   KEINE_SEITENINHALTE,
@@ -33,7 +34,7 @@ export function konfiguratorStand(
   const probe = options.probe === true && probeErlaubt(env, isolatedCi);
   const seite = probe ? probeSeitenInhalte() : fassungSeitenInhalte(fassung);
   return {
-    katalog: { preise: fassung.source === "fassung" ? fassung.priceModel : (PRICE_MODEL_V10 as PriceModel), angebot: fassungAngebot(fassung) } satisfies Katalog,
+    katalog: { preise: fassung.source === "fassung" ? fassung.priceModel : (PRICE_MODEL_V10 as PriceModel), angebot: mitFahrzeugliste(fassungAngebot(fassung)) } satisfies Katalog,
     revision: fassung.source === "fassung" ? fassung.revision : null,
     inhalte: probe ? probeInhalte() : fassungInhalte(fassung, options.photo ?? (() => null)),
     schema: fassungServiceSchema(fassung, { name: site.name, url: site.origin }),

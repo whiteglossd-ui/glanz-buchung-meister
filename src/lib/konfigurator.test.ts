@@ -3,14 +3,15 @@ import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { feiertag } from "./feiertage.mjs";
 import { vehicleClasses } from "../data/site.ts";
+import { fahrzeugliste, mitFahrzeugliste } from "./fahrzeugliste.mjs";
 import { PRICE_MODEL_V10 } from "./price-engine-v10.mjs";
 import {
   ABHOL_ORTE,
-  ANGEBOT,
+  ANGEBOT as EINGEBAUT,
   ANNAHME_ORTE,
   AUFBAUTEN,
   FRAGEN,
-  KATALOG,
+  KATALOG as EINGEBAUTER_KATALOG,
   KONFIGURATOR_SCHRITTE,
   NACH_BEGUTACHTUNG,
   PFLICHT_ZEILEN,
@@ -50,6 +51,9 @@ import {
   type PaketKey,
 } from "./konfigurator.model.ts";
 
+/** Wie auf der Seite: eingebautes Angebot mit der ganzen Fahrzeugliste. */
+const ANGEBOT: Angebot = mitFahrzeugliste(EINGEBAUT);
+const KATALOG: Katalog = { ...EINGEBAUTER_KATALOG, angebot: ANGEBOT };
 const m = PRICE_MODEL_V10;
 const heuteFest = new Date("2026-12-24T10:00:00.000Z");
 /** Auswahl mit Preisklasse, wie sie die Seite nach jeder Antwort bestimmt. */
@@ -69,26 +73,25 @@ test("Ablauf: Zustand, Leistungen, Übersicht (Kontakt erst am Ende), erst das A
   assert.deepEqual(FRAGEN.map((f) => f.key), ["auto", "aufbau", "innen", "sitze", "besonderes", "aussen", "lack", "ziel"]);
 });
 
-test("VW Golf 2019: keine Frage nach der Größe, nur bei unklaren Autos genau eine", () => {
+test("VW Golf 2019: keine Frage nach der Größe, nur bei unbekannten Autos genau eine", () => {
   const fragen = (marke: string, modell: string, baujahr = "2019") => fragenFuer(mit({ marke, modell, baujahr }), ANGEBOT).map((f) => f.key);
   const ohne = ["auto", "innen", "sitze", "besonderes", "aussen", "lack", "ziel"];
   assert.deepEqual(fragen("VW", "Golf"), ohne);
   assert.deepEqual(fragen("Volkswagen", "golf 7 gti"), ohne);
   assert.deepEqual(fragen("Porsche", "911"), ohne, "Begutachtung braucht keine Größe");
   assert.deepEqual(fragen("Testmarke", "Modell", "1985"), ohne, "Oldtimer erkennen wir am Baujahr");
-  for (const [marke, modell] of [["VW", "Touran"], ["VW", "Caddy"], ["Audi", "TT"]]) assert.deepEqual(fragen(marke, modell), ohne, modell);
+  for (const [marke, modell] of [["VW", "Touran"], ["VW", "Caddy"], ["VW", "Sharan"], ["Opel", "Zafira"], ["Mercedes", "B-Klasse"], ["Mazda", "MX-5"], ["Audi", "TT"]]) assert.deepEqual(fragen(marke, modell), ohne, modell);
   assert.deepEqual([mit({ marke: "VW", modell: "Touran" }), mit({ marke: "VW", modell: "Caddy Maxi" }), mit({ marke: "Audi", modell: "TT" }), mit({ marke: "BMW", modell: "Z4" })].map((a) => a.fahrzeug), ["van_transporter", "van_transporter", "mittelklasse", "mittelklasse"]);
-  assert.equal(fragen("VW", "Sharan")[1], "aufbau");
   assert.equal(fragen("Testmarke", "Modell")[1], "aufbau");
-  assert.deepEqual(autoLage(mit({ marke: "VW", modell: "Sharan" }), ANGEBOT).nachfrage, ["mittelklasse", "van"]);
+  assert.deepEqual([mit({ marke: "Mazda", modell: "MX-5" }), mit({ marke: "VW", modell: "Golf GTI" }), mit({ marke: "VW", modell: "Golf Kombi" }), mit({ marke: "VW", modell: "Golf Cabrio" })].map((a) => a.fahrzeug), ["kompakt", "kompakt", "mittelklasse", "kompakt"], "Cabrio ist keine eigene Preisklasse");
   assert.deepEqual(autoLage(mit(), ANGEBOT).nachfrage, ["kompakt", "suv", "van"]);
   assert.deepEqual([...new Set(AUFBAUTEN.filter((x) => x.key !== "oldtimer").map((x) => x.titel))], ["Kompakt", "SUV-Limousine", "Van-Transporter"], "Klassennamen wie auf /preise");
   assert.deepEqual(vehicleClasses.map((x) => x.label), ["Kompakt", "SUV-Limousine", "Van-Transporter"]);
   // Erkanntes gilt immer, egal was vorher gewählt war. Ein Eintrag aus dem Panel geht vor.
   assert.deepEqual([mit({ marke: "VW", modell: "Tiguan", aufbau: "van", luxus: true })].map((a) => [a.aufbau, a.fahrzeug, a.luxus]), [["suv", "mittelklasse", false]]);
-  const angebot = { ...ANGEBOT, fahrzeuge: [{ id: "sharan", marke: "VW", modell: "Sharan", aufbau: "van" as const }] };
-  assert.equal(autoLage(mit({ marke: "Volkswagen", modell: "Sharan 2.0 TDI" }), angebot).nachfrage, null);
-  assert.equal(mitAuto(mit({ marke: "Volkswagen", modell: "Sharan 2.0 TDI" }), angebot).fahrzeug, "van_transporter");
+  const angebot: Angebot = mitFahrzeugliste({ ...EINGEBAUT, fahrzeuge: [{ id: "golf", marke: "VW", modell: "Golf", aufbau: "van" }] });
+  assert.equal(mitAuto(mit({ marke: "Volkswagen", modell: "Golf 2.0 TDI" }), angebot).fahrzeug, "van_transporter");
+  assert.equal(fahrzeugliste().some((x) => x.modell === "Golf" && x.aufbau === "van"), false, "die eingebaute Liste bleibt unverändert");
   assert.equal(autoGroesse(mit({ marke: "Porsche", modell: "911" }), ANGEBOT), "Luxusauto oder Luxus-Sportwagen");
 });
 
@@ -120,9 +123,13 @@ test("Oldtimer und Luxus: nach Marke, Modell, Baujahr oder Schalter nie ein Fest
   assert.equal(grund({ marke: "VW", modell: "Golf", baujahr: "1996" }), "oldtimer", "30 Jahre");
   assert.equal(grund({ aufbau: "oldtimer", baujahr: "2019" }), "oldtimer");
   assert.equal(grund({ marke: "Rolls-Royce", modell: "Ghost", baujahr: "2020" }), "luxus");
-  assert.equal(grund({ marke: "Mercedes-Benz", modell: "S-Klasse", baujahr: "2020" }), "luxus");
+  assert.equal(grund({ marke: "Mercedes-Benz", modell: "S-Klasse", baujahr: "2022" }), "luxus");
   assert.equal(grund({ marke: "Mercedes-Benz", modell: "C-Klasse", baujahr: "2020" }), null);
-  for (const [marke, modell] of [["Porsche", "911"], ["Mercedes", "S 500"], ["BMW", "750i"], ["Audi", "R8"], ["Tesla", "Model S"]]) assert.equal(grund({ marke, modell, baujahr: "2020" }), "luxus", modell);
+  for (const [marke, modell] of [["Porsche", "911"], ["Mercedes", "S 500"], ["BMW", "750i"], ["Audi", "R8"]]) assert.equal(grund({ marke, modell, baujahr: "2023" }), "luxus", modell);
+  // Lars, 25.12.2026: Begutachtung ab rund 100.000 € Neupreis, keine Pauschalregel für Porsche. Die Grenze kommt aus dem Panel.
+  for (const [marke, modell] of [["Porsche", "718 Cayman"], ["Porsche", "Macan"], ["Mercedes", "S-Klasse"], ["VW", "Golf GTI"], ["BMW", "M3"]]) assert.equal(grund({ marke, modell, baujahr: "2015" }), null, modell);
+  const m5 = { ...STARTAUSWAHL, marke: "BMW", modell: "M5", baujahr: "2020" }, hoeher = { ...ANGEBOT, begutachtung: { ...ANGEBOT.begutachtung, abEur: 200_000 } };
+  assert.deepEqual([begutachtung(m5, ANGEBOT, heuteFest), begutachtung(m5, hoeher, heuteFest)], ["luxus", null]);
   assert.deepEqual([fahrzeugFehler({ marke: "", modell: "x", baujahr: "2020" })?.feld, fahrzeugFehler({ marke: "VW", modell: "", baujahr: "2020" })?.feld, fahrzeugFehler({ marke: "VW", modell: "Golf", baujahr: "20" })?.feld], ["marke", "modell", "baujahr"]);
   for (const a of [mit({ luxus: true }), mit({ baujahr: "1985" }), mit({ innen: "katastrophal" }), mit({ lack: "katastrophal" }), mit({ aufbau: "van", paket: "ceramic", ...STARK })]) {
     const s = zusammenfassung(a);
@@ -235,7 +242,9 @@ test("Zusätze aus dem Zustand: mit Grund, abwählbar, nur zwingende bleiben", (
   const keys = (changes: Partial<Auswahl>) => zusatzKarten(mit(changes), KATALOG).map((k) => k.key);
   assert.ok(!keys({}).some((k) => /leder|alcantara|cabrio/.test(k)));
   assert.ok(keys({ material: "leder" }).includes("lederpflege") && keys({ material: "alcantara" }).includes("alcantara") && keys({ aufbau: "cabrio" }).includes("cabrio_reinigung"));
-  // Unbekanntes Auto: Die Auswahl hat nur drei Klassen, das Verdeck erkennen wir am Modell.
+  // Erkanntes Cabrio: Verdeck-Zusätze, die Preisklasse bleibt die Größe.
+  assert.ok(keys({ marke: "Mazda", modell: "MX-5" }).includes("cabrio_reinigung") && !keys({ marke: "VW", modell: "Golf" }).includes("cabrio_reinigung"));
+  // Unbekanntes Auto: Die Auswahl hat nur drei Fahrzeugarten, das Verdeck erkennen wir am Modell.
   assert.ok(keys({ aufbau: "suv", modell: "Modell Cabrio" }).includes("cabrio_reinigung") && !keys({ aufbau: "suv" }).includes("cabrio_reinigung"));
 });
 
@@ -364,7 +373,7 @@ test("Anfrage-Prüfung: Server rechnet selbst, Wochenende und Fremdwerte werden 
   assert.match(ok.inquiry.note, /\nHol- und Bringservice: Freudenstadt \(kostenlos\)$/);
   // Der Browser bestimmt weder Preisklasse noch Größe, sobald wir das Auto kennen.
   assert.equal(pruefeAnfrage({ ...gut, auswahl: { ...gut.auswahl, marke: "VW", modell: "Golf", aufbau: "van", fahrzeug: "van_transporter" } }, KATALOG, heute).inquiry.class_id, "kompakt");
-  assert.throws(() => pruefeAnfrage({ ...gut, auswahl: { ...gut.auswahl, marke: "VW", modell: "Sharan", aufbau: "kompakt" } }, KATALOG, heute), /Größe/);
+  assert.equal(pruefeAnfrage({ ...gut, auswahl: { ...gut.auswahl, marke: "VW", modell: "Sharan", aufbau: "kompakt" } }, KATALOG, heute).inquiry.class_id, "van_transporter");
   assert.equal(pruefeAnfrage({ ...gut, auswahl: { ...gut.auswahl, marke: "VW", modell: "Touran", aufbau: "kompakt" } }, KATALOG, heute).inquiry.class_id, "van_transporter");
   assert.equal(pruefeAnfrage({ ...gut, auswahl: { ...gut.auswahl, aufbau: "van" } }, KATALOG, heute).inquiry.class_id, "van_transporter");
   for (const [aufbau, klasse] of [["kleinwagen", "kompakt"], ["limousine", "mittelklasse"], ["cabrio", "mittelklasse"]] as const)

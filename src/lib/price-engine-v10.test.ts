@@ -7,13 +7,20 @@ import { PRICE_MODEL_V10, quoteV10, roundToNine } from "./price-engine-v10.mjs";
 // Byte-gleich mit dem Panel (white-gloss-panel/src/price-engine-v10.mjs, Etappe 1).
 // Ändert sich die Engine, muss sie in beiden Repos gleich geändert und dieser Wert in beiden Tests nachgezogen werden.
 const PANEL_ENGINE_SHA256 = "bff5971471d04d62060c2ccf7abbd7f7f0ea0d2232f6ac6d14b2e22be84e6516";
-const PANEL_ANGEBOT_SHA256 = "022e2cf2dc1f1951f637e7ca5f36adb8a842f9e79502277f202bc3335c1be77b";
+const PANEL_ANGEBOT_SHA256 = "c68ae1d71da566cd81eed7539e91d6f8859a1f80d119adeb867eed6646fd535b";
+/** Fahrzeugliste und Erkennung, seit Vertrag v7. */
+const PANEL_FAHRZEUGE_SHA256 = {
+  "fahrzeugliste.mjs": "f8e4c14714144e19cb1b1384f93745bf78f289c0ce785eaa2a347b6cbae80977",
+  "fahrzeugerkennung.mjs": "96b9ec35adee8a4d604d3f4a20b498e9bcfac18907e892fe569bdade37b12212",
+};
 
-test("V10-Engine und Angebot sind byte-gleich mit dem Panel", async () => {
+test("V10-Engine, Angebot und Fahrzeugliste sind byte-gleich mit dem Panel", async () => {
   const bytes = await readFile(new URL("./price-engine-v10.mjs", import.meta.url));
   assert.equal(createHash("sha256").update(bytes).digest("hex"), PANEL_ENGINE_SHA256);
   const angebot = await readFile(new URL("./konfigurator-angebot.mjs", import.meta.url));
   assert.equal(createHash("sha256").update(angebot).digest("hex"), PANEL_ANGEBOT_SHA256);
+  for (const [datei, sha256] of Object.entries(PANEL_FAHRZEUGE_SHA256))
+    assert.equal(createHash("sha256").update(await readFile(new URL(`./${datei}`, import.meta.url))).digest("hex"), sha256, datei);
 });
 
 /** Preis-Matrix von Lars (24.12.2026, 02:04 Uhr, Beträge für „stark“ und Endziffer 9 von 02:11 Uhr). `null` = Preis nach Begutachtung. */
