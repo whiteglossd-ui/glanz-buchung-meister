@@ -5,6 +5,7 @@ import { readFile, readdir, writeFile } from "node:fs/promises";
 import { setTimeout as delay } from "node:timers/promises";
 import { toJSONAsync, fromCrossJSON } from "seroval";
 import { defaultSerovalPlugins } from "@tanstack/router-core/ssr/client";
+import { prepareBrowserFixture } from "./browser-fixture.mjs";
 import { feiertag } from "../../src/lib/feiertage.mjs";
 import { STARTAUSWAHL } from "../../src/lib/konfigurator.model.ts";
 const base = qaBase;
@@ -273,6 +274,8 @@ results.push(
   "Legacy CRM actions are absent, legacy callbacks return 410, the retired app bridge returns 410",
 );
 
+// Im echten Betrieb führt das Panel die Aufträge (BOOKING_OPERATIONS=panel): Nur dann holt der Zeitplan eine verpasste Übergabe nach.
+await prepareBrowserFixture({ runId: qaRunId, scenario: "flows" });
 await control({ retryBookingId: id2 });
 const cron = await fetch(base + "/api/automation-cron", {
   method: "POST",
