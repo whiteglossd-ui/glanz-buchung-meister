@@ -21,7 +21,7 @@ test("the printed QR address exposes the current contact and package targets in 
   assert.match(html, /href="https:\/\/g\.page\/r\/CXJQjwF-uLNWEAE\/review"/);
   for (const { url, name, price } of contactCard.packages) {
     const row = html.split(`href="${url}">`)[1].split("</a>")[0];
-    assert.ok(row.includes(name) && !/Std|Tage/.test(row) && row.includes(`ab ${price} €`));
+    assert.ok(row.includes(name) && !/Std|Tage/.test(row) && row.includes(`ab ${price.toLocaleString("de-DE")} €`));
   }
   assert.ok(
     html.includes(contactCard.freePickupLocations) && html.includes(contactCard.location.street),

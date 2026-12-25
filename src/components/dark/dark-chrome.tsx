@@ -186,7 +186,8 @@ export function DarkHeader() {
   // Tab-Schleife innerhalb des Menüs (wie im bisherigen Menü-Dialog).
   const trapFocus = (event: ReactKeyboardEvent<HTMLDialogElement>) => {
     if (event.key !== "Tab") return;
-    const controls = event.currentTarget.querySelectorAll<HTMLElement>("a[href], button:not([disabled])");
+    // Am Rechner ist das Logo im Menü ausgeblendet: Unsichtbares bekommt keinen Fokus und gehört nicht in die Schleife.
+    const controls = [...event.currentTarget.querySelectorAll<HTMLElement>("a[href], button:not([disabled])")].filter((x) => getComputedStyle(x).visibility !== "hidden");
     const first = controls[0];
     const last = controls[controls.length - 1];
     if (event.shiftKey && document.activeElement === first) {

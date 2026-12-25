@@ -212,7 +212,7 @@ try {
           await page.keyboard.press("Enter");
           const dialog = page.getByRole("dialog", { name: "Hauptnavigation", exact: true });
           await dialog.waitFor({ state: "visible" });
-          const controls = dialog.locator('a[href],button:not([disabled])');
+          const controls = dialog.locator('a[href]:visible,button:not([disabled]):visible');
           await controls.first().focus();
           await page.keyboard.press("Shift+Tab");
           assert.ok(await controls.last().evaluate((element) => element === document.activeElement));

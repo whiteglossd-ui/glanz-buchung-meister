@@ -99,14 +99,17 @@ export function WhatsAppFloat() {
         >
           Menü
         </button>
-        <KonfiguratorCta
-          className=""
-          wunsch={regional ? { standort: "lossburg" } : city ? { ort: city.slug } : undefined}
-          data-mobile-cta="booking"
-          aria-label="Preis & Termin anfragen"
-        >
-          Termin
-        </KonfiguratorCta>
+        {/* Im Konfigurator selbst führt „Termin“ nirgendwohin: Dort steht der Anruf als Nebenweg. */}
+        {path === "/konfigurator" ? <a href={site.phoneHref}>Anrufen</a> : (
+          <KonfiguratorCta
+            className=""
+            wunsch={regional ? { standort: "lossburg" } : city ? { ort: city.slug } : undefined}
+            data-mobile-cta="booking"
+            aria-label="Preis & Termin anfragen"
+          >
+            Termin
+          </KonfiguratorCta>
+        )}
         <button
           ref={contactTrigger}
           type="button"

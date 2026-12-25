@@ -6,7 +6,7 @@ import { site } from "@/data/site";
 import { pageHead } from "@/lib/seo";
 import { serializeJsonLd } from "@/lib/json-ld";
 import { getKonfiguratorStand } from "@/lib/konfigurator.functions";
-import { leseKonfiguratorSuche } from "@/lib/konfigurator-wunsch";
+import { leseKonfiguratorSuche, leseWunsch } from "@/lib/konfigurator-wunsch";
 
 // Preis-Konfigurator, ohne Login. Preise, Erklärungen und Fotos kommen aus der im Panel veröffentlichten Fassung,
 // ohne Fassung aus den eingebauten V10-Werten. `?probe=fassung` zeigt Beispiel-Inhalte, wirkt aber nur im isolierten
@@ -30,7 +30,7 @@ export const Route = createFileRoute("/konfigurator")({
 
 function KonfiguratorPage() {
   const stand = Route.useLoaderData();
-  const wunsch = Route.useSearch();
+  const wunsch = leseWunsch({ ...Route.useSearch() });
   return (
     <main id="main-content" className="kf-page" tabIndex={-1}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(stand.schema) }} />
