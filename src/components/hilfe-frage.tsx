@@ -49,7 +49,7 @@ export function HilfeFrage({ titel = "Stell deine Frage" }: { titel?: string }) 
         />
         <button type="submit" className={ctaGhost} aria-disabled={status === "sucht" || undefined}>{status === "sucht" ? "Sucht" : "Fragen"}</button>
       </form>
-      <p id={`${id}-hinweis`} className="hilfe__klein">Automatische Hilfe, kein Mensch. Sie zeigt nur unsere geprüften Antworten. Bitte gib keine persönlichen Daten ein.</p>
+      <p id={`${id}-hinweis`} className="hilfe__klein">Automatische Hilfe, kein Mensch. Sie zeigt nur unsere geprüften Antworten. Passt keine, kann eine KI von Google beim Suchen helfen. Bitte gib keine persönlichen Daten ein. <Link to="/datenschutz">Mehr dazu</Link></p>
       <div role="status" aria-live="polite">
         {treffer ? (
           <div className="hilfe__antwort" data-hilfe-antwort>

@@ -1,4 +1,5 @@
 import { useEffect, useId, useState } from "react";
+import { Link } from "@tanstack/react-router";
 import { ctaGhost } from "@/components/ui";
 import { AUTO_TEXT_MAX, leseAutoText, type AutoVorschlag } from "@/lib/auto-text";
 import type { AngebotFahrzeug } from "@/lib/konfigurator-angebot.mjs";
@@ -73,8 +74,8 @@ export function AutoText({ fahrzeuge, onUebernehmen }: { fahrzeuge: readonly Ang
           <div className="kf-autotext__foto" data-autotext-foto>
             <label className="kf-place kf-place--stack" data-checked={zustimmung || undefined}>
               <input type="checkbox" checked={zustimmung} onChange={(e) => setZustimmung(e.target.checked)} />
-              <span className="kf-place__name">Foto von einer KI erkennen lassen</span>
-              <span className="kf-place__price">Wir schicken das verkleinerte Foto dafür an unseren KI-Dienst und speichern es nicht. Bitte ohne Personen und ohne Kennzeichen.</span>
+              <span className="kf-place__name">Foto von Googles KI erkennen lassen</span>
+              <span className="kf-place__price">Wir schicken das verkleinerte Foto dafür an Google (Gemini) und speichern es nicht. Bitte ohne Personen und ohne Kennzeichen. <Link to="/datenschutz">Mehr dazu</Link></span>
             </label>
             <label className="kf-field">Foto von deinem Auto<input type="file" accept="image/*" disabled={!zustimmung || laeuft} onChange={fotoGewaehlt} /></label>
           </div>
