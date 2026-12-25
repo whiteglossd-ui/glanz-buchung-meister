@@ -3,7 +3,7 @@
  * Rechnet nur im Browser, ohne KI und ohne Übertragung. Das Ergebnis ist immer ein Vorschlag: Der Kunde übernimmt ihn selbst,
  * und jede Zustandsstufe wählt er weiterhin in der passenden Frage.
  */
-import { MARKEN, leseMarke, normal, sucheModell } from "./fahrzeuge.ts";
+import { leseMarke, marken, normal, sucheModell } from "./fahrzeuge.ts";
 import type { FrageKey } from "./konfigurator.model.ts";
 
 export type AutoVorschlag = {
@@ -82,7 +82,7 @@ export function leseAutoText(roh: string, heute = new Date()): AutoVorschlag {
 /** Antwort der Fotoerkennung prüfen: nur bekannte Marken, das Modell nur, wenn wir es bei dieser Marke kennen. */
 export function pruefeFotoVorschlag(antwort: unknown): { marke: string; modell: string } | null {
   const { marke, modell } = (antwort ?? {}) as { marke?: unknown; modell?: unknown };
-  if (typeof marke !== "string" || !MARKEN.includes(marke)) return null;
+  if (typeof marke !== "string" || !marken().includes(marke)) return null;
   const worte = typeof modell === "string" && modell.length <= 40 ? modell.split(/\s+/).filter(Boolean) : [];
   const ohneMarke = worte.length && normal(worte[0]) === normal(marke) ? worte.slice(1) : worte;
   return { marke, modell: ohneMarke.length ? sucheModell(marke, ohneMarke)?.modell ?? "" : "" };

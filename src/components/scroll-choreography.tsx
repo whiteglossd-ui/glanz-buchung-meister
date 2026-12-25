@@ -17,8 +17,15 @@ export function ScrollChoreography() {
   useEffect(() => {
     const main = document.querySelector<HTMLElement>('[data-shell="public"] main');
     if (!main) return;
-    const stops = [observePageMotion(main, splitWords), observeReveals(main)];
-    return () => stops.forEach((stop) => stop?.());
+    // Eigene Aufgabe nach dem Start: So blockiert das Einrichten auf langsamen Handys keine Eingabe.
+    let stops: ((() => void) | undefined)[] = [];
+    const timer = window.setTimeout(() => {
+      stops = [observePageMotion(main, splitWords), observeReveals(main)];
+    });
+    return () => {
+      window.clearTimeout(timer);
+      stops.forEach((stop) => stop?.());
+    };
   }, [pathname]);
   return null;
 }

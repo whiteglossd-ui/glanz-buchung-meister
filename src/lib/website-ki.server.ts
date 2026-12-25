@@ -1,6 +1,6 @@
 import { HILFE_FRAGE_MAX, sucheAntwort, type HilfeEintrag, type HilfeErgebnis } from "./hilfe.ts";
 import { pruefeFotoVorschlag } from "./auto-text.ts";
-import { MARKEN } from "./fahrzeuge.ts";
+import { marken } from "./fahrzeuge.ts";
 
 /**
  * Verbindung zur KI-Zentrale im Panel. Nur vom Server, nie aus dem Browser. Der KI-Schlüssel liegt nur im Panel.
@@ -75,7 +75,7 @@ export function createWebsiteKi({ senden, now = Date.now, ttlMs = 60_000 }: { se
     async foto(bild: string, mime: "image/jpeg" | "image/png") {
       if (!aktuell().foto || !senden) return null;
       try {
-        return pruefeFotoVorschlag(await senden("ki", { art: "foto", bild, mime, marken: MARKEN }, 12_000));
+        return pruefeFotoVorschlag(await senden("ki", { art: "foto", bild, mime, marken: marken() }, 12_000));
       } catch {
         return null;
       }

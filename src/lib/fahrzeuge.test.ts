@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { MARKEN, erkenneFahrzeug, modelleVon } from "./fahrzeuge.ts";
+import { marken, erkenneFahrzeug, modelleVon } from "./fahrzeuge.ts";
 
 const kurz = (marke: string, modell: string) => {
   const e = erkenneFahrzeug(marke, modell);
@@ -69,7 +69,7 @@ test("Einträge aus dem Panel gehen vor, der genauere gewinnt", () => {
 });
 
 test("Vorschläge: Marken ohne Doppelte, jedes Modell wird auch erkannt", () => {
-  assert.equal(new Set(MARKEN).size, MARKEN.length);
-  assert.ok(MARKEN.includes("Volkswagen") && MARKEN.includes("Ferrari") && modelleVon("vw").includes("Golf"));
-  for (const marke of MARKEN) for (const modell of modelleVon(marke)) assert.notEqual(erkenneFahrzeug(marke, modell).art, "unbekannt", `${marke} ${modell}`);
+  assert.equal(new Set(marken()).size, marken().length);
+  assert.ok(marken().includes("Volkswagen") && marken().includes("Ferrari") && modelleVon("vw").includes("Golf"));
+  for (const marke of marken()) for (const modell of modelleVon(marke)) assert.notEqual(erkenneFahrzeug(marke, modell).art, "unbekannt", `${marke} ${modell}`);
 });

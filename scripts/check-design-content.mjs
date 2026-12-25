@@ -1075,6 +1075,7 @@ const KONFIGURATOR_WEG_BLOBS = Object.freeze({
   "src/components/site-chrome.tsx": "312699a90ce82e4fa68b916d266d44fbad327399",
   "src/components/whatsapp-float.tsx": "a1feab27da751d6689d0a7d5a434e78a8e06a926",
   "src/data/offer-facts.ts": "c3982d080fd68dccff2032e0077b07e11d27fcb0",
+  "src/data/site.ts": "9feefc289e84f6716bed48701a2a9293140f9647",
   "src/routes/abholservice.index.tsx": "0803fbe57574bfe51b4524be8f2b029a97341685",
   "src/routes/fahrzeug-zustand.tsx": "5f571e86263cbbe140fbdd1d8193f17a772b781f",
   "src/routes/faq.tsx": "9d3ee41227958dddbb2d7c2dfcb6eab2f54a4037",
