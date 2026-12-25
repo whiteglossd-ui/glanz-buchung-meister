@@ -174,6 +174,25 @@ async function flow(width, height, versuch = 1) {
   }
   gleich("Auto nur durch Antippen gewählt", [await page.locator('[name="marke"]').inputValue(), await page.locator('[name="modell"]').inputValue(), await page.locator('[name="baujahr"]').inputValue(), await page.locator("[data-erkannt]").getAttribute("data-erkannt")], ["Audi", "A3", "2021", "kompakt"]);
   await passt("Auto antippen");
+  // Nur Baujahre und Modelle, die es gab: Touran seit 2003, Tesla nicht im Jahr 2000.
+  const liste = async (name) => { await page.locator(`[name="${name}"]`).focus(); await page.locator(`[name="${name}"]`).click(); return page.locator(`[data-auswahl="${name}"] [data-option-wert]`).evaluateAll((e) => e.map((x) => x.getAttribute("data-option-wert"))); };
+  await page.fill('[name="marke"]', "VW");
+  await page.fill('[name="modell"]', "Touran");
+  await page.fill('[name="baujahr"]', "");
+  gleich("Baujahre passend zum Modell", (await liste("baujahr")).at(-1), "2003");
+  await page.fill('[name="modell"]', "");
+  await page.fill('[name="baujahr"]', "2000");
+  await page.fill('[name="marke"]', "");
+  const marken2000 = await liste("marke");
+  pruefe(marken2000.includes("Volkswagen") && !marken2000.includes("Tesla"), "Baujahr zuerst: nur Marken aus diesem Jahr", "Baujahr 2000 zeigt Marken, die es noch nicht gab");
+  // Nicht in der Liste: ohne Vorschläge eintippen, danach genau eine Frage nach der Fahrzeugart. Keine Sackgasse.
+  await page.keyboard.press("Escape");
+  await klick("[data-nicht-dabei]");
+  await auto();
+  gleich("Eigenes Auto: Freitext ohne Vorschlagsliste", [await zeigt("[data-frei]"), await zeigt("[data-auswahl] [data-option-wert]"), await page.locator("[data-nicht-dabei]").getAttribute("aria-pressed")], [1, 0, "true"]);
+  await shot("0-nicht-dabei");
+  await passt("Mein Auto ist nicht dabei");
+  await klick("[data-nicht-dabei]");
   await auto({ marke: "VW", modell: "Golf", baujahr: "2019" });
   await weiter("innen");
   await klick("[data-weiter]");
@@ -193,10 +212,10 @@ async function flow(width, height, versuch = 1) {
   }), "Schrittwechsel nimmt einem Eingabefeld nicht den Fokus", "Schrittwechsel nimmt dem Eingabefeld den Fokus");
   await weiter("aufbau");
   await klick("[data-weiter]");
-  gleich("Unbekanntes Auto: Auswahl nach den drei Preisklassen", (await page.locator(".kf-car__name").allInnerTexts()).map((x) => x.trim()), ["Kompakt", "SUV-Limousine", "Van-Transporter"]);
-  pruefe((await zeigt('[data-frage="aufbau"]')) === 1 && /wähle/.test(await text(".kf-error")), "Fahrzeuggröße ist Pflicht", "Weiter ohne Fahrzeuggröße möglich");
+  gleich("Unbekanntes Auto: Fahrzeugart nach den drei Preisklassen", (await page.locator(".kf-car__name").allInnerTexts()).map((x) => x.trim()), ["Kompakt", "SUV-Limousine", "Van-Transporter"]);
+  pruefe((await zeigt('[data-frage="aufbau"]')) === 1 && /wähle/.test(await text(".kf-error")), "Fahrzeugart ist Pflicht", "Weiter ohne Fahrzeugart möglich");
   await aufbau("kompakt");
-  await passt("Fahrzeuggröße");
+  await passt("Fahrzeugart");
   await weiter("innen");
   // Beispielbilder: jede Stufe mit Bild, geladen und gekennzeichnet, ein Tipp auf die Karte wählt die Stufe.
   const bilder = '[data-zeile="innen"] .kf-antwort__bild img';

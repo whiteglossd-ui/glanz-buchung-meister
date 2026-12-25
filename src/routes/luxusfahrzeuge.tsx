@@ -47,7 +47,7 @@ const luxuryPhotos = [
 });
 
 const DESCRIPTION =
-  "Aufbereitung für Luxusfahrzeuge und Luxus-Sportwagen ab ca. 80.000 € sowie Oldtimer in Horb am Neckar. Angebot nach persönlicher Begutachtung.";
+  "Aufbereitung für Luxusfahrzeuge und Luxus-Sportwagen ab ca. 100.000 € sowie Oldtimer in Horb am Neckar. Angebot nach persönlicher Begutachtung.";
 
 export const Route = createFileRoute("/luxusfahrzeuge")({
   component: LuxuryPage,
@@ -83,7 +83,7 @@ function LuxuryPage() {
         alt="Schwarze Mercedes S-Klasse mit spiegelnder Lackfläche und gereinigten Felgen"
         kicker="Luxusfahrzeuge"
         title="Aufbereitung für Luxusfahrzeuge, Oldtimer und Sammlerfahrzeuge"
-        lead="Wir besprechen deine Wünsche am Telefon und erstellen nach der Begutachtung ein individuelles Angebot. Das gilt für Fahrzeuge ab etwa 80.000 € und für jeden Oldtimer."
+        lead="Wir besprechen deine Wünsche am Telefon und erstellen nach der Begutachtung ein individuelles Angebot. Das gilt für Fahrzeuge ab etwa 100.000 € und für jeden Oldtimer."
         crumbs={[
           { label: "Startseite", to: "/" },
           { label: "Luxusfahrzeuge" },

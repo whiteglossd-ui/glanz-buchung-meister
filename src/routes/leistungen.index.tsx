@@ -259,7 +259,7 @@ function LeistungenIndex() {
           <Link to="/luxusfahrzeuge" className="border-t border-line pt-5 hover:underline">
             <h3 className="heading-3">{heroText("Luxus- und Sammlerfahrzeuge")}</h3>
             <p className="mt-2 text-muted">
-              Für Fahrzeuge ab etwa 80.000&nbsp;€ vereinbaren wir eine persönliche Besichtigung.
+              Für Fahrzeuge ab etwa 100.000&nbsp;€ vereinbaren wir eine persönliche Besichtigung.
             </p>
           </Link>
           <Link to="/b2b" className="border-t border-line pt-5 hover:underline">

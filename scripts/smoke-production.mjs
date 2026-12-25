@@ -51,7 +51,7 @@ const pageChecks = [
   { path: "/login", markers: ["Betrieb"] },
   { path: "/admin", markers: [] },
   { path: "/b2b", markers: ["Firmenkunden"] },
-  { path: "/luxusfahrzeuge", markers: ["Luxusfahrzeuge", "80.000", "/media/dark/customer-selection/own-11-480.webp", "Schwarze Mercedes S-Klasse"] },
+  { path: "/luxusfahrzeuge", markers: ["Luxusfahrzeuge", "100.000", "/media/dark/customer-selection/own-11-480.webp", "Schwarze Mercedes S-Klasse"] },
   { path: "/qualitaet", markers: ["Wie wir arbeiten"] },
   { path: "/fahrzeug-zustand", markers: ["Zustand prüfen"] },
   { path: "/folierung", markers: ["Autofolierung in Horb", "/konfigurator?partner=folierung", "Farbe und Oberfläche wählen", "Welche Folie passt zu deinem Auto?", "So pflegst du ein foliertes Auto."] },

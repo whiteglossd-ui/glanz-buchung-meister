@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { PageHero } from "@/components/page-hero";
 import { HilfeFrage } from "@/components/hilfe-frage";
@@ -5,6 +6,7 @@ import { KonfiguratorFlow } from "@/components/konfigurator-flow";
 import { site } from "@/data/site";
 import { pageHead } from "@/lib/seo";
 import { serializeJsonLd } from "@/lib/json-ld";
+import { entpackeFahrzeuge } from "@/lib/fahrzeugerkennung.mjs";
 import { getKonfiguratorStand } from "@/lib/konfigurator.functions";
 import { leseKonfiguratorSuche, leseWunsch } from "@/lib/konfigurator-wunsch";
 
@@ -30,6 +32,7 @@ export const Route = createFileRoute("/konfigurator")({
 
 function KonfiguratorPage() {
   const stand = Route.useLoaderData();
+  const katalog = useMemo(() => ({ ...stand.katalog, angebot: { ...stand.katalog.angebot, fahrzeuge: entpackeFahrzeuge(stand.fahrzeuge) } }), [stand]);
   const wunsch = leseWunsch({ ...Route.useSearch() });
   return (
     <main id="main-content" className="kf-page" tabIndex={-1}>
@@ -45,7 +48,7 @@ function KonfiguratorPage() {
       />
       <section className="section">
         <div className="wrap">
-          <KonfiguratorFlow katalog={stand.katalog} inhalte={stand.inhalte} texte={stand.seite.texte} eigeneBilder={stand.eigeneBilder} wunsch={wunsch} />
+          <KonfiguratorFlow katalog={katalog} inhalte={stand.inhalte} texte={stand.seite.texte} eigeneBilder={stand.eigeneBilder} wunsch={wunsch} />
           {stand.hilfe ? <div className="kf-hilfe"><HilfeFrage titel="Noch eine Frage?" /></div> : null}
           {stand.seite.faq.length > 0 ? (
             <section className="kf-faq" aria-labelledby="kf-faq-titel" data-fassung-faq>

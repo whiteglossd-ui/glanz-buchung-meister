@@ -1,6 +1,7 @@
 import { useEffect, useId, useState } from "react";
 import { ctaGhost } from "@/components/ui";
 import { AUTO_TEXT_MAX, leseAutoText, type AutoVorschlag } from "@/lib/auto-text";
+import type { AngebotFahrzeug } from "@/lib/konfigurator-angebot.mjs";
 import { erkenneFoto, holeKiStand } from "@/lib/website-ki.functions";
 
 /** Foto im Browser verkleinern und neu speichern. Dabei fallen Standort und Kameradaten weg. */
@@ -18,7 +19,7 @@ async function verkleinert(datei: File): Promise<string> {
 type Uebernahme = Pick<AutoVorschlag, "marke" | "modell" | "baujahr" | "hinweise">;
 
 /** Auto in eigenen Worten oder per Foto. Zeigt nur einen Vorschlag, übernommen wird erst nach dem Antippen. */
-export function AutoText({ onUebernehmen }: { onUebernehmen: (vorschlag: Uebernahme) => void }) {
+export function AutoText({ fahrzeuge, onUebernehmen }: { fahrzeuge: readonly AngebotFahrzeug[]; onUebernehmen: (vorschlag: Uebernahme) => void }) {
   const id = useId();
   const [offen, setOffen] = useState(false);
   const [text, setText] = useState("");
@@ -36,7 +37,7 @@ export function AutoText({ onUebernehmen }: { onUebernehmen: (vorschlag: Ueberna
   }, [offen]);
 
   function lies() {
-    const neu = leseAutoText(text);
+    const neu = leseAutoText(fahrzeuge, text);
     setVorschlag(neu.marke || neu.modell || neu.baujahr || Object.keys(neu.hinweise).length ? neu : null);
     setMeldung(neu.marke || neu.modell ? "" : "Marke und Modell haben wir nicht erkannt. Trag sie bitte unten ein.");
   }

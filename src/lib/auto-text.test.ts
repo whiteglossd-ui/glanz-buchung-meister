@@ -1,8 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { leseAutoText, pruefeFotoVorschlag } from "./auto-text.ts";
+import { leseAutoText as lese, pruefeFotoVorschlag as pruefe } from "./auto-text.ts";
+import { fahrzeugliste } from "./fahrzeugliste.mjs";
 
 const heute = new Date("2026-12-24T12:00:00Z");
+const leseAutoText = (text: string, tag: Date) => lese(fahrzeugliste(), text, tag);
+const pruefeFotoVorschlag = (antwort: unknown) => pruefe(fahrzeugliste(), antwort);
 const kurz = (text: string) => { const x = leseAutoText(text, heute); return [x.marke, x.modell, x.baujahr]; };
 
 test("liest Marke, Modell und Baujahr aus normalen Sätzen", () => {
@@ -15,7 +18,7 @@ test("liest Marke, Modell und Baujahr aus normalen Sätzen", () => {
     ["Mercedes C 220 d T-Modell, 2021", ["Mercedes-Benz", "C 220 d", "2021"]],
     ["mein Porsche 911 aus 2015", ["Porsche", "911", "2015"]],
     ["Peugeot 2008 Baujahr 2021", ["Peugeot", "2008", "2021"]],
-    ["Bentley Continental 2019", ["Bentley", "", "2019"]],
+    ["Bentley Continental 2019", ["Bentley", "Continental", "2019"]],
     ["Skoda Octavia Kombi, 120000 km, 2014", ["Skoda", "Octavia Kombi", "2014"]],
     ["Audi", ["Audi", "", ""]],
     ["schwarzes Auto, sehr schmutzig", ["", "", ""]],

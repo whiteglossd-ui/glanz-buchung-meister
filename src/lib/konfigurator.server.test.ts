@@ -18,7 +18,9 @@ const fassung = { source: "fassung" as const, revision: 4, publishedAt: "2026-12
 test("Stand: ohne Fassung gelten die eingebauten V10-Preise, eine veröffentlichte Fassung ersetzt sie", () => {
   const eingebaut = konfiguratorStand({}, { source: "eingebaut" }, false);
   assert.equal(eingebaut.katalog.preise, PRICE_MODEL_V10);
-  assert.equal(eingebaut.katalog.angebot, ANGEBOT);
+  const { fahrzeuge, ...angebot } = eingebaut.katalog.angebot, { fahrzeuge: leer, ...erwartet } = ANGEBOT;
+  assert.deepEqual([angebot, leer], [erwartet, []], "die Fahrzeugliste kommt erst auf dem Server dazu");
+  assert.ok(fahrzeuge.length > 1000 && fahrzeuge.some((x) => x.modell === "Golf"));
   assert.deepEqual([eingebaut.revision, eingebaut.inhalte, eingebaut.seite, eingebaut.faqSchema], [null, {}, { texte: {}, faq: [] }, null]);
   assert.deepEqual(eingebaut.schema.offers.map((o) => o.priceSpecification.price), ["169", "379", "599", "1199"]);
   const neu = structuredClone(PRICE_MODEL_V10);

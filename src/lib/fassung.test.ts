@@ -1,12 +1,15 @@
 import assert from "node:assert/strict";
 import { createHash, createHmac } from "node:crypto";
 import { test } from "node:test";
+import { mitFahrzeugliste } from "./fahrzeugliste.mjs";
 import { ANGEBOT } from "./konfigurator.model.ts";
 import { PRICE_MODEL_V10 } from "./price-engine-v10.mjs";
 import {
+  FASSUNG_MAX_BYTES,
   FASSUNG_PROTOCOL,
   FASSUNG_PROTOCOL_V5,
   FASSUNG_PROTOCOL_V6,
+  FASSUNG_PROTOCOL_V7,
   createFassungReader,
   fassungAngebot,
   fassungInhalte,
@@ -168,20 +171,26 @@ test("v5: fehlerhaftes Angebot, Fotos oder Schlüssel lassen den letzten Stand o
   assert.equal(verifyFassung(ohne, sign(ohne), secret).live?.angebot, undefined, "ohne Angebot gilt der eingebaute Stand");
 });
 
-test("Die Webseite fragt das Panel nach v6 und versteht v5 und v6", async (t) => {
+test("Die Webseite fragt das Panel nach v7 und versteht v5, v6 und v7", async (t) => {
   const gefragt: string[] = [];
   t.mock.method(globalThis, "fetch", async (url: unknown) => {
     gefragt.push(String(url).slice(-4));
     return new Response(v5(), { headers: { "x-white-gloss-fassung": sign(v5()) } });
   });
   await fetchFassungFromPanel(secret);
-  assert.deepEqual(gefragt, ["?v=6"]);
+  assert.deepEqual(gefragt, ["?v=7"]);
   const fahrzeuge = [{ id: "touran", marke: "VW", modell: "Touran", aufbau: "van" as const }];
   const priceModel = structuredClone(PRICE_MODEL_V10);
   priceModel.packages.signature.classPricesEur = { mittelklasse: 489 };
   const v6 = envelope({ protocol: FASSUNG_PROTOCOL_V6, live: { ...live, texte: [], faq: [], inhalte: {}, fotos: [], angebot: { ...ANGEBOT, fahrzeuge }, priceModel } });
   const gelesen = verifyFassung(v6, sign(v6), secret).live;
   assert.deepEqual([gelesen?.angebot?.fahrzeuge, gelesen?.priceModel.packages.signature.classPricesEur], [fahrzeuge, { mittelklasse: 489 }]);
+  // v7: die ganze Liste mit Baujahren und die Preisgrenze. Sie passt mit Reserve in die Größengrenze.
+  const angebot = mitFahrzeugliste({ ...ANGEBOT, begutachtung: { ...ANGEBOT.begutachtung, abEur: 120_000 } });
+  const v7 = envelope({ protocol: FASSUNG_PROTOCOL_V7, live: { ...live, texte: [], faq: [], inhalte: {}, fotos: [], angebot, priceModel } });
+  const neu = verifyFassung(v7, sign(v7), secret).live?.angebot;
+  assert.deepEqual([neu?.fahrzeuge?.length, neu?.begutachtung.abEur], [angebot.fahrzeuge.length, 120_000]);
+  assert.ok(Buffer.byteLength(v7) < FASSUNG_MAX_BYTES / 2, String(Buffer.byteLength(v7)));
 });
 
 test("Leser ohne Schlüssel fragt nie und bleibt eingebaut", async () => {

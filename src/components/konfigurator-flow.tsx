@@ -12,6 +12,7 @@ import {
   ABHOL_ORTE,
   ANNAHME_ORTE,
   AUFBAUTEN,
+  FRAGEN,
   KONFIGURATOR_SCHRITTE,
   PFLICHT_ZEILEN,
   STARTAUSWAHL,
@@ -57,7 +58,7 @@ import {
   type ZustandKey,
   type ZustandZeile,
 } from "@/lib/konfigurator.model";
-import { markenAuswahl, modelleAuswahl } from "@/lib/fahrzeuge";
+import { jahreAuswahl, markenAuswahl, modelleAuswahl } from "@/lib/fahrzeugerkennung.mjs";
 import { queueBookingConversion } from "@/lib/googleTag";
 import { sendeKonfiguratorAnfrage } from "@/lib/konfigurator.functions";
 import { vorauswahl, type KonfiguratorWunsch } from "@/lib/konfigurator-wunsch";
@@ -77,9 +78,6 @@ const KEINE_INHALTE: Inhalte = {};
 const KEINE_TEXTE: Record<string, string> = {};
 const KEINE_BILDER: string[] = [];
 const KEIN_WUNSCH: KonfiguratorWunsch = {};
-/** Baujahre zur Auswahl. Ältere Autos lassen sich eintippen. */
-const jahre = (anfang: string) => Array.from({ length: 50 }, (_, i) => String(new Date().getFullYear() - i)).filter((jahr) => jahr.startsWith(anfang));
-
 /** Eigene Fotos der Webseite zu den Paketen. Ein Foto aus der Panel-Fassung geht vor. */
 const kundenfoto = (name: string, height: number, alt: string): KarteFoto => ({
   src: `/media/customer-photos/${name}-900.webp`,
@@ -301,6 +299,8 @@ export function KonfiguratorFlow({
   /** Schritt, aus dem der Kunde eine Angabe ändert. Danach geht es direkt dorthin zurück. */
   const [zurueck, setZurueck] = useState<number | null>(null);
   /** Was der Kunde in eigenen Worten zum Zustand geschrieben hat. Nur eine Erinnerung an der Frage, nie eine Antwort. */
+  /** „Mein Auto ist nicht dabei“: Marke, Modell und Baujahr ohne Vorschläge eintippen. */
+  const [frei, setFrei] = useState(false);
   const [genannt, setGenannt] = useState<Partial<Record<FrageKey, string[]>>>({});
   /** Anonyme Summe je Seitenaufruf, jede Stelle einmal. */
   const gezaehlt = useRef(new Set<string>());
@@ -344,6 +344,12 @@ export function KonfiguratorFlow({
   const wunschPaket = start(vorgemerkt).paket;
   const ohneFestpreis = begutachtung(auswahl, katalog.angebot);
   const { erkennung, nachfrage } = autoLage(auswahl, katalog.angebot);
+  const fahrzeuge = katalog.angebot.fahrzeuge ?? [];
+  /** Baujahre, in denen es dieses Modell gab. Ältere Autos lassen sich eintippen. */
+  /** Nur Modelle aus dem gewählten Baujahr. Passt keins, zeigen wir alle Treffer: Das Baujahr kann noch vom vorigen Auto sein. */
+  const modelle = (baujahr: string) => modelleAuswahl(fahrzeuge, auswahl.marke, auswahl.modell, baujahr);
+  const modellListe = frei ? [] : modelle(auswahl.baujahr).length ? modelle(auswahl.baujahr) : modelle("");
+  const jahreVon = (modell: string) => jahreAuswahl(fahrzeuge, auswahl.marke, modell, new Date().getFullYear());
   const abholung = abholungVon(auswahl, katalog);
   const groesse = autoGroesse(auswahl, katalog.angebot);
 
@@ -357,8 +363,14 @@ export function KonfiguratorFlow({
     return key === "ziel" ? !auswahl.ziel : teile.some((zeile) => jaOffen.includes(zeile) || offen.some((z) => z.key === zeile));
   };
   const ersteOffene = fragen.find(frageOffen);
-  /** Vor der letzten Angabe zum Auto steht noch nicht fest, ob wir nach der Größe fragen müssen. */
-  const anzahl = autoFehler ? fragenFuer({ ...auswahl, marke: "Volkswagen", modell: "Golf" }, katalog.angebot).length : fragen.length;
+  /** Vor der letzten Angabe zum Auto steht noch nicht fest, ob wir nach der Fahrzeugart fragen müssen. Fast jedes Auto steht in der Liste. */
+  const anzahl = autoFehler ? FRAGEN.length - 1 : fragen.length;
+  /** Wer sein Auto in der Liste nicht findet, tippt es selbst ein. Ein erkanntes Modell war dann das falsche und wird geleert. */
+  const wechsleFrei = () => {
+    if (!frei && erkennung.art !== "unbekannt") setzeAuto({ modell: "", baujahr: "" });
+    setFrei(!frei);
+    zumFeld(auswahl.marke ? "modell" : "marke");
+  };
   const nachOben = () => requestAnimationFrame(() => {
     top.current?.scrollIntoView({ block: "start" });
     // Wer in diesem Moment schon in einem Feld steht, behält es. Sonst ging beim Tippen das Baujahr verloren.
@@ -605,7 +617,7 @@ export function KonfiguratorFlow({
   const angaben: { key: string; text: string; onClick: () => void }[] = [
     { key: "auto", text: `Auto: ${autoName}, Baujahr ${auswahl.baujahr}`, onClick: () => aendere("auto") },
     // Die Klasse kommt aus dem Modell. Nur wenn der Kunde sie selbst wählen musste, lässt sie sich hier ändern.
-    ...(nachfrage ? [{ key: "aufbau", text: `Größe: ${groesse}`, onClick: () => aendere("aufbau") }] : []),
+    ...(nachfrage ? [{ key: "aufbau", text: `Fahrzeugart: ${groesse}`, onClick: () => aendere("aufbau") }] : []),
     ...fragen.filter((f) => f.zeilen.length).map((f) => ({
       key: f.key as string,
       text: f.zeilen.map((key) => zeilen.find((z) => z.key === key)!).map((z) => `${z.titel}: ${stufenName(z)}`).join(", "),
@@ -728,25 +740,25 @@ export function KonfiguratorFlow({
                   <AbschnittText texte={texte} abschnitt="fahrzeug" />
                   <div className="kf-fields kf-fields--auto">
                     <Feld name="marke" titel="Marke" fehler={fehler}>
-                      {(feld) => <AutoFeld feld={feld} maxLength={60} placeholder="Marke wählen" wert={auswahl.marke} optionen={markenAuswahl(auswahl.marke).map((wert) => ({ wert }))} hinweis="Nicht dabei? Einfach eintippen." leer="Diese Marke übernehmen wir so." onWert={(marke) => setzeAuto({ marke })} onGewaehlt={() => { setzeAuto({ modell: "" }); zumFeld("modell"); }} />}
+                      {(feld) => <AutoFeld feld={feld} maxLength={60} placeholder={frei ? "Marke eintippen" : "Marke wählen"} wert={auswahl.marke} optionen={frei ? [] : markenAuswahl(fahrzeuge, auswahl.marke, auswahl.modell ? "" : auswahl.baujahr).map((wert) => ({ wert }))} hinweis="Tippe die ersten Buchstaben, dann findest du sie schneller." leer={frei ? undefined : "Diese Marke steht nicht in der Liste. Wir übernehmen sie so."} onWert={(marke) => setzeAuto({ marke })} onGewaehlt={() => { setzeAuto({ modell: "", ...(auswahl.modell ? { baujahr: "" } : {}) }); zumFeld("modell"); }} />}
                     </Feld>
                     <Feld name="modell" titel="Modell" fehler={fehler}>
-                      {(feld) => <AutoFeld feld={feld} maxLength={60} placeholder={auswahl.marke ? "Modell wählen" : "Erst die Marke, dann das Modell"} wert={auswahl.modell} optionen={modelleAuswahl(auswahl.marke, auswahl.modell).map((wert) => ({ wert }))} hinweis="Nicht dabei? Einfach eintippen, auch mit Zusatz wie „Kombi“." onWert={(modell) => setzeAuto({ modell })} onGewaehlt={() => zumFeld("baujahr")} />}
+                      {(feld) => <AutoFeld feld={feld} maxLength={60} placeholder={frei ? "Modell eintippen" : auswahl.marke ? "Modell wählen" : "Erst die Marke, dann das Modell"} wert={auswahl.modell} optionen={modellListe.map((wert) => ({ wert }))} hinweis="Kombi, Cabrio oder Sportmodell? Einfach dazu tippen, zum Beispiel „Golf Kombi“." leer={frei || !auswahl.marke.trim() ? undefined : "Dieses Modell steht nicht in der Liste. Wir übernehmen es so."} onWert={(modell) => setzeAuto({ modell })} onGewaehlt={(modell) => { if (auswahl.baujahr && !jahreVon(modell).includes(auswahl.baujahr)) setzeAuto({ baujahr: "" }); zumFeld("baujahr"); }} />}
                     </Feld>
                     <Feld name="baujahr" titel="Baujahr" fehler={fehler}>
-                      {(feld) => <AutoFeld feld={feld} inputMode="numeric" maxLength={4} placeholder="Baujahr wählen" wert={auswahl.baujahr} optionen={jahre(auswahl.baujahr).map((wert) => ({ wert }))} hinweis="Älter? Einfach eintippen." onWert={(baujahr) => setzeAuto({ baujahr: baujahr.replace(/\D/g, "") })} onGewaehlt={() => top.current?.querySelector<HTMLElement>("[data-weiter]")?.focus({ preventScroll: true })} />}
+                      {(feld) => <AutoFeld feld={feld} inputMode="numeric" maxLength={4} placeholder={frei ? "Baujahr eintippen" : "Baujahr wählen"} wert={auswahl.baujahr} optionen={frei ? [] : jahreVon(auswahl.modell).filter((jahr) => jahr.startsWith(auswahl.baujahr)).map((wert) => ({ wert }))} hinweis="Im Fahrzeugschein steht unter B die Erstzulassung." onWert={(baujahr) => setzeAuto({ baujahr: baujahr.replace(/\D/g, "") })} onGewaehlt={() => top.current?.querySelector<HTMLElement>("[data-weiter]")?.focus({ preventScroll: true })} />}
                     </Feld>
                   </div>
+                  {frei && erkennung.art === "unbekannt" ? <p className="kf-assure" role="status" data-frei>Tippe Marke, Modell und Baujahr so ein, wie sie im Fahrzeugschein stehen. Danach fragen wir dich einmal nach der Fahrzeugart.</p> : null}
+                  <button type="button" className="kf-link" data-nicht-dabei aria-pressed={frei} onClick={wechsleFrei}>{frei ? "Doch aus der Liste wählen" : "Mein Auto ist nicht dabei"}</button>
                   {meintestDu}
                   {!autoFehler && !ohneFestpreis && erkennung.art === "erkannt" ? (
                     <p className="kf-assure" role="status" data-erkannt={auswahl.aufbau}>
-                      <b>Erkannt: {groesse}.</b> Daraus ergibt sich dein Grundpreis.{" "}
-                      {auswahl.aufbau === "kompakt" || auswahl.aufbau === "kleinwagen" ? (
-                        <>Ist es ein <button type="button" className="kf-link" data-bauart="Kombi" onClick={() => setzeAuto({ modell: `${auswahl.modell.trim()} Kombi` })}>Kombi</button> oder ein <button type="button" className="kf-link" data-bauart="Cabrio" onClick={() => setzeAuto({ modell: `${auswahl.modell.trim()} Cabrio` })}>Cabrio</button>? Tippe es an, dann stimmt die Größe.</>
-                      ) : null}
+                      <b>Erkannt: {groesse}.</b> Daraus ergibt sich dein Grundpreis.
                     </p>
                   ) : null}
                   <AutoText
+                    fahrzeuge={fahrzeuge}
                     onUebernehmen={({ marke, modell, baujahr, hinweise }) => {
                       setzeAuto({ ...(marke ? { marke, modell } : {}), ...(baujahr ? { baujahr } : {}) });
                       setGenannt(hinweise);
@@ -756,8 +768,8 @@ export function KonfiguratorFlow({
                 </>
               ) : frage.key === "aufbau" ? (
                 <>
-                  {meintestDu ?? <p className="kf-step__lead">{erkennung.art === "mehrdeutig" ? `Beim Modell „${erkennung.name}“ kommen mehrere Größen infrage. Womit ist dein Auto am ehesten vergleichbar?` : `„${autoName}“ kennen wir noch nicht. Prüfe kurz die Schreibweise oder wähle die Größe selbst.`}</p>}
-                  <div className="kf-cars" role="group" aria-label="Fahrzeuggröße">
+                  {meintestDu ?? <p className="kf-step__lead">„{autoName}“ steht noch nicht in unserer Liste. Kein Problem: Wähle die Fahrzeugart, dann geht es normal weiter.</p>}
+                  <div className="kf-cars" role="group" aria-label="Fahrzeugart">
                     {AUFBAUTEN.filter((x) => nachfrage?.includes(x.key)).map((x) => (
                       <button
                         type="button"
