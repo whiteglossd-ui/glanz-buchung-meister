@@ -7,7 +7,7 @@ import { PRICE_MODEL_V10, quoteV10, roundToNine } from "./price-engine-v10.mjs";
 // Byte-gleich mit dem Panel (white-gloss-panel/src/price-engine-v10.mjs, Etappe 1).
 // Ändert sich die Engine, muss sie in beiden Repos gleich geändert und dieser Wert in beiden Tests nachgezogen werden.
 const PANEL_ENGINE_SHA256 = "bff5971471d04d62060c2ccf7abbd7f7f0ea0d2232f6ac6d14b2e22be84e6516";
-const PANEL_ANGEBOT_SHA256 = "c68ae1d71da566cd81eed7539e91d6f8859a1f80d119adeb867eed6646fd535b";
+const PANEL_ANGEBOT_SHA256 = "d966b659ed7289a8d1b8124d40303705e7e1950583023955c478fd3065ee595b";
 /** Fahrzeugliste und Erkennung, seit Vertrag v7. */
 const PANEL_FAHRZEUGE_SHA256 = {
   "fahrzeugliste.mjs": "aff104f30b1e041e39f6d83588db0a271a8cf718e71cf7114251295047c98fc8",

@@ -212,6 +212,14 @@
 @media (min-width:700px){.kf-ziele{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .kf-ziele .kf-choice{justify-content:flex-start}
 .kf-choice[aria-pressed="true"]{border-color:var(--color-accent,#bfcee0);box-shadow:inset 0 0 0 1px var(--color-accent,#bfcee0)}
+/* Zielkarten (Lars, 26.12.2026): längere Sätze brauchen auf dem Handy die volle Breite. Die Empfehlung steht unter dem Text ihres Ziels. */
+.kf-ziele--ziel{gap:12px;margin-bottom:20px}
+@media (max-width:559px){.kf-ziele--ziel{grid-template-columns:minmax(0,1fr)}}
+.kf-ziele--ziel .kf-choice{gap:8px;padding:18px}
+.kf-ziele--ziel .kf-choice b{font:500 17px/1.3 var(--ui)}
+.kf-ziele--ziel .kf-choice small{font-size:14px;line-height:1.5}
+.kf-choice--rat:not([aria-pressed="true"]){border-color:color-mix(in srgb,var(--color-accent,#bfcee0) 55%,transparent)}
+.kf-choice__rat{margin-top:auto;padding-top:10px;border-top:1px solid var(--line);font:500 13px/1.3 var(--ui);color:var(--color-accent,#bfcee0)}
 /* Ausführung bei mehrdeutigen Modellen, z. B. Astra oder Astra Sports Tourer (Lars, 25.12.2026). */
 .kf-ausfuehrung{margin:0 0 16px}
 .kf-ausfuehrung__titel{margin:0 0 4px}
