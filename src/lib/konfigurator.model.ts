@@ -467,6 +467,11 @@ export function empfehlung(a: Auswahl, { angebot }: Katalog): { paket: PaketKey;
   const regel = empfehle({ ...angebot, empfehlungen: angebot.empfehlungen.filter((x) => angebot.pakete.some((p) => p.id === x.paket)) }, angaben) as Angebot["empfehlungen"][number] | null;
   return regel ? { paket: regel.paket, titel: regel.titel, grund: regel.text } : { paket: angebot.pakete[0].id, titel: "Unsere Empfehlung", grund: "" };
 }
+/** Das Ziel, das zum größten Paket führt, trägt auf seiner Karte die Überschrift dieser Empfehlung aus dem Panel („Unsere Empfehlung“). */
+export function zielEmpfehlung(ziel: ZielKey, { angebot }: Katalog): string | null {
+  const regel = angebot.empfehlungen.find((x) => x.paket === "high_end" && x.wenn.ziel?.includes(ziel));
+  return regel && angebot.pakete.some((p) => p.id === regel.paket) ? regel.titel : null;
+}
 /** Das geltende Paket: selbst gewählt, sonst empfohlen. */
 export const paketVon = (a: Auswahl, kat: Katalog): PaketKey => (kat.angebot.pakete.some((p) => p.id === a.paket) ? a.paket! : empfehlung(a, kat).paket);
 

@@ -47,6 +47,7 @@ import {
   zusatzKarten,
   zeileFuer,
   zeigtExpress,
+  zielEmpfehlung,
   type Auswahl,
   type ExpressKarte,
   type FrageKey,
@@ -816,12 +817,16 @@ export function KonfiguratorFlow({
                   </button> : null}
                 </>
               ) : frage.key === "ziel" ? (
-                <div className="kf-ziele" role="group" aria-label="Dein Ziel">
-                  {katalog.angebot.ziele.map((z) => (
-                    <button type="button" key={z.id} className="kf-choice" aria-pressed={auswahl.ziel === z.id} data-ziel={z.id} onClick={() => { setFehler(null); setAuswahl((a) => (a.ziel === z.id ? a : { ...a, ziel: z.id, paket: wunschPaket })); }}>
-                      <b>{z.titel}</b>{z.text ? <small>{z.text}</small> : null}
-                    </button>
-                  ))}
+                <div className="kf-ziele kf-ziele--ziel" role="group" aria-label="Dein Ziel">
+                  {katalog.angebot.ziele.map((z) => {
+                    const rat = zielEmpfehlung(z.id, katalog);
+                    return (
+                      <button type="button" key={z.id} className={rat ? "kf-choice kf-choice--rat" : "kf-choice"} aria-pressed={auswahl.ziel === z.id} data-ziel={z.id} onClick={() => { setFehler(null); setAuswahl((a) => (a.ziel === z.id ? a : { ...a, ziel: z.id, paket: wunschPaket })); }}>
+                        <b>{z.titel}</b>{z.text ? <small>{z.text}</small> : null}
+                        {rat ? <span className="kf-choice__rat" data-ziel-empfehlung>{rat}</span> : null}
+                      </button>
+                    );
+                  })}
                 </div>
               ) : (
                 <>
