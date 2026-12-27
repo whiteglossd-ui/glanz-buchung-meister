@@ -114,7 +114,7 @@ try {
           await visit(path);
           if (slug === "classic" && path !== "/faq") await checkCurrentLinks(path);
           let links = page.locator(selector + ' a[href^="/pakete/' + slug + '"]');
-          if (path.includes("abholservice")) links = links.filter({ hasText: "ansehen" });
+          if (path.includes("abholservice")) links = links.filter({ hasText: "Paketdetails" });
           const link = links.first();
           await clearTarget(link);
           if (path === "/") {
