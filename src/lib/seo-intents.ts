@@ -73,6 +73,11 @@ export const seoIntents: Record<string, SearchIntent> = {
     intent: "commercial",
     purpose: "Kostenlose Abholorte finden und den Preis für andere Adressen vor der Zusage klären",
   },
+  "/express": {
+    cluster: "express autoreinigung horb",
+    intent: "commercial",
+    purpose: "Schnelle Reinigung bei normalem Zustand spontan per WhatsApp anfragen",
+  },
   "/luxusfahrzeuge": {
     cluster: "luxusfahrzeug aufbereitung",
     intent: "commercial",

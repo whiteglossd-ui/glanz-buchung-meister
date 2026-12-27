@@ -91,6 +91,7 @@ const paths = [
     "/preise",
     "/leistungen",
     "/luxusfahrzeuge",
+    "/express",
     "/leistungen/keramikversiegelung",
     "/leistungen/keramikversiegelung/nagold",
     "/abholservice",

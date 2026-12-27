@@ -47,7 +47,7 @@ export const cityAreaPages: Readonly<Record<string, CityAreaPage>> = {
   freudenstadt: {
     county: "Landkreis Freudenstadt",
     intro:
-      "Du brauchst dein Auto nach Feierabend wieder in Freudenstadt? Sag uns das gleich bei der Anfrage. Wir prüfen, welche Arbeiten bis dahin möglich sind.",
+      "Du brauchst dein Auto an einem bestimmten Tag wieder in Freudenstadt? Sag uns das gleich bei der Anfrage. Wir holen und bringen innerhalb unserer Öffnungszeiten und prüfen, welche Arbeiten bis dahin möglich sind.",
     places:
       "Neben der Kernstadt holen wir auch in den Stadtteilen ab, zum Beispiel in Wittlensweiler, Musbach, Grüntal oder auf dem Kniebis. Gib bei der Anfrage Stadtteil, Straße und Hausnummer an.",
     handover:

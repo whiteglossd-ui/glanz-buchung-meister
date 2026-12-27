@@ -125,7 +125,7 @@ function Packages({ homePath }: { homePath: "/" | "/freudenstadt-lossburg" }) {
             </div>
             <div className="prow__act">
               <PackageLink pack={p} regional={regional} className="btn btn--line">
-                {`${p.name.replace("White-Gloss ", "")} ansehen`}
+                Paketdetails<span className="sr-only">{` für ${p.name.replace("White-Gloss ", "")}`}</span>
               </PackageLink>
             </div>
           </article>

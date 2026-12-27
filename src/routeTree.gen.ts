@@ -21,6 +21,7 @@ import { Route as DatenloeschungRouteImport } from './routes/datenloeschung'
 import { Route as DatenschutzRouteImport } from './routes/datenschutz'
 import { Route as DellenDrueckenRouteImport } from './routes/dellen-druecken'
 import { Route as DellenHagelschadenRouteImport } from './routes/dellen-hagelschaden'
+import { Route as ExpressRouteImport } from './routes/express'
 import { Route as FahrzeugZustandRouteImport } from './routes/fahrzeug-zustand'
 import { Route as FaqRouteImport } from './routes/faq'
 import { Route as FolierungRouteImport } from './routes/folierung'
@@ -142,6 +143,11 @@ const DellenDrueckenRoute = DellenDrueckenRouteImport.update({
 const DellenHagelschadenRoute = DellenHagelschadenRouteImport.update({
   id: '/dellen-hagelschaden',
   path: '/dellen-hagelschaden',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ExpressRoute = ExpressRouteImport.update({
+  id: '/express',
+  path: '/express',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FahrzeugZustandRoute = FahrzeugZustandRouteImport.update({
@@ -468,6 +474,7 @@ export interface FileRoutesByFullPath {
   '/datenschutz': typeof DatenschutzRoute
   '/dellen-druecken': typeof DellenDrueckenRoute
   '/dellen-hagelschaden': typeof DellenHagelschadenRoute
+  '/express': typeof ExpressRoute
   '/fahrzeug-zustand': typeof FahrzeugZustandRoute
   '/faq': typeof FaqRoute
   '/folierung': typeof FolierungRoute
@@ -542,6 +549,7 @@ export interface FileRoutesByTo {
   '/datenschutz': typeof DatenschutzRoute
   '/dellen-druecken': typeof DellenDrueckenRoute
   '/dellen-hagelschaden': typeof DellenHagelschadenRoute
+  '/express': typeof ExpressRoute
   '/fahrzeug-zustand': typeof FahrzeugZustandRoute
   '/faq': typeof FaqRoute
   '/folierung': typeof FolierungRoute
@@ -616,6 +624,7 @@ export interface FileRoutesById {
   '/datenschutz': typeof DatenschutzRoute
   '/dellen-druecken': typeof DellenDrueckenRoute
   '/dellen-hagelschaden': typeof DellenHagelschadenRoute
+  '/express': typeof ExpressRoute
   '/fahrzeug-zustand': typeof FahrzeugZustandRoute
   '/faq': typeof FaqRoute
   '/folierung': typeof FolierungRoute
@@ -694,6 +703,7 @@ export interface FileRouteTypes {
     | '/datenschutz'
     | '/dellen-druecken'
     | '/dellen-hagelschaden'
+    | '/express'
     | '/fahrzeug-zustand'
     | '/faq'
     | '/folierung'
@@ -768,6 +778,7 @@ export interface FileRouteTypes {
     | '/datenschutz'
     | '/dellen-druecken'
     | '/dellen-hagelschaden'
+    | '/express'
     | '/fahrzeug-zustand'
     | '/faq'
     | '/folierung'
@@ -841,6 +852,7 @@ export interface FileRouteTypes {
     | '/datenschutz'
     | '/dellen-druecken'
     | '/dellen-hagelschaden'
+    | '/express'
     | '/fahrzeug-zustand'
     | '/faq'
     | '/folierung'
@@ -918,6 +930,7 @@ export interface RootRouteChildren {
   DatenschutzRoute: typeof DatenschutzRoute
   DellenDrueckenRoute: typeof DellenDrueckenRoute
   DellenHagelschadenRoute: typeof DellenHagelschadenRoute
+  ExpressRoute: typeof ExpressRoute
   FahrzeugZustandRoute: typeof FahrzeugZustandRoute
   FaqRoute: typeof FaqRoute
   FolierungRoute: typeof FolierungRoute
@@ -1040,6 +1053,13 @@ declare module '@tanstack/react-router' {
       path: '/dellen-hagelschaden'
       fullPath: '/dellen-hagelschaden'
       preLoaderRoute: typeof DellenHagelschadenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/express': {
+      id: '/express'
+      path: '/express'
+      fullPath: '/express'
+      preLoaderRoute: typeof ExpressRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/fahrzeug-zustand': {
@@ -1592,6 +1612,7 @@ const rootRouteChildren: RootRouteChildren = {
   DatenschutzRoute: DatenschutzRoute,
   DellenDrueckenRoute: DellenDrueckenRoute,
   DellenHagelschadenRoute: DellenHagelschadenRoute,
+  ExpressRoute: ExpressRoute,
   FahrzeugZustandRoute: FahrzeugZustandRoute,
   FaqRoute: FaqRoute,
   FolierungRoute: FolierungRoute,

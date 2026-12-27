@@ -90,7 +90,7 @@ export function CityRegionalService({
               </p>
               <span className="font-display text-lg">ab {eur(item.price)}</span>{" "}
               <PackageLink pack={item} city={city} className="underline">
-                {item.name.replace(/^White-Gloss /, "")} ansehen
+                Paketdetails<span className="sr-only"> für {item.name.replace(/^White-Gloss /, "")}</span>
               </PackageLink>
             </li>
           ))}

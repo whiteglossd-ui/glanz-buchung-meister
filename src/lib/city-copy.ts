@@ -55,7 +55,10 @@ export function citySeoCopy(city: City) {
       ? "Fahrzeugaufbereitung mit Abholung in Loßburg"
       : `Fahrzeugaufbereitung ${area ? "in" : "für"} ${city.name}`;
   const free = cityPickupFee(city) === 0;
-  const titel = `Fahrzeugaufbereitung ${city.name} ab ${money(packagePrice("basis"))} €`;
+  // Loßburg: Die Werkstattseite /freudenstadt-lossburg trägt „Fahrzeugaufbereitung Loßburg“. Hier geht es um die Abholung.
+  const titel = city.slug === "lossburg"
+    ? "Hol- und Bringservice Loßburg ab Signature kostenlos"
+    : `Fahrzeugaufbereitung ${city.name} ab ${money(packagePrice("basis"))} €`;
   const detail = localDetails[city.slug] ?? "Wir stimmen die Übergabe mit dir ab.";
   return {
     // Ohne Abholung im Titel: „ab 169 €, Abholung gratis“ gilt nicht, kostenlos ist sie erst ab Signature (Lars, 24.12.2026).

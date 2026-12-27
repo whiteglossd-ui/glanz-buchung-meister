@@ -22,10 +22,10 @@ export const Route = createFileRoute("/konfigurator")({
   head: ({ loaderData }) =>
     pageHead({
       // Etappe 7T: SEO aus der veröffentlichten Panel-Fassung, sonst wie bisher.
-      title: `${loaderData?.seite.texte["seo:titel"] ?? "Preis-Konfigurator"} | ${site.name}`,
+      title: `${loaderData?.seite.texte["seo:titel"] ?? "Preis für die Fahrzeugaufbereitung berechnen"} | ${site.name}`,
       description:
         loaderData?.seite.texte["seo:beschreibung"] ??
-        "Auto, Zustand und Wünsche angeben: der Preis für deine Fahrzeugaufbereitung Schritt für Schritt.",
+        "Preis für deine Fahrzeugaufbereitung in Horb und Loßburg online berechnen: Auto, Zustand und Wünsche angeben, auch vor der Leasingrückgabe. Ohne Anmeldung.",
       path: "/konfigurator",
     }),
 });
