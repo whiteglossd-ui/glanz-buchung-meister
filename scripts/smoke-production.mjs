@@ -210,7 +210,7 @@ for (const check of pageChecks) {
         )?.[1] ?? "";
       if (!matchesPickupTable(decodeXmlText(pickupTable), legacyRollback)) {
         fail(label, legacyRollback ? "Abholstaffel des Vorgängers fehlt" :
-          "Abholkosten prüfen: neun kostenlose Orte, sonst Preis nach Entfernung ab Horb vor der Zusage");
+          "Abholkosten prüfen: 18 kostenlose Orte, sonst Preis nach Entfernung ab Horb vor der Zusage");
       }
       if (legacyRollback && !["149", "349", "899"].every((price) => body.includes(price)))
         fail(label, "Paketpreise 149/349/899 fehlen");

@@ -435,7 +435,7 @@ try {
       ["voehringen", "Vöhringen", "kostenlos"],
       ["schopfloch", "Schopfloch", "kostenlos"],
       ["alpirsbach", "Alpirsbach", "kostenlos"],
-      ["baiersbronn", "Baiersbronn", "Preis nach Entfernung"],
+      ["baiersbronn", "Baiersbronn", "kostenlos"],
       ["empfingen", "Empfingen", "kostenlos"],
       ["dornhan", "Dornhan", "Preis nach Entfernung"],
       ["sindelfingen", "Sindelfingen", "Preis nach Entfernung"],

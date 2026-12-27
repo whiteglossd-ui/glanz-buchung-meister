@@ -20,7 +20,7 @@ describe("Abholort-Chips", () => {
   it("leiten den Preis unabhängig von einer fehlenden Entfernung aus dem Ort ab", () => {
     assert.equal(pickupStatus({ slug: "alpirsbach" }), "free");
     assert.equal(pickupStatus({ slug: "lossburg" }), "free");
-    assert.equal(pickupStatus({ slug: "baiersbronn" }), "request");
+    assert.equal(pickupStatus({ slug: "baiersbronn" }), "free");
     assert.equal(pickupStatus({ slug: "unbekannt" }), "request");
   });
 });

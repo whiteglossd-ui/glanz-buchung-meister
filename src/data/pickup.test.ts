@@ -29,11 +29,14 @@ function walk(dir: string, acc: string[] = []): string[] {
 
 describe("pickup pricing source of truth", () => {
   const free = new Set([
-    "horb-am-neckar", "voehringen", "sulz-am-neckar", "schopfloch", "dornstetten",
-    "empfingen", "freudenstadt", "lossburg", "alpirsbach",
+    "alpirsbach", "bad-rippoldsau-schapbach", "baiersbronn", "dornstetten",
+    "empfingen", "eutingen-im-gaeu", "freudenstadt", "glatten", "groembach",
+    "horb-am-neckar", "lossburg", "pfalzgrafenweiler", "schopfloch", "seewald",
+    "waldachtal", "woernersberg", "sulz-am-neckar", "voehringen",
   ]);
 
-  it("quotes only the nine approved free towns, and only from Signature on, even without a measured route", () => {
+  it("quotes only the 18 approved free towns, and only from Signature on, even without a measured route", () => {
+    assert.equal(free.size, 18);
     assert.equal(cities.filter((city) => free.has(city.slug)).length, free.size);
     for (const city of cities) {
       for (const { id: packageId, price } of packages) {
@@ -82,14 +85,18 @@ describe("pickup pricing source of truth", () => {
   it("distinguishes no pickup from a pickup awaiting an individual quote", () => {
     const selection = { packageId: "keramik" as const, classId: "suv" as const, extraIds: ["felgen"] };
     const none = quoteTotal(selection);
-    const pricedLater = quoteTotal({ ...selection, citySlug: "baiersbronn" });
+    const pricedLater = quoteTotal({ ...selection, citySlug: "dornhan" });
+    const free = quoteTotal({ ...selection, citySlug: "baiersbronn" });
     assert.equal(none.pickup, 0);
     assert.equal(none.pickupOnRequest, false);
     assert.equal(pricedLater.pickup, null);
     assert.equal(pricedLater.pickupOnRequest, true);
+    assert.equal(free.pickup, 0);
+    assert.equal(free.pickupOnRequest, false);
     // 749 + 120 (Extra ohne Klassenaufschlag) = 869 €.
     assert.equal(pricedLater.total, 869);
     assert.equal(pricedLater.total, none.total);
+    assert.equal(free.total, none.total);
   });
 
   it("does not leave a second hardcoded pickup staffel in source", () => {

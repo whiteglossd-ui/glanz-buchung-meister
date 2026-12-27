@@ -310,8 +310,8 @@ test("Hol- und Bringservice: Ort ist Pflicht, anderer Ort mit Postleitzahl und â
   assert.throws(() => pruefeAnfrage(roh({ paket: "signature", abholung: "offen" }), KATALOG, new Date("2026-12-21T12:00:00.000Z")), /wo wir dein Auto abholen/);
 });
 
-test("Hol- und Bringservice erst ab Signature, neun kostenlose Orte", () => {
-  assert.equal(ABHOL_ORTE.length, 9);
+test("Hol- und Bringservice erst ab Signature, 18 kostenlose Orte", () => {
+  assert.equal(ABHOL_ORTE.length, 18);
   assert.ok(ABHOL_ORTE.some((o) => o.name === "Horb am Neckar") && ABHOL_ORTE.some((o) => o.name === "Alpirsbach"));
   assert.deepEqual((["classic", "signature", "ceramic", "high_end"] as const).map((paket) => mitAbholung(mit({ paket }), KATALOG)), [false, true, true, true]);
   assert.equal(abholungVon(mit({ paket: "classic", abholung: "freudenstadt" }), KATALOG), "");

@@ -501,7 +501,7 @@ export const cities: City[] = priced(() => mitPanelOrten([
     km: null,
     minutes: null,
     blurb: "Autoaufbereitung, Innenraumreinigung, Lackpolitur und Keramikversiegelung für Baiersbronn: Wir holen dein Auto ab und bringen es nach der Aufbereitung zurück.",
-    pickupNote: "Nenne uns Ortsteil, Straße und Hausnummer, etwa Mitteltal, Obertal oder Klosterreichenbach. Die Wege im Murgtal sind verschieden, deshalb bestätigen wir den Preis für deine Adresse vor dem Termin.",
+    pickupNote: "In Baiersbronn holen wir dein Auto ab Signature kostenlos ab. Nenne uns Ortsteil, Straße und Hausnummer, etwa Mitteltal, Obertal oder Klosterreichenbach, sowie die gewünschte Rückgabezeit.",
   },
   {
     slug: "oberndorf-am-neckar",
@@ -546,6 +546,70 @@ export const cities: City[] = priced(() => mitPanelOrten([
     blurb: "Wir holen dein Auto in Rottweil ab, pflegen es in unserer Werkstatt und bringen es zur vereinbarten Adresse zurück.",
   },
   {
+    slug: "bad-rippoldsau-schapbach",
+    name: "Bad Rippoldsau-Schapbach",
+    km: null,
+    minutes: null,
+    blurb: "Abholung in Bad Rippoldsau oder Schapbach: Nenne uns den Ortsteil und deine Adresse. Ab Signature sind Hol- und Bringservice kostenlos.",
+    pickupNote: "In Bad Rippoldsau-Schapbach holen wir dein Auto ab Signature kostenlos ab. Nenne uns den Ortsteil, die Übergabeadresse und wann du das Fahrzeug wieder brauchst.",
+  },
+  {
+    slug: "eutingen-im-gaeu",
+    name: "Eutingen im Gäu",
+    km: null,
+    minutes: null,
+    blurb: "Autoaufbereitung für Eutingen im Gäu: Wir holen dein Auto ab Signature kostenlos ab und bringen es nach der vereinbarten Pflege zurück.",
+    pickupNote: "In Eutingen im Gäu holen wir dein Auto ab Signature kostenlos ab und bringen es zurück. Nenne uns die Übergabeadresse und wann du das Fahrzeug wieder brauchst.",
+  },
+  {
+    slug: "glatten",
+    name: "Glatten",
+    km: null,
+    minutes: null,
+    blurb: "Innenraumreinigung, Lackpflege und Aufbereitung für Glatten: Ab Signature holen wir dein Fahrzeug kostenlos ab und liefern es zurück.",
+    pickupNote: "In Glatten ist der Hol- und Bringservice ab Signature kostenlos. Gib deine vollständige Adresse an und beschreib kurz den Zustand deines Autos.",
+  },
+  {
+    slug: "groembach",
+    name: "Grömbach",
+    km: null,
+    minutes: null,
+    blurb: "Dein Auto aus Grömbach wird bei uns aufbereitet: Ab Signature sind Abholung und Rückgabe kostenlos, der Ablauf wird vorher verbindlich abgestimmt.",
+    pickupNote: "In Grömbach ist der Hol- und Bringservice ab Signature kostenlos. Nenne uns Adresse und Wunschtermin; Abholung und Rückgabe stimmen wir direkt mit dir ab.",
+  },
+  {
+    slug: "pfalzgrafenweiler",
+    name: "Pfalzgrafenweiler",
+    km: null,
+    minutes: null,
+    blurb: "Hol- und Bringservice für Pfalzgrafenweiler: Ab Signature kostenlos. Wir klären Übergabeadresse, Fahrzeugzustand und Rückgabetermin vorab.",
+    pickupNote: "In Pfalzgrafenweiler holen wir dein Auto ab Signature kostenlos ab. Nenne uns den Treffpunkt und wann du dein Fahrzeug spätestens zurückbrauchst.",
+  },
+  {
+    slug: "seewald",
+    name: "Seewald",
+    km: null,
+    minutes: null,
+    blurb: "Autoaufbereitung für Seewald mit kostenlosem Hol- und Bringservice ab Signature. Gib bei der Anfrage deinen Ortsteil und die Adresse an.",
+    pickupNote: "In Seewald ist der Hol- und Bringservice ab Signature kostenlos. Nenne uns den Ortsteil, den genauen Treffpunkt und deinen gewünschten Rückgabetermin.",
+  },
+  {
+    slug: "waldachtal",
+    name: "Waldachtal",
+    km: null,
+    minutes: null,
+    blurb: "Wir holen dein Auto in Waldachtal ab und bringen es nach der Aufbereitung zurück. Ab Signature ist dieser Service kostenlos.",
+    pickupNote: "In Waldachtal ist der Hol- und Bringservice ab Signature kostenlos. Nenne uns Ortsteil und Übergabeadresse; die Zeiten bestätigen wir vor dem Termin.",
+  },
+  {
+    slug: "woernersberg",
+    name: "Wörnersberg",
+    km: null,
+    minutes: null,
+    blurb: "Fahrzeugpflege für Wörnersberg: Ab Signature holen wir dein Auto kostenlos ab und bringen es nach der Endkontrolle wieder zurück.",
+    pickupNote: "In Wörnersberg ist der Hol- und Bringservice ab Signature kostenlos. Sende uns deine Adresse und beschreib, welche Bereiche deines Autos gepflegt werden sollen.",
+  },
+  {
     slug: "boeblingen",
     name: "Böblingen",
     km: 50,
@@ -568,11 +632,15 @@ export const cities: City[] = priced(() => mitPanelOrten([
   },
 ]));
 
-// Von Lars am 16.12.2026 beauftragt, seit 24.12.2026 ab dem Paket Signature. Die Entfernung zur Ortsmitte
+// 18 Orte von Lars am 26.12.2026 beauftragt, seit 24.12.2026 ab dem Paket Signature. Die Entfernung zur Ortsmitte
 // dient nur der Orientierung. Ein offener Preis ist kein kostenloser Transport.
+// Amtliche Gemeindeliste: kreis-fds.de/unser-kreis/staedte-und-gemeinden (16 Gemeinden).
+// Dazu kommen ausdrücklich Sulz am Neckar und Vöhringen. Keine anderen Städte/Gemeinden.
 const FREE_PICKUP = [
-  "horb-am-neckar", "voehringen", "sulz-am-neckar", "schopfloch", "dornstetten",
-  "empfingen", "freudenstadt", "lossburg", "alpirsbach",
+  "alpirsbach", "bad-rippoldsau-schapbach", "baiersbronn", "dornstetten",
+  "empfingen", "eutingen-im-gaeu", "freudenstadt", "glatten", "groembach",
+  "horb-am-neckar", "lossburg", "pfalzgrafenweiler", "schopfloch", "seewald",
+  "waldachtal", "woernersberg", "sulz-am-neckar", "voehringen",
 ];
 // Der Betreiber kann die kostenlosen Orte im Panel ändern. Es zählen nur Orte, die es auf der Webseite gibt.
 const freePickup = () => {
@@ -588,7 +656,7 @@ const freePickup = () => {
 export const freePickupCities = priced(() => [...freePickup().slugs].map((slug) => cities.find((city) => city.slug === slug)!));
 let free = freePickup();
 export let freePickupLocations = free.names;
-/** „neun“ in „in neun Orten kostenlos“, als Zahl für kurze Titel. */
+/** Kleine Anzahlen als Wort, größere als Zahl: „18“ in „in 18 Orten kostenlos“. */
 export let freePickupWord = free.count;
 export let freePickupCount = free.slugs.size;
 onPriceChange(() => {

@@ -21,13 +21,21 @@ const confirmed: Record<string, [number | null, number | null, string]> = {
   lossburg: [null, null, "kostenlos"],
   // 16.12.2026: Nicht gemessene Entfernungen ändern die Ortsregel nicht.
   alpirsbach: [null, null, "kostenlos"],
-  baiersbronn: [null, null, "Preis nach Entfernung"],
+  baiersbronn: [null, null, "kostenlos"],
   "oberndorf-am-neckar": [30, 35, "Preis nach Entfernung"],
   herrenberg: [35, 40, "Preis nach Entfernung"],
   tuebingen: [35, 40, "Preis nach Entfernung"],
   calw: [40, 45, "Preis nach Entfernung"],
   balingen: [45, 50, "Preis nach Entfernung"],
   rottweil: [45, 50, "Preis nach Entfernung"],
+  "bad-rippoldsau-schapbach": [null, null, "kostenlos"],
+  "eutingen-im-gaeu": [null, null, "kostenlos"],
+  glatten: [null, null, "kostenlos"],
+  groembach: [null, null, "kostenlos"],
+  pfalzgrafenweiler: [null, null, "kostenlos"],
+  seewald: [null, null, "kostenlos"],
+  waldachtal: [null, null, "kostenlos"],
+  woernersberg: [null, null, "kostenlos"],
   boeblingen: [50, 55, "Preis nach Entfernung"],
   reutlingen: [50, 55, "Preis nach Entfernung"],
   sindelfingen: [52, 60, "Preis nach Entfernung"],
@@ -84,7 +92,7 @@ test("all pickup plans add useful information without repeating the introduction
     else assert.ok(plan.includes(cityPickupPriceText(city)), city.slug);
     if (/kostenlos/.test(plan)) assert.match(plan, /ab (?:dem Paket )?Signature kostenlos/, city.slug);
   }
-  assert.equal(cities.filter((city) => city.pickupNote).length, 8);
+  assert.equal(cities.filter((city) => city.pickupNote).length, 16);
   const nagold = cities.find((city) => city.slug === "nagold")!;
   const changedLogistics = { ...nagold, km: 25, minutes: 32 };
   const changedPlan = cityPlanningText(changedLogistics);
@@ -125,7 +133,7 @@ test("all hubs have individual location FAQs without a Ceramic exemption", () =>
   assert.match(cityLogisticsFaq(empfingen)!.answer, /Wiesenstetten.*Dommelsberg/);
 });
 
-test("Loßburg and Alpirsbach are free from Signature on despite missing distance, Baiersbronn stays open", () => {
+test("Loßburg, Alpirsbach and Baiersbronn are free from Signature on despite missing distance", () => {
   for (const slug of ["lossburg", "alpirsbach", "baiersbronn"]) {
     const city = cities.find((entry) => entry.slug === slug)!;
     assert.equal(city.km, null);
@@ -133,7 +141,7 @@ test("Loßburg and Alpirsbach are free from Signature on despite missing distanc
     for (const { id: packageId } of packages) {
       const quote = quoteTotal({ packageId, classId: "kompakt", citySlug: city.slug, extraIds: [] });
       // Hol- und Bringservice ab Signature (Lars, 24.12.2026, 02:11 Uhr).
-      const free = slug !== "baiersbronn" && packageId !== "basis";
+      const free = packageId !== "basis";
       assert.equal(quote.pickup, free ? 0 : null);
       assert.equal(quote.pickupOnRequest, !free);
     }
