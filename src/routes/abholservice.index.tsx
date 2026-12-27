@@ -54,7 +54,7 @@ function AbholIndex() {
         <ServiceDetail title="Wie berechnet sich der Abholpreis?">
           <p className="mt-2 leading-relaxed text-muted">
             Die Kilometer und Fahrzeiten sind Richtwerte ab Horb am Neckar.
-            Außerhalb der neun kostenlosen Orte gilt der Preis nach Entfernung ab Horb am Neckar, ohne Festpreis. {pickupKeramikNote()}. Alle Preise {site.vatNote}
+            Außerhalb der 18 kostenlosen Orte gilt der Preis nach Entfernung ab Horb am Neckar, ohne Festpreis. {pickupKeramikNote()}. Alle Preise {site.vatNote}
           </p>
           <p className="mt-3 leading-relaxed text-muted">
             Nenne uns deine Übergabeadresse und sag uns, wann du das Auto wieder brauchst.

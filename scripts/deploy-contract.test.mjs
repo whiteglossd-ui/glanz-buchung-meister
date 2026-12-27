@@ -37,23 +37,27 @@ test("live price check requires the same package prices on the price page and in
   assert.equal(packagePriceProblems("<main></main>", "<script type=\"application/ld+json\">{kaputt</script>").length, 4);
 });
 
-test("live pickup check requires nine free towns and an address quote before acceptance", () => {
+test("live pickup check requires exactly the 18 free towns and an address quote before acceptance", () => {
   const table = `<table>
-    <tr><th>Horb am Neckar, Vöhringen, Sulz am Neckar, Schopfloch, Dornstetten,
-      Empfingen, Freudenstadt, Loßburg und Alpirsbach</th><td>Kostenlos</td></tr>
+    <tr><th>Alpirsbach, Bad Rippoldsau-Schapbach, Baiersbronn, Dornstetten, Empfingen, Eutingen im Gäu,
+      Freudenstadt, Glatten, Grömbach, Horb am Neckar, Loßburg, Pfalzgrafenweiler, Schopfloch, Seewald,
+      Waldachtal, Wörnersberg, Sulz am Neckar und Vöhringen</th><td>Kostenlos</td></tr>
     <tr><th>Andere Orte</th><td>Preis nach Entfernung. Wir starten morgens in Horb am Neckar
       und klären den Preis für deine Adresse vor der Zusage.</td></tr>
   </table>`;
   assert.ok(matchesPickupTable(table, false));
   // Seit 24.12.2026 steht jeder Ort in einer eigenen Zeile.
-  const orte = ["Horb am Neckar", "Vöhringen", "Sulz am Neckar", "Schopfloch", "Dornstetten", "Empfingen", "Freudenstadt", "Loßburg", "Alpirsbach"];
-  const einzeln = (namen) => table.replace(/<tr><th>Horb[\s\S]*?<\/tr>/, namen.map((ort) => `<tr><th><a href="/abholservice">${ort}</a></th><td>kostenlos</td></tr>`).join(""));
+  const orte = ["Alpirsbach", "Bad Rippoldsau-Schapbach", "Baiersbronn", "Dornstetten", "Empfingen", "Eutingen im Gäu",
+    "Freudenstadt", "Glatten", "Grömbach", "Horb am Neckar", "Loßburg", "Pfalzgrafenweiler", "Schopfloch", "Seewald",
+    "Waldachtal", "Wörnersberg", "Sulz am Neckar", "Vöhringen"];
+  assert.equal(orte.length, 18);
+  const einzeln = (namen) => table.replace(/<tr><th>Alpirsbach[\s\S]*?<\/tr>/, namen.map((ort) => `<tr><th><a href="/abholservice">${ort}</a></th><td>kostenlos</td></tr>`).join(""));
   assert.ok(matchesPickupTable(einzeln(orte), false));
-  assert.equal(matchesPickupTable(einzeln(orte.slice(0, 8)), false), false);
-  assert.equal(matchesPickupTable(einzeln([...orte, "Baiersbronn"]), false), false);
+  assert.equal(matchesPickupTable(einzeln(orte.slice(0, 17)), false), false);
+  assert.equal(matchesPickupTable(einzeln([...orte, "Dornhan"]), false), false);
   for (const bad of [
-    table.replace("Alpirsbach", "Baiersbronn"),
-    table.replace("Alpirsbach", "Alpirsbach, Baiersbronn"),
+    table.replace("Alpirsbach", "Dornhan"),
+    table.replace("Alpirsbach", "Alpirsbach, Dornhan"),
     table.replace("Kostenlos", "nicht kostenlos"),
     table.replace("Kostenlos", "30 €"),
     table.replace("vor der Zusage", "nach der Zusage"),

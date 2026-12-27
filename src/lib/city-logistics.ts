@@ -102,7 +102,9 @@ export function cityLogisticsFaq(city: City): { question: string; answer: string
       "Die Anfahrt nach Sindelfingen berechnen wir auch bei Ceramic separat. Die Politur vor der Versiegelung ist bereits im Paket enthalten.",
     ],
   };
-  const entry = local[city.slug];
-  if (!entry) return undefined;
+  const entry = local[city.slug] ?? [
+    `Wie plane ich die Abholung in ${city.name}?`,
+    `Nenne uns die vollständige Übergabeadresse in ${city.name}, dein Wunschpaket und wann du das Fahrzeug zurückbrauchst. Wir bestätigen Abholung und Rückgabe vor dem Termin.`,
+  ];
   return { question: entry[0], answer: `${entry[1]} ${cityAreaPickupSentence(city)}` };
 }

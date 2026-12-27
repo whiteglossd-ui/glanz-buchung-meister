@@ -31,7 +31,7 @@ const localDetails: Readonly<Record<string, string>> = {
   lossburg: `Werkstatt ab ${lossburgLocation.opening} in der ${lossburgLocation.street}.`,
   "oberndorf-am-neckar": "Wir planen die Abholung auch in Aistaig oder Bochingen.",
   alpirsbach: "Auch in Peterzell, Reinerzau und Römlinsdorf.",
-  baiersbronn: "Wir klären die Kosten für deinen Ortsteil vor der Zusage.",
+  baiersbronn: "Auch in Mitteltal, Obertal und Klosterreichenbach.",
   herrenberg: "Teile uns mit, wann du dein Auto wieder brauchst.",
   tuebingen: "Plane die Übergabe zu Hause oder am Arbeitsplatz.",
   calw: "Du kannst dein Auto auch selbst in Horb abgeben.",

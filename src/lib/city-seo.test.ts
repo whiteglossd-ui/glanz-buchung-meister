@@ -44,12 +44,13 @@ describe("city landing SEO", () => {
     assert.match(business.description, /ab 169 € inkl\. MwSt\./);
     assert.equal(business.paymentAccepted, "EC-Karte, Debitkarte, Kreditkarte (Visa, Mastercard, American Express), NFC-Zahlung");
     assert.deepEqual(business.sameAs, [googleProfile.url, site.instagram]);
-    assert.equal(business.areaServed.length, 22);
+    assert.equal(business.areaServed.length, 30);
     assert.deepEqual(business.areaServed.map(({ name }) => name).sort(), [
       "Horb am Neckar", "Empfingen", "Schopfloch", "Vöhringen", "Sulz am Neckar", "Dornhan",
       "Dornstetten", "Nagold", "Freudenstadt", "Loßburg", "Oberndorf am Neckar", "Rottenburg am Neckar",
       "Herrenberg", "Tübingen", "Balingen", "Rottweil", "Böblingen", "Sindelfingen", "Calw", "Reutlingen",
-      "Alpirsbach", "Baiersbronn",
+      "Alpirsbach", "Baiersbronn", "Bad Rippoldsau-Schapbach", "Eutingen im Gäu", "Glatten", "Grömbach",
+      "Pfalzgrafenweiler", "Seewald", "Waldachtal", "Wörnersberg",
     ].sort());
     assert.equal(business.email, "info@white-gloss.de");
     assert.equal(business.address?.streetAddress, "Arnistal 27");
@@ -260,7 +261,7 @@ describe("Ortsseiten mit eigenem Ortsabschnitt", () => {
     }
     for (const slug of slugs) {
       const city = cities.find((entry) => entry.slug === slug)!;
-      const free = ["alpirsbach", "freudenstadt", "sulz-am-neckar"].includes(slug);
+      const free = ["alpirsbach", "baiersbronn", "freudenstadt", "sulz-am-neckar"].includes(slug);
       assert.equal(cityAreaPickupPrice(city), free ? "ab Signature kostenlos" : "Preis nach Entfernung");
       const faq = cityAreaFaqs(city).map(({ a }) => a).join(" ");
       if (free) assert.match(faq, /Hol- und Bringservice ab dem Paket Signature kostenlos/);

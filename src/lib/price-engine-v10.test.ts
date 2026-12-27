@@ -17,7 +17,11 @@ const PANEL_FAHRZEUGE_SHA256 = {
 test("V10-Engine, Angebot und Fahrzeugliste sind byte-gleich mit dem Panel", async () => {
   const bytes = await readFile(new URL("./price-engine-v10.mjs", import.meta.url));
   assert.equal(createHash("sha256").update(bytes).digest("hex"), PANEL_ENGINE_SHA256);
-  const angebot = await readFile(new URL("./konfigurator-angebot.mjs", import.meta.url));
+  // 18 Orte (Lars, 26.12.2026): Das Panel nennt im eingebauten Text noch „neun“. Nur diese eine Stelle darf abweichen,
+  // bis das Panel nachzieht. Danach den neuen Hash eintragen und die Ersetzung entfernen.
+  const webseite = await readFile(new URL("./konfigurator-angebot.mjs", import.meta.url), "utf8");
+  assert.equal(webseite.split("in unseren 18 Orten kostenlos").length, 2);
+  const angebot = webseite.replace("in unseren 18 Orten kostenlos", "in unseren neun Orten kostenlos");
   assert.equal(createHash("sha256").update(angebot).digest("hex"), PANEL_ANGEBOT_SHA256);
   for (const [datei, sha256] of Object.entries(PANEL_FAHRZEUGE_SHA256))
     assert.equal(createHash("sha256").update(await readFile(new URL(`./${datei}`, import.meta.url))).digest("hex"), sha256, datei);

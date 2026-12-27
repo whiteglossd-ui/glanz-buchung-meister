@@ -182,7 +182,7 @@ try {
           await directory.scrollIntoViewIfNeeded();
           await directory.evaluate((el) => { el.open = true; });
           const cityLinks = page.locator(".sh-cities a, .ft__city a");
-          // Verzeichnis: alle Orte. Fußzeile: die neun kostenlosen Orte und der Weg zur Übersicht.
+          // Verzeichnis: alle Orte. Fußzeile: die 18 kostenlosen Orte und der Weg zur Übersicht.
           assert.equal(await cityLinks.count(), cities.length + cities.filter((city) => cityPickupFee(city) === 0).length + 1);
           const clipped = await cityLinks.evaluateAll(async (links) => {
             await document.fonts.ready;

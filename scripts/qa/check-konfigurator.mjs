@@ -376,7 +376,7 @@ async function flow(width, height, versuch = 1) {
   pruefe(/Postleitzahl/.test(await text("#kf-fehler-ort")), "Anderer Ort braucht Postleitzahl und Ort", "Anderer Ort ohne Postleitzahl möglich");
   await page.fill('[name="ort"]', "78628 Rottweil");
   pruefe(/zzgl\. Hol- und Bringservice nach 78628 Rottweil/.test(await text(".kf-bill [data-zuzueglich]")), "Anderer Ort: Gesamtpreis zuzüglich Hol- und Bringservice", "Hinweis „zzgl.“ fehlt bei anderem Ort");
-  gleich("Hol- und Bringservice: neun kostenlose Orte und „Anderer Ort“", [await zeigt('.kf-place input[name="abholung"]'), await page.locator(".kf-place__price", { hasText: "kostenlos" }).count()], [10, 9]);
+  gleich("Hol- und Bringservice: 18 kostenlose Orte und „Anderer Ort“", [await zeigt('.kf-place input[name="abholung"]'), await page.locator(".kf-place__price", { hasText: "kostenlos" }).count()], [19, 18]);
   await klick('[data-option="freudenstadt"]');
   const uebergabe = await text("[data-uebergabe-zeile]");
   pruefe(/Freudenstadt/.test(uebergabe) && /kostenlos/.test(uebergabe), "Übersicht nennt die Abholung", `Übersicht ohne Übergabe: ${uebergabe}`);
