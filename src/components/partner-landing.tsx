@@ -8,7 +8,7 @@ import { PageCrumbs } from "@/components/page-hero";
 import { WhatsAppPhotoCta } from "@/components/whatsapp-photo-cta";
 import { partnerPages } from "@/data/service-directory";
 import { mitPanelFragen, neuePanelFragen, panelInhalte } from "@/data/panel-inhalte";
-import { cities, site } from "@/data/site";
+import { cities, partnerPickupNote, site } from "@/data/site";
 import { serializeJsonLd } from "@/lib/json-ld";
 import type { PartnerInquiry } from "@/lib/rundum-service";
 import { absUrl } from "@/lib/seo";
@@ -85,7 +85,7 @@ const facts = [
   ["Ein Ansprechpartner", "Wir koordinieren die Arbeiten und fassen sie auf einer Rechnung zusammen."],
   ["Preis vor Zusage", "Nach der Begutachtung erhältst du ein Angebot mit dem genauen Umfang."],
   ["Erfahrene Partner", "Spezialisierte Fachbetriebe, teils Meisterbetriebe."],
-  ["Hol- und Bringservice", "Abholung, Rückgabe und Fahrtkosten stimmen wir mit dir ab."],
+  ["Hol- und Bringservice", partnerPickupNote()],
 ] as const;
 
 function FaqItem({ faq }: { faq: { q: string; a: string } }) {
