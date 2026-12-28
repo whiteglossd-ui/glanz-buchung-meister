@@ -64,7 +64,7 @@ function FaqPage() {
       />
         <nav aria-label="Pakete" className="flex flex-wrap gap-5 pt-8">
           {aktivePakete.map((p) => (
-            <PackageLink key={p.id} pack={p}>{p.name} ansehen</PackageLink>
+            <PackageLink key={p.id} pack={p}>{p.name}: Paketdetails</PackageLink>
           ))}
         </nav>
       <div className="wrap">

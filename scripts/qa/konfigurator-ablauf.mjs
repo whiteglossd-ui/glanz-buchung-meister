@@ -21,6 +21,8 @@ export function bedienung(page) {
     await page.fill('[name="baujahr"]', baujahr);
     // Vorschlagsliste schließen wie mit „Fertig“ auf der Tastatur, sonst liegt sie über „Weiter“.
     await page.locator('[name="baujahr"]').press("Escape");
+    // Die Frage nach der Ausführung erscheint erst nach dem nächsten Rendern: zwei Bilder abwarten statt eine feste Zeit.
+    await page.evaluate(() => new Promise((fertig) => requestAnimationFrame(() => requestAnimationFrame(fertig))));
     if (ausfuehrung !== null && (await page.locator("[data-ausfuehrung]").count())) await (ausfuehrung ? page.locator(`[data-ausfuehrung="${ausfuehrung}"]`) : page.locator("[data-ausfuehrung]").first()).click();
   };
   const aufbau = async (key, luxus = false) => {
@@ -40,7 +42,16 @@ export function bedienung(page) {
     await auto(e);
     await weiter();
     // Die Fahrzeugart wird nur gefragt, wenn das Auto nicht in der Liste steht. „Testmarke Modell“ kennt der Konfigurator nicht.
-    await page.waitForSelector('[data-frage="aufbau"], [data-frage="innen"]', { timeout: 5_000 });
+    await page.waitForSelector('[data-frage="aufbau"], [data-frage="innen"]', { timeout: 5_000 }).catch(async (error) => {
+      // Ohne diese Angaben ist im CI-Protokoll nicht zu sehen, woran „Weiter“ hing.
+      const stand = await page.evaluate(() => ({
+        frage: document.querySelector("[data-frage]")?.getAttribute("data-frage") ?? null,
+        fehler: document.querySelector(".kf-error")?.textContent ?? null,
+        ausfuehrungen: document.querySelectorAll("[data-ausfuehrung]").length,
+        felder: [...document.querySelectorAll('[name="marke"], [name="modell"], [name="baujahr"]')].map((f) => f.value),
+      }));
+      throw new Error(`${error.message}\nStand: ${JSON.stringify(stand)}`);
+    });
     if (await page.locator('[data-frage="aufbau"]').count()) {
       await aufbau(e.aufbau ?? "kompakt", e.luxus);
       await weiter("innen");

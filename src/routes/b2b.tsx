@@ -13,9 +13,9 @@ export const Route = createFileRoute("/b2b")({
   component: B2bPage,
   head: () =>
     pageHead({
-      title: `Fahrzeugaufbereitung für Firmen in Horb | ${site.name}`,
+      title: `Fahrzeugaufbereitung für Firmen in Horb & Loßburg | ${site.name}`,
       description:
-        "Wir planen die Aufbereitung deiner Firmenwagen, Leasingrückläufer oder Verkaufsfahrzeuge in Horb am Neckar. Mit Abholung und Rückgabe nach Absprache.",
+        "Aufbereitung für Firmenwagen, Leasingrückläufer und Verkaufsfahrzeuge in Horb, Loßburg und Freudenstadt. Abholung und Rückgabe nach Absprache.",
       path: "/b2b",
       ...sandboxHeroPreload("/b2b"),
     }),
@@ -76,6 +76,7 @@ function B2bPage() {
         ]}
       >
         <p className="text-lg text-muted">
+          Wir arbeiten für Firmen aus Horb am Neckar, Loßburg, Freudenstadt und der Umgebung.
           Auf Wunsch holen wir die Fahrzeuge ab und bringen sie zurück. Du hast einen
           Ansprechpartner für die Planung und bekommst eine Rechnung für die vereinbarten Arbeiten.{" "}
           <Link to="/abholservice" className="underline underline-offset-4">Abholorte und Kosten</Link>

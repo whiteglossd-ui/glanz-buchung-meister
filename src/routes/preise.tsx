@@ -2,6 +2,7 @@ import { imageDescription } from "@/lib/image-description";
 import { leasingText } from "@/data/offer-facts";
 import { ceramicWheels, klassenPreis, priced, surfaceNotice } from "@/data/prices";
 import { PackageLink } from "@/components/offer-facts";
+import { ExpressPreise } from "@/components/express-preise";
 import { sandboxHeroPreload } from "@/lib/sandbox-hero";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { KonfiguratorCta } from "@/components/konfigurator-cta";
@@ -42,9 +43,6 @@ const packagePhotos = {
   keramik: ["beads-sq", "Wassertropfen auf einer versiegelten Lackoberfläche"],
   highend: ["foam-sq", "Schaum auf dunklem Lack bei der Fahrzeugwäsche"],
 } as const;
-
-/** Fahrzeugklasse der Webseite ↔ Spalte der Express-Preise. */
-const expressKlasse = { kompakt: "kompakt", suv: "suv", transporter: "transporter" } as const;
 
 const packageImageSizes = "auto, (max-width: 699px) 90vw, (max-width: 1279px) 43vw, 330px";
 
@@ -153,7 +151,7 @@ function PreisePage() {
                   </p>
                   <div className="pricing-actions">
                     <PackageLink pack={p} className={ctaGhost}>
-                      {p.name.replace(/^White-Gloss /, "")} ansehen
+                      Paketdetails<span className="sr-only"> für {p.name.replace(/^White-Gloss /, "")}</span>
                     </PackageLink>
                   </div>
                   <details className="pack__det">
@@ -233,25 +231,8 @@ function PreisePage() {
               Kurze Reinigung für Autos in normalem Zustand. Schreib uns per WhatsApp, dann sagen wir dir, ob gerade eine Lücke frei ist.
               Du bringst dein Auto selbst, eine Termingarantie gibt es nicht. Flecken, Tierhaare, Geruch, Politur und Versiegelung gehören nicht dazu.
             </p>
-            <ul className="pricing-vehicles" role="list">
-              {express.map((x) => (
-                <li key={x.id} className="pricing-vehicle">
-                  <h3 className="pricing-card-title">{x.label}</h3>
-                  {x.text ? <p className="pricing-card-copy">{x.text}</p> : null}
-                  <dl className="class-prices">
-                    {vehicleClasses.map((c) => (
-                      <div key={c.id}>
-                        <dt>{c.label}</dt>
-                        <dd>{eur(x.preise[expressKlasse[c.id]])}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                </li>
-              ))}
-            </ul>
-            <a className={`${ctaGhost} mt-6`} href={`${site.whatsappHref}&text=${encodeURIComponent("Hallo White-Gloss, habt ihr spontan eine Lücke für eine Express-Reinigung frei?")}`} target="_blank" rel="noopener noreferrer">
-              Express per WhatsApp anfragen
-            </a>
+            <ExpressPreise />
+            <p className="mt-4"><Link to="/express" className="underline underline-offset-4">Alles zur Express-Reinigung</Link></p>
           </section>
         )}
 

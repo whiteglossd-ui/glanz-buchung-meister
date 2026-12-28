@@ -248,7 +248,7 @@ function assertPackageCardCatalog(catalog) {
   const links = [...catalog.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>(.*?)<\/a>/gs)];
   assert.deepEqual(links.map(([, href]) => new URL(href, siteData.site.origin).pathname),
     ["/pakete/classic", "/pakete/signature", "/pakete/ceramic", "/pakete/high-end"]);
-  assert.deepEqual(links.map(([, , label]) => text(label)), ["Classic ansehen", "Signature ansehen", "Ceramic ansehen", "Ceramic High End ansehen"]);
+  assert.deepEqual(links.map(([, , label]) => text(label)), ["Paketdetails für Classic", "Paketdetails für Signature", "Paketdetails für Ceramic", "Paketdetails für Ceramic High End"]);
   assert.ok(text(catalog).includes(siteData.packages.find((p) => p.id === "premium").kicker));
 }
 
@@ -265,6 +265,10 @@ test("prices expose every available extra and complete package details in the in
       "@tanstack/react-router": router, "@/lib/utils": utils, "@/data/media-src": mediaData, "@/lib/seo": seo,
     }),
     "@/components/google-rating": evaluate("components/google-rating.tsx", { "@/data/google-profile": googleData }),
+    "@/components/express-preise": evaluate("components/express-preise.tsx", {
+      "@/data/site": siteData, "@/lib/utils": utils,
+      "@/components/ui": evaluate("components/ui.tsx", { "@tanstack/react-router": router, "@/lib/utils": utils }),
+    }),
     "@/components/ui": evaluate("components/ui.tsx", { "@tanstack/react-router": router, "@/lib/utils": utils }),
     "@/data/site": siteData,
     "@/data/google-profile": googleData,

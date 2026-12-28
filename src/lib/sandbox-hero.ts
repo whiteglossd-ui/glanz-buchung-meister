@@ -15,7 +15,7 @@ const HERO_BY_TOPIC: [RegExp, string][] = [
   [/lackier/, "applicator"],
   [/leasing|verkauf/, "key"],
   [/abholservice|hol-und-bring/, "profile-wide"],
-  [/preise|kosten/, "foamwash"],
+  [/preise|kosten|express/, "foamwash"],
   [/galerie|qualitaet/, "studio-wide"],
   [/luxus/, "taillight"],
   [/b2b/, "wheel-wide"],

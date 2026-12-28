@@ -65,7 +65,7 @@ function overlayGroups(): { title: string; items: MenuItem[] }[] {
       title: "Service",
       items: [
         ...service,
-        ...(express.length ? [{ to: "/preise", hash: "express-heading", label: "Express", note: `ab ${eur(expressFrom)}` }] : []),
+        ...(express.length ? [{ to: "/express", label: "Express", note: `ab ${eur(expressFrom)}` }] : []),
       ],
     },
     { title: "Mehr", items: mehr },

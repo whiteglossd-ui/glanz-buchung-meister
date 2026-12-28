@@ -155,7 +155,7 @@ export function CityLanding({ city, serviceSlug, editorial }: { city: City; serv
                   <PackageLink pack={p} city={city}
                     className="mt-3 inline-flex min-h-11 items-center text-sm text-fg hover:underline"
                   >
-                    {p.name.replace(/^White-Gloss /, "")} ansehen
+                    Paketdetails<span className="sr-only"> für {p.name.replace(/^White-Gloss /, "")}</span>
                   </PackageLink>
                 </p>
               </li>
