@@ -8,7 +8,7 @@ import { ServiceDetail } from "@/components/service-detail";
 import { PhotoInquiry } from "@/components/photo-inquiry";
 import { WhatsAppPhotoCta } from "@/components/whatsapp-photo-cta";
 import { ctaGhost, ctaPrimary } from "@/components/ui";
-import { site } from "@/data/site";
+import { partnerPickupNote, site } from "@/data/site";
 import { serializeJsonLd } from "@/lib/json-ld";
 import { absUrl, pageHead } from "@/lib/seo";
 import "@/styles/partner-services.css";
@@ -268,9 +268,9 @@ function PartnerServicesPage() {
         <h2 id="partner" className="mt-14 font-display text-2xl">Unsere Partnerbetriebe</h2>
         <p className="mt-5 leading-relaxed text-muted">
           Je nach Arbeit beziehen wir einen spezialisierten Fach- oder Meisterbetrieb ein.
-          Die Kosten für den{" "}
+          Der{" "}
           <Link to="/abholservice" className="underline underline-offset-4">Hol- und Bringservice</Link>{" "}
-          klären wir vorab anhand deiner Adresse.
+          {partnerPickupNote().replace("Der Hol- und Bringservice ", "")}
         </p>
 
         <div className="mt-12">
