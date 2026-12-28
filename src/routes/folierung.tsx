@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Car, Crown, Layers, Palette } from "lucide-react";
 import { PartnerLanding, type PartnerLandingConfig } from "@/components/partner-landing";
 import { atmosphere } from "@/data/partner-photos";
-import { site } from "@/data/site";
+import { partnerPickupNote, site } from "@/data/site";
 import { pageHead } from "@/lib/seo";
 
 /** Option images are illustrative atmosphere (caption "Symbolbilder"); swap in released partner photos via `photo`. */
@@ -263,7 +263,7 @@ const config: PartnerLandingConfig = {
     },
     {
       q: "Gibt es die Folierung auch in Dornhan, Loßburg und Freudenstadt?",
-      a: "Nenn uns den Abholort und die Teile, für die du eine Folierung möchtest. Wir sprechen die Abholung mit dir ab und nennen dir den Preis für die Fahrt vor der Zusage.",
+      a: "Nenn uns den Abholort und die Teile, für die du eine Folierung möchtest. Wir sprechen die Abholung mit dir ab. " + partnerPickupNote(),
     },
   ],
   inquiryTitle: "Autofolierung anfragen",

@@ -11,7 +11,7 @@ import { WhatsAppPhotoCta } from "@/components/whatsapp-photo-cta";
 import { ctaPrimary } from "@/components/ui";
 import { atmosphereSubjects } from "@/data/partner-photos";
 import { partnerPages, supplemental } from "@/data/service-directory";
-import { cities, pickupTierSummary, services, site } from "@/data/site";
+import { cities, freePickupCount, pickupTierSummary, services, site } from "@/data/site";
 import { lossburgAddressLabel, lossburgLocation } from "@/data/home-location";
 import { listPublishedCms } from "@/lib/cms.functions";
 import { citySeoCopy } from "@/lib/city-copy";
@@ -276,7 +276,7 @@ function LeistungenIndex() {
       </section>
 
       <section id="abholung" className="section mx-auto max-w-7xl px-4 sm:px-6">
-        <p className="kicker">{cities.length} Abholorte, davon 9 mit kostenlosem Hol- und Bringservice ab Signature</p>
+        <p className="kicker">{cities.length} Abholorte, davon {freePickupCount} mit kostenlosem Hol- und Bringservice ab Signature</p>
         <h2 className="heading-2 mt-4">{heroText("Hol- und Bringservice nach Ort")}</h2>
         <p className="mt-4 max-w-2xl text-muted">
           {pickupTierSummary()}.{" "}

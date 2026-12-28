@@ -1546,3 +1546,7 @@ export const bookingStatuses = [
 ] as const;
 
 export type BookingStatus = (typeof bookingStatuses)[number]["id"];
+
+/** Fahrtkosten-Hinweis der Partnerseiten. */
+export const partnerPickupNote = () =>
+  `Der Hol- und Bringservice ist ab Signature in ${freePickupCount} Orten kostenlos, sonst gilt der Preis nach Entfernung. White-Gloss koordiniert die Partnerleistung, Lars bleibt dein Ansprechpartner.`;
