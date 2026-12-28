@@ -21,8 +21,8 @@ export function bedienung(page) {
     await page.fill('[name="baujahr"]', baujahr);
     // Vorschlagsliste schließen wie mit „Fertig“ auf der Tastatur, sonst liegt sie über „Weiter“.
     await page.locator('[name="baujahr"]').press("Escape");
-    // Die Frage nach der Ausführung erscheint erst nach dem nächsten Rendern. Sofort zählen wäre ein Wettlauf.
-    if (ausfuehrung !== null) await page.locator("[data-ausfuehrung]").first().waitFor({ timeout: 1_000 }).catch(() => {});
+    // Die Frage nach der Ausführung erscheint erst nach dem nächsten Rendern: zwei Bilder abwarten statt eine feste Zeit.
+    await page.evaluate(() => new Promise((fertig) => requestAnimationFrame(() => requestAnimationFrame(fertig))));
     if (ausfuehrung !== null && (await page.locator("[data-ausfuehrung]").count())) await (ausfuehrung ? page.locator(`[data-ausfuehrung="${ausfuehrung}"]`) : page.locator("[data-ausfuehrung]").first()).click();
   };
   const aufbau = async (key, luxus = false) => {
