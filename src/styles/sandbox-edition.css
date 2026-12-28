@@ -374,3 +374,13 @@ html:has([data-shell="public"]){background:#07080a;-webkit-tap-highlight-color:t
 @media (max-width:639px) and (min-height:561px) and (max-height:700px){
   [data-shell="public"] .wgt.wgt-root .reel__ch--0{padding-top:calc(132px + 4svh + env(safe-area-inset-top))}
 }
+
+/* Mobil: Lesbarkeit und Tippflächen (44px), ohne das Schriftbild zu verschieben. */
+@media (max-width:639px){
+  [data-shell="public"] .mobile-contact :is(a,button):not([data-mobile-cta="booking"]),
+  [data-shell="public"] .mobile-contact button.mobile-contact__menu{font-size:12px}
+  [data-shell="public"] .consent-banner #consent-title{font-size:12px}
+  [data-shell="public"] .wgt .sh-loc__links{row-gap:26px}
+  [data-shell="public"] .wgt .sh-loc__links a{position:relative}
+  [data-shell="public"] .wgt .sh-loc__links a::after{content:"";position:absolute;left:0;right:0;top:50%;height:44px;transform:translateY(-50%)}
+}
