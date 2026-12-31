@@ -1,22 +1,26 @@
 // A separate media version keeps cached posters and scroll frames in sync.
-// Studiofahrt zur Fahrertür (15.12.2026): 136 Bilder, jedes ein Schlüsselbild.
-const base = "/media/scroll-film/door-journey";
+// Drei Autos, Titan und Rubin (30.12.2026): 145 Bilder bei 24 fps, jedes ein Schlüsselbild.
+const base = "/media/scroll-film/ruby";
 export const scrollFilm = {
   mobileQuery: "(max-width: 767px)",
-  desktopVideo: `${base}/door-desktop-1280.mp4`,
-  mobileVideo: `${base}/door-mobile-540.mp4`,
-  desktopPoster: `${base}/poster-desktop-1280.webp`,
-  desktopPosters: `${base}/poster-desktop-1280.webp 1280w`,
-  mobilePoster: `${base}/poster-mobile-540.webp`,
-  mobilePosters: `${base}/poster-mobile-540.webp 540w`,
+  desktopVideo: `${base}/scroll-1600.mp4`,
+  mobileVideo: `${base}/scroll-mobile-720.mp4`,
+  desktopPoster: `${base}/scroll-poster.webp`,
+  desktopPosters: `${base}/scroll-poster.webp 1600w`,
+  mobilePoster: `${base}/scroll-poster-mobile.webp`,
+  mobilePosters: `${base}/scroll-poster-mobile.webp 720w`,
 };
 
 // Startseite (Sandbox-Aufbau 15.12.2026): Das Standbild im Hero ist das erste große Bild.
-// Smartphones laden einen Hochformat-Ausschnitt (18 KB) statt des Querformats.
+// Das erste Filmbild dient als Poster, "still" ersetzt den Film bei reduzierter Bewegung.
 export const homeHero = {
   mobileQuery: scrollFilm.mobileQuery,
-  desktop: "/media/dark/customer-selection/own-08-full.webp",
-  mobile: "/media/sandbox/hero-own-08-portrait.webp",
+  desktop: `${base}/intro-start.webp`,
+  mobile: `${base}/intro-start-828.webp`,
+  still: `${base}/intro-end.webp`,
+  intro: `${base}/intro-1920.mp4`,
+  introWebm: `${base}/intro-1920.webm`,
+  introMobile: `${base}/intro-960.mp4`,
 };
 
 // Die Startseite lädt vor der ersten Scrollbewegung nur das passende Standbild.

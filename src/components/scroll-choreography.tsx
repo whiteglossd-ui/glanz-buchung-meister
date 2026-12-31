@@ -1,7 +1,9 @@
 import { useEffect } from "react";
 import { useRouterState } from "@tanstack/react-router";
 import { observePageMotion } from "@/lib/page-motion";
-import { observeReveals, splitWords } from "@/lib/page-reveal";
+import { observeReveals } from "@/lib/page-reveal";
+import { observePhotoBands } from "@/lib/photo-band";
+import { observeRubyLight } from "@/lib/ruby-light";
 import "@/styles/page-motion.css";
 
 /** Gleiches Verhalten auf beiden Startseiten und den öffentlichen Unterseiten. */
@@ -20,7 +22,7 @@ export function ScrollChoreography() {
     // Eigene Aufgabe nach dem Start: So blockiert das Einrichten auf langsamen Handys keine Eingabe.
     let stops: ((() => void) | undefined)[] = [];
     const timer = window.setTimeout(() => {
-      stops = [observePageMotion(main, splitWords), observeReveals(main)];
+      stops = [observePageMotion(main), observeReveals(main), observeRubyLight(main), observePhotoBands(main)];
     });
     return () => {
       window.clearTimeout(timer);

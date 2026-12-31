@@ -1,3 +1,4 @@
+import { PhotoBand, PhotoRow } from "@/components/page-photos";
 import { imageDescription } from "@/lib/image-description";
 import { leasingText } from "@/data/offer-facts";
 import { ceramicWheels, klassenPreis, priced, surfaceNotice } from "@/data/prices";
@@ -117,7 +118,7 @@ function PreisePage() {
             const webpSmall = classic ? "/media/pricing/cockpit-wide-320.webp" : `${photo}-320.webp`;
             return (
               <li
-                key={p.id}
+                key={p.id} data-lack={p.id}
                 id={packageAnchor(p.id)}
                 className={`pack${p.featured ? " pack--featured" : ""}`}
               >
@@ -197,6 +198,7 @@ function PreisePage() {
           <h2 className="pricing-section-title"><a href="/leistungen/leasingrueckgabe">Vor der Leasingrückgabe</a></h2>
           <p className="pricing-intro">{leasingText}</p>
         </section>
+        <PhotoBand shot="hood-wide" />
         <section className="pricing-section" aria-labelledby="fahrzeugpreise-heading">
           <h2 id="fahrzeugpreise-heading" className="pricing-section-title">
             Fahrzeuggrößen und Beispielpreise
@@ -236,6 +238,7 @@ function PreisePage() {
           </section>
         )}
 
+        <PhotoRow shots={["own-07", "own-05", "own-01"]} />
         <section className="pricing-section" aria-labelledby="zusatzleistungen">
           <h2 id="zusatzleistungen" className="pricing-section-title">Zusatzleistungen</h2>
           <p className="pricing-intro">
@@ -335,7 +338,7 @@ function PreisePage() {
             Nenne uns dein Auto und seinen Zustand. Der Konfigurator empfiehlt dir das passende Paket, rechnet Größe und
             Verschmutzung ein und zeigt dir den Gesamtpreis. Am Ende wählst du deinen Wunschtermin und schickst die Anfrage ab.
           </p>
-          <KonfiguratorCta wunsch={wunsch} className={`${ctaPrimary} mt-6`}>Preis &amp; Termin anfragen</KonfiguratorCta>
+          <KonfiguratorCta wunsch={wunsch} className={`${ctaPrimary} mt-6`}>Preis berechnen</KonfiguratorCta>
           <details className="home-disclosure mt-6">
             <summary>Wann kann ich mein Auto abgeben?</summary>
             <p className="muted small">{workshopCopy.booking}</p>

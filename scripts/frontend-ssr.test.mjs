@@ -211,7 +211,7 @@ test("city context survives consolidated details on the way into the configurato
     assert.deepEqual(canonicalLinks(html), [`https://white-gloss.de/leistungen/${slug}`]);
     const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1] || "";
     const links = [...main.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)];
-    const cta = links.find(([, , text]) => /Preis &amp; Termin anfragen/.test(text));
+    const cta = links.find(([, , text]) => /Preis berechnen/.test(text));
     assert.ok(cta, slug);
     const target = new URL(cta[1].replaceAll("&amp;", "&"), base);
     assert.equal(target.pathname, "/konfigurator");
@@ -232,7 +232,7 @@ test("selected service survives the indexable pickup hub before booking", async 
     assert.deepEqual(canonicalLinks(html), ["https://white-gloss.de/abholservice/nagold"]);
     const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1] || "";
     const cta = [...main.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)].find(
-      ([, , text]) => text.includes("Preis &amp; Termin anfragen"),
+      ([, , text]) => text.includes("Preis berechnen"),
     );
     assert.ok(cta, slug);
     const target = new URL(cta[1].replaceAll("&amp;", "&"), base);
@@ -461,7 +461,7 @@ test("in-page contact, Google profile and slogan are available before hydration"
     }
     if (path !== "/preise") {
       const actions = main.match(/<a\b[^>]*href="\/konfigurator[^"]*"[^>]*>[\s\S]*?<\/a>/g) ?? [];
-      assert.ok(actions.some((link) => link.replace(/<[^>]*>/g, "").trim() === "Preis &amp; Termin anfragen"), path);
+      assert.ok(actions.some((link) => link.replace(/<[^>]*>/g, "").trim() === "Preis berechnen"), path);
     }
     if (path === "/kontakt") {
       assert.match(main, /href="#nachricht"/);

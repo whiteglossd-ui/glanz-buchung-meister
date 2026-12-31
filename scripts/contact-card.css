@@ -113,3 +113,20 @@ footer button { border:0; background:none; }
   .links a:hover, footer button:hover { color:white; }
 }
 @media (forced-colors:active) { h1 { color: CanvasText; } }
+
+/* ---------- Digitale Visitenkarte wie der Rest der Seite (Auftrag 30.12.2026): Logo-Schrift, Metallic-Pakete, Rubin. ---------- */
+@font-face { font-family: "WG Headline"; font-weight: 100 900; font-display: swap; src: url("/fonts/de-v1/wg-headline-v3.woff2") format("woff2"); }
+body { background: #07080a; background-image: radial-gradient(700px 340px at 88% -4%, rgba(163,22,42,.17), transparent 62%), radial-gradient(640px 420px at -10% 108%, rgba(70,80,92,.12), transparent 60%), linear-gradient(180deg, #0c0e11, #07080a 42%); }
+h1, h2, h3 { font-family: "WG Headline", sans-serif; letter-spacing: 0; color: #fff; }
+h2::before { content: ""; display: inline-block; width: 22px; height: 1px; margin-right: 10px; vertical-align: middle; background: linear-gradient(90deg, #a3162a, #e8606e); }
+.slogan { color: #e8606e; letter-spacing: .1em; }
+.action { border-radius: 6px; }
+.action.primary { background: linear-gradient(180deg, #fff, #dfe2e6 45%, #bfc4ca 52%, #f4f5f7); color: #14171b; }
+.package { border: 1px solid rgba(255,255,255,.15); border-radius: 6px; background: linear-gradient(118deg, #23272c, #121418 34%, #33383f 52%, #141619 78%, #22262b); box-shadow: inset 0 1px 0 rgba(255,255,255,.12); margin-bottom: 10px; padding: 14px 16px; }
+.package:nth-child(2) { border-color: rgba(240,120,135,.5); background: linear-gradient(118deg, #a3162a, #6d0f1f 38%, #b02035 56%, #5e0812 82%, #8f1d33); }
+.package:nth-child(3) { background: linear-gradient(118deg, #5a6975, #232c34 36%, #6b7a87 54%, #2e3944 80%, #46525e); }
+.package:nth-child(4) { background: linear-gradient(118deg, #1d1e20, #0a0b0c 36%, #5c6066 50%, #141518 78%, #2e3033); }
+.pack-price { background: linear-gradient(180deg, #fff, #cfd3d9 45%, #959ca6 53%, #eceef0); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.links a:hover { color: #e8606e; }
+.consent { background: linear-gradient(180deg, #14171b, #0a0c0e); border-top: 1px solid rgba(255,255,255,.15); }
+@media (forced-colors: active) { .pack-price { -webkit-text-fill-color: currentColor; color: CanvasText; background: none; } }

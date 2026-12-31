@@ -40,7 +40,7 @@ export function SandboxPageEnd({ pathname }: { pathname: string }) {
             <p>Du kennst Leistungen und Preis, bevor du zusagst. Wir bestätigen deinen Termin persönlich.</p>
             <div className="sh-cta">
               <KonfiguratorCta wunsch={leseWunsch(wunsch)}>
-                Preis &amp; Termin anfragen <span aria-hidden="true">→</span>
+                Preis berechnen <span aria-hidden="true">→</span>
               </KonfiguratorCta>
             </div>
             <p className="sp-end__alt">

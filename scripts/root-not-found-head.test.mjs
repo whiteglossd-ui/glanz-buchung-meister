@@ -54,7 +54,7 @@ new Function("require", "exports", notFoundCompiled.outputText)((specifier) => {
   if (specifier === "@tanstack/react-router") return routerApi;
   if (specifier === "@/components/ui") return { ctaPrimary: "primary", ctaGhost: "secondary" };
   if (specifier === "@/data/site") return { site };
-  if (specifier === "@/components/konfigurator-cta") return { KonfiguratorCta: () => createElement("a", { href: "/konfigurator" }, "Preis & Termin anfragen") };
+  if (specifier === "@/components/konfigurator-cta") return { KonfiguratorCta: () => createElement("a", { href: "/konfigurator" }, "Preis berechnen") };
   throw new Error(`Unexpected NotFound dependency: ${specifier}`);
 }, notFoundExports);
 

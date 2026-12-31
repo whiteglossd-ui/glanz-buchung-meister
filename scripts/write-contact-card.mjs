@@ -2,7 +2,7 @@ import { build } from "vite";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { brandLogoHeight, logoJsonLdHref, originalLogoHref } from "../src/data/media-src.ts";
+import { logoJsonLdHref } from "../src/data/media-src.ts";
 import { contactCard } from "../src/data/contact-card.ts";
 import { renderContactCard, renderVCard } from "./contact-card-template.mjs";
 
@@ -25,7 +25,7 @@ writeFileSync(
   resolve(publicDirectory, "visitenkarte.html"),
   renderContactCard(
     contactCard,
-    originalLogoHref ? { src: logoJsonLdHref, width: 760, height: brandLogoHeight(760, 0) } : null,
+    { src: logoJsonLdHref, width: 760, height: 437 },
   ),
   "utf8",
 );

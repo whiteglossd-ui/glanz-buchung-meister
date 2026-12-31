@@ -78,7 +78,7 @@ async function geometry(page) {
     const reel = document.querySelector(".reel");
     const media = document.querySelector(".reel__media");
     const poster = document.querySelector(".reel__poster");
-    const heroFrame = document.querySelector(".reel .sh-hero__media img");
+    const heroFrame = document.querySelector(".reel .sh-hero__media img") || document.querySelector(".reel__poster");
     const actions = [...document.querySelectorAll("[data-hero-actions] a[href]")];
     const mobileBooking = document.querySelector('.mobile-contact a[data-mobile-cta="booking"]');
     const mobileBarVisible = mobileBooking && getComputedStyle(mobileBooking.closest(".mobile-contact")).display !== "none" && mobileBooking.getBoundingClientRect().height > 0;
@@ -108,7 +108,10 @@ async function geometry(page) {
         complete: poster.complete, width: poster.naturalWidth,
         depth: new DOMMatrixReadOnly(getComputedStyle(poster).transform === "none"
           ? undefined : getComputedStyle(poster).transform).m42,
-        coversReel: rect(poster).top <= rect(media).top + 1 && rect(poster).bottom >= rect(media).bottom - 1,
+        coversReel: (() => {
+          const stage = document.querySelector(".reel__stage") || media;
+          return rect(poster).top <= rect(stage).top + 1 && rect(poster).bottom >= rect(stage).bottom - 1;
+        })(),
         mediaTop: rect(media).top,
         preloaded: [...document.querySelectorAll('link[rel="preload"][as="image"]')].some(
           (link) => (!link.media || matchMedia(link.media).matches) && link.href === poster.currentSrc,
@@ -351,7 +354,7 @@ try {
             getComputedStyle(document.body).overflowY === "visible" &&
             document.scrollingElement === document.documentElement);
         }
-        const film = page.locator(".reel video");
+        const film = page.locator(".reel video.reel__video");
         assert.equal(await film.count(), 0, "Only the poster loads before scrolling");
         await page.mouse.move(viewport.width / 2, viewport.height / 2);
         await page.mouse.wheel(0, 260);
@@ -360,10 +363,13 @@ try {
         assert.ok(Math.abs(result.midway.headingRect.y - result.afterRejection.headingRect.y + result.midway.scrollY) <= 2,
           "The introduction must move with the very first wheel gesture");
         assert.equal(result.midway.reelHeight, result.afterRejection.reelHeight, "No extra scroll distance");
-        await page.waitForFunction((initial) => {
-          const transform = getComputedStyle(document.querySelector(".reel__poster")).transform;
-          return transform !== "none" && new DOMMatrixReadOnly(transform).m42 > initial + 0.1;
-        }, result.afterRejection.poster.depth);
+        await page.waitForFunction(() => {
+          // Ruby stage (30.12.2026): the first wheel gesture moves the film frame, not the poster bitmap.
+          const transform = getComputedStyle(document.querySelector(".reel__stage")).transform;
+          if (transform === "none") return false;
+          const matrix = new DOMMatrixReadOnly(transform);
+          return Math.abs(matrix.m41) + Math.abs(matrix.m42) + Math.abs(matrix.a - 1) > 0.01;
+        });
         result.midway = await geometry(page);
         const limit = viewport.width <= 820 || viewport.height <= 560 ? 20 : 36;
         assert.ok(result.midway.poster.coversReel && result.afterRejection.poster.coversReel);
@@ -377,19 +383,19 @@ try {
           // starts once half of the hero has left the screen. Scroll just past that point.
           await page.evaluate(filmStart);
           await page.waitForFunction(() => {
-            const v = document.querySelector(".reel video.is-live");
+            const v = document.querySelector(".reel video.reel__video.is-live");
             return v?.readyState >= 2 && v.currentTime > 0;
           });
           result.exterior = await film.evaluate((v) => ({
             frames: Math.round(v.duration * 24), width: v.videoWidth, paused: v.paused, muted: v.muted, inline: v.playsInline,
           }));
-          // Studiofahrt zur Fahrertür (15.12.2026): 136 Bilder bei 24 Bildern/s (5,67 s).
+          // Ruby-Fahrt (30.12.2026): 145 Bilder bei 24 Bildern/s.
           assert.deepEqual(result.exterior, {
-            frames: 136, width: viewport.width < 768 ? 540 : 1280, paused: true, muted: true, inline: true,
+            frames: 145, width: viewport.width < 768 ? 720 : 1600, paused: true, muted: true, inline: true,
           });
           await page.locator(".reel__chapter--inside").evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
           await page.waitForFunction(() => {
-            const v = document.querySelector(".reel video.is-live");
+            const v = document.querySelector(".reel video.reel__video.is-live");
             return v?.paused && v.currentTime > v.duration * 0.75 && !v.seeking;
           });
           await page.screenshot({ path: `${output}/${viewport.name}-cockpit.png` });
@@ -404,7 +410,7 @@ try {
         await page.screenshot({ path: `${output}/${viewport.name}-depth.png` });
         await page.mouse.wheel(0, -600);
         await page.waitForFunction(() => scrollY === 0);
-        await page.waitForFunction(() => !document.querySelector(".reel video.is-live"));
+        await page.waitForFunction(() => !document.querySelector(".reel video.reel__video.is-live"));
         result.restored = await geometry(page);
         actionsReachable(result.restored, `${viewport.name} restored`);
       });
@@ -413,7 +419,7 @@ try {
       }
       await phase.run("reduced-motion", async () => {
         await page.emulateMedia({ reducedMotion: "reduce" });
-        await page.locator(".reel video").waitFor({ state: "detached" });
+        await page.locator(".reel video.reel__video").waitFor({ state: "detached" });
         // Separately verify a reduced-motion landing in the same consent state.
         // A reload is not a landing: Chromium can restore the preceding scroll.
         const landing = await context.newPage();
@@ -427,7 +433,7 @@ try {
         assert.equal(result.reduced.scrollY, 0, "A fresh reduced-motion landing starts at the top.");
         assert.equal(result.reduced.storedConsent, "rejected");
         actionsReachable(result.reduced, `${viewport.name} reduced motion`);
-        assert.equal(await landing.locator("video").count(), 1, "Only the inline film remains on the page.");
+        assert.equal(await landing.locator('video:not(.sh-hero__film[aria-hidden="true"])').count(), 1, "Only the inline film remains on the page.");
         await landing.screenshot({ path: `${output}/${viewport.name}-reduced.png` });
         assert.equal(result.reduced.poster.depth, 0);
         if (viewport.name === "desktop" || viewport.name === "mobile") {

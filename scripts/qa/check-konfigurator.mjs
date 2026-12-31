@@ -105,6 +105,17 @@ async function flow(width, height, versuch = 1) {
       await page.waitForTimeout(250);
     }
   }
+  // Startseite: Auto eintippen, Eingabetaste, im Konfigurator steht es schon in den Feldern (Lars, 31.12.2026).
+  await page.goto(`${qaBase}/`, { waitUntil: "networkidle" });
+  await page.locator(".wgt-root.is-ready").waitFor();
+  await page.locator(".sh-auto__feld input").fill("VW Golf 2018");
+  await page.locator(".sh-auto__feld input").press("Enter");
+  await page.waitForURL(`${qaBase}/konfigurator`);
+  const uebernommen = await page.waitForFunction(() => {
+    const wert = (name) => document.querySelector(`[name="${name}"]`)?.value ?? "";
+    return wert("marke") && wert("modell") && wert("baujahr") ? [wert("marke"), wert("modell"), wert("baujahr")] : null;
+  }, undefined, { timeout: 10_000 }).then((x) => x.jsonValue(), () => []);
+  gleich("Auto von der Startseite", uebernommen, ["Volkswagen", "Golf", "2018"]);
   await open();
   assert.equal(await page.locator("h1").count(), 1);
   const kopf = await page.evaluate(() => ({
@@ -267,11 +278,11 @@ async function flow(width, height, versuch = 1) {
   // Zusätze aus dem Zustand: mit Grund, abwählbar. Extreme Tierhaare bleiben.
   await begutachten({ tierhaare: "mittel", geruch: "deutlich", dachhimmel: "flecken" });
   await paket("classic");
-  await expectPrice("Tierhaare 60, Geruch 50, Dachhimmel 80 zu Classic", "359 €");
+  await expectPrice("Tierhaare 60, Geruch 50, Dachhimmel 69 zu Classic", "349 €");
   const gruende = await page.locator("[data-empfehlungen] [data-warum]").allInnerTexts();
   pruefe(gruende.length === 3 && gruende.every((grund) => /^Wegen deiner Angabe/.test(grund)), "Drei Zusätze, jeder mit Grund", `Gründe der Zusätze: ${gruende.join(" | ")}`);
   await zusatz("geruch");
-  await expectPrice("Ozonbehandlung abgewählt", "309 €");
+  await expectPrice("Ozonbehandlung abgewählt", "299 €");
   // Geringe Verschmutzung ist kein Zusatz: keine Karte, kein Aufpreis. Sie steht unter „Ohne Aufpreis dabei“.
   await begutachten({ tierhaare: "leicht", dachhimmel: "leicht" });
   for (const key of ["classic", "high_end"]) {
@@ -284,9 +295,9 @@ async function flow(width, height, versuch = 1) {
   pruefe(await page.locator('[data-zusatz="tierhaare"] input').isDisabled(), "Extreme Tierhaare gehören dazu, mit Begründung", "Extreme Tierhaare abwählbar");
   await begutachten({ material: "leder", lack: "mittel" });
   await paket("ceramic");
-  gleich("Lederpflege kostet bei Ceramic extra", await page.locator('[data-zusatz="lederpflege"] [data-preis]').getAttribute("data-preis"), "ab 150 €");
+  gleich("Lederpflege kostet bei Ceramic extra", await page.locator('[data-zusatz="lederpflege"] [data-preis]').getAttribute("data-preis"), "ab 99 €");
   await zusatz("lederpflege");
-  await expectPrice("Ceramic mit Lederpflege", "ab 749 €");
+  await expectPrice("Ceramic mit Lederpflege", "ab 699 €");
   await zusatz("lederpflege");
   await expectPrice("Lederpflege wieder abgewählt", "599 €");
   await passt("Paketwahl");

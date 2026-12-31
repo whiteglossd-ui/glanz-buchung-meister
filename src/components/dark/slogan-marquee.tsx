@@ -34,6 +34,9 @@ export function SloganMarquee() {
         ? null
         : new IntersectionObserver((entries) => {
             const entry = entries[entries.length - 1];
+            // Nach einem Sprung von unterhalb nach weit oben meldet der Browser nichts: Kommt das Band
+            // danach von unten ins Bild, beginnt der Lauf trotzdem neu.
+            if (entry.isIntersecting && !visible && entry.boundingClientRect.top > 0) reached = Infinity;
             visible = entry.isIntersecting;
             if (!visible && entry.boundingClientRect.top >= window.innerHeight) reached = Infinity;
             request();

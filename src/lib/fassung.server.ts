@@ -212,10 +212,13 @@ export function createFassungReader(options: {
   save?: (text: { raw: string; signature: string }) => Promise<void>;
   /** Läuft bei jedem neuen Stand, bevor eine Seite ihn zeigt. */
   onChange?: (state: FassungState) => void;
+  /** Letzter bekannter Stand aus dem Code. Gilt, bis Datenbank oder Panel etwas liefern. */
+  notstand?: FassungState;
 }) {
   const now = options.now ?? Date.now;
   const ttl = options.ttlMs ?? 5 * 60_000;
-  let state: FassungState = { source: "eingebaut" };
+  const grundstand: FassungState = options.notstand ?? { source: "eingebaut" };
+  let state = grundstand;
   let photos = new Map<string, FotoEintrag>();
   /** Holt fehlende Fotos der neuen Fassung. Ein Foto, das nicht geprüft ankommt, fehlt; die Karte zeigt dann kein Foto. */
   async function syncPhotos(karten: { foto: FassungFoto | null }[]) {
@@ -251,7 +254,7 @@ export function createFassungReader(options: {
     const vorher = stand(state);
     state = live
       ? { source: "fassung", revision: live.revision, publishedAt: live.publishedAt, priceModel: live.priceModel, karten: live.karten, texte: live.texte, faq: live.faq, inhalte: live.inhalte, fotos: live.fotos, angebot: live.angebot }
-      : { source: "eingebaut" };
+      : grundstand;
     photos = nextPhotos;
     if (stand(state) === vorher) return false;
     options.onChange?.(state);
@@ -269,6 +272,7 @@ export function createFassungReader(options: {
   }
   /** Beim Start des Servers: zuerst die gespeicherte Fassung, dann das Panel. */
   async function start() {
+    if (options.notstand && state === grundstand) options.onChange?.(state);
     if (options.secret.length < 32) return;
     try {
       const saved = await options.load?.();
@@ -472,7 +476,8 @@ const FASSUNG_SEITEN = new Set(["/konfigurator"]);
 
 /** Nach einer Veröffentlichung im Panel trägt die Sitemap für diese Seiten das neue Datum. Ohne Fassung bleibt sie byte-gleich. */
 export function fassungSitemap(xml: string, state: FassungState, origin: string, geaendert: string[] = []) {
-  if (state.source !== "fassung") return xml;
+  // Revision 0 is the built-in panel fallback, not a new publication.
+  if (state.source !== "fassung" || state.revision === 0) return xml;
   const seiten = new Set([...FASSUNG_SEITEN, ...geaendert]);
   const tag = state.publishedAt.slice(0, 10);
   return xml.replace(/<loc>([^<]+)<\/loc>(?:<lastmod>([^<]+)<\/lastmod>)?/g, (eintrag, loc: string, stand: string | undefined) =>
@@ -493,7 +498,7 @@ export async function fassungSitemapResponse(response: Response, state: FassungS
 
 let shared: ReturnType<typeof createFassungReader> | null = null;
 /** Prozessweiter Leser. Ohne HUB_SYNC_TOKEN fragt er nie und bleibt beim eingebauten Stand. */
-export function sharedFassungReader(speicher: Pick<Parameters<typeof createFassungReader>[0], "load" | "save" | "onChange"> = {}) {
+export function sharedFassungReader(speicher: Pick<Parameters<typeof createFassungReader>[0], "load" | "save" | "onChange" | "notstand"> = {}) {
   const token = process.env.HUB_SYNC_TOKEN?.trim() ?? "";
   shared ??= createFassungReader({
     secret: token,

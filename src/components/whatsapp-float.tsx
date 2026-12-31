@@ -99,15 +99,15 @@ export function WhatsAppFloat() {
         >
           Menü
         </button>
-        {/* Im Konfigurator selbst führt „Termin“ nirgendwohin: Dort steht der Anruf als Nebenweg. */}
+        {/* Im Konfigurator selbst führt „Preis berechnen“ nirgendwohin: Dort steht der Anruf als Nebenweg. */}
         {path === "/konfigurator" ? <a href={site.phoneHref}>Anrufen</a> : (
           <KonfiguratorCta
             className=""
             wunsch={regional ? { standort: "lossburg" } : city ? { ort: city.slug } : undefined}
             data-mobile-cta="booking"
-            aria-label="Preis & Termin anfragen"
+            aria-label="Preis berechnen"
           >
-            Termin
+            Preis berechnen
           </KonfiguratorCta>
         )}
         <button
@@ -123,7 +123,7 @@ export function WhatsAppFloat() {
       <noscript>
         <nav className="mobile-contact mobile-fallback" aria-label="Schnellnavigation">
           <a href="#seitenmenue">Menü</a>
-          <a href={regional ? "/konfigurator?standort=lossburg" : "/konfigurator"} data-mobile-cta="booking">Termin</a>
+          <a href={regional ? "/konfigurator?standort=lossburg" : "/konfigurator"} data-mobile-cta="booking">Preis berechnen</a>
           <a href="/kontakt">Kontakt</a>
         </nav>
       </noscript>

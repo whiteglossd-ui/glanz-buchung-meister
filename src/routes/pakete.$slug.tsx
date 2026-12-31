@@ -1,4 +1,6 @@
-import { sectionFontPreloads } from "@/lib/public-font-preloads";
+import { PhotoBand, PhotoRow } from "@/components/page-photos";
+import { packagePhotos } from "@/data/page-photos";
+import { packageFontPreloads } from "@/lib/public-font-preloads";
 import { createFileRoute, notFound, useRouterState } from "@tanstack/react-router";
 import { klassenPreis, surfaceNotice } from "@/data/prices";
 import { sandboxHeroPreload } from "@/lib/sandbox-hero";
@@ -64,7 +66,7 @@ export const Route = createFileRoute("/pakete/$slug")({
     });
     // The bottom-aligned hero shifts when a late face changes its line count.
     // The two primary weights already have global preloads in __root.
-    return { ...head, links: [...head.links, ...sectionFontPreloads] };
+    return { ...head, links: [...head.links, ...packageFontPreloads] };
   },
   component: PackageRoute,
 });
@@ -82,6 +84,7 @@ export function PackagePage({ pack: p }: { pack: Package }) {
     ...(ort ? { ort } : {}),
     ...(regional ? { standort: "lossburg" as const } : {}),
   };
+  const photos = packagePhotos[p.id];
   const ceramic = p.id === "keramik" || p.id === "highend";
   const path = packagePath(p.id);
   const service = services.find((item) => item.slug === packageServiceSlug[p.id])!;
@@ -184,6 +187,7 @@ export function PackagePage({ pack: p }: { pack: Package }) {
             <a href={`mailto:${site.email}`}>{site.email}</a>
           </p>
         </section>
+        <PhotoBand shot={photos.band} />
         <div className="grid gap-8 border-y border-line py-10 lg:grid-cols-2">
           <section>
             <h2 className="heading-3">Für wen passt das Paket?</h2>
@@ -200,6 +204,7 @@ export function PackagePage({ pack: p }: { pack: Package }) {
             {p.garantie && <p className="mt-4">{p.garantie}</p>}
           </section>
         </div>
+        <PhotoRow shots={photos.row} />
         <section>
           <h2 className="heading-2">So läuft die Aufbereitung ab</h2>
           <ol className="mt-6 grid gap-6 sm:grid-cols-2">
@@ -234,6 +239,7 @@ export function PackagePage({ pack: p }: { pack: Package }) {
             ))}
           </tbody>
         </table>
+        <PhotoBand shot={photos.end} />
         <section className="max-w-3xl" aria-labelledby="zusatz-heading">
           <h2 id="zusatz-heading" className="heading-2">Zusatzleistungen zu {p.name.replace("White-Gloss ", "")}</h2>
           <p className="mt-4">

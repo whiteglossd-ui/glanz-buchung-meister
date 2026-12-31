@@ -20,18 +20,18 @@ const packages = {
   "high-end": ["highend", 1199],
 };
 const rates = {
-  felgen: 120,
+  felgen: 199,
   ozon: 50,
-  motor: 100,
-  leder: 150,
+  motor: 69,
+  leder: 99,
   alcantara: 100,
-  dachhimmel: 80,
+  dachhimmel: 69,
   glas: 60,
   cabrio: 180,
   tierhaar: 60,
   kunststoff: 40,
-  "leder-repair": 140,
-  "stoff-loch": 120,
+  "leder-repair": 149,
+  "stoff-loch": 69,
 };
 /** Namen im Konfigurator, Reihenfolge wie `packages`. */
 const paketKey = { classic: "classic", signature: "signature", ceramic: "ceramic", "high-end": "high_end" };
@@ -39,7 +39,7 @@ const paketKey = { classic: "classic", signature: "signature", ceramic: "ceramic
 const enthalten = {
   basis: [],
   premium: ["kunststoff"],
-  keramik: [],
+  keramik: ["kunststoff", "motor"],
   highend: Object.keys(rates).filter((key) => !["cabrio", "leder-repair", "stoff-loch"].includes(key)),
 };
 const errors = [],

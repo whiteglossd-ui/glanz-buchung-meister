@@ -2,6 +2,8 @@
 
 Ergänzt `AGENTS.md` (Betreiberregeln dort haben Vorrang: kein lokales Hosting, Deploy nur via GitHub→Hostinger).
 
+Auf Branch `cursor/red-website-live-322e` zuerst `HANDOFF.md` lesen. Dieser Branch ist die vollständige rote Website zum Fertigstellen, keine Veröffentlichung. `main` und Live erst mergen bzw. ersetzen, wenn Lars das ausdrücklich sagt.
+
 ## Regeln
 - **Beweise vor Behauptungen:** Nichts über Dateien, DB-Felder, APIs oder Live-Seiten behaupten ohne vorherige Prüfung per `Read`, `Grep`, `Bash`/`curl`. Nicht prüfbar → exakt: `Nicht verifiziert`.
 - **Erst prüfen, dann ändern:** Betroffene Dateien vor Änderung vollständig lesen. `Grep` statt ganze Ordner einlesen.

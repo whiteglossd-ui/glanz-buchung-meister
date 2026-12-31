@@ -105,6 +105,14 @@
   --color-danger: #ed9b82;
   --color-wa: #a9bed6;
 
+  /* Forge Automotive (M2/M3 Sandbox): Markenpalette zusaetzlich.
+     Bestehende --color-bg/--color-accent bleiben bis Zone A (M4) unveraendert. */
+  --color-forge-bg: #0c0c0c;
+  --color-forge-panel: #161616;
+  --color-forge-red: #410306;
+  --color-forge-gold: #c5a064;
+  --color-forge-paper: #f2f1ed;
+
   /* Eine Sans fuer alles. --font-display bleibt als Name bestehen, zeigt aber
      auf dieselbe Familie: die 110 font-display-Stellen brauchen keine Aenderung,
      und es faellt ein kompletter Schriftschnitt aus dem kritischen Pfad. */
@@ -112,15 +120,15 @@
   --font-display: "Barlow", "Barlow Fallback", ui-sans-serif, system-ui, sans-serif;
 
   /* Bestehende Skala bleibt unverändert, damit Schritt 1 nichts verschiebt. */
-  --radius-xs: 4px;
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 20px;
-  --radius-xl: 28px;
+  --radius-xs: var(--ecke);
+  --radius-sm: var(--ecke);
+  --radius-md: var(--ecke);
+  --radius-lg: var(--ecke);
+  --radius-xl: var(--ecke);
 
   /* Neue, kantigere Skala — wird in Schritt 3 auf die Komponenten gelegt. */
-  --radius-control: 2px;
-  --radius-card: 4px;
+  --radius-control: var(--ecke);
+  --radius-card: var(--ecke);
 
   /* Fliesstext-Zeilenhoehe 1.55. Sie allein auf body zu setzen
      reicht nicht: Tailwinds Groessen-Utilities bringen ihre eigene
@@ -740,7 +748,7 @@
     gap: 0.6rem;
     min-height: 2.75rem;
     padding: 1rem 2rem;
-    border-radius: 4px;
+    border-radius: var(--ecke);
     border: 1px solid transparent;
     font-size: 0.875rem;
     font-weight: 500;

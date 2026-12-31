@@ -1,5 +1,6 @@
 import { brandLogoHeight, logoWebpSrcSet, originalLogoHref } from "@/data/media-src";
 import { PackageLink } from "@/components/offer-facts";
+import { packagePath } from "@/data/offer-facts";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { site, services, cities, cityPickupFee, aktivePakete, express, freePickupWord } from "@/data/site";
@@ -85,6 +86,15 @@ export function DarkHeader() {
   const hash = useRouterState({ select: (s) => s.location.hash });
   const homePath = useHomePath();
   const regional = homePath === "/freudenstadt-lossburg";
+  // Rubin-Markierung im Menü (Auftrag 30.12.2026): die Seite, auf der man gerade ist.
+  const istMenuAktuell = (item: MenuItem) => {
+    const ziel = item.params?.slug ? item.to.replace("$slug", item.params.slug) : item.to;
+    const h = hash.startsWith("#") ? hash.slice(1) : hash;
+    if (item.hash) return pathname === ziel && h === item.hash;
+    if (item.params?.slug) return pathname === ziel || pathname.startsWith(ziel + "/");
+    if (ziel === "/ratgeber") return pathname === ziel || pathname.startsWith("/ratgeber/");
+    return pathname === ziel;
+  };
   const [open, setOpen] = useState(false);
   const [visible, setVisible] = useState(false);
   const [solid, setSolid] = useState(false);
@@ -256,11 +266,11 @@ export function DarkHeader() {
           <KonfiguratorCta
             className={`btn btn--solid btn--sm hdr__cta${doppelt ? " is-doppelt" : ""}`}
             data-header-cta=""
-            aria-label="Preis & Termin anfragen"
+            aria-label="Preis berechnen"
             wunsch={regional ? { standort: "lossburg" } : undefined}
           >
-            <span className="hdr__cta-long">Preis &amp; Termin anfragen</span>
-            <span className="hdr__cta-short" aria-hidden="true">Preis &amp; Termin</span>
+            <span className="hdr__cta-long">Preis berechnen</span>
+            <span className="hdr__cta-short" aria-hidden="true">Preis berechnen</span>
           </KonfiguratorCta>
           <noscript><a className="hdr__menu" href="#seitenmenue">Menü</a></noscript>
           <button
@@ -312,7 +322,7 @@ export function DarkHeader() {
             Alle Ziele sind bestehende Seiten. */}
         <div className="mn">
           <div className="mn__go">
-            <KonfiguratorCta onClick={close} wunsch={regional ? { standort: "lossburg" } : undefined}>Preis &amp; Termin anfragen</KonfiguratorCta>
+            <KonfiguratorCta className={pathname === "/konfigurator" ? "btn btn--solid is-current" : "btn btn--solid"} onClick={close} wunsch={regional ? { standort: "lossburg" } : undefined}>Preis berechnen</KonfiguratorCta>
             <a className="btn btn--line" href={site.whatsapp} target="_blank" rel="noopener noreferrer"
               aria-label="WhatsApp, öffnet in neuem Tab. Dabei werden Daten an Meta übertragen.">WhatsApp</a>
             <a className="btn btn--line" href={site.phoneHref}>{site.phoneDisplay}</a>
@@ -322,10 +332,10 @@ export function DarkHeader() {
             <ul>
               {aktivePakete.map((p) => (
                 <li key={p.id}>
-                  <PackageLink pack={p} className="">{p.name.replace(/^White-Gloss /, "")} <small>ab {eur(p.price)}</small></PackageLink>
+                  <PackageLink pack={p} className={pathname === packagePath(p.id) ? "is-current" : ""} aria-current={pathname === packagePath(p.id) ? "page" : undefined}>{p.name.replace(/^White-Gloss /, "")} <small>ab {eur(p.price)}</small></PackageLink>
                 </li>
               ))}
-              <li><Link to="/preise" onClick={close}>Alle Preise</Link></li>
+              <li><Link to="/preise" onClick={close} className={pathname === "/preise" ? "is-current" : undefined} aria-current={pathname === "/preise" ? "page" : undefined}>Alle Preise</Link></li>
             </ul>
           </nav>
           {overlayGroups().map((group, index) => (
@@ -334,7 +344,7 @@ export function DarkHeader() {
               <ul>
                 {group.items.map((item) => (
                   <li key={item.label}>
-                    <Link to={item.to as never} params={item.params as never} hash={item.hash} onClick={close}>{item.label}{item.note && <> <small>{item.note}</small></>}</Link>
+                    <Link to={item.to as never} params={item.params as never} hash={item.hash} className={istMenuAktuell(item) ? "is-current" : undefined} aria-current={istMenuAktuell(item) ? "page" : undefined} onClick={close}>{item.label}{item.note && <> <small>{item.note}</small></>}</Link>
                   </li>
                 ))}
               </ul>

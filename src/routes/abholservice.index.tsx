@@ -1,3 +1,4 @@
+import { PhotoBand, PhotoRow } from "@/components/page-photos";
 import { KonfiguratorCta } from "@/components/konfigurator-cta";
 import { OfferFacts } from "@/components/offer-facts";
 import { sandboxHeroPreload } from "@/lib/sandbox-hero";
@@ -46,6 +47,7 @@ function AbholIndex() {
         <GoogleRating />
       </PageHero>
       <div className="wrap py-8"><OfferFacts /></div>
+      <PhotoRow shots={["own-04", "key", "own-01"]} />
       <section className="section mx-auto max-w-7xl px-4 sm:px-6">
         <h2 className="heading-2">Abholorte und Kosten</h2>
         <p className="mt-5 max-w-2xl leading-relaxed">
@@ -94,6 +96,7 @@ function AbholIndex() {
           kannst du schon jetzt einen Termin ab der Eröffnung anfragen.
         </p>
       </section>
+      <PhotoBand shot="taillight" />
     </main>
   );
 }

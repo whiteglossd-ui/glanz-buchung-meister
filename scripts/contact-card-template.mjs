@@ -119,6 +119,7 @@ export function renderContactCard(contact, brandImage = null) {
   <link rel="canonical" href="${h(c.cardUrl)}">
   <link rel="icon" href="/favicon.ico">
   <link rel="preload" href="/fonts/de-v1/bc-300.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/de-v1/wg-headline-v3.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/de-v1/barlow-400.woff2" as="font" type="font/woff2" crossorigin>
   <style>${styles}</style>
   <script type="module" src="/visitenkarte.js"></script>
@@ -138,7 +139,7 @@ export function renderContactCard(contact, brandImage = null) {
         ${action("/visitenkarte.vcf", "Kontakt speichern", "contact", true)}
         ${action(`tel:${c.phone}`, "Anrufen", "phone")}
         ${action(c.whatsapp, "WhatsApp", "chat")}
-        ${action(url("/konfigurator"), "Preis & Termin anfragen", "arrow")}
+        ${action(url("/konfigurator"), "Preis berechnen", "arrow")}
         ${action(url("/preise"), "Pakete und Preise", "arrow")}
       </nav>
     </div>

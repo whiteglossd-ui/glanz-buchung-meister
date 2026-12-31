@@ -71,7 +71,7 @@ html:has(.wgt :target) { scroll-behavior: auto; }
   gap: 10px;
   margin: 0 0 22px;
   padding: 9px 16px;
-  border-radius: 999px;
+  border-radius: var(--ecke);
   background: var(--steel, var(--cream));
   color: var(--on-light);
   font: 500 11px/1.2 var(--ui);
@@ -123,7 +123,7 @@ html:has(.wgt :target) { scroll-behavior: auto; }
   gap: 18px 32px;
   padding: 22px 26px;
   border: 1px solid var(--line-2);
-  border-radius: 4px;
+  border-radius: var(--ecke);
   background: linear-gradient(135deg, rgba(255, 255, 255, .03), rgba(16, 17, 20, .9));
 }
 .wgt .lossburg-banner .label { margin-bottom: 6px; }
@@ -154,7 +154,7 @@ html:has(.wgt :target) { scroll-behavior: auto; }
 .wgt .pickup-table {
   overflow-x: auto;
   border: 1px solid var(--line);
-  border-radius: 4px;
+  border-radius: var(--ecke);
   background: var(--card);
 }
 .wgt .pickup-table table {
@@ -202,7 +202,7 @@ html:has(.wgt :target) { scroll-behavior: auto; }
   margin: 0;
   padding: 16px 20px;
   border: 1px solid var(--line);
-  border-radius: 4px;
+  border-radius: var(--ecke);
   background: var(--card);
 }
 .wgt .faq-list .home-disclosure summary {
@@ -305,7 +305,7 @@ html:has([data-shell="public"]) {
     font: 500 .9375rem/1.2 "WG Public Display", "WG Subpage Display Fallback", sans-serif;
     letter-spacing: .02em;
     overflow-wrap: anywhere;
-    border-radius: 999px;
+    border-radius: var(--ecke);
     border: 1px solid #494d56;
     background: #14161b;
     color: #f4f3ed;
@@ -340,7 +340,7 @@ html:has(.contact-options[open]), body:has(.contact-options[open]) { overflow: h
   max-height: calc(100dvh - 24px - env(safe-area-inset-bottom) - env(safe-area-inset-top));
   padding: 16px;
   border: 1px solid #535761;
-  border-radius: 16px;
+  border-radius: var(--ecke);
   background: #101114;
   color: #f4f3ed;
   overflow-wrap: anywhere;
@@ -417,7 +417,7 @@ html:has(.contact-options[open]), body:has(.contact-options[open]) { overflow: h
   width: 22px;
   height: 22px;
   margin: 1px 3px 0 0;
-  border-radius: 5px;
+  border-radius: var(--ecke);
   border: 2px solid #b9c1cb;
   background: #090a0d;
   display: grid;

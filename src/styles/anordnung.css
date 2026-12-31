@@ -58,7 +58,7 @@
     & main .locs--3 .loc:last-child{border-bottom:1px solid var(--sb-line)}
     & main .photo-advice-action + a{justify-content:flex-start}
     & main .sh-loc__switch-l{flex-basis:100%;margin:0}
-    & main .sh-loc__switch a{flex-wrap:wrap;gap:2px 8px;padding-block:8px;border-radius:14px;width:100%}
+    & main .sh-loc__switch a{flex-wrap:wrap;gap:2px 8px;padding-block:8px;border-radius:var(--ecke);width:100%}
   }
   @media (max-width:639px){
     /* Beide Spalten der Fußzeile beginnen auf gleicher Höhe, die Pflichtlinks stehen in zwei geraden Spalten. */

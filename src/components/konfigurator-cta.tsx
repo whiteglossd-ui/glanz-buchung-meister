@@ -10,7 +10,7 @@ import { leseWunsch, type KonfiguratorWunsch } from "@/lib/konfigurator-wunsch";
 export function KonfiguratorCta({
   wunsch,
   className = "btn btn--solid",
-  children = "Preis & Termin anfragen",
+  children = "Preis berechnen",
   ...rest
 }: {
   wunsch?: KonfiguratorWunsch;

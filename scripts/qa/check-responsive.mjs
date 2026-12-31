@@ -326,7 +326,7 @@ try {
             overflow: element.scrollWidth - element.clientWidth, ...element.getBoundingClientRect().toJSON() })));
         assert.equal(barControls.length, 3, `${width}px: bottom bar contains exactly three actions.`);
         const bar = page.locator(".mobile-contact");
-        assert.deepEqual(await bar.locator(":scope > *").allTextContents(), ["Menü", "Termin", "Kontakt"]);
+        assert.deepEqual(await bar.locator(":scope > *").allTextContents(), ["Menü", "Preis berechnen", "Kontakt"]);
         assert.ok(barControls[0].left < barControls[1].left && barControls[1].left < barControls[2].left);
         assert.equal(await bar.getByRole("link", { name: CTA_NAME, exact: true }).getAttribute("href"), "/konfigurator");
         assert.equal(await page.locator("[data-wa-float]").isVisible(), false);
@@ -431,11 +431,11 @@ try {
       }
       const order = await page.evaluate((isRegional) => {
         // Owner request 28.11.2026: Loßburg is a full landing page like Horb.
-        // Sandbox order (owner request 15.12.2026): story, results, prices, locations
-        // (Loßburg adds its opening section there), booking form last.
+        // Red homepage (owner request 30.12.2026): packages right after the hero film,
+        // then pickup steps, results and locations. Loßburg adds its opening section.
         const selectors = isRegional
-          ? [".reel", "#ablauf", "#ergebnisse", "#pakete", "#standorte", "#eroeffnung", "#buchung"]
-          : [".reel", "#ablauf", "#ergebnisse", "#pakete", "#standorte", "#buchung"];
+          ? [".reel", "#pakete", "#ablauf", "#ergebnisse", "#standorte", "#eroeffnung", "#buchung"]
+          : [".reel", "#pakete", "#ablauf", "#ergebnisse", "#standorte", "#buchung"];
         const sections = selectors.map((selector) => document.querySelector(selector));
         return {
           sectionsPresent: sections.every(Boolean),
@@ -457,7 +457,7 @@ try {
       }, regional);
       assert.equal(order.sectionsPresent, true, "Keep the chosen page's hero, services, pickup information and booking.");
       assert.equal(order.locationChoice, true, "Offer both locations in the locations chapter.");
-      assert.equal(order.editorialOrder, true, "Both home variants follow the sandbox order and close with the request card.");
+      assert.equal(order.editorialOrder, true, "Both home variants follow the red homepage order and close with the request card.");
       assert.equal(order.bookingCount, 1, "Keep one request flow and stable incoming anchor links.");
       assert.equal(order.processSteps, 4, "Both locations show the four common steps.");
       assert.equal(order.regionalPickupCards, regional ? 3 : 0, "Show the pre-booking card and both regional pickup options only on the Loßburg page.");
@@ -614,11 +614,14 @@ try {
             }, scale);
             const reference = { path, width, scale, ...size };
             const dimensions = width + "-" + scale;
+            // Vorlage Lars (31.12.2026): Am PC steht der Startseitentitel in der schmalen Spalte neben den Autos und ist
+            // deshalb kleiner. Alle anderen Seiten bleiben untereinander gleich, am Handy auch mit der Startseite.
+            const filmTitle = path === "/" && width === 1440;
+            if (!filmTitle && !referenceSizes.has(dimensions)) referenceSizes.set(dimensions, size.font);
             if (path === "/") {
-              referenceSizes.set(dimensions, size.font);
               sectionReferenceSizes.set(dimensions, size.sectionFonts[0]);
             }
-            if (size.root !== 16 * scale + "px" || size.font !== referenceSizes.get(dimensions) || size.brokenWords.length)
+            if (size.root !== 16 * scale + "px" || (!filmTitle && size.font !== referenceSizes.get(dimensions)) || size.brokenWords.length)
               failures.push("Heading scale or split word: " + JSON.stringify(reference));
             const sectionSize = sectionReferenceSizes.get(dimensions);
             if (!sectionSize || size.sectionFonts.some((font) => font !== sectionSize))
@@ -652,13 +655,13 @@ try {
     const noJavaScriptPage = await noJavaScriptContext.newPage();
     await noJavaScriptPage.goto(qaBase + "/", { waitUntil: "networkidle" });
     const staticNav = noJavaScriptPage.getByRole("navigation", { name: "Schnellnavigation" });
-    assert.deepEqual(await staticNav.getByRole("link").allTextContents(), ["Menü", "Termin", "Kontakt"]);
+    assert.deepEqual(await staticNav.getByRole("link").allTextContents(), ["Menü", "Preis berechnen", "Kontakt"]);
     assert.equal(await noJavaScriptPage.locator(".consent-banner").isVisible(), false);
     await staticNav.getByText("Menü", { exact: true }).click();
     await noJavaScriptPage.locator("#seitenmenue").waitFor();
     assert.equal(new URL(noJavaScriptPage.url()).hash, "#seitenmenue");
     assert.equal(await staticNav.getByText("Kontakt", { exact: true }).getAttribute("href"), "/kontakt");
-    await staticNav.getByText("Termin", { exact: true }).click();
+    await staticNav.getByText("Preis berechnen", { exact: true }).click();
     await noJavaScriptPage.waitForURL((url) => url.pathname === "/konfigurator");
     assert.equal(await noJavaScriptPage.locator("main h1").isVisible(), true);
     await noJavaScriptPage.goto(qaBase + "/", { waitUntil: "networkidle" });

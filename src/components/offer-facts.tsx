@@ -27,18 +27,20 @@ export function PackageLink({
   city,
   children,
   className = "underline",
+  "aria-current": ariaCurrent,
 }: {
   pack: Package;
   regional?: boolean;
   city?: City;
   children: ReactNode;
   className?: string;
+  "aria-current"?: "page";
 }) {
   const params = campaignQuery(useRouterState({ select: (s) => s.location.searchStr }));
   if (city) params.set("ort", city.slug);
   if (regional) params.set("standort", "lossburg");
   return (
-    <a className={className} href={packagePath(pack.id) + (params.size ? "?" + params : "")}>
+    <a className={className} aria-current={ariaCurrent} href={packagePath(pack.id) + (params.size ? "?" + params : "")}>
       {children}
     </a>
   );
@@ -80,14 +82,15 @@ export function LeasingFact({ place, className }: { place: string; className?: s
 export function OfferFacts({ city }: { city?: City }) {
   const related = city && relatedPlaces.find((group) => group.includes(city.slug));
   const place = city?.name ?? "Horb und Loßburg";
-  return (
-    <div className="offer-facts leading-relaxed text-muted">
-      <p>
-        {city ? pickupLine(city) : pickupTierSummary() + "."}{" "}
-        <a className="underline" href="/abholservice">
-          Abholorte und Kosten
-        </a>
-      </p>
+  const pickup = (
+    <p>
+      {city ? pickupLine(city) : pickupTierSummary() + "."}{" "}
+      <a className="underline" href="/abholservice">
+        Abholorte und Kosten
+      </a>
+    </p>
+  );
+  const packages = (
       <p>
         {aktivePakete.map((p) => (
           <span key={p.id} className="block">
@@ -101,6 +104,9 @@ export function OfferFacts({ city }: { city?: City }) {
           Preise aller Fahrzeugklassen
         </a>
       </p>
+  );
+  const facts = (
+    <>
       {city && <h2 className="heading-3">Keramikversiegelung in {place}</h2>}
       <CeramicFact place={place} />
       {city && <h2 className="heading-3">Leasingaufbereitung für {place}</h2>}
@@ -128,6 +134,17 @@ export function OfferFacts({ city }: { city?: City }) {
           Kontakt
         </a>
       </p>
-    </div>
+    </>
+  );
+  if (city) return <div className="offer-facts leading-relaxed text-muted">{pickup}{packages}{facts}</div>;
+  // Ortsseiten zeigen alles offen. Sonst sind nur die Pakete offen: Der volle Text mit allen Links steht im HTML.
+  return (
+    <>
+      <div className="offer-facts offer-facts--pakete leading-relaxed text-muted">{packages}</div>
+      <details className="home-disclosure">
+        <summary>Abholorte, Standorte und Leistungen auf einen Blick</summary>
+        <div className="offer-facts leading-relaxed text-muted">{pickup}{facts}</div>
+      </details>
+    </>
   );
 }

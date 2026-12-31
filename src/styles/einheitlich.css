@@ -152,19 +152,19 @@
   /* ---------- Ergebnisse: gleich große Bilder in geraden Reihen ---------- */
   & main .customer-photo-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 14px;align-items:start}
   & main .customer-photo-grid > li{grid-column:auto}
-  & main .customer-photo-trigger{border-radius:14px}
+  & main .customer-photo-trigger{border-radius:var(--ecke)}
   & main .customer-photo-grid img{aspect-ratio:4/3;object-fit:cover}
   & main .customer-photo-category{margin:14px 0 6px;letter-spacing:.06em;line-height:1.35}
   & main .customer-photo-grid h3{margin:0;font-size:var(--subtitle-size)}
-  & main .customer-photo-enlarge{font-size:var(--label-size);border-radius:8px}
-  & main .customer-photo-filters button{border-radius:10px;font-size:var(--note-size)}
+  & main .customer-photo-enlarge{font-size:var(--label-size);border-radius:var(--ecke)}
+  & main .customer-photo-filters button{border-radius:var(--ecke);font-size:var(--note-size)}
   & main .wg-video-grid:not(.wg-video-grid--compact){grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 14px;align-items:start}
   & main .wg-video-grid:not(.wg-video-grid--compact) > *{grid-column:auto}
   & main .wg-video-grid:not(.wg-video-grid--compact) .wg-video-poster{aspect-ratio:3/4;object-fit:cover}
-  & main .wg-video-trigger{border-radius:14px}
+  & main .wg-video-trigger{border-radius:var(--ecke)}
   & main .wg-video-copy :is(h3,h2) + p{margin-top:8px}
   & main .wg-video-meta{padding:20px 12px 12px;letter-spacing:.04em}
-  & main .gallery-comparison .paint-comparison{border-radius:18px}
+  & main .gallery-comparison .paint-comparison{border-radius:var(--ecke)}
   & main .gallery-comparison{margin-inline-start:auto;margin-inline-end:0}
   @media (max-width:639px){
     & main .customer-photo-enlarge{display:none}

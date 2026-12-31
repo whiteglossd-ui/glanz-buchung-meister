@@ -12,6 +12,7 @@ import sharp from "sharp";
 import { fahrzeugliste } from "../../src/lib/fahrzeugliste.mjs";
 import { ANGEBOT_V10 } from "../../src/lib/konfigurator-angebot.mjs";
 import { PRICE_MODEL_V10 } from "../../src/lib/price-engine-v10.mjs";
+import { PANEL_STAND } from "../../src/data/panel-stand.generated.ts";
 import { faqs } from "../../src/data/site.ts";
 import { panelFrageId } from "../../src/lib/panel-inhalte.server.ts";
 import plaetze from "../../src/data/foto-plaetze.generated.json" with { type: "json" };
@@ -51,15 +52,18 @@ async function seite(path) {
     .replace(/nonce="[^"]*"/g, "").replace(/(property="csp-nonce" content=")[^"]*/g, "$1").replace(/nonce-[\w+/=]+/g, "").replace(/\b1[6-9]\d{11}\b/g, "ZEIT");
 }
 /** Der Konfigurator trägt zusätzlich die Freigabe-Nummer in seinen Daten. Dort zählt, was auf der Seite steht. */
-const sichtbar = (path, html) => path === "/konfigurator" ? html.replace(/<script\b[\s\S]*?<\/script>/g, "") : html;
+const sichtbar = (path, html) => (path === "/konfigurator" ? html.replace(/<script\b[\s\S]*?<\/script>/g, "") : html)
+  .replace(/Freigabe \d+, \d{4}-\d{2}-\d{2}/g, "Freigabe")
+  .replace(/Stand \d{2}\.\d{2}\.\d{4}/g, "Stand");
 const alle = async () => Object.fromEntries(await Promise.all(SEITEN.map(async (path) => [path, await seite(path)])));
-async function veroeffentlichen(revision, priceModel, preise = {}, fotos = {}, webseiteFotos = {}, inhalte = {}, angebot = ANGEBOT_V10, texte = []) {
+const PANEL = PANEL_STAND;
+async function veroeffentlichen(revision, priceModel, preise = {}, fotos = {}, webseiteFotos = {}, inhalte = {}, angebot = ANGEBOT_V10, texte = [], karten = [], faq = []) {
   const response = await fetch(controlBase + "/control", {
     method: "POST",
     body: JSON.stringify({
       webseiteFotos,
       webseiteLive: { revision, publishedAt: "2026-12-22T21:00:00.000Z", preise, fotos },
-      preisFassung: { revision, payloadHash: "a".repeat(64), publishedAt: "2026-12-22T21:00:00.000Z", priceModel, karten: [], texte, faq: [], inhalte, angebot },
+      preisFassung: { revision, payloadHash: "a".repeat(64), publishedAt: "2026-12-22T21:00:00.000Z", priceModel, karten, texte, faq, inhalte, angebot },
     }),
     signal: AbortSignal.timeout(5_000),
   });
@@ -265,7 +269,8 @@ try {
   for (const path of SEITEN) if (heute[path] !== nochmal[path]) problems.push(`${path}: Antwort schwankt ohne Änderung, Vergleich nicht möglich`);
   await bilder("heute");
 
-  await veroeffentlichen(1, PRICE_MODEL_V10);
+  // The isolated site starts on the embedded panel stand, not the built-in V10 table.
+  await veroeffentlichen(1, PANEL.priceModel, {}, {}, {}, {}, PANEL.angebot, PANEL.texte, PANEL.karten, PANEL.faq);
   const gleich = await alle();
   for (const path of SEITEN) {
     if (sichtbar(path, gleich[path]) === sichtbar(path, heute[path])) results.push(`${path}: mit den heutigen Panel-Preisen unverändert`);
