@@ -177,6 +177,7 @@ main a:hover img { transform: scale(1.04); }
 @media (min-width: 900px) { [data-shell="public"] .wgt main .sbs__h .sh-h2 { font-size: clamp(1.7rem, 2.9vw, 3.2rem) !important; } }
 
 /* ---------- Innenraumfoto im zweiten Filmkapitel: öffnet sich mit --in (0 bis 1, home-scroll-film.ts) ---------- */
+.after-paint { display: contents; }
 .wgt .reel__inside { margin: 0 0 1.75rem; overflow: hidden; aspect-ratio: 48 / 25; clip-path: inset(calc((1 - var(--in, 1)) * 50%) 0); border-block: 1px solid var(--ruby); }
 [data-shell="public"] .wgt main .reel__inside img { display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; scale: calc(1.14 - var(--in, 1) * .14); filter: brightness(calc(.35 + var(--in, 1) * .55)); }
 @media (min-width: 768px) {

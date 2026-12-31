@@ -1,3 +1,4 @@
+import { AfterPaintPicture } from "@/components/after-paint-picture";
 import { PackageLink } from "@/components/offer-facts";
 import { WorkshopFacts } from "@/components/workshop-facts";
 import { Link } from "@tanstack/react-router";
@@ -552,8 +553,10 @@ export function DarkHome({
           <div className="reel__chapter reel__chapter--light">
             <div className="wrap">
               <figure className="reel__inside reel__inside--light">
-                <img src={gallery[3].src} srcSet={gallery[3].srcSet} sizes="(max-width: 767px) 92vw, 52vw"
-                  width={1148} height={500} alt={gallery[3].alt} loading="lazy" decoding="async" />
+                <AfterPaintPicture>
+                  <img src={gallery[3].src} srcSet={gallery[3].srcSet} sizes="(max-width: 767px) 92vw, 52vw"
+                    width={1148} height={500} alt={gallery[3].alt} loading="lazy" decoding="async" />
+                </AfterPaintPicture>
               </figure>
               <p className="kicker">Exterieur</p>
               <h2 className="chrome">Im Licht zeigt sich alles.</h2>
@@ -563,8 +566,10 @@ export function DarkHome({
           <div className="reel__chapter reel__chapter--inside">
             <div className="wrap">
               <figure className="reel__inside">
-                <img src={gallery[5].src} srcSet={gallery[5].srcSet} sizes="(max-width: 767px) 92vw, 52vw"
-                  width={960} height={500} alt={gallery[5].alt} loading="lazy" decoding="async" />
+                <AfterPaintPicture>
+                  <img src={gallery[5].src} srcSet={gallery[5].srcSet} sizes="(max-width: 767px) 92vw, 52vw"
+                    width={960} height={500} alt={gallery[5].alt} loading="lazy" decoding="async" />
+                </AfterPaintPicture>
               </figure>
               <p className="kicker">Exterieur &amp; Interieur</p>
               <h2 className="chrome">Außen Glanz. Innen Ruhe.</h2>

@@ -234,6 +234,7 @@ function loadDarkHome({ search = "" } = {}) {
     "@/data/home-location": homeLocation,
     "@/lib/dark-motion": { initDarkHome: () => () => {}, tweenNumber: () => {} },
     "@/components/christmas-voucher": evaluate("components/christmas-voucher.tsx", { "@/data/site": siteData, "@/lib/christmas-voucher-period": voucherPeriod }),
+    "@/components/after-paint-picture": evaluate("components/after-paint-picture.tsx", {}),
     "@/components/before-after-slider": { BeforeAfterSlider: () => React.createElement("div", { role: "slider" }) },
     "@/data/google-profile": googleData,
     "@/lib/utils": utils,
@@ -262,7 +263,7 @@ test("prices expose every available extra and complete package details in the in
   };
   const { Route } = evaluate("routes/preise.tsx", {
     "@tanstack/react-router": router,
-    "@/components/page-photos": evaluate("components/page-photos.tsx", { "@/data/page-photos": evaluate("data/page-photos.ts", {}) }),
+    "@/components/page-photos": evaluate("components/page-photos.tsx", { "@/components/after-paint-picture": evaluate("components/after-paint-picture.tsx", {}), "@/data/page-photos": evaluate("data/page-photos.ts", {}) }),
     "@/components/whatsapp-photo-cta": { WhatsAppPhotoCta: () => null },
     "@/components/page-hero": evaluate("components/page-hero.tsx", {
       "@tanstack/react-router": router, "@/lib/utils": utils, "@/data/media-src": mediaData, "@/lib/seo": seo,
@@ -683,4 +684,10 @@ test("Trennstellen in Titeln verändern weder Text noch Suchbegriffe", () => {
     assert.ok(!html.includes("\u00ad"));
   }
   assert.equal(heroText("Der Lack im Streiflicht."), "Der Lack im Streiflicht.");
+});
+
+test("photos below the first phone screen keep their real address in the HTML and load after the first paint", () => {
+  const { AfterPaintPicture } = evaluate("components/after-paint-picture.tsx", {});
+  const html = render(AfterPaintPicture, { children: React.createElement("img", { src: "/foto.webp", alt: "Foto", loading: "lazy" }) });
+  assert.match(html, /<source media="\(max-width: 767px\)" srcSet="data:image\/gif;base64,[^"]+"\/><img src="\/foto\.webp" alt="Foto"/);
 });
