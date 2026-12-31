@@ -4,6 +4,7 @@ import { cities, cityPickupPriceText, packages, quoteTotal, services, site } fro
 import { cityAreaPages } from "../data/city-area-pages.ts";
 import { cityJourneyText, citySeoCopy, pickupCardPrice, pickupCardLabel } from "./city-copy.ts";
 import { cityPlanningText, cityLogisticsFaq } from "./city-logistics.ts";
+import { localQuestions } from "../data/offer-facts.ts";
 import { isConsolidatedService, publicSeo, serviceCitySeo } from "./seo-policy.ts";
 import { studioMetadata } from "./studio-public.ts";
 
@@ -119,11 +120,10 @@ test("all hubs have individual location FAQs without a Ceramic exemption", () =>
     assert.ok(faq, city.slug);
     assert.ok(faq.question.endsWith("?"), city.slug);
     assert.ok(faq.answer.includes(city.name), city.slug);
-    assert.ok(faq.answer.includes(cityPickupPriceText(city)), city.slug);
-    assert.ok(faq.answer.includes(cityPickupPriceText(city, "keramik")), city.slug);
-    if (cityPickupPriceText(city) !== "kostenlos") {
-      assert.match(faq.answer, /morgens in Horb am Neckar.*Adresse.*vor der Zusage/);
-    }
+    // Preis und Ortsregel stehen genau in der Preisfrage derselben Seite.
+    const price = localQuestions(city)[0].a;
+    if (cityPickupPriceText(city) === "kostenlos") assert.match(price, /kostenlos/, city.slug);
+    else assert.match(price, /Preis nach Entfernung/, city.slug);
     localAnswers.add(faq.answer.split(" In " + city.name)[0].split(" Für den Hol- und Bringservice")[0]);
   }
   assert.equal(localAnswers.size + Object.keys(cityAreaPages).length, cities.length);

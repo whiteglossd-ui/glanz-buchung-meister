@@ -106,5 +106,6 @@ export function cityLogisticsFaq(city: City): { question: string; answer: string
     `Wie plane ich die Abholung in ${city.name}?`,
     `Nenne uns die vollständige Übergabeadresse in ${city.name}, dein Wunschpaket und wann du das Fahrzeug zurückbrauchst. Wir bestätigen Abholung und Rückgabe vor dem Termin.`,
   ];
-  return { question: entry[0], answer: `${entry[1]} ${cityAreaPickupSentence(city)}` };
+  // Den Abholpreis nennt die Frage "Was kostet der Hol- und Bringservice" auf derselben Seite.
+  return { question: entry[0], answer: entry[1] };
 }
