@@ -1,10 +1,13 @@
 // A separate media version keeps cached posters and scroll frames in sync.
 // Drei Autos, Titan und Rubin (30.12.2026): 145 Bilder bei 24 fps, jedes ein Schlüsselbild.
+// Die Scheinwerfer gehen kurz an, während der Rahmen bildfüllend wird (31.12.2026). Neuer Dateiname, damit kein alter Film im Zwischenspeicher bleibt.
 const base = "/media/scroll-film/ruby";
 export const scrollFilm = {
   mobileQuery: "(max-width: 767px)",
-  desktopVideo: `${base}/scroll-1600.mp4`,
-  mobileVideo: `${base}/scroll-mobile-720.mp4`,
+  desktopVideo: `${base}/scroll-1600-licht.mp4`,
+  mobileVideo: `${base}/scroll-mobile-720-licht.mp4`,
+  // Erstes Handybild mit Licht. Es blendet ein, während der Rahmen bildfüllend wird.
+  mobileLight: `${base}/licht-mobile.webp`,
   desktopPoster: `${base}/scroll-poster.webp`,
   desktopPosters: `${base}/scroll-poster.webp 1600w`,
   mobilePoster: `${base}/scroll-poster-mobile.webp`,

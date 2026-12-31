@@ -26,6 +26,7 @@ export function homeScrollFilm(reel: HTMLElement, signal: AbortSignal) {
   const chapters = [...reel.querySelectorAll<HTMLElement>(".reel__chapter")];
   let pending = 0;
   let video: HTMLVideoElement | undefined;
+  let light: HTMLImageElement | undefined;
   let release: (() => void) | undefined;
   let failed = false;
   let warm = false;
@@ -45,6 +46,8 @@ export function homeScrollFilm(reel: HTMLElement, signal: AbortSignal) {
     release = undefined;
     video?.remove();
     video = undefined;
+    light?.remove();
+    light = undefined;
     shown = 0;
     shownFrame = 0;
     lastTick = 0;
@@ -114,6 +117,16 @@ export function homeScrollFilm(reel: HTMLElement, signal: AbortSignal) {
     });
     video = film;
     picture?.after(film);
+    // Am Handy übernimmt der Film erst bildfüllend. Bis dahin schaltet dieses Standbild die
+    // Scheinwerfer ein (Lars, 31.12.2026). Die Deckkraft folgt --cam im Stylesheet.
+    if (mobile.matches) {
+      light = document.createElement("img");
+      light.className = "reel__light";
+      light.alt = "";
+      light.decoding = "async";
+      light.src = scrollFilm.mobileLight;
+      film.before(light);
+    }
     const source = mobile.matches ? scrollFilm.mobileVideo : scrollFilm.desktopVideo;
     release = loadSeekableVideo(film, source, fail);
   }
