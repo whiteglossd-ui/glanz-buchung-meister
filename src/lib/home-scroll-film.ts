@@ -10,8 +10,8 @@ const maxStep = 0.8;
 
 type Connection = EventTarget & { saveData?: boolean; effectiveType?: string };
 
-/** Die Seite scrollt frei. Nur der Bildstand folgt der Position der beiden
- * Kapitel. Es gibt weder Autoplay noch einen eigenen Scrollbereich. */
+/** Die Seite scrollt frei, Bildstand und Bildausschnitt folgen der Position. Das Intro liegt im
+ * selben Rahmen: Der Scrollfilm beginnt mit dessen letztem Bild (Auftrag 30.12.2026). */
 export function homeScrollFilm(reel: HTMLElement, signal: AbortSignal) {
   const mobile = matchMedia(scrollFilm.mobileQuery);
   const still = matchMedia("(prefers-reduced-motion: reduce), (max-height: 560px)");
@@ -19,11 +19,13 @@ export function homeScrollFilm(reel: HTMLElement, signal: AbortSignal) {
   const picture = reel.querySelector(".reel__media picture");
   const media = reel.querySelector<HTMLElement>(".reel__media");
   const hero = reel.querySelector<HTMLElement>(".reel__ch--0");
+  const frameBox = reel.querySelector<HTMLElement>(".reel__stage");
   const inside = reel.querySelector<HTMLElement>(".reel__chapter--inside");
   let pending = 0;
   let video: HTMLVideoElement | undefined;
   let release: (() => void) | undefined;
   let failed = false;
+  let warm = false;
   let progress = 0;
   let frame = 0;
   // Gleitende Filmposition in Bildern und zuletzt angefordertes Bild.
@@ -133,12 +135,69 @@ export function homeScrollFilm(reel: HTMLElement, signal: AbortSignal) {
   window.addEventListener("resize", requestUpdate, { signal });
   document.addEventListener("visibilitychange", requestUpdate, { signal });
 
+  // Am PC lädt der Film vor, sobald das Intro durch ist und sich Maus, Rad oder Tastatur rühren.
+  // Wer die Seite nur kurz öffnet, lädt ihn nie.
+  // Handys laden ihn erst beim ersten Scrollen.
+  const intro = reel.querySelector<HTMLVideoElement>(".sh-hero__film");
+  const prepare = () => {
+    warm = !mobile.matches;
+    requestUpdate();
+  };
+  const intent = new AbortController();
+  const stirred = () => {
+    if (intro && !intro.ended && !intro.dataset.blocked && !intro.error) return;
+    intent.abort();
+    prepare();
+  };
+  signal.addEventListener("abort", () => intent.abort(), { once: true });
+  for (const event of ["pointermove", "wheel", "keydown"])
+    window.addEventListener(event, stirred, { passive: true, signal: intent.signal });
+  signal.addEventListener("abort", () => {
+    clearCamera();
+    inside?.style.removeProperty("--in");
+  }, { once: true });
+
+  /** Weg, auf dem der Rahmen vom Hero-Ausschnitt bildfüllend wird. */
+  const approach = () => (hero?.offsetHeight ?? 0) * 0.8;
+  function clearCamera() {
+    reel.style.removeProperty("--cam");
+    for (const name of ["--zx", "--zy", "--zs"]) frameBox?.style.removeProperty(name);
+  }
+  function moveCamera() {
+    if (still.matches) {
+      clearCamera();
+      inside?.style.removeProperty("--in");
+      return;
+    }
+    const p = Math.min(1, Math.max(0, -reel.getBoundingClientRect().top / Math.max(1, approach())));
+    const cam = p * p * (3 - 2 * p);
+    reel.style.setProperty("--cam", cam.toFixed(4));
+    // Vom Hero-Ausschnitt bis bildfüllend, Mitte auf Mitte. Die Handyversion zeigt 810 von 1920 Bildpunkten.
+    if (frameBox && media) {
+      const width = media.offsetWidth;
+      const height = media.offsetHeight;
+      const full = mobile.matches ? (width * 1920) / 810 : Math.max(width, (height * 16) / 9);
+      const x = width / 2 - frameBox.offsetLeft - frameBox.offsetWidth / 2;
+      const y = height / 2 - frameBox.offsetTop - frameBox.offsetHeight / 2;
+      frameBox.style.setProperty("--zx", (x * cam).toFixed(2) + "px");
+      frameBox.style.setProperty("--zy", (y * cam).toFixed(2) + "px");
+      frameBox.style.setProperty("--zs", (1 + (full / frameBox.offsetWidth - 1) * cam).toFixed(4));
+    }
+    // Das Innenraumfoto öffnet sich über dem weiterlaufenden Film.
+    if (inside) {
+      const height = window.innerHeight;
+      const open = Math.min(1, Math.max(0, (height * 0.7 - inside.getBoundingClientRect().top) / (height * 0.6)));
+      inside.style.setProperty("--in", (open * open * (3 - 2 * open)).toFixed(4));
+    }
+  }
+
   function requestUpdate() {
     if (!pending && !signal.aborted) pending = requestAnimationFrame(update);
   }
 
   function update() {
     pending = 0;
+    moveCamera();
     if (
       failed ||
       !picture ||
@@ -153,24 +212,23 @@ export function homeScrollFilm(reel: HTMLElement, signal: AbortSignal) {
     if (document.hidden || !reel.isConnected) return;
     const { top, bottom, height } = reel.getBoundingClientRect();
     if (bottom <= 0 || top > window.innerHeight) return;
-    // Sandbox-Aufbau: Der Hero mit Standbild deckt den Film ab. Die Fahrt beginnt erst,
-    // wenn der Hero zur Hälfte aus dem Bild ist und das erste Kapitel sichtbar wird.
-    // Steht der Innenraum-Text mittig, ist die offene Tür erreicht (80 % des Films). Der Rest
-    // läuft langsam hinter dem Statement weiter, damit nach dem Film keine schwarze Fläche folgt.
-    const lead = (hero?.offsetHeight ?? 0) * 0.5;
+    // Am PC fährt der Film sofort mit. Die Handyversion ist enger geschnitten und übernimmt,
+    // sobald der Rahmen genau ihren Ausschnitt erreicht hat.
+    // Steht der zweite Kapiteltext mittig, sind 80 % des Films erreicht. Der Rest läuft langsam
+    // hinter dem Statement weiter, damit nach dem Film keine schwarze Fläche folgt.
+    const lead = mobile.matches ? approach() : 0;
     const stage = media.offsetHeight;
     const door = inside ? inside.offsetTop + (inside.offsetHeight - stage) / 2 : height - stage;
     const scrolled = -top;
     const wanted = scrolled <= door
       ? Math.max(0, (scrolled - lead) / Math.max(1, door - lead)) * 0.8
       : Math.min(1, 0.8 + (0.2 * (scrolled - door)) / Math.max(1, (height - stage - door) * 0.8));
-    // Der Film läuft nur vorwärts (Lars, 23.12.2026): Beim Zurückscrollen bleibt das erreichte Bild
-    // stehen. Ganz oben deckt der Hero den Film ab, dort springt er unsichtbar auf den Anfang.
-    progress = scrolled <= 0 ? 0 : Math.max(progress, wanted);
+    // Intro und Film sind eine Aufnahme: Beim Zurückscrollen fährt die Kamera auch zurück.
+    progress = scrolled <= 0 ? 0 : wanted;
     if (!progress) shown = 0;
     // Mit #buchung bleibt nur ein schmaler Streifen hinter dem Header.
     // Bei direktem Einstieg dort erst auf dem Rückweg in die Fahrt laden.
-    if (!video && -top > 0 && progress < 1) start();
+    if (!video && (warm || -top > 0) && progress < 1) start();
     if (!video) return;
     if (!progress) video.classList.remove("is-live");
     scheduleSeek();

@@ -215,11 +215,13 @@ export function PageHero({
       {...(priority ? { fetchPriority: "high" as const } : {})}
       decoding="async"
       className="block size-full object-cover"
+      suppressHydrationWarning
     />
   );
   return (
     <>
-      <section className="phero page-hero">
+      {/* page-motion setzt hier --sh-p und am Bild --wg-depth, teils schon vor der Übernahme durch React. */}
+      <section className="phero page-hero" suppressHydrationWarning>
         <div className="phero__shade" aria-hidden="true" />
         <div className="wrap phero__in phero__in--fig">
           <div className="phero__copy">

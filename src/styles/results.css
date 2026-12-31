@@ -91,7 +91,7 @@
   width: 4.25rem;
   height: 4.25rem;
   border: 1px solid rgb(244 243 237 / 0.8);
-  border-radius: 999px;
+  border-radius: var(--ecke);
   background: rgb(12 17 16 / 0.56);
   transform: translate(-50%, -50%);
 }

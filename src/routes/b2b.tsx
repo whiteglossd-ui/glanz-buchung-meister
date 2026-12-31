@@ -1,3 +1,4 @@
+import { PhotoBand, PhotoRow } from "@/components/page-photos";
 import { ServiceDetail } from "@/components/service-detail";
 import { sandboxHeroPreload } from "@/lib/sandbox-hero";
 import { EditorialLayout } from "@/components/editorial-layout";
@@ -81,6 +82,7 @@ function B2bPage() {
           Ansprechpartner für die Planung und bekommst eine Rechnung für die vereinbarten Arbeiten.{" "}
           <Link to="/abholservice" className="underline underline-offset-4">Abholorte und Kosten</Link>
         </p>
+        <PhotoBand shot="studio-wide" />
         <div className="mt-8 grid gap-x-6 gap-y-4 sm:grid-cols-2">
           {segments.map(([t, d, id]) => (
             <section
@@ -96,6 +98,7 @@ function B2bPage() {
             </section>
           ))}
         </div>
+        <PhotoRow shots={["own-01", "key", "own-05"]} />
         <section
           id="b2b-anfrage"
           className="mt-12 rounded-card border border-line bg-surface p-6 sm:p-8"

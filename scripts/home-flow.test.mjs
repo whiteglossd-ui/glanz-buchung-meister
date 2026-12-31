@@ -260,6 +260,7 @@ test("prices expose every available extra and complete package details in the in
   };
   const { Route } = evaluate("routes/preise.tsx", {
     "@tanstack/react-router": router,
+    "@/components/page-photos": evaluate("components/page-photos.tsx", { "@/data/page-photos": evaluate("data/page-photos.ts", {}) }),
     "@/components/whatsapp-photo-cta": { WhatsAppPhotoCta: () => null },
     "@/components/page-hero": evaluate("components/page-hero.tsx", {
       "@tanstack/react-router": router, "@/lib/utils": utils, "@/data/media-src": mediaData, "@/lib/seo": seo,
@@ -483,8 +484,15 @@ test("both home variants render one conversion flow and an accessible location c
     // The same slogan is read once with JavaScript or plain server HTML.
     assert.match(html, /<div class="mq" lang="en"><div class="mq__t" data-mq="">No Compromise\. Only Results\.<span aria-hidden="true" data-slogan-copy=/);
     assert.doesNotMatch(html, /ribbon__toggle|headlight-wide/, "The former headlight block is gone");
-    const videos = html.match(/<video\b[^>]*>/gi) ?? [];
-    assert.equal(videos.length, 1, "Die Startseite enthält nur den Kundenfilm.");
+    const allVideos = html.match(/<video\b[^>]*>/gi) ?? [];
+    // Owner request 30.12.2026: one silent, decorative intro film plus the customer film.
+    const intro = allVideos.filter((tag) => tag.includes("sh-hero__film"));
+    assert.equal(intro.length, 1);
+    assert.match(intro[0], /aria-hidden="true"/);
+    assert.match(intro[0], / muted=""/);
+    assert.doesNotMatch(intro[0], / loop/);
+    const videos = allVideos.filter((tag) => !intro.includes(tag));
+    assert.equal(videos.length, 1, "Neben dem Intro enthält die Startseite nur den Kundenfilm.");
     assert.match(videos[0], /src="\/videos\/white-gloss-showcase\.mp4"/);
     assert.match(videos[0], /poster="\/videos\/white-gloss-showcase\.webp"/);
     assert.match(videos[0], / playsinline=""/i);
@@ -501,7 +509,7 @@ test("both home variants render one conversion flow and an accessible location c
     for (const id of ["top", "full-service", "preise", "ergebnisse", "ablauf", "leistungen", "standorte", "abholung", "buchung"])
       assert.ok(ids.includes(id), `${location}: missing section #${id}`);
     // Sandbox order (owner request 15.12.2026): story first, the booking form closes the page.
-    const order = ["top", "bewertungen", "ablauf", "ergebnisse", "preise", "standorte", "full-service", "leistungen", "abholung", "buchung"];
+    const order = ["top", "bewertungen", "preise", "ablauf", "ergebnisse", "standorte", "full-service", "leistungen", "abholung", "buchung"];
     for (let i = 1; i < order.length; i++)
       assert.ok(html.indexOf(`id="${order[i - 1]}"`) < html.indexOf(`id="${order[i]}"`), `${location}: #${order[i - 1]} before #${order[i]}`);
     assert.match(text(html), /★★★★★ 4,9 von 5 · 22 Google-Bewertungen/);

@@ -5,6 +5,7 @@ import { setPanelInhalte } from "../data/panel-inhalte.ts";
 import type { Sql } from "./db.ts";
 import { sharedFassungReader } from "./fassung.server.ts";
 import { panelInhalteAus } from "./panel-inhalte.server.ts";
+import { panelNotstand } from "./panel-stand.server.ts";
 import { seitenPreise } from "./modell-preise.ts";
 import type { PriceModelV10 } from "./price-engine-v10.mjs";
 import { FOTO_MAX_BYTES, checkFotos, createFotoSync, fotoTexte, type Fotos } from "./webseite-fotos.server.ts";
@@ -174,6 +175,7 @@ export function webseiteLiveReady(): Promise<void> {
   let modell: PriceModelV10 | null = null;
   const preiseSetzen = () => void setPrices(seitenPreise(modell, einzelpreise));
   const konfigurator = sharedFassungReader({
+    notstand: panelNotstand(),
     load: async () => loadLive(await sql(), MODELL_EVENT),
     save: async (text) => saveLive(await sql(), text, MODELL_EVENT),
     onChange: (state) => {

@@ -1,3 +1,4 @@
+import { PhotoBand, PhotoRow } from "@/components/page-photos";
 import { KonfiguratorCta } from "@/components/konfigurator-cta";
 import { sandboxHeroPreload } from "@/lib/sandbox-hero";
 import { serializeJsonLd } from "@/lib/json-ld";
@@ -46,6 +47,7 @@ function QualityPage() {
           <PagePhoto shot="finish" alt="Lack unter Prüflicht" sizes="(min-width: 1000px) 55vw, 100vw" />
         </figure>
       </SbSection>
+      <PhotoBand shot="chrome-curves" />
       <SbSection title="Was lässt sich verbessern?">
         <div className="sb-accs">
           <SbAccordion summary="Fleck oder abgenutztes Leder?">
@@ -87,6 +89,7 @@ function QualityPage() {
           ))}
         </div>
       </SbSection>
+      <PhotoRow shots={["polish-sq", "inspection", "glove-towel"]} />
     </main>
   );
 }

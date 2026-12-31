@@ -1,3 +1,5 @@
+import { PhotoBand, PhotoRow } from "@/components/page-photos";
+import { servicePhotos } from "@/data/page-photos";
 import { KonfiguratorCta } from "@/components/konfigurator-cta";
 import { packagePrice } from "@/data/offer-facts";
 import { OfferFacts } from "@/components/offer-facts";
@@ -80,6 +82,7 @@ function ServicePage() {
   const isCeramic = s.slug === "keramikversiegelung";
   const isLeasing = s.slug === "leasingrueckgabe";
   const pageFaqs = isDetailing || isCeramic || isLeasing ? servicePageCopy[s.slug]?.questions : undefined;
+  const photos = servicePhotos[s.slug];
   const hero = studioHero(document);
   const title = document?.content.title.trim() || s.title;
   const intro = document?.content.lead.trim() || servicePageCopy[s.slug]?.intro || s.intro || s.teaser;
@@ -338,6 +341,7 @@ function ServicePage() {
             ))}
           </ul>
         ) : null}
+        <PhotoBand shot={photos?.band} />
         <ServiceSteps service={s} />
         {s.beforeBooking ? (
           <ServiceDetail title="Wie bereitest du den Termin vor?">
@@ -350,6 +354,7 @@ function ServicePage() {
             </ul>
           </ServiceDetail>
         ) : null}
+        <PhotoRow shots={photos?.row} />
         {!s.advisoryOnly && <ServiceQuestions service={s} />}
         {!s.advisoryOnly && pack ? (
           <p className="mt-10 border border-line bg-surface p-5 text-sm leading-relaxed">
@@ -394,6 +399,7 @@ function ServicePage() {
             </div>
           </section>
         ) : null}
+        <PhotoBand shot={photos?.end} />
         {resultService ? <ResultsTeaser service={resultService} /> : null}
         <WhatsAppPhotoCta className="mt-12">{servicePageCopy[s.slug]?.photoHint}</WhatsAppPhotoCta>
         {guides.length ? (

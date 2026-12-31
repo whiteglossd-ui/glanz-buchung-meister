@@ -136,7 +136,7 @@
 /* Bild unter der Einleitung (.pfig). */
 [data-shell="public"] .wgt.wgt-page.wgt-page main .sb-fig{
   inline-size:min(100%,var(--section-media-width),calc(var(--section-media-height) * 1.6));
-  margin:0;border-radius:18px;overflow:hidden;background:var(--sb-bg2);aspect-ratio:16/10}
+  margin:0;border-radius:var(--ecke);overflow:hidden;background:var(--sb-bg2);aspect-ratio:16/10}
 [data-shell="public"] .wgt.wgt-page.wgt-page main .sb-fig :is(img, picture){display:block;width:100%;height:100%;object-fit:cover}
 /* Aufklapper (.acc). */
 [data-shell="public"] .wgt.wgt-page.wgt-page main .sb-accs{display:grid;border-top:1px solid var(--sb-line)}
@@ -180,5 +180,5 @@
 [data-shell="public"] .wgt.wgt-page.wgt-page main .sb-acc__l > a{display:inline-flex;min-height:44px;align-items:center;color:var(--sb-fg);
   text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(255,255,255,.35)}
 /* Galerie: Titelbild und Vorher-Nachher-Regler in der rechten Spalte. */
-[data-shell="public"] .wgt.wgt-page.wgt-page main .sb-sec__c > .gallery-cover{border-radius:18px;overflow:hidden}
+[data-shell="public"] .wgt.wgt-page.wgt-page main .sb-sec__c > .gallery-cover{border-radius:var(--ecke);overflow:hidden}
 [data-shell="public"] .wgt.wgt-page.wgt-page main .sb-sec__c > .gallery-comparison{display:block;padding:0;min-width:0}

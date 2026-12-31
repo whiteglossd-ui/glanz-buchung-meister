@@ -26,7 +26,7 @@
 /* Bewertung: Desktop rechts unten als Pille (Sandbox) */
 @media (min-width:900px) and (min-height:561px){
   [data-shell="public"] .wgt .reel__ch--0 .hero__rating{position:absolute;right:var(--sb-pad);bottom:clamp(88px,12vh,140px);margin:0;
-    padding:13px 18px;border:1px solid var(--sb-line);border-radius:999px;background:rgba(7,8,10,.5);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+    padding:13px 18px;border:1px solid var(--sb-line);border-radius:var(--ecke);background:rgba(7,8,10,.5);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 }
 
 /* Ausstieg beim Scrollen wie in der Sandbox: Das Bild zoomt zurück, der Text blendet aus.
@@ -59,7 +59,7 @@
 [data-shell="public"] .wgt .sh-pin__lead{margin:0;max-width:52ch;color:var(--sb-mute)}
 [data-shell="public"] .wgt .sh-steps{list-style:none;margin:0;padding:0;border:0;display:grid;gap:36px 20px;grid-template-columns:minmax(0,1fr)}
 [data-shell="public"] .wgt .sh-step{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 14px;align-content:start;align-items:baseline;margin:0;padding:0;border:0}
-[data-shell="public"] .wgt .sh-step > img{grid-column:1/-1;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;border-radius:16px;background:var(--sb-bg2);margin:0 0 18px}
+[data-shell="public"] .wgt .sh-step > img{grid-column:1/-1;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;border-radius:var(--ecke);background:var(--sb-bg2);margin:0 0 18px}
 [data-shell="public"] .wgt .sh-step__n{font:300 28px/1 var(--sb-disp);color:var(--sb-mute)}
 [data-shell="public"] .wgt .sh-step__t{font:400 var(--subtitle-size)/1.16 var(--sb-disp);margin:0;color:var(--sb-fg)}
 [data-shell="public"] .wgt .sh-step p{grid-column:1/-1;max-width:46ch;margin:10px 0 0;color:#d5d6d9}
@@ -80,14 +80,14 @@
 @media (hover:none),(scripting:none){[data-shell="public"] .wgt .sh-hs__btn{display:none}}
 [data-shell="public"] .wgt .sh-track{display:flex;gap:var(--sh-gap);padding:0 var(--sb-pad);outline-offset:-2px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scroll-padding-inline:var(--sb-pad);scrollbar-width:none}
 [data-shell="public"] .wgt .sh-track::-webkit-scrollbar{display:none}
-[data-shell="public"] .wgt .sh-card{flex:0 0 auto;min-width:0;height:var(--sh-h);aspect-ratio:3/4;border-radius:16px;overflow:hidden;position:relative;background:var(--sb-bg2);margin:0;scroll-snap-align:start}
+[data-shell="public"] .wgt .sh-card{flex:0 0 auto;min-width:0;height:var(--sh-h);aspect-ratio:3/4;border-radius:var(--ecke);overflow:hidden;position:relative;background:var(--sb-bg2);margin:0;scroll-snap-align:start}
 [data-shell="public"] .wgt .sh-card--wide{aspect-ratio:8/5}
 [data-shell="public"] .wgt .sh-card > img{width:100%;height:100%;object-fit:cover}
 [data-shell="public"] .wgt .sh-card figcaption{position:absolute;z-index:1;left:16px;bottom:14px;font:400 11px/1 var(--sb-sans);letter-spacing:.2em;text-transform:uppercase;text-shadow:0 1px 8px rgba(0,0,0,.8)}
 [data-shell="public"] .wgt figure.sh-card::after{content:"";position:absolute;inset:auto 0 0 0;height:34%;background:linear-gradient(transparent,rgba(0,0,0,.55));pointer-events:none}
 /* Kundenfilm im Hochformat */
 [data-shell="public"] .wgt .sh-card--film{aspect-ratio:9/16;overflow:visible;background:none}
-[data-shell="public"] .wgt .sh-card--film .showcase{height:100%;margin:0;border-radius:16px;overflow:hidden}
+[data-shell="public"] .wgt .sh-card--film .showcase{height:100%;margin:0;border-radius:var(--ecke);overflow:hidden}
 [data-shell="public"] .wgt .sh-card--film video{width:100%;height:100%;object-fit:cover}
 /* Seitwärts wischen auch über dem Film; der Zeitregler behält seine eigene Geste. */
 [data-shell="public"] .wgt .sh-card--film :is(.showcase, .showcase__toggle, video){touch-action:pan-x pan-y pinch-zoom}
@@ -99,7 +99,7 @@
 
 /* ---------- Vorher/Nachher ---------- */
 [data-shell="public"] .wgt .sh-ba{display:flex;flex-direction:column;gap:clamp(18px,3vh,32px);padding:clamp(70px,9vw,130px) var(--sb-pad);border-top:1px solid var(--sb-line)}
-[data-shell="public"] .wgt .sh-ba__stage{border-radius:18px;overflow:hidden;background:var(--sb-bg2)}
+[data-shell="public"] .wgt .sh-ba__stage{border-radius:var(--ecke);overflow:hidden;background:var(--sb-bg2)}
 [data-shell="public"] .wgt .sh-ba__stage :is(.paint-comparison,figure){margin:0}
 [data-shell="public"] .wgt .sh-ba__p{color:var(--sb-mute);max-width:62ch;margin:0}
 
@@ -109,12 +109,12 @@
 [data-shell="public"] .wgt .sh-pk__head .sh-h2{max-width:18ch}
 [data-shell="public"] .wgt .sh-pk__hint{color:var(--sb-mute);max-width:52ch;margin:18px 0 0}
 [data-shell="public"] .wgt .sh-pk__hint strong{color:var(--sb-fg);font-weight:400}
-[data-shell="public"] .wgt .sh-tabs{display:flex;flex-wrap:wrap;gap:6px;padding:5px;border:1px solid var(--sb-line);border-radius:999px;width:max-content;max-width:100%;background:none}
-[data-shell="public"] .wgt .sh-tabs button{min-height:44px;padding:0 18px;border:0;border-radius:999px;background:none;color:var(--sb-mute);
+[data-shell="public"] .wgt .sh-tabs{display:flex;flex-wrap:wrap;gap:6px;padding:5px;border:1px solid var(--sb-line);border-radius:var(--ecke);width:max-content;max-width:100%;background:none}
+[data-shell="public"] .wgt .sh-tabs button{min-height:44px;padding:0 18px;border:0;border-radius:var(--ecke);background:none;color:var(--sb-mute);
   font:400 12px/1 var(--sb-sans);letter-spacing:.1em;text-transform:uppercase;white-space:nowrap;touch-action:manipulation;transition:color .2s,background .2s}
 [data-shell="public"] .wgt .sh-tabs button[aria-checked="true"]{background:var(--sb-silver);color:#0a0b0d}
 @media (min-width:1000px){[data-shell="public"] .wgt .sh-pk__head{grid-template-columns:1fr auto}}
-@media (max-width:480px){[data-shell="public"] .wgt .sh-tabs{width:100%;border-radius:18px}[data-shell="public"] .wgt .sh-tabs button{flex:1 1 auto;padding:0 10px}}
+@media (max-width:480px){[data-shell="public"] .wgt .sh-tabs{width:100%;border-radius:var(--ecke)}[data-shell="public"] .wgt .sh-tabs button{flex:1 1 auto;padding:0 10px}}
 [data-shell="public"] .wgt .sh-pk__grid{display:grid;border-top:1px solid var(--sb-line);margin:0;gap:0}
 [data-shell="public"] .wgt .sh-pkg{display:grid;gap:18px;grid-template-columns:minmax(0,1fr);grid-template-areas:none;align-items:start;
   padding:clamp(28px,4vw,48px) 0;margin:0;border:0;border-bottom:1px solid var(--sb-line);border-radius:0;background:none;position:relative;min-width:0}
@@ -128,8 +128,8 @@
 [data-shell="public"] .wgt .sh-pkg .prow__act .btn{width:100%;max-width:340px}
 [data-shell="public"] .wgt .sh-pkg .prow__act .sh-ul{font-size:14px}
 [data-shell="public"] .wgt .sh-tagrow{min-height:44px}
-[data-shell="public"] .wgt .sh-tag{display:inline-block;font:400 11px/1 var(--sb-sans);letter-spacing:.2em;text-transform:uppercase;padding:8px 12px;border:1px solid rgba(255,255,255,.4);border-radius:999px;margin-bottom:12px}
-[data-shell="public"] .wgt .sh-pkg--rec::before{content:"";position:absolute;inset:0 calc(var(--sb-pad) * -.5);background:rgba(255,255,255,.035);border-radius:18px;z-index:-1}
+[data-shell="public"] .wgt .sh-tag{display:inline-block;font:400 11px/1 var(--sb-sans);letter-spacing:.2em;text-transform:uppercase;padding:8px 12px;border:1px solid rgba(255,255,255,.4);border-radius:var(--ecke);margin-bottom:12px}
+[data-shell="public"] .wgt .sh-pkg--rec::before{content:"";position:absolute;inset:0 calc(var(--sb-pad) * -.5);background:rgba(255,255,255,.035);border-radius:var(--ecke);z-index:-1}
 @media (max-width:899px){[data-shell="public"] .wgt .sh-tagrow:empty{display:none}}
 @media (min-width:900px){
   /* Vier Pakete: zwei mal zwei, auf breiten Bildschirmen alle nebeneinander. */
@@ -175,7 +175,7 @@
 [data-shell="public"] .wgt .sh-loc__links a{color:var(--sb-fg)}
 [data-shell="public"] .wgt .sh-loc__switch{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:10px}
 [data-shell="public"] .wgt .sh-loc__switch-l{font:400 11px/1 var(--sb-sans);letter-spacing:.2em;text-transform:uppercase;color:var(--sb-mute);margin-right:6px}
-[data-shell="public"] .wgt .sh-loc__switch a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:1px solid var(--sb-line);border-radius:999px;
+[data-shell="public"] .wgt .sh-loc__switch a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:1px solid var(--sb-line);border-radius:var(--ecke);
   color:var(--sb-fg);text-decoration:none;font:400 13px/1.2 var(--sb-sans)}
 [data-shell="public"] .wgt .sh-loc__switch a small{color:var(--sb-mute);font-size:11px}
 [data-shell="public"] .wgt .sh-loc__switch a[aria-current="page"]{border-color:rgba(255,255,255,.6)}
@@ -226,10 +226,10 @@
    bei 320 px oder doppelter Grundschrift reichte die Spalte nicht für „Van-Transporter“. */
 [data-shell="public"] .wgt main .tabs.sh-tabs{display:flex!important;flex-wrap:wrap;grid-template-columns:none}
 [data-shell="public"] .wgt main .tabs.sh-tabs button{flex:1 1 auto;overflow-wrap:normal;word-break:normal;hyphens:manual}
-@media (max-width:820px){[data-shell="public"] .wgt main .tabs.sh-tabs{width:100%;border-radius:24px}}
+@media (max-width:820px){[data-shell="public"] .wgt main .tabs.sh-tabs{width:100%;border-radius:var(--ecke)}}
 
 /* ---------- Weg zur Anfrage: drei Schritte im Konfigurator (Lars, 25.12.2026) ---------- */
-[data-shell="public"] .wgt .sh-weg{display:grid;gap:28px;min-width:0;padding:clamp(22px,3vw,40px);border:1px solid var(--sb-line);border-radius:22px;background:rgba(13,15,18,.72)}
+[data-shell="public"] .wgt .sh-weg{display:grid;gap:28px;min-width:0;padding:clamp(22px,3vw,40px);border:1px solid var(--sb-line);border-radius:var(--ecke);background:rgba(13,15,18,.72)}
 [data-shell="public"] .wgt .sh-weg__liste{display:grid;margin:0;padding:0;list-style:none;counter-reset:weg}
 [data-shell="public"] .wgt .sh-weg__liste li{display:grid;grid-template-columns:44px minmax(0,1fr);column-gap:12px;padding:18px 0;border-bottom:1px solid var(--sb-line);counter-increment:weg}
 [data-shell="public"] .wgt .sh-weg__liste li:first-child{padding-top:0}
@@ -240,16 +240,6 @@
 [data-shell="public"] .wgt .sh-weg__direkt{margin:0;color:var(--sb-mute)}
 [data-shell="public"] .wgt .sh-weg__direkt a{display:inline-flex;align-items:center;min-height:44px;color:var(--sb-fg)}
 [data-shell="public"] .wgt .sh-end__title:focus{outline:none}
-
-/* ---------- Film-Standbild ohne JavaScript ----------
-   Das <img> erhält seine Quelle erst nach dem Laden der Seite (es liegt unter dem Hero-Bild
-   und soll nicht mit Hero, Schrift und CSS konkurrieren). Ohne Skript zeigt CSS das Standbild. */
-@media (scripting:none){
-  [data-shell="public"] .wgt .reel__media{background:#07080a url("/media/scroll-film/door-journey/poster-desktop-1280.webp") center/cover no-repeat}
-}
-@media (scripting:none) and (max-width:767px){
-  [data-shell="public"] .wgt .reel__media{background-image:url("/media/scroll-film/door-journey/poster-mobile-540.webp")}
-}
 
 /* ---------- Hero: Pakete, Preis und Abholung ohne Scrollen erreichbar (Lars, 24.12.2026) ---------- */
 [data-shell="public"] .wgt .hero__offer{display:flex;flex-wrap:wrap;gap:0 24px;margin-top:14px}

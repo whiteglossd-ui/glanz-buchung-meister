@@ -33,6 +33,8 @@ import "../styles/sandbox-sections.css";
 // Einheitliche Größen, Menü und Handy-Ansicht (22.12.2026), immer zuletzt.
 import "../styles/einheitlich.css";
 import "../styles/anordnung.css";
+// Forge Automotive Redesign (Sandbox M4), immer zuletzt.
+import "../styles/forge-redesign.css";
 import forgeDesktopCss from "../styles/forge-desktop.css?url";
 
 export const Route = createRootRoute({
@@ -43,11 +45,11 @@ export const Route = createRootRoute({
       /^\/(admin|login)(\/|$)/.test(match.routeId),
     );
     // Sandbox Edition: the public first viewport uses WG Sandbox Display
-    // (Barlow Condensed Light, bc-300) for headings and the wordmark, and
+    // (Barlow Condensed Light, bc-300) for sublines, WG Headline (logo style) for headings, and
     // Barlow 400 for copy. Operational screens retain their existing Barlow family.
     const fontPreloads = (app
       ? ["barlow-400", "barlow-300"]
-      : ["bc-300", "barlow-400"]
+      : ["wg-headline-v3", "barlow-400", "bc-300"]
     ).map((name) => ({
       rel: "preload",
       href: `/fonts/${app ? "" : "de-v1/"}${name}.woff2`,

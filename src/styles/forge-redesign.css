@@ -1,0 +1,421 @@
+/* Forge Automotive Redesign (Sandbox M4) – letzte Ebene.
+   Nur Fokus, Auswahl und Bewegungsreduktion. Keine Text-, Link-
+   oder Layout-Aenderung. Farben aus den Forge-Tokens in styles.css. */
+
+::selection {
+  background: var(--ruby-light);
+  color: var(--color-forge-bg);
+}
+
+:focus-visible {
+  outline: 2px solid var(--ruby-light);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Zone A: Forge Eyebrow in Rubin, ruhige Headings. Nur Dekor, keine Texte. */
+.sh-eyebrow {
+  color: var(--ruby-light);
+  letter-spacing: 0.14em;
+}
+
+main h2.sh-h2 {
+  letter-spacing: -0.01em;
+}
+
+.sh-eyebrow { color: var(--ruby-light) !important; }
+
+/* Hero-Kicker in Rubin (Zone A, nur Farbe). */
+.kicker { color: var(--ruby-light) !important; letter-spacing: 0.14em; }
+
+/* M4/M5 autonom: Zone A Akzente + Zone B Lesbarkeit (nur Layout/Farbe). */
+.prow--rec { border-color: rgba(232,96,110,0.55); }
+h1.hero__title { letter-spacing: -0.015em; }
+main p { text-wrap: pretty; }
+main a:hover { text-decoration-color: var(--ruby-light); }
+
+/* Forge-Uebertragung (sichtbar): Editorial-Serif, Grosse Skala, Haarlinien, Rubin. */
+body[class] { background-color: #0c0c0c !important; }
+.hero__title {
+  font-family: Georgia, "Times New Roman", Times, serif !important;
+  font-weight: 400 !important;
+  font-size: clamp(2.6rem, 6vw, 5.8rem) !important;
+  line-height: 1.02 !important;
+  letter-spacing: -0.01em !important;
+}
+.sh-h2, .pricing-section-title {
+  font-family: Georgia, "Times New Roman", Times, serif !important;
+  font-weight: 400 !important;
+  line-height: 1.08 !important;
+}
+main section { border-top: 1px solid rgba(242, 241, 237, 0.08); }
+.btn--line:hover { border-color: var(--ruby-light) !important; color: var(--ruby-light) !important; }
+
+/* Forge scroll behaviour (sandbox): enter, hero exit, reveal, hover. */
+:root { --forge-ease: cubic-bezier(0.43, 0.195, 0.02, 1); }
+main a, header a { transition: color 0.3s var(--forge-ease), opacity 0.3s var(--forge-ease), border-color 0.3s var(--forge-ease); }
+main a img { transition: transform 0.5s var(--forge-ease), filter 0.3s var(--forge-ease); }
+main a:hover img { transform: scale(1.03); }
+@media (prefers-reduced-motion: reduce) { main, [data-hero], main section:not(:first-of-type) h2 { animation: none !important; } main a:hover img { transform: none; } }
+
+/* Komplette Forge-Startseite (Sandbox): Editorial-Statement, nummerierte Schritte, Luft. */
+.sh-stmt__in { max-width: 1100px; margin: 0 auto; padding: 9.6rem 1.6rem; text-align: left; }
+.sh-stmt h2 { font-family: Georgia, serif !important; font-size: clamp(2.2rem, 4.6vw, 4.4rem) !important; line-height: 1.12 !important; font-weight: 400 !important; }
+.sh-pin__in { max-width: 1280px; margin: 0 auto; padding: 9.6rem 1.6rem; }
+.sh-step { border-top: 1px solid rgba(242,241,237,0.12); padding: 2.4rem 0; }
+.sh-step__n { color: var(--ruby-light) !important; font-size: 1.1rem; letter-spacing: 0.18em; }
+.sh-step__t { font-family: Georgia, serif !important; font-size: clamp(1.6rem, 2.6vw, 2.4rem) !important; font-weight: 400 !important; }
+.sh-pk { padding-top: 9.6rem; }
+.sh-hs__head, .sh-pin__head, .sh-pk__head { margin-bottom: 4.8rem; }
+.sh-h2 { font-size: clamp(2rem, 4vw, 3.6rem) !important; }
+section.sh-ba { padding: 9.6rem 1.6rem; }
+.sh-end__in { padding: 9.6rem 1.6rem; text-align: left; }
+.sh-end__title { font-family: Georgia, serif !important; font-size: clamp(2.2rem, 4.6vw, 4.2rem) !important; font-weight: 400 !important; line-height: 1.1 !important; }
+
+
+/* Erlebnis (Sandbox): Rubin, leicht gerundete Buttons, Signature-Glanz, Scroll-Licht, bildlastig/ruhig. */
+::selection { background: var(--ruby); color: #ffffff; }
+:focus-visible { outline-color: var(--ruby-light); }
+.btn, .btn--line, .btn-primary, .btn-secondary, [data-hero-cta] { border-radius: var(--ecke) !important; transition: transform .35s cubic-bezier(0.43,0.195,0.02,1), background-color .35s cubic-bezier(0.43,0.195,0.02,1), color .35s cubic-bezier(0.43,0.195,0.02,1), border-color .35s cubic-bezier(0.43,0.195,0.02,1), box-shadow .35s cubic-bezier(0.43,0.195,0.02,1); }
+.btn:hover, .btn--line:hover, [data-hero-cta]:hover { transform: translateY(-1px); box-shadow: 0 6px 22px rgba(163,22,42,.22); }
+.btn:active, .btn--line:active, [data-hero-cta]:active { transform: translateY(0); }
+.sh-tag { background: var(--ruby); color: #fff; border-radius: var(--ecke); }
+.prow--rec { border-color: rgba(232,96,110,.7) !important; box-shadow: 0 0 0 1px rgba(232,96,110,.25), 0 18px 50px rgba(163,22,42,.2); }
+main p { max-width: 62ch; }
+.sh-card img, .prow img, main section img { transition: transform .6s cubic-bezier(0.43,0.195,0.02,1); }
+main a:hover img { transform: scale(1.04); }
+@media (prefers-reduced-motion: reduce) { main h1, main h2 { animation: none !important; } .btn:hover, .btn--line:hover, [data-hero-cta]:hover { transform: none; } }
+
+/* ---------- Detailfarbe Rubin, abgeleitet aus dem Bodenlicht der Drei-Autos-Filme ----------
+   deep = im Film gemessen, ruby = Flächen und Linien, light = kleine Schrift auf Schwarz. */
+/* Eine Eckenform für alle Kästen, Knöpfe, Felder und Bilder. Nur echte Kreise bleiben rund. */
+:root { --ecke: 6px; }
+:root { --ruby-deep: #5e0812; --ruby: #a3162a; --ruby-light: #e8606e; }
+[data-shell="public"] .wgt .sh-cue i { background: linear-gradient(var(--ruby-light), transparent); }
+[data-shell="public"] .wgt .sh-hs__bar i { background: var(--ruby); }
+[data-shell="public"] .wgt .reel .kicker { color: var(--ruby-light) !important; }
+[data-shell="public"] .wgt .hero__offer a { text-decoration-color: var(--ruby-light); }
+[data-shell="public"] .wgt .sh-weg__liste li::before { color: var(--ruby-light); }
+[data-shell="public"] .wgt .sh-loc__switch a[aria-current="page"] { border-color: var(--ruby-light); }
+[data-shell="public"] .wgt .sh-end { background: radial-gradient(120% 80% at 85% 100%, rgba(163,22,42,.2), transparent 60%); }
+
+/* ---------- Eine Filmbühne für Intro und Scrollfilm (30.12.2026) ----------
+   --cam (0 bis 1) setzt home-scroll-film: 0 = Bildausschnitt im Hero, 1 = bildfüllend.
+   Beide Filme liegen im selben 16:9-Rahmen, deshalb gibt es zwischen ihnen keinen Schnitt. */
+[data-shell="public"][data-shell] .wgt.wgt-root main .reel__media { background: #000; }
+[data-shell="public"][data-shell] .wgt.wgt-root main .reel__ch--0 { background: none; }
+[data-shell="public"][data-shell] .wgt.wgt-root main .reel__ch--0::after { content: none; }
+.wgt .reel__stage {
+  /* Feste Größe im Layout. Das Heranfahren läuft nur über transform (--zx/--zy/--zs aus home-scroll-film.ts),
+     damit sich nichts verschiebt (CLS). */
+  --from: 66vw; --edge: calc(5% * (1 - var(--cam, 0)));
+  position: absolute; aspect-ratio: 16 / 9; top: calc(50% - var(--from) * 9 / 32); right: 0; width: var(--from);
+  transform: translate(var(--zx, 0px), var(--zy, 0px)) scale(var(--zs, 1));
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--edge)); mask-image: linear-gradient(90deg, transparent, #000 var(--edge));
+}
+[data-shell="public"][data-shell] .wgt.wgt-root main .reel__stage :is(.sh-hero__film, .reel__poster, .reel__video) {
+  position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; transform: none; pointer-events: none;
+}
+[data-shell="public"] .wgt .reel__stage .sh-hero__film { z-index: 1; }
+[data-shell="public"] .wgt .reel__stage .reel__video { z-index: 2; }
+[data-shell="public"] .wgt .sh-hero__film[data-blocked] { display: none; }
+@media (prefers-reduced-motion: reduce) { [data-shell="public"] .wgt .sh-hero__film { display: none; } }
+@media (min-width: 1100px), (min-width: 900px) and (orientation: landscape), (min-width: 700px) and (max-height: 560px) {
+  [data-shell="public"][data-shell] .wgt.wgt-root main .reel__ch--0 { justify-content: center; }
+  [data-shell="public"][data-shell] .wgt.wgt-root main .reel__ch--0 > :is(.kicker, .hero__title, .hero__slogan, .hero__lead, .hero__actions, .hero__offer) {
+    max-width: calc(34vw - var(--sb-pad) - 8px);
+  }
+  [data-shell="public"][data-shell] .wgt.wgt-root main .reel__ch--0 .hero__title { font-size: clamp(1.5rem, 2.75vw, 4rem) !important; line-height: 1.08 !important; }
+  [data-shell="public"][data-shell] .wgt.wgt-root main .reel__ch--0 .hero__actions { flex-direction: column; align-items: stretch; }
+}
+@media (max-width: 899px) and (min-height: 561px), (max-width: 1099px) and (orientation: portrait), (max-width: 699px) {
+  [data-shell="public"][data-shell] .wgt.wgt-root main .reel__ch--0 { justify-content: flex-start; padding-top: calc(56px + 45vw + env(safe-area-inset-top)); }
+  .wgt .reel__stage {
+    --from: 100vw; --start: calc(56px + env(safe-area-inset-top));
+    top: var(--start);
+    -webkit-mask-image: linear-gradient(transparent, #000 calc(8% * var(--cam, 0)), #000 calc(74% + 14% * var(--cam, 0)), transparent);
+    mask-image: linear-gradient(transparent, #000 calc(8% * var(--cam, 0)), #000 calc(74% + 14% * var(--cam, 0)), transparent);
+  }
+}
+@media (max-width: 767px) {
+  /* Die Handyversion zeigt die mittleren 810 von 1920 Bildpunkten: erst heranfahren, dann übernimmt sie genau dort. */
+  [data-shell="public"][data-shell] .wgt.wgt-root main .reel__stage .reel__video { left: 50%; right: auto; width: 42.1875%; translate: -50% 0; }
+}
+@media (max-width: 699px) {
+  /* Bewertung steht über den Dächern, das lange Wort der H1 bleibt ganz. */
+  .wgt .reel__stage { --start: calc(88px + env(safe-area-inset-top)); }
+  [data-shell="public"][data-shell] .wgt.wgt-root main .reel__ch--0 { padding-top: calc(100px + 50vw + env(safe-area-inset-top)); }
+  [data-shell="public"][data-shell] .wgt.wgt-root main .reel__ch--0 .hero__title { font-size: clamp(1.4rem, 8.4vw, 3.4rem) !important; line-height: 1.08 !important; }
+}
+
+/* Der Hero-Text ist ausgeblendet, bevor die Autos hinter ihn fahren. */
+@media (prefers-reduced-motion: no-preference) and (min-height: 561px) {
+  [data-shell="public"][data-shell] .wgt.wgt-root main .reel__ch--0 > * { opacity: calc(1 - var(--sh-p, 0) * 2.6); }
+}
+
+@media (min-width: 1200px) { .sh-step__t { font-size: clamp(1.3rem, 1.75vw, 2rem) !important; } }
+/* Schmale Titelspalte: "Fahrzeugaufbereitung" bleibt ein Wort. */
+@media (min-width: 900px) { [data-shell="public"] .wgt main .sbs__h .sh-h2 { font-size: clamp(1.7rem, 2.9vw, 3.2rem) !important; } }
+
+/* ---------- Innenraumfoto im zweiten Filmkapitel: öffnet sich mit --in (0 bis 1, home-scroll-film.ts) ---------- */
+.wgt .reel__inside { margin: 0 0 1.75rem; overflow: hidden; aspect-ratio: 48 / 25; clip-path: inset(calc((1 - var(--in, 1)) * 50%) 0); border-block: 1px solid var(--ruby); }
+[data-shell="public"] .wgt main .reel__inside img { display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; scale: calc(1.14 - var(--in, 1) * .14); filter: brightness(calc(.35 + var(--in, 1) * .55)); }
+@media (min-width: 768px) {
+  .wgt .reel__chapter--inside .wrap { display: grid; grid-template-columns: minmax(0, 58fr) minmax(0, 42fr); grid-template-rows: 1fr auto auto auto 1fr; column-gap: clamp(1.5rem, 3vw, 3.5rem); }
+  .wgt .reel__inside { grid-column: 1; grid-row: 1 / -1; align-self: center; width: 100%; max-width: 960px; margin: 0; }
+  .wgt .reel__chapter--inside .kicker { grid-area: 2 / 2; }
+  .wgt .reel__chapter--inside h2 { grid-area: 3 / 2; }
+  .wgt .reel__chapter--inside p:last-child { grid-area: 4 / 2; }
+}
+[data-shell="public"] .wgt .reel + .sh-pk { border-top: 0; padding-top: clamp(3rem, 6vw, 5rem); }
+/* Kurzer Satz über den Paketen: eine Zeile je Aussage. */
+[data-shell="public"] .wgt main .reel > .sh-stmt .sh-stmt__in { min-height: 64vh; min-height: 64svh; max-width: none; padding: 3rem var(--sb-pad); }
+[data-shell="public"] .wgt main .reel > .sh-stmt .sh-stmt__p { max-width: 54ch; }
+@media (min-width: 768px) and (min-height: 561px) and (prefers-reduced-motion: no-preference) {
+  [data-shell="public"][data-shell][data-shell] .wgt.wgt .reel > .reel__chapter--inside::after { background: linear-gradient(270deg, rgba(4,5,7,.94), rgba(4,5,7,.8) 42%, rgba(4,5,7,.3) 75%, transparent); }
+}
+[data-shell="public"] .wgt main .reel > .sh-stmt h2 { max-width: none; }
+@media (max-width: 480px) { [data-shell="public"] .wgt main .reel > .sh-stmt h2 { font-size: min(8vw, 2rem) !important; } }
+
+/* ---------- Rubinlicht: Zeile für Zeile, die Verläufe setzt ruby-light.ts ---------- */
+/* Feste Schriftfarbe: Manche Überschriften tragen ihr Weiß als Verlauf und sind selbst durchsichtig. */
+:root { --ruby-run: #e3203f; --lit-ink: #fff; }
+[data-shell="public"][data-shell] main :is(h2, h3)[data-lit] {
+  background-repeat: no-repeat !important;
+  -webkit-background-clip: text !important; background-clip: text !important;
+  -webkit-text-fill-color: transparent !important; text-shadow: none !important;
+}
+[data-shell="public"] main :is(h2, h3)[data-lit]::before { -webkit-text-fill-color: currentColor; }
+
+/* Hero-Überschrift: ein Lichtlauf beim Laden, passend zum Licht im Intro. Der Text ist dabei durchgehend lesbar. */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes ruby-title { from { background-position: 100% 0; } to { background-position: 0 0; } }
+  [data-shell="public"][data-shell] .wgt.wgt-root main .reel__ch--0 .hero__title {
+    background: linear-gradient(100deg, #f2f1ee 40%, #ff9aa5 46%, #ff2f4f 50%, #ff9aa5 54%, #f2f1ee 60%) 0 0 / 300% 100% no-repeat;
+    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+    animation: ruby-title 4.4s .5s cubic-bezier(.45, 0, .3, 1) backwards;
+  }
+}
+
+/* ---------- Knöpfe, Fotos und Zeilen: Auftritt mit rotem Lichtstreifen ---------- */
+@keyframes ruby-open { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes ruby-lift { from { clip-path: inset(100% 0 0 0); scale: 1.03; } to { clip-path: inset(0 0 0 0); scale: 1; } }
+@keyframes ruby-sweep { from { transform: translateX(-110%); } to { transform: translateX(110%); } }
+@keyframes ruby-line { from { background-size: 0 1px; } to { background-size: 100% 1px; } }
+main :is(.btn, .btn-primary, .btn-secondary)[data-lit-in] { position: relative; overflow: hidden; animation: ruby-open 1.1s var(--lit-delay, 0ms) var(--forge-ease) backwards; }
+main :is(.btn, .btn-primary, .btn-secondary)[data-lit-in]::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; transform: translateX(-110%);
+  background: linear-gradient(100deg, transparent 20%, rgba(227,32,63,.38) 50%, transparent 80%);
+  animation: ruby-sweep 1.6s calc(var(--lit-delay, 0ms) + 250ms) ease-in-out both;
+}
+main :is(.sh-step > img, .sh-ba__stage, .ph-row > figure)[data-lit-in] { animation: ruby-lift 1.6s var(--lit-delay, 0ms) var(--forge-ease) backwards; }
+[data-shell="public"] .wgt main .sh-partner a[data-lit-in] {
+  background: linear-gradient(var(--ruby-light), var(--ruby-light)) 0 100% / 100% 1px no-repeat;
+  animation: ruby-line 1.3s var(--lit-delay, 0ms) var(--forge-ease) backwards;
+}
+
+/* ---------- Kundenfotos als Stapel: kommt als schmales Fenster, zieht auf volle Breite auf,
+   das vorige tritt dahinter zurück. --in / --out setzt sandbox-home-motion.ts. ---------- */
+.wgt .sh-stack { list-style: none; margin: 0; padding: 0; }
+.wgt .sh-shot__in { position: relative; overflow: hidden; background: #050608; }
+[data-shell="public"] .wgt main .sh-shot img { display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; }
+.wgt .sh-shot__in::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(rgba(4,5,7,.45), transparent 22%, transparent 45%, rgba(4,5,7,.86)), linear-gradient(90deg, rgba(4,5,7,.62), transparent 60%); }
+.wgt .sh-shot__c { position: absolute; z-index: 2; left: var(--sb-pad); right: var(--sb-pad); bottom: clamp(2rem, 7vh, 5rem); }
+[data-shell="public"] .wgt main .sh-shot__c h3, [data-shell="public"] .wgt main .sh-film__t { margin: .7rem 0 .8rem; font-size: clamp(2.1rem, 4.2vw, 4.2rem) !important; line-height: 1.05 !important; }
+[data-shell="public"] .wgt main .sh-shot__c .sh-ul { display: inline-flex; min-height: 44px; align-items: center; gap: .4em; margin-top: .35rem; color: #fff; }
+[data-shell="public"] .wgt main .sh-shot__c > p:not(.sh-eyebrow) { margin: 0; max-width: 40ch; color: #e5e6e9; }
+.wgt .sh-film { display: grid; gap: 2rem; padding: clamp(3rem, 8vw, 7rem) var(--sb-pad) 0; }
+.wgt .sh-film > div > p:last-child { margin: 0; max-width: 42ch; }
+.wgt .sh-film .showcase { width: min(100%, 340px); justify-self: center; }
+@media (min-width: 768px) { .wgt .sh-film { grid-template-columns: 1fr 1fr; align-items: center; } }
+@media (max-width: 767px) { .wgt .sh-shot__c { bottom: calc(var(--bottom-bar, 0px) + 2rem); } }
+@media screen and (prefers-reduced-motion: no-preference) and (min-height: 561px) {
+  .wgt .sh-shot { position: sticky; top: 0; height: 100vh; height: 100svh; }
+  .wgt .sh-shot:not(:last-child) { margin-bottom: 38vh; margin-bottom: 38svh; }
+  .wgt .sh-shot__in {
+    --gap: calc((1 - var(--in, 1)) * 1%);
+    height: 100%; transform-origin: 50% 30%;
+    clip-path: inset(0 calc(var(--gap) * 9) round calc((1 - var(--in, 1)) * 28px));
+    scale: calc(1 - var(--out, 0) * .05);
+  }
+  [data-shell="public"] .wgt main .sh-shot img { scale: calc(1.12 - var(--in, 1) * .1 + var(--out, 0) * .03); translate: 0 calc((1 - var(--in, 1)) * -6%); }
+  /* Rote Lichtkante am oberen Rand, solange das Foto unterwegs ist. */
+  .wgt .sh-shot__in::after { content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none; border-top: 2px solid var(--ruby-light); background: linear-gradient(rgba(163,22,42,.2), transparent 7%); opacity: min(1, (1 - var(--in, 1)) * 3); }
+  .wgt .sh-shot::after { content: ""; position: absolute; inset: 0; z-index: 4; pointer-events: none; background: #000; opacity: calc(var(--out, 0) * .78); }
+}
+@media (prefers-reduced-motion: reduce), (max-height: 560px), print {
+  .wgt .sh-stack { display: grid; gap: 1.5rem; padding: 0 var(--sb-pad); }
+  .wgt .sh-shot__in { aspect-ratio: 4 / 3; max-height: 80vh; width: 100%; }
+}
+
+/* ---------- Bilder der Unterseiten (page-photos.tsx) ---------- */
+[data-shell="public"][data-shell][data-shell] .wgt main :is(.ph-band, .ph-row) { grid-column: 1 / -1 !important; margin-block: clamp(2.5rem, 6vw, 5.5rem) !important; padding: 0; }
+[data-shell="public"][data-shell][data-shell] .wgt main .ph-band {
+  position: relative; overflow: hidden; width: 100vw; max-width: none !important; height: clamp(300px, 68vh, 720px); margin-inline: calc(50% - 50vw) !important; background: #050608;
+  clip-path: inset(0 calc((1 - var(--in, 1)) * 8%) round calc((1 - var(--in, 1)) * 28px));
+}
+[data-shell="public"][data-shell] .wgt main :is(.ph-band, .ph-row > figure) img { display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; border-radius: 0; }
+[data-shell="public"][data-shell] .wgt main .ph-band img { scale: calc(1.12 - var(--in, 1) * .1); }
+.wgt .ph-band::after { content: ""; position: absolute; inset: 0; pointer-events: none; border-top: 2px solid var(--ruby-light); background: linear-gradient(rgba(163,22,42,.2), transparent 9%); opacity: min(1, (1 - var(--in, 1)) * 3); }
+[data-shell="public"][data-shell] .wgt main .ph-row { display: grid; grid-template-columns: 1.35fr 1fr 1fr; gap: clamp(.6rem, 1.2vw, 1.25rem); max-width: none !important; }
+[data-shell="public"][data-shell][data-shell] .wgt main > .ph-row { padding-inline: var(--sb-pad); }
+.wgt .ph-row > figure { position: relative; overflow: hidden; margin: 0; height: clamp(320px, 40vw, 620px); background: #050608; }
+.wgt :is(.ph-band, .ph-row) figcaption { position: absolute; z-index: 1; left: 1rem; bottom: .9rem; margin: 0; font-size: 11px !important; line-height: 1; letter-spacing: .2em; text-transform: uppercase; color: #fff; text-shadow: 0 1px 8px #000; }
+.wgt .ph-band figcaption { left: var(--sb-pad); bottom: 1.5rem; }
+@media (max-width: 767px) {
+  [data-shell="public"][data-shell][data-shell] .wgt main .ph-band { height: clamp(260px, 52vh, 460px); }
+  [data-shell="public"][data-shell] .wgt main .ph-row { grid-template-columns: 1fr 1fr; }
+  .wgt .ph-row > figure { height: 58vw; }
+  .wgt .ph-row > figure:first-child { grid-column: 1 / -1; height: 72vw; }
+}
+
+/* ---------- Überschriften in der Schrift des Logos (Auftrag 30.12.2026) ----------
+   WG Headline = Michroma (OFL), auf deutsche Zeichen gekürzt, mit ergänztem Euro-Zeichen, auf die Strichstärke des Logos gebracht und auf 68 % skaliert, weil sie sehr breit läuft.
+   Die Skalierung steckt in der Datei, die Schriftgrößen der Seite gelten dadurch weiter. */
+@font-face { font-family: "WG Headline"; font-weight: 100 900; font-display: swap; src: url("/fonts/de-v1/wg-headline-v3.woff2") format("woff2"); }
+@font-face { font-family: "WG Headline Ersatz"; font-weight: 100 900; src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("Roboto"); size-adjust: 98.23%; ascent-override: 80.04%; descent-override: 18.39%; line-gap-override: 0%; }
+[data-shell="public"][data-shell][data-shell] main :is(h1, h2, h3) {
+  font-family: "WG Headline", "WG Headline Ersatz", sans-serif !important;
+  font-weight: 400 !important; letter-spacing: 0 !important; line-height: .96 !important; hyphens: manual;
+}
+/* ---------- Abstand zum Fließtext (Auftrag 30.12.2026): Überschriften weiß, kräftig und größer, Texte ruhiger ---------- */
+[data-shell="public"] { --sb-copy: #b7babf; }
+[data-shell="public"] .wgt.wgt { --section-size: clamp(1.75rem, 8vw, 2.7rem); }
+@media (min-width: 1000px) { [data-shell="public"] .wgt.wgt { --section-size: clamp(2.05rem, 3.3vw, 3.4rem); } }
+[data-shell="public"][data-shell][data-shell] main :is(h1, h2, h3):not(.chrome) { color: #fff; }
+/* Reines Weiß statt Grauverlauf. Während des Lichtlaufs gilt der Verlauf aus ruby-light.ts. */
+[data-shell="public"][data-shell][data-shell] main :is(h2, h3):not([data-lit]) { color: #fff; background: none; -webkit-text-fill-color: #fff; }
+/* Größen je Ebene. Die Obergrenzen halten lange Wörter wie „Fahrzeugaufbereitung“ in einer Zeile. */
+[data-shell="public"][data-shell][data-shell] main .sh-h2 { font-size: clamp(2.05rem, 4.4vw, 4rem) !important; }
+[data-shell="public"][data-shell][data-shell] main .sbs__h .sh-h2 { font-size: clamp(1.95rem, 3.1vw, 3.4rem) !important; }
+[data-shell="public"][data-shell][data-shell] main .reel__chapter h2 { font-size: clamp(2rem, 3.4vw, 3.5rem) !important; }
+[data-shell="public"][data-shell][data-shell] main :is(h3.font-display, .pricing-card-title, .sh-stp__t, .sh-loc h3) { font-size: clamp(1.45rem, 1.1rem + 1vw, 2rem) !important; }
+[data-shell="public"][data-shell][data-shell] main .sh-weg h3 { font-size: clamp(1.4rem, 1.1rem + .8vw, 1.85rem) !important; }
+[data-shell="public"][data-shell][data-shell] main .sh-step__t { font-size: clamp(1.6rem, 1.9vw, 2.1rem) !important; }
+[data-shell="public"][data-shell][data-shell] main h3.heading-3 { font-size: clamp(1.12rem, .65rem + 1.1vw, 1.75rem) !important; }
+[data-shell="public"][data-shell][data-shell] main h3.h3 { font-size: clamp(1.3rem, 1.75vw, 1.7rem) !important; }
+[data-shell="public"][data-shell][data-shell] main h3.prow__t { font-size: clamp(1.35rem, 1.6vw, 1.75rem) !important; }
+@media (max-width: 480px) { [data-shell="public"][data-shell][data-shell] main .phero__title { font-size: min(8.2vw, 2.4rem) !important; } }
+@media (max-width: 480px) { [data-shell="public"][data-shell][data-shell] main .customer-photo-grid h3.heading-3, [data-shell="public"][data-shell][data-shell] main .grid-cols-2 h3.heading-3 { font-size: .95rem !important; } }
+/* Fließtext direkt unter einer Überschrift: ruhigeres Grau (Kontrast über 9:1) und etwas mehr Luft. */
+[data-shell="public"][data-shell][data-shell] main :is(h2, h3) + p:not(.sh-eyebrow, .kicker, .loc__status, [class*="price"], .font-display) { color: var(--sb-copy); margin-top: max(.85rem, .7em); }
+[data-shell="public"][data-shell][data-shell] main :is(h2, h3) ~ :is(p, ul, ol):not(.sh-eyebrow, .kicker, .loc__status, [class*="price"], .font-display, .sh-loc__links) { color: var(--sb-copy); }
+
+:is(.ph-row > figure, .reel__inside, .sh-step > img, .prow, .sh-ba__stage) { border-radius: var(--ecke); }
+
+/* ---------- Metallic-Lacke (Auftrag 30.12.2026) ----------
+   Vier Lacke für die Pakete: Graphit, Rubin, Titan, Schwarzchrom. Jeder besteht aus Lichtkante, Verlauf und feinem Metallkorn.
+   Die hellste Stelle bleibt dunkel genug für lesbaren Text. Beim Überfahren wandert das Licht einmal über den Lack. */
+[data-shell="public"] {
+  --korn: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='k'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 1.5 0 0 0 -.78'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23k)' opacity='.2'/%3E%3C/svg%3E");
+  --lack: linear-gradient(118deg, #23272c 0%, #121418 24%, #3b4149 43%, #1a1d21 58%, #0f1114 78%, #2a2e34 100%);
+  --kante: linear-gradient(150deg, #aeb5be, #3a3f46 28%, #22262b 60%, #7c848e);
+  --chrom: linear-gradient(180deg, #fff 8%, #d3d7dc 44%, #959ca6 53%, #eceef0 78%, #fff);
+  --rubin-metall: linear-gradient(112deg, #6d0f1f, #a3162a 30%, #d8465a 48%, #a3162a 62%, #5e0812);
+  --sb-silver: linear-gradient(180deg, #fff 0%, #e6e8eb 44%, #bfc4ca 52%, #dfe2e6 76%, #fbfbfc 100%);
+}
+[data-lack="premium"] { --lack: linear-gradient(118deg, #4f0b18 0%, #22050b 24%, #7d1729 43%, #37080f 58%, #1a0408 78%, #58101d 100%); --kante: linear-gradient(150deg, #f0a0ab, #a3162a 26%, #4a0a16 60%, #e8606e); }
+[data-lack="keramik"] { --lack: linear-gradient(118deg, #2c3640 0%, #141a20 24%, #45525f 43%, #202830 58%, #11161b 78%, #35404b 100%); --kante: linear-gradient(150deg, #dbe6f0, #5d6c7a 28%, #2b343d 60%, #a9bccd); }
+[data-lack="highend"] { --lack: linear-gradient(118deg, #101113 0%, #040405 30%, #45474b 42%, #0b0c0d 47%, #030304 76%, #2c2e31 100%); --kante: linear-gradient(150deg, #fff, #6f7378 24%, #1b1c1e 55%, #e4e6e8); }
+[data-shell="public"][data-shell][data-shell] .wgt main :is([data-lack], .pricing-vehicle, .kf-paket, .sh-weg) {
+  border: 1px solid transparent !important; border-radius: var(--ecke);
+  background: var(--korn) 0 0 / 180px padding-box, var(--lack) 0 0 / 180% 100% padding-box, var(--kante) border-box !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14), 0 22px 48px -26px #000 !important;
+  transition: background-position 1.1s var(--forge-ease) !important;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  [data-shell="public"][data-shell][data-shell] .wgt main :is([data-lack], .pricing-vehicle):hover { background-position: 0 0, 70% 0, 0 0 !important; }
+}
+[data-shell="public"][data-shell][data-shell] .wgt main .sh-pk__grid { gap: clamp(.7rem, 1vw, 1rem); border: 0; }
+[data-shell="public"][data-shell][data-shell] .wgt main .sh-pk__grid > [data-lack] { padding: clamp(1.25rem, 1.8vw, 1.75rem); }
+[data-shell="public"][data-shell] .wgt .sh-pkg--rec::before { content: none; }
+/* Texte auf Lack etwas heller, Preise in Chrom. */
+[data-shell="public"][data-shell][data-shell] .wgt main :is([data-lack], .pricing-vehicle, .kf-paket) :is(p, li, dt, small) { color: #d6d8dc; }
+[data-shell="public"][data-shell][data-shell] .wgt main :is([data-lack] .prow__price > span, [data-lack] .pack__price > :not(small)) {
+  background: var(--chrom); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent;
+}
+[data-shell="public"][data-shell][data-shell] .wgt main [data-lack] :is(.btn, .btn-secondary):not(:hover) { background: rgba(5, 6, 8, .42); border-color: rgba(255, 255, 255, .42); }
+[data-shell="public"][data-shell][data-shell] .wgt main :is(.sh-tag, .pack__tag) { background: var(--rubin-metall); color: #fff; border: 1px solid rgba(255, 190, 198, .55); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35); }
+@media (forced-colors: active) { [data-shell="public"] .wgt main [data-lack] .prow__price > span { -webkit-text-fill-color: currentColor; color: CanvasText; background: none; } }
+[data-shell="public"][data-shell][data-shell] .wgt main [data-lack] :is(.btn, .btn-secondary):hover { background: rgba(5, 6, 8, .6) !important; border-color: #fff !important; color: #fff !important; }
+
+
+/* ---------- Menü wie der Rest (Auftrag 30.12.2026): Graphit-Lack mit Rubin-Glühen, Logo-Schrift, Haarlinien.
+   Nur Optik. Reihenfolge, Texte, Ziele und Verhalten des Dialogs bleiben unverändert. */
+[data-shell="public"][data-shell] .wgt dialog.menu {
+  background-color: #060709;
+  background-image:
+    var(--korn),
+    radial-gradient(620px 320px at 88% -6%, rgba(163, 22, 42, .16), transparent 62%),
+    radial-gradient(760px 520px at -12% 112%, rgba(70, 80, 92, .12), transparent 60%),
+    linear-gradient(112deg, #171a1e 0%, #0a0c0e 34%, #1b1f24 52%, #08090b 74%, #121519 100%);
+  background-size: 180px, auto, auto, 180% 100%;
+  box-shadow: -28px 0 70px rgba(0, 0, 0, .55);
+}
+[data-shell="public"][data-shell] .wgt dialog.menu::backdrop { background: rgba(3, 4, 7, .66); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+[data-shell="public"][data-shell] .wgt dialog.menu::-webkit-scrollbar { width: 10px; }
+[data-shell="public"][data-shell] .wgt dialog.menu::-webkit-scrollbar-thumb { background: linear-gradient(180deg, #c9ced5, #5d646d 45%, #2c3036 60%, #9aa1a9); border-radius: 999px; border: 2px solid #07080a; }
+[data-shell="public"][data-shell] .wgt dialog.menu::-webkit-scrollbar-track { background: transparent; }
+[data-shell="public"][data-shell][data-shell] .wgt .hdr--menu {
+  background: linear-gradient(180deg, rgba(7, 8, 10, .88), rgba(7, 8, 10, .58));
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(255, 255, 255, .12);
+  box-shadow: inset 0 -1px 0 rgba(163, 22, 42, .16);
+}
+[data-shell="public"][data-shell] .wgt dialog.menu .hdr__logo { visibility: visible; }
+[data-shell="public"][data-shell] .wgt dialog.menu .hdr__menu { color: #f2f1ee; transition: color .3s var(--forge-ease); }
+[data-shell="public"][data-shell] .wgt dialog.menu .hdr__menu:hover { color: var(--ruby-light); }
+[data-shell="public"][data-shell] .wgt dialog.menu :is(a, button):focus-visible { outline-color: var(--ruby-light) !important; }
+/* Actions oben: gleich geformt, Glanzkante oben. */
+[data-shell="public"][data-shell][data-shell] .wgt dialog.menu .mn__go .btn {
+  border-radius: var(--ecke) !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 12px 28px -16px #000;
+}
+[data-shell="public"][data-shell][data-shell] .wgt dialog.menu .mn__go .btn:not(.btn--solid) { background: linear-gradient(180deg, rgba(255, 255, 255, .07), rgba(255, 255, 255, .015)); }
+/* Gruppenkopf: Rubin-Kennzeichnung statt nur grau. */
+[data-shell="public"][data-shell][data-shell] .wgt dialog.menu .mn__h {
+  color: var(--ruby-light); letter-spacing: .22em; border-bottom-color: rgba(255, 255, 255, .14);
+}
+[data-shell="public"][data-shell][data-shell] .wgt dialog.menu .mn__h::before {
+  content: ""; display: inline-block; width: 22px; height: 1px; margin-right: 10px; vertical-align: middle;
+  background: linear-gradient(90deg, var(--ruby), var(--ruby-light));
+}
+/* Links in der Logo-Schrift, mit ruhigem Farbverlauf beim Darüberfahren. */
+[data-shell="public"][data-shell][data-shell] .wgt dialog.menu .mn__g a {
+  font-family: "WG Headline", "WG Headline Ersatz", sans-serif !important;
+  font-size: clamp(1rem, .92rem + .45vw, 1.18rem) !important; font-weight: 400 !important; line-height: 1.2 !important;
+  color: #e9eaec; background: linear-gradient(var(--ruby), var(--ruby-light)) 0 96% / 0% 1px no-repeat;
+  transition: color .3s var(--forge-ease), transform .3s var(--forge-ease), background-size .45s var(--forge-ease);
+}
+[data-shell="public"][data-shell][data-shell] .wgt dialog.menu .mn__g a:hover { color: #fff; transform: translateX(4px); background-size: 100% 1px; }
+[data-shell="public"][data-shell][data-shell] .wgt dialog.menu .mn__g a small { font-family: var(--sb-sans); font-size: var(--note-size); color: #9aa0a8; letter-spacing: .02em; }
+/* Pakete als kleine Lack-Kästen wie auf der Startseite. */
+[data-shell="public"][data-shell][data-shell] .wgt dialog.menu .mn__g--pk ul { display: grid; gap: 8px; }
+[data-shell="public"][data-shell][data-shell] .wgt dialog.menu .mn__g--pk a {
+  border: 1px solid rgba(255, 255, 255, .14); border-radius: var(--ecke); padding: 10px 14px; min-height: 48px;
+  background-image: linear-gradient(118deg, #23272c, #121418 34%, #33383f 52%, #141619 78%, #22262b);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12);
+}
+[data-shell="public"][data-shell][data-shell] .wgt dialog.menu .mn__g--pk li:nth-child(2) a {
+  border-color: rgba(240, 120, 135, .45);
+  background-image: linear-gradient(118deg, #4f0b18, #22050b 34%, #7d1729 52%, #37080f 78%, #58101d);
+}
+[data-shell="public"][data-shell][data-shell] .wgt dialog.menu .mn__g--pk li:nth-child(3) a {
+  background-image: linear-gradient(118deg, #2c3640, #141a20 34%, #3d4a56 52%, #202830 78%, #2e3944);
+}
+[data-shell="public"][data-shell][data-shell] .wgt dialog.menu .mn__g--pk li:nth-child(4) a {
+  background-image: linear-gradient(118deg, #101113, #040405 34%, #3a3c40 50%, #0b0c0d 76%, #232527);
+}
+[data-shell="public"][data-shell][data-shell] .wgt dialog.menu .mn__g--pk a small {
+  background: var(--chrom); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent;
+}
+@media (forced-colors: active) { [data-shell="public"] dialog.menu .mn__g--pk a small { -webkit-text-fill-color: currentColor; color: CanvasText; background: none; } }

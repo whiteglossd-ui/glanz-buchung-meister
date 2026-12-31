@@ -1,10 +1,11 @@
 import { exitOnScrollDown } from "@/lib/page-motion";
+import { clearLight, paintLight } from "@/lib/ruby-light";
 
 /**
  * Scrollgekoppelte Kapitel der Startseite im Sandbox-Aufbau (15.12.2026):
- * Hero-Ausstieg, Statement Wort für Wort, Hintergrund-Parallaxe und Auftritt der Blöcke.
- * Kein Abschnitt hält die Seite fest (Lars, 25.12.2026): Ablauf und Galerie scrollen normal mit,
- * die Galerie lässt sich seitwärts wischen oder mit den Pfeilen blättern.
+ * Hero-Ausstieg, Statement, Hintergrund-Parallaxe und Auftritt der Blöcke.
+ * Die Seite scrollt überall normal weiter. Nur die Kundenfotos stapeln sich (Auftrag 30.12.2026):
+ * Jedes Foto bleibt stehen, bis sich das nächste darübergeschoben hat.
  * Alles läuft nur beim Herunterscrollen. Beim Zurückscrollen bleibt der erreichte Stand stehen.
  * Nur Klassen und transform werden gesetzt; ohne Bewegung (reduced motion)
  * oder in flachen Fenstern zeigt das CSS alle Inhalte statisch.
@@ -12,11 +13,11 @@ import { exitOnScrollDown } from "@/lib/page-motion";
 export function sandboxHomeMotion(root: HTMLElement, signal: AbortSignal) {
   const still = matchMedia("(prefers-reduced-motion: reduce), (max-height: 560px)");
   const stmt = root.querySelector<HTMLElement>(".sh-stmt");
-  const words = stmt ? [...stmt.querySelectorAll<HTMLElement>(".sh-word")] : [];
   const stmtP = stmt?.querySelector<HTMLElement>(".sh-stmt__p");
-  const track = root.querySelector<HTMLElement>(".sh-track");
-  const trackBar = root.querySelector<HTMLElement>(".sh-hs__bar i");
-  const trackButtons = [...root.querySelectorAll<HTMLButtonElement>("[data-track]")];
+  const shots = [...root.querySelectorAll<HTMLElement>(".sh-shot")].map((shot) => ({
+    shot,
+    title: shot.querySelector<HTMLElement>("h3"),
+  }));
   const hero = root.querySelector<HTMLElement>(".reel__ch--0");
   const backdrops = [...root.querySelectorAll<HTMLElement>(".sbs__bg")].flatMap((frame) => {
     const image = frame.querySelector<HTMLElement>("img");
@@ -35,22 +36,32 @@ export function sandboxHomeMotion(root: HTMLElement, signal: AbortSignal) {
     return Math.min(1, Math.max(0, (innerHeight * 0.95 - r.top) / (innerHeight * 0.45 + r.height / 2)));
   };
 
-  // Galerie: Der Balken zeigt, wie weit man geblättert hat. Am Anfang und Ende ruht der passende Pfeil.
-  function drawTrack() {
-    if (!track) return;
-    const weg = track.scrollWidth - track.clientWidth;
-    const p = weg > 0 ? Math.min(1, Math.max(0, track.scrollLeft / weg)) : 1;
-    if (trackBar) trackBar.style.transform = `scaleX(${p})`;
-    for (const button of trackButtons) button.disabled = weg <= 0 || (button.dataset.track === "1" ? p >= 0.995 : p <= 0.005);
+  /** --in: Weg des Fotos vom unteren Rand bis zum Anschlag. --out: wie weit das nächste es verdeckt. */
+  function drawShots() {
+    const entered = shots.map(({ shot }) => Math.min(1, Math.max(0, 1 - shot.getBoundingClientRect().top / innerHeight)));
+    shots.forEach(({ shot, title }, i) => {
+      shot.style.setProperty("--in", entered[i].toFixed(4));
+      shot.style.setProperty("--out", (entered[i + 1] ?? 0).toFixed(4));
+      // Das Rubinlicht ist durch die Überschrift gelaufen, sobald das Foto steht.
+      const lit = Math.max(0, (entered[i] - 0.4) / 0.6);
+      if (title) paintLight(title, lit);
+    });
+  }
+  function clearShots() {
+    for (const { shot, title } of shots) {
+      shot.style.removeProperty("--in");
+      shot.style.removeProperty("--out");
+      if (title) clearLight(title);
+    }
   }
 
   function update() {
     pending = 0;
     if (still.matches) {
-      words.forEach((w) => w.classList.add("on"));
       stmtP?.classList.add("on");
       hero?.style.removeProperty("--sh-p");
       backdrops.forEach(({ image }) => { image.style.transform = ""; });
+      clearShots();
       return;
     }
     if (scrollY !== lastY) up = scrollY < lastY;
@@ -72,11 +83,11 @@ export function sandboxHomeMotion(root: HTMLElement, signal: AbortSignal) {
       depth.set(frame, k);
       image.style.transform = `translate3d(0,${(k * -14).toFixed(2)}%,0) scale(1.08)`;
     }
+    drawShots();
     if (stmt) {
       const satz = stmt.querySelector<HTMLElement>("h2") ?? stmt;
-      read = stmt.getBoundingClientRect().top >= innerHeight ? 0 : Math.max(read, progress(satz));
-      const lit = Math.round(Math.min(1, read * 1.1) * words.length);
-      words.forEach((w, i) => w.classList.toggle("on", i < lit));
+      // Wie das Rubinlicht: Der Stand folgt dem Scrollen in beide Richtungen, er bleibt nicht stehen.
+      read = stmt.getBoundingClientRect().top >= innerHeight ? 0 : progress(satz);
       stmtP?.classList.toggle("on", read > 0.82);
     }
     if (settling) request();
@@ -85,25 +96,34 @@ export function sandboxHomeMotion(root: HTMLElement, signal: AbortSignal) {
   const request = () => {
     if (!pending && !signal.aborted) pending = requestAnimationFrame(update);
   };
-  for (const button of trackButtons)
-    button.addEventListener("click", () => {
-      track?.scrollBy({ left: Number(button.dataset.track) * track.clientWidth * 0.8, behavior: still.matches ? "auto" : "smooth" });
-    }, { signal });
-  track?.addEventListener("scroll", drawTrack, { passive: true, signal });
+  // Mit der Tastatur zurück: Ein verdecktes Foto kommt nach vorn, sobald sein Link den Fokus bekommt.
+  shots.forEach(({ shot }, i) => shot.addEventListener("focusin", () => {
+    const next = shots[i + 1]?.shot;
+    if (still.matches || !next) return;
+    // Der Browser rollt den Link selbst ins Bild. Danach nachsehen, ob das nächste Foto ihn noch verdeckt.
+    setTimeout(() => {
+      if (!shot.contains(document.activeElement)) return;
+      if (next.getBoundingClientRect().top >= innerHeight) return;
+      // Stehende Fotos melden keine eigene Position, deshalb aus Höhe und Abstand berechnet.
+      const pitch = shot.offsetHeight + parseFloat(getComputedStyle(shot).marginBottom);
+      const start = (shot.parentElement?.getBoundingClientRect().top ?? 0) + scrollY;
+      window.scrollTo({ top: start + i * pitch, behavior: "instant" });
+    }, 120);
+  }, { signal }));
   addEventListener("scroll", request, { passive: true, signal });
-  addEventListener("resize", () => { drawTrack(); request(); }, { signal });
+  addEventListener("resize", request, { signal });
   still.addEventListener("change", request, { signal });
   signal.addEventListener("abort", () => {
     cancelAnimationFrame(pending);
     hero?.style.removeProperty("--sh-p");
     backdrops.forEach(({ image }) => { image.style.transform = ""; });
+    clearShots();
   }, { once: true });
-  drawTrack();
   request();
   revealBlocks(root, still, signal);
 }
 
-const BLOCKS = ".sh-step, .sh-track, .sh-tabs, .sh-pkg, .sh-pk__note, .sh-partner, .sh-stp, .sh-cta, .sh-acc, .sh-loc__switch";
+const BLOCKS = ".sh-step, .sh-tabs, .sh-pkg, .sh-pk__note, .sh-partner, .sh-stp, .sh-cta, .sh-acc, .sh-loc__switch";
 
 /**
  * Auftritt wie in der Sandbox: Karten steigen gestaffelt auf, Paketpreise zählen hoch.
@@ -130,8 +150,8 @@ function revealBlocks(root: HTMLElement, still: MediaQueryList, signal: AbortSig
       observer.unobserve(target);
       if (still.matches || !below.has(target) || target.matches(":focus-within")) continue;
       const animation = target.animate(
-        [{ opacity: 0, transform: "translateY(28px)" }, { opacity: 1, transform: "translateY(0)" }],
-        { id: "sh-rise", duration: 900, delay: order++ * 100, easing: "cubic-bezier(.23, 1, .32, 1)", fill: "backwards" },
+        [{ opacity: 0, transform: "translateY(14px)" }, { opacity: 1, transform: "translateY(0)" }],
+        { id: "sh-rise", duration: 1200, delay: order++ * 100, easing: "cubic-bezier(.23, 1, .32, 1)", fill: "backwards" },
       );
       running.add(animation);
       animation.onfinish = animation.oncancel = () => running.delete(animation);

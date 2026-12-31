@@ -51,7 +51,7 @@ html:has([data-shell="public"]){background:#07080a;-webkit-tap-highlight-color:t
 
 /* ---------- Buttons ---------- */
 [data-shell="public"] .wgt :is(.btn,.btn-primary,.btn-secondary){display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:52px;padding:0 30px;
-  border-radius:14px;font:400 13px/1 var(--sb-sans);letter-spacing:.2em;text-transform:uppercase;box-shadow:none;
+  border-radius:var(--ecke);font:400 13px/1 var(--sb-sans);letter-spacing:.2em;text-transform:uppercase;box-shadow:none;
   transition:transform .16s var(--sb-ease),background .2s,border-color .2s,filter .2s}
 [data-shell="public"] .wgt :is(.btn,.btn-primary,.btn-secondary):active{transform:scale(.97)}
 [data-shell="public"] .wgt :is(.btn--solid,.btn-primary),
@@ -110,13 +110,13 @@ html:has([data-shell="public"]){background:#07080a;-webkit-tap-highlight-color:t
 /* ---------- Cookie-Einstellungen: mobil schwebende Karte, ab 640px flache Leiste wie Vorlage ----------
    Schriftfamilie bleibt Arial (first-paint-fonts.css), damit die Zeilenumbrüche nicht vom Schriftladen abhängen.
    Ab 640px bleibt die Leiste flach, damit die Hero-Aktionen darüber Platz haben (QA hero-stability). */
-[data-shell="public"] .consent-banner{left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));border:1px solid var(--sb-line);border-radius:16px;
+[data-shell="public"] .consent-banner{left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));border:1px solid var(--sb-line);border-radius:var(--ecke);
   background:rgba(13,15,18,.94);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:var(--sb-fg);font-weight:400;box-shadow:0 20px 60px -20px rgba(0,0,0,.8)}
 [data-shell="public"] .consent-banner > div{flex-direction:column;align-items:stretch;gap:10px;padding:12px 14px;max-width:none}
 [data-shell="public"] .consent-banner #consent-title{font-size:11px;line-height:1.3;font-weight:400;letter-spacing:.2em;text-transform:uppercase;color:var(--sb-mute);margin-bottom:4px}
 [data-shell="public"] .consent-banner #consent-text{color:#d5d6d9;font-size:13px;line-height:1.45}
 [data-shell="public"] .consent-banner > div > :last-child{display:flex;gap:8px;width:100%}
-[data-shell="public"] .consent-banner .btn{flex:1;min-height:42px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:transparent;color:var(--sb-fg);
+[data-shell="public"] .consent-banner .btn{flex:1;min-height:42px;border-radius:var(--ecke);border:1px solid rgba(255,255,255,.3);background:transparent;color:var(--sb-fg);
   font-size:13px;line-height:1;font-weight:400;letter-spacing:.06em;text-transform:none;box-shadow:none;outline-offset:2px}
 @media (min-width:640px){
   [data-shell="public"] .consent-banner{left:0;right:0;bottom:0;max-width:none;border-width:1px 0 0;border-radius:0;box-shadow:none}
@@ -132,7 +132,7 @@ html:has([data-shell="public"]){background:#07080a;-webkit-tap-highlight-color:t
   [data-shell="public"] .consent-banner{bottom:calc(var(--bottom-bar) + 6px)}
   [data-shell="public"] .mobile-contact{background:linear-gradient(transparent,rgba(7,8,10,.92) 38%);border-top:0;
     padding:14px var(--sb-pad) calc(10px + env(safe-area-inset-bottom));grid-template-columns:1fr 1.7fr 1fr;gap:8px}
-  [data-shell="public"] .mobile-contact :is(a,button){min-height:48px;border-radius:14px;border:1px solid rgba(255,255,255,.28);background:rgba(7,8,10,.6);
+  [data-shell="public"] .mobile-contact :is(a,button){min-height:48px;border-radius:var(--ecke);border:1px solid rgba(255,255,255,.28);background:rgba(7,8,10,.6);
     -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);font:400 11px/1.2 var(--sb-sans);letter-spacing:.16em;text-transform:uppercase;color:var(--sb-fg)}
   [data-shell="public"] .mobile-contact a[data-mobile-cta="booking"]{background:var(--sb-silver);color:#0a0b0d;border-color:transparent;font-size:12px;letter-spacing:.2em}
   [data-shell="public"] .mobile-contact :is(a,button):active{transform:scale(.97)}
@@ -163,7 +163,7 @@ html:has([data-shell="public"]){background:#07080a;-webkit-tap-highlight-color:t
 [data-shell="public"] .wgt.wgt-page main .phero .hero__actions .btn,[data-shell="public"] .wgt.wgt-page main:has(#paketkatalog) .phero .hero__actions .btn{width:auto;min-width:0;flex:0 1 auto;padding:.6rem 1.25rem}
 [data-shell="public"] .wgt.wgt-page .phero .crumbs{font:400 11px/1.6 var(--sb-sans);letter-spacing:.18em;text-transform:uppercase;color:var(--sb-mute);margin-bottom:22px}
 [data-shell="public"] .wgt.wgt-page .phero .crumbs a{color:var(--sb-fg);opacity:.75}
-[data-shell="public"] .wgt .hero__rating{display:inline-flex;align-items:center;gap:10px;font:400 14px/1 var(--sb-sans);padding:13px 18px;border:1px solid var(--sb-line);border-radius:999px;
+[data-shell="public"] .wgt .hero__rating{display:inline-flex;align-items:center;gap:10px;font:400 14px/1 var(--sb-sans);padding:13px 18px;border:1px solid var(--sb-line);border-radius:var(--ecke);
   background:rgba(7,8,10,.5);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:var(--sb-fg);margin-top:22px}
 [data-shell="public"] .wgt .hero__rating span{color:#f3d58a;letter-spacing:2px}
 /* Seiten ohne Bild (Rechtstexte) */
@@ -276,10 +276,10 @@ html:has([data-shell="public"]){background:#07080a;-webkit-tap-highlight-color:t
 [data-shell="public"] .wgt.wgt-page main .font-display.text-4xl{font:300 clamp(46px,5vw,72px)/1 var(--sb-disp)}
 
 /* ---------- Buchung (Startseite + Konfigurator): Karte und Optionen wie Sandbox .bk ---------- */
-[data-shell="public"] .wgt :is(.quick-card,.cfg){border:1px solid var(--sb-line);border-radius:22px;background:rgba(13,15,18,.72);
+[data-shell="public"] .wgt :is(.quick-card,.cfg){border:1px solid var(--sb-line);border-radius:var(--ecke);background:rgba(13,15,18,.72);
   -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:none}
 /* Formularfelder im Sandbox-Stil (16px gegen iOS-Zoom) */
-[data-shell="public"] .wgt main form :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){min-height:48px;border-radius:12px;border:1px solid rgba(255,255,255,.2);
+[data-shell="public"] .wgt main form :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){min-height:48px;border-radius:var(--ecke);border:1px solid rgba(255,255,255,.2);
   background:rgba(255,255,255,.03);color:var(--sb-fg);font:300 16px/1.4 var(--sb-sans);color-scheme:dark}
 [data-shell="public"] .wgt main form :is(input,select,textarea):focus-visible{outline:none;border-color:#fff}
 [data-shell="public"] .wgt main form :is(input[type=checkbox],input[type=radio]){accent-color:#fff}
@@ -336,7 +336,7 @@ html:has([data-shell="public"]){background:#07080a;-webkit-tap-highlight-color:t
 
 /* Cookie-Hinweis: auf breiten Bildschirmen schwebende Karte unten rechts wie in der Sandbox. */
 @media (min-width:1280px){
-  [data-shell="public"] .consent-banner{left:auto;right:20px;bottom:20px;max-width:520px;border-width:1px;border-radius:16px;
+  [data-shell="public"] .consent-banner{left:auto;right:20px;bottom:20px;max-width:520px;border-width:1px;border-radius:var(--ecke);
     background:rgba(13,15,18,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
   [data-shell="public"] .consent-banner > div{flex-direction:column;align-items:stretch;gap:10px;padding:14px 16px;max-width:none;margin:0}
   [data-shell="public"] .consent-banner > div > :last-child{width:auto}

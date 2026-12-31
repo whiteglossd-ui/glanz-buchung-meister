@@ -1,5 +1,5 @@
 .customer-photo-filters { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 2rem; }
-.customer-photo-filters button, .customer-photo-viewer button { min-height: 44px; border: 1px solid var(--color-line-strong); padding: .65rem 1rem; color: var(--color-fg); background: var(--color-surface); font-size: 0.875rem; border-radius: 2px; }
+.customer-photo-filters button, .customer-photo-viewer button { min-height: 44px; border: 1px solid var(--color-line-strong); padding: .65rem 1rem; color: var(--color-fg); background: var(--color-surface); font-size: 0.875rem; border-radius: var(--ecke); }
 .customer-photo-filters button[aria-pressed="true"] { background: var(--color-accent); color: var(--color-accent-fg); border-color: var(--color-accent); }
 .customer-photo-filters button:hover, .customer-photo-viewer button:hover { border-color: var(--color-fg); }
 .customer-photo-count { margin: 1rem 0 1.75rem; color: var(--color-muted); font-size: 0.875rem; }

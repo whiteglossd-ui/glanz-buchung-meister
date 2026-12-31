@@ -28,7 +28,7 @@
   min-height: 44px;
   padding: 24px 22px 26px;
   border: 1px solid var(--line);
-  border-radius: var(--r, 14px);
+  border-radius: var(--ecke);
   background: rgba(255, 255, 255, 0.02);
   color: var(--ink);
   text-decoration: none !important;
