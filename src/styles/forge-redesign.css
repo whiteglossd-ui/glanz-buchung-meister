@@ -137,6 +137,8 @@ main a:hover img { transform: scale(1.04); }
   }
   /* Der Titel bleibt in seiner Spalte neben den Autos (Vorlage Lars, 31.12.2026). */
   [data-shell="public"][data-shell][data-shell] .wgt.wgt-root main .reel__ch--0 .hero__title { font-size: clamp(1.5rem, 2.75vw, 4rem) !important; line-height: 1.08 !important; }
+  /* Handy quer: "Fahrzeugaufbereitung" bleibt ein Wort. */
+  @media (max-height: 560px) { [data-shell="public"][data-shell][data-shell] .wgt.wgt-root main .reel__ch--0 .hero__title { font-size: clamp(1rem, 2.6vw, 1.6rem) !important; } }
   [data-shell="public"][data-shell] .wgt.wgt-root main .reel__ch--0 .hero__actions { flex-direction: column; align-items: stretch; }
 }
 @media (max-width: 899px) and (min-height: 561px), (max-width: 1099px) and (orientation: portrait), (max-width: 699px) {
@@ -472,11 +474,14 @@ main :is(.sh-step > img, .sh-ba__stage, .ph-row > figure)[data-lit-in] { animati
     margin: 0 0 2px;
   }
   :is(html[data-consent-initial-open="true"], body[data-consent-banner="open"]) [data-shell="public"][data-shell] .wgt.wgt-root main .reel__ch--0 .hero__title {
-    font-size: clamp(1.15rem, 4.2vw, 1.6rem) !important;
+    font-size: clamp(1rem, 2.6vw, 1.6rem) !important;
     margin-bottom: 2px;
   }
   :is(html[data-consent-initial-open="true"], body[data-consent-banner="open"]) [data-shell="public"][data-shell] .wgt.wgt-root main .reel__ch--0 .hero__actions {
-    gap: 4px;
+    /* Nebeneinander: Beide Knöpfe bleiben über dem Cookie-Hinweis. */
+    flex-flow: row nowrap;
+    max-width: none;
+    gap: 8px;
     margin-top: 2px;
   }
   :is(html[data-consent-initial-open="true"], body[data-consent-banner="open"]) [data-shell="public"][data-shell] .wgt.wgt-root main .reel__ch--0 .hero__actions .btn {
