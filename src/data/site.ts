@@ -694,6 +694,11 @@ export function pickupTierSummary(): string {
   return `Kostenlos in ${freePickupLocations}, ab dem Paket Signature. Für alle anderen Orte gilt der Preis nach Entfernung ab Horb am Neckar, ohne festen Tarif. ${pickupAddressNote}`;
 }
 
+/** Ohne Ortsliste, für Seiten, auf denen die volle Liste schon an anderer Stelle steht. */
+export function pickupShortSummary(): string {
+  return `Ab dem Paket Signature holen wir dein Auto in ${freePickupCount} Orten kostenlos ab. Für alle anderen Orte gilt der Preis nach Entfernung ab Horb am Neckar.`;
+}
+
 export function pickupKeramikNote(): string {
   return "Den Hol- und Bringservice gibt es ab White-Gloss Signature, auch vor der Leasingrückgabe";
 }
