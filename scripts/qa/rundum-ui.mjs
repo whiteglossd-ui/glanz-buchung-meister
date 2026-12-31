@@ -119,7 +119,7 @@ export async function verifyInitialRundumHero(page, { label, screenshot, documen
   assert.equal((await secondary.textContent()).trim(), "Hol- & Bringservice entdecken");
   // Sandbox hero (owner request 15.12.2026): the promise lives in the hero lead and the booking section.
   assert.equal(await page.locator("[data-hero-trust]").count(), 0, "The hero carries no extra trust strip");
-  assert.match(await page.locator(".reel h1 ~ .hero__lead").first().textContent(), /Ein Ansprechpartner/);
+  assert.match(await page.locator(".reel h1 ~ .hero__lead").first().textContent(), /Wir pflegen Lack, Leder und Innenraum/);
   const measure = (action) => action.evaluate((element) => {
     const rect = element.getBoundingClientRect(), header = document.querySelector("[data-site-header]")?.getBoundingClientRect(), consent = document.querySelector(".consent-banner")?.getBoundingClientRect();
     const atCenter = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
