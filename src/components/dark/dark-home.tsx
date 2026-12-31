@@ -407,10 +407,23 @@ function HeroIntro() {
       idle = window.requestIdleCallback?.(start, { timeout: 1200 }) ?? 0;
       if (!idle) start();
     };
-    if (document.readyState === "complete") schedule();
-    else window.addEventListener("load", schedule, { once: true });
+    // Erst bei der ersten Bewegung, damit der erste Seitenaufruf ohne den Introfilm auskommt.
+    const onIntent = () => {
+      window.removeEventListener("pointerdown", onIntent);
+      window.removeEventListener("wheel", onIntent);
+      window.removeEventListener("keydown", onIntent);
+      window.removeEventListener("touchstart", onIntent);
+      schedule();
+    };
+    window.addEventListener("pointerdown", onIntent, { once: true, passive: true });
+    window.addEventListener("wheel", onIntent, { once: true, passive: true });
+    window.addEventListener("keydown", onIntent, { once: true });
+    window.addEventListener("touchstart", onIntent, { once: true, passive: true });
     return () => {
-      window.removeEventListener("load", schedule);
+      window.removeEventListener("pointerdown", onIntent);
+      window.removeEventListener("wheel", onIntent);
+      window.removeEventListener("keydown", onIntent);
+      window.removeEventListener("touchstart", onIntent);
       if (idle) window.cancelIdleCallback?.(idle);
     };
   }, []);

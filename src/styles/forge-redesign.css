@@ -419,3 +419,27 @@ main :is(.sh-step > img, .sh-ba__stage, .ph-row > figure)[data-lit-in] { animati
   background: var(--chrom); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent;
 }
 @media (forced-colors: active) { [data-shell="public"] dialog.menu .mn__g--pk a small { -webkit-text-fill-color: currentColor; color: CanvasText; background: none; } }
+/* First visit on a short window: both hero actions stay above the consent notice. */
+@media (max-height: 800px) {
+  :is(html[data-consent-initial-open="true"], body[data-consent-banner="open"]) [data-shell="public"][data-shell] .wgt.wgt-root main .reel__ch--0 {
+    justify-content: flex-start;
+    padding-top: calc(var(--hdr) + 6px);
+  }
+  :is(html[data-consent-initial-open="true"], body[data-consent-banner="open"]) [data-shell="public"][data-shell] .wgt.wgt-root main .reel__ch--0 .hero__offer,
+  :is(html[data-consent-initial-open="true"], body[data-consent-banner="open"]) [data-shell="public"][data-shell] .wgt.wgt-root main .reel__ch--0 .sh-cue {
+    display: none;
+  }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  :is(html[data-consent-initial-open="true"], body[data-consent-banner="open"]) [data-shell="public"][data-shell] .wgt.wgt-root main .reel__ch--0 :is(.hero__rating, .kicker, .hero__lead, .hero__slogan) {
+    display: none;
+  }
+  :is(html[data-consent-initial-open="true"], body[data-consent-banner="open"]) [data-shell="public"][data-shell] .wgt.wgt-root main .reel__ch--0 .hero__title {
+    font-size: clamp(1.15rem, 4.2vw, 1.6rem) !important;
+    margin-bottom: 6px;
+  }
+  :is(html[data-consent-initial-open="true"], body[data-consent-banner="open"]) [data-shell="public"][data-shell] .wgt.wgt-root main .reel__ch--0 .hero__actions {
+    gap: 6px;
+    margin-top: 4px;
+  }
+}

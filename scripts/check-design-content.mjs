@@ -848,7 +848,7 @@ const PICKUP_FACT_FIX_BLOBS = Object.freeze({
 // Gepinnt sind nur die Dateien, deren freigegebener Stand sich durch diese Fassung ändert.
 const RED_VERSION_BLOBS = Object.freeze({
   "src/data/home-copy.ts": "4d6c570bb956bb50aded8ed44e8d55471784a8f6",
-  "src/components/dark/dark-home.tsx": "4d9a9320fcf270724ece2571a4c7f60166543d34",
+  "src/components/dark/dark-home.tsx": "0f21d0d0643a346447dcd616696702b55b88dc9b",
   "src/components/page-hero.tsx": "5b8773ddc4d001772f02b90717c7be8d0e89db4d",
   "src/routes/__root.tsx": "21e65473a93c903798374bb1dfbece088a906821",
   "src/routes/abholservice.index.tsx": "b20d71a197925a3bfce7ac0da329ce75abd02038",

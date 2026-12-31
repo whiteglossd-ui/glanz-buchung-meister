@@ -265,9 +265,10 @@ async function checkMediaCollections(page, width) {
   await page.evaluate(() => {
     const section = document.getElementById("ergebnisse");
     const track = section.querySelector(".sh-track, .sh-stack");
+    const film = section.querySelector("video");
     if (track && getComputedStyle(track).overflowX === "auto")
-      section.querySelector("video").scrollIntoView({ block: "center", inline: "center", behavior: "instant" });
-    else scrollTo({ top: section.getBoundingClientRect().top + scrollY, behavior: "instant" });
+      film.scrollIntoView({ block: "center", inline: "center", behavior: "instant" });
+    else film.scrollIntoView({ block: "center", inline: "nearest", behavior: "instant" });
   });
   await page.waitForFunction(() => {
     const box = document.querySelector("#ergebnisse video").getBoundingClientRect();

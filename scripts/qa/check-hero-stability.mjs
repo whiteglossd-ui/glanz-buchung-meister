@@ -363,10 +363,13 @@ try {
         assert.ok(Math.abs(result.midway.headingRect.y - result.afterRejection.headingRect.y + result.midway.scrollY) <= 2,
           "The introduction must move with the very first wheel gesture");
         assert.equal(result.midway.reelHeight, result.afterRejection.reelHeight, "No extra scroll distance");
-        await page.waitForFunction((initial) => {
-          const transform = getComputedStyle(document.querySelector(".reel__poster")).transform;
-          return transform !== "none" && new DOMMatrixReadOnly(transform).m42 > initial + 0.1;
-        }, result.afterRejection.poster.depth);
+        await page.waitForFunction(() => {
+          // Ruby stage (30.12.2026): the first wheel gesture moves the film frame, not the poster bitmap.
+          const transform = getComputedStyle(document.querySelector(".reel__stage")).transform;
+          if (transform === "none") return false;
+          const matrix = new DOMMatrixReadOnly(transform);
+          return Math.abs(matrix.m41) + Math.abs(matrix.m42) + Math.abs(matrix.a - 1) > 0.01;
+        });
         result.midway = await geometry(page);
         const limit = viewport.width <= 820 || viewport.height <= 560 ? 20 : 36;
         assert.ok(result.midway.poster.coversReel && result.afterRejection.poster.coversReel);
@@ -430,7 +433,7 @@ try {
         assert.equal(result.reduced.scrollY, 0, "A fresh reduced-motion landing starts at the top.");
         assert.equal(result.reduced.storedConsent, "rejected");
         actionsReachable(result.reduced, `${viewport.name} reduced motion`);
-        assert.equal(await landing.locator("video").count(), 1, "Only the inline film remains on the page.");
+        assert.equal(await landing.locator('video:not(.sh-hero__film[aria-hidden="true"])').count(), 1, "Only the inline film remains on the page.");
         await landing.screenshot({ path: `${output}/${viewport.name}-reduced.png` });
         assert.equal(result.reduced.poster.depth, 0);
         if (viewport.name === "desktop" || viewport.name === "mobile") {

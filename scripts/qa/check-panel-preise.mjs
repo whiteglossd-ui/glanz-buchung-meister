@@ -53,7 +53,8 @@ async function seite(path) {
 }
 /** Der Konfigurator trägt zusätzlich die Freigabe-Nummer in seinen Daten. Dort zählt, was auf der Seite steht. */
 const sichtbar = (path, html) => (path === "/konfigurator" ? html.replace(/<script\b[\s\S]*?<\/script>/g, "") : html)
-  .replace(/Freigabe \d+, \d{4}-\d{2}-\d{2}/g, "Freigabe");
+  .replace(/Freigabe \d+, \d{4}-\d{2}-\d{2}/g, "Freigabe")
+  .replace(/Stand \d{2}\.\d{2}\.\d{4}/g, "Stand");
 const alle = async () => Object.fromEntries(await Promise.all(SEITEN.map(async (path) => [path, await seite(path)])));
 const PANEL = PANEL_STAND;
 async function veroeffentlichen(revision, priceModel, preise = {}, fotos = {}, webseiteFotos = {}, inhalte = {}, angebot = ANGEBOT_V10, texte = [], karten = [], faq = []) {

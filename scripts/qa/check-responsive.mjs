@@ -431,11 +431,11 @@ try {
       }
       const order = await page.evaluate((isRegional) => {
         // Owner request 28.11.2026: Loßburg is a full landing page like Horb.
-        // Sandbox order (owner request 15.12.2026): story, results, prices, locations
-        // (Loßburg adds its opening section there), booking form last.
+        // Red homepage (owner request 30.12.2026): packages right after the hero film,
+        // then pickup steps, results and locations. Loßburg adds its opening section.
         const selectors = isRegional
-          ? [".reel", "#ablauf", "#ergebnisse", "#pakete", "#standorte", "#eroeffnung", "#buchung"]
-          : [".reel", "#ablauf", "#ergebnisse", "#pakete", "#standorte", "#buchung"];
+          ? [".reel", "#pakete", "#ablauf", "#ergebnisse", "#standorte", "#eroeffnung", "#buchung"]
+          : [".reel", "#pakete", "#ablauf", "#ergebnisse", "#standorte", "#buchung"];
         const sections = selectors.map((selector) => document.querySelector(selector));
         return {
           sectionsPresent: sections.every(Boolean),
@@ -457,7 +457,7 @@ try {
       }, regional);
       assert.equal(order.sectionsPresent, true, "Keep the chosen page's hero, services, pickup information and booking.");
       assert.equal(order.locationChoice, true, "Offer both locations in the locations chapter.");
-      assert.equal(order.editorialOrder, true, "Both home variants follow the sandbox order and close with the request card.");
+      assert.equal(order.editorialOrder, true, "Both home variants follow the red homepage order and close with the request card.");
       assert.equal(order.bookingCount, 1, "Keep one request flow and stable incoming anchor links.");
       assert.equal(order.processSteps, 4, "Both locations show the four common steps.");
       assert.equal(order.regionalPickupCards, regional ? 3 : 0, "Show the pre-booking card and both regional pickup options only on the Loßburg page.");
