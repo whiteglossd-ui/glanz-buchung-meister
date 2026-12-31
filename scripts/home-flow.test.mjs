@@ -689,5 +689,5 @@ test("Trennstellen in Titeln verändern weder Text noch Suchbegriffe", () => {
 test("photos below the first phone screen keep their real address in the HTML and load after the first paint", () => {
   const { AfterPaintPicture } = evaluate("components/after-paint-picture.tsx", {});
   const html = render(AfterPaintPicture, { children: React.createElement("img", { src: "/foto.webp", alt: "Foto", loading: "lazy" }) });
-  assert.match(html, /<source media="\(max-width: 767px\)" srcSet="data:image\/gif;base64,[^"]+"\/><img src="\/foto\.webp" alt="Foto"/);
+  assert.match(html, /<source media="\(max-width: 767px\) and \(scripting: enabled\)" srcSet="data:image\/gif;base64,[^"]+"\/><img src="\/foto\.webp" alt="Foto"/);
 });
