@@ -30,6 +30,8 @@ async function openContext(viewport, mobile = false) {
   });
   const page = await context.newPage();
   diagnostic.attach(page);
+  // Chromium bricht den Kundenfilm nach den Metadaten ab. Nur zulässig, wenn die Metadaten nachweislich ankamen.
+  await diagnostic.observeShowcaseMetadata(page);
   return { context, page, assets };
 }
 
