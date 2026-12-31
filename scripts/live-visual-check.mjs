@@ -121,7 +121,7 @@ try {
     for (const [klasse, auto, erwartet] of [
       ["kompakt", { marke: "VW", modell: "Golf", baujahr: "2019" }, ["169 €", "379 €", "599 €", "1.199 €"]],
       ["suv", { marke: "BMW", modell: "X5", baujahr: "2021" }, ["209 €", "469 €", "749 €", "1.499 €"]],
-      ["van", { marke: "VW", modell: "Touran", baujahr: "2020" }, ["259 €", "589 €", "929 €", "1.859 €"]],
+      ["van", { marke: "VW", modell: "Touran", baujahr: "2020" }, ["249 €", "549 €", "869 €", "1.739 €"]],
     ]) {
       await visit(page, "/konfigurator?paket=signature");
       const { begutachten, weiter, kartenpreise, preis } = bedienung(page);
