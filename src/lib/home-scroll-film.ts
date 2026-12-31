@@ -15,6 +15,7 @@ type Connection = EventTarget & { saveData?: boolean; effectiveType?: string };
 export function homeScrollFilm(reel: HTMLElement, signal: AbortSignal) {
   const mobile = matchMedia(scrollFilm.mobileQuery);
   const still = matchMedia("(prefers-reduced-motion: reduce), (max-height: 560px)");
+  const quiet = matchMedia("(prefers-reduced-motion: reduce)");
   const connection = (navigator as Navigator & { connection?: Connection }).connection;
   const picture = reel.querySelector(".reel__media picture");
   const media = reel.querySelector<HTMLElement>(".reel__media");
@@ -134,6 +135,7 @@ export function homeScrollFilm(reel: HTMLElement, signal: AbortSignal) {
     { signal },
   );
   still.addEventListener("change", requestUpdate, { signal });
+  quiet.addEventListener("change", requestUpdate, { signal });
   connection?.addEventListener("change", requestUpdate, { signal });
 
   window.addEventListener("scroll", requestUpdate, { passive: true, signal });
@@ -181,14 +183,20 @@ export function homeScrollFilm(reel: HTMLElement, signal: AbortSignal) {
     reel.style.removeProperty("--cam");
     for (const name of ["--zx", "--zy", "--zs"]) frameBox?.style.removeProperty(name);
   }
+  /** 0 am Seitenanfang, 1 sobald der Rahmen seinen Weg zurückgelegt hat, mit weichem Anfang und Ende. */
+  function approachStep() {
+    const p = Math.min(1, Math.max(0, -reel.getBoundingClientRect().top / Math.max(1, approach())));
+    return p * p * (3 - 2 * p);
+  }
   function moveCamera() {
     if (still.matches) {
       clearCamera();
       for (const chapter of chapters) chapter.style.removeProperty("--in");
+      // Handy quer: kein Film, das Standbild kommt beim Scrollen nur sanft näher.
+      if (!quiet.matches) frameBox?.style.setProperty("--zs", (1 + 0.06 * approachStep()).toFixed(4));
       return;
     }
-    const p = Math.min(1, Math.max(0, -reel.getBoundingClientRect().top / Math.max(1, approach())));
-    const cam = p * p * (3 - 2 * p);
+    const cam = approachStep();
     reel.style.setProperty("--cam", cam.toFixed(4));
     // Vom Hero-Ausschnitt bis bildfüllend, Mitte auf Mitte. Die Handyversion zeigt 810 von 1920 Bildpunkten.
     if (frameBox && media) {
