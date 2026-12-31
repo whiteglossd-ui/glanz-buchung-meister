@@ -31,7 +31,7 @@ Kein `npm run dev`, kein Preview-Server, kein Tunnel. Isolierte Flowtests (`npm 
 
 ## Noch offen
 
-- CI-Job `verify` auf `f77853f1` scheiterte an Überschriftenmaßstab, Hero-Abstand zum Cookie-Hinweis, fehlender Bewertung im Querformat und dem Ruby-Film (Start auf dem Handy, Rücklauf). Die Korrektur liegt auf diesem Branch; der neue `verify`-Lauf muss noch bestehen.
+- CI-Job `verify` auf `c6703058` scheiterte noch an gebrochenen langen H1-Wörtern auf schmalen Seiten, dem zweiten Hero-Knopf im Querformat unter dem Cookie-Hinweis und Mobile-Lighthouse 0,98. Die Nachkorrektur liegt auf diesem Branch; der neue `verify`-Lauf muss noch bestehen.
 - Sicherung der aktuellen Live-Website vor einem späteren Ersatz
 - Prüfung der Server-Umgebung (Namen, keine Werte ausgeben)
 - Keine Veröffentlichung, kein Merge auf `main`, keine Änderung an DNS, Caddy, Panel oder der Live-Seite

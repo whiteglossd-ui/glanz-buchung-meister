@@ -309,6 +309,11 @@ main :is(.sh-step > img, .sh-ba__stage, .ph-row > figure)[data-lit-in] { animati
 [data-shell="public"][data-shell][data-shell] main h3.h3 { font-size: clamp(1.3rem, 1.75vw, 1.7rem) !important; }
 [data-shell="public"][data-shell][data-shell] main h3.prow__t { font-size: clamp(1.35rem, 1.6vw, 1.75rem) !important; }
 [data-shell="public"][data-shell][data-shell] main :is(.hero__title, .phero__title) { font-size: var(--title-size) !important; }
+/* Lange Wörter wie „Fahrzeugaufbereitung“ bleiben auf schmalen Seiten ganz. */
+@media (max-width: 699px) {
+  [data-shell="public"] .wgt,
+  [data-shell="public"] .wgt.wgt-page { --title-size: min(8.2vw, 2rem); }
+}
 @media (max-width: 480px) { [data-shell="public"][data-shell][data-shell] main .customer-photo-grid h3.heading-3, [data-shell="public"][data-shell][data-shell] main .grid-cols-2 h3.heading-3 { font-size: .95rem !important; } }
 /* Fließtext direkt unter einer Überschrift: ruhigeres Grau (Kontrast über 9:1) und etwas mehr Luft. */
 [data-shell="public"][data-shell][data-shell] main :is(h2, h3) + p:not(.sh-eyebrow, .kicker, .loc__status, [class*="price"], .font-display) { color: var(--sb-copy); margin-top: max(.85rem, .7em); }
@@ -445,15 +450,15 @@ main :is(.sh-step > img, .sh-ba__stage, .ph-row > figure)[data-lit-in] { animati
   :is(html[data-consent-initial-open="true"], body[data-consent-banner="open"]) [data-shell="public"][data-shell] .wgt.wgt-root main .reel__ch--0 .hero__rating {
     display: inline-flex;
     min-height: 44px;
-    margin: 0 0 6px;
+    margin: 0 0 2px;
   }
   :is(html[data-consent-initial-open="true"], body[data-consent-banner="open"]) [data-shell="public"][data-shell] .wgt.wgt-root main .reel__ch--0 .hero__title {
     font-size: clamp(1.15rem, 4.2vw, 1.6rem) !important;
-    margin-bottom: 6px;
+    margin-bottom: 2px;
   }
   :is(html[data-consent-initial-open="true"], body[data-consent-banner="open"]) [data-shell="public"][data-shell] .wgt.wgt-root main .reel__ch--0 .hero__actions {
-    gap: 6px;
-    margin-top: 4px;
+    gap: 4px;
+    margin-top: 2px;
   }
   :is(html[data-consent-initial-open="true"], body[data-consent-banner="open"]) [data-shell="public"][data-shell] .wgt.wgt-root main .reel__ch--0 .hero__actions .btn {
     min-height: 44px;
