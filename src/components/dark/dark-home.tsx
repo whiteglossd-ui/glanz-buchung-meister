@@ -370,7 +370,8 @@ function useDeferredPoster(root: RefObject<HTMLDivElement | null>) {
     const show = () => {
       const source = image.parentElement?.querySelector<HTMLSourceElement>("source[data-srcset]");
       if (source?.dataset.srcset) source.srcset = source.dataset.srcset;
-      if (image.dataset.src) image.src = image.dataset.src;
+      // Bei reduzierter Bewegung bleibt das fertig beleuchtete Standbild, sonst das erste Filmbild.
+      image.src = matchMedia("(prefers-reduced-motion: reduce)").matches ? homeHero.still : (image.dataset.src || homeHero.desktop);
     };
     if (document.readyState === "complete") {
       show();
@@ -388,18 +389,37 @@ function HeroIntro() {
   useEffect(() => {
     const video = film.current;
     if (!video || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    video.muted = true;
-    void video.play().catch((error: unknown) => {
-      if (error instanceof DOMException && error.name === "AbortError") return;
-      video.dataset.blocked = "";
-    });
+    // Erst nach dem Laden, damit Standbild, Schrift und CSS die erste Darstellung allein bekommen.
+    let idle = 0;
+    const start = () => {
+      video.preload = "metadata";
+      for (const source of video.querySelectorAll("source")) {
+        if (source.dataset.src) source.src = source.dataset.src;
+      }
+      video.load();
+      video.muted = true;
+      void video.play().catch((error: unknown) => {
+        if (error instanceof DOMException && error.name === "AbortError") return;
+        video.dataset.blocked = "";
+      });
+    };
+    const schedule = () => {
+      idle = window.requestIdleCallback?.(start, { timeout: 1200 }) ?? 0;
+      if (!idle) start();
+    };
+    if (document.readyState === "complete") schedule();
+    else window.addEventListener("load", schedule, { once: true });
+    return () => {
+      window.removeEventListener("load", schedule);
+      if (idle) window.cancelIdleCallback?.(idle);
+    };
   }, []);
   return (
-      <video ref={film} className="sh-hero__film" autoPlay muted playsInline preload="auto" poster={homeHero.desktop}
+      <video ref={film} className="sh-hero__film" muted playsInline preload="none" poster={homeHero.desktop}
         width={1920} height={1080} disablePictureInPicture aria-hidden="true" tabIndex={-1}>
-        <source media={homeHero.mobileQuery} src={homeHero.introMobile} type="video/mp4" />
-        <source src={homeHero.introWebm} type="video/webm" />
-        <source src={homeHero.intro} type="video/mp4" />
+        <source media={homeHero.mobileQuery} data-src={homeHero.introMobile} type="video/mp4" />
+        <source data-src={homeHero.introWebm} type="video/webm" />
+        <source data-src={homeHero.intro} type="video/mp4" />
       </video>
   );
 }
@@ -456,7 +476,7 @@ export function DarkHome({
                 <img
                   className="reel__poster"
                   src={blankPixel}
-                  data-src={homeHero.still}
+                  data-src={homeHero.desktop}
                   suppressHydrationWarning
                   alt="" aria-hidden="true"
                   width={1600}

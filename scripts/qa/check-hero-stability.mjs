@@ -108,7 +108,10 @@ async function geometry(page) {
         complete: poster.complete, width: poster.naturalWidth,
         depth: new DOMMatrixReadOnly(getComputedStyle(poster).transform === "none"
           ? undefined : getComputedStyle(poster).transform).m42,
-        coversReel: rect(poster).top <= rect(media).top + 1 && rect(poster).bottom >= rect(media).bottom - 1,
+        coversReel: (() => {
+          const stage = document.querySelector(".reel__stage") || media;
+          return rect(poster).top <= rect(stage).top + 1 && rect(poster).bottom >= rect(stage).bottom - 1;
+        })(),
         mediaTop: rect(media).top,
         preloaded: [...document.querySelectorAll('link[rel="preload"][as="image"]')].some(
           (link) => (!link.media || matchMedia(link.media).matches) && link.href === poster.currentSrc,
@@ -351,7 +354,7 @@ try {
             getComputedStyle(document.body).overflowY === "visible" &&
             document.scrollingElement === document.documentElement);
         }
-        const film = page.locator(".reel video");
+        const film = page.locator(".reel video.reel__video");
         assert.equal(await film.count(), 0, "Only the poster loads before scrolling");
         await page.mouse.move(viewport.width / 2, viewport.height / 2);
         await page.mouse.wheel(0, 260);
@@ -377,19 +380,19 @@ try {
           // starts once half of the hero has left the screen. Scroll just past that point.
           await page.evaluate(filmStart);
           await page.waitForFunction(() => {
-            const v = document.querySelector(".reel video.is-live");
+            const v = document.querySelector(".reel video.reel__video.is-live");
             return v?.readyState >= 2 && v.currentTime > 0;
           });
           result.exterior = await film.evaluate((v) => ({
             frames: Math.round(v.duration * 24), width: v.videoWidth, paused: v.paused, muted: v.muted, inline: v.playsInline,
           }));
-          // Studiofahrt zur Fahrertür (15.12.2026): 136 Bilder bei 24 Bildern/s (5,67 s).
+          // Ruby-Fahrt (30.12.2026): 145 Bilder bei 24 Bildern/s.
           assert.deepEqual(result.exterior, {
-            frames: 136, width: viewport.width < 768 ? 540 : 1280, paused: true, muted: true, inline: true,
+            frames: 145, width: viewport.width < 768 ? 720 : 1600, paused: true, muted: true, inline: true,
           });
           await page.locator(".reel__chapter--inside").evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
           await page.waitForFunction(() => {
-            const v = document.querySelector(".reel video.is-live");
+            const v = document.querySelector(".reel video.reel__video.is-live");
             return v?.paused && v.currentTime > v.duration * 0.75 && !v.seeking;
           });
           await page.screenshot({ path: `${output}/${viewport.name}-cockpit.png` });
@@ -404,7 +407,7 @@ try {
         await page.screenshot({ path: `${output}/${viewport.name}-depth.png` });
         await page.mouse.wheel(0, -600);
         await page.waitForFunction(() => scrollY === 0);
-        await page.waitForFunction(() => !document.querySelector(".reel video.is-live"));
+        await page.waitForFunction(() => !document.querySelector(".reel video.reel__video.is-live"));
         result.restored = await geometry(page);
         actionsReachable(result.restored, `${viewport.name} restored`);
       });
@@ -413,7 +416,7 @@ try {
       }
       await phase.run("reduced-motion", async () => {
         await page.emulateMedia({ reducedMotion: "reduce" });
-        await page.locator(".reel video").waitFor({ state: "detached" });
+        await page.locator(".reel video.reel__video").waitFor({ state: "detached" });
         // Separately verify a reduced-motion landing in the same consent state.
         // A reload is not a landing: Chromium can restore the preceding scroll.
         const landing = await context.newPage();

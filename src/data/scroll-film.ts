@@ -33,7 +33,7 @@ export const scrollFilmPreloads = [
     type: "image/webp",
     fetchPriority: "high" as const,
     media: homeHero.mobileQuery,
-    href: homeHero.still,
+    href: homeHero.mobile,
   },
   {
     rel: "preload" as const,
@@ -41,6 +41,6 @@ export const scrollFilmPreloads = [
     type: "image/webp",
     fetchPriority: "high" as const,
     media: "(min-width: 768px)",
-    href: homeHero.still,
+    href: homeHero.desktop,
   },
 ];

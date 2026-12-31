@@ -52,15 +52,17 @@ async function seite(path) {
     .replace(/nonce="[^"]*"/g, "").replace(/(property="csp-nonce" content=")[^"]*/g, "$1").replace(/nonce-[\w+/=]+/g, "").replace(/\b1[6-9]\d{11}\b/g, "ZEIT");
 }
 /** Der Konfigurator trägt zusätzlich die Freigabe-Nummer in seinen Daten. Dort zählt, was auf der Seite steht. */
-const sichtbar = (path, html) => path === "/konfigurator" ? html.replace(/<script\b[\s\S]*?<\/script>/g, "") : html;
+const sichtbar = (path, html) => (path === "/konfigurator" ? html.replace(/<script\b[\s\S]*?<\/script>/g, "") : html)
+  .replace(/Freigabe \d+, \d{4}-\d{2}-\d{2}/g, "Freigabe");
 const alle = async () => Object.fromEntries(await Promise.all(SEITEN.map(async (path) => [path, await seite(path)])));
-async function veroeffentlichen(revision, priceModel, preise = {}, fotos = {}, webseiteFotos = {}, inhalte = {}, angebot = ANGEBOT_V10, texte = []) {
+const PANEL = PANEL_STAND;
+async function veroeffentlichen(revision, priceModel, preise = {}, fotos = {}, webseiteFotos = {}, inhalte = {}, angebot = ANGEBOT_V10, texte = [], karten = [], faq = []) {
   const response = await fetch(controlBase + "/control", {
     method: "POST",
     body: JSON.stringify({
       webseiteFotos,
       webseiteLive: { revision, publishedAt: "2026-12-22T21:00:00.000Z", preise, fotos },
-      preisFassung: { revision, payloadHash: "a".repeat(64), publishedAt: "2026-12-22T21:00:00.000Z", priceModel, karten: [], texte, faq: [], inhalte, angebot },
+      preisFassung: { revision, payloadHash: "a".repeat(64), publishedAt: "2026-12-22T21:00:00.000Z", priceModel, karten, texte, faq, inhalte, angebot },
     }),
     signal: AbortSignal.timeout(5_000),
   });
@@ -267,7 +269,7 @@ try {
   await bilder("heute");
 
   // The isolated site starts on the embedded panel stand, not the built-in V10 table.
-  await veroeffentlichen(1, PANEL_STAND.priceModel);
+  await veroeffentlichen(1, PANEL.priceModel, {}, {}, {}, {}, PANEL.angebot, PANEL.texte, PANEL.karten, PANEL.faq);
   const gleich = await alle();
   for (const path of SEITEN) {
     if (sichtbar(path, gleich[path]) === sichtbar(path, heute[path])) results.push(`${path}: mit den heutigen Panel-Preisen unverändert`);

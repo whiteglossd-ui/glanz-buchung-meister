@@ -187,7 +187,7 @@ async function checkMediaCollections(page, width) {
     const results = document.getElementById("ergebnisse"), comparison = document.querySelector("section.sh-ba");
     return results.compareDocumentPosition(comparison) & Node.DOCUMENT_POSITION_FOLLOWING;
   }), "The comparison follows the results gallery");
-  assert.equal(await page.locator('video:not(.reel .reel__video[aria-hidden="true"])').count(), 1,
+  assert.equal(await page.locator('video:not(.reel .reel__video[aria-hidden="true"]):not(.reel .sh-hero__film[aria-hidden="true"])').count(), 1,
     "The combined customer film remains the only player besides the decorative scroll film");
   const player = resultSection.locator('video[src="/videos/white-gloss-showcase.mp4"]');
   assert.equal(await player.getAttribute("poster"), "/videos/white-gloss-showcase.webp");
