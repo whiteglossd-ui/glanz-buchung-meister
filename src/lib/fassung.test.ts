@@ -225,6 +225,7 @@ test("Sitemap: ohne Fassung byte-gleich, eine Veröffentlichung im Panel setzt d
   const xml = `<urlset><url><loc>${origin}/faq</loc><lastmod>2026-12-01</lastmod></url><url><loc>${origin}/konfigurator</loc><lastmod>2026-12-01</lastmod></url></urlset>`;
   const state = { source: "fassung" as const, revision: 3, publishedAt: live.publishedAt, priceModel: PRICE_MODEL_V10, karten: [] };
   assert.equal(fassungSitemap(xml, { source: "eingebaut" }, origin), xml);
+  assert.equal(fassungSitemap(xml, { ...state, revision: 0 }, origin), xml, "der eingebaute Panel-Stand ändert das Sitemap-Datum nicht");
   assert.equal(fassungSitemap(xml, state, origin), xml.replace("konfigurator</loc><lastmod>2026-12-01", "konfigurator</loc><lastmod>2026-12-22"));
   assert.equal(fassungSitemap(xml.replaceAll("<lastmod>2026-12-01</lastmod>", ""), state, origin).match(/<lastmod>/g)?.length, 1, "fehlendes Datum wird ergänzt");
   const neuer = xml.replaceAll("2026-12-01", "2027-01-05");

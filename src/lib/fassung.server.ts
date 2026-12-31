@@ -476,7 +476,8 @@ const FASSUNG_SEITEN = new Set(["/konfigurator"]);
 
 /** Nach einer Veröffentlichung im Panel trägt die Sitemap für diese Seiten das neue Datum. Ohne Fassung bleibt sie byte-gleich. */
 export function fassungSitemap(xml: string, state: FassungState, origin: string, geaendert: string[] = []) {
-  if (state.source !== "fassung") return xml;
+  // Revision 0 is the built-in panel fallback, not a new publication.
+  if (state.source !== "fassung" || state.revision === 0) return xml;
   const seiten = new Set([...FASSUNG_SEITEN, ...geaendert]);
   const tag = state.publishedAt.slice(0, 10);
   return xml.replace(/<loc>([^<]+)<\/loc>(?:<lastmod>([^<]+)<\/lastmod>)?/g, (eintrag, loc: string, stand: string | undefined) =>

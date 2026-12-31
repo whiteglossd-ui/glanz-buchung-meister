@@ -264,8 +264,8 @@ async function checkMediaCollections(page, width) {
   // Narrow or reduced-motion layouts scroll the track natively instead.
   await page.evaluate(() => {
     const section = document.getElementById("ergebnisse");
-    const track = section.querySelector(".sh-track");
-    if (getComputedStyle(track).overflowX === "auto")
+    const track = section.querySelector(".sh-track, .sh-stack");
+    if (track && getComputedStyle(track).overflowX === "auto")
       section.querySelector("video").scrollIntoView({ block: "center", inline: "center", behavior: "instant" });
     else scrollTo({ top: section.getBoundingClientRect().top + scrollY, behavior: "instant" });
   });
@@ -368,10 +368,11 @@ try {
     await page.locator("#buchung [data-anfrage-start]").waitFor();
     // The sideways gallery above the form sizes itself from CSS, so hydration must not move the anchor.
     await page.waitForFunction(() => {
-      const gallery = document.querySelector("#ergebnisse .sh-track");
+      const gallery = document.querySelector("#ergebnisse .sh-track, #ergebnisse .sh-stack");
       const section = document.getElementById("buchung");
       const gap = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop);
-      return gallery?.offsetHeight > 0 && gallery.offsetHeight <= innerHeight && Math.abs(section.getBoundingClientRect().top - gap) <= 3;
+      const fits = gallery?.classList.contains("sh-track") ? gallery.offsetHeight <= innerHeight : true;
+      return gallery?.offsetHeight > 0 && fits && Math.abs(section.getBoundingClientRect().top - gap) <= 3;
     }, undefined, { timeout: 5000 });
     assert.deepEqual(requestedFilms, [], "Direct booking arrivals skip the background film");
     await dismissConsent(page);

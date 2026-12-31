@@ -12,6 +12,7 @@ import sharp from "sharp";
 import { fahrzeugliste } from "../../src/lib/fahrzeugliste.mjs";
 import { ANGEBOT_V10 } from "../../src/lib/konfigurator-angebot.mjs";
 import { PRICE_MODEL_V10 } from "../../src/lib/price-engine-v10.mjs";
+import { PANEL_STAND } from "../../src/data/panel-stand.generated.ts";
 import { faqs } from "../../src/data/site.ts";
 import { panelFrageId } from "../../src/lib/panel-inhalte.server.ts";
 import plaetze from "../../src/data/foto-plaetze.generated.json" with { type: "json" };
@@ -265,7 +266,8 @@ try {
   for (const path of SEITEN) if (heute[path] !== nochmal[path]) problems.push(`${path}: Antwort schwankt ohne Änderung, Vergleich nicht möglich`);
   await bilder("heute");
 
-  await veroeffentlichen(1, PRICE_MODEL_V10);
+  // The isolated site starts on the embedded panel stand, not the built-in V10 table.
+  await veroeffentlichen(1, PANEL_STAND.priceModel);
   const gleich = await alle();
   for (const path of SEITEN) {
     if (sichtbar(path, gleich[path]) === sichtbar(path, heute[path])) results.push(`${path}: mit den heutigen Panel-Preisen unverändert`);

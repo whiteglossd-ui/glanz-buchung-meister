@@ -78,7 +78,7 @@ async function geometry(page) {
     const reel = document.querySelector(".reel");
     const media = document.querySelector(".reel__media");
     const poster = document.querySelector(".reel__poster");
-    const heroFrame = document.querySelector(".reel .sh-hero__media img");
+    const heroFrame = document.querySelector(".reel .sh-hero__media img") || document.querySelector(".reel__poster");
     const actions = [...document.querySelectorAll("[data-hero-actions] a[href]")];
     const mobileBooking = document.querySelector('.mobile-contact a[data-mobile-cta="booking"]');
     const mobileBarVisible = mobileBooking && getComputedStyle(mobileBooking.closest(".mobile-contact")).display !== "none" && mobileBooking.getBoundingClientRect().height > 0;
