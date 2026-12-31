@@ -21,12 +21,16 @@ export function homeScrollFilm(reel: HTMLElement, signal: AbortSignal) {
   const hero = reel.querySelector<HTMLElement>(".reel__ch--0");
   const frameBox = reel.querySelector<HTMLElement>(".reel__stage");
   const inside = reel.querySelector<HTMLElement>(".reel__chapter--inside");
+  // Beide Kapitelfotos öffnen sich mit --in.
+  const chapters = [...reel.querySelectorAll<HTMLElement>(".reel__chapter")];
   let pending = 0;
   let video: HTMLVideoElement | undefined;
   let release: (() => void) | undefined;
   let failed = false;
   let warm = false;
   let progress = 0;
+  // Weitester erreichter Filmstand seit dem Seitenanfang.
+  let peak = 0;
   let frame = 0;
   // Gleitende Filmposition in Bildern und zuletzt angefordertes Bild.
   let shown = 0;
@@ -43,6 +47,7 @@ export function homeScrollFilm(reel: HTMLElement, signal: AbortSignal) {
     shown = 0;
     shownFrame = 0;
     lastTick = 0;
+    peak = 0;
   }
 
   function fail() {
@@ -137,12 +142,25 @@ export function homeScrollFilm(reel: HTMLElement, signal: AbortSignal) {
 
   // Am PC lädt der Film vor, sobald das Intro durch ist und sich Maus, Rad oder Tastatur rühren.
   // Wer die Seite nur kurz öffnet, lädt ihn nie.
-  // Handys laden ihn erst beim ersten Scrollen.
+  // Handys holen nach dem Intro nur die Datei in den Zwischenspeicher, damit die Fahrt beim
+  // ersten Wischen sofort da ist. Bei Datensparmodus oder langsamem Netz passiert das nicht.
   const intro = reel.querySelector<HTMLVideoElement>(".sh-hero__film");
   const prepare = () => {
     warm = !mobile.matches;
     requestUpdate();
   };
+  const slow = () =>
+    still.matches || connection?.saveData || ["slow-2g", "2g", "3g"].includes(connection?.effectiveType ?? "");
+  intro?.addEventListener(
+    "ended",
+    () => {
+      if (!mobile.matches || video || slow()) return;
+      void fetch(scrollFilm.mobileVideo, { signal, credentials: "same-origin", priority: "low" })
+        .then((response) => response.blob())
+        .catch(() => undefined);
+    },
+    { once: true, signal },
+  );
   const intent = new AbortController();
   const stirred = () => {
     if (intro && !intro.ended && !intro.dataset.blocked && !intro.error) return;
@@ -154,11 +172,11 @@ export function homeScrollFilm(reel: HTMLElement, signal: AbortSignal) {
     window.addEventListener(event, stirred, { passive: true, signal: intent.signal });
   signal.addEventListener("abort", () => {
     clearCamera();
-    inside?.style.removeProperty("--in");
+    for (const chapter of chapters) chapter.style.removeProperty("--in");
   }, { once: true });
 
   /** Weg, auf dem der Rahmen vom Hero-Ausschnitt bildfüllend wird. */
-  const approach = () => (hero?.offsetHeight ?? 0) * 0.8;
+  const approach = () => (hero?.offsetHeight ?? 0) * (mobile.matches ? 0.6 : 0.8);
   function clearCamera() {
     reel.style.removeProperty("--cam");
     for (const name of ["--zx", "--zy", "--zs"]) frameBox?.style.removeProperty(name);
@@ -166,7 +184,7 @@ export function homeScrollFilm(reel: HTMLElement, signal: AbortSignal) {
   function moveCamera() {
     if (still.matches) {
       clearCamera();
-      inside?.style.removeProperty("--in");
+      for (const chapter of chapters) chapter.style.removeProperty("--in");
       return;
     }
     const p = Math.min(1, Math.max(0, -reel.getBoundingClientRect().top / Math.max(1, approach())));
@@ -183,12 +201,13 @@ export function homeScrollFilm(reel: HTMLElement, signal: AbortSignal) {
       frameBox.style.setProperty("--zy", (y * cam).toFixed(2) + "px");
       frameBox.style.setProperty("--zs", (1 + (full / frameBox.offsetWidth - 1) * cam).toFixed(4));
     }
-    // Das Innenraumfoto öffnet sich über dem weiterlaufenden Film.
-    if (inside) {
-      const height = window.innerHeight;
-      const open = Math.min(1, Math.max(0, (height * 0.7 - inside.getBoundingClientRect().top) / (height * 0.6)));
-      inside.style.setProperty("--in", (open * open * (3 - 2 * open)).toFixed(4));
-    }
+    // Die Kapitelfotos öffnen sich über dem weiterlaufenden Film.
+    const view = window.innerHeight;
+    const tops = chapters.map((chapter) => chapter.getBoundingClientRect().top);
+    chapters.forEach((chapter, i) => {
+      const open = Math.min(1, Math.max(0, (view * 0.7 - tops[i]) / (view * 0.6)));
+      chapter.style.setProperty("--in", (open * open * (3 - 2 * open)).toFixed(4));
+    });
   }
 
   function requestUpdate() {
@@ -212,11 +231,11 @@ export function homeScrollFilm(reel: HTMLElement, signal: AbortSignal) {
     if (document.hidden || !reel.isConnected) return;
     const { top, bottom, height } = reel.getBoundingClientRect();
     if (bottom <= 0 || top > window.innerHeight) return;
-    // Die Fahrt beginnt, wenn der Hero zur Hälfte aus dem Bild ist. Die Kamera darf weiter
-    // heranfahren; der Film selbst startet an derselben Stelle wie die bestehende Prüfung.
+    // Am PC fährt der Film sofort mit. Die Handyversion ist enger geschnitten und übernimmt erst,
+    // wenn der Rahmen genau ihren Ausschnitt erreicht hat. Früher entstünde ein sichtbarer Sprung.
     // Steht der zweite Kapiteltext mittig, sind 80 % des Films erreicht. Der Rest läuft langsam
     // hinter dem Statement weiter, damit nach dem Film keine schwarze Fläche folgt.
-    const lead = (hero?.offsetHeight ?? 0) * 0.5;
+    const lead = mobile.matches ? approach() : 0;
     const stage = media.offsetHeight;
     const door = inside ? inside.offsetTop + (inside.offsetHeight - stage) / 2 : height - stage;
     const scrolled = -top;
@@ -224,8 +243,11 @@ export function homeScrollFilm(reel: HTMLElement, signal: AbortSignal) {
       ? Math.max(0, (scrolled - lead) / Math.max(1, door - lead)) * 0.8
       : Math.min(1, 0.8 + (0.2 * (scrolled - door)) / Math.max(1, (height - stage - door) * 0.8));
     // Der Film läuft nur vorwärts (Lars, 23.12.2026): Beim Zurückscrollen bleibt das erreichte Bild
-    // stehen. Ganz oben deckt der Hero den Film ab, dort springt er unsichtbar auf den Anfang.
-    progress = scrolled <= 0 ? 0 : Math.max(progress, wanted);
+    // stehen. Erst wenn der Hero wieder ins Bild kommt, fährt er am PC auf das erste Bild zurück.
+    // Das ist zugleich das letzte Bild des Intros, deshalb gibt es oben keinen Schnitt.
+    const rewind = mobile.matches ? 0 : (hero?.offsetHeight ?? 0) * 0.5;
+    peak = scrolled <= lead ? 0 : Math.max(peak, wanted);
+    progress = scrolled < rewind ? Math.max(wanted, (peak * Math.max(0, scrolled)) / rewind) : peak;
     if (!progress) shown = 0;
     // Mit #buchung bleibt nur ein schmaler Streifen hinter dem Header.
     // Bei direktem Einstieg dort erst auf dem Rückweg in die Fahrt laden.

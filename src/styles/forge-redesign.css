@@ -135,10 +135,8 @@ main a:hover img { transform: scale(1.04); }
   [data-shell="public"][data-shell] .wgt.wgt-root main .reel__ch--0 > :is(.kicker, .hero__title, .hero__slogan, .hero__lead, .hero__actions, .hero__offer) {
     max-width: calc(34vw - var(--sb-pad) - 8px);
   }
-  [data-shell="public"][data-shell] .wgt.wgt-root main .reel__ch--0 .hero__title {
-    max-width: min(100%, 22ch);
-  }
-  [data-shell="public"][data-shell] .wgt.wgt-root main .reel__ch--0 .hero__title { font-size: var(--title-size) !important; line-height: 1.08 !important; }
+  /* Der Titel bleibt in seiner Spalte neben den Autos (Vorlage Lars, 31.12.2026). */
+  [data-shell="public"][data-shell][data-shell] .wgt.wgt-root main .reel__ch--0 .hero__title { font-size: clamp(1.5rem, 2.75vw, 4rem) !important; line-height: 1.08 !important; }
   [data-shell="public"][data-shell] .wgt.wgt-root main .reel__ch--0 .hero__actions { flex-direction: column; align-items: stretch; }
 }
 @media (max-width: 899px) and (min-height: 561px), (max-width: 1099px) and (orientation: portrait), (max-width: 699px) {
@@ -358,12 +356,13 @@ main :is(.sh-step > img, .sh-ba__stage, .ph-row > figure)[data-lit-in] { animati
 [data-shell="public"][data-shell][data-shell] .wgt main [data-lack] :is(.btn, .btn-secondary):hover { background: rgba(5, 6, 8, .6) !important; border-color: #fff !important; color: #fff !important; }
 
 
-/* ---------- Menü wie der Rest (Auftrag 30.12.2026): Graphit-Lack mit Rubin-Glühen, Logo-Schrift, Haarlinien.
-   Nur Optik. Reihenfolge, Texte, Ziele und Verhalten des Dialogs bleiben unverändert. */
+/* ---------- Menü wie der Rest (Auftrag 30.12.2026): Graphit-Lack mit Rubin-Glühen, Logo-Schrift, Haarlinien. Nur Optik. Reihenfolge, Texte, Ziele und Verhalten des Dialogs bleiben unverändert. ---------- */
+   /* Feineres Korn nur fürs Menü, damit die Schrift ruhig bleibt. */
+[data-shell="public"] { --korn-soft: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='k'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 1.5 0 0 0 -.78'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23k)' opacity='.07'/%3E%3C/svg%3E"); }
 [data-shell="public"][data-shell] .wgt dialog.menu {
   background-color: #060709;
   background-image:
-    var(--korn),
+    var(--korn-soft),
     radial-gradient(620px 320px at 88% -6%, rgba(163, 22, 42, .16), transparent 62%),
     radial-gradient(760px 520px at -12% 112%, rgba(70, 80, 92, .12), transparent 60%),
     linear-gradient(112deg, #171a1e 0%, #0a0c0e 34%, #1b1f24 52%, #08090b 74%, #121519 100%);
@@ -380,7 +379,7 @@ main :is(.sh-step > img, .sh-ba__stage, .ph-row > figure)[data-lit-in] { animati
   border-bottom: 1px solid rgba(255, 255, 255, .12);
   box-shadow: inset 0 -1px 0 rgba(163, 22, 42, .16);
 }
-[data-shell="public"][data-shell] .wgt dialog.menu .hdr__logo { visibility: visible; }
+[data-shell="public"][data-shell] .wgt dialog.menu .hdr__logo { visibility: visible !important; }
 [data-shell="public"][data-shell] .wgt dialog.menu .hdr__menu { color: #f2f1ee; transition: color .3s var(--forge-ease); }
 [data-shell="public"][data-shell] .wgt dialog.menu .hdr__menu:hover { color: var(--ruby-light); }
 [data-shell="public"][data-shell] .wgt dialog.menu :is(a, button):focus-visible { outline-color: var(--ruby-light) !important; }
@@ -415,18 +414,38 @@ main :is(.sh-step > img, .sh-ba__stage, .ph-row > figure)[data-lit-in] { animati
 }
 [data-shell="public"][data-shell][data-shell] .wgt dialog.menu .mn__g--pk li:nth-child(2) a {
   border-color: rgba(240, 120, 135, .45);
-  background-image: linear-gradient(118deg, #4f0b18, #22050b 34%, #7d1729 52%, #37080f 78%, #58101d);
+  background-image: linear-gradient(118deg, #a3162a, #6d0f1f 38%, #b02035 56%, #5e0812 82%, #8f1d33);
 }
 [data-shell="public"][data-shell][data-shell] .wgt dialog.menu .mn__g--pk li:nth-child(3) a {
-  background-image: linear-gradient(118deg, #2c3640, #141a20 34%, #3d4a56 52%, #202830 78%, #2e3944);
+  background-image: linear-gradient(118deg, #5a6975, #232c34 36%, #6b7a87 54%, #2e3944 80%, #46525e);
 }
 [data-shell="public"][data-shell][data-shell] .wgt dialog.menu .mn__g--pk li:nth-child(4) a {
-  background-image: linear-gradient(118deg, #101113, #040405 34%, #3a3c40 50%, #0b0c0d 76%, #232527);
+  background-image: linear-gradient(118deg, #1d1e20, #0a0b0c 36%, #5c6066 50%, #141518 78%, #2e3033);
 }
 [data-shell="public"][data-shell][data-shell] .wgt dialog.menu .mn__g--pk a small {
   background: var(--chrom); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent;
 }
 @media (forced-colors: active) { [data-shell="public"] dialog.menu .mn__g--pk a small { -webkit-text-fill-color: currentColor; color: CanvasText; background: none; } }
+
+/* ---------- Menü: aktuelle Seite rubinrot, langsames Öffnen, breiter am PC (Auftrag 30.12.2026) ---------- */
+[data-shell="public"][data-shell] .wgt dialog.menu .mn__g a.is-current { color: #fff; background: linear-gradient(var(--ruby), var(--ruby-light)) 0 96% / 100% 1px no-repeat; }
+[data-shell="public"][data-shell] .wgt dialog.menu .mn__g a.is-current::after { content: ""; flex: 0 0 auto; width: 7px; height: 7px; margin-left: 10px; align-self: center; border-radius: 50%; background: var(--ruby-light); box-shadow: 0 0 10px rgba(227, 32, 63, .8); }
+[data-shell="public"][data-shell][data-shell] .wgt dialog.menu .mn__g--pk a.is-current { background-size: 0% 1px; border-color: rgba(240, 120, 135, .75) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 0 0 1px rgba(227,32,63,.35), 0 10px 26px -14px rgba(163,22,42,.55) !important; }
+[data-shell="public"][data-shell] .wgt dialog.menu .mn__g--pk a.is-current::after { margin-left: auto; }
+[data-shell="public"][data-shell] .wgt dialog.menu .mn__go .btn--solid.is-current { outline: 2px solid var(--ruby-light); outline-offset: 2px; }
+@keyframes wg-menu-in { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
+@keyframes wg-menu-back { from { opacity: 0; } to { opacity: 1; } }
+[data-shell="public"][data-shell] .wgt dialog.menu.is-open { animation: wg-menu-in 1s var(--forge-ease); }
+[data-shell="public"][data-shell] .wgt dialog.menu.is-open::backdrop { animation: wg-menu-back 1s ease-out; }
+@media (max-width: 1100px) { @keyframes wg-menu-in { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: none; } } }
+@media (min-width: 1101px) {
+  [data-shell="public"][data-shell][data-shell] .wgt dialog.menu { width: min(1120px, 88vw) !important; }
+  [data-shell="public"][data-shell][data-shell] .wgt dialog.menu .mn { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 34px 44px !important; padding-inline: 48px !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-shell="public"][data-shell] .wgt dialog.menu.is-open, [data-shell="public"][data-shell] .wgt dialog.menu.is-open::backdrop { animation: none; }
+}
+
 /* First visit on a short window: both hero actions stay above the consent notice. */
 @media (max-height: 800px) {
   :is(html[data-consent-initial-open="true"], body[data-consent-banner="open"]) [data-shell="public"][data-shell] .wgt.wgt-root main .reel__ch--0 {
@@ -465,4 +484,87 @@ main :is(.sh-step > img, .sh-ba__stage, .ph-row > figure)[data-lit-in] { animati
     height: 44px;
     padding-block: 0;
   }
+}
+
+/* ---------- Wow-Teil (Auftrag 31.12.2026, Vorbild Forge): Licht-Kapitel, Auto-Eingabe, vier Schritte als Vollbild-Szenen ---------- */
+
+/* Kapitel "Im Licht zeigt sich alles": Das Foto liegt im Dunkeln, ein Lichtstreifen fährt mit dem Scrollen darüber. */
+.wgt .reel__inside--light { position: relative; }
+[data-shell="public"] .wgt main .reel__inside--light img { filter: brightness(calc(.22 + var(--in, 1) * .88)) contrast(1.06); }
+.wgt .reel__inside--light::after {
+  content: ""; position: absolute; inset: 0 -40%; pointer-events: none; mix-blend-mode: screen;
+  background: linear-gradient(100deg, transparent 42%, rgba(255, 255, 255, .34) 50%, rgba(227, 32, 63, .28) 53%, transparent 62%);
+  transform: translateX(calc((var(--in, 1) - .5) * 120%));
+}
+@media (min-width: 768px) {
+  .wgt .reel__chapter--light .wrap { display: grid; grid-template-columns: minmax(0, 40fr) minmax(0, 60fr); grid-template-rows: 1fr auto auto auto 1fr; column-gap: clamp(1.5rem, 3vw, 3.5rem); }
+  .wgt .reel__chapter--light .reel__inside { grid-column: 2; grid-row: 1 / -1; align-self: center; width: 100%; max-width: 960px; margin: 0; }
+  .wgt .reel__chapter--light .kicker { grid-area: 2 / 1; }
+  .wgt .reel__chapter--light h2 { grid-area: 3 / 1; }
+  .wgt .reel__chapter--light p:last-child { grid-area: 4 / 1; }
+}
+
+/* Auto eingeben, Preis sehen. */
+.wgt .sh-auto { position: relative; border-block: 1px solid var(--sb-line); background: radial-gradient(70% 130% at 82% 100%, rgba(163, 22, 42, .3), transparent 62%), #07080a; }
+.wgt .sh-auto__in { display: grid; gap: clamp(1.75rem, 4vw, 3rem); max-width: 1280px; margin: 0 auto; padding: clamp(4rem, 9vw, 8rem) var(--sb-pad); }
+[data-shell="public"][data-shell][data-shell] .wgt main .sh-auto .sh-h2 { margin: 0; font-size: clamp(2.05rem, 6.6vw, 6.4rem) !important; }
+.wgt .sh-auto__feld { display: grid; gap: .75rem 1.25rem; align-items: end; }
+.wgt .sh-auto__feld label { font-size: 1rem; color: var(--sb-copy); }
+[data-shell="public"][data-shell][data-shell] .wgt.wgt main .sh-auto__feld input {
+  width: 100%; min-width: 0; min-height: 64px; padding: .5rem 0; border: 0; border-bottom: 1px solid rgba(255, 255, 255, .4); border-radius: 0;
+  background: linear-gradient(var(--ruby-light), var(--ruby-light)) 0 100% / 0 2px no-repeat; color: #fff; font: 300 clamp(1.35rem, 3vw, 2.6rem)/1.2 var(--sb-disp);
+  transition: background-size .5s var(--forge-ease), border-color .2s ease;
+}
+.wgt .sh-auto__feld input::placeholder { color: #8d9197; opacity: 1; }
+[data-shell="public"][data-shell][data-shell] .wgt.wgt main .sh-auto__feld input:focus-visible { outline: none; border-color: var(--ruby-light); background-size: 100% 2px; }
+@media (forced-colors: active) { [data-shell="public"][data-shell][data-shell] .wgt.wgt main .sh-auto__feld input:focus-visible { outline: 2px solid Highlight; } }
+.wgt .sh-auto__feld .btn { min-height: 56px; }
+@media (min-width: 768px) { .wgt .sh-auto__feld { grid-template-columns: minmax(0, 1fr) auto; } .wgt .sh-auto__feld label { grid-column: 1 / -1; } }
+
+/* Vier Schritte: jede Szene füllt das Fenster, die nächste schiebt sich darüber. --in / --out setzt sandbox-home-motion.ts. */
+[data-shell="public"][data-shell] .wgt .sh-pin .sh-pin__in { max-width: none; padding: var(--section-space) 0 0; }
+[data-shell="public"][data-shell] .wgt .sh-pin .sh-pin__head { width: 100%; max-width: 1280px; margin: 0 auto; padding-inline: var(--sb-pad); }
+[data-shell="public"][data-shell] .wgt .sh-pin .sh-steps { display: grid; gap: 1.5rem; grid-template-columns: minmax(0, 1fr); }
+[data-shell="public"][data-shell] .wgt .sh-pin .sh-step { position: relative; display: grid; gap: 0; align-items: stretch; background: #07080a; overflow: hidden; }
+.wgt .sh-step__b { position: relative; overflow: hidden; min-height: 60vw; }
+[data-shell="public"] .wgt main .sh-step__b img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; filter: brightness(1.18) contrast(1.06); }
+@media (max-width: 899px) { [data-shell="public"] .wgt main .sh-step:nth-child(3) .sh-step__b img { object-position: 82% 50%; } [data-shell="public"] .wgt main .sh-step:nth-child(4) .sh-step__b img { object-position: 68% 50%; } }
+/* Rubinschimmer verbindet die Schwarzweiß-Motive mit dem Film. */
+.wgt .sh-step__b::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(70% 60% at 78% 96%, rgba(163, 22, 42, .42), transparent 70%); mix-blend-mode: screen; }
+.wgt .sh-step__c { position: relative; z-index: 2; padding: 1.75rem var(--sb-pad); }
+[data-shell="public"][data-shell] .wgt .sh-step__c .sh-step__n { display: block; font: 300 clamp(4.5rem, 13vw, 12rem)/.8 var(--sb-disp); letter-spacing: -.03em; color: transparent !important; -webkit-text-stroke: 1px var(--ruby-light); }
+[data-shell="public"][data-shell][data-shell] .wgt main .sh-step__c .sh-step__t { margin: 1.25rem 0 .9rem; font-size: var(--section-size) !important; line-height: 1.02 !important; }
+[data-shell="public"][data-shell] .wgt main .sh-step__c p { margin: 0; max-width: 38ch; color: #d9dbdf; font-size: 1.0625rem; }
+@media (min-width: 900px) {
+  [data-shell="public"][data-shell] .wgt .sh-pin .sh-step { grid-template-columns: minmax(0, 44fr) minmax(0, 56fr); }
+  .wgt .sh-step__b { grid-area: 1 / 2; min-height: min(70vh, 40vw); }
+  .wgt .sh-step__c { grid-area: 1 / 1; align-self: center; }
+  /* Das Bild blendet links in den Text über, ohne harte Kante. */
+  .wgt .sh-step__b { margin-left: -8vw; -webkit-mask-image: linear-gradient(90deg, transparent, #000 24%); mask-image: linear-gradient(90deg, transparent, #000 24%); }
+}
+@media screen and (prefers-reduced-motion: no-preference) and (min-height: 561px) {
+  [data-shell="public"][data-shell] .wgt .sh-pin .sh-steps { gap: 0; }
+  [data-shell="public"][data-shell] .wgt .sh-pin .sh-step { position: sticky; top: 0; height: 100vh; height: 100svh; grid-template-rows: minmax(0, 1fr); }
+  .wgt .sh-step__b { min-height: 0; clip-path: inset(calc((1 - var(--in, 1)) * 14%) 0 0 calc((1 - var(--in, 1)) * var(--step-side, 30%))); }
+  [data-shell="public"] .wgt main .sh-step__b img { scale: calc(1.18 - var(--in, 1) * .14 + var(--out, 0) * .05); }
+  .wgt .sh-step__c { translate: 0 calc((1 - var(--in, 1)) * 14vh); }
+  .wgt .sh-step::before { content: ""; position: absolute; inset: 0 0 auto; z-index: 3; height: 2px; pointer-events: none; background: linear-gradient(90deg, transparent, var(--ruby-light) 30% 70%, transparent); opacity: min(1, (1 - var(--in, 1)) * 3); }
+  .wgt .sh-step::after { content: ""; position: absolute; inset: 0; z-index: 4; pointer-events: none; background: #000; opacity: calc(var(--out, 0) * .78); }
+  @media (max-width: 899px) {
+    /* Handy: Foto füllt die Szene, der Text steht unten über der Leiste. */
+    .wgt .sh-step__b { --step-side: 0%; position: absolute; inset: 0; }
+    .wgt .sh-step__b::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(4, 5, 7, .35), transparent 25%, rgba(4, 5, 7, .5) 55%, rgba(4, 5, 7, .92)); }
+    .wgt .sh-step__c { align-self: end; padding-bottom: calc(var(--bottom-bar, 72px) + 2rem); }
+  }
+}
+
+/* Druckgefühl für alle Hauptknöpfe (Emil Kowalski: 0.97, kurz). */
+@media (prefers-reduced-motion: no-preference) {
+  [data-shell="public"] main :is(.btn, .btn-primary, .btn-secondary):active { scale: .97; transition: scale .12s ease-out; }
+}
+/* Metallic-Pakete: Am PC wandert ein Lichtreflex mit der Maus über den Lack. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .wgt .sh-pkg { position: relative; }
+  .wgt .sh-pkg::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .25s ease; background: radial-gradient(340px circle at var(--mx, 50%) var(--my, 0%), rgba(255, 255, 255, .17), transparent 70%); }
+  .wgt .sh-pkg:hover::after { opacity: 1; }
 }

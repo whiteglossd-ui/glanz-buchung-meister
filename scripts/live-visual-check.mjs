@@ -104,7 +104,7 @@ try {
     const contact = await verifyQuickContacts(page);
     if (mobile) {
       const bar = page.getByRole("navigation", { name: "Schnellnavigation", exact: true });
-      assert.deepEqual(await bar.locator(":scope > *").allTextContents(), ["Menü", "Termin", "Kontakt"]);
+      assert.deepEqual(await bar.locator(":scope > *").allTextContents(), ["Menü", "Preis berechnen", "Kontakt"]);
       assert.equal(await bar.getByRole("link").getAttribute("href"), "/konfigurator");
       await verifyMobileContact(page, name, contact,
         (filename) => page.screenshot({ path: `${output}/${filename}` }));

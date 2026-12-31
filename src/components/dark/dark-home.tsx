@@ -27,6 +27,7 @@ import { GoogleRating } from "@/components/google-rating";
 import { eur, money } from "@/lib/utils";
 import { heroText } from "@/components/hero-text";
 import { SloganMarquee } from "./slogan-marquee";
+import { AutoEinstieg } from "./auto-einstieg";
 import "./dark-hero.css";
 import "./home-partner.css";
 import "@/styles/sandbox-home.css";
@@ -272,12 +273,13 @@ const workShots = ([
   [6, "Interieur", "Leder, Naht für Naht", "Gesteppter Sitz und Türverkleidung in hellem Leder.", "50% 60%", "lederpflege", "Lederpflege fürs Auto"],
   [9, "Interieur", "Ruhe im Cockpit", "Mittelkonsole, Schalter und Lüftungsdüsen im Detail.", "50% 34%", "innenraumreinigung", "Innenraumreinigung beim Auto"],
 ] as const).map(([index, area, title, text, focus, slug, link]) => ({ ...gallery[index], area, title, text, focus, slug, link }));
-const stepShots = [3, 7, 1, 2].map((index) => gallery[index]);
+/** Stimmungsbilder zu den vier Schritten (reine Dekoration). Echte Kundenautos stehen direkt danach unter „Ergebnisse“. */
+const stepShots = [["chrome-curves", 788], ["taillight", 700], ["drops-wide", 788], ["leather-wide", 788]] as const;
 const steps = [
-  ["Persönliche Beratung & Preis", "Schick uns deine Wünsche, gern mit Foto. Wir sagen dir, was sinnvoll ist und was es kostet."],
+  ["Persönliche Beratung & Preis", "Schick uns deine Wünsche, gern mit Foto. Du erfährst, was sinnvoll ist und was es kostet."],
   ["Abholung vereinbaren", "Du sagst uns, wo dein Auto steht. Uhrzeit und Abholpreis kennst du, bevor du zusagst."],
-  ["Arbeiten abstimmen", "Lars hält den Zustand bei der Übergabe fest und stimmt alles ab, auch mit den Partnerbetrieben."],
-  ["Rückgabe und Pflegetipps", "Wir bringen dein Auto zurück, zeigen dir das Ergebnis und sagen dir, wie es lange so bleibt."],
+  ["Arbeiten abstimmen", "Lars hält den Zustand fest und stimmt alles ab, auch mit den Partnerbetrieben."],
+  ["Rückgabe und Pflegetipps", "Wir bringen dein Auto zurück und sagen dir, wie es lange so bleibt."],
 ];
 
 const regionalSteps = [
@@ -331,7 +333,7 @@ function DarkBooking({
             data-anfrage-start=""
             wunsch={{ ...wunsch, ...(regional ? { standort: "lossburg" } : {}) }}
           >
-            Preis &amp; Termin anfragen <span aria-hidden="true">→</span>
+            Preis berechnen <span aria-hidden="true">→</span>
           </KonfiguratorCta>
           <p className="sh-weg__direkt">
             Lieber persönlich? Telefon <a className="sh-ul" href={site.phoneHref}>{site.phoneDisplay}</a> oder{" "}
@@ -389,41 +391,40 @@ function HeroIntro() {
   useEffect(() => {
     const video = film.current;
     if (!video || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    // Erst nach dem Laden, damit Standbild, Schrift und CSS die erste Darstellung allein bekommen.
+    // Ohne Wiedergabe steht das fertig beleuchtete Bild da, nicht das dunkle erste Filmbild.
+    const showStill = () => {
+      video.dataset.blocked = "";
+      const poster = video.parentElement?.querySelector<HTMLImageElement>(".reel__poster");
+      if (poster) poster.src = homeHero.still;
+    };
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
     let idle = 0;
     const start = () => {
-      video.preload = "metadata";
+      if (connection?.saveData) {
+        showStill();
+        return;
+      }
       for (const source of video.querySelectorAll("source")) {
         if (source.dataset.src) source.src = source.dataset.src;
       }
-      video.load();
+      video.preload = "auto";
       video.muted = true;
+      video.load();
       void video.play().catch((error: unknown) => {
         if (error instanceof DOMException && error.name === "AbortError") return;
-        video.dataset.blocked = "";
+        showStill();
       });
     };
+    // Startet von selbst (Lars, 31.12.2026), aber erst nach dem Laden: Standbild, Schrift und CSS
+    // bekommen die erste Darstellung allein.
     const schedule = () => {
-      idle = window.requestIdleCallback?.(start, { timeout: 1200 }) ?? 0;
-      if (!idle) start();
+      if (window.requestIdleCallback) idle = window.requestIdleCallback(start, { timeout: 500 });
+      else start();
     };
-    // Erst bei der ersten Bewegung, damit der erste Seitenaufruf ohne den Introfilm auskommt.
-    const onIntent = () => {
-      window.removeEventListener("pointerdown", onIntent);
-      window.removeEventListener("wheel", onIntent);
-      window.removeEventListener("keydown", onIntent);
-      window.removeEventListener("touchstart", onIntent);
-      schedule();
-    };
-    window.addEventListener("pointerdown", onIntent, { once: true, passive: true });
-    window.addEventListener("wheel", onIntent, { once: true, passive: true });
-    window.addEventListener("keydown", onIntent, { once: true });
-    window.addEventListener("touchstart", onIntent, { once: true, passive: true });
+    if (document.readyState === "complete") schedule();
+    else window.addEventListener("load", schedule, { once: true });
     return () => {
-      window.removeEventListener("pointerdown", onIntent);
-      window.removeEventListener("wheel", onIntent);
-      window.removeEventListener("keydown", onIntent);
-      window.removeEventListener("touchstart", onIntent);
+      window.removeEventListener("load", schedule);
       if (idle) window.cancelIdleCallback?.(idle);
     };
   }, []);
@@ -522,7 +523,7 @@ export function DarkHome({
 
             <div className="hero__actions" data-hero data-hero-actions>
               <KonfiguratorCta data-hero-cta="booking" wunsch={regional ? { standort: "lossburg" } : undefined}>
-                Preis &amp; Termin anfragen <span className="arr" aria-hidden="true">→</span>
+                Preis berechnen <span className="arr" aria-hidden="true">→</span>
               </KonfiguratorCta>
               {regional ? (
                 <Link className="btn btn--line" data-hero-cta="pickup" to="/abholservice/$city" params={{ city: "lossburg" }}>
@@ -540,8 +541,12 @@ export function DarkHome({
             <div className="sh-cue" aria-hidden="true"><span>Scrollen</span><i /></div>
           </div>
 
-          <div className="reel__chapter">
+          <div className="reel__chapter reel__chapter--light">
             <div className="wrap">
+              <figure className="reel__inside reel__inside--light">
+                <img src={gallery[3].src} srcSet={gallery[3].srcSet} sizes="(max-width: 767px) 92vw, 52vw"
+                  width={1148} height={500} alt={gallery[3].alt} loading="lazy" decoding="async" />
+              </figure>
               <p className="kicker">Exterieur</p>
               <h2 className="chrome">Im Licht zeigt sich alles.</h2>
               <p>Unter Prüflicht sehen wir jeden Kratzer im Lack. Bevor wir polieren, messen wir die Lackstärke.</p>
@@ -572,6 +577,7 @@ export function DarkHome({
         </section>
 
         {/* Pakete direkt nach dem Hero-Film (Auftrag 30.12.2026). */}
+        <AutoEinstieg wunsch={regional ? { standort: "lossburg" } : undefined} />
         <Packages homePath={homePath} />
 
         <section className="sh-pin" id="ablauf" aria-labelledby="ablauf-h">
@@ -589,14 +595,18 @@ export function DarkHome({
             </div>
             <ol className="steps sh-steps">
               {processSteps.map(([t, d], i) => {
-                const shot = stepShots[i];
+                const [shot, height] = stepShots[i];
                 return (
-                  <li key={t} className="step sh-step">
-                    <img src={shot.src} srcSet={shot.srcSet} sizes="(min-width: 1200px) 22vw, (min-width: 640px) 45vw, 92vw"
-                      width={shot.width} height={shot.height} alt="" aria-hidden="true" loading="lazy" decoding="async" />
-                    <span className="sh-step__n" aria-hidden="true">0{i + 1}</span>
-                    <h3 className="sh-step__t">{t}</h3>
-                    <p>{d}</p>
+                  <li key={t} className="step sh-step" data-wg-static="">
+                    <div className="sh-step__b">
+                      <img src={`/media/sandbox/bg-${shot}.webp`} width={1400} height={height}
+                        alt="" aria-hidden="true" loading="lazy" decoding="async" />
+                    </div>
+                    <div className="sh-step__c">
+                      <span className="sh-step__n" aria-hidden="true">0{i + 1}</span>
+                      <h3 className="sh-step__t">{t}</h3>
+                      <p>{d}</p>
+                    </div>
                   </li>
                 );
               })}

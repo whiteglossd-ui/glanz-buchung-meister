@@ -155,6 +155,8 @@ function evaluate(relativePath, dependencies, globals = {}) {
         },
       });
       if (name === "@/components/hero-text") return evaluate("components/hero-text.tsx", {});
+      if (name === "@/lib/auto-merker") return { merkeAuto: () => {} };
+      if (name === "./auto-einstieg") return evaluate("components/dark/auto-einstieg.tsx", dependencies, globals);
       if (name === "@/lib/sandbox-hero") return evaluate("lib/sandbox-hero.ts", {});
       if (name === "react") return React;
       if (name === "react/jsx-runtime") return jsxRuntime;
@@ -652,7 +654,7 @@ test("mobile navigation and the closed contact dialog preserve booking and conta
     const bar = html.match(/<nav class="mobile-contact"[^>]*>(.*?)<\/nav>/s)?.[1];
     assert.ok(bar);
     assert.deepEqual(Array.from(bar.matchAll(/<(button|a)\b[^>]*>(.*?)<\/\1>/gs), (match) => text(match[2])),
-      ["Menü", "Termin", "Kontakt"]);
+      ["Menü", "Preis berechnen", "Kontakt"]);
     assert.ok(bar.includes(`href="${destination}"`));
     assert.match(bar, /aria-controls="wgt-menu"/);
     assert.match(bar, /aria-controls="mobile-contact-options"/);

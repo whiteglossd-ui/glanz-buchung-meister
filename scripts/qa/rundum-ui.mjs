@@ -3,7 +3,7 @@ import { observePageReads } from "./read-completion.mjs";
 
 export const iconPreloadObservations = [];
 /** Der eine Hauptweg der Webseite (Lars, 25.12.2026): überall gleicher Name, überall in den Konfigurator. */
-export const CTA_NAME = "Preis & Termin anfragen";
+export const CTA_NAME = "Preis berechnen";
 
 export function verifyOriginalIconHead(documentHtml, label) {
   assert.equal(typeof documentHtml, "string", `${label}: the original navigation response is required`);

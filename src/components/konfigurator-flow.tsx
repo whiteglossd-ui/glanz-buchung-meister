@@ -1,9 +1,11 @@
 import { lossburgLocation } from "@/data/home-location";
 import { freePickupWord, PARTNER_SEITE } from "@/data/site";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { AutoFeld } from "@/components/auto-feld";
 import { AutoText } from "@/components/auto-text";
+import { nimmAuto } from "@/lib/auto-merker";
+import { leseAutoText } from "@/lib/auto-text";
 import { InquiryConfirmation } from "@/components/inquiry-confirmation";
 import { ctaGhost, ctaPrimary } from "@/components/ui";
 import { createBookingRequestIdStore } from "@/lib/booking-request-id";
@@ -414,6 +416,21 @@ export function KonfiguratorFlow({
     (wahl ?? top.current?.querySelector<HTMLElement>("[data-weiter]"))?.focus({ preventScroll: true });
     wahl?.closest("[data-ausfuehrungen]")?.scrollIntoView({ block: "nearest" });
   });
+  // Auto von der Startseite: Erkanntes steht schon in den Feldern, weiter geht es mit der ersten fehlenden Angabe.
+  // Was wir nicht erkennen, bleibt so stehen, wie der Kunde es getippt hat, und lässt sich ändern.
+  const uebernimmStart = useRef(() => {
+    const text = nimmAuto();
+    if (!text) return;
+    const gelesen = leseAutoText(fahrzeuge, text);
+    const [erstes = "", ...rest] = text.split(/\s+/).filter((wort) => wort !== gelesen.baujahr);
+    const auto = gelesen.marke || gelesen.modell
+      ? { marke: gelesen.marke, modell: gelesen.modell, baujahr: gelesen.baujahr }
+      : { marke: erstes, modell: rest.join(" ").slice(0, 60), baujahr: gelesen.baujahr };
+    setzeAuto(auto);
+    setGenannt(gelesen.hinweise);
+    zumFeld(!auto.marke ? "marke" : !auto.modell ? "modell" : "baujahr");
+  });
+  useEffect(() => uebernimmStart.current(), []);
   function weiter() {
     if (frageOffen(frage)) {
       if (frage.key === "auto") {

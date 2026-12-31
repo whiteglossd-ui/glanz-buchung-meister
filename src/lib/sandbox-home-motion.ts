@@ -14,10 +14,13 @@ export function sandboxHomeMotion(root: HTMLElement, signal: AbortSignal) {
   const still = matchMedia("(prefers-reduced-motion: reduce), (max-height: 560px)");
   const stmt = root.querySelector<HTMLElement>(".sh-stmt");
   const stmtP = stmt?.querySelector<HTMLElement>(".sh-stmt__p");
-  const shots = [...root.querySelectorAll<HTMLElement>(".sh-shot")].map((shot) => ({
+  const stack = (selector: string) => [...root.querySelectorAll<HTMLElement>(selector)].map((shot) => ({
     shot,
     title: shot.querySelector<HTMLElement>("h3"),
   }));
+  const shots = stack(".sh-shot");
+  // Die vier Schritte stapeln sich genauso (Auftrag 31.12.2026).
+  const stacks = [shots, stack(".sh-step")];
   const hero = root.querySelector<HTMLElement>(".reel__ch--0");
   const backdrops = [...root.querySelectorAll<HTMLElement>(".sbs__bg")].flatMap((frame) => {
     const image = frame.querySelector<HTMLElement>("img");
@@ -37,7 +40,7 @@ export function sandboxHomeMotion(root: HTMLElement, signal: AbortSignal) {
   };
 
   /** --in: Weg des Fotos vom unteren Rand bis zum Anschlag. --out: wie weit das nächste es verdeckt. */
-  function drawShots() {
+  function drawStack(shots: ReturnType<typeof stack>) {
     const entered = shots.map(({ shot }) => Math.min(1, Math.max(0, 1 - shot.getBoundingClientRect().top / innerHeight)));
     shots.forEach(({ shot, title }, i) => {
       shot.style.setProperty("--in", entered[i].toFixed(4));
@@ -48,7 +51,7 @@ export function sandboxHomeMotion(root: HTMLElement, signal: AbortSignal) {
     });
   }
   function clearShots() {
-    for (const { shot, title } of shots) {
+    for (const { shot, title } of stacks.flat()) {
       shot.style.removeProperty("--in");
       shot.style.removeProperty("--out");
       if (title) clearLight(title);
@@ -83,7 +86,7 @@ export function sandboxHomeMotion(root: HTMLElement, signal: AbortSignal) {
       depth.set(frame, k);
       image.style.transform = `translate3d(0,${(k * -14).toFixed(2)}%,0) scale(1.08)`;
     }
-    drawShots();
+    stacks.forEach(drawStack);
     if (stmt) {
       const satz = stmt.querySelector<HTMLElement>("h2") ?? stmt;
       // Wie das Rubinlicht: Der Stand folgt dem Scrollen in beide Richtungen, er bleibt nicht stehen.
@@ -110,6 +113,15 @@ export function sandboxHomeMotion(root: HTMLElement, signal: AbortSignal) {
       window.scrollTo({ top: start + i * pitch, behavior: "instant" });
     }, 120);
   }, { signal }));
+  // Lichtreflex auf den Metallic-Paketen folgt der Maus (nur Optik, das CSS schaltet ihn am PC ein).
+  for (const card of root.querySelectorAll<HTMLElement>(".sh-pkg")) {
+    card.addEventListener("pointermove", (event) => {
+      if (event.pointerType !== "mouse" || still.matches) return;
+      const box = card.getBoundingClientRect();
+      card.style.setProperty("--mx", `${(event.clientX - box.left).toFixed(0)}px`);
+      card.style.setProperty("--my", `${(event.clientY - box.top).toFixed(0)}px`);
+    }, { passive: true, signal });
+  }
   addEventListener("scroll", request, { passive: true, signal });
   addEventListener("resize", request, { signal });
   still.addEventListener("change", request, { signal });
@@ -123,7 +135,7 @@ export function sandboxHomeMotion(root: HTMLElement, signal: AbortSignal) {
   revealBlocks(root, still, signal);
 }
 
-const BLOCKS = ".sh-step, .sh-tabs, .sh-pkg, .sh-pk__note, .sh-partner, .sh-stp, .sh-cta, .sh-acc, .sh-loc__switch";
+const BLOCKS = ".sh-auto__feld, .sh-tabs, .sh-pkg, .sh-pk__note, .sh-partner, .sh-stp, .sh-cta, .sh-acc, .sh-loc__switch";
 
 /**
  * Auftritt wie in der Sandbox: Karten steigen gestaffelt auf, Paketpreise zählen hoch.

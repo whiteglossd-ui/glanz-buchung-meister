@@ -338,7 +338,7 @@ function PreisePage() {
             Nenne uns dein Auto und seinen Zustand. Der Konfigurator empfiehlt dir das passende Paket, rechnet Größe und
             Verschmutzung ein und zeigt dir den Gesamtpreis. Am Ende wählst du deinen Wunschtermin und schickst die Anfrage ab.
           </p>
-          <KonfiguratorCta wunsch={wunsch} className={`${ctaPrimary} mt-6`}>Preis &amp; Termin anfragen</KonfiguratorCta>
+          <KonfiguratorCta wunsch={wunsch} className={`${ctaPrimary} mt-6`}>Preis berechnen</KonfiguratorCta>
           <details className="home-disclosure mt-6">
             <summary>Wann kann ich mein Auto abgeben?</summary>
             <p className="muted small">{workshopCopy.booking}</p>

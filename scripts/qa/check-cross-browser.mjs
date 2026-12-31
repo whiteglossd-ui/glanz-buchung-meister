@@ -93,7 +93,7 @@ async function verifyContactCard(page, label) {
   await page.evaluate(() => document.fonts.ready);
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${label}: QR layout fits the viewport`);
   const actions = page.locator("nav.actions a");
-  assert.deepEqual(await actions.allTextContents(), ["Kontakt speichern", "Anrufen", "WhatsApp", "Preis & Termin anfragen", "Pakete und Preise"]);
+  assert.deepEqual(await actions.allTextContents(), ["Kontakt speichern", "Anrufen", "WhatsApp", "Preis berechnen", "Pakete und Preise"]);
   await actions.first().focus();
   await page.keyboard.press("Tab");
   assert.ok(await actions.nth(1).evaluate(el => el.matches(":focus-visible") && parseFloat(getComputedStyle(el).outlineWidth) >= 2),

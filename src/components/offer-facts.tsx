@@ -27,18 +27,20 @@ export function PackageLink({
   city,
   children,
   className = "underline",
+  "aria-current": ariaCurrent,
 }: {
   pack: Package;
   regional?: boolean;
   city?: City;
   children: ReactNode;
   className?: string;
+  "aria-current"?: "page";
 }) {
   const params = campaignQuery(useRouterState({ select: (s) => s.location.searchStr }));
   if (city) params.set("ort", city.slug);
   if (regional) params.set("standort", "lossburg");
   return (
-    <a className={className} href={packagePath(pack.id) + (params.size ? "?" + params : "")}>
+    <a className={className} aria-current={ariaCurrent} href={packagePath(pack.id) + (params.size ? "?" + params : "")}>
       {children}
     </a>
   );
@@ -80,7 +82,7 @@ export function LeasingFact({ place, className }: { place: string; className?: s
 export function OfferFacts({ city }: { city?: City }) {
   const related = city && relatedPlaces.find((group) => group.includes(city.slug));
   const place = city?.name ?? "Horb und Loßburg";
-  return (
+  const facts = (
     <div className="offer-facts leading-relaxed text-muted">
       <p>
         {city ? pickupLine(city) : pickupTierSummary() + "."}{" "}
@@ -129,5 +131,13 @@ export function OfferFacts({ city }: { city?: City }) {
         </a>
       </p>
     </div>
+  );
+  // Ortsseiten zeigen alles offen. Sonst bleibt der Block eingeklappt: Der volle Text mit allen Links steht im HTML.
+  if (city) return facts;
+  return (
+    <details className="home-disclosure offer-facts-box">
+      <summary>Pakete, Preise und Abholorte auf einen Blick</summary>
+      {facts}
+    </details>
   );
 }

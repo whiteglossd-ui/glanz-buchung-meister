@@ -326,7 +326,7 @@ try {
             overflow: element.scrollWidth - element.clientWidth, ...element.getBoundingClientRect().toJSON() })));
         assert.equal(barControls.length, 3, `${width}px: bottom bar contains exactly three actions.`);
         const bar = page.locator(".mobile-contact");
-        assert.deepEqual(await bar.locator(":scope > *").allTextContents(), ["Menü", "Termin", "Kontakt"]);
+        assert.deepEqual(await bar.locator(":scope > *").allTextContents(), ["Menü", "Preis berechnen", "Kontakt"]);
         assert.ok(barControls[0].left < barControls[1].left && barControls[1].left < barControls[2].left);
         assert.equal(await bar.getByRole("link", { name: CTA_NAME, exact: true }).getAttribute("href"), "/konfigurator");
         assert.equal(await page.locator("[data-wa-float]").isVisible(), false);
@@ -614,11 +614,14 @@ try {
             }, scale);
             const reference = { path, width, scale, ...size };
             const dimensions = width + "-" + scale;
+            // Vorlage Lars (31.12.2026): Am PC steht der Startseitentitel in der schmalen Spalte neben den Autos und ist
+            // deshalb kleiner. Alle anderen Seiten bleiben untereinander gleich, am Handy auch mit der Startseite.
+            const filmTitle = path === "/" && width === 1440;
+            if (!filmTitle && !referenceSizes.has(dimensions)) referenceSizes.set(dimensions, size.font);
             if (path === "/") {
-              referenceSizes.set(dimensions, size.font);
               sectionReferenceSizes.set(dimensions, size.sectionFonts[0]);
             }
-            if (size.root !== 16 * scale + "px" || size.font !== referenceSizes.get(dimensions) || size.brokenWords.length)
+            if (size.root !== 16 * scale + "px" || (!filmTitle && size.font !== referenceSizes.get(dimensions)) || size.brokenWords.length)
               failures.push("Heading scale or split word: " + JSON.stringify(reference));
             const sectionSize = sectionReferenceSizes.get(dimensions);
             if (!sectionSize || size.sectionFonts.some((font) => font !== sectionSize))
@@ -652,13 +655,13 @@ try {
     const noJavaScriptPage = await noJavaScriptContext.newPage();
     await noJavaScriptPage.goto(qaBase + "/", { waitUntil: "networkidle" });
     const staticNav = noJavaScriptPage.getByRole("navigation", { name: "Schnellnavigation" });
-    assert.deepEqual(await staticNav.getByRole("link").allTextContents(), ["Menü", "Termin", "Kontakt"]);
+    assert.deepEqual(await staticNav.getByRole("link").allTextContents(), ["Menü", "Preis berechnen", "Kontakt"]);
     assert.equal(await noJavaScriptPage.locator(".consent-banner").isVisible(), false);
     await staticNav.getByText("Menü", { exact: true }).click();
     await noJavaScriptPage.locator("#seitenmenue").waitFor();
     assert.equal(new URL(noJavaScriptPage.url()).hash, "#seitenmenue");
     assert.equal(await staticNav.getByText("Kontakt", { exact: true }).getAttribute("href"), "/kontakt");
-    await staticNav.getByText("Termin", { exact: true }).click();
+    await staticNav.getByText("Preis berechnen", { exact: true }).click();
     await noJavaScriptPage.waitForURL((url) => url.pathname === "/konfigurator");
     assert.equal(await noJavaScriptPage.locator("main h1").isVisible(), true);
     await noJavaScriptPage.goto(qaBase + "/", { waitUntil: "networkidle" });

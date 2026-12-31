@@ -105,6 +105,17 @@ async function flow(width, height, versuch = 1) {
       await page.waitForTimeout(250);
     }
   }
+  // Startseite: Auto eintippen, Eingabetaste, im Konfigurator steht es schon in den Feldern (Lars, 31.12.2026).
+  await page.goto(`${qaBase}/`, { waitUntil: "networkidle" });
+  await page.locator(".wgt-root.is-ready").waitFor();
+  await page.locator(".sh-auto__feld input").fill("VW Golf 2018");
+  await page.locator(".sh-auto__feld input").press("Enter");
+  await page.waitForURL(`${qaBase}/konfigurator`);
+  const uebernommen = await page.waitForFunction(() => {
+    const wert = (name) => document.querySelector(`[name="${name}"]`)?.value ?? "";
+    return wert("marke") && wert("modell") && wert("baujahr") ? [wert("marke"), wert("modell"), wert("baujahr")] : null;
+  }, undefined, { timeout: 10_000 }).then((x) => x.jsonValue(), () => []);
+  gleich("Auto von der Startseite", uebernommen, ["Volkswagen", "Golf", "2018"]);
   await open();
   assert.equal(await page.locator("h1").count(), 1);
   const kopf = await page.evaluate(() => ({
