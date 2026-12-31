@@ -1,6 +1,6 @@
 import { mitPanelFragen, panelInhalte } from "./panel-inhalte.ts";
 import { priced } from "./prices.ts";
-import { pickupTierSummary } from "./site.ts";
+import { pickupShortSummary } from "./site.ts";
 import { workshopCopy } from "./workshop-hours.ts";
 
 export const homeCopy = priced(() => ({
@@ -55,7 +55,7 @@ export const workshopFaqs = priced(() => mitPanelFragen([
   },
   {
     q: "Wo und wann können wir dein Fahrzeug abholen?",
-    a: `${pickupTierSummary()}. Termine und Abholungen sind nur nach vorheriger Absprache innerhalb der Öffnungszeiten ${workshopCopy.lang} möglich.`,
+    a: `${pickupShortSummary()} Den Preis für deine Adresse klären wir vor der Zusage. Termine und Abholungen sind nur nach vorheriger Absprache innerhalb der Öffnungszeiten ${workshopCopy.lang} möglich.`,
     href: "/abholservice",
     label: "Abholorte und Kosten prüfen",
   },

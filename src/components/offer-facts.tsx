@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import {
   cities,
   aktivePakete,
+  pickupShortSummary,
   pickupTierSummary,
   site,
   leasingFromPrice,
@@ -16,7 +17,6 @@ import {
   locationText,
   packagePath,
   packagePrice,
-  pickupLine,
   polishText,
   ratingText,
 } from "@/data/offer-facts";
@@ -79,12 +79,13 @@ export function LeasingFact({ place, className }: { place: string; className?: s
   );
 }
 
-export function OfferFacts({ city }: { city?: City }) {
+export function OfferFacts({ city, kurzeOrte }: { city?: City; kurzeOrte?: boolean }) {
   const related = city && relatedPlaces.find((group) => group.includes(city.slug));
   const place = city?.name ?? "Horb und Loßburg";
   const pickup = (
     <p>
-      {city ? pickupLine(city) : pickupTierSummary() + "."}{" "}
+      {/* Ortsseiten nennen den Abholpreis schon oben und bei den Fragen. */}
+      {!city && (kurzeOrte ? pickupShortSummary() : pickupTierSummary() + ".")}{" "}
       <a className="underline" href="/abholservice">
         Abholorte und Kosten
       </a>
