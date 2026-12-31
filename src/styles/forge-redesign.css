@@ -579,3 +579,17 @@ main :is(.sh-step > img, .sh-ba__stage, .ph-row > figure)[data-lit-in] { animati
   [data-shell="public"][data-shell][data-shell] main .offer-facts--pakete > p { max-width: none; display: flex; flex-wrap: wrap; align-items: baseline; gap: .5rem 2rem; }
   [data-shell="public"][data-shell][data-shell] main .offer-facts--pakete > p > span { flex: 0 0 auto; width: auto; padding: 0; }
 }
+/* Handy quer: Beide Knöpfe stehen nebeneinander und bleiben ganz im Bild, auch ohne Cookie-Hinweis. */
+@media (orientation: landscape) and (max-height: 560px) {
+  [data-shell="public"][data-shell][data-shell] .wgt.wgt-root main .reel__ch--0 .hero__actions { flex-flow: row nowrap; max-width: none; gap: 8px; margin-top: 4px; }
+  [data-shell="public"][data-shell][data-shell] .wgt.wgt-root main .reel__ch--0 .hero__actions .btn { min-height: 44px; padding-block: 0; white-space: nowrap; }
+}
+/* Kleine Handys quer (z. B. iPhone SE): gleicher Aufbau wie die größeren, Text links, Autos rechts. */
+@media (orientation: landscape) and (max-height: 560px) and (max-width: 699px) {
+  [data-shell="public"][data-shell][data-shell] .wgt.wgt-root main .reel__ch--0 { justify-content: flex-start; padding-top: calc(var(--hdr) + 12px); }
+  .wgt .reel__stage {
+    --from: 66vw; top: calc(50% - var(--from) * 9 / 32);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%); mask-image: linear-gradient(90deg, transparent, #000 5%);
+  }
+  [data-shell="public"][data-shell][data-shell] .wgt.wgt-root main .reel__ch--0 > :is(.kicker, .hero__slogan, .hero__lead) { display: none; }
+}

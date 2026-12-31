@@ -1155,13 +1155,14 @@ const DATENSCHUTZ_FLUESSE_BLOBS = Object.freeze({
 // vier Schritte sind kürzer, das Auto lässt sich auf der Startseite eintippen, der Faktenblock ist einklappbar.
 // Links, Überschriften und SEO-Texte sind unverändert vorhanden.
 const VORLAGE_SILVESTER_BLOBS = Object.freeze({
-  "src/components/dark/dark-home.tsx": "03fd3457ccfe2e14f3fd2dce07349974aa9f2f7f",
+  "src/components/dark/dark-home.tsx": "a3802bad37b774b2ae631457d14b740fee2f486c",
   "src/components/dark/dark-chrome.tsx": "6b02f22348b9ff447deff6bd72c675cd31306743",
   "src/routes/preise.tsx": "dedb1022bd3c4f76d20cae5ea46a13cd87069f6e",
   "src/components/whatsapp-float.tsx": "1165ade68ddfab87149b24f9440a8fcb6c197464",
   "src/components/offer-facts.tsx": "dd62930f3cd9ee4192fb164f49576276d09f9f18",
   "src/components/sandbox-page-end.tsx": "6a7b85cdf2884f6590e4535a035267f934d169a1",
   "src/components/dark/slogan-marquee.tsx": "7c579bab166d75dbc65fbd7d6a085084511803ce",
+  "src/routes/index.tsx": "b43acc72f8c309e97819d6913d1795393074bb0a",
 });
 
 export const REMOVED_BOOKING_FILES = Object.freeze([

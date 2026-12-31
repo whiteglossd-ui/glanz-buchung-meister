@@ -371,9 +371,14 @@ function useDeferredPoster(root: RefObject<HTMLDivElement | null>) {
     if (!image) return;
     const show = () => {
       const source = image.parentElement?.querySelector<HTMLSourceElement>("source[data-srcset]");
-      if (source?.dataset.srcset) source.srcset = source.dataset.srcset;
       // Bei reduzierter Bewegung bleibt das fertig beleuchtete Standbild, sonst das erste Filmbild.
-      image.src = matchMedia("(prefers-reduced-motion: reduce)").matches ? homeHero.still : (image.dataset.src || homeHero.desktop);
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        source?.remove();
+        image.src = homeHero.still;
+        return;
+      }
+      if (source?.dataset.srcset) source.srcset = source.dataset.srcset;
+      image.src = image.dataset.src || homeHero.desktop;
     };
     if (document.readyState === "complete") {
       show();
@@ -395,7 +400,9 @@ function HeroIntro() {
     const showStill = () => {
       video.dataset.blocked = "";
       const poster = video.parentElement?.querySelector<HTMLImageElement>(".reel__poster");
-      if (poster) poster.src = homeHero.still;
+      if (!poster) return;
+      poster.parentElement?.querySelector("source")?.remove();
+      poster.src = homeHero.still;
     };
     const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
     let idle = 0;
@@ -429,7 +436,7 @@ function HeroIntro() {
     };
   }, []);
   return (
-      <video ref={film} className="sh-hero__film" muted playsInline preload="none" poster={homeHero.desktop}
+      <video ref={film} className="sh-hero__film" muted playsInline preload="none"
         width={1920} height={1080} disablePictureInPicture aria-hidden="true" tabIndex={-1}>
         <source media={homeHero.mobileQuery} data-src={homeHero.introMobile} type="video/mp4" />
         <source data-src={homeHero.introWebm} type="video/webm" />
@@ -487,6 +494,7 @@ export function DarkHome({
                 Scrollen bildfüllend auf und setzt den Scrollfilm hinter das <picture>. */}
             <div className="reel__stage" suppressHydrationWarning>
               <picture aria-hidden="true">
+                <source media={homeHero.mobileQuery} data-srcset={homeHero.mobile} suppressHydrationWarning />
                 <img
                   className="reel__poster"
                   src={blankPixel}

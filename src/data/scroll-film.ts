@@ -16,7 +16,7 @@ export const scrollFilm = {
 export const homeHero = {
   mobileQuery: scrollFilm.mobileQuery,
   desktop: `${base}/intro-start.webp`,
-  mobile: `${base}/intro-start.webp`,
+  mobile: `${base}/intro-start-828.webp`,
   still: `${base}/intro-end.webp`,
   intro: `${base}/intro-1920.mp4`,
   introWebm: `${base}/intro-1920.webm`,

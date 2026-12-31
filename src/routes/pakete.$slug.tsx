@@ -1,6 +1,6 @@
 import { PhotoBand, PhotoRow } from "@/components/page-photos";
 import { packagePhotos } from "@/data/page-photos";
-import { sectionFontPreloads } from "@/lib/public-font-preloads";
+import { packageFontPreloads } from "@/lib/public-font-preloads";
 import { createFileRoute, notFound, useRouterState } from "@tanstack/react-router";
 import { klassenPreis, surfaceNotice } from "@/data/prices";
 import { sandboxHeroPreload } from "@/lib/sandbox-hero";
@@ -66,7 +66,7 @@ export const Route = createFileRoute("/pakete/$slug")({
     });
     // The bottom-aligned hero shifts when a late face changes its line count.
     // The two primary weights already have global preloads in __root.
-    return { ...head, links: [...head.links, ...sectionFontPreloads] };
+    return { ...head, links: [...head.links, ...packageFontPreloads] };
   },
   component: PackageRoute,
 });
