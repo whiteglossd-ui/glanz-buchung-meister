@@ -1159,8 +1159,9 @@ const VORLAGE_SILVESTER_BLOBS = Object.freeze({
   "src/components/dark/dark-chrome.tsx": "6b02f22348b9ff447deff6bd72c675cd31306743",
   "src/routes/preise.tsx": "dedb1022bd3c4f76d20cae5ea46a13cd87069f6e",
   "src/components/whatsapp-float.tsx": "1165ade68ddfab87149b24f9440a8fcb6c197464",
-  "src/components/offer-facts.tsx": "73e6009dcfe1dcb8922e2b1fa6b9cbb326090c46",
+  "src/components/offer-facts.tsx": "dd62930f3cd9ee4192fb164f49576276d09f9f18",
   "src/components/sandbox-page-end.tsx": "6a7b85cdf2884f6590e4535a035267f934d169a1",
+  "src/components/dark/slogan-marquee.tsx": "7c579bab166d75dbc65fbd7d6a085084511803ce",
 });
 
 export const REMOVED_BOOKING_FILES = Object.freeze([

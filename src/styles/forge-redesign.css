@@ -573,3 +573,9 @@ main :is(.sh-step > img, .sh-ba__stage, .ph-row > figure)[data-lit-in] { animati
   .wgt .sh-pkg::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .25s ease; background: radial-gradient(340px circle at var(--mx, 50%) var(--my, 0%), rgba(255, 255, 255, .17), transparent 70%); }
   .wgt .sh-pkg:hover::after { opacity: 1; }
 }
+/* Paketlinks auf Unterseiten: am PC nebeneinander statt als lange Liste. */
+@media (min-width: 900px) {
+  [data-shell="public"][data-shell][data-shell] main .offer-facts--pakete { display: block; border-top: 0; }
+  [data-shell="public"][data-shell][data-shell] main .offer-facts--pakete > p { max-width: none; display: flex; flex-wrap: wrap; align-items: baseline; gap: .5rem 2rem; }
+  [data-shell="public"][data-shell][data-shell] main .offer-facts--pakete > p > span { flex: 0 0 auto; width: auto; padding: 0; }
+}

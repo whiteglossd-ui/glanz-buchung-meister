@@ -82,14 +82,15 @@ export function LeasingFact({ place, className }: { place: string; className?: s
 export function OfferFacts({ city }: { city?: City }) {
   const related = city && relatedPlaces.find((group) => group.includes(city.slug));
   const place = city?.name ?? "Horb und Loßburg";
-  const facts = (
-    <div className="offer-facts leading-relaxed text-muted">
-      <p>
-        {city ? pickupLine(city) : pickupTierSummary() + "."}{" "}
-        <a className="underline" href="/abholservice">
-          Abholorte und Kosten
-        </a>
-      </p>
+  const pickup = (
+    <p>
+      {city ? pickupLine(city) : pickupTierSummary() + "."}{" "}
+      <a className="underline" href="/abholservice">
+        Abholorte und Kosten
+      </a>
+    </p>
+  );
+  const packages = (
       <p>
         {aktivePakete.map((p) => (
           <span key={p.id} className="block">
@@ -103,6 +104,9 @@ export function OfferFacts({ city }: { city?: City }) {
           Preise aller Fahrzeugklassen
         </a>
       </p>
+  );
+  const facts = (
+    <>
       {city && <h2 className="heading-3">Keramikversiegelung in {place}</h2>}
       <CeramicFact place={place} />
       {city && <h2 className="heading-3">Leasingaufbereitung für {place}</h2>}
@@ -130,14 +134,17 @@ export function OfferFacts({ city }: { city?: City }) {
           Kontakt
         </a>
       </p>
-    </div>
+    </>
   );
-  // Ortsseiten zeigen alles offen. Sonst bleibt der Block eingeklappt: Der volle Text mit allen Links steht im HTML.
-  if (city) return facts;
+  if (city) return <div className="offer-facts leading-relaxed text-muted">{pickup}{packages}{facts}</div>;
+  // Ortsseiten zeigen alles offen. Sonst sind nur die Pakete offen: Der volle Text mit allen Links steht im HTML.
   return (
-    <details className="home-disclosure offer-facts-box">
-      <summary>Pakete, Preise und Abholorte auf einen Blick</summary>
-      {facts}
-    </details>
+    <>
+      <div className="offer-facts offer-facts--pakete leading-relaxed text-muted">{packages}</div>
+      <details className="home-disclosure">
+        <summary>Abholorte, Standorte und Leistungen auf einen Blick</summary>
+        <div className="offer-facts leading-relaxed text-muted">{pickup}{facts}</div>
+      </details>
+    </>
   );
 }
