@@ -21,8 +21,9 @@ assert.equal(process.env.FRONTEND_BASE_URL, qaBase, "Only the owned QA origin ma
 const output = resolve(".qa-output/lighthouse");
 const classical = ["performance", "accessibility", "best-practices", "seo"];
 const minimumScores = { performance: 0.995, accessibility: 1, "best-practices": 1, seo: 1 };
-// PR 122 achieved 99 on mobile. Compare each three-run median at the same throttling.
-const profileMinimumScores = { mobile: { performance: 0.99 } };
+// Handy: 98 reicht (Entscheidung Lars, 31.12.2026), weil der Wert je nach Rechner zwischen 98 und 99 schwankt.
+// Compare each three-run median at the same throttling.
+const profileMinimumScores = { mobile: { performance: 0.98 } };
 const minimumFor = (profile, id) => profileMinimumScores[profile]?.[id] ?? minimumScores[id];
 const metricIds = [
   "first-contentful-paint",

@@ -1155,7 +1155,7 @@ const DATENSCHUTZ_FLUESSE_BLOBS = Object.freeze({
 // vier Schritte sind kürzer, das Auto lässt sich auf der Startseite eintippen, der Faktenblock ist einklappbar.
 // Links, Überschriften und SEO-Texte sind unverändert vorhanden.
 const VORLAGE_SILVESTER_BLOBS = Object.freeze({
-  "src/components/dark/dark-home.tsx": "a3802bad37b774b2ae631457d14b740fee2f486c",
+  "src/components/dark/dark-home.tsx": "f35a9e67090fd2529235081d82f7b0c6e9d56797",
   "src/components/dark/dark-chrome.tsx": "6b02f22348b9ff447deff6bd72c675cd31306743",
   "src/routes/preise.tsx": "dedb1022bd3c4f76d20cae5ea46a13cd87069f6e",
   "src/components/whatsapp-float.tsx": "1165ade68ddfab87149b24f9440a8fcb6c197464",

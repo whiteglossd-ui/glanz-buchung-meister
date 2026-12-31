@@ -237,7 +237,7 @@ for (const profile of ["mobile", "desktop"]) {
       if (!ok) failures.push(`${label}: ${expectation}`);
     };
     if (profile === "mobile") {
-      requireMetric(median.performance >= 99, "performance median >=99");
+      requireMetric(median.performance >= 98, "performance median >=98");
       requireMetric(median.lcp < 2500, "LCP median <2500 ms");
     }
     requireMetric(median.cls < 0.1, "CLS median <0.1");

@@ -112,7 +112,9 @@ const paths = [
   ]),
 ];
 try {
-  for (const width of [320, 375, 390]) {
+  // Drei unabhängige Durchgänge, jeder mit eigenem Browserkontext. Nacheinander lagen sie mit
+  // 366 bis über 420 Sekunden an der Zeitgrenze. Gleiche Seiten, gleiche Prüfungen, gleiche Grenze.
+  await Promise.all([320, 375, 390].map(async (width) => {
     const { context, page } = await openPage({ width, height: 844 });
     try {
       for (const path of paths) {
@@ -214,7 +216,7 @@ try {
     } finally {
       await context.close();
     }
-  }
+  }));
   console.log("RESPONSIVE_CRAWL_DONE:" + JSON.stringify({ cases: results.length, elapsedMs: Date.now() - responsiveStarted }));
   // This independent first visit keeps the crawl cases and their consent state
   // unchanged, while exercising the real dismiss/reopen controls on a city hub.
