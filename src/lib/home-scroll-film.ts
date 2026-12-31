@@ -212,19 +212,20 @@ export function homeScrollFilm(reel: HTMLElement, signal: AbortSignal) {
     if (document.hidden || !reel.isConnected) return;
     const { top, bottom, height } = reel.getBoundingClientRect();
     if (bottom <= 0 || top > window.innerHeight) return;
-    // Am PC fährt der Film sofort mit. Die Handyversion ist enger geschnitten und übernimmt,
-    // sobald der Rahmen genau ihren Ausschnitt erreicht hat.
+    // Die Fahrt beginnt, wenn der Hero zur Hälfte aus dem Bild ist. Die Kamera darf weiter
+    // heranfahren; der Film selbst startet an derselben Stelle wie die bestehende Prüfung.
     // Steht der zweite Kapiteltext mittig, sind 80 % des Films erreicht. Der Rest läuft langsam
     // hinter dem Statement weiter, damit nach dem Film keine schwarze Fläche folgt.
-    const lead = mobile.matches ? approach() : 0;
+    const lead = (hero?.offsetHeight ?? 0) * 0.5;
     const stage = media.offsetHeight;
     const door = inside ? inside.offsetTop + (inside.offsetHeight - stage) / 2 : height - stage;
     const scrolled = -top;
     const wanted = scrolled <= door
       ? Math.max(0, (scrolled - lead) / Math.max(1, door - lead)) * 0.8
       : Math.min(1, 0.8 + (0.2 * (scrolled - door)) / Math.max(1, (height - stage - door) * 0.8));
-    // Intro und Film sind eine Aufnahme: Beim Zurückscrollen fährt die Kamera auch zurück.
-    progress = scrolled <= 0 ? 0 : wanted;
+    // Der Film läuft nur vorwärts (Lars, 23.12.2026): Beim Zurückscrollen bleibt das erreichte Bild
+    // stehen. Ganz oben deckt der Hero den Film ab, dort springt er unsichtbar auf den Anfang.
+    progress = scrolled <= 0 ? 0 : Math.max(progress, wanted);
     if (!progress) shown = 0;
     // Mit #buchung bleibt nur ein schmaler Streifen hinter dem Header.
     // Bei direktem Einstieg dort erst auf dem Rückweg in die Fahrt laden.

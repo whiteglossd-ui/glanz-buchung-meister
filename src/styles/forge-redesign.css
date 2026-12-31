@@ -80,7 +80,7 @@ main a:hover img { transform: scale(1.03); }
 .sh-h2 { font-size: clamp(2rem, 4vw, 3.6rem) !important; }
 section.sh-ba { padding: 9.6rem 1.6rem; }
 .sh-end__in { padding: 9.6rem 1.6rem; text-align: left; }
-.sh-end__title { font-family: Georgia, serif !important; font-size: clamp(2.2rem, 4.6vw, 4.2rem) !important; font-weight: 400 !important; line-height: 1.1 !important; }
+.sh-end__title { font-family: Georgia, serif !important; font-size: var(--section-size) !important; font-weight: 400 !important; line-height: 1.1 !important; }
 
 
 /* Erlebnis (Sandbox): Rubin, leicht gerundete Buttons, Signature-Glanz, Scroll-Licht, bildlastig/ruhig. */
@@ -135,7 +135,10 @@ main a:hover img { transform: scale(1.04); }
   [data-shell="public"][data-shell] .wgt.wgt-root main .reel__ch--0 > :is(.kicker, .hero__title, .hero__slogan, .hero__lead, .hero__actions, .hero__offer) {
     max-width: calc(34vw - var(--sb-pad) - 8px);
   }
-  [data-shell="public"][data-shell] .wgt.wgt-root main .reel__ch--0 .hero__title { font-size: clamp(1.5rem, 2.75vw, 4rem) !important; line-height: 1.08 !important; }
+  [data-shell="public"][data-shell] .wgt.wgt-root main .reel__ch--0 .hero__title {
+    max-width: min(100%, 22ch);
+  }
+  [data-shell="public"][data-shell] .wgt.wgt-root main .reel__ch--0 .hero__title { font-size: var(--title-size) !important; line-height: 1.08 !important; }
   [data-shell="public"][data-shell] .wgt.wgt-root main .reel__ch--0 .hero__actions { flex-direction: column; align-items: stretch; }
 }
 @media (max-width: 899px) and (min-height: 561px), (max-width: 1099px) and (orientation: portrait), (max-width: 699px) {
@@ -155,7 +158,7 @@ main a:hover img { transform: scale(1.04); }
   /* Bewertung steht über den Dächern, das lange Wort der H1 bleibt ganz. */
   .wgt .reel__stage { --start: calc(88px + env(safe-area-inset-top)); }
   [data-shell="public"][data-shell] .wgt.wgt-root main .reel__ch--0 { padding-top: calc(100px + 50vw + env(safe-area-inset-top)); }
-  [data-shell="public"][data-shell] .wgt.wgt-root main .reel__ch--0 .hero__title { font-size: clamp(1.4rem, 8.4vw, 3.4rem) !important; line-height: 1.08 !important; }
+  [data-shell="public"][data-shell] .wgt.wgt-root main .reel__ch--0 .hero__title { font-size: var(--title-size) !important; line-height: 1.08 !important; }
 }
 
 /* Der Hero-Text ist ausgeblendet, bevor die Autos hinter ihn fahren. */
@@ -305,7 +308,7 @@ main :is(.sh-step > img, .sh-ba__stage, .ph-row > figure)[data-lit-in] { animati
 [data-shell="public"][data-shell][data-shell] main h3.heading-3 { font-size: clamp(1.12rem, .65rem + 1.1vw, 1.75rem) !important; }
 [data-shell="public"][data-shell][data-shell] main h3.h3 { font-size: clamp(1.3rem, 1.75vw, 1.7rem) !important; }
 [data-shell="public"][data-shell][data-shell] main h3.prow__t { font-size: clamp(1.35rem, 1.6vw, 1.75rem) !important; }
-@media (max-width: 480px) { [data-shell="public"][data-shell][data-shell] main .phero__title { font-size: min(8.2vw, 2.4rem) !important; } }
+[data-shell="public"][data-shell][data-shell] main :is(.hero__title, .phero__title) { font-size: var(--title-size) !important; }
 @media (max-width: 480px) { [data-shell="public"][data-shell][data-shell] main .customer-photo-grid h3.heading-3, [data-shell="public"][data-shell][data-shell] main .grid-cols-2 h3.heading-3 { font-size: .95rem !important; } }
 /* Fließtext direkt unter einer Überschrift: ruhigeres Grau (Kontrast über 9:1) und etwas mehr Luft. */
 [data-shell="public"][data-shell][data-shell] main :is(h2, h3) + p:not(.sh-eyebrow, .kicker, .loc__status, [class*="price"], .font-display) { color: var(--sb-copy); margin-top: max(.85rem, .7em); }
@@ -426,13 +429,23 @@ main :is(.sh-step > img, .sh-ba__stage, .ph-row > figure)[data-lit-in] { animati
     padding-top: calc(var(--hdr) + 6px);
   }
   :is(html[data-consent-initial-open="true"], body[data-consent-banner="open"]) [data-shell="public"][data-shell] .wgt.wgt-root main .reel__ch--0 .hero__offer,
-  :is(html[data-consent-initial-open="true"], body[data-consent-banner="open"]) [data-shell="public"][data-shell] .wgt.wgt-root main .reel__ch--0 .sh-cue {
+  :is(html[data-consent-initial-open="true"], body[data-consent-banner="open"]) [data-shell="public"][data-shell] .wgt.wgt-root main .reel__ch--0 .sh-cue,
+  :is(html[data-consent-initial-open="true"], body[data-consent-banner="open"]) [data-shell="public"][data-shell] .wgt.wgt-root main .reel__ch--0 .hero__lead {
     display: none;
+  }
+  :is(html[data-consent-initial-open="true"], body[data-consent-banner="open"]) [data-shell="public"][data-shell] .wgt.wgt-root main .reel__ch--0 .hero__actions {
+    margin-top: 8px;
+    gap: 8px;
   }
 }
 @media (orientation: landscape) and (max-height: 560px) {
-  :is(html[data-consent-initial-open="true"], body[data-consent-banner="open"]) [data-shell="public"][data-shell] .wgt.wgt-root main .reel__ch--0 :is(.hero__rating, .kicker, .hero__lead, .hero__slogan) {
+  :is(html[data-consent-initial-open="true"], body[data-consent-banner="open"]) [data-shell="public"][data-shell] .wgt.wgt-root main .reel__ch--0 :is(.kicker, .hero__lead, .hero__slogan) {
     display: none;
+  }
+  :is(html[data-consent-initial-open="true"], body[data-consent-banner="open"]) [data-shell="public"][data-shell] .wgt.wgt-root main .reel__ch--0 .hero__rating {
+    display: inline-flex;
+    min-height: 44px;
+    margin: 0 0 6px;
   }
   :is(html[data-consent-initial-open="true"], body[data-consent-banner="open"]) [data-shell="public"][data-shell] .wgt.wgt-root main .reel__ch--0 .hero__title {
     font-size: clamp(1.15rem, 4.2vw, 1.6rem) !important;
@@ -441,5 +454,10 @@ main :is(.sh-step > img, .sh-ba__stage, .ph-row > figure)[data-lit-in] { animati
   :is(html[data-consent-initial-open="true"], body[data-consent-banner="open"]) [data-shell="public"][data-shell] .wgt.wgt-root main .reel__ch--0 .hero__actions {
     gap: 6px;
     margin-top: 4px;
+  }
+  :is(html[data-consent-initial-open="true"], body[data-consent-banner="open"]) [data-shell="public"][data-shell] .wgt.wgt-root main .reel__ch--0 .hero__actions .btn {
+    min-height: 44px;
+    height: 44px;
+    padding-block: 0;
   }
 }

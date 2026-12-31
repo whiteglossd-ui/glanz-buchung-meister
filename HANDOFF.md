@@ -31,7 +31,7 @@ Kein `npm run dev`, kein Preview-Server, kein Tunnel. Isolierte Flowtests (`npm 
 
 ## Noch offen
 
-- CI-Job `verify` auf diesem PR ist noch nicht als bestanden bestätigt
+- CI-Job `verify` auf `f77853f1` scheiterte an Überschriftenmaßstab, Hero-Abstand zum Cookie-Hinweis, fehlender Bewertung im Querformat und dem Ruby-Film (Start auf dem Handy, Rücklauf). Die Korrektur liegt auf diesem Branch; der neue `verify`-Lauf muss noch bestehen.
 - Sicherung der aktuellen Live-Website vor einem späteren Ersatz
 - Prüfung der Server-Umgebung (Namen, keine Werte ausgeben)
 - Keine Veröffentlichung, kein Merge auf `main`, keine Änderung an DNS, Caddy, Panel oder der Live-Seite
