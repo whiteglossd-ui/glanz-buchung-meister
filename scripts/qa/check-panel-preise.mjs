@@ -124,7 +124,7 @@ async function bilder(stand) {
 }
 
 // Startbilder (Text darauf), Eigene Arbeiten und ein Leistungsbild.
-const FOTOS = ["start-handy", "start-computer", "arbeit-02", "lack"];
+const FOTOS = ["start-computer", "arbeit-02", "lack"];
 async function lage(stand) {
   const result = {};
   for (const [width, height] of [[390, 844], [1366, 900]]) {

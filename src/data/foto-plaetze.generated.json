@@ -1,34 +1,4 @@
 {
- "start-computer": {
-  "bereich": "Startseite",
-  "name": "Startbild am Computer",
-  "hell": 45,
-  "dateien": {
-   "/media/dark/customer-selection/own-08-480.webp": [
-    480,
-    300
-   ],
-   "/media/dark/customer-selection/own-08-800.webp": [
-    800,
-    500
-   ],
-   "/media/dark/customer-selection/own-08-full.webp": [
-    1082,
-    676
-   ]
-  }
- },
- "start-handy": {
-  "bereich": "Startseite",
-  "name": "Startbild am Handy",
-  "hell": 45,
-  "dateien": {
-   "/media/sandbox/hero-own-08-portrait.webp": [
-    338,
-    676
-   ]
-  }
- },
  "vorher": {
   "bereich": "Startseite",
   "name": "Vorher-Foto im Vergleich",
@@ -132,8 +102,8 @@
   }
  },
  "arbeit-02": {
-  "bereich": "Startseite",
-  "name": "Eigene Arbeiten: Scheinwerfer und Felge",
+  "bereich": "Leistungen und Ratgeber",
+  "name": "Scheinwerfer und Felge",
   "dateien": {
    "/media/dark/customer-selection/own-02-480.webp": [
     480,
@@ -150,8 +120,8 @@
   }
  },
  "arbeit-03": {
-  "bereich": "Startseite",
-  "name": "Eigene Arbeiten: heller Innenraum",
+  "bereich": "Leistungen und Ratgeber",
+  "name": "Heller Innenraum",
   "dateien": {
    "/media/dark/customer-selection/own-03-480.webp": [
     480,
@@ -506,6 +476,25 @@
    "/media/customer-interior-poster.webp": [
     480,
     854
+   ]
+  }
+ },
+ "start-computer": {
+  "bereich": "Leistungen und Ratgeber",
+  "name": "Heck vor Bäumen",
+  "hell": 45,
+  "dateien": {
+   "/media/dark/customer-selection/own-08-480.webp": [
+    480,
+    300
+   ],
+   "/media/dark/customer-selection/own-08-800.webp": [
+    800,
+    500
+   ],
+   "/media/dark/customer-selection/own-08-full.webp": [
+    1082,
+    676
    ]
   }
  },

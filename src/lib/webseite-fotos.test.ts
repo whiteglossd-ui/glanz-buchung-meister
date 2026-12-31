@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { createHash, createHmac } from "node:crypto";
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { runInNewContext } from "node:vm";
 import sharp from "sharp";
-import { fotoPlaetze, gespeichert } from "../../scripts/write-foto-plaetze.mjs";
+import { fotoPlaetze, gespeichert, panelText } from "../../scripts/write-foto-plaetze.mjs";
 import { withLiveFotos } from "../../server/live-fotos.ts";
 import { photoAltScript } from "../data/foto-alt.ts";
 import { checkFotos, createFotoSync, fotoTexte, fotoVariante, type FotoRegister } from "./webseite-fotos.server.ts";
@@ -23,6 +23,8 @@ const mean = async (bytes: Uint8Array) => (await sharp(bytes).stats()).channels.
 
 test("Liste der Fotoplätze passt zu den Dateien in public", async () => {
   assert.deepEqual(gespeichert(), JSON.parse(JSON.stringify(await fotoPlaetze())), "Bitte `node scripts/write-foto-plaetze.mjs` ausführen");
+  // Diese Liste liest das Panel von der Webseite.
+  assert.equal(await readFile("public/panel-fotoplaetze.json", "utf8"), panelText(gespeichert()), "Bitte `node scripts/write-foto-plaetze.mjs` ausführen");
 });
 
 test("nur vollständige Foto-Einträge gelten, unbekannte Plätze werden übergangen", () => {
@@ -56,17 +58,17 @@ test("Austausch, Ausfall, Neustart ohne Panel und Rückkehr zum Original", async
   let abrufe = 0, antwort: () => Promise<Uint8Array> = async () => { throw new Error("Panel aus"); };
   const fetchFoto = () => { abrufe++; return antwort(); };
   const sync = createFotoSync({ fetchFoto, register, cacheDir });
-  assert.equal(await sync({ "start-handy": foto }), false);
+  assert.equal(await sync({ "hintergrund-linien": foto }), false);
   antwort = async () => new Uint8Array([1, 2, 3]);
-  assert.equal(await sync({ "start-handy": foto }), false, "falsche Prüfsumme");
+  assert.equal(await sync({ "hintergrund-linien": foto }), false, "falsche Prüfsumme");
   assert.equal(register.size, 0, "das eingebaute Foto bleibt");
   antwort = async () => original;
-  assert.equal(await sync({ "start-handy": foto }), true);
-  assert.deepEqual([...register.keys()], ["/media/sandbox/hero-own-08-portrait.webp"]);
+  assert.equal(await sync({ "hintergrund-linien": foto }), true);
+  assert.deepEqual([...register.keys()], ["/media/sandbox/bg-chrome-curves.webp"]);
   assert.equal(abrufe, 3);
   const neu: FotoRegister = new Map();
-  assert.equal(await createFotoSync({ fetchFoto: async () => { throw new Error("Panel aus"); }, register: neu, cacheDir })({ "start-handy": foto }), true);
-  assert.equal(neu.get("/media/sandbox/hero-own-08-portrait.webp")!.etag, register.get("/media/sandbox/hero-own-08-portrait.webp")!.etag);
+  assert.equal(await createFotoSync({ fetchFoto: async () => { throw new Error("Panel aus"); }, register: neu, cacheDir })({ "hintergrund-linien": foto }), true);
+  assert.equal(neu.get("/media/sandbox/bg-chrome-curves.webp")!.etag, register.get("/media/sandbox/bg-chrome-curves.webp")!.etag);
   assert.equal(await sync({}), true);
   assert.equal(register.size, 0);
 });
@@ -109,11 +111,11 @@ test("Fassung gilt erst als übernommen, wenn alle Fotos bereitstehen; Preise ge
 });
 
 test("Bildbeschreibung wechselt mit dem Foto, Zierbilder bleiben ohne Text", () => {
-  const texte = fotoTexte({ "start-handy": { sha256: "a".repeat(64), fokus: [50, 50], alt: "</script>Mein BMW" } });
+  const texte = fotoTexte({ "hintergrund-linien": { sha256: "a".repeat(64), fokus: [50, 50], alt: "</script>Mein BMW" } });
   const code = photoAltScript(texte);
   assert.doesNotMatch(code, /<\/script/);
   const image = (src: string, alt: string) => ({ alt, getAttribute: () => src });
-  const images = [image("/media/sandbox/hero-own-08-portrait.webp", "Alt"), image("/media/sandbox/hero-own-08-portrait.webp", ""), image("/media/lack.webp", "Lack")];
+  const images = [image("/media/sandbox/bg-chrome-curves.webp", "Alt"), image("/media/sandbox/bg-chrome-curves.webp", ""), image("/media/lack.webp", "Lack")];
   runInNewContext(code, { document: { querySelectorAll: () => images }, MutationObserver: class { observe() {} } });
   assert.deepEqual(images.map((entry) => entry.alt), ["</script>Mein BMW", "", "Lack"]);
 });

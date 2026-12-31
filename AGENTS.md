@@ -389,3 +389,7 @@ auth/db: OFF by default — sign-in, @/lib/db or migrations ONLY on an accounts 
 never:   build an app for a greeting/number/question; invent imagine_* calls;
          ask the user to run commands; delete or abandon /workspace/startup.sh
 ```
+
+## Panel mitziehen
+
+Bei jeder Änderung an der Webseite prüfen, ob das Panel (`whiteglossd-ui/white-gloss-panel`) angepasst werden muss. Fotoplätze pflegst du in `scripts/write-foto-plaetze.mjs`; das Panel liest die erzeugte `public/panel-fotoplaetze.json` selbst. Neue änderbare Texte, Preise oder Bereiche brauchen eine passende Änderung im Panel.
