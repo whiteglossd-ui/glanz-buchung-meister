@@ -246,7 +246,7 @@ describe("Ortsseiten mit eigenem Ortsabschnitt", () => {
 
   it("deckt genau die beauftragten Orte ab und jeder Ort hat eine eigene URL", () => {
     assert.deepEqual([...slugs].sort(), [
-      "alpirsbach", "baiersbronn", "dornhan", "freudenstadt", "oberndorf-am-neckar", "rottenburg-am-neckar", "sulz-am-neckar",
+      "alpirsbach", "baiersbronn", "dornhan", "freudenstadt", "lossburg", "oberndorf-am-neckar", "rottenburg-am-neckar", "sulz-am-neckar",
     ]);
     for (const slug of slugs) assert.ok(cities.some((city) => city.slug === slug), slug);
     assert.equal(new Set(cities.map((city) => city.slug)).size, cities.length);
@@ -261,7 +261,7 @@ describe("Ortsseiten mit eigenem Ortsabschnitt", () => {
     }
     for (const slug of slugs) {
       const city = cities.find((entry) => entry.slug === slug)!;
-      const free = ["alpirsbach", "baiersbronn", "freudenstadt", "sulz-am-neckar"].includes(slug);
+      const free = ["alpirsbach", "baiersbronn", "freudenstadt", "lossburg", "sulz-am-neckar"].includes(slug);
       assert.equal(cityAreaPickupPrice(city), free ? "ab Signature kostenlos" : "Preis nach Entfernung");
       const faq = cityAreaFaqs(city).map(({ a }) => a).join(" ");
       if (free) assert.match(faq, /Hol- und Bringservice ab dem Paket Signature kostenlos/);

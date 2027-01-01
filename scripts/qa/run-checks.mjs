@@ -278,7 +278,8 @@ try {
     ["konfigurator",["scripts/qa/check-konfigurator.mjs"],process.execPath],
   ]) {
     try {
-      await runCheck(server,name,args,name==="package-lighthouse"?480_000:180_000,command);
+      // Der Konfigurator wiederholt nach einem Stillstand des Prüf-Browsers eine ganze Breite; dafür reichen 180 s nicht.
+      await runCheck(server,name,args,name==="package-lighthouse"?480_000:name==="konfigurator"?300_000:180_000,command);
       await printLogTail(name,name === "package-lighthouse" ? 85 : 50);
     } catch(error) {
       diagnosticFailures.push(error.message);

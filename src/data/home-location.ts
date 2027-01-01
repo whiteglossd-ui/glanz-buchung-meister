@@ -52,7 +52,7 @@ export const lossburgFaqs = priced(() => mitPanelFragen([
   {
     q: "Wann öffnet die Werkstatt in Loßburg?",
     a:
-      `Die Neueröffnung ist für den ${lossburgLocation.opening} geplant. Wir bestätigen deinen Termin persönlich. Bitte bring dein Auto erst zum vereinbarten Zeitpunkt.`,
+      `Die Werkstatt in Loßburg öffnet ab dem ${lossburgLocation.opening}. Wir bestätigen deinen Termin persönlich. Bitte bring dein Auto erst zum vereinbarten Zeitpunkt.`,
   },
   {
     q: "Wo genau befindet sich die Werkstatt in Loßburg?",
@@ -60,7 +60,7 @@ export const lossburgFaqs = priced(() => mitPanelFragen([
       `${lossburgAddressLabel}. ${lossburgHandoverNote} Am 1. Januar ist wegen des Feiertags geschlossen. Unsere regulären Werkstattzeiten gelten ab der Eröffnung. ${workshopCopy.compact}.`,
   },
   {
-    q: `Wie läuft eine Aufbereitung vor dem ${lossburgLocation.opening} ab?`,
+    q: "Wie läuft eine Aufbereitung mit Abholung ab?",
     a:
       "In Loßburg und Freudenstadt ist die Abholung ab dem Paket Signature kostenlos. Sag uns, wo dein Auto steht und wann du es wieder brauchst. Alternativ kannst du es nach Termin bei unserer Fahrzeugannahme in Horb am Neckar abgeben.",
   },
