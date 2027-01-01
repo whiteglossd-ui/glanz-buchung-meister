@@ -111,110 +111,144 @@ const paths = [
       .map((service) => `/leistungen/${service.slug}`),
   ]),
 ];
+/** Alle Prüfungen einer Seite in einer Breite. */
+async function checkPath(context, page, path, width) {
+  // Each page/width is an independent crawl case, not one customer making
+  // hundreds of booking-calendar requests in a minute.
+  await context.setExtraHTTPHeaders(qaClientHeaders("responsive", `${width}:${path}`));
+  progress = { stage: "navigation", path, width, completed: results.length, updatedAt: new Date().toISOString() };
+  await page.goto(qaBase + path, { waitUntil: "networkidle" });
+  // content-visibility:auto defers layout below the fold. Exercise the real
+  // scroll path before judging overflow; do not disable production styles.
+  for (
+    let y = 0;
+    y < (await page.evaluate(() => document.documentElement.scrollHeight));
+    y += 650
+  ) {
+    progress = { stage: "scroll", path, width, top: y, completed: results.length, updatedAt: new Date().toISOString() };
+    await scrollAndRender(page, y);
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    if (overflow > 2) {
+      failures.push(`${path} @${width}, scroll ${y}: horizontal overflow ${overflow}`);
+      break;
+    }
+  }
+  await page.evaluate(() => window.scrollTo(0, 0));
+  const state = await page.evaluate(() => {
+    const viewport = document.documentElement.clientWidth;
+    const scroll = document.documentElement.scrollWidth;
+    // Detailed failure diagnostics must not force layout of every
+    // content-visibility descendant after each successful crawl. The
+    // real scroll path above still checks overflow at every 650px step.
+    const horizontalOffenders = scroll > viewport + 2 ? [...document.querySelectorAll("main *")]
+      .filter((e) => {
+        const box = e.getBoundingClientRect();
+        return (
+          box.width > 0 &&
+          (box.right > viewport + 2 || box.left < -2) &&
+          getComputedStyle(e).position !== "absolute"
+        );
+      })
+      .slice(0, 8)
+      .map((e) => ({ tag: e.tagName, class: e.className })) : [];
+    return {
+      viewport,
+      scroll,
+      h1: [...document.querySelectorAll("h1")].map((e) => e.textContent),
+      duplicateMinutePeriod: /\bMin\.\./.test(document.querySelector("main")?.textContent ?? ""),
+      horizontalOffenders,
+    };
+  });
+  results.push({ path, width, ...state });
+  if (["/", "/leistungen", "/luxusfahrzeuge", "/abholservice/nagold", "/leistungen/keramikversiegelung/nagold"].includes(path)) {
+    await page.screenshot({
+      path: `.qa-output/mobile-${width}-${path.replace(/\W+/g, "-") || "home"}.png`,
+      fullPage: false,
+    });
+  }
+  if (state.h1.length !== 1) failures.push(`${path} @${width}: one H1 required`);
+  if (path.startsWith("/abholservice/") && state.duplicateMinutePeriod)
+    failures.push(`${path} @${width}: journey text has a duplicate sentence-ending period`);
+  if (state.scroll > state.viewport + 2)
+    failures.push(`${path} @${width}: horizontal overflow ${JSON.stringify(state)}`);
+  // `main` clips overflow, so scrollWidth alone misses content that ends outside the phone screen.
+  for (const item of await cutOffContent(page)) failures.push(`${path} @${width}: cut off on the right, ${item}`);
+  if (path === "/") {
+    const directory = page.locator("#abholung details:has(.sh-cities)");
+    await directory.scrollIntoViewIfNeeded();
+    await directory.evaluate((el) => { el.open = true; });
+    const cityLinks = page.locator(".sh-cities a, .ft__city a");
+    // Verzeichnis: alle Orte. Fußzeile: die 18 kostenlosen Orte und der Weg zur Übersicht.
+    assert.equal(await cityLinks.count(), cities.length + cities.filter((city) => cityPickupFee(city) === 0).length + 1);
+    const clipped = await cityLinks.evaluateAll(async (links) => {
+      await document.fonts.ready;
+      return links.flatMap((link) => {
+        // .cities li uses display:contents, so its zero-sized DOMRect
+        // is not a layout boundary. The link sits in the UL grid.
+        const item = link.parentElement;
+        const container = getComputedStyle(item).display === "contents" ? link.closest("ul") : item;
+        const box = link.getBoundingClientRect();
+        const bounds = container.getBoundingClientRect();
+        const overflow = Math.max(...[link, ...link.children].map((el) => el.scrollWidth - el.clientWidth));
+        return box.width < 1 || box.left < Math.max(0, bounds.left) - 1 ||
+          box.right > Math.min(bounds.right, innerWidth) + 1 || overflow > 1
+          ? [{ label: link.textContent, left: box.left, right: box.right, limit: bounds.right, overflow }] : [];
+      });
+    });
+    assert.deepEqual(clipped, [], `Pickup and footer labels must fit at ${width}px`);
+    await directory.evaluate((el) => { el.open = false; });
+  }
+  if (path === "/preise" && width === 320) {
+    const bannerLink = page.locator(".lossburg-banner .tlink");
+    const banner = page.locator(".lossburg-banner");
+    const [linkBox, bannerBox] = await Promise.all([bannerLink.boundingBox(), banner.boundingBox()]);
+    assert.ok(linkBox && bannerBox && linkBox.x + linkBox.width <= bannerBox.x + bannerBox.width + 1,
+      "The Loßburg link must fit inside its banner on narrow screens.");
+  }
+}
+/** Eine Seite dauert wenige Sekunden. So lange ohne Ende heißt: Der Prüf-Browser steht. */
+const STALL_MS = 45_000;
+async function withinStallLimit(work) {
+  let timer;
+  const stalled = new Promise((done) => { timer = setTimeout(done, STALL_MS, true); });
+  try {
+    return await Promise.race([work.then(() => false), stalled]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+const closeQuietly = (context) => Promise.race([
+  context.close().catch(() => {}),
+  new Promise((done) => setTimeout(done, 5_000)),
+]);
 try {
   // Drei unabhängige Durchgänge, jeder mit eigenem Browserkontext. Nacheinander lagen sie mit
   // 366 bis über 420 Sekunden an der Zeitgrenze. Gleiche Seiten, gleiche Prüfungen, gleiche Grenze.
+  // Der Prüf-Chromium bleibt auf dem GitHub-Runner gelegentlich beim Scrollen stehen, an wechselnden
+  // Seiten (siehe auch check-konfigurator.mjs). Dann läuft diese eine Seite einmal komplett in einem
+  // frischen Kontext, mit allen Prüfungen. Ein zweiter Stillstand derselben Seite ist ein Fehler.
   await Promise.all([320, 375, 390].map(async (width) => {
-    const { context, page } = await openPage({ width, height: 844 });
+    let session = await openPage({ width, height: 844 });
     try {
       for (const path of paths) {
-        // Each page/width is an independent crawl case, not one customer making
-        // hundreds of booking-calendar requests in a minute.
-        await context.setExtraHTTPHeaders(qaClientHeaders("responsive", `${width}:${path}`));
-        progress = { stage: "navigation", path, width, completed: results.length, updatedAt: new Date().toISOString() };
-        await page.goto(qaBase + path, { waitUntil: "networkidle" });
-        // content-visibility:auto defers layout below the fold. Exercise the real
-        // scroll path before judging overflow; do not disable production styles.
-        for (
-          let y = 0;
-          y < (await page.evaluate(() => document.documentElement.scrollHeight));
-          y += 650
-        ) {
-          progress = { stage: "scroll", path, width, top: y, completed: results.length, updatedAt: new Date().toISOString() };
-          await scrollAndRender(page, y);
-          const overflow = await page.evaluate(
-            () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-          );
-          if (overflow > 2) {
-            failures.push(`${path} @${width}, scroll ${y}: horizontal overflow ${overflow}`);
-            break;
-          }
-        }
-        await page.evaluate(() => window.scrollTo(0, 0));
-        const state = await page.evaluate(() => {
-          const viewport = document.documentElement.clientWidth;
-          const scroll = document.documentElement.scrollWidth;
-          // Detailed failure diagnostics must not force layout of every
-          // content-visibility descendant after each successful crawl. The
-          // real scroll path above still checks overflow at every 650px step.
-          const horizontalOffenders = scroll > viewport + 2 ? [...document.querySelectorAll("main *")]
-            .filter((e) => {
-              const box = e.getBoundingClientRect();
-              return (
-                box.width > 0 &&
-                (box.right > viewport + 2 || box.left < -2) &&
-                getComputedStyle(e).position !== "absolute"
-              );
-            })
-            .slice(0, 8)
-            .map((e) => ({ tag: e.tagName, class: e.className })) : [];
-          return {
-            viewport,
-            scroll,
-            h1: [...document.querySelectorAll("h1")].map((e) => e.textContent),
-            duplicateMinutePeriod: /\bMin\.\./.test(document.querySelector("main")?.textContent ?? ""),
-            horizontalOffenders,
-          };
-        });
-        results.push({ path, width, ...state });
-        if (["/", "/leistungen", "/luxusfahrzeuge", "/abholservice/nagold", "/leistungen/keramikversiegelung/nagold"].includes(path)) {
-          await page.screenshot({
-            path: `.qa-output/mobile-${width}-${path.replace(/\W+/g, "-") || "home"}.png`,
-            fullPage: false,
-          });
-        }
-        if (state.h1.length !== 1) failures.push(`${path} @${width}: one H1 required`);
-        if (path.startsWith("/abholservice/") && state.duplicateMinutePeriod)
-          failures.push(`${path} @${width}: journey text has a duplicate sentence-ending period`);
-        if (state.scroll > state.viewport + 2)
-          failures.push(`${path} @${width}: horizontal overflow ${JSON.stringify(state)}`);
-        // `main` clips overflow, so scrollWidth alone misses content that ends outside the phone screen.
-        for (const item of await cutOffContent(page)) failures.push(`${path} @${width}: cut off on the right, ${item}`);
-        if (path === "/") {
-          const directory = page.locator("#abholung details:has(.sh-cities)");
-          await directory.scrollIntoViewIfNeeded();
-          await directory.evaluate((el) => { el.open = true; });
-          const cityLinks = page.locator(".sh-cities a, .ft__city a");
-          // Verzeichnis: alle Orte. Fußzeile: die 18 kostenlosen Orte und der Weg zur Übersicht.
-          assert.equal(await cityLinks.count(), cities.length + cities.filter((city) => cityPickupFee(city) === 0).length + 1);
-          const clipped = await cityLinks.evaluateAll(async (links) => {
-            await document.fonts.ready;
-            return links.flatMap((link) => {
-              // .cities li uses display:contents, so its zero-sized DOMRect
-              // is not a layout boundary. The link sits in the UL grid.
-              const item = link.parentElement;
-              const container = getComputedStyle(item).display === "contents" ? link.closest("ul") : item;
-              const box = link.getBoundingClientRect();
-              const bounds = container.getBoundingClientRect();
-              const overflow = Math.max(...[link, ...link.children].map((el) => el.scrollWidth - el.clientWidth));
-              return box.width < 1 || box.left < Math.max(0, bounds.left) - 1 ||
-                box.right > Math.min(bounds.right, innerWidth) + 1 || overflow > 1
-                ? [{ label: link.textContent, left: box.left, right: box.right, limit: bounds.right, overflow }] : [];
-            });
-          });
-          assert.deepEqual(clipped, [], `Pickup and footer labels must fit at ${width}px`);
-          await directory.evaluate((el) => { el.open = false; });
-        }
-        if (path === "/preise" && width === 320) {
-          const bannerLink = page.locator(".lossburg-banner .tlink");
-          const banner = page.locator(".lossburg-banner");
-          const [linkBox, bannerBox] = await Promise.all([bannerLink.boundingBox(), banner.boundingBox()]);
-          assert.ok(linkBox && bannerBox && linkBox.x + linkBox.width <= bannerBox.x + bannerBox.width + 1,
-            "The Loßburg link must fit inside its banner on narrow screens.");
+        for (let attempt = 1; ; attempt++) {
+          const work = checkPath(session.context, session.page, path, width);
+          // Der verlassene Versuch scheitert beim Schließen seines Kontexts.
+          work.catch(() => {});
+          if (!(await withinStallLimit(work))) break;
+          const note = `${path} @${width}: test browser stalled (attempt ${attempt})`;
+          console.warn(`RESPONSIVE_STALL: ${note}`);
+          const earlier = results.findIndex((entry) => entry.path === path && entry.width === width);
+          if (earlier >= 0) results.splice(earlier, 1);
+          await closeQuietly(session.context);
+          if (attempt === 2) throw new Error(note);
+          session = await openPage({ width, height: 844 });
         }
       }
     } finally {
-      await context.close();
+      await closeQuietly(session.context);
     }
   }));
   console.log("RESPONSIVE_CRAWL_DONE:" + JSON.stringify({ cases: results.length, elapsedMs: Date.now() - responsiveStarted }));
