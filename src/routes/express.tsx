@@ -28,7 +28,7 @@ export const Route = createFileRoute("/express")({
 });
 
 const fragen = [
-  ["Für welche Autos passt Express?", "Für Autos in normalem Zustand. Flecken, Tierhaare, Geruch, Politur und Versiegelung gehören nicht dazu. Dafür gibt es unsere Pakete."],
+  ["Für welche Autos passt Express?", "Für Autos in normalem Zustand. Flecken, Tierhaare, Geruch, Politur und eine separate Versiegelung gehören nicht dazu. Dafür gibt es unsere Pakete."],
   ["Wie bekomme ich einen Termin?", "Schreib uns per WhatsApp. Wir sagen dir, ob gerade eine Lücke frei ist. Eine Termingarantie gibt es bei Express nicht."],
   ["Holt ihr mein Auto für Express ab?", "Nein, bei Express bringst du dein Auto selbst. Den Hol- und Bringservice gibt es ab dem Paket Signature."],
 ] as const;

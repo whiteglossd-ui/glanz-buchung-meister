@@ -231,7 +231,7 @@ function PreisePage() {
             <h2 id="express-heading" className="pricing-section-title">Express: spontan, wenn gerade Platz ist</h2>
             <p className="pricing-intro">
               Kurze Reinigung für Autos in normalem Zustand. Schreib uns per WhatsApp, dann sagen wir dir, ob gerade eine Lücke frei ist.
-              Du bringst dein Auto selbst, eine Termingarantie gibt es nicht. Flecken, Tierhaare, Geruch, Politur und Versiegelung gehören nicht dazu.
+              Du bringst dein Auto selbst, eine Termingarantie gibt es nicht. Flecken, Tierhaare, Geruch, Politur und eine separate Versiegelung gehören nicht dazu.
             </p>
             <ExpressPreise />
             <p className="mt-4"><Link to="/express" className="underline underline-offset-4">Alles zur Express-Reinigung</Link></p>
