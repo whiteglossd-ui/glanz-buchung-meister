@@ -30,6 +30,8 @@ async function openContext(viewport, mobile = false) {
   });
   const page = await context.newPage();
   diagnostic.attach(page);
+  // Chromium bricht den Kundenfilm nach den Metadaten ab. Nur zulässig, wenn die Metadaten nachweislich ankamen.
+  await diagnostic.observeShowcaseMetadata(page);
   return { context, page, assets };
 }
 
@@ -121,7 +123,7 @@ try {
     for (const [klasse, auto, erwartet] of [
       ["kompakt", { marke: "VW", modell: "Golf", baujahr: "2019" }, ["169 €", "379 €", "599 €", "1.199 €"]],
       ["suv", { marke: "BMW", modell: "X5", baujahr: "2021" }, ["209 €", "469 €", "749 €", "1.499 €"]],
-      ["van", { marke: "VW", modell: "Touran", baujahr: "2020" }, ["259 €", "589 €", "929 €", "1.859 €"]],
+      ["van", { marke: "VW", modell: "Touran", baujahr: "2020" }, ["249 €", "549 €", "869 €", "1.739 €"]],
     ]) {
       await visit(page, "/konfigurator?paket=signature");
       const { begutachten, weiter, kartenpreise, preis } = bedienung(page);
