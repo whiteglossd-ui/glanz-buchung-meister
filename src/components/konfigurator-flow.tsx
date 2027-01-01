@@ -202,7 +202,7 @@ function Express({ karten, stark, texte }: { karten: ExpressKarte[]; /** Express
           </li>
         ))}
       </ul>
-      <p className="kf-paket__klein">{text("tipp", "Nicht dabei: Shampoonieren, Flecken, Tierhaare, Geruch, Politur und Versiegelung. Dafür sind Classic und Signature da.")}</p>
+      <p className="kf-paket__klein">{text("tipp", "Nicht dabei: Shampoonieren, Flecken, Tierhaare, Geruch, Politur und eine separate Versiegelung. Dafür sind Classic und Signature da.")}</p>
     </section>
   );
 }
