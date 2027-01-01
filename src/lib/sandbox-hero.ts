@@ -4,6 +4,11 @@
  * Das eigene Seitenfoto steht danach direkt unter dem Startbild.
  */
 const HERO_BY_TOPIC: [RegExp, string][] = [
+  // Vor /keramik/ usw.: Pakete und Konfigurator haben eigene, scharfe Motive.
+  [/pakete\/classic/, "foamwash"],
+  [/pakete\/signature/, "hood-wide"],
+  [/pakete\/ceramic/, "drops-wide"],
+  [/pakete\/high-end/, "chrome-curves"],
   [/keramik/, "drops-wide"],
   [/swirl|lackkorrektur|politur/, "hood-wide"],
   [/lackdicke/, "inspection"],
@@ -47,23 +52,12 @@ const SIZES: Record<string, [number, number, number]> = {
   "towels": [533, 1024, 1536],
 };
 
-export type SandboxHero = { src: string; srcSet: string; width: number; height: number; avif?: { src: string; srcSet: string } };
+export type SandboxHero = { src: string; srcSet: string; width: number; height: number };
 
 export function sandboxHeroImage(pathname: string): SandboxHero {
   const path = pathname.toLowerCase();
-  const name = HERO_BY_TOPIC.find(([pattern]) => pattern.test(path))?.[1];
-  if (!name) {
-    return {
-      src: "/media/hero-gloss-1080.webp",
-      srcSet: "/media/hero-gloss-720.webp 720w, /media/hero-gloss-1080.webp 1080w, /media/hero-gloss-1600.webp 1600w",
-      ...(path.startsWith("/pakete/") ? { avif: {
-        src: "/media/hero-gloss-1080.avif",
-        srcSet: "/media/hero-gloss-720.avif 720w, /media/hero-gloss-1080.avif 1080w, /media/hero-gloss-1600.avif 1600w",
-      } } : {}),
-      width: 1600,
-      height: 900,
-    };
-  }
+  // Ohne eigenes Thema (Konfigurator, Rechtstexte): ruhiges Studiomotiv.
+  const name = HERO_BY_TOPIC.find(([pattern]) => pattern.test(path))?.[1] ?? "studio-wide";
   const base = `/media/dark/gen/${name}`;
   const [small, large, height] = SIZES[name];
   return { src: `${base}-800.webp`, srcSet: `${base}-800.webp ${small}w, ${base}-1600.webp ${large}w`, width: large, height };
@@ -72,6 +66,5 @@ export function sandboxHeroImage(pathname: string): SandboxHero {
 /** Vorlade-Hinweis für pageHead: das sichtbare Startbild statt des Fotos darunter. */
 export function sandboxHeroPreload(pathname: string) {
   const hero = sandboxHeroImage(pathname);
-  const image = hero.avif ?? hero;
-  return { preloadImage: image.src, preloadSrcSet: image.srcSet, preloadSizes: "100vw", preloadType: hero.avif ? "image/avif" : "image/webp" };
+  return { preloadImage: hero.src, preloadSrcSet: hero.srcSet, preloadSizes: "100vw", preloadType: "image/webp" };
 }

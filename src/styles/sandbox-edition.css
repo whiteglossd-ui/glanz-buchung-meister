@@ -155,6 +155,18 @@ html:has([data-shell="public"]){background:#07080a;-webkit-tap-highlight-color:t
 [data-shell="public"] .wgt.wgt-page .phero__fig figcaption{display:none}
 [data-shell="public"] .wgt.wgt-page .phero::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
   background:linear-gradient(180deg,rgba(7,8,10,.6) 0%,rgba(7,8,10,.25) 30%,rgba(7,8,10,.82) 70%,var(--sb-bg) 100%)}
+/* Lesbarkeit: hinter dem Text links liegt ein zusätzlicher Schleier, damit Spiegelungen nicht durch die Schrift laufen. */
+[data-shell="public"] .wgt.wgt-page .phero::after{
+  background:linear-gradient(90deg,rgba(7,8,10,.88) 0%,rgba(7,8,10,.72) 38%,rgba(7,8,10,.2) 68%,transparent 100%),
+    linear-gradient(180deg,rgba(7,8,10,.6) 0%,rgba(7,8,10,.25) 30%,rgba(7,8,10,.82) 70%,var(--sb-bg) 100%)}
+[data-shell="public"] .wgt.wgt-page .phero :is(.kicker,.hero__lead,.phero__copy>p){text-shadow:0 1px 3px rgba(0,0,0,.95),0 0 14px rgba(0,0,0,.8)}
+@media (max-width:699px){
+  /* Auf dem Handy reicht der Text über die ganze Breite. */
+  [data-shell="public"] .wgt.wgt-page .phero::after{
+    background:linear-gradient(180deg,rgba(7,8,10,.62) 0%,rgba(7,8,10,.66) 30%,rgba(7,8,10,.86) 70%,var(--sb-bg) 100%)}
+}
+/* Das dunkle Rot der Unterzeile war auf Fotos kaum lesbar; im Seitenkopf heller. */
+[data-shell="public"] .wgt.wgt-page .phero .kicker{color:#f2848d!important}
 /* Abholservice-Ortsseiten setzen in dark-subpages.css eine eigene Titelschrift; hier gleichziehen. */
 [data-shell="public"] .wgt.wgt-page main[data-pickup-city] .phero__title{font-family:var(--sb-disp)}
 [data-shell="public"] .wgt.wgt-page .phero .phero__title{font-size:var(--title-size);font-weight:300;line-height:1.02;max-width:20ch;margin:20px 0 24px;hyphens:manual;-webkit-hyphens:manual;overflow-wrap:break-word}

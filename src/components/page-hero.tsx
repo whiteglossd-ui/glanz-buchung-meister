@@ -84,10 +84,6 @@ const editorialDimensions: Record<string, [number, number]> = {
   "own-11": [1064, 931],
 };
 
-const staticMediaDimensions: Record<string, [number, number]> = {
-  "/media/hero-gloss.webp": [1600, 900],
-};
-
 export function PagePhoto({
   shot,
   src,
@@ -147,11 +143,9 @@ export function PagePhoto({
       />
     );
   }
-  const staticSize = staticMediaDimensions[source];
   return (
     <img
       src={source}
-      {...(staticSize ? { width: staticSize[0], height: staticSize[1] } : {})}
       {...imageDescription(source, alt)}
       {...imageProps}
     />
@@ -234,12 +228,7 @@ export function PageHero({
           {/* Sandbox-Startbild (Inhaberauftrag 15.12.2026): dunkles Themenbild als Hintergrund. */}
           <figure className="phero__fig" aria-hidden="true">
             <div className="phero__frame">
-              {hero.avif ? (
-                <picture className="contents">
-                  <source type="image/avif" srcSet={hero.avif.srcSet} sizes="100vw" />
-                  {heroPhoto}
-                </picture>
-              ) : heroPhoto}
+              {heroPhoto}
             </div>
           </figure>
         </div>
