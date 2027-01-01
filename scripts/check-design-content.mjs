@@ -1191,7 +1191,7 @@ const HERO_FOTOS_BLOBS = Object.freeze({
 const LOSSBURG_ORTSSEITE_BLOBS = Object.freeze({
   "src/data/city-area-pages.ts": "938c4c14375a9c7338e15fcd1fdac35a34369845",
   "src/data/home-location.ts": "bf386b4a3f9e2163bc895a55442a6d98eb9ad7b8",
-  "src/lib/city-copy.ts": "f3ffb96bcac3cce77479bf144b03194e288a891a",
+  "src/lib/city-copy.ts": "9922f25d495edc186ec7b456ff25a836078e3817",
 });
 
 export const REMOVED_BOOKING_FILES = Object.freeze([

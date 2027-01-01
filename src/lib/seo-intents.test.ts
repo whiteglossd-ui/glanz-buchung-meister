@@ -86,6 +86,8 @@ test("each pickup city has an indexable vehicle-detailing keyword destination", 
     assert.equal(copy.cluster, `fahrzeugaufbereitung ${city.name.toLowerCase()}`);
     if (city.slug === "alpirsbach" || city.slug === "baiersbronn") {
       assert.equal(copy.heading, `Fahrzeugaufbereitung ${city.name} mit Abholung`);
+    } else if (city.slug === "lossburg") {
+      assert.equal(copy.heading, "Fahrzeugaufbereitung mit Abholung in Loßburg");
     } else if (cityAreaPages[city.slug]) {
       assert.equal(copy.heading, `Fahrzeugaufbereitung in ${city.name}`);
     }

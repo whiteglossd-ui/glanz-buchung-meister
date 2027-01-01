@@ -64,7 +64,7 @@ export function citySeoCopy(city: City) {
     detail,
     // Loßburg und Freudenstadt: Suchbegriff „Autoaufbereitung“ in der Beschreibung (Lars, 01.01.2027).
     description: city.slug === "lossburg" || city.slug === "freudenstadt"
-      ? `Autoaufbereitung ${city.name} ab ${money(packagePrice("basis"))} €: ${city.slug === "lossburg" ? `Werkstatt ${lossburgLocation.street}, ` : "Werkstatt in Loßburg, "}Abholung ab Signature ${free ? "kostenlos" : "nach Entfernung"}. Keramikversiegelung ab ${money(packagePrice("keramik"))} €.`
+      ? `Autoaufbereitung und Fahrzeugaufbereitung ${city.name} ab ${money(packagePrice("basis"))} €: ${city.slug === "lossburg" ? `Werkstatt ${lossburgLocation.street}, ` : "Werkstatt in Loßburg, "}Abholung ab Signature ${free ? "kostenlos" : "nach Entfernung"}. Keramikversiegelung ab ${money(packagePrice("keramik"))} €.`
       : `Fahrzeugaufbereitung ${city.name} ab ${money(packagePrice("basis"))} €. Hol- und Bringservice: ${free ? `ab Signature kostenlos. Keramikversiegelung ab ${money(packagePrice("keramik"))} €` : "Preis nach Entfernung ab Horb am Neckar, kein Festpreis"}.`,
     linkLabel: isHorb
       ? "Fahrzeugaufbereitung: Abholung in Horb"
