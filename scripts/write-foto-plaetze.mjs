@@ -1,5 +1,6 @@
 // Fotoplätze der Webseite: Welche Dateien gehören zu einem Foto, und wie groß ist jede davon?
-// Ergebnis: src/data/foto-plaetze.generated.json. Mit `--panel <Datei>` entsteht zusätzlich die Liste für das Panel.
+// Ergebnis: src/data/foto-plaetze.generated.json und public/panel-fotoplaetze.json. Die zweite Datei liest das Panel
+// selbst von der Webseite. Mit `--panel <Datei>` entsteht zusätzlich seine mitgelieferte Ersatzliste.
 // Nicht enthalten: Logo, Videos, Showcase-Film, Scroll-Film und Karten.
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -20,13 +21,11 @@ const kunde = "/media/customer-photos/";
  * @type {[string,string,string,string[],number?][]}
  */
 export const plaetze = [
-  ["start-computer", "Startseite", "Startbild am Computer", [`${own}own-08`], KOPFBILD],
-  ["start-handy", "Startseite", "Startbild am Handy", ["/media/sandbox/hero-own-08-portrait"], KOPFBILD],
   ["vorher", "Startseite", "Vorher-Foto im Vergleich", ["/media/compare-before"]],
   ["nachher", "Startseite", "Nachher-Foto im Vergleich", ["/media/compare-after"]],
   ["arbeit-01", "Startseite", "Eigene Arbeiten: Limousine von vorn", [`${own}own-01`]],
-  ["arbeit-02", "Startseite", "Eigene Arbeiten: Scheinwerfer und Felge", [`${own}own-02`]],
-  ["arbeit-03", "Startseite", "Eigene Arbeiten: heller Innenraum", [`${own}own-03`]],
+  ["arbeit-02", "Leistungen und Ratgeber", "Scheinwerfer und Felge", [`${own}own-02`]],
+  ["arbeit-03", "Leistungen und Ratgeber", "Heller Innenraum", [`${own}own-03`]],
   ["arbeit-04", "Startseite", "Eigene Arbeiten: Limousine seitlich", [`${own}own-04`]],
   ["arbeit-05", "Startseite", "Eigene Arbeiten: Rad", [`${own}own-05`]],
   ["arbeit-06", "Startseite", "Eigene Arbeiten: Mittelkonsole", [`${own}own-06`]],
@@ -44,6 +43,7 @@ export const plaetze = [
   ["video-aussen", "Galerie", "Standbild Video: Lack und Seitenlinie", ["/media/customer-exterior-poster"]],
   ["video-glas", "Galerie", "Standbild Video: Glasversiegelung", ["/media/customer-glass-poster"]],
   ["video-innen", "Galerie", "Standbild Video: Innenraum", ["/media/customer-interior-poster"]],
+  ["start-computer", "Leistungen und Ratgeber", "Heck vor Bäumen", [`${own}own-08`], KOPFBILD],
   ["leistung-limousine", "Leistungen und Ratgeber", "Limousine seitlich, hell", [`${own}own-11`]],
   ["lack", "Leistungen und Ratgeber", "Lack und Scheinwerfer", ["/media/lack"]],
   ["keramik", "Leistungen und Ratgeber", "Spiegelung im Lack", ["/media/keramik"]],
@@ -137,10 +137,16 @@ export function panelPlaetze(all) {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const all = await fotoPlaetze();
   writeFileSync(new URL("../src/data/foto-plaetze.generated.json", import.meta.url), `${JSON.stringify(all, null, 1)}\n`);
+  writeFileSync(new URL("../public/panel-fotoplaetze.json", import.meta.url), panelText(all));
   const at = process.argv.indexOf("--panel");
-  if (at > 0) writeFileSync(process.argv[at + 1], `[\n${panelPlaetze(all).map((item) => JSON.stringify(item)).join(",\n")}\n]\n`);
+  if (at > 0) writeFileSync(process.argv[at + 1], panelText(all));
   const count = Object.values(all).reduce((sum, item) => sum + Object.keys(item.dateien).length, 0);
   console.log(`${Object.keys(all).length} Fotoplätze, ${count} Dateien.`);
+}
+
+/** @param {Record<string, Platz>} all */
+export function panelText(all) {
+  return `[\n${panelPlaetze(all).map((item) => JSON.stringify(item)).join(",\n")}\n]\n`;
 }
 
 export const gespeichert = () => JSON.parse(readFileSync(new URL("../src/data/foto-plaetze.generated.json", import.meta.url), "utf8"));
