@@ -3,32 +3,82 @@
  * ein dunkles Themenbild je Seitenthema. Die Zuordnung entspricht der Sandbox.
  * Das eigene Seitenfoto steht danach direkt unter dem Startbild.
  */
+/**
+ * Jede Seite hat ihr eigenes Motiv (Inhaberauftrag 01.01.2027: nicht überall das gleiche Foto).
+ * Nur Querformate und Quadrate; Hochformate wirken bildschirmbreit unscharf.
+ */
+const HERO_BY_PATH: Record<string, string> = {
+  "/pakete/classic": "foamwash",
+  "/pakete/signature": "hood-wide",
+  "/pakete/ceramic": "drops-wide",
+  "/pakete/high-end": "chrome-curves",
+  "/konfigurator": "studio-wide",
+  "/preise": "foam-sq",
+  "/express": "foamwash",
+  "/leistungen": "chrome-curves",
+  "/leistungen/fahrzeugaufbereitung": "hood-wide",
+  "/leistungen/innenraumreinigung": "cockpit-wide",
+  "/leistungen/lackkorrektur": "polish-sq",
+  "/leistungen/lackdickenmessung": "profile-wide",
+  "/leistungen/keramikversiegelung": "beads-sq",
+  "/leistungen/lederpflege": "leather-wide",
+  "/leistungen/leasingrueckgabe": "studio-wide",
+  "/leistungen/lederreparatur": "foam-sq",
+  "/leistungen/geruchsneutralisation": "wheel-wide",
+  "/leistungen/scheinwerferaufbereitung": "headlight-wide",
+  "/luxusfahrzeuge": "taillight",
+  "/b2b": "wheel-wide",
+  "/qualitaet": "polish-sq",
+  "/galerie": "studio-wide",
+  "/faq": "cockpit-wide",
+  "/kontakt": "profile-wide",
+  "/fahrzeug-zustand": "headlight-wide",
+  "/folierung-smart-repair": "chrome-curves",
+  "/ratgeber": "beads-sq",
+  "/ratgeber/fahrzeugaufbereitung-kosten": "wheel-wide",
+  "/ratgeber/hundehaare-aus-dem-auto-entfernen": "leather-wide",
+  "/ratgeber/auto-vor-dem-verkauf-aufbereiten": "profile-wide",
+  "/ratgeber/auto-im-winter-waschen": "foam-sq",
+  "/ratgeber/auto-folieren-lassen": "studio-wide",
+  "/ratgeber/folieren-oder-lackieren": "chrome-curves",
+  "/ratgeber/autofolie-pflegen": "taillight",
+  "/ratgeber/hagelschaden-was-tun": "drops-wide",
+  "/ratgeber/keramikversiegelung-kosten": "beads-sq",
+  "/ratgeber/keramikversiegelung-langzeitschutz": "drops-wide",
+  "/ratgeber/lackkorrektur-swirls": "polish-sq",
+  "/ratgeber/innenraumreinigung-gerueche": "cockpit-wide",
+  "/ratgeber/hol-und-bringservice": "taillight",
+  "/ratgeber/leasingrueckgabe-checkliste": "headlight-wide",
+  "/ratgeber/keramikversiegelung-pflege": "foamwash",
+  "/ratgeber/lackkorrektur-swirls-kratzer-politur": "hood-wide",
+  "/ratgeber/innenraumreinigung-komplettguide-auto": "leather-wide",
+  "/ratgeber/smart-repair-oder-lackkorrektur": "wheel-wide",
+  "/ratgeber/leasingrueckgabe-aufbereitung-vermeiden-mehrkosten": "profile-wide",
+  "/ratgeber/fahrzeugaufbereitung-horb-am-neckar": "studio-wide",
+  "/ratgeber/keramikversiegelung-lackvorbereitung-pflege": "polish-sq",
+};
+
+/** Ortsseiten wechseln reihum, damit benachbarte Orte nie dasselbe Bild zeigen. */
+const PICKUP_HEROES = [
+  "profile-wide", "chrome-curves", "taillight", "hood-wide", "wheel-wide",
+  "studio-wide", "headlight-wide", "beads-sq", "foamwash", "drops-wide",
+];
+const PICKUP_SLUGS = [
+  "horb-am-neckar", "nagold", "rottenburg-am-neckar", "freudenstadt", "lossburg", "alpirsbach", "baiersbronn",
+  "bad-rippoldsau-schapbach", "eutingen-im-gaeu", "glatten", "groembach", "pfalzgrafenweiler", "seewald",
+  "waldachtal", "woernersberg", "oberndorf-am-neckar", "herrenberg", "tuebingen", "calw", "balingen",
+  "rottweil", "boeblingen", "reutlingen", "sindelfingen", "sulz-am-neckar", "empfingen", "voehringen",
+  "dornhan", "dornstetten", "schopfloch",
+];
+
+/** Für neue Seiten ohne eigenen Eintrag: Motiv nach Thema. */
 const HERO_BY_TOPIC: [RegExp, string][] = [
-  // Vor /keramik/ usw.: Pakete und Konfigurator haben eigene, scharfe Motive.
-  [/pakete\/classic/, "foamwash"],
-  [/pakete\/signature/, "hood-wide"],
-  [/pakete\/ceramic/, "drops-wide"],
-  [/pakete\/high-end/, "chrome-curves"],
   [/keramik/, "drops-wide"],
-  [/swirl|lackkorrektur|politur/, "hood-wide"],
-  [/lackdicke/, "inspection"],
+  [/lackkorrektur|politur/, "hood-wide"],
   [/leder/, "leather-wide"],
-  [/innenraum|geruch|hundehaare/, "cockpit-wide"],
-  [/scheinwerfer/, "headlight-wide"],
-  [/folier|folie/, "chrome-curves"],
-  [/dellen|hagel|smart-repair/, "inspection"],
-  [/lackier/, "applicator"],
-  [/leasing|verkauf/, "key"],
-  [/abholservice|hol-und-bring/, "profile-wide"],
-  [/preise|kosten|express/, "foamwash"],
-  [/galerie|qualitaet/, "studio-wide"],
-  [/luxus/, "taillight"],
-  [/b2b/, "wheel-wide"],
-  [/winter/, "foam-sq"],
-  [/faq|kontakt|fahrzeug-zustand/, "glove-towel"],
-  [/fahrzeugaufbereitung|leistungen/, "hood-wide"],
-  [/freudenstadt|lossburg/, "studio-wide"],
-  [/ratgeber/, "towels"],
+  [/innenraum|geruch/, "cockpit-wide"],
+  [/folie|folier/, "chrome-curves"],
+  [/abholservice/, "profile-wide"],
 ];
 
 /** Echte Breiten der Dateien (-800, -1600) und Höhe der großen Datei. */
@@ -48,6 +98,8 @@ const SIZES: Record<string, [number, number, number]> = {
   "taillight": [800, 1600, 800],
   "wheel-wide": [800, 1600, 900],
   "foam-sq": [800, 1254, 1254],
+  "beads-sq": [800, 1254, 1254],
+  "polish-sq": [800, 1254, 1254],
   "glove-towel": [533, 1024, 1536],
   "towels": [533, 1024, 1536],
 };
@@ -56,8 +108,12 @@ export type SandboxHero = { src: string; srcSet: string; width: number; height: 
 
 export function sandboxHeroImage(pathname: string): SandboxHero {
   const path = pathname.toLowerCase();
-  // Ohne eigenes Thema (Konfigurator, Rechtstexte): ruhiges Studiomotiv.
-  const name = HERO_BY_TOPIC.find(([pattern]) => pattern.test(path))?.[1] ?? "studio-wide";
+  const town = PICKUP_SLUGS.indexOf(path.replace(/^\/abholservice\//, ""));
+  const name =
+    HERO_BY_PATH[path] ??
+    (path.startsWith("/abholservice/") && town >= 0 ? PICKUP_HEROES[town % PICKUP_HEROES.length] : undefined) ??
+    HERO_BY_TOPIC.find(([pattern]) => pattern.test(path))?.[1] ??
+    "studio-wide";
   const base = `/media/dark/gen/${name}`;
   const [small, large, height] = SIZES[name];
   return { src: `${base}-800.webp`, srcSet: `${base}-800.webp ${small}w, ${base}-1600.webp ${large}w`, width: large, height };
