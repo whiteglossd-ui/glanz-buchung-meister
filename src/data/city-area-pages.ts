@@ -59,6 +59,21 @@ export const cityAreaPages: Readonly<Record<string, CityAreaPage>> = {
     where:
       "Aus Freudenstadt kannst du zur Annahme in Loßburg kommen oder dein Fahrzeug zu Hause übergeben.",
   },
+  lossburg: {
+    county: "Landkreis Freudenstadt",
+    intro:
+      "Die Werkstatt von White-Gloss liegt ab dem 1. Januar 2027 in Loßburg, Hauptstraße 45. Du bringst dein Auto nach bestätigtem Termin selbst vorbei, oder wir holen es bei dir ab.",
+    places:
+      "Wir holen im Kernort und in den Ortsteilen ab, also auch in Betzweiler-Wälde, Lombach, Rodt, Schömberg, Sterneck, 24 Höfe und Wittendorf. Nenne uns Ortsteil, Straße und Hausnummer.",
+    handover:
+      "Bringst du das Auto selbst, treffen wir uns zur vereinbarten Zeit in der Tiefgarage unter dem Kasino. Bitte komm nicht ohne Termin.",
+    ceramic:
+      "Bevor wir ein Auto aus Loßburg versiegeln, sehen wir uns den Lack an und sagen dir, wie viel Politur er braucht und wie lange wir das Fahrzeug dafür benötigen.",
+    leasing:
+      "Steht für dich in Loßburg eine Leasingrückgabe an, schick uns den Rückgabetermin. Dann prüfen wir das Auto rechtzeitig vorher und besprechen, was sich lohnt.",
+    where:
+      "Wohnst du in Loßburg, ist der eigene Weg kurz: Nach Termin gibst du dein Auto direkt im Ort ab.",
+  },
   "sulz-am-neckar": {
     county: "Landkreis Rottweil",
     intro:
@@ -136,5 +151,5 @@ export const cityAreaPages: Readonly<Record<string, CityAreaPage>> = {
   },
 };
 
-/** Slugs der Orte mit eigener Orts-Detailseite (Beauftragung Lars, 16.12.2026). */
+/** Slugs der Orte mit eigener Orts-Detailseite (Beauftragung Lars, 16.12.2026; Loßburg 01.01.2027). */
 export const cityAreaSlugs = Object.keys(cityAreaPages);
